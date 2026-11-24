@@ -46,7 +46,7 @@ init
 		)
 		sfx originspawn
 		(
-			model cfx2_fbf.spr
+			model cfx2_fbf.spr cfx2_fb1f.spr cfx2_fb2f.spr
 			count 1
 			alpha 1
 			life 1.60
@@ -55,7 +55,7 @@ init
 		)
 		sfx originspawn
 		(
-			model cfx2_fbs.spr
+			model cfx2_fbs.spr cfx2_fb1s.spr cfx2_fb2s.spr
 			count 1
 			alpha 1
 			color 1.00 0.95 0.88

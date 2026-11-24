@@ -65,7 +65,7 @@ animations
 		)
 		enter originspawn
 		(
-			model cfx2_bbf.spr
+			model cfx2_bbf.spr cfx2_bb1f.spr cfx2_bb2f.spr
 			count 1
 			alpha 1
 			life 2.00
@@ -74,7 +74,7 @@ animations
 		)
 		enter originspawn
 		(
-			model cfx2_bbs.spr
+			model cfx2_bbs.spr cfx2_bb1s.spr cfx2_bb2s.spr
 			count 1
 			alpha 1
 			color 0.80 0.76 0.72

@@ -340,6 +340,11 @@ priority (blasts > muzzle > fires), firelight `noshadow`.
     --n 32 --px 512 --fgain 3.0` (fb2, bb1 / bb2 from hllbig at 16 fps likewise), `python tools/gen_p2_tiks.py`,
     `gen_fx_pak.py build --layer p1 --layer p2`, `fx_coverage.py check --phase p2 --with <p1_p2 pak>`, then capture
     `scene_p2g.json` / `scene_p2t.json` A B and QA (100 ms stills until the video path works).
+  - **variants DONE (17:51)**: `fb1/fb2` (hllball --jit 1/2), `bb1/bb2` (hllbig) converted at `--fgain 2.2` (3.0 flattened
+    the core to a uniform yellow cut-out), tiks regenerated (`model cfx2_fbf.spr cfx2_fb1f.spr cfx2_fb2f.spr`), staging pak
+    rebuilt (849 members), both coverage gates 0 FAIL. Sheet `H:/hzm_work/smokefire/bl/p2var/variants_sheet.jpg`: three
+    distinct silhouettes per set, no grid diamond. Not yet seen in game. Image budget: the six 32-frame sets are 384
+    images - check `IMAGECAP` headroom (D10) before shipping, or drop to 24 frames per set.
   - single wreck on bare ground (`runs/p2h/B/p2h_B_02_wreck1_12000.jpg`): the three flames still read as one wide band
     at ground level; on a real tank they sit on the hull (traced). If still a band: drop flame3, flame2 at +-110 u.
   - not started: item 6 (map-placed artillery / mortar / flak / set-piece swaps - needs a per-map entity survey first).
