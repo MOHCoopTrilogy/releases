@@ -231,10 +231,8 @@ fs_add local.org local.cls local.par local.src:{
 	level.coop_fsSmokeM[local.i] = NULL
 	level.coop_fsBad[local.i] = 0
 	level.coop_fsState[local.i] = 1
-	// indoors = a roof within 320 u: smaller, fainter flames, a short light, the long-life plume (fs14 church)
-	level.coop_fsIn[local.i] = 0
-	local.up = traced ( local.org + ( 0 0 16 ) ) ( local.org + ( 0 0 320 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
-	if( local.up["fraction"] < 1.0 && local.up["startSolid"] != 1 ){ level.coop_fsIn[local.i] = 1 }
+	// indoors (fs_roofed): smaller, fainter flames, a short light, the long-life plume (fs14 church)
+	level.coop_fsIn[local.i] = waitthread fs_roofed local.org
 	if( local.cls == 1 ){
 		level.coop_fsGrow[local.i] = 6
 		level.coop_fsLife[local.i] = 22
@@ -252,7 +250,7 @@ fs_add local.org local.cls local.par local.src:{
 	local.c = waitthread fs_cell local.org
 	level.coop_fsBurnt[local.c] = 1
 	if( local.src != 1 ){ level.coop_fsLive++ }
-	println( "^~^~^ FIRESPREAD ignite " + local.i + " cls " + local.cls + " par " + local.par + " at " + local.org )
+	println( "^~^~^ FIRESPREAD ignite " + local.i + " cls " + local.cls + " par " + local.par + " in " + level.coop_fsIn[local.i] + " at " + local.org )
 }end local.i
 
 // the stage a fire should show now: "s" / "m" / "l" / "out"
@@ -371,6 +369,8 @@ fs_try local.i:{
 			local.yaw = ( waitthread fs_rand ) * 360
 		}
 		local.d = 96 + ( waitthread fs_rand ) * 124
+		// indoors the pews burned as one band (fs22): a roofed parent throws its sparks further, 200-300 u
+		if( level.coop_fsIn[local.i] == 1 ){ local.d = 200 + ( waitthread fs_rand ) * 100 }
 		local.cx = ( cos local.yaw ) * local.d
 		local.cy = ( sin local.yaw ) * local.d
 		local.c = local.o + ( local.cx local.cy 0 )
@@ -389,6 +389,18 @@ fs_try local.i:{
 		if( local.ok != 1 ){
 			println( "^~^~^ FIRESPREAD blocked " + local.i + " at " + local.h )
 			continue
+		}
+		// INDOORS (fs_roofed): separate fires, not one band - no live fire within 200 u and at most 4 live fires
+		// under a roof. Outdoor spread is unchanged
+		if( ( waitthread fs_roofed local.h ) == 1 ){
+			local.near = 0
+			local.nin = 0
+			for( local.k = 1; local.k <= level.coop_fsN; local.k++ ){
+				if( level.coop_fsState[local.k] != 1 || level.coop_fsSrc[local.k] == 1 ){ continue }
+				if( level.coop_fsIn[local.k] == 1 ){ local.nin++ }
+				if( vector_length( level.coop_fsOrg[local.k] - local.h ) < 200 ){ local.near = 1 }
+			}
+			if( local.near == 1 || local.nin >= 4 ){ continue }
 		}
 		local.n = waitthread fs_add local.h local.cls local.i 0
 		if( local.n > 0 ){
@@ -604,3 +616,15 @@ fs_nearGerman local.v local.skipGunner:{
 		}
 	}
 }end local.best
+
+// 1 when local.p is under a roof: straight up, world geometry that is not sky within 2048 u. A 320 u test missed
+// the tall church nave (fs24: pews 70 u apart, none flagged indoor); the sky brush is what outdoors hits
+fs_roofed local.p:{
+	local.up = traced ( local.p + ( 0 0 16 ) ) ( local.p + ( 0 0 2048 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
+	if( local.up["startSolid"] == 1 ){ end 0 }
+	if( local.up["fraction"] >= 1.0 ){ end 0 }
+	local.sf = local.up["surfaceFlags"]
+	if( local.sf == NIL ){ end 1 }
+	if( local.sf < 0 ){ local.sf = local.sf + 2147483647 + 1 }
+	if( ( waitthread fs_bit local.sf 4 ) == 1 ){ end 0 }
+}end 1

@@ -492,6 +492,15 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
       so he stood in the fire unharmed. Fixed: firespread skips only a man whose `flags["coop_burning"]` is set;
       anyone burning.scr refuses keeps taking fire damage.
     - fs23, a rifleman: `BURN ignite ent 825 fire` 3 s after the fire started, `BURN end ent 825 dead` 3 s later.
+- **Round 5 (indoor spacing, coordinator):**
+  - Under a roof, a child lands 200-300 u from its parent (outdoors 96-220 u, unchanged). It is refused if any live
+    fire is within 200 u, or 4 fires already burn under a roof.
+  - "Under a roof" is now `fs_roofed`: non-sky world geometry within 2048 u straight up. The 320 u test missed the
+    tall church nave (fs24: pews 70 u apart, none flagged indoor, still one band). It also picks the indoor flames,
+    the light cap and the long-life plume.
+  - fs25, same camera: 5 separate fires along the pews with visible tongues, the room readable.
+  - Still dark against the dark roof: the plume. Unverified: whether a clip or nodraw ceiling over an outdoor area
+    would read as a roof; check on the open maps.
 
 ## 7. Texture sourcing and licences
 
