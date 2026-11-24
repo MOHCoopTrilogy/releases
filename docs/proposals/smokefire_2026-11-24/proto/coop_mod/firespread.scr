@@ -571,6 +571,12 @@ fs_probe local.v:{
 				local.sr = local.sr + " " + level.coop_fsShader
 			}
 			println( "^~^~^ FIRESPREAD probeshader" + local.sr )
+			local.rr = ""
+			for( local.x = 0 - 3; local.x <= 3; local.x++ ){
+				local.px = local.x * 128
+				local.rr = local.rr + ( waitthread fs_roofed ( local.v + ( local.px 0 0 ) ) )
+			}
+			println( "^~^~^ FIRESPREAD proberoof " + local.rr )
 		}
 	}
 }end
@@ -618,13 +624,31 @@ fs_nearGerman local.v local.skipGunner:{
 }end local.best
 
 // 1 when local.p is under a roof: straight up, world geometry that is not sky within 2048 u. A 320 u test missed
-// the tall church nave (fs24: pews 70 u apart, none flagged indoor); the sky brush is what outdoors hits
+// the tall church nave (fs24: pews 70 u apart, none flagged indoor); the sky brush is what outdoors hits.
+// An INVISIBLE face (SURF_NODRAW: caulk, nodraw, a solid clip ceiling) is not the roof by itself: the test goes on
+// up through it (up to 3 such layers) and decides on what lies above. Playerclip is not CONTENTS_SOLID, so mask 1
+// never hits it (tools/fs_roofscan.py: m3l3's 11 caulked undersides all have a real roof above)
 fs_roofed local.p:{
-	local.up = traced ( local.p + ( 0 0 16 ) ) ( local.p + ( 0 0 2048 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
-	if( local.up["startSolid"] == 1 ){ end 0 }
-	if( local.up["fraction"] >= 1.0 ){ end 0 }
-	local.sf = local.up["surfaceFlags"]
-	if( local.sf == NIL ){ end 1 }
-	if( local.sf < 0 ){ local.sf = local.sf + 2147483647 + 1 }
-	if( ( waitthread fs_bit local.sf 4 ) == 1 ){ end 0 }
+	local.s = local.p + ( 0 0 16 )
+	local.e = local.p + ( 0 0 2048 )
+	for( local.k = 0; local.k < 4; local.k++ ){
+		local.up = traced local.s local.e 0 ( 0 0 0 ) ( 0 0 0 ) 1
+		if( local.up["startSolid"] == 1 ){ end 0 }
+		if( local.up["fraction"] >= 1.0 ){ end 0 }
+		local.sf = local.up["surfaceFlags"]
+		if( local.sf == NIL ){ end 1 }
+		if( local.sf < 0 ){ local.sf = local.sf + 2147483647 + 1 }
+		if( ( waitthread fs_bit local.sf 4 ) == 1 ){ end 0 }
+		if( ( waitthread fs_bit local.sf 128 ) != 1 ){ end 1 }
+		// nodraw: step past this brush (64 u, then up to 8 x 16 u until the trace no longer starts solid)
+		local.s = local.up["endpos"] + ( 0 0 64 )
+		local.n = 0
+		while( local.n < 8 ){
+			local.t2 = traced local.s ( local.s + ( 0 0 1 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
+			if( local.t2["startSolid"] != 1 ){ break }
+			local.s = local.s + ( 0 0 16 )
+			local.n++
+		}
+		if( local.s[2] >= local.e[2] ){ end 0 }
+	}
 }end 1

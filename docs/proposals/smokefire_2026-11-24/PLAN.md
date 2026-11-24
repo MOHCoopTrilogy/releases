@@ -499,8 +499,17 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
     tall church nave (fs24: pews 70 u apart, none flagged indoor, still one band). It also picks the indoor flames,
     the light cap and the long-life plume.
   - fs25, same camera: 5 separate fires along the pews with visible tongues, the room readable.
-  - Still dark against the dark roof: the plume. Unverified: whether a clip or nodraw ceiling over an outdoor area
-    would read as a roof; check on the open maps.
+- **Round 6 (roof test verified, indoor plume):**
+  - `fs_roofed` now steps up through invisible (SURF_NODRAW) faces, up to 3 layers, and decides on what lies above.
+    Playerclip is not CONTENTS_SOLID, so the mask-1 trace never hits it.
+  - `tools/fs_roofscan.py` (offline, BSP brushes vs every pathnode, 22 maps): invisible first hits are mostly
+    caulked roof undersides. Real clip ceilings over open ground exist, e.g. m4l3 has 31 nodes under paperclip
+    107 u up with sky above.
+  - In game (proberoof, 7 points at 128 u): church `1111111`; m3l3 open field `0000000`; m5l2b street `0000000`;
+    m4l3 under the paperclip ceiling `0000000` (the old test would have read it as a roof). Each fire's log line now
+    carries `in 0/1`.
+  - Indoor plume: the indoor marker colour is `0.30 0.29 0.27` (outdoor stays `0.16`). fs26: a grey plume rises
+    and leans up to the church roof, readable against it.
 
 ## 7. Texture sourcing and licences
 

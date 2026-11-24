@@ -1,0 +1,64 @@
+{
+ "_doc": "living fire 6b round 6 m5l2b: roof test, open street",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "MRG": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3",
+    "C:/mohaa-coop-dev/hzm-mohaa-coop-mod/zzzzzzzzzzzzzzzzz_coop_burn.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10",
+    "set coop_burn 2"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "street",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 45,
+    "dist": 500,
+    "h": 250,
+    "look_h": 40,
+    "abs": true,
+    "auto": true,
+    "tele": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteAI 0",
+    "set coop_fireIgniteZone 3",
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -5700",
+    "set coop_fireIgniteZ -31",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 4000,
+    "n": 6
+   },
+   "settle": 2000,
+   "clear": 3000
+  }
+ ]
+}
