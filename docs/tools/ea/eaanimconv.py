@@ -419,6 +419,16 @@ TURNS = {
     "crouch_r45": "5ec3fad2", "crouch_r90": "9b077010", "crouch_r180": "2f3d1385",
 }
 
+# [eatactic round 2] the Agony tactic (agony_tactic.cpp, DEFAULT.XBE 0x281f0; health state 0x16be0): a man hit at or
+# under 30 % of his health falls into agony and lies there (AGONY_IDLE) until a hit kills him. Clips from the fixed-fire
+# graph 9930d76b: the falls agony_b_FROM_crouch_aim_a / _FROM_stand_injured_aim_a, the AGONY_IDLE pair
+# (ChooseAgonyIdle), the hit while down (ChooseAgonyHitReact), and the get-up noncover_injured_stand_from_agonyB
+AGONY = {
+    "drop_crouch": ("d38e62a8", False), "drop_stand": ("b1b23e15", False),
+    "idle1": ("4f4ae434", True), "idle2": ("dfe928d6", True),
+    "hit": ("7e4aef91", False), "getup": ("12726837", False),
+}
+
 
 def aim_label(bank, skel, h):
     """'r<deg>_z<cm>' / 'l<deg>_z<cm>' of a gunner clip's first frame: the hands' yaw about the chest and their height"""
@@ -623,5 +633,14 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             skc, _ = convert_clip(bank, bank.clip(h), skel, bones, unturn=True)
             files["models/human/ea_%s/anim/turn_%s.skc" % (level, what)] = skc
             rows.append("ea_turn_%s\t\tanim/turn_%s.skc" % (what, what))
+        for what, (hx, loop) in (AGONY.items() if os.environ.get("EA_AGONY", "1") == "1" else ()):
+            h = int(hx, 16)
+            if h not in bank.clips:
+                continue
+            skc, _ = convert_clip(bank, bank.clip(h), skel, bones)
+            if loop:
+                skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+            files["models/human/ea_%s/anim/ag_%s.skc" % (level, what)] = skc
+            rows.append("ea_ag_%s\t\tanim/ag_%s.skc" % (what, what))
     log("eaanimconv: %d clips -> models/human/ea_%s/anim" % (len(rows), level))
     return "animations\n{\n\t$path models/human/ea_%s\n%s\n}\n" % (level, "\n".join("\t" + r for r in rows))
