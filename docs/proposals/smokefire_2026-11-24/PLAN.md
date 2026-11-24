@@ -478,6 +478,20 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
     camera or teleport. Neither the script camera nor a player move reaches the client on t1l2 under this harness;
     the fires did ignite (log). The indoor fill capture is fs14 instead: an m3l3 church interior, camera 420 u
     back.
+- **Round 4 (coordinator QA of fs14: church drowned in light, flames a white-hot slab):**
+  - `firelight r g b RADIUS flicker`: arg 4 is the RADIUS and arg 5 the flicker (`cg_commands.cpp` FireLight). Round 3
+    had scaled the flicker, not the light. Phase 0 radii were 545 u (m) / 798 u (l) at full colour, and fs14 also ran
+    on a pak from before the light cap. Now: colour x0.55, radius m 240 / l 320 outdoors and 180 / 260 indoors, at
+    most 3 lit fires (2 when the new one is indoors).
+  - Indoor flames (`*_in`, a roof within 320 u, decided once per fire): alpha x0.32, scale x0.72, spawn rate x0.6.
+    `tools/gen_fs_fire.py` now writes 8 tiks (m / l x outdoor / indoor x lit / unlit).
+  - fs22 church: the room stays readable, corners dark, the walls warm only near the fires, and the dark plume
+    visible under the roof. Where 4-5 fires overlap the flames still merge into one orange band (no longer white).
+  - Burning hand-off, `coop_burn 2` (now the default):
+    - fs22 put the fire at a manned MG gunner. `burning.scr` refused him every poll while firespread skipped him,
+      so he stood in the fire unharmed. Fixed: firespread skips only a man whose `flags["coop_burning"]` is set;
+      anyone burning.scr refuses keeps taking fire damage.
+    - fs23, a rifleman: `BURN ignite ent 825 fire` 3 s after the fire started, `BURN end ent 825 dead` 3 s later.
 
 ## 7. Texture sourcing and licences
 

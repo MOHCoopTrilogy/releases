@@ -9,8 +9,7 @@
 // Wind: coop_mod/wind.scr owns the map wind (coop_wind + level.coop_windYaw); spread is biased downwind of it.
 // Burning soldiers (coop_mod/burning.scr, BURNING.md): its burn_poll READS this file's registry (level.coop_fsN /
 // coop_fsState / coop_fsStage / coop_fsOrg - keep those names) and ignites enemies standing in m / l fires. While it runs
-// the living burn (level.coop_burnOn 2), fs_damage hands German AI to it and does not damage them itself; with
-// coop_burn 0 or 1 (corpses only - it never lights a living man) fs_damage keeps damaging them as before.
+// a man burns (flags coop_burning), fs_damage leaves him to it; anyone it refuses keeps taking fire damage here.
 //   coop_fireIgnite 1 + coop_fireIgniteX/Y/Z   dev only (coop_dev 1 or cheats): ignite there; the cvar resets to 0
 // Material: the existing `traced` command (world solid, mask 1) returns the hit surface's surfaceFlags - the BSP's own
 // surfaceparm. Flammable = grass / foliage (class 1) and wood / paper / carpet (class 2); untyped (0) = not. A per-map
@@ -232,6 +231,10 @@ fs_add local.org local.cls local.par local.src:{
 	level.coop_fsSmokeM[local.i] = NULL
 	level.coop_fsBad[local.i] = 0
 	level.coop_fsState[local.i] = 1
+	// indoors = a roof within 320 u: smaller, fainter flames, a short light, the long-life plume (fs14 church)
+	level.coop_fsIn[local.i] = 0
+	local.up = traced ( local.org + ( 0 0 16 ) ) ( local.org + ( 0 0 320 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
+	if( local.up["fraction"] < 1.0 && local.up["startSolid"] != 1 ){ level.coop_fsIn[local.i] = 1 }
 	if( local.cls == 1 ){
 		level.coop_fsGrow[local.i] = 6
 		level.coop_fsLife[local.i] = 22
@@ -295,13 +298,20 @@ fs_setStage local.i local.st:{
 		println( "^~^~^ FIRESPREAD out " + local.i )
 		end
 	}
-	// at most 3 fires carry a firelight (fs15: a street of lit fires overexposed the walls); the rest use the
-	// generated unlit copies (tools/gen_fs_fire.py *_nl). Stage changes re-decide, so light follows the live fires
+	// at most 3 fires carry a firelight, 2 if this one is indoors (fs15: a street of lit fires overexposed the walls;
+	// fs14: a church drowned in light); the rest use the generated unlit copies (tools/gen_fs_fire.py *_nl). Indoor
+	// fires use the *_in copies. Stage changes re-decide, so the light follows the live fires
 	local.tk = "models/emitters/coop_fire_s.tik"
 	if( local.st == "m" || local.st == "l" ){
-		local.tk = "models/emitters/coop_fs_fire_" + local.st + "_nl.tik"
-		if( level.coop_fsLit < 3 ){
-			local.tk = "models/emitters/coop_fs_fire_" + local.st + ".tik"
+		local.sfx = ""
+		local.cap = 3
+		if( level.coop_fsIn[local.i] == 1 ){
+			local.sfx = "_in"
+			local.cap = 2
+		}
+		local.tk = "models/emitters/coop_fs_fire_" + local.st + local.sfx + "_nl.tik"
+		if( level.coop_fsLit < local.cap ){
+			local.tk = "models/emitters/coop_fs_fire_" + local.st + local.sfx + ".tik"
 			level.coop_fsLit++
 			level.coop_fsLitF[local.i] = 1
 		}
@@ -327,8 +337,7 @@ fs_setStage local.i local.st:{
 	// smoke still, capped below the roof and building up twice as slowly, so the room needs the longer life
 	if( local.st == "l" && level.coop_fsSmoke[local.i] == NULL ){
 		local.sk = "models/emitters/coop_fs_smoke.tik"
-		local.up = traced ( level.coop_fsOrg[local.i] + ( 0 0 16 ) ) ( level.coop_fsOrg[local.i] + ( 0 0 320 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
-		if( local.up["fraction"] < 1.0 && local.up["startSolid"] != 1 ){
+		if( level.coop_fsIn[local.i] == 1 ){
 			local.sk = "models/emitters/coop_fs_smoke_in.tik"
 			println( "^~^~^ FIRESPREAD indoor " + local.i )
 		}
@@ -403,6 +412,14 @@ fs_manager:{
 				local.iy = float( getcvar( "coop_fireIgniteY" ) )
 				local.iz = float( getcvar( "coop_fireIgniteZ" ) )
 				local.v = ( local.ix local.iy local.iz )
+				// coop_fireIgniteAI 1: at the feet of the living German nearest that point instead (burning hand-off test)
+				if( getcvar( "coop_fireIgniteAI" ) == "1" ){
+					local.ga = waitthread fs_nearGerman local.v ( int( getcvar( "coop_fireIgniteAIskip" ) ) )
+					if( local.ga != NIL ){
+						println( "^~^~^ FIRESPREAD igniteAI " + local.ga.entnum + " at " + local.ga.origin )
+						local.v = local.ga.origin + ( 0 0 40 )
+					}
+				}
 				// coop_fireIgniteZone N: make a fuel zone of class N (3 = hay / crates) r 320 there first
 				local.zc = getcvar( "coop_fireIgniteZone" )
 				if( local.zc != "" && local.zc != "0" ){ waitthread zone local.v 320 ( int( local.zc ) ) }
@@ -474,9 +491,17 @@ fs_damage:{
 				local.a = level.coop_fsAct[local.j]
 				if( local.a == NULL || local.a == NIL ){ continue }
 				if( local.a.health <= 0 ){ continue }
-				// burning.scr runs the living burn: its burn_poll lights German AI standing in this fire, its death is
-				// the real MOD_ON_FIRE path - no second damage source here (BURNING.md; level.coop_burnOn is set by its init)
-				if( level.coop_burnOn == 2 && local.a.team == "german" ){ continue }
+				// burning.scr (BURNING.md): its burn_poll lights Germans standing in this fire; once he BURNS
+				// (flags coop_burning) it drives him to the real MOD_ON_FIRE death - no second damage source here. A man it
+				// refuses (manned gunner, scene actor, boss, crawler, dog, in water, coop_burn 0 / 1, the coop_burnMax cap)
+				// never burns and keeps taking this fire's damage (fs22: a gunner was refused every poll)
+				if( local.a.flags["coop_burning"] == 1 ){
+					if( local.a.flags["coop_fsHanded"] != 1 ){
+						local.a.flags["coop_fsHanded"] = 1
+						println( "^~^~^ FIRESPREAD handoff " + local.a.entnum + " to burning.scr" )
+					}
+					continue
+				}
 				local.in = waitthread fs_in local.o local.r local.a.origin
 				if( local.in != 1 ){ continue }
 				local.a damage $world ( local.dps * 0.5 ) $world local.a.origin ( 0 0 0 ) ( 0 0 1 ) 0 0 21 -1
@@ -557,3 +582,25 @@ fs_find local.v:{
 		}
 	}
 }end NIL
+
+// dev: the living German nearest local.v (burning.scr's actor list), NIL when none; local.skipGunner 1 = not a manned gunner
+fs_nearGerman local.v local.skipGunner:{
+	local.arr = level.coop_actorArray["german"]
+	if( local.arr == NIL ){ end NIL }
+	local.best = NIL
+	local.bd = 999999
+	for( local.i = 1; local.i <= local.arr.size; local.i++ ){
+		local.a = local.arr[local.i]
+		if( local.a == NULL || local.a == NIL ){ continue }
+		if( !( isAlive local.a ) ){ continue }
+		if( local.skipGunner == 1 ){
+			local.g = waitthread coop_mod/officer.scr::coop_isMannedGunner local.a
+			if( local.g == 1 ){ continue }
+		}
+		local.d = vector_length( local.a.origin - local.v )
+		if( local.d < local.bd ){
+			local.bd = local.d
+			local.best = local.a
+		}
+	}
+}end local.best
