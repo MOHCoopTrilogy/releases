@@ -158,6 +158,10 @@ if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_fixes_pak check - se
 # [smoke & fire 2026-11-24] SMOKE/FIRE COVERAGE GATE: every smoke and fire asset the shipped set can load is classified
 # upgraded / excluded (with a reason) / todo in docs/tools/assets/fx/fx_coverage.json, and every "upgraded" one must WIN
 # on pak order (fx_1025's grenade lost to hd_fxfix for nine releases unseen). Report: `fx_coverage.py report`.
+# [smoke & fire Phase 0, 2026-11-24] zzzzzzzzzzzzz_coop_fx.pk3 is GENERATED (pinned base + docs/tools/assets/fx/pak + repairs +
+# sprite sizes): check it matches its sources before the coverage gate reads it. Fix: python docs/tools/gen_fx_pak.py build
+python "C:\mohaa-coop-dev\docs\tools\gen_fx_pak.py" check
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_fx_pak check - run: python docs/tools/gen_fx_pak.py build" -ForegroundColor Red; exit 1 }
 python "C:\mohaa-coop-dev\docs\tools\fx_coverage.py" check
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by fx_coverage check - classify the new asset in docs/tools/assets/fx/fx_coverage.json, or fix the pak order" -ForegroundColor Red; exit 1 }
 # [user 2026-08-18] WIRING GATE: every exec resolves to a real file (exact case), every vstr

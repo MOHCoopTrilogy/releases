@@ -31,10 +31,9 @@ BASE_SHA256 = "9edb5e1b701f97cde71eeadf593fd6755b93630eba323188ab41c0e027ef3167"
 MANIFEST = os.path.join(HERE, "assets", "fx", "fx_pak_manifest.json")
 MOD = os.path.join(ROOT, "hzm-mohaa-coop-mod")
 PAK = os.path.join(MOD, "zzzzzzzzzzzzz_coop_fx.pk3")
-# [2026-11-24] Until the user signs off the Phase 0 look (the grenade/bazooka blasts change for every player), `build`
-# writes the STAGING copy, the mod tree keeps the v1.10.91 release pak, and build.ps1 does not run this check yet.
-# Sign-off: set STAGE = None, `build`, wire `check` into build.ps1, flip the 3 D1 rules in fx_coverage.json.
-STAGE = r"H:/hzm_work/smokefire/paks/zzzzzzzzzzzzz_coop_fx.pk3"
+# [2026-11-24] Phase 0 approved (coordinator, after v1.10.92): `build` writes the mod-tree pak, build.ps1 runs `check`,
+# the 3 D1 rules in fx_coverage.json are "upgraded". It ships with the smoke & fire update, not alone.
+STAGE = None
 # [2026-11-24] LAYERS: assets/fx/pak = the approved content (Phase 0, approved as staged). Later phases sit in their own
 # folder (assets/fx/pak_p1, ...) and are built ONLY with `--layer p1` into a separate staging copy, so unapproved art can
 # never ride along when the approved pak goes into the mod tree. Sign-off of a phase = move its folder's files into pak/.

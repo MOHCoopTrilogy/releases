@@ -1,6 +1,6 @@
 # Smoke and fire coverage (DERIVED - `python docs/tools/fx_coverage.py report`; do not edit)
 
-Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage.json`.
+Set: shipped v1.10.92 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage.json`.
 
 ## Totals
 
@@ -10,12 +10,12 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | disc missions | 0 | 0 | 2 | 0 |
 | dust/debris | 6 | 5 | 39 | 0 |
 | flak | 4 | 0 | 13 | 0 |
-| grenade | 1 | 6 | 18 | 0 |
+| grenade | 3 | 6 | 16 | 0 |
 | impacts | 0 | 5 | 39 | 0 |
 | map fire | 22 | 0 | 12 | 0 |
 | muzzle | 2 | 0 | 16 | 0 |
 | other smoke/fire (by content) | 3 | 2 | 30 | 0 |
-| rocket/shell | 2 | 9 | 8 | 0 |
+| rocket/shell | 3 | 9 | 7 | 0 |
 | set-piece blast | 13 | 2 | 33 | 0 |
 | smoke grenade | 1 | 1 | 5 | 0 |
 | smoke/steam | 4 | 2 | 27 | 0 |
@@ -30,14 +30,6 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 
 ## Defects seen (any status)
 
-- `tik:models/emitters/barracks_explosion.tik` (todo, winner Pak0.pk3): parens +2
-- `tik:models/fx/bh_dirt_hard.tik` (todo, winner zzzzzzzz_hd_fxfix.pk3): parens +1
-- `tik:models/fx/bh_dirt_lite.tik` (todo, winner zzzzzzzz_hd_fxfix.pk3): parens +1
-- `tik:models/fx/bh_mud_hard.tik` (todo, winner zzzzzzzz_hd_fxfix.pk3): parens +1
-- `tik:models/fx/bh_mud_lite.tik` (todo, winner zzzzzzzz_hd_fxfix.pk3): parens +1
-- `tik:models/fx/bh_wood_hard.tik` (todo, winner zzzzzzzz_hd_fxfix.pk3): parens +1
-- `tik:models/fx/bh_wood_lite.tik` (todo, winner zzzzzzzz_hd_fxfix.pk3): parens +1
-- `tik:models/fx/exp_flak_near_moving.tik` (todo, winner pak1.pk3): parens -1
 - `tik:models/fx/smokegrenadeexplosion.tik` (todo, winner pak1.pk3): missing $include models/fx/SmokeGrenadeExplosion_base.txt
 - `sprite:c47skytrain_fiery1` (todo, winner ): missing shader and image
 - `sprite:c47skytrain_fiery2` (todo, winner ): missing shader and image
@@ -45,10 +37,7 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 - `sprite:explosion1` (todo, winner ): missing shader and image
 - `sprite:explshock` (todo, winner ): missing shader and image
 - `sprite:explsmoke` (todo, winner ): missing shader and image
-- `sprite:generalfireball_01` (todo, winner pak1.pk3): draws 4.0x retail size
-- `sprite:puffystuff_light` (todo, winner pak1.pk3): draws 4.0x retail size
 - `sprite:sandstorm02` (todo, winner pak1.pk3): draws 4.0x retail size
-- `sprite:snowplume_k5` (todo, winner pak1.pk3): draws 4.0x retail size
 - `surface:bh_stone_fastpiece` (excluded, winner ): missing shader and image
 
 ## Every asset
@@ -94,12 +83,12 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/mortarburst_tree.tik` | artillery | todo | pak1.pk3 | sprites bridgecharge,snowplume_01,splinter1,splinter2...; lights 3 - retail look |
 | `tik:models/fx/mortarhit.tik` | artillery | todo | Pak0.pk3 | sprites ; surfaces mortarhit - retail look |
 | `tik:models/fx/nebelwerfer_exhaust.tik` | artillery | todo | pak1.pk3 | sprites puffystuff_dark,trainspark_01 - retail look |
-| `tik:models/emitters/mortar_concrete.tik` | artillery | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns chunkcrete.tik,concrete2.tik,rebarblock.tik; lights 5 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/mortar_dirt.tik` | artillery | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; lights 5 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/mortar_higgins.tik` | artillery | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns higgins_mushroom.tik; lights 5 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/mortar_snow.tik` | artillery | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; lights 5 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/mortar_tree.tik` | artillery | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns bh_wood_piece.tik,woodbeams.tik; lights 5 - fx_1025 (v1.10.37) |
-| `tik:models/fx/heavyshellexp_base.tik` | artillery | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/mortar_concrete.tik` | artillery | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns chunkcrete.tik,concrete2.tik,rebarblock.tik; lights 5 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/mortar_dirt.tik` | artillery | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; lights 5 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/mortar_higgins.tik` | artillery | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns higgins_mushroom.tik; lights 5 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/mortar_snow.tik` | artillery | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; lights 5 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/mortar_tree.tik` | artillery | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns bh_wood_piece.tik,woodbeams.tik; lights 5 - fx_1025 (v1.10.37) |
+| `tik:models/fx/heavyshellexp_base.tik` | artillery | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
 | `disc:ea:eafx` | disc missions | todo | (player's converted pak) | Euro Assault effect packages (docs/tools/ea/eafx.py) - built on the player's PC - modern visuals on the original's events (user 2026-11-24 'Yes modern'), PLAN Phase 4 / section 6; A/B coop_flDiscFx / coop_eaDiscFx |
 | `disc:fl:flpfx` | disc missions | todo | (player's converted pak) | Frontline particle systems (docs/tools/frontline/flpfx.py) - built on the player's PC - modern visuals on the original's events (user 2026-11-24 'Yes modern'), PLAN Phase 4 / section 6; A/B coop_flDiscFx / coop_eaDiscFx |
 | `tik:models/emitters/metaljibs_1.tik` | dust/debris | excluded | Pak0.pk3 | sprites ; spawns heavy_pipe.tik,ibeam_piece.tik - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
@@ -160,15 +149,15 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/exp_flak_near01.tik` | flak | todo | pak1.pk3 | sprites bh_snow_puff,vsssource - retail look |
 | `tik:models/fx/exp_flak_near02.tik` | flak | todo | pak1.pk3 | sprites bh_snow_puff,vsssource - retail look |
 | `tik:models/fx/exp_flak_near03.tik` | flak | todo | pak1.pk3 | sprites bh_snow_puff,vsssource - retail look |
-| `tik:models/fx/exp_flak_near_moving.tik` | flak | todo | pak1.pk3 | sprites c47skytrain_fiery1,c47skytrain_fiery2,flak_cloud01,flak_cloud03... - retail look |
+| `tik:models/fx/exp_flak_near_moving.tik` | flak | todo | zzzzzzzzzzzzz_coop_fx.pk3 | sprites c47skytrain_fiery1,c47skytrain_fiery2,flak_cloud01,flak_cloud03... - retail look |
 | `tik:models/fx/exp_flak_near_v2.tik` | flak | todo | pak1.pk3 | sprites c47skytrain_fiery1,c47skytrain_fiery2,flak_cloud01,flak_cloud03... - retail look |
 | `tik:models/fx/exp_flak_near_v3.tik` | flak | todo | pak1.pk3 | sprites c47skytrain_fiery1,c47skytrain_fiery2,flak_cloud01,flak_cloud03... - retail look |
 | `tik:models/fx/exp_flak_skybox.tik` | flak | todo | pak1.pk3 | sprites flakflash_skybox,flaksmoke_skybox - retail look |
 | `tik:models/fx/fx_miniaa.tik` | flak | todo | pak1.pk3 | sprites ; surfaces miniaa - retail look |
-| `tik:models/fx/exp_flak88.tik` | flak | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/exp_flak_far.tik` | flak | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/exp_flak_near.tik` | flak | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/fx_flak88_explosion.tik` | flak | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; spawns bp_debris1.tik,gas_mushroom_cloud.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/exp_flak88.tik` | flak | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/exp_flak_far.tik` | flak | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/exp_flak_near.tik` | flak | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/fx_flak88_explosion.tik` | flak | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; spawns bp_debris1.tik,gas_mushroom_cloud.tik; lights 4 - fx_1025 (v1.10.37) |
 | `tik:models/fx/deadlygrenadeexplosion.tik` | grenade | excluded | pak1.pk3 | sprites ; explosioneffect grenade - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/f1grenadeexplosion.tik` | grenade | excluded | pak1.pk3 | sprites ; explosioneffect grenade - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/grenexp_wood.tik` | grenade | excluded | Pak0.pk3 | sprites ; spawns bh_wood_piece.tik,wood_flap.tik,woodbeams.tik - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
@@ -178,7 +167,6 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/exp_grenade_gen.tik` | grenade | todo | pak1.pk3 | sprites vsssource - retail look |
 | `tik:models/fx/exp_grenade_snow.tik` | grenade | todo | pak1.pk3 | sprites vsssource - retail look |
 | `tik:models/fx/fx_grenade_explosion.tik` | grenade | todo | Pak0.pk3 | sprites explosion1,explshock,explsmoke; spawns explrock.tik,fx_spark.tik - retail look |
-| `tik:models/fx/grenexp_base.tik` | grenade | todo | zzzzzzzz_hd_fxfix.pk3 | sprites gren_boom,vsssource; lights 3 - PLAN D1: our copy loses to zzzzzzzz_hd_fxfix since v1.10.37; the fix is staged (gen_fx_pak.py -> H:/hzm_work/smokefire/paks), awaiting the user's look sign-off - then flip to upgraded/expect coop_fx |
 | `tik:models/fx/grenexp_carpet.tik` | grenade | todo | zzzzzzzz_hd_fxfix.pk3 | sprites dirtplume,explosed,mortar_dirthit,mortar_dirthit2; vss mist; spawns bh_metal_fastpiece.tik; lights 1 - retail look |
 | `tik:models/fx/grenexp_dirt.tik` | grenade | todo | zzzzzzzz_hd_fxfix.pk3 | sprites dirtplume,explosed,mortar_dirthit,mortar_dirthit2; vss mist; spawns bh_metal_fastpiece.tik; lights 1 - retail look |
 | `tik:models/fx/grenexp_fireball.tik` | grenade | todo | zzzzzzzz_hd_fxfix.pk3 | sprites explosed2,fire_ring,vsssource - retail look |
@@ -189,19 +177,20 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/grenexp_mud.tik` | grenade | todo | zzzzzzzz_hd_fxfix.pk3 | sprites dirtplume,explosed,mortar_dirthit,mortar_dirthit2; vss mist; spawns bh_metal_fastpiece.tik; lights 1 - retail look |
 | `tik:models/fx/grenexp_paper.tik` | grenade | todo | zzzzzzzz_hd_fxfix.pk3 | sprites explosed; vss mist; spawns bh_metal_fastpiece.tik; lights 1 - retail look |
 | `tik:models/fx/grenexp_sand.tik` | grenade | todo | zzzzzzzz_hd_fxfix.pk3 | sprites dirtplume,explosed,mortar_dirthit,mortar_dirthit2; vss mist; spawns bh_metal_fastpiece.tik; lights 1 - retail look |
-| `tik:models/fx/grenexp_snow.tik` | grenade | todo | zzzzzzzz_hd_fxfix.pk3 | sprites dirtplume,explosed,mortar_dirthit,mortar_dirthit2; vss mist; spawns bh_metal_fastpiece.tik; lights 1 - PLAN D1: our copy loses to zzzzzzzz_hd_fxfix since v1.10.37; the fix is staged (gen_fx_pak.py -> H:/hzm_work/smokefire/paks), awaiting the user's look sign-off - then flip to upgraded/expect coop_fx |
 | `tik:models/fx/grenexp_stone.tik` | grenade | todo | pak1.pk3 | sprites mortar_dirthit,mortar_snowhit,snowclump,vsssource_new; lights 3 - retail look |
 | `tik:models/fx/grenexp_water.tik` | grenade | todo | Pak0.pk3 | sprites explosed,oceanspray,water_g,waterplume; lights 4 - retail look |
 | `tik:models/fx/maingrenade.tik` | grenade | todo | pak1.pk3 | sprites grenadefire,snowplume_01; spawns grenadetrail.tik; explosioneffect grenade - retail look |
-| `tik:models/emitters/gren_exp.tik` | grenade | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/gren_exp.tik` | grenade | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/grenexp_base.tik` | grenade | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 grenade / bazooka / snow blast - now shipped from zzzzzzzzzzzzz_coop_fx.pk3 (gen_fx_pak.py; bug-11544) |
+| `tik:models/fx/grenexp_snow.tik` | grenade | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites coop_snowplume,gren_boom,mortar_snowhit,snowclump; lights 2 - fx_1025 grenade / bazooka / snow blast - now shipped from zzzzzzzzzzzzz_coop_fx.pk3 (gen_fx_pak.py; bug-11544) |
 | `tik:models/fx/bh_carpet_lite.tik` | impacts | excluded | Pak0.pk3 | sprites ; spawns bh_wood_piece.tik,bh_wood_puff.tik - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/bh_foliage_hard.tik` | impacts | excluded | Pak0.pk3 | sprites ; spawns bh_foliage_leaf.tik - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/bh_foliage_lite.tik` | impacts | excluded | Pak0.pk3 | sprites ; spawns bh_foliage_leaf.tik - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/bh_paper_lite.tik` | impacts | excluded | Pak0.pk3 | sprites  - no sprite, no volumetric smoke, spawns nothing (solid debris / model only) |
 | `tik:models/fx/fs_grass.tik` | impacts | excluded | Pak0.pk3 | sprites ; spawns bh_grass_piece.tik - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/bh_carpet_hard.tik` | impacts | todo | Pak0.pk3 | sprites ; vss bulletimpact; spawns bh_wood_piece.tik,bh_wood_puff.tik - retail look |
-| `tik:models/fx/bh_dirt_hard.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites bh_dirt_piece,dustdrop; lights 1 - retail look |
-| `tik:models/fx/bh_dirt_lite.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites bh_dirt_piece,dustdrop; lights 1 - retail look |
+| `tik:models/fx/bh_dirt_hard.tik` | impacts | todo | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,dustdrop; lights 1 - retail look |
+| `tik:models/fx/bh_dirt_lite.tik` | impacts | todo | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,dustdrop; lights 1 - retail look |
 | `tik:models/fx/bh_foliage_leaf.tik` | impacts | todo | Pak0.pk3 | sprites ; surfaces bh_foliage_leaf - retail look |
 | `tik:models/fx/bh_glass_hard.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites glass_small; spawns bh_stone_puff.tik - retail look |
 | `tik:models/fx/bh_glass_lite.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites glass_small; spawns bh_stone_puff.tik - retail look |
@@ -213,8 +202,8 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/bh_metal_fastpiece.tik` | impacts | todo | Pak0.pk3 | sprites ; surfaces bh_metal_fastpiece - retail look |
 | `tik:models/fx/bh_metal_hard.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites bh_metal_spark,corona_util,vsssource; vss bulletimpact; spawns bh_metal_fastpiece.tik; lights 2 - retail look |
 | `tik:models/fx/bh_metal_lite.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites bh_metal_spark,corona_util,vsssource; vss bulletimpact; spawns bh_metal_fastpiece.tik; lights 2 - retail look |
-| `tik:models/fx/bh_mud_hard.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites bh_dirt_piece,dustdrop; lights 1 - retail look |
-| `tik:models/fx/bh_mud_lite.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites bh_dirt_piece,dustdrop; lights 1 - retail look |
+| `tik:models/fx/bh_mud_hard.tik` | impacts | todo | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,dustdrop; lights 1 - retail look |
+| `tik:models/fx/bh_mud_lite.tik` | impacts | todo | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,dustdrop; lights 1 - retail look |
 | `tik:models/fx/bh_paper_hard.tik` | impacts | todo | Pak0.pk3 | sprites cardboard_light; vss bulletimpact; spawns bh_wood_puff.tik - retail look |
 | `tik:models/fx/bh_sand_hard.tik` | impacts | todo | pak1.pk3 | sprites bh_sand,vsssource; lights 2 - retail look |
 | `tik:models/fx/bh_sand_lite.tik` | impacts | todo | pak1.pk3 | sprites bh_sand,vsssource; lights 2 - retail look |
@@ -226,8 +215,8 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/bh_stone_puff.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites ; surfaces bh_stone_puff - retail look |
 | `tik:models/fx/bh_water_hard.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites bh_water_ring,vsssource2,waterplume; lights 5 - retail look |
 | `tik:models/fx/bh_water_lite.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites bh_water_ring,vsssource2,waterplume; lights 5 - retail look |
-| `tik:models/fx/bh_wood_hard.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites smokegrenade; spawns bh_wood_piece.tik,bh_wood_puff.tik; lights 1 - retail look |
-| `tik:models/fx/bh_wood_lite.tik` | impacts | todo | zzzzzzzz_hd_fxfix.pk3 | sprites smokegrenade; spawns bh_wood_piece.tik,bh_wood_puff.tik; lights 1 - retail look |
+| `tik:models/fx/bh_wood_hard.tik` | impacts | todo | zzzzzzzzzzzzz_coop_fx.pk3 | sprites smokegrenade; spawns bh_wood_piece.tik,bh_wood_puff.tik; lights 1 - retail look |
+| `tik:models/fx/bh_wood_lite.tik` | impacts | todo | zzzzzzzzzzzzz_coop_fx.pk3 | sprites smokegrenade; spawns bh_wood_piece.tik,bh_wood_puff.tik; lights 1 - retail look |
 | `tik:models/fx/bh_wood_piece.tik` | impacts | todo | Pak0.pk3 | sprites ; surfaces bh_wood_piece - retail look |
 | `tik:models/fx/bh_wood_puff.tik` | impacts | todo | Pak0.pk3 | sprites ; surfaces bh_wood_puff - retail look |
 | `tik:models/fx/bh_wood_puff_simple.tik` | impacts | todo | pak1.pk3 | sprites ; surfaces bh_wood_puff_simple - retail look |
@@ -253,25 +242,25 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/emitters/coop_fin_fire_big.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_fin_flame,cfx_fin_flame_b,cfx_puff; lights 2 - mod's own effect (gun smoke, screens, finale fires, plane trail, dust veils) |
 | `tik:models/emitters/coop_fin_fire_m.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_fin_flame,cfx_fin_flame_b,cfx_puff; lights 2 - mod's own effect (gun smoke, screens, finale fires, plane trail, dust veils) |
 | `tik:models/emitters/coop_fin_fire_s.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_fin_flame,cfx_fin_flame_b,cfx_puff; lights 1 - mod's own effect (gun smoke, screens, finale fires, plane trail, dust veils) |
-| `tik:models/emitters/coop_fire_l.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/coop_fire_m.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/coop_fire_s.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/fancyfire.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/fire.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/fireandsmoke.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; surfaces fire_back,fire_front,fire_middle; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/firefill.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/firegood.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/firesmoke.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/inferno.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/residual_fire.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/t2l4_fire.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/tehao_cheapfire.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/tehao_fire.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; surfaces transparency; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/tehao_firesmoke.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/tehao_firesmoke_long.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/tehao_firesmoke_superlong.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
-| `tik:models/fx/sustainedfire.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/fx/t2l4_fire.tik` | map fire | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/coop_fire_l.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/coop_fire_m.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/coop_fire_s.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/fancyfire.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/fire.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/fireandsmoke.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; surfaces fire_back,fire_front,fire_middle; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/firefill.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/firegood.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/firesmoke.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/inferno.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/residual_fire.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/t2l4_fire.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/tehao_cheapfire.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/tehao_fire.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; surfaces transparency; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/tehao_firesmoke.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/tehao_firesmoke_long.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/tehao_firesmoke_superlong.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/fx/sustainedfire.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/fx/t2l4_fire.tik` | map fire | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
 | `tik:models/fx/garandsmoke.tik` | muzzle | todo | pak1.pk3 | sprites vsssource; lights 3 - retail look |
 | `tik:models/fx/snipesmoke.tik` | muzzle | todo | Pak0.pk3 | sprites vsssource; lights 3 - retail look |
 | `tik:models/fx/tankcanon.tik` | muzzle | todo | pak1.pk3 | sprites bridgecharge - retail look |
@@ -322,9 +311,9 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/truckslide_push.tik` | other smoke/fire (by content) | todo | pak1.pk3 | sprites enginesmoke_01 - retail look |
 | `tik:models/fx/truckslide_push2.tik` | other smoke/fire (by content) | todo | pak1.pk3 | sprites snowplume_01; lights 1 - retail look |
 | `tik:models/fx/waterhelper.tik` | other smoke/fire (by content) | todo | Pak0.pk3 | sprites explosed,oceanspray,water_drop1,water_g - retail look |
-| `tik:models/fx/exp_dynamic1.tik` | other smoke/fire (by content) | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/exp_dynamic2.tik` | other smoke/fire (by content) | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/exp_general.tik` | other smoke/fire (by content) | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/exp_dynamic1.tik` | other smoke/fire (by content) | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/exp_dynamic2.tik` | other smoke/fire (by content) | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/exp_general.tik` | other smoke/fire (by content) | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
 | `tik:models/fx/bazookaexplosion.tik` | rocket/shell | excluded | zzzzzzzz_hd_fxfix.pk3 | sprites ; explosioneffect bazooka - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/bazookaexplosion_dm.tik` | rocket/shell | excluded | zzzzzzzz_hd_fxfix.pk3 | sprites ; explosioneffect bazooka - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/explosionkingtigershell.tik` | rocket/shell | excluded | zzzzzz-HRRTM_Pak4_Weapons.pk3 | sprites ; explosioneffect bazooka - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
@@ -334,7 +323,6 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/explosiontigershell.tik` | rocket/shell | excluded | zzzzzz-HRRTM_Pak4_Weapons.pk3 | sprites ; explosioneffect bazooka - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/scriptbazookaexplosion.tik` | rocket/shell | excluded | Pak0.pk3 | sprites ; explosioneffect bazooka - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/tankshellexplosion.tik` | rocket/shell | excluded | Pak0.pk3 | sprites ; explosioneffect bazooka - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
-| `tik:models/fx/bazookaexp_base.tik` | rocket/shell | todo | zzzzzzzz_hd_fxfix.pk3 | sprites gren_boom,vsssource; lights 3 - PLAN D1: our copy loses to zzzzzzzz_hd_fxfix since v1.10.37; the fix is staged (gen_fx_pak.py -> H:/hzm_work/smokefire/paks), awaiting the user's look sign-off - then flip to upgraded/expect coop_fx |
 | `tik:models/fx/bazookaexp_dirt.tik` | rocket/shell | todo | pak1.pk3 | sprites bh_snow_puff,mortar_dirthit,snowclump,vsssource_new; spawns mortar_dirt_dustcloud.tik - retail look |
 | `tik:models/fx/bazookaexp_snow.tik` | rocket/shell | todo | pak1.pk3 | sprites bh_snow_puff,mortar_dirthit,mortar_snowhit,snowclump... - retail look |
 | `tik:models/fx/bazookaexp_stone.tik` | rocket/shell | todo | pak1.pk3 | sprites bridgecharge,puffystuff_light,thrownstone2; spawns fx_smoketrail_concrete.tik,fx_smoketrail_concrete_big.tik - retail look |
@@ -343,10 +331,11 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/tankexp_snow.tik` | rocket/shell | todo | pak1.pk3 | sprites bh_snow_puff,mortar_snowhit; spawns mortar_snow_cloud.tik - retail look |
 | `tik:models/fx/tankexp_stone.tik` | rocket/shell | todo | pak1.pk3 | sprites bridgecharge,puffystuff_light,thrownstone2; spawns fx_smoketrail_concrete.tik,fx_smoketrail_concrete_big.tik - retail look |
 | `tik:models/emitters/rocketgood.tik` | rocket/shell | upgraded | zzzzzz_co-op_hzm_mod_assets_tex.pk3 | sprites fire_ring2,vsssource - mod's own effect (gun smoke, screens, finale fires, plane trail, dust veils) |
-| `tik:models/fx/tankexp_base.tik` | rocket/shell | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/bazookaexp_base.tik` | rocket/shell | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 grenade / bazooka / snow blast - now shipped from zzzzzzzzzzzzz_coop_fx.pk3 (gen_fx_pak.py; bug-11544) |
+| `tik:models/fx/tankexp_base.tik` | rocket/shell | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
 | `tik:models/emitters/roof_popper.tik` | set-piece blast | excluded | Pak0.pk3 | sprites ; spawns roof_popper2.tik,wood_brace.tik,wood_latice.tik - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
 | `tik:models/fx/explosionfoliage.tik` | set-piece blast | excluded | pak1.pk3 | sprites ; spawns bh_foliage_leaf.tik - wrapper - its look is the tiks / explosion effect it spawns (each listed on its own row) |
-| `tik:models/emitters/barracks_explosion.tik` | set-piece blast | todo | Pak0.pk3 | sprites air_explosion,vsssource,vsssource2; spawns metal_section.tik - retail look |
+| `tik:models/emitters/barracks_explosion.tik` | set-piece blast | todo | zzzzzzzzzzzzz_coop_fx.pk3 | sprites air_explosion,vsssource,vsssource2; spawns metal_section.tik - retail look |
 | `tik:models/emitters/cinematics_camexplosion.tik` | set-piece blast | todo | pak1.pk3 | sprites bridgecharge,burst,puffystuff_light,thrownstone2; lights 1 - retail look |
 | `tik:models/emitters/cinematics_explosion01.tik` | set-piece blast | todo | pak1.pk3 | sprites grndblst1,tehaosmoke_light,thrownstone2; spawns cinematics_smoketrail.tik - retail look |
 | `tik:models/emitters/cinematics_explosion02.tik` | set-piece blast | todo | pak1.pk3 | sprites cinematicexplosion_02 - retail look |
@@ -379,19 +368,19 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/gas_mushroom_column.tik` | set-piece blast | todo | Pak0.pk3 | sprites vsssource - retail look |
 | `tik:models/fx/roof_banger.tik` | set-piece blast | todo | Pak0.pk3 | sprites bh_dirt_piece,grndblst1,mortar_dirthit,vsssource; spawns explosion_mine_shockwave.tik; lights 1 - retail look |
 | `tik:models/fx/wall_exploder.tik` | set-piece blast | todo | Pak0.pk3 | sprites air_explosion,bh_stone_piece,fire_ring; spawns crate-jib-chunk.tik - retail look |
-| `tik:models/emitters/explosion_bombdirt.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns explosion_bombdirt_shockwave.tik; lights 5 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/explosion_bombmetalwall.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/explosion_bombwall.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/explosion_bridge.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/explosion_mine.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; spawns explosion_mine_shockwave.tik; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/tehao_bridgeexplosion.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns fx_smoketrail_concrete.tik; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/tehao_explosionwall.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; surfaces transparency; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/coop_blast_air.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/coop_blast_l.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/coop_blast_m.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/coop_blast_s.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/coop_blast_xl.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/fx_explosion.tik` | set-piece blast | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/explosion_bombdirt.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns explosion_bombdirt_shockwave.tik; lights 5 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/explosion_bombmetalwall.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/explosion_bombwall.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/explosion_bridge.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/explosion_mine.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; spawns explosion_mine_shockwave.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/tehao_bridgeexplosion.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns fx_smoketrail_concrete.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/tehao_explosionwall.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; surfaces transparency; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/coop_blast_air.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/coop_blast_l.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/coop_blast_m.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/coop_blast_s.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/coop_blast_xl.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/fx_explosion.tik` | set-piece blast | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
 | `tik:models/emitters/coop_smokescreen.tik` | smoke grenade | excluded | zzzzzz_co-op_hzm_mod_assets_tex.pk3 | sprites vsssource; lights 1 - Omaha only (m3l1a smoke barrage) - user 2026-11-24: Omaha stays excluded |
 | `tik:models/fx/m18_smoke_grenadeexplosion.tik` | smoke grenade | todo | pak1.pk3 | sprites ; surfaces m18_smoke_gren - retail look |
 | `tik:models/fx/nebelhandgranateexplosion.tik` | smoke grenade | todo | pak1.pk3 | sprites smokegrenade_german; surfaces germ_smoke_gren; lights 1 - retail look |
@@ -428,10 +417,10 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/trainsmoke.tik` | smoke/steam | todo | pak1.pk3 | sprites vsssource - retail look |
 | `tik:models/fx/trainsteam_collision.tik` | smoke/steam | todo | pak1.pk3 | sprites vsssource - retail look |
 | `tik:models/fx/trucksteam.tik` | smoke/steam | todo | pak1.pk3 | sprites puffystuff_dark,snowplume_01 - retail look |
-| `tik:models/emitters/coop_smokecol.tik` | smoke/steam | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/debris_smoke.tik` | smoke/steam | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/norbigstacksmoke.tik` | smoke/steam | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/tehao_thicksmoke.tik` | smoke/steam | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/coop_smokecol.tik` | smoke/steam | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/debris_smoke.tik` | smoke/steam | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/norbigstacksmoke.tik` | smoke/steam | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/tehao_thicksmoke.tik` | smoke/steam | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_puff; lights 1 - fx_1025 (v1.10.37) |
 | `tik:models/emitters/adamspark.tik` | sparks | todo | Pak0.pk3 | sprites corona_reg,vsssource; spawns bh_metal_fastpiece.tik - retail look |
 | `tik:models/emitters/cinematics_shootsparks.tik` | sparks | todo | pak1.pk3 | sprites shootsparks; spawns cinematics_smoketrail.tik - retail look |
 | `tik:models/emitters/electric_arc.tik` | sparks | todo | Pak0.pk3 | sprites electric - retail look |
@@ -498,10 +487,10 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `sprite:flak_cloud04` | sprites | todo | pak1.pk3 | flak; 128 px, 1 fr, blend; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:flakflash_skybox` | sprites | todo | pak1.pk3 | flak; 64 px, 1 fr, alphaadd; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:flaksmoke_skybox` | sprites | todo | pak1.pk3 | flak; 64 px, 1 fr, blend; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
-| `sprite:generalfireball_01` | sprites | todo | pak1.pk3 | other smoke/fire (by content); 512 px, 1 fr, alphaadd; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
+| `sprite:generalfireball_01` | sprites | todo | zzzzzzzzzzzzz_coop_fx.pk3 | other smoke/fire (by content); 512 px x0.25, 1 fr, alphaadd; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:generalspark_01` | sprites | todo | pak1.pk3 | other smoke/fire (by content); 32 px, 1 fr, alphaadd; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:glass_small` | sprites | todo | pak1.pk3 | dust/debris/impacts; 32 px, 1 fr, blend; img zzzzzz_hd_fx.pk3 - retail sprite (an HD upscale alone is still todo) |
-| `sprite:gren_boom` | sprites | todo | pak1.pk3 | artillery/grenade/rocket/shell; 256 px, 34 fr, add; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
+| `sprite:gren_boom` | sprites | todo | pak1.pk3 | artillery/grenade; 256 px, 34 fr, add; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:gren_explosion` | sprites | todo | zzzzzzzzzz_coop_hd_discstock.pk3 | map fire/muzzle/set-piece blast/vehicle/aircraft; 128 px x0.5, 15 fr, add; img zzzzzz_hd_fx.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:grenadefire` | sprites | todo | pak1.pk3 | flak/grenade/rocket/shell; 128 px, 1 fr, alphaadd; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:grndblst1` | sprites | todo | pak1.pk3 | set-piece blast/vehicle/aircraft; 64 px, 1 fr, gl_src_alpha gl_one; img zzzzzz_hd_fx.pk3 - retail sprite (an HD upscale alone is still todo) |
@@ -513,7 +502,7 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `sprite:muzzlecharge_02` | sprites | todo | pak1.pk3 | muzzle; 128 px, 1 fr, alphaadd; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:oceanspray` | sprites | todo | pak1.pk3 | grenade/other smoke/fire (by content)/set-piece blast/smoke/steam; 64 px, 1 fr, blend; img zzzzzz_hd_fx.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:puffystuff_dark` | sprites | todo | zzzzzzzzzz_coop_hd_discstock.pk3 | artillery/flak/muzzle/rocket/shell/set-piece blast/smoke/steam/vehicle/aircraft; 512 px x0.25, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
-| `sprite:puffystuff_light` | sprites | todo | pak1.pk3 | artillery/muzzle/rocket/shell/set-piece blast/vehicle/aircraft; 512 px, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
+| `sprite:puffystuff_light` | sprites | todo | zzzzzzzzzzzzz_coop_fx.pk3 | artillery/muzzle/rocket/shell/set-piece blast/vehicle/aircraft; 512 px x0.25, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:sandstorm01` | sprites | todo | zzzzzzzzzz_coop_hd_discstock.pk3 | dust/debris/set-piece blast; 256 px x0.25, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:sandstorm02` | sprites | todo | pak1.pk3 | dust/debris; 256 px, 1 fr, gl_src_alpha gl_one_minus_src_alpha; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:sandstorm_gust` | sprites | todo | pak1.pk3 | dust/debris; 64 px, 1 fr, blend; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
@@ -525,7 +514,7 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `sprite:snowclump` | sprites | todo | pak1.pk3 | artillery/dust/debris/grenade/impacts/other smoke/fire (by content)/rocket/shell; 16 px, 1 fr, blend; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:snowplume_01` | sprites | todo | zzzzzzzzzz_coop_hd_discstock.pk3 | artillery/dust/debris/flak/grenade/muzzle/other smoke/fire (by content)/set-piece blast/smoke/steam/vehicle/aircraft; 256 px x0.25, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:snowplume_02` | sprites | todo | pak1.pk3 | artillery/other smoke/fire (by content); 64 px, 1 fr, blend; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
-| `sprite:snowplume_k5` | sprites | todo | pak1.pk3 | muzzle; 256 px, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
+| `sprite:snowplume_k5` | sprites | todo | zzzzzzzzzzzzz_coop_fx.pk3 | muzzle; 256 px x0.25, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:splinter1` | sprites | todo | pak1.pk3 | artillery; 32 px, 1 fr, blend; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:splinter2` | sprites | todo | pak1.pk3 | artillery; 32 px, 1 fr, blend; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:stonechip` | sprites | todo | pak1.pk3 | grenade/impacts; 16 px, 1 fr, -; img zzzzzz_hd_fx.pk3 - retail sprite (an HD upscale alone is still todo) |
@@ -549,17 +538,17 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `sprite:waterplume` | sprites | todo | zzzzzzzzzz_coop_hd_discstock.pk3 | grenade/impacts/set-piece blast; 256 px x0.5, 1 fr, blend; img zzzzzz_hd_fx.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:willys_dirt` | sprites | todo | pak1.pk3 | dust/debris; 256 px, 1 fr, gl_src_alpha gl_one_minus_src_alpha; img pak1.pk3 - retail sprite (an HD upscale alone is still todo) |
 | `sprite:willys_dust` | sprites | todo | zzzzzzzzzz_coop_hd_discstock.pk3 | dust/debris; 512 px x0.25, 1 fr, gl_src_alpha gl_one_minus_src_alpha; img zzzzzzzzzz_coop_hd_discstock.pk3 - retail sprite (an HD upscale alone is still todo) |
-| `sprite:cfx_dust` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | artillery/set-piece blast; 256 px, 24 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
-| `sprite:cfx_ember` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | artillery/flak/grenade/map fire/other smoke/fire (by content)/rocket/shell/set-piece blast/vehicle/aircraft; 32 px, 1 fr, add; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
+| `sprite:cfx_dust` | sprites | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | artillery/set-piece blast; 256 px, 24 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
+| `sprite:cfx_ember` | sprites | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | artillery/flak/grenade/map fire/other smoke/fire (by content)/rocket/shell/set-piece blast/vehicle/aircraft; 32 px, 1 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
 | `sprite:cfx_fin_flame` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | map fire; 256 px, 26 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
 | `sprite:cfx_fin_flame_b` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | map fire; 256 px, 26 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
-| `sprite:cfx_fire_fb` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | artillery/flak/grenade/other smoke/fire (by content)/set-piece blast/vehicle/aircraft; 512 px, 36 fr, add; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
-| `sprite:cfx_fire_tk` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | artillery/rocket/shell/set-piece blast/vehicle/aircraft; 512 px, 40 fr, add; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
-| `sprite:cfx_flame` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | map fire/vehicle/aircraft; 256 px, 26 fr, add; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
-| `sprite:cfx_puff` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | artillery/flak/grenade/map fire/other smoke/fire (by content)/rocket/shell/set-piece blast/smoke/steam/vehicle/aircraft; 256 px, 16 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
-| `sprite:cfx_smoke_fb` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | artillery/flak/grenade/other smoke/fire (by content)/set-piece blast/vehicle/aircraft; 256 px, 40 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
-| `sprite:cfx_smoke_tk` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | artillery/rocket/shell/set-piece blast/vehicle/aircraft; 256 px, 32 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
-| `sprite:coop_snowplume` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | impacts; 64 px, 1 fr, blend; img pak1.pk3 - our own flipbook / sprite |
+| `sprite:cfx_fire_fb` | sprites | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | artillery/flak/grenade/other smoke/fire (by content)/rocket/shell/set-piece blast/vehicle/aircraft; 512 px, 36 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
+| `sprite:cfx_fire_tk` | sprites | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | artillery/rocket/shell/set-piece blast/vehicle/aircraft; 512 px, 40 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
+| `sprite:cfx_flame` | sprites | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | map fire/vehicle/aircraft; 256 px, 26 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
+| `sprite:cfx_puff` | sprites | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | artillery/flak/grenade/map fire/other smoke/fire (by content)/rocket/shell/set-piece blast/smoke/steam/vehicle/aircraft; 256 px, 16 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
+| `sprite:cfx_smoke_fb` | sprites | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | artillery/flak/grenade/other smoke/fire (by content)/rocket/shell/set-piece blast/vehicle/aircraft; 256 px, 40 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
+| `sprite:cfx_smoke_tk` | sprites | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | artillery/rocket/shell/set-piece blast/vehicle/aircraft; 256 px, 32 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3 - our own flipbook / sprite |
+| `sprite:coop_snowplume` | sprites | upgraded | zzzzzz_co-op_hzm_mod_code.pk3 | grenade/impacts; 64 px, 1 fr, blend; img pak1.pk3 - our own flipbook / sprite |
 | `surface:bazookashell` | surfaces | excluded | zzzzzz-HRRTM_Pak4_Weapons.pk3 | artillery; 2048 px, 1 fr, -; img zzzzzzzzzz_coop_hd_m3l1a.pk3 - model skin (grenade body, holder, debris), not an effect surface |
 | `surface:bh_foliage_leaf` | surfaces | excluded | pak1.pk3 | impacts; 32 px, 1 fr, blend; img Pak0.pk3 - model skin (grenade body, holder, debris), not an effect surface |
 | `surface:bh_grass_piece` | surfaces | excluded | pak1.pk3 | impacts; 8 px, 1 fr, blend; img zzzzzz_hd_fx.pk3 - model skin (grenade body, holder, debris), not an effect surface |
@@ -636,18 +625,18 @@ Set: shipped v1.10.91 (69 paks). Status rules: `docs/tools/assets/fx/fx_coverage
 | `tik:models/fx/supplytruck_dmg.tik` | vehicle/aircraft | todo | pak1.pk3 | sprites enginesmoke_01,snowplume_01 - retail look |
 | `tik:models/fx/veltro_explode2.tik` | vehicle/aircraft | todo | pak1.pk3 | sprites gren_explosion,vsssource; spawns gas_mushroom_cloud.tik - retail look |
 | `tik:models/emitters/coop_planesmoke_trail.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tex.pk3 | sprites campfire_01,tehaosmoke_dark,tehaosmoke_light - mod's own effect (gun smoke, screens, finale fires, plane trail, dust veils) |
-| `tik:models/emitters/coop_wreck.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/coop_wreck_lo.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_flame,cfx_puff; lights 1 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/coop_wreck_pops.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites cfx_ember,cfx_fire_fb; lights 3 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/explosion_tank.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns explosion_tank_sideplume.tik; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/emitters/explosion_tank2.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns higgins_mushroom.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/coop_wreck.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_flame,cfx_puff; lights 2 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/coop_wreck_lo.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_flame,cfx_puff; lights 1 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/coop_wreck_pops.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites cfx_ember,cfx_fire_fb; lights 3 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/explosion_tank.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns explosion_tank_sideplume.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/emitters/explosion_tank2.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns higgins_mushroom.tik; lights 4 - fx_1025 (v1.10.37) |
 | `tik:models/fx/coop_tank_explosion.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tex.pk3 | sprites air_explosion,explosed,vsssource; spawns ibeam_piece.tik - mod's own effect (gun smoke, screens, finale fires, plane trail, dust veils) |
-| `tik:models/fx/exp_tank_gen.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/exp_truck.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/fx_bike_explosion.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; spawns bp_debris1.tik,ibeam_piece.tik; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/fx_stuka_explosion.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns bp_debris1.tik,exp_dynamic2.tik; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/fx_tank_explosion.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns ibeam_piece.tik; lights 4 - fx_1025 (v1.10.37) |
-| `tik:models/fx/fx_truck_explosion.tik` | vehicle/aircraft | upgraded | zzzzzz_co-op_hzm_mod_assets_tey.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns bp_debris1.tik,gas_mushroom_cloud.tik,heavy_pipe.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/exp_tank_gen.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/exp_truck.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/fx_bike_explosion.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; spawns bp_debris1.tik,ibeam_piece.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/fx_stuka_explosion.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns bp_debris1.tik,exp_dynamic2.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/fx_tank_explosion.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns ibeam_piece.tik; lights 4 - fx_1025 (v1.10.37) |
+| `tik:models/fx/fx_truck_explosion.tik` | vehicle/aircraft | upgraded | zzzzzzzzzzzzz_coop_fx.pk3 | sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns bp_debris1.tik,gas_mushroom_cloud.tik,heavy_pipe.tik; lights 4 - fx_1025 (v1.10.37) |
 | `vss:bulletimpact` | volumetric smoke | todo |  | renders VSSSource.spr / VSSSource2.spr (cg_volumetricsmoke.cpp:1167) - volumetric smoke type - PLAN Phase 1.2 |
 | `vss:fire` | volumetric smoke | todo |  | renders VSSSource.spr / VSSSource2.spr (cg_volumetricsmoke.cpp:1167) - volumetric smoke type - PLAN Phase 1.2 |
 | `vss:greasefire` | volumetric smoke | todo |  | renders VSSSource.spr / VSSSource2.spr (cg_volumetricsmoke.cpp:1167) - volumetric smoke type - PLAN Phase 1.2 |

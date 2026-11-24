@@ -23,8 +23,9 @@
     },
     {
       "match": "^tik:models/fx/(grenexp_base|bazookaexp_base|grenexp_snow)\\.tik$",
-      "status": "todo",
-      "reason": "PLAN D1: our copy loses to zzzzzzzz_hd_fxfix since v1.10.37; the fix is staged (gen_fx_pak.py -> H:/hzm_work/smokefire/paks), awaiting the user's look sign-off - then flip to upgraded/expect coop_fx"
+      "status": "upgraded",
+      "reason": "fx_1025 grenade / bazooka / snow blast - now shipped from zzzzzzzzzzzzz_coop_fx.pk3 (gen_fx_pak.py; bug-11544)",
+      "expect": "zzzzzzzzzzzzz_coop_fx"
     },
     {
       "match": "^tik:models/(emitters/(coop_fire_[lms]|coop_smokecol|coop_wreck|coop_wreck_lo|coop_wreck_pops|debris_smoke|explosion_bombdirt|explosion_bombmetalwall|explosion_bombwall|explosion_bridge|explosion_mine|explosion_tank|explosion_tank2|fancyfire|fire|fireandsmoke|firefill|firegood|firesmoke|gren_exp|inferno|mortar_concrete|mortar_dirt|mortar_higgins|mortar_snow|mortar_tree|norbigstacksmoke|residual_fire|t2l4_fire|tehao_fire|tehao_bridgeexplosion|tehao_cheapfire|tehao_explosionwall|tehao_firesmoke|tehao_firesmoke_long|tehao_firesmoke_superlong|tehao_thicksmoke)|fx/(bazookaexp_base|coop_blast_air|coop_blast_l|coop_blast_m|coop_blast_s|coop_blast_xl|exp_truck|exp_dynamic1|exp_dynamic2|exp_flak88|exp_flak_far|exp_flak_near|exp_general|exp_tank_gen|fx_bike_explosion|fx_explosion|fx_flak88_explosion|fx_stuka_explosion|fx_tank_explosion|fx_truck_explosion|grenexp_base|heavyshellexp_base|sustainedfire|t2l4_fire|tankexp_base))\\.tik$",

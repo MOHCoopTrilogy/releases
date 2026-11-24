@@ -29,19 +29,18 @@
 },
 {
 "chain": [
-"Pak0.pk3"
+"Pak0.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites air_explosion,vsssource,vsssource2; spawns metal_section.tik",
 "family": "set-piece blast",
-"health": [
-"parens +2"
-],
+"health": [],
 "id": "tik:models/emitters/barracks_explosion.tik",
 "kind": "tik",
 "reason": "retail look",
 "status": "todo",
-"winkind": "retail",
-"winner": "Pak0.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -535,7 +534,8 @@
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -545,11 +545,12 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -559,11 +560,12 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -573,7 +575,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -605,7 +607,8 @@
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_puff; lights 1",
 "family": "smoke/steam",
@@ -615,7 +618,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -633,7 +636,8 @@
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "vehicle/aircraft",
@@ -643,11 +647,12 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_flame,cfx_puff; lights 1",
 "family": "vehicle/aircraft",
@@ -657,11 +662,12 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_fire_fb; lights 3",
 "family": "vehicle/aircraft",
@@ -671,7 +677,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -704,7 +710,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_puff; lights 1",
 "family": "smoke/steam",
@@ -714,7 +721,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -761,7 +768,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns explosion_bombdirt_shockwave.tik; lights 5",
 "family": "set-piece blast",
@@ -771,12 +779,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "set-piece blast",
@@ -786,12 +795,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "set-piece blast",
@@ -801,13 +811,14 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4",
 "family": "set-piece blast",
@@ -817,7 +828,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -837,7 +848,8 @@
 "chain": [
 "Pak0.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; spawns explosion_mine_shockwave.tik; lights 4",
 "family": "set-piece blast",
@@ -847,7 +859,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -869,7 +881,8 @@
 "Pak0.pk3",
 "pak1.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns explosion_tank_sideplume.tik; lights 4",
 "family": "vehicle/aircraft",
@@ -879,12 +892,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "zzzzzz_co-op_hzm_mod_assets_tex.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns higgins_mushroom.tik; lights 4",
 "family": "vehicle/aircraft",
@@ -894,7 +908,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -914,7 +928,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -924,12 +939,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -939,12 +955,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; surfaces fire_back,fire_front,fire_middle; lights 2",
 "family": "map fire",
@@ -954,7 +971,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -973,7 +990,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -983,7 +1001,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1002,7 +1020,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -1012,7 +1031,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1031,7 +1050,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_puff; lights 1",
 "family": "map fire",
@@ -1041,7 +1061,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1133,7 +1153,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "grenade",
@@ -1143,7 +1164,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1204,7 +1225,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -1214,7 +1236,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1388,7 +1410,8 @@
 "chain": [
 "pak1.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns chunkcrete.tik,concrete2.tik,rebarblock.tik; lights 5",
 "family": "artillery",
@@ -1398,14 +1421,15 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
 "pak1.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; lights 5",
 "family": "artillery",
@@ -1415,7 +1439,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1493,7 +1517,8 @@
 "chain": [
 "Pak0.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns higgins_mushroom.tik; lights 5",
 "family": "artillery",
@@ -1503,13 +1528,14 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "pak1.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; lights 5",
 "family": "artillery",
@@ -1519,7 +1545,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1709,7 +1735,8 @@
 "chain": [
 "pak1.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_dust,cfx_ember,cfx_fire_fb...; spawns bh_wood_piece.tik,woodbeams.tik; lights 5",
 "family": "artillery",
@@ -1719,7 +1746,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1766,7 +1793,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_puff; lights 1",
 "family": "smoke/steam",
@@ -1776,7 +1804,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -1879,7 +1907,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -1889,7 +1918,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2063,7 +2092,8 @@
 "chain": [
 "pak1.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -2073,7 +2103,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2106,7 +2136,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns fx_smoketrail_concrete.tik; lights 4",
 "family": "set-piece blast",
@@ -2116,7 +2147,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2149,7 +2180,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -2159,7 +2191,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2192,7 +2224,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; surfaces transparency; lights 4",
 "family": "set-piece blast",
@@ -2202,7 +2235,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2221,7 +2254,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; surfaces transparency; lights 2",
 "family": "map fire",
@@ -2231,12 +2265,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_puff; lights 1",
 "family": "map fire",
@@ -2246,7 +2281,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2265,7 +2300,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_puff; lights 1",
 "family": "map fire",
@@ -2275,12 +2311,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_puff; lights 1",
 "family": "map fire",
@@ -2290,7 +2327,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2379,7 +2416,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_puff; lights 1",
 "family": "smoke/steam",
@@ -2389,7 +2427,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2566,17 +2604,18 @@
 "pak1.pk3",
 "zzzzzz_co-op_hzm_mod_assets_tey.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
-"detail": "sprites gren_boom,vsssource; lights 3",
+"detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "rocket/shell",
 "health": [],
 "id": "tik:models/fx/bazookaexp_base.tik",
 "kind": "tik",
-"reason": "PLAN D1: our copy loses to zzzzzzzz_hd_fxfix since v1.10.37; the fix is staged (gen_fx_pak.py -> H:/hzm_work/smokefire/paks), awaiting the user's look sign-off - then flip to upgraded/expect coop_fx",
-"status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"reason": "fx_1025 grenade / bazooka / snow blast - now shipped from zzzzzzzzzzzzz_coop_fx.pk3 (gen_fx_pak.py; bug-11544)",
+"status": "upgraded",
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2692,19 +2731,18 @@
 "pak1.pk3",
 "pak1.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,dustdrop; lights 1",
 "family": "impacts",
-"health": [
-"parens +1"
-],
+"health": [],
 "id": "tik:models/fx/bh_dirt_hard.tik",
 "kind": "tik",
 "reason": "retail look",
 "status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2712,19 +2750,18 @@
 "pak1.pk3",
 "pak1.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,dustdrop; lights 1",
 "family": "impacts",
-"health": [
-"parens +1"
-],
+"health": [],
 "id": "tik:models/fx/bh_dirt_lite.tik",
 "kind": "tik",
 "reason": "retail look",
 "status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -2938,37 +2975,35 @@
 "chain": [
 "Pak0.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,dustdrop; lights 1",
 "family": "impacts",
-"health": [
-"parens +1"
-],
+"health": [],
 "id": "tik:models/fx/bh_mud_hard.tik",
 "kind": "tik",
 "reason": "retail look",
 "status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,dustdrop; lights 1",
 "family": "impacts",
-"health": [
-"parens +1"
-],
+"health": [],
 "id": "tik:models/fx/bh_mud_lite.tik",
 "kind": "tik",
 "reason": "retail look",
 "status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -3172,19 +3207,18 @@
 "pak1.pk3",
 "pak1.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites smokegrenade; spawns bh_wood_piece.tik,bh_wood_puff.tik; lights 1",
 "family": "impacts",
-"health": [
-"parens +1"
-],
+"health": [],
 "id": "tik:models/fx/bh_wood_hard.tik",
 "kind": "tik",
 "reason": "retail look",
 "status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -3192,19 +3226,18 @@
 "pak1.pk3",
 "pak1.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites smokegrenade; spawns bh_wood_piece.tik,bh_wood_puff.tik; lights 1",
 "family": "impacts",
-"health": [
-"parens +1"
-],
+"health": [],
 "id": "tik:models/fx/bh_wood_lite.tik",
 "kind": "tik",
 "reason": "retail look",
 "status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -3532,7 +3565,8 @@
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4",
 "family": "set-piece blast",
@@ -3542,11 +3576,12 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4",
 "family": "set-piece blast",
@@ -3556,11 +3591,12 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "set-piece blast",
@@ -3570,11 +3606,12 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "set-piece blast",
@@ -3584,11 +3621,12 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4",
 "family": "set-piece blast",
@@ -3598,7 +3636,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -3900,7 +3938,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "other smoke/fire (by content)",
@@ -3910,12 +3949,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "other smoke/fire (by content)",
@@ -3925,12 +3965,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4",
 "family": "flak",
@@ -3940,12 +3981,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4",
 "family": "flak",
@@ -3955,7 +3997,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4002,7 +4044,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; lights 4",
 "family": "flak",
@@ -4012,7 +4055,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4058,19 +4101,18 @@
 },
 {
 "chain": [
-"pak1.pk3"
+"pak1.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites c47skytrain_fiery1,c47skytrain_fiery2,flak_cloud01,flak_cloud03...",
 "family": "flak",
-"health": [
-"parens -1"
-],
+"health": [],
 "id": "tik:models/fx/exp_flak_near_moving.tik",
 "kind": "tik",
 "reason": "retail look",
 "status": "todo",
-"winkind": "retail",
-"winner": "pak1.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4117,7 +4159,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "other smoke/fire (by content)",
@@ -4127,7 +4170,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4174,7 +4217,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4",
 "family": "vehicle/aircraft",
@@ -4184,7 +4228,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4203,7 +4247,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4",
 "family": "vehicle/aircraft",
@@ -4213,7 +4258,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4510,7 +4555,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; spawns bp_debris1.tik,ibeam_piece.tik; lights 4",
 "family": "vehicle/aircraft",
@@ -4520,7 +4566,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4583,7 +4629,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "set-piece blast",
@@ -4593,7 +4640,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4614,7 +4661,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_fire_fb,cfx_puff,cfx_smoke_fb; spawns bp_debris1.tik,gas_mushroom_cloud.tik; lights 4",
 "family": "flak",
@@ -4624,7 +4672,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4771,7 +4819,8 @@
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns bp_debris1.tik,exp_dynamic2.tik; lights 4",
 "family": "vehicle/aircraft",
@@ -4781,12 +4830,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "Pak0.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns ibeam_piece.tik; lights 4",
 "family": "vehicle/aircraft",
@@ -4796,7 +4846,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4816,7 +4866,8 @@
 "chain": [
 "Pak0.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; spawns bp_debris1.tik,gas_mushroom_cloud.tik,heavy_pipe.tik; lights 4",
 "family": "vehicle/aircraft",
@@ -4826,7 +4877,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -4935,17 +4986,18 @@
 "Pak0.pk3",
 "zzzzzz_co-op_hzm_mod_assets_tey.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
-"detail": "sprites gren_boom,vsssource; lights 3",
+"detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_fb,cfx_puff...; lights 4",
 "family": "grenade",
 "health": [],
 "id": "tik:models/fx/grenexp_base.tik",
 "kind": "tik",
-"reason": "PLAN D1: our copy loses to zzzzzzzz_hd_fxfix since v1.10.37; the fix is staged (gen_fx_pak.py -> H:/hzm_work/smokefire/paks), awaiting the user's look sign-off - then flip to upgraded/expect coop_fx",
-"status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"reason": "fx_1025 grenade / bazooka / snow blast - now shipped from zzzzzzzzzzzzz_coop_fx.pk3 (gen_fx_pak.py; bug-11544)",
+"status": "upgraded",
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -5118,17 +5170,18 @@
 "pak1.pk3",
 "zzzzzz_co-op_hzm_mod_assets_tey.pk3",
 "zzzzzz_hd_fx.pk3",
-"zzzzzzzz_hd_fxfix.pk3"
+"zzzzzzzz_hd_fxfix.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
-"detail": "sprites dirtplume,explosed,mortar_dirthit,mortar_dirthit2; vss mist; spawns bh_metal_fastpiece.tik; lights 1",
+"detail": "sprites coop_snowplume,gren_boom,mortar_snowhit,snowclump; lights 2",
 "family": "grenade",
 "health": [],
 "id": "tik:models/fx/grenexp_snow.tik",
 "kind": "tik",
-"reason": "PLAN D1: our copy loses to zzzzzzzz_hd_fxfix since v1.10.37; the fix is staged (gen_fx_pak.py -> H:/hzm_work/smokefire/paks), awaiting the user's look sign-off - then flip to upgraded/expect coop_fx",
-"status": "todo",
-"winkind": "3rd-party",
-"winner": "zzzzzzzz_hd_fxfix.pk3"
+"reason": "fx_1025 grenade / bazooka / snow blast - now shipped from zzzzzzzzzzzzz_coop_fx.pk3 (gen_fx_pak.py; bug-11544)",
+"status": "upgraded",
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -5192,7 +5245,8 @@
 "chain": [
 "pak1.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4",
 "family": "artillery",
@@ -5202,7 +5256,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -5667,7 +5721,8 @@
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -5677,12 +5732,13 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites cfx_ember,cfx_flame,cfx_puff; lights 2",
 "family": "map fire",
@@ -5692,7 +5748,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -5740,7 +5796,8 @@
 "chain": [
 "pak1.pk3",
 "pak1.pk3",
-"zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+"zzzzzzzzzzzzz_coop_fx.pk3"
 ],
 "detail": "sprites bh_dirt_piece,cfx_ember,cfx_fire_tk,cfx_puff...; lights 4",
 "family": "rocket/shell",
@@ -5750,7 +5807,7 @@
 "reason": "fx_1025 (v1.10.37)",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [
@@ -6543,11 +6600,11 @@
 "reason": "our own flipbook / sprite",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_code.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
-"detail": "artillery/flak/grenade/map fire/other smoke/fire (by content)/rocket/shell/set-piece blast/vehicle/aircraft; 32 px, 1 fr, add; img zzzzzzzzzzzzz_coop_fx.pk3",
+"detail": "artillery/flak/grenade/map fire/other smoke/fire (by content)/rocket/shell/set-piece blast/vehicle/aircraft; 32 px, 1 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3",
 "family": "sprites",
 "health": [],
 "id": "sprite:cfx_ember",
@@ -6555,7 +6612,7 @@
 "reason": "our own flipbook / sprite",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_code.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
@@ -6583,7 +6640,7 @@
 },
 {
 "chain": [],
-"detail": "artillery/flak/grenade/other smoke/fire (by content)/set-piece blast/vehicle/aircraft; 512 px, 36 fr, add; img zzzzzzzzzzzzz_coop_fx.pk3",
+"detail": "artillery/flak/grenade/other smoke/fire (by content)/rocket/shell/set-piece blast/vehicle/aircraft; 512 px, 36 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3",
 "family": "sprites",
 "health": [],
 "id": "sprite:cfx_fire_fb",
@@ -6591,11 +6648,11 @@
 "reason": "our own flipbook / sprite",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_code.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
-"detail": "artillery/rocket/shell/set-piece blast/vehicle/aircraft; 512 px, 40 fr, add; img zzzzzzzzzzzzz_coop_fx.pk3",
+"detail": "artillery/rocket/shell/set-piece blast/vehicle/aircraft; 512 px, 40 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3",
 "family": "sprites",
 "health": [],
 "id": "sprite:cfx_fire_tk",
@@ -6603,11 +6660,11 @@
 "reason": "our own flipbook / sprite",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_code.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
-"detail": "map fire/vehicle/aircraft; 256 px, 26 fr, add; img zzzzzzzzzzzzz_coop_fx.pk3",
+"detail": "map fire/vehicle/aircraft; 256 px, 26 fr, gl_src_alpha gl_one; img zzzzzzzzzzzzz_coop_fx.pk3",
 "family": "sprites",
 "health": [],
 "id": "sprite:cfx_flame",
@@ -6615,7 +6672,7 @@
 "reason": "our own flipbook / sprite",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_code.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
@@ -6627,11 +6684,11 @@
 "reason": "our own flipbook / sprite",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_code.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
-"detail": "artillery/flak/grenade/other smoke/fire (by content)/set-piece blast/vehicle/aircraft; 256 px, 40 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3",
+"detail": "artillery/flak/grenade/other smoke/fire (by content)/rocket/shell/set-piece blast/vehicle/aircraft; 256 px, 40 fr, blend; img zzzzzzzzzzzzz_coop_fx.pk3",
 "family": "sprites",
 "health": [],
 "id": "sprite:cfx_smoke_fb",
@@ -6639,7 +6696,7 @@
 "reason": "our own flipbook / sprite",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_code.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
@@ -6651,7 +6708,7 @@
 "reason": "our own flipbook / sprite",
 "status": "upgraded",
 "winkind": "ours",
-"winner": "zzzzzz_co-op_hzm_mod_code.pk3"
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
@@ -6703,7 +6760,7 @@
 },
 {
 "chain": [],
-"detail": "impacts; 64 px, 1 fr, blend; img pak1.pk3",
+"detail": "grenade/impacts; 64 px, 1 fr, blend; img pak1.pk3",
 "family": "sprites",
 "health": [],
 "id": "sprite:coop_snowplume",
@@ -7047,17 +7104,15 @@
 },
 {
 "chain": [],
-"detail": "other smoke/fire (by content); 512 px, 1 fr, alphaadd; img zzzzzzzzzz_coop_hd_discstock.pk3",
+"detail": "other smoke/fire (by content); 512 px x0.25, 1 fr, alphaadd; img zzzzzzzzzz_coop_hd_discstock.pk3",
 "family": "sprites",
-"health": [
-"draws 4.0x retail size"
-],
+"health": [],
 "id": "sprite:generalfireball_01",
 "kind": "sprite shader",
 "reason": "retail sprite (an HD upscale alone is still todo)",
 "status": "todo",
-"winkind": "retail",
-"winner": "pak1.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
@@ -7085,7 +7140,7 @@
 },
 {
 "chain": [],
-"detail": "artillery/grenade/rocket/shell; 256 px, 34 fr, add; img pak1.pk3",
+"detail": "artillery/grenade; 256 px, 34 fr, add; img pak1.pk3",
 "family": "sprites",
 "health": [],
 "id": "sprite:gren_boom",
@@ -7229,17 +7284,15 @@
 },
 {
 "chain": [],
-"detail": "artillery/muzzle/rocket/shell/set-piece blast/vehicle/aircraft; 512 px, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3",
+"detail": "artillery/muzzle/rocket/shell/set-piece blast/vehicle/aircraft; 512 px x0.25, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3",
 "family": "sprites",
-"health": [
-"draws 4.0x retail size"
-],
+"health": [],
 "id": "sprite:puffystuff_light",
 "kind": "sprite shader",
 "reason": "retail sprite (an HD upscale alone is still todo)",
 "status": "todo",
-"winkind": "retail",
-"winner": "pak1.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
@@ -7377,17 +7430,15 @@
 },
 {
 "chain": [],
-"detail": "muzzle; 256 px, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3",
+"detail": "muzzle; 256 px x0.25, 1 fr, blend; img zzzzzzzzzz_coop_hd_discstock.pk3",
 "family": "sprites",
-"health": [
-"draws 4.0x retail size"
-],
+"health": [],
 "id": "sprite:snowplume_k5",
 "kind": "sprite shader",
 "reason": "retail sprite (an HD upscale alone is still todo)",
 "status": "todo",
-"winkind": "retail",
-"winner": "pak1.pk3"
+"winkind": "ours",
+"winner": "zzzzzzzzzzzzz_coop_fx.pk3"
 },
 {
 "chain": [],
