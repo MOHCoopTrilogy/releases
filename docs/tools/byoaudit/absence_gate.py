@@ -24,7 +24,7 @@ reasons) are committed):
   4 spawn    spawnaudit.py  every record the original spawns, against a mission walk's server log  [dedicated walk]
   5 stills   drawaudit.py   fixed camera spots, contact sheet for a human (not pass/fail)             [live client]
 A map PASSES when no audit has an unwaived fail. A waiver is {"audit", "key", "reason"} in absence_waivers.json; keys:
-draw = model or char name, shot = brush index, step = "x y z" of the place (48u), spawn = "<side> <i>".
+draw = model or char name, shot = brush index or "box x0 y0 z0 x1 y1 z1" (its bounds, 2u), step = "x y z" of the place (48u), spawn = "<side> <i>".
 """
 import argparse
 import hashlib
@@ -191,6 +191,18 @@ def judge(mapname, mdir, W):
         rows = []
         for f in s["fails"]:
             w = waived(W, mapname, "shot", f["brush"])
+            # [coll13] a shot key may also be "box x0 y0 z0 x1 y1 z1" (the brush's bounds, 2u tolerance): brush indices
+            # shift with every rebuild, the collision's coordinates do not
+            for wv in ([] if w is not None else W.get(mapname, [])):
+                k_ = str(wv.get("key", ""))
+                if wv.get("audit") == "shot" and k_.startswith("box "):
+                    try:
+                        q = [float(v) for v in k_.split()[1:]]
+                        if len(q) == 6 and max(abs(a - b) for a, b in zip(q, list(f["bmin"]) + list(f["bmax"]))) <= 2:
+                            w = wv.get("reason", "")
+                            break
+                    except ValueError:
+                        pass
             rows.append({**{k: f[k] for k in ("brush", "shader", "contents", "bmin", "bmax", "rays", "kinds", "example")}, "waived": w})
         res["audits"]["shot"] = {"ran": True, "checked": s["rays"], "failed_rays": s["failed_rays"], "rows": rows,
                                  "fails": sum(1 for r in rows if r["waived"] is None)}
