@@ -1,0 +1,41 @@
+TIKI
+// [smoke&fire 6b] living fire: the smoke bank a LARGE spreading fire feeds (coop_mod/firespread.scr). One volumetric
+// bank marker (gl2 volsmoke: hzm_volsmoke_fs, scripts/coop_fx_p1_fire.shader); the fire tik's own puffs are the
+// fallback. Lives 60 s, the last 30 % thinning. Wind drift / pooling / indoor fill = the volumetric pass (PLAN 6b).
+setup
+{
+	scale 1.0
+	path models/fx/dummy
+	skelmodel dummy3.skd
+}
+
+init
+{
+	server
+	{
+		classname effectentity
+		notsolid
+		rendereffects +dontdraw
+	}
+}
+
+animations
+{
+	idle dummy3.skc
+	start dummy3.skc
+	{
+		client
+		{
+			enter originspawn
+			(
+				count 1
+				model hzm_volsmoke_fs.spr
+				color 0.32 0.31 0.30
+				alpha 1
+				life 60
+				fadein 8
+				fadedelay 42
+			)
+		}
+	}
+}

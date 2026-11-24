@@ -416,6 +416,20 @@ until the route checks below pass. **Script-only on the server side: no new engi
 ### Proof (gl2 only): hero stills + GIFs, before / after, same camera: a fire spreading through a hay / crate yard, smoke
 filling a street and a building, a wreck column leaning in wind; a route walk report.
 
+### Prototype status (2026-11-24) - staged, NOT in the mod tree
+- `proto/coop_mod/firespread.scr` + `tools/fs_testpak.py` (test pak with the main.scr / fxwreck.scr hooks applied in
+  memory) + `tools/fs_fuelscan.py` (flammable-area census of every retail BSP) + `pak_p1` `coop_fs_smoke.tik` /
+  `coop_fx_p1_fire.shader` (bank marker `hzm_volsmoke_fs`). Scenes `scene_fs1..3.json`; media `H:\hzm_work\smokefire\media\fs3\`.
+- **Works:** `traced` surface bits classify terrain grass (m3l3 field: 7x7 probe all grass), spread / grow / burn-out /
+  caps / burnt grid / downwind bias run (m3l3: 15 fires from one ignition, then out; m5l2b hay zone: ~30 over 90 s),
+  badplace add/remove and the damage poll ran with no script error.
+- **Found:** (1) retail typing is loose as vetted - the m5l2b road / bridge strip reads WOOD, so fire walks along the road:
+  per-map firebreak zones (class 0) are required, surface bits alone are not enough. (2) The smoke reads wrong: the
+  fire tiks' own sprite smoke balls into a round black mass, and the `hzm_volsmoke_fs` bank sits on the ground as a
+  cream, lumpy layer lit by the fire light (same erosion look as the Nebel / RDG-1 banks) - needs the volumetric pass
+  (dark albedo, rise + downwind drift, softer erosion), or a leaning column for large fires instead of a bank.
+  (3) Records are not reused (64 per map hard cap). (4) Camera framing on m3l3 failed (harness), m5l2b street works.
+
 ## 7. Texture sourcing and licences
 
 - **Default: our own renders.** Blender (GPL; outputs are ours) Mantaflow smoke/fire + Cycles volume, and the fx_1025

@@ -1,0 +1,82 @@
+{
+ "_doc": "living fire 6b prototype on m5l2b street (the sgren camera): hay zone, then the bare surface bits 600 u away; 2 s x 45 timelapse",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "FS": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_volbuild/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_volbuild/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "hay",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 800,
+    "h": 200,
+    "look_h": 30
+   },
+   "fx": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 3",
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -5700",
+    "set coop_fireIgniteZ -31",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 2000,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  },
+  {
+   "name": "bare",
+   "at": [
+    2711,
+    -6300,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 900,
+    "h": 260,
+    "look_h": 30
+   },
+   "fx": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 0",
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -6300",
+    "set coop_fireIgniteZ -31",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 2000,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}
