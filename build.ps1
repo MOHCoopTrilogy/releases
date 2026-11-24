@@ -164,6 +164,13 @@ python "C:\mohaa-coop-dev\docs\tools\gen_fx_pak.py" check
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_fx_pak check - run: python docs/tools/gen_fx_pak.py build" -ForegroundColor Red; exit 1 }
 python "C:\mohaa-coop-dev\docs\tools\fx_coverage.py" check
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by fx_coverage check - classify the new asset in docs/tools/assets/fx/fx_coverage.json, or fix the pak order" -ForegroundColor Red; exit 1 }
+# [burning 2026-11-24] zzzzzzzzzzzzzzzzz_coop_burn.pk3 is GENERATED (docs/tools/gen_burn_pak.py: the generic human re-derived
+# from whichever copy wins today + the burn anim include, char skins on the axis tiks, the flame tiks, the screams). It is
+# REBUILT on every build, so it can never shadow a newer generic human (TRAPS T12). The scream aliases are generated too.
+python "C:\mohaa-coop-dev\docs\tools\gen_burn_screams.py" check
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_burn_screams check - run: python docs/tools/gen_burn_screams.py" -ForegroundColor Red; exit 1 }
+python "C:\mohaa-coop-dev\docs\tools\gen_burn_pak.py" build
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_burn_pak build - see its message" -ForegroundColor Red; exit 1 }
 # [user 2026-08-18] WIRING GATE: every exec resolves to a real file (exact case), every vstr
 # in our namespaces is assigned somewhere, every bus token is registered AND dispatched.
 python "C:\mohaa-coop-dev\docs\tools\ui_wiring_audit.py"
@@ -609,7 +616,7 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
     # fx = fire/explosion flipbooks, music = Frontline music, stress = stress reloads, late = merged weapon tiks,
     # hzm_menus3d = the 3D OPTIONS attic). Copied verbatim; listed in publish_release.ps1's staging in the same change.
     # [v1.10.68] + coop_finishes_hd = the finishes2 set (variant tiks, coats, masks, tiles, shaders; docs/tools/finishes2.py).
-    foreach ($xp in @('zzzzzz_co-op_hzm_mod_assets_tey.pk3', 'zzzzzzzzzz_coop_maps.pk3', 'zzzzzzzzzzzzz_coop_snd.pk3', 'zzzzzzzzzzzzzzz_coop_scopeglass.pk3', 'zzzzzzzzzzzz_coop_fixes2.pk3', 'zzzzzzzzzzzzz_coop_fx.pk3', 'zzzzzzzzzzzzz_coop_music.pk3',
+    foreach ($xp in @('zzzzzz_co-op_hzm_mod_assets_tey.pk3', 'zzzzzzzzzz_coop_maps.pk3', 'zzzzzzzzzzzzz_coop_snd.pk3', 'zzzzzzzzzzzzzzz_coop_scopeglass.pk3', 'zzzzzzzzzzzz_coop_fixes2.pk3', 'zzzzzzzzzzzzz_coop_fx.pk3', 'zzzzzzzzzzzzzzzzz_coop_burn.pk3', 'zzzzzzzzzzzzz_coop_music.pk3',
                       'zzzzzzzzzzzzz_coop_stress.pk3', 'zzzzzzzzzzzzzz_coop_late.pk3', 'zzzzzzzzzzzzzz_hzm_menus3d.pk3', 'zzzzzzzzzz_coop_mapclips.pk3', 'zzzzzzzzzz_coop_finishes_hd.pk3', 'zzzzzzzzzzzzzzzz_coop_wpnfix.pk3')) {
         $xpPath = Join-Path $srcDir $xp
         if (Test-Path $xpPath) {

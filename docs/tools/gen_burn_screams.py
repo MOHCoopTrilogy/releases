@@ -1,0 +1,139 @@
+"""gen_burn_screams.py - the burning soldiers' screams (docs/proposals/smokefire_2026-11-24/BURNING.md).
+
+    python docs/tools/gen_burn_screams.py            write ubersound/coop_burn.scr (+ the cut set when the sources exist)
+    python docs/tools/gen_burn_screams.py check      exit 1 if ubersound/coop_burn.scr is not what this would write
+
+burning.scr plays ONE alias family, `snd_coop_burn_scream` (the engine draws a random member by prefix). This tool
+decides what is behind it:
+
+  * TEMPORARY (today): a chain of the longest retail German pain / death lines (no new sound files, no sound slots).
+  * CC0 SET (user pick): when the Freesound sources sit in H:\\hzm_work\\burning\\screams_src\\ it cuts them into
+    one-shots (0.8-2.6 s, energy-gated), loudness-matches each to the retail den_pain median, writes
+    docs/tools/assets/burn/sound/coop_burn/scream_NN.wav (packed by gen_burn_pak.py into the burn pak, so the 600 MB
+    assets_snd pak keeps its sha256) and CREDITS.md with the source and licence of every file. Then the alias file
+    points there. Re-run after the download - nothing else changes.
+"""
+import glob, os, sys, wave
+import numpy as np
+
+ROOT = r"C:\mohaa-coop-dev"
+ALIAS = os.path.join(ROOT, "hzm-mohaa-coop-mod", "ubersound", "coop_burn.scr")
+SRC = r"H:\hzm_work\burning\screams_src"
+CUT = os.path.join(ROOT, "docs", "tools", "assets", "burn", "sound", "coop_burn")
+SOURCES = {   # file-name fragment -> (title, uploader, url, licence)
+    "325548": ("Man screaming.wav", "Archeos", "https://freesound.org/s/325548/", "CC0 1.0"),
+    "530471": ("male scream pain torture.wav", "martian", "https://freesound.org/s/530471/", "CC0 1.0"),
+    "344681": ("Pain part 2: groan, torture, suffering", "kentspublicdomain", "https://freesound.org/s/344681/", "CC0 1.0"),
+}
+RETAIL = [   # the longest German lines (BURNING.md 1b), chained by the random draw
+    "sound/dialogue/Generic/G/pain/hit_014g.wav",
+    "sound/dialogue/Generic/G/death/den_death_27.wav",
+    "sound/dialogue/Generic/G/death/dth_001f17.wav",
+    "sound/dialogue/Generic/G/death/dth_001d30.wav",
+    "sound/dialogue/Generic/G/death/dth_001d14.wav",
+    "sound/dialogue/Generic/G/death/dth_001d17.wav",
+    "sound/dialogue/Generic/G/pain/hit_g_005a.wav",
+    "sound/dialogue/Generic/G/death/den_death_31.wav",
+]
+PARMS = 'soundparms 1.25 0.10 0.92 0.12 400 2000 dialog loaded maps "m e t dm obj"'   # the retail barks' family
+
+
+def read(p):
+    w = wave.open(p)
+    n, ch, sw, sr = w.getnframes(), w.getnchannels(), w.getsampwidth(), w.getframerate()
+    a = np.frombuffer(w.readframes(n), dtype={1: np.uint8, 2: np.int16}[sw]).astype(np.float32)
+    a = (a - 128) / 128 if sw == 1 else a / 32768
+    return a.reshape(-1, ch).mean(1), sr
+
+
+def rms(x):
+    return float(np.sqrt(np.mean(x ** 2)) + 1e-9)
+
+
+def cut_sources():
+    files = []
+    for p in sorted(glob.glob(os.path.join(SRC, "*.wav"))):
+        key = next((k for k in SOURCES if k in os.path.basename(p)), None)
+        if key:
+            files.append((p, key))
+    if not files:
+        return []
+    ref = []
+    for r in RETAIL:
+        for d in ("main",):
+            q = os.path.join(r"G:\GOG\Medal of Honor - Allied Assault War Chest", d, r.replace("/", os.sep))
+            if os.path.exists(q):
+                ref.append(rms(read(q)[0]))
+    target = float(np.median(ref)) if ref else 0.12
+    os.makedirs(CUT, exist_ok=True)
+    out, n = [], 0
+    for p, key in files:
+        x, sr = read(p)
+        hop = int(sr * 0.02)
+        env = np.array([rms(x[i:i + hop]) for i in range(0, len(x) - hop, hop)])
+        gate = max(env.max() * 0.12, 1e-3)
+        on = env > gate
+        i = 0
+        while i < len(on):
+            if not on[i]:
+                i += 1; continue
+            j = i
+            quiet = 0
+            while j < len(on) and quiet < 12:            # a 240 ms gap ends the one-shot
+                quiet = 0 if on[j] else quiet + 1
+                j += 1
+            s0, s1 = max(0, i * hop - hop * 2), min(len(x), (j - quiet) * hop + hop * 4)
+            seg = x[s0:s1]
+            d = len(seg) / sr
+            if 0.8 <= d <= 2.6:
+                seg = seg * (target / rms(seg))
+                seg = np.clip(seg, -0.98, 0.98)
+                fade = min(len(seg) // 10, int(sr * 0.04))
+                seg[:fade] *= np.linspace(0, 1, fade)
+                seg[-fade:] *= np.linspace(1, 0, fade)
+                n += 1
+                name = "scream_%02d.wav" % n
+                w = wave.open(os.path.join(CUT, name), "wb")
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+                w.writeframes((seg * 32767).astype(np.int16).tobytes())
+                w.close()
+                out.append((name, key, s0 / sr, d))
+                if n >= 12:
+                    break
+            i = j
+        if n >= 12:
+            break
+    with open(os.path.join(CUT, "CREDITS.md"), "w", newline="\n") as f:
+        f.write("# Burning soldier screams - sources and licences (generated by docs/tools/gen_burn_screams.py)\n\n")
+        f.write("| file | cut from | at (s) | length (s) | source | uploader | licence |\n|---|---|---|---|---|---|---|\n")
+        for name, key, at, d in out:
+            t, u, url, lic = SOURCES[key]
+            f.write("| %s | %s | %.2f | %.2f | %s | %s | %s |\n" % (name, t, at, d, url, u, lic))
+    return ["sound/coop_burn/" + o[0] for o in out]
+
+
+def alias_text(paths, temp):
+    L = ["// HZM coop - burning soldiers' screams (coop_mod/burning.scr plays snd_coop_burn_scream; random member by prefix).",
+         "// GENERATED by docs/tools/gen_burn_screams.py - do not edit.",
+         "// " + ("TEMPORARY: retail German pain / death lines until the CC0 set is downloaded (BURNING.md 13)." if temp
+                 else "CC0 set - sources and licences in docs/tools/assets/burn/sound/coop_burn/CREDITS.md."), ""]
+    for i, p in enumerate(paths, 1):
+        L.append("aliascache snd_coop_burn_scream%d %s %s" % (i, p, PARMS))
+    return "\n".join(L) + "\n"
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "build"
+    cut = sorted("sound/coop_burn/" + os.path.basename(p) for p in glob.glob(os.path.join(CUT, "scream_*.wav")))
+    if mode != "check" and not cut:
+        cut = cut_sources()
+    txt = alias_text(cut or RETAIL, not cut)
+    if mode == "check":
+        ok = os.path.exists(ALIAS) and open(ALIAS, newline="").read() == txt
+        print("gen_burn_screams:", "OK" if ok else "STALE - run: python docs/tools/gen_burn_screams.py")
+        sys.exit(0 if ok else 1)
+    open(ALIAS, "w", newline="\n").write(txt)
+    print("gen_burn_screams: wrote", ALIAS, "-", "CC0 set" if cut else "TEMPORARY retail chain", len(cut or RETAIL), "aliases")
+
+
+main()

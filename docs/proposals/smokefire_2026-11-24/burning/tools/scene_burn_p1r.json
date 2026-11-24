@@ -1,0 +1,51 @@
+{
+ "_doc": "burning P1 roll re-run (the first roll burst lost frames after 2.5 s)",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "BP1": {
+   "paks": [
+    "H:/hzm_work/burning/paks/p1/zzzzzzzzzzzzzzzzz_coop_burn.pk3",
+    "H:/hzm_work/burning/paks/p1/zzzzzzzzzzzzzzzzzz_burn_test.pk3"
+   ],
+   "sets": [
+    "set coop_burnTime 6",
+    "set developer 1"
+   ],
+   "launch": {
+    "coop_burn": "2"
+   }
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "roll",
+   "at": [
+    4864,
+    -1280,
+    -400
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 520,
+    "h": 230,
+    "look_h": 0
+   },
+   "fx": [],
+   "fxsets": [
+    "set coop_burnRoll 100",
+    "set coop_burnRollSave 100",
+    "set burn_yaw 180",
+    "set burn_delay 1.5",
+    "testthread global/burn_p1.scr spawn"
+   ],
+   "settle": 1500,
+   "burst": {
+    "every": 250,
+    "n": 64
+   },
+   "clear": 2000
+  }
+ ]
+}
