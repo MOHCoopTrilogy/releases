@@ -301,6 +301,13 @@ def main():
             .replace("scalemax 0.19", "scalemax 0.11").replace("range -18 28", "range -4 10")
             .replace("enter emitteron smoke", "// no smoke").replace("enter emitteron lt", "// no light"))
     files["models/emitters/coop_burn_limb.tik"] = limb.encode("ascii")
+    # [smoke&fire fire-smooth, PLAN 6c] the shared EA fire system's body flames replace the cfx_flame ones above when
+    # they have been generated (gen_eafire_tiks.py -> docs/tools/assets/fx/pak_fire); the torso keeps this light
+    for nm in ("coop_burn_torso", "coop_burn_limb"):
+        fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "tools", "assets", "fx",
+                          "pak_fire", "models", "emitters", nm + ".tik")
+        if os.path.exists(fp):
+            files["models/emitters/%s.tik" % nm] = open(fp, "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     for em in ("flame", "embers", "smoke", "lt"):          # P0 isolation: one emitter per tik
         t = TORSO
         for other in ("flame", "embers", "smoke", "lt"):

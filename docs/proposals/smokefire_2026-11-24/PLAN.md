@@ -679,6 +679,12 @@ sideways - for the converter owner to check against ref_xemu tank_fire.png (not 
 - Harness: `sf_demo_video.py` (the engine's `video` only works in demo playback: sf_run records a demo via a variant
   `record` set, this plays it back at a fixed 60 fps frame time - no dropped frames), `sf_sbs.py` (side-by-side),
   `fire_motion_stats.py` (energy, flicker, step = frame jump vs neighbours, pops, rise, size wobble).
+  **Working, not black (eaf2 / eaf3, 2026-11-24, smokefire_build gl2 + cgame, exe/game from eng-hotfix13661):**
+  `SF_CLIENT=G:\mohaa-sffire SF_PORT=12991 python sf_run.py <tag> <map> <scene> <V>` with the variant set
+  `record <tag>_<V>`, then `python sf_demo_video.py <tag> <scene> <V>` -> runs/<tag>/<V>/<tag>_<V>.mp4 (1280x720,
+  60 fps, 3511 frames for a 58 s demo; frames checked by eye). The tool sets `cl_aviMotionJpeg 1`, starts `demo`, waits
+  200 ms, then `video` (bug-11673's black AVIs: compare against this order and these cvars before touching the engine).
+  Delete the .avi after the mp4 is written (~1.1 GB per minute).
 - **Phase 2 hand-off:** adopt the shared fire by calling `gen_eafire_tiks.block()` / `fire_big()` / `fire_s()` for
   afterburn instead of cfx_flame blocks; the cross-fade already applies to your flipbooks (A/B with r_hzmFlipBlend 0).
 

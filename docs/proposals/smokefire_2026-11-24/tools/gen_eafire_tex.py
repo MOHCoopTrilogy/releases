@@ -1,0 +1,256 @@
+"""gen_eafire_tex.py - our OWN fire / smoke sprite textures, procedurally generated to the European Assault recipe
+(smoke & fire "fire-smooth", PLAN.md section 6c). Nothing here reads or ships a disc asset: the EA textures are only
+measured, on the player's PC, by `--compare` (statistics printed, never written into the pak).
+
+    python gen_eafire_tex.py build <outdir>           # writes textures/coop_fx/ea/*.tga under <outdir>
+    python gen_eafire_tex.py compare <ea_npy_dir>     # prints ours vs EA statistics (private reference, local only)
+    python gen_eafire_tex.py sheet <outdir> <ea_npy_dir> <out.png>   # side-by-side contact sheet (local QA only)
+
+What EA's fire is (decoded from the converted 1_11 particle packages, docs/tools/ea/eafx.py):
+  - flame: ONE 16-frame looping flame flipbook, 32 px, played at 30-52 fps, on MANY small additive particles (20-30/s,
+    life 1.5-2.3 s) with a random start roll, a slow spin, shrink over life, and a yellow-white -> deep orange colour
+    ramp. The texture's colour is a function of its alpha: thin = black, mid = deep red-orange, dense = yellow-white.
+  - glow: a single soft radial point (orange), blended.
+  - smoke: single soft cauliflower puffs (64 px, white, the vertex colour makes them dark), rotated and spun.
+Ours: the same shapes from periodic gradient noise (seamless 16-frame loop), at 64 px, same alpha profile, same
+alpha -> colour ramp, same softness at the same on-screen size (checked by `compare`).
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+N_FLAME = 32      # EA's loop has 16; ours has the same loop in 32 frames played twice as fast (half the change per step)
+
+
+# ------------------------------------------------------------------------------------------- periodic gradient noise
+def _grad_table(seed, shape):
+    r = np.random.RandomState(seed)
+    g = r.normal(size=shape + (3,))
+    return g / np.linalg.norm(g, axis=-1, keepdims=True)
+
+
+def pnoise3(x, y, z, per, seed):
+    """3D gradient noise, periodic with per = (px, py, pz) lattice cells; x, y, z arrays in lattice units"""
+    px, py, pz = per
+    G = _grad_table(seed, (px, py, pz))
+    xi, yi, zi = np.floor(x).astype(int), np.floor(y).astype(int), np.floor(z).astype(int)
+    xf, yf, zf = x - xi, y - yi, z - zi
+    fade = lambda t: t * t * t * (t * (t * 6 - 15) + 10)  # noqa: E731
+    u, v, w = fade(xf), fade(yf), fade(zf)
+    out = 0.0
+    acc = {}
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                g = G[(xi + dx) % px, (yi + dy) % py, (zi + dz) % pz]
+                acc[(dx, dy, dz)] = g[..., 0] * (xf - dx) + g[..., 1] * (yf - dy) + g[..., 2] * (zf - dz)
+    lx = lambda a, b, t: a + (b - a) * t  # noqa: E731
+    x00 = lx(acc[(0, 0, 0)], acc[(1, 0, 0)], u)
+    x10 = lx(acc[(0, 1, 0)], acc[(1, 1, 0)], u)
+    x01 = lx(acc[(0, 0, 1)], acc[(1, 0, 1)], u)
+    x11 = lx(acc[(0, 1, 1)], acc[(1, 1, 1)], u)
+    out = lx(lx(x00, x10, v), lx(x01, x11, v), w)
+    return out * 1.6
+
+
+def fbm(x, y, t, base, octaves, seed, gain=0.5, scroll=0.0, tper=2):
+    """fBm over a loop: t in [0, 1); octave k has lattice 2^k * base; y scrolls `scroll` base periods per loop"""
+    s, amp, tot = 0.0, 1.0, 0.0
+    for k in range(octaves):
+        f = base * (2 ** k)
+        per = (max(1, int(round(f))), max(1, int(round(f))), tper * (2 ** k))
+        s = s + amp * pnoise3(x * f, (y + scroll * t) * f, t * per[2], per, seed + 17 * k)
+        tot += amp
+        amp *= gain
+    return s / tot
+
+
+def smooth(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+# ------------------------------------------------------------------------------------------- the colour ramp
+# alpha -> rgb, measured on EA's flame (rgb mean per alpha band): 0.05-0.3 black, 0.3-0.6 (0.32 0.13 0.03),
+# 0.6-0.9 (0.68 0.50 0.22), 0.9-1 (0.94 0.92 0.62)
+RAMP_A = np.array([0.0, 0.22, 0.45, 0.75, 0.95, 1.0])
+RAMP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.32, 0.13, 0.03], [0.68, 0.50, 0.22], [0.94, 0.92, 0.62],
+                   [1.0, 0.97, 0.75]])
+
+
+def ramp(a):
+    return np.stack([np.interp(a, RAMP_A, RAMP_C[:, i]) for i in range(3)], -1)
+
+
+# ------------------------------------------------------------------------------------------- flame
+# fitted (2026-11-24, 70-step random search against EA's flame statistics: coverage, alpha percentiles, edge gradient,
+# frame-to-frame change, row / column profiles)
+P = dict(width=0.553, taper=0.532, warp=0.70, gain=0.659, base=2.0, scroll=4.0, top=1.069, bottom=0.30, cx=0.05,
+         ridge=5.0, rmix=0.815, pulse=0.45, tper=5, sat=3.15, edge=0.85, dfreq=2.2)   # round 2: crisper tongues (EA edge gradient)
+
+
+def flame_frames(res=64, p=P, seed=7):
+    n = res
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float64)
+    u = (xx + 0.5) / n * 2 - 1                     # -1..1
+    v = 1.0 - (yy + 0.5) / n                       # 0 bottom .. 1 top
+    out = []
+    for i in range(N_FLAME):
+        t = i / float(N_FLAME)
+        x01, y01 = (u + 1) / 2, v
+        # large shape: a column that bends and breathes once per loop (EA's coverage swings 0.17 -> 0.29 -> 0.17)
+        w1 = fbm(x01, -y01, t, p["base"], 3, seed, scroll=p["scroll"], tper=p["tper"])
+        w2 = fbm(x01 + 0.37, -y01, t, p["base"], 3, seed + 101, scroll=p["scroll"], tper=p["tper"])
+        pulse = 1.0 - p["pulse"] * np.sin(2 * np.pi * t) * (0.3 + 1.2 * v)
+        uu = u - p["cx"] + p["warp"] * (0.2 + v) * w1
+        vv = v + 0.15 * v * w2
+        W = p["width"] * pulse * (1.0 - p["taper"] * np.clip(vv, 0, 1))
+        body = smooth(W, W * p.get("edge", 0.15), np.abs(uu))
+        body *= smooth(0.0, p["bottom"], v) * (1.0 - smooth(0.45, p["top"], vv)) * (1.0 - smooth(0.86, 1.0, v))
+        # filaments: ridged noise (bright tongues with dark gaps between them), advected upward twice as fast
+        d = fbm(x01 * 1.2, -y01, t, p["base"] * p.get("dfreq", 1.5), p.get("doct", 3), seed + 303, scroll=p["scroll"] * 2.0, tper=p["tper"])
+        r = (1.0 - np.abs(d)) ** p["ridge"]
+        a = body * ((1.0 - p["rmix"]) + p["rmix"] * r * 1.6) * p["gain"]
+        a = 0.98 * (1.0 - np.exp(-p["sat"] * np.maximum(a, 0.0)))     # soft knee: EA's alpha seldom sits at 1
+        out.append(a)
+    return np.stack(out)
+
+
+def rgba_flame(a):
+    rgb = ramp(a)
+    return np.concatenate([rgb, a[..., None]], -1)
+
+
+# ------------------------------------------------------------------------------------------- glow, smoke
+def WISP():
+    """the small irregular puff (EA 071abae4: off-centre, flat-bottomed, lower coverage)"""
+    return puff(seed=53, n_ball=12, spread=0.11, rad=(0.06, 0.12), erode=0.8, cy=0.08)
+
+
+def glow(res=32):
+    n = res
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float64)
+    r = np.hypot(yy - (n - 1) / 2, xx - (n - 1) / 2) / (n / 2)
+    # radial profile measured on EA's glow: 0.89 0.31 0.11 0.06 0.03 0.02 0.01 0 per 1/8 radius
+    ax = np.abs(xx - (n - 1) / 2) / (n / 2)
+    ay = np.abs(yy - (n - 1) / 2) / (n / 2)
+    star = 0.22 * (np.exp(-(ax / 0.035) ** 2) + np.exp(-(ay / 0.035) ** 2)) * np.exp(-r / 0.28)
+    a = 0.92 * np.exp(-(r / 0.09) ** 2) + 0.36 * np.exp(-(r / 0.24) ** 1.2) * (1 - smooth(0.75, 1.0, r)) + star
+    a = np.clip(a, 0, 1)
+    rgb = np.ones(a.shape + (3,)) * np.array([1.0, 0.60, 0.06])
+    return np.concatenate([rgb, a[..., None]], -1)
+
+
+def puff(res=64, seed=11, n_ball=22, spread=0.15, rad=(0.07, 0.15), erode=0.55, hollow=0.0, cy=0.0):
+    """a cauliflower smoke puff: a cluster of soft billows (each brighter on its lower side, as EA's are), joined by
+    union, edge-eroded with fBm, fine detail on top. Alpha only (the vertex colour makes it dark)."""
+    n = res
+    r_ = np.random.RandomState(seed)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float64)
+    u, v = (xx + 0.5) / n, (yy + 0.5) / n
+    keep = np.ones((n, n))
+    for _k in range(n_ball):
+        ang = r_.uniform(0, 2 * np.pi)
+        dist = abs(r_.normal(0, spread))
+        bx, by = 0.5 + dist * np.cos(ang), 0.5 + cy + dist * np.sin(ang) * 0.8
+        br = r_.uniform(*rad)
+        d = np.hypot(u - bx, v - by) / br
+        shade = 0.55 + 0.45 * np.clip((v - by) / br * 0.8 + 0.5, 0, 1)    # lower side denser / brighter
+        ab = np.exp(-d ** 2 * 1.6) * shade
+        keep *= 1.0 - np.clip(ab, 0, 1)
+    a = 1.0 - keep
+    if hollow > 0:
+        a *= 1.0 - hollow * np.exp(-(np.hypot(u - 0.5, v - 0.5 - cy) / 0.16) ** 2)
+    nz = fbm(u, v, 0.0, 4.0, 4, seed + 3)
+    a = a * (1.0 + erode * nz) - 0.12 * erode * np.maximum(0, -nz)
+    # billow detail: |noise| octaves = rounded cauliflower cells with dark creases between them
+    bil = sum((0.5 ** k) * np.abs(pnoise3(u * 7 * 2 ** k, v * 7 * 2 ** k, np.zeros_like(u) + 0.5,
+                                          (7 * 2 ** k, 7 * 2 ** k, 2), seed + 31 + k)) for k in range(3)) / 1.75
+    a *= 0.45 + 1.25 * np.clip(bil, 0, 1) ** 0.7
+    a *= 0.35 + 0.75 * smooth(0.15, 0.75, v)          # EA's puffs are thin on top, dense low (lit from below)
+    r = np.hypot(u - 0.5, v - 0.5) * 2
+    a = np.clip(a, 0, 1) * (1 - smooth(0.85, 1.0, r))
+    a = 0.93 * (1.0 - np.exp(-2.2 * a))
+    rgb = np.ones(a.shape + (3,))
+    return np.concatenate([rgb, a[..., None]], -1)
+
+
+# ------------------------------------------------------------------------------------------- stats
+def stats(A):
+    """A: (frames, n, n, 4) or (n, n, 4) floats -> dict of the numbers the A/B compares (resolution-independent)"""
+    if A.ndim == 3:
+        A = A[None]
+    a = A[..., 3]
+    n = a.shape[1]
+    s = {"cov": a.mean(), "a_pct": np.percentile(a[a > 0.05], [10, 50, 90]) if (a > 0.05).any() else [0, 0, 0],
+         "grad": np.abs(np.diff(a, axis=2)).mean() * n / 32.0}
+    s["rows"] = a.mean((0, 2)).reshape(8, -1).mean(1)
+    s["cols"] = a.mean((0, 1)).reshape(8, -1).mean(1)
+    if A.shape[0] > 1:
+        s["dt"] = np.abs(np.diff(a, axis=0, append=a[:1])).mean()
+        s["cov_f"] = a.mean((1, 2))
+    return s
+
+
+def show(name, s):
+    print("%-10s cov %.3f grad %.3f a10/50/90 %s%s" % (name, s["cov"], s["grad"], np.round(s["a_pct"], 2),
+                                                       ("  dt %.3f" % s["dt"]) if "dt" in s else ""))
+    print("%-10s rows %s cols %s" % ("", np.round(s["rows"], 2), np.round(s["cols"], 2)))
+
+
+def write_tga(path, rgba):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    Image.fromarray(np.clip(rgba * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA").save(path)
+
+
+def build(out):
+    T = os.path.join(out, "textures", "coop_fx", "ea")
+    fl = flame_frames()
+    for i, a in enumerate(fl):
+        f = rgba_flame(a)
+        write_tga(os.path.join(T, "flame%02d.tga" % i), f)
+        # EA cuts its sheet to the particle's mean shape: a wide (2:1) and a tall (1:2) copy of every frame
+        im = Image.fromarray(np.clip(f * 255 + 0.5, 0, 255).astype(np.uint8), "RGBA")
+        im.resize((64, 32), Image.LANCZOS).save(os.path.join(T, "flamew%02d.tga" % i))
+        im.resize((32, 64), Image.LANCZOS).save(os.path.join(T, "flamet%02d.tga" % i))
+    write_tga(os.path.join(T, "glow.tga"), glow())
+    write_tga(os.path.join(T, "puff_a.tga"), puff(seed=11))
+    write_tga(os.path.join(T, "puff_b.tga"), puff(seed=23))
+    write_tga(os.path.join(T, "puff_c.tga"), puff(seed=37))
+    # the small irregular puff (EA 071abae4 profile: hollow-ish centre, 0.08 coverage)
+    write_tga(os.path.join(T, "wisp_a.tga"), WISP())
+    print("wrote", T)
+
+
+def main():
+    cmd = sys.argv[1]
+    if cmd == "build":
+        build(sys.argv[2])
+    elif cmd == "compare":
+        d = sys.argv[2]
+        ea = np.load(os.path.join(d, "ea_flame.npy"))
+        ours = np.stack([rgba_flame(a) for a in flame_frames()])[::N_FLAME // 16]
+        show("EA flame", stats(ea))
+        show("our flame", stats(ours))
+        for nm, mk in (("d7884ca3_64x64", lambda: puff(seed=11)), ("071abae4_64x64", lambda: WISP()), ("b21c49a2_32x32", glow)):
+            show("EA " + nm[:4], stats(np.load(os.path.join(d, "ea_%s.npy" % nm))))
+            show("ours " + nm[:4], stats(mk()))
+    elif cmd == "sheet":
+        out, d, png = sys.argv[2], sys.argv[3], sys.argv[4]
+        ea = np.load(os.path.join(d, "ea_flame.npy"))
+        ours = np.stack([rgba_flame(a) for a in flame_frames()])
+        S = 96
+        im = Image.new("RGB", (16 * S, 4 * S))
+        for row, A in enumerate((ea, ours)):
+            for i, f in enumerate(A):
+                pm = (f[..., :3] * f[..., 3:]) * 255
+                im.paste(Image.fromarray(pm.astype(np.uint8)).resize((S, S), Image.BILINEAR), (i * S, row * 2 * S))
+                al = (f[..., 3] * 255).astype(np.uint8)
+                im.paste(Image.fromarray(al).convert("RGB").resize((S, S), Image.BILINEAR), (i * S, row * 2 * S + S))
+        im.save(png)
+
+
+if __name__ == "__main__":
+    main()

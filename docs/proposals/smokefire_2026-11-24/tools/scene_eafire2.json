@@ -1,0 +1,175 @@
+{
+ "_doc": "fire-smooth (PLAN 6c): the player's own converted EA systems (PRIVATE client only, never shipped) on screen RIGHT, ours on screen LEFT, same camera. A demo is recorded (variant sets) and sf_demo_video.py plays it back with the engine's fixed-frame-time video. OLD = today's fires, hard flipbook steps; NEW = the EA recipe on our textures with cross-faded flipbooks.",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "OLD": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipBlend 0",
+    "set r_hzmFlipRandPhase 0",
+    "set cg_hzmConvFxAll 0",
+    "record eaf2_OLD"
+   ]
+  },
+  "NEW": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipBlend 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "record eaf2_NEW"
+   ]
+  }
+ },
+ "pre": [
+  "set r_hzmSpriteSoftPer 1",
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "playback": [
+  "set r_hzmSpriteSoftPer 1"
+ ],
+ "shots": [
+  {
+   "name": "fire_l",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 330,
+    "h": 70,
+    "look_h": 90
+   },
+   "fx": [
+    {
+     "model": "models/emitters/ea_1_11_rus1_strawrooffirea_01_1.tik",
+     "kind": "em",
+     "d": [
+      -110,
+      0,
+      0
+     ],
+     "life": 13
+    },
+    {
+     "model": "models/emitters/coop_fire_l.tik",
+     "kind": "em",
+     "d": [
+      110,
+      0,
+      0
+     ],
+     "life": 13
+    }
+   ],
+   "times": [
+    6000,
+    12000
+   ],
+   "settle": 1500,
+   "clear": 3000
+  },
+  {
+   "name": "fire_m",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 260,
+    "h": 50,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/emitters/ea_1_11_rus1_smallfire_03_1.tik",
+     "kind": "em",
+     "d": [
+      -110,
+      0,
+      0
+     ],
+     "life": 13
+    },
+    {
+     "model": "models/emitters/coop_fire_m.tik",
+     "kind": "em",
+     "d": [
+      110,
+      0,
+      0
+     ],
+     "life": 13
+    }
+   ],
+   "times": [
+    6000,
+    12000
+   ],
+   "settle": 1500,
+   "clear": 3000
+  },
+  {
+   "name": "wreck",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 330,
+    "h": 70,
+    "look_h": 90
+   },
+   "fx": [
+    {
+     "model": "models/emitters/ea_1_11_rus1_tankfire_01_1.tik",
+     "kind": "em",
+     "d": [
+      -110,
+      0,
+      0
+     ],
+     "life": 13
+    },
+    {
+     "model": "models/emitters/coop_wreck.tik",
+     "kind": "em",
+     "d": [
+      110,
+      0,
+      0
+     ],
+     "life": 13
+    }
+   ],
+   "times": [
+    6000,
+    12000
+   ],
+   "settle": 1500,
+   "clear": 3000
+  }
+ ]
+}

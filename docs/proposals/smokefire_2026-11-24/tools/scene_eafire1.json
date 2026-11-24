@@ -1,0 +1,24 @@
+{
+ "_doc": "fire-smooth (PLAN 6c): EA's own converted StrawRoofFireA (left, the player's disc pak, PRIVATE client only) beside our coop_fire_l (right), same camera, engine fixed-frame-time 60 fps video. OLD = today's coop_fire_l, hard flipbook steps; NEW = the EA recipe on our textures, cross-faded flipbooks.",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "OLD": {"paks": ["H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3", "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3"],
+          "bins": {"renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+                   "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"},
+          "sets": ["set r_hzmFlipBlend 0", "set r_hzmFlipRandPhase 0"]},
+  "NEW": {"paks": ["H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3", "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3"],
+          "bins": {"renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+                   "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"},
+          "sets": ["set r_hzmFlipBlend 1", "set r_hzmFlipRandPhase 1"]}
+ },
+ "pre": ["set cl_aviMotionJpeg 1", "set r_hzmSpriteSoftPer 1", "set timescale 1"],
+ "shots": [
+  {"name": "fire_l", "at": [2711, -5700, -71],
+   "cam": {"yaw": 270, "dist": 330, "h": 70, "look_h": 90},
+   "fx": [{"model": "models/emitters/ea_1_11_rus1_strawrooffirea_01_1.tik", "kind": "em", "d": [-130, 0, 0]},
+          {"model": "models/emitters/coop_fire_l.tik", "kind": "em", "d": [130, 0, 0]}],
+   "video": {"fps": 60, "secs": 10},
+   "times": [10500], "settle": 1500, "clear": 2000}
+ ]
+}
