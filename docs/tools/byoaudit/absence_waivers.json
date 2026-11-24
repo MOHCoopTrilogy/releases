@@ -2,5 +2,14 @@
  "_doc": "absence_gate.py waivers: per map a list of {\"audit\": draw|shot|step|spawn, \"key\", \"reason\", \"by\", \"date\"}. Keys: draw = model (*N / tik) or char/targetname, shot = brush index, step = \"x y z\" place (48u), spawn = \"<side> <i>\". Only a finding confirmed BY DESIGN against the original (emulator / decode) is waived; ids and coordinates only, never disc content.",
  "coop_fl_1_1": [],
  "coop_fl_1_3": [],
- "coop_ea_1_11": []
+ "coop_ea_1_11": [
+  {"audit": "spawn", "key": "axis 11", "reason": "PARTIAL by design: the disc's JA_BasicTrigger_TurnOff_Alejandre12 sends its group Deactivate before the count is made (EASPOFF in the walk)", "by": "ea-absence", "date": "2026-11-24"},
+  {"audit": "spawn", "key": "axis 12", "reason": "PARTIAL by design: the disc's JA_BasicTrigger_TurnOff_Alejandre12 sends its group Deactivate before the count is made (EASPOFF in the walk)", "by": "ea-absence", "date": "2026-11-24"},
+  {"audit": "spawn", "key": "axis 13", "reason": "PARTIAL by design: the disc's JA_BasicTrigger_TurnOff_Alejandre12 sends its group Deactivate before the count is made (EASPOFF in the walk)", "by": "ea-absence", "date": "2026-11-24"},
+  {"audit": "spawn", "key": "axis 15", "reason": "PARTIAL by design: the disc's JA_BasicTrigger_TurnOff_Alejandre12 sends its group Deactivate before the count is made (EASPOFF in the walk)", "by": "ea-absence", "date": "2026-11-24"},
+  {"audit": "spawn", "key": "axis 60", "reason": "PARTIAL by design: the disc's JA_BasicTrigger_TurnOff_Alejandre12 sends its group Deactivate before the count is made (EASPOFF in the walk)", "by": "ea-absence", "date": "2026-11-24"},
+  {"audit": "spawn", "key": "axis 53", "reason": "PARTIAL by design: the disc's BR_BasicTrigger_16 / JA_BasicTrigger_TurnOff_Russell10and14 send its group Deactivate (+ REMOVE) before the count is made", "by": "ea-absence", "date": "2026-11-24"},
+  {"audit": "spawn", "key": "axis 63", "reason": "PARTIAL by design: the disc's JA_BasicTrigger_TurnoffSpawner_104 sends its group Deactivate before the count is made", "by": "ea-absence", "date": "2026-11-24"},
+  {"audit": "spawn", "key": "axis 79", "reason": "PARTIAL by design: the disc's JA_DeactivateSpawner_BasicTrigger01 / 02 / JA_Dispatcher_DeadBodies_Turnofff01 send its group Deactivate before the count is made", "by": "ea-absence", "date": "2026-11-24"}
+ ]
 }
