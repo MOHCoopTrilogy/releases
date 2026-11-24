@@ -6,6 +6,9 @@
 //   coop_fireSpreadMax   live spreading fires per map (10)
 //   coop_fireSpreadDisc  1 = spread also on the own-disc missions (default 0: they keep the original's events)
 //   coop_fireWindYaw     the yaw the wind blows TOWARD (overrides the per-map table; "" = table, else calm)
+//   coop_fireSpreadTotal fires ever started per map (120); slots of burnt-out fires are reused (64 live records)
+// Wind: fs_wind sets the server cvar coop_wind "x y" (u/s) on EVERY map, "" = calm - volsmoke-eng game.dll publishes it
+// (configstring 29) to cgame: sprite wind, rain slant, fire-smoke lean (VOLUMETRIC.md 17). Never in InitGame (bug-11611).
 //   coop_fireIgnite 1 + coop_fireIgniteX/Y/Z   dev only (coop_dev 1 or cheats): ignite there; the cvar resets to 0
 // Material: the existing `traced` command (world solid, mask 1) returns the hit surface's surfaceFlags - the BSP's own
 // surfaceparm. Flammable = grass / foliage (class 1) and wood / paper / carpet (class 2); untyped (0) = not. A per-map
@@ -24,6 +27,8 @@ init:{
 	level.coop_fsSeed = 7
 	level.coop_fsActN = 0
 	level.coop_fsSweep = 0
+	level.coop_fsTotal = 0
+	waitthread fs_wind
 	local.why = waitthread fs_blocked
 	level.coop_fsBlocked = local.why
 	if( local.why != "" ){
@@ -63,19 +68,46 @@ fs_mode:{
 
 // per-map wind + fuel zones. Zone class: 0 = firebreak (never burns), 1 grass, 2 wood, 3 hay / fuel (flare-up)
 fs_map:{
-	level.coop_fsWind = NIL
 	level.coop_fsZoneN = 0
 	level.coop_fsNoN = 0
 	local.m = getcvar( "mapname" )
+	// firebreaks: fuel the surface bits over-select. Two kinds - a BSP shader index that never burns
+	// (level.coop_fsNoShader[n] = 1; `traced` returns the hit's shaderNum = the BSP shader lump index, listed by
+	// docs/proposals/smokefire_2026-11-24/tools/fs_fuelscan.py) and zone class 0 (origin radius). Bridges are routes.
 	switch( local.m ){
+		case "m5l2b":
+			level.coop_fsNoShader[27] = 1	// textures/general_industrial/bridgeplank (the road bridges read WOOD)
+			waitthread zone ( 2640 -1570 -32 ) 420 0	// the north bridge's plank_flat deck (index 15/16/54 is also used indoors)
+			break
+		default:
+			break
+	}
+}end
+
+// the map wind: level.coop_fsWind (yaw it blows TOWARD, for the spread bias) + the coop_wind cvar (u/s), "" = calm.
+// Gentle, outdoor countryside maps only; towns, interiors, snow (their own weather) and Omaha stay calm.
+fs_wind:{
+	level.coop_fsWind = NIL
+	local.spd = 24
+	local.m = getcvar( "mapname" )
+	switch( local.m ){
+		case "m3l2":
+			level.coop_fsWind = 20
+			break
 		case "m3l3":
 			level.coop_fsWind = 40
 			break
 		case "m4l3":
 			level.coop_fsWind = 300
 			break
+		case "m5l2a":
 		case "m5l2b":
 			level.coop_fsWind = 110
+			break
+		case "m6l1a":
+		case "m6l1c":
+			level.coop_fsWind = 200
+			local.spd = 18
 			break
 		default:
 			break
@@ -83,11 +115,14 @@ fs_map:{
 	local.w = getcvar( "coop_fireWindYaw" )
 	if( local.w != "" ){ level.coop_fsWind = float( local.w ) }
 	if( level.coop_fsWind == NIL ){
+		setcvar "coop_wind" ""
 		println( "^~^~^ FIRESPREAD wind calm" )
+		end
 	}
-	else{
-		println( "^~^~^ FIRESPREAD wind " + level.coop_fsWind )
-	}
+	local.wx = int( ( cos level.coop_fsWind ) * local.spd )
+	local.wy = int( ( sin level.coop_fsWind ) * local.spd )
+	setcvar "coop_wind" ( local.wx + " " + local.wy )
+	println( "^~^~^ FIRESPREAD wind " + level.coop_fsWind + " coop_wind " + local.wx + " " + local.wy )
 }end
 
 // add a fuel zone (map scripts / tests): origin radius class
@@ -144,9 +179,23 @@ fs_class local.p:{
 		}
 	}
 	local.sf = local.tr["surfaceFlags"]
+	level.coop_fsShader = local.tr["shaderNum"]
 	if( local.sf == NIL ){ end 0 }
+	if( level.coop_fsShader != NIL ){
+		if( level.coop_fsNoShader[level.coop_fsShader] == 1 ){ end 0 }
+	}
 	if( local.sf < 0 ){ local.sf = local.sf + 2147483647 + 1 }
-	if( ( waitthread fs_bit local.sf 67108864 ) == 1 ){ end 0 }
+	// SURF_NODRAW: clip brushes (woodclip, foliageclip, nodraw) carry a type for footsteps but are not the visible ground
+	if( ( waitthread fs_bit local.sf 128 ) == 1 ){ end 0 }
+	// a face that is ALSO rock / metal / dirt / grill / mud / puddle / glass / gravel / sand / snow is not fuel
+	// (q3map merges the brush's types: stone walls read rock + wood)
+	local.nf = 32768
+	while( local.nf <= 67108864 ){
+		if( local.nf != 524288 && local.nf != 33554432 ){
+			if( ( waitthread fs_bit local.sf local.nf ) == 1 ){ end 0 }
+		}
+		local.nf = local.nf * 2
+	}
 	if( ( waitthread fs_bit local.sf 524288 ) == 1 ){ end 1 }
 	if( ( waitthread fs_bit local.sf 33554432 ) == 1 ){ end 1 }
 	if( ( waitthread fs_bit local.sf 16384 ) == 1 ){ end 2 }
@@ -191,9 +240,23 @@ source local.org local.cls:{
 
 // a new fire record. local.src 1 = a source (no entity, no burn-out)
 fs_add local.org local.cls local.par local.src:{
-	if( level.coop_fsN >= 64 ){ end 0 }
-	level.coop_fsN++
-	local.i = level.coop_fsN
+	local.tot = 120
+	if( getcvar( "coop_fireSpreadTotal" ) != "" ){ local.tot = int( getcvar( "coop_fireSpreadTotal" ) ) }
+	if( local.src != 1 && level.coop_fsTotal >= local.tot ){ end 0 }
+	// reuse a burnt-out record (its entity, marker and badplace are gone; the burnt grid stays)
+	local.i = 0
+	for( local.k = 1; local.k <= level.coop_fsN; local.k++ ){
+		if( level.coop_fsState[local.k] == 0 ){
+			local.i = local.k
+			break
+		}
+	}
+	if( local.i == 0 ){
+		if( level.coop_fsN >= 64 ){ end 0 }
+		level.coop_fsN++
+		local.i = level.coop_fsN
+	}
+	if( local.src != 1 ){ level.coop_fsTotal++ }
 	level.coop_fsOrg[local.i] = local.org
 	level.coop_fsCls[local.i] = local.cls
 	level.coop_fsPar[local.i] = local.par
@@ -261,15 +324,25 @@ fs_setStage local.i local.st:{
 		println( "^~^~^ FIRESPREAD out " + local.i )
 		end
 	}
-	local.e = spawn ( "models/emitters/coop_fire_" + local.st + ".tik" )
+	local.tk = "models/emitters/coop_fire_" + local.st + ".tik"
+	if( local.st == "l" ){ local.tk = "models/emitters/coop_fs_fire_l.tik" }
+	local.e = spawn local.tk
 	if( local.e == NULL || local.e == NIL ){ end }
 	local.e.origin = level.coop_fsOrg[local.i] + ( 0 0 2 )
 	local.e notsolid
 	local.e anim start
 	level.coop_fsEnt[local.i] = local.e
-	// a large fire feeds a volumetric smoke bank (gl2 volsmoke; sprites elsewhere). One marker per fire, it lives 60 s
+	// a large fire feeds a volumetric fire-smoke plume (gl2 volsmoke kind 3; its Alt-marked sprite puff elsewhere).
+	// One marker per fire: 60 s outdoors; under a roof (within 320 u) the 120 s indoor tik - the engine keeps indoor
+	// smoke still, capped below the roof and building up twice as slowly, so the room needs the longer life
 	if( local.st == "l" && level.coop_fsSmoke[local.i] == NULL ){
-		local.sm = spawn "models/emitters/coop_fs_smoke.tik"
+		local.sk = "models/emitters/coop_fs_smoke.tik"
+		local.up = traced ( level.coop_fsOrg[local.i] + ( 0 0 16 ) ) ( level.coop_fsOrg[local.i] + ( 0 0 320 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
+		if( local.up["fraction"] < 1.0 && local.up["startSolid"] != 1 ){
+			local.sk = "models/emitters/coop_fs_smoke_in.tik"
+			println( "^~^~^ FIRESPREAD indoor " + local.i )
+		}
+		local.sm = spawn local.sk
 		if( local.sm != NULL && local.sm != NIL ){
 			local.sm.origin = level.coop_fsOrg[local.i] + ( 0 0 8 )
 			local.sm notsolid
@@ -460,6 +533,15 @@ fs_probe local.v:{
 			local.row = local.row + local.c
 		}
 		println( "^~^~^ FIRESPREAD probe " + local.y + " " + local.row )
+		if( local.y == 0 ){
+			local.sr = ""
+			for( local.x = 0 - 3; local.x <= 3; local.x++ ){
+				local.px = local.x * 128
+				waitthread fs_class ( local.v + ( local.px 0 0 ) )
+				local.sr = local.sr + " " + level.coop_fsShader
+			}
+			println( "^~^~^ FIRESPREAD probeshader" + local.sr )
+		}
 	}
 }end
 

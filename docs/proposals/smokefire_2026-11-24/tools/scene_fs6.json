@@ -1,0 +1,56 @@
+{
+ "_doc": "living fire 6b round 3 m3l3: grass-field spread in frame (fs1 ignited inside the far fog), map wind 40",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "FS": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/volsmoke_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/volsmoke_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/volsmoke_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "grass",
+   "at": [
+    4250,
+    -1280,
+    -380
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 700,
+    "h": 260,
+    "look_h": 0
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 0",
+    "set coop_fireIgniteX 4250",
+    "set coop_fireIgniteY -1280",
+    "set coop_fireIgniteZ -340",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 2000,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 TIKI
-// [smoke&fire 6b] living fire: the smoke bank a LARGE spreading fire feeds (coop_mod/firespread.scr). One volumetric
-// bank marker (gl2 volsmoke: hzm_volsmoke_fs, scripts/coop_fx_p1_fire.shader); the fire tik's own puffs are the
+// [smoke&fire 6b] living fire: the fire-smoke plume (kind 3) a LARGE spreading fire feeds (coop_mod/firespread.scr). One volumetric
+// fire-smoke marker (gl2 volsmoke: hzm_volsmoke_fs, scripts/coop_fx_p1_fire.shader); the fire tik's own puffs are the
 // fallback. Lives 60 s, the last 30 % thinning. Wind drift / pooling / indoor fill = the volumetric pass (PLAN 6b).
 setup
 {
@@ -30,10 +30,10 @@ animations
 			(
 				count 1
 				model hzm_volsmoke_fs.spr
-				color 0.32 0.31 0.30
+				color 0.16 0.15 0.14
 				alpha 1
 				life 60
-				fadein 8
+				fadein 3
 				fadedelay 42
 			)
 		}

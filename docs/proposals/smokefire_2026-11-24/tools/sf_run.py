@@ -71,16 +71,51 @@ place:
 	local.gz = int( getcvar "sf_gz" )
 	local.g = trace ( local.x local.y ( local.gz + 600 ) ) ( local.x local.y ( local.gz - 1200 ) ) 1
 	local.o = ( local.x local.y ( local.g[2] + local.z - local.gz ) )
+	if( getcvar "sf_abs" == "1" ){ local.o = ( local.x local.y local.z ) }
 	local.lx = int( getcvar "sf_lx" )
 	local.ly = int( getcvar "sf_ly" )
 	local.lz = int( getcvar "sf_lz" )
 	local.g2 = trace ( local.lx local.ly ( local.gz + 600 ) ) ( local.lx local.ly ( local.gz - 1200 ) ) 1
 	level.sf_lk.origin = ( local.lx local.ly ( local.g2[2] + local.lz - local.gz ) )
+	if( getcvar "sf_abs" == "1" ){ level.sf_lk.origin = ( local.lx local.ly local.lz ) }
+	if( getcvar "sf_auto" == "1" ){ local.o = waitthread autocam level.sf_lk.origin local.o }
 	level.sf_cam movetopos local.o
 	level.sf_cam watch level.sf_lk 0
 	level.sf_cam cut
 	println ("^~^~^ SFCAM at " + local.o + " look " + level.sf_lk.origin)
 end
+// auto framing: keep the asked height and distance, but turn (30 deg steps) and pull in (100 / 70 / 45 %) until the
+// line from the subject to the camera is clear of world geometry - blind spots kept landing the camera in walls
+autocam local.t local.want:
+	local.h = local.want[2] - local.t[2]
+	local.a0 = 0
+	local.dx = local.want[0] - local.t[0]
+	local.dy = local.want[1] - local.t[1]
+	local.dv = ( local.dx local.dy 0 )
+	local.d0 = vector_length local.dv	// (fs10: sqrt( a * a + b * b ) gave 152 for 520)
+	if( local.d0 > 1 ){
+		local.ang = vector_toangles ( local.dx local.dy 0 )
+		local.a0 = local.ang[1]
+	}
+	local.fr[1] = 1.0
+	local.fr[2] = 0.7
+	local.fr[3] = 0.45
+	for( local.k = 1; local.k <= 3; local.k++ ){
+		for( local.s = 0; local.s < 12; local.s++ ){
+			local.a = local.a0 + local.s * 30
+			local.dd = local.d0 * local.fr[local.k]
+			local.cx = ( cos local.a ) * local.dd
+			local.cy = ( sin local.a ) * local.dd
+			local.c = local.t + ( local.cx local.cy local.h )
+			local.e = trace local.t local.c 1
+			if( vector_length( local.e - local.c ) < 1 ){
+				println ("^~^~^ SFCAM auto yaw " + local.a + " dist " + local.dd)
+				end local.c
+			}
+		}
+	}
+	println "^~^~^ SFCAM auto none clear"
+end local.want
 fx:
 	local.m = getcvar "sf_model"
 	local.k = getcvar "sf_kind"
@@ -180,6 +215,8 @@ def script(variant):
         cm = sh["cam"]
         yaw = math.radians(cm.get("yaw", 0))
         cx, cy = x - cm.get("dist", 300) * math.cos(yaw), y - cm.get("dist", 300) * math.sin(yaw)
+        c("set sf_abs %d" % (1 if cm.get("abs") else 0))
+        c("set sf_auto %d" % (1 if cm.get("auto") else 0))   # auto: turn / pull in until the camera has a clear line to the subject
         for nm, v in (("sf_gz", z), ("sf_cx", cx), ("sf_cy", cy), ("sf_cz", z + cm.get("h", 40)), ("sf_lx", x), ("sf_ly", y),
                       ("sf_lz", z + cm.get("look_h", 60))):
             c("set %s %.1f" % (nm, v))

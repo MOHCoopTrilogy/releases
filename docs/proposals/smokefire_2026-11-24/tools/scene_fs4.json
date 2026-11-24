@@ -1,0 +1,147 @@
+{
+ "_doc": "living fire 6b round 2 on m5l2b with volsmoke-eng 7883211a (game+cgame+gl2): kind-3 fire smoke + coop_wind lean, firebreak/nodraw road check, indoor fill",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "FS": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/volsmoke_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/volsmoke_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/volsmoke_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "plume",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 800,
+    "h": 200,
+    "look_h": 120
+   },
+   "fx": [],
+   "sets": [
+    "set coop_wind \"28 0\""
+   ],
+   "fxsets": [
+    "set coop_fireIgniteZone 3",
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -5700",
+    "set coop_fireIgniteZ -31",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 2000,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  },
+  {
+   "name": "bare",
+   "at": [
+    2711,
+    -6300,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 900,
+    "h": 260,
+    "look_h": 30
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 0",
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -6300",
+    "set coop_fireIgniteZ -31",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 2000,
+    "n": 30
+   },
+   "settle": 3000,
+   "clear": 4000
+  },
+  {
+   "name": "indoor1",
+   "at": [
+    -7263,
+    342,
+    160
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 260,
+    "h": 180,
+    "look_h": 3000,
+    "abs": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 220",
+    "set coop_fireIgniteX -7263",
+    "set coop_fireIgniteY 342",
+    "set coop_fireIgniteZ 200",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 40,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  },
+  {
+   "name": "indoor2",
+   "at": [
+    -7648,
+    -3308,
+    364
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 464,
+    "h": 384,
+    "look_h": 3000,
+    "abs": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 220",
+    "set coop_fireIgniteX -7648",
+    "set coop_fireIgniteY -3308",
+    "set coop_fireIgniteZ 404",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 40,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}

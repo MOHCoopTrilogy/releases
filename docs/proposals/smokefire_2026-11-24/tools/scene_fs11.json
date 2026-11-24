@@ -1,0 +1,58 @@
+{
+ "_doc": "living fire 6b indoor fill: t1l2 townhall carpet room (carpet = flammable; BSP carpet faces x 1484..2028 y -2288..-1520 z -48), auto-framed camera inside",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "FS": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/volsmoke_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/volsmoke_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/volsmoke_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "hall",
+   "at": [
+    1756,
+    -1904,
+    -48
+   ],
+   "cam": {
+    "yaw": 200,
+    "dist": 340,
+    "h": 110,
+    "look_h": 30,
+    "abs": true,
+    "auto": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 0",
+    "set coop_fireIgniteX 1756",
+    "set coop_fireIgniteY -1904",
+    "set coop_fireIgniteZ -8",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 3000,
+    "n": 40
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}

@@ -6,7 +6,7 @@ and add the two HOOKS lines for real.
 
     python fs_testpak.py            -> H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3
 """
-import os, zipfile
+import os, subprocess, zipfile
 
 MOD = r"C:\mohaa-coop-dev\hzm-mohaa-coop-mod"
 OUT = r"H:\hzm_work\smokefire\paks\fs\zzzzzzzzzzzzzz_fs_test.pk3"
@@ -19,7 +19,9 @@ HOOKS = {
 
 
 def hooked(rel):
-    b = open(os.path.join(MOD, rel), "rb").read().decode("latin-1")
+    # the COMMITTED file: the working tree carries other sessions' in-flight hooks (fs5: an uncommitted
+    # burning.scr hook in main.scr -> "Can't find coop_mod/burning.scr" in the test client)
+    b = subprocess.run(["git", "-C", MOD, "show", "HEAD:" + rel], capture_output=True, check=True).stdout.decode("latin-1")
     nl = "\r\n" if "\r\n" in b else "\n"
     anchor, line = HOOKS[rel]
     assert b.count(anchor + nl) == 1, (rel, "hook anchor not unique / missing")

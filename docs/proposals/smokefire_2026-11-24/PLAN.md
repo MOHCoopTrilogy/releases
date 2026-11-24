@@ -429,6 +429,25 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
   cream, lumpy layer lit by the fire light (same erosion look as the Nebel / RDG-1 banks) - needs the volumetric pass
   (dark albedo, rise + downwind drift, softer erosion), or a leaning column for large fires instead of a bank.
   (3) Records are not reused (64 per map hard cap). (4) Camera framing on m3l3 failed (harness), m5l2b street works.
+- **Round 2 (volsmoke-eng `7883211a`: game.dll + cgame + gl2 ship together):**
+  - Smoke: `hzm_volsmoke_fs` is kind 3 fire smoke `3 150 650 0.03 45 10`, tik colour `0.16 0.15 0.14` (the volumetric
+    agent's tested values). The large stage spawns `coop_fs_fire_l.tik` = `coop_fire_l` with its sprite puff on
+    `cfx_puff_alt` (`qer_hzmVolSmokeAlt`), so the puff hides where the volume runs; map and cinematic `coop_fire_l` users
+    keep theirs. A roof within 320 u spawns `coop_fs_smoke_in.tik` (life 120 s instead of 60 s; the engine fills rooms
+    twice as slowly). fs4: a dark plume leaning with `coop_wind`, no cream layer.
+  - Wind: `fs_wind` sets `coop_wind "x y"` on every map (gentle countryside table, else `""` = calm), before the
+    blocked check, so rain and sprites get it even where fire may not spread.
+  - Material: SURF_NODRAW hits (woodclip / foliageclip / nodraw clip brushes) and faces that ALSO carry a non-fuel type
+    (q3map merges a brush's types: stone walls read rock + wood) are not fuel. Firebreaks: per-map BSP shader index
+    (`level.coop_fsNoShader[n]`; `traced` shaderNum = the BSP shader lump index) plus zone class 0. m5l2b:
+    bridgeplank (27) + the north bridge zone. fs5: the road bridge no longer burns.
+  - Slots: burnt-out records are reused; `coop_fireSpreadTotal` (120) caps the fires ever started per map.
+  - The m3l3 "camera" failures were the SPOTS: the grass cells were decorative terrain beyond the boundary wall, drawn in
+    fog. Pick test spots and fuel zones near `info_pathnode`s. `sf_run.py` cameras gained `abs` (world z, for interiors)
+    and `auto` (turn / pull in until the line to the subject is clear).
+  - Indoor: fs10 (m3l3 wood deck under a roof) shows dark smoke building under the ceiling. Horizontal bright streaks
+    where the flames meet the floor come from the test renderer lacking the smokefire-eng soft particles; the merged
+    renderer has them.
 
 ## 7. Texture sourcing and licences
 
