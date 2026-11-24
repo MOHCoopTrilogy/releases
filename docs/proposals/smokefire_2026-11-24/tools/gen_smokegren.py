@@ -135,7 +135,11 @@ def main():
         # entity by its own clock and fades over its last 10 s; the server block stays as it is - no AI change)
         k = out.find("client", out.find("animations"))
         k = out.find("{", k) + 1
-        out = out[:k] + ("\n\t\t\tenter originspawn ( count 1 model %s.spr color %s alpha 1 life 40 fadein 1 fadedelay 30 )"
+        # [volsmoke 2026-11-24, bug-11595] ONE PARAMETER PER LINE: tiki_parse.cpp makes each line one frame command, so
+        # a one-line "originspawn ( count 1 model ... )" never runs count/model/... and NO marker spawns (the M18 showed
+        # only its sprite fallback). Verified on m5l2b: this block registers the marker (VOLSMOKE sources=1).
+        out = out[:k] + ("\n\t\t\tenter originspawn\n\t\t\t(\n\t\t\t\tcount 1\n\t\t\t\tmodel %s.spr\n\t\t\t\tcolor %s\n"
+                         "\t\t\t\talpha 1\n\t\t\t\tlife 40\n\t\t\t\tfadein 1\n\t\t\t\tfadedelay 30\n\t\t\t)"
                          % (marker, vt)) + out[k:]
         if out.count("{") != out.count("}") or out.count("(") != out.count(")"):
             sys.exit("unbalanced output for " + rel)
