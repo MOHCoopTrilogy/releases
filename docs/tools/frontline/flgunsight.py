@@ -303,25 +303,25 @@ class Gun:
                     U2.append(w @ UV[t])
                     B2.append(p["bone"][t[0]])
                 sgn = np.sign(np.sum(nrm[g, 1]))
-                # zipper the annulus by angle around the centre (both loops are star-shaped from it)
-                tho = np.concatenate([th, th + 2 * np.pi])
-                thh = np.arctan2(np.sin(phi), np.cos(phi))
-                thh = thh + 2 * np.pi * (thh < th[0])
-                order_h = np.argsort(thh)
-                hl = [hid[k] for k in order_h] + [hid[order_h[0]]]
-                ha = list(np.sort(thh)) + [np.sort(thh)[0] + 2 * np.pi]
-                ol = ob + [ob[0]]
-                oa = list(th) + [th[0] + 2 * np.pi]
-                i = j = 0
+                # the annulus: each hole edge goes to the outer vertex nearest its mid angle (a lagging vertex, as a plain
+                # angle zipper picks, can see the far side of a big hole and its triangle cuts a chord across it); the
+                # outer vertices between two edges' picks fan onto the hole vertex the edges share
+                nob = len(ob)
+                mid = phi + np.pi / n
+                dang = np.abs(np.angle(np.exp(1j * (mid[:, None] - th[None, :]))))
+                pick = np.argmin(dang, 1)
                 VV = np.array(V2) @ self.M.T
                 tris = []
-                while i < len(ob) or j < n:
-                    if j >= n or (i < len(ob) and oa[i + 1] <= ha[j + 1]):
-                        tris.append([ol[i], hl[j], ol[i + 1]])
-                        i += 1
-                    else:
-                        tris.append([ol[i], hl[j], hl[j + 1]])
-                        j += 1
+                for k in range(n):
+                    o, h0_, h1_ = ob[pick[k]], hid[k], hid[(k + 1) % n]
+                    q = VV[o][[0, 2]] - [cx, cz]
+                    if q @ [np.cos(mid[k]), np.sin(mid[k])] <= r * np.cos(np.pi / n) * 1.05:
+                        raise RuntimeError("%s: punch r too large for the face at y=%.4f (no clear outer vertex)" % (self.key, yg))
+                    tris.append([o, h0_, h1_])
+                    t = pick[k]
+                    while t != pick[(k + 1) % n]:
+                        tris.append([ob[t], ob[(t + 1) % nob], h1_])
+                        t = (t + 1) % nob
                 for t in tris:
                     nn = np.cross(VV[t[1]] - VV[t[0]], VV[t[2]] - VV[t[0]])
                     add.append(t if np.sign(nn[1]) == sgn else [t[0], t[2], t[1]])

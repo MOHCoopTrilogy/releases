@@ -25,13 +25,13 @@
    "offset": [
     0,
     0,
-    -0.0051
+    -0.0066
    ]
   },
   "zoomR": 0.012,
-  "note": "disc peep is a solid, unpainted plate: the converter cuts a round aperture INTO THE MESH (both faces + wall; the faces share texels at offset spots, so an alpha punch would open two holes) - rear = aperture centre, 0.0051 L under the plate top (deviation)",
+  "note": "disc peep is a solid, unpainted plate: the converter cuts a round aperture INTO THE MESH (both faces + wall; the faces share texels at offset spots, so an alpha punch would open two holes), gameplay-sized (35% of the plate width, as the MOHAA M1 peep reads at ADS) - rear = aperture centre, 0.0066 L under the plate top (deviation)",
   "punch": {
-   "r": 0.0016,
+   "r": 0.0019,
    "box": [
     0.672,
     0.677,
