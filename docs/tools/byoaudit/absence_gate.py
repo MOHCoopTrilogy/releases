@@ -151,12 +151,19 @@ def judge(mapname, mdir, W):
         sys.path.insert(0, HERE)
         import drawaudit  # noqa: E402
         hidden = drawaudit.script_hidden(mapname)
+        sp0 = d.get("setpieces") or (load(os.path.join("drawsp", "drawaudit.json")) or {}).get("setpieces") or []
+        spnames = {r["name"] for r in sp0}
         for e in d["items"]:
+            if e["verdict"] == "NOT_SUBMITTED" and e.get("name") in spnames:
+                continue                              # a set piece: hidden until it plays, judged in the set-piece phase
             if e["verdict"] == "NOT_SUBMITTED" and e.get("vantage") and not e.get("dumped"):
                 e["verdict"] = "CAMERA_FAILED"        # older drawaudit.py: the camera never reached it (unverified)
-            if e["verdict"] == "NOT_SUBMITTED" and e.get("name") in hidden:
+            if e["verdict"] == "NOT_SUBMITTED" and drawaudit.is_hidden(e.get("name"), hidden):
                 e["verdict"] = "HIDDEN_BY_SCRIPT"     # the released map script hides it (info: check the original)
-            if e["verdict"] == "HIDDEN_BY_SCRIPT":
+            if e["verdict"] == "NOT_SUBMITTED" and e.get("char"):
+                e["verdict"] = "CHAR_NOT_AT_SPAWN"    # no man within 160u of his load spawn when the camera came:
+                #                                       moved off / died since load - info, the spawn audit covers him
+            if e["verdict"] in ("HIDDEN_BY_SCRIPT", "CHAR_NOT_AT_SPAWN"):
                 continue
             if e["verdict"] in ("OK", "HIDDEN_VARIANT"):
                 continue
@@ -165,8 +172,18 @@ def judge(mapname, mdir, W):
             rows.append({"verdict": e["verdict"], "what": key, "name": e.get("name", ""), "ent": (e.get("sub") or {}).get("ent"),
                          "surfs": (e.get("sub") or {}).get("surfs"), "pixels": e.get("pixels"),
                          "where": ((e.get("vantage") or [None])[0]), "box": [e.get("lo"), e.get("hi")], "waived": w})
-        res["audits"]["draw"] = {"ran": True, "checked": d["entities"], "verdicts": d["verdicts"], "rows": rows,
-                                 "fails": sum(1 for r in rows if r["waived"] is None)}
+        # set pieces (Frontline): from the draw run itself, or a separate --only-setpieces run in drawsp/
+        sp = d.get("setpieces") or (load(os.path.join("drawsp", "drawaudit.json")) or {}).get("setpieces") or []
+        for r in sp:
+            if r["verdict"] == "SP_OK":
+                continue
+            w = waived(W, mapname, "draw", r["model"]) or waived(W, mapname, "draw", r["name"])
+            rows.append({"verdict": r["verdict"], "what": r["model"], "name": "%s (set piece %s %s)" % (
+                r["name"], r["k"], r["motion"]), "ent": None, "surfs": r["max_surfs"], "pixels": None,
+                "where": (r["orgs"] or [None])[0], "box": None, "waived": w})
+        res["audits"]["draw"] = {"ran": True, "checked": d["entities"] + len(sp), "verdicts": d["verdicts"],
+                                 "setpieces": {v: sum(1 for r in sp if r["verdict"] == v) for v in {r["verdict"] for r in sp}},
+                                 "rows": rows, "fails": sum(1 for r in rows if r["waived"] is None)}
     else:
         res["audits"]["draw"] = {"ran": False, "fails": None}
     s = load("shotaudit.json")
@@ -213,7 +230,9 @@ def judge(mapname, mdir, W):
             rows.append({**r, "fail": r["verdict"] in kinds, "waived": w})
         res["audits"]["spawn"] = {"ran": True, "checked": p["records"], "walk_completed": p["walk_completed"],
                                   "verdicts": p["verdicts"], "rows": rows,
-                                  "fails": sum(1 for r in rows if r["fail"] and r["waived"] is None)}
+                                  # a walk that never finished proves nothing about what comes after it
+                                  "fails": sum(1 for r in rows if r["fail"] and r["waived"] is None)
+                                  + (0 if p["walk_completed"] else 1)}
     else:
         res["audits"]["spawn"] = {"ran": False, "fails": None}
     res["stills"] = os.path.exists(os.path.join(mdir, "draw", "refstills_sheet.jpg"))

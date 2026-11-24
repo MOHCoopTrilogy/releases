@@ -65,7 +65,18 @@ def script_hidden(mapname, modpak=MODPAK):
         return set()
     out = set(re.findall(r"\$(\w+) hide\b", t))
     out |= {"fl_om_" + n for n in re.findall(r'fl_om13 "(\w+)" 0', t)}
+    # dynamic names: `$( "fl_om_wb" + local.k )` with a `hide` within the next 4 lines (1_1's wall-break frames)
+    lines = t.splitlines()
+    for i, ln in enumerate(lines):
+        for pre in re.findall(r'\$\(\s*"(\w+)"\s*\+', ln):
+            if any(re.search(r"\bhide\b", x) for x in lines[i:i + 5]):
+                out.add("prefix:" + pre)
     return out
+
+
+def is_hidden(name, hidden):
+    return name in hidden or any(h.startswith("prefix:") and re.fullmatch(re.escape(h[7:]) + r"\d+", name or "")
+                                 for h in hidden)
 
 
 def bsp_manifest(M):
@@ -252,6 +263,52 @@ def shoot(c, name, outdir, timeout=8, send=True):
     return None
 
 
+def setpieces(c, M, mapname, man, shots, dumps=14):
+    t = (M.read("maps/%s_data.scr" % mapname) or b"").decode("latin-1")
+    om = dict(re.findall(r'level\.fl_sp_om\[(\d+)\] = "(\w+)"', t))
+    at = {k: [float(v) for v in xyz] for k, *xyz in re.findall(r"level\.fl_sp_at\[(\d+)\] = \( (\S+) (\S+) (\S+) \)", t)}
+    mot = dict(re.findall(r'level\.fl_sp_motion\[(\d+)\] = "(\w+)"', t))
+    model_of = {e["name"]: e.get("model") for e in man if e.get("model")}
+    want = {model_of[n]: (k, n) for k, n in om.items() if n in model_of}      # *N -> (sp index, targetname)
+    seen = {m: {"k": k, "name": n, "motion": mot.get(k, ""), "dumps": 0, "max_surfs": 0, "orgs": []}
+            for m, (k, n) in want.items()}
+    for k in sorted(at, key=int):
+        p = at[k]
+        eye = [p[0], p[1], p[2] + EYE + 48]
+        step(c, ["tele %.0f %.0f %.0f" % (p[0], p[1], p[2] + 48), "wait 300"])
+        aim = None
+        for i in range(dumps):
+            tag = "sp%s_%d" % (k, i)
+            lines = (["face %.1f %.1f 0" % aim, "wait 200"] if aim else []) + ["r_hzmdrawdump " + tag]
+            start = max(0, len(c.text()) - 10)
+            step(c, lines)
+            m = c.wait(r"DRAWAUDIT %s end" % re.escape(tag), 5, start)
+            if not m:
+                continue
+            txt = c.text()[start:m.end()]
+            for mm in DUMP.finditer(txt):
+                if mm.group(1) != tag or mm.group(4) not in seen:
+                    continue
+                r = seen[mm.group(4)]
+                r["dumps"] += 1
+                r["max_surfs"] = max(r["max_surfs"], int(mm.group(3)))
+                org = [float(v) for v in mm.group(8, 9, 10)]
+                r["orgs"].append(org)
+                if r["k"] == k:            # keep the camera on the piece this spot starts
+                    d = np.array(org) - np.array(eye)
+                    aim = (-math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), math.degrees(math.atan2(d[1], d[0])))
+            time.sleep(0.3)
+        step(c, ["screenshot spk_%s" % k])
+        shoot(c, "spk_%s" % k, shots, send=False)
+    out = []
+    for m, r in seen.items():
+        r["verdict"] = ("SP_OK" if r["max_surfs"] > 0 else "SP_SUBMITTED_NOT_DRAWN" if r["dumps"] else "SP_NEVER_SEEN")
+        r["model"] = m
+        r["orgs"] = r["orgs"][:3] + r["orgs"][-2:]
+        out.append(r)
+    return out
+
+
 def cam_lines(eye, ang):
     # cfg `wait` is MILLISECONDS here (TRAPS T14, bug-10727); the view eases to a teleport over ~1 s
     return ["tele %.0f %.0f %.0f" % (eye[0], eye[1], eye[2] - EYE), "wait 100",
@@ -266,9 +323,13 @@ def main():
     ap.add_argument("--port", type=int, default=12871)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--no-stills", action="store_true")
+    ap.add_argument("--no-setpieces", action="store_true")
+    ap.add_argument("--only-setpieces", action="store_true", help="skip the entity passes and stills (set pieces only)")
     ap.add_argument("--w", type=int, default=640)
     ap.add_argument("--h", type=int, default=360)
     a = ap.parse_args()
+    if a.only_setpieces:
+        a.no_stills = True
     os.environ["BYO_CLIENT"] = a.folder
     import byoclient  # noqa: E402  (after BYO_CLIENT)
     out = os.path.abspath(a.outdir)
@@ -284,10 +345,33 @@ def main():
                           w=a.w, h=a.h, port=a.port) as c:
         if not c.wait(r"Spawning Entities Done|FLAI ", 420):
             raise RuntimeError("map never loaded")
-        time.sleep(12)
-        step(c, ["noclip", "wait 50", "dog 1", "wait 50", "notarget 1", "wait 50", "cg_drawviewmodel 0", "cg_hud 0", "ui_hud 0",
-                "cg_draw2d 0", "set coop_hudOff 1", "set r_hzmDrawOnly -1", "set r_drawworld 1", "set cl_paused 0"])
-        time.sleep(4)
+        # a map may re-send the gamestate after load (Their Dying Breath does: the 2026-11-24 EA run lost its cheats
+        # that way and the auditor died - every still a death screen). Wait until no resend for 20 s.
+        quiet, t0w = 0, time.time()
+        n0 = c.text().count("dropped gamestate")
+        while quiet < 20 and time.time() - t0w < 180:
+            time.sleep(5)
+            n = c.text().count("dropped gamestate")
+            quiet = 0 if n != n0 else quiet + 5
+            n0 = n
+        time.sleep(5)
+        for _ in range(3):
+            start = len(c.text())
+            step(c, ["noclip", "wait 300", "dog 1", "wait 300", "notarget 1", "wait 300", "cg_drawviewmodel 0", "cg_hud 0",
+                     "ui_hud 0", "cg_draw2d 0", "set coop_hudOff 1", "set r_hzmDrawOnly -1", "set r_drawworld 1",
+                     "set cl_paused 0"])
+            time.sleep(3)
+            tail = c.text()[start:]
+            # noclip is a TOGGLE and a resent exec runs twice (the 2026-11-24 1_1 run ended with noclip OFF): judge
+            # by the LAST state printed
+            if tail.rfind("noclip ON") > tail.rfind("noclip OFF") and "godmode ON" in tail:
+                break
+            if tail.rfind("noclip OFF") > tail.rfind("noclip ON"):
+                step(c, ["noclip"])
+                time.sleep(2)
+                if c.text().rfind("noclip ON") > c.text().rfind("noclip OFF"):
+                    break
+        time.sleep(2)
         log0 = c.text()
         # characters at their spawns (the map script's own load lines)
         for rx in LOADSPAWN:
@@ -304,7 +388,7 @@ def main():
                 e["vantage"] = None
                 continue
             e["vantage"] = [np.round(v[0], 1).tolist(), [round(v[1][0], 1), round(v[1][1], 1)]]
-        todo = [e for e in man if e.get("vantage")]
+        todo = [] if a.only_setpieces else [e for e in man if e.get("vantage")]
         # ONE entity per step, synchronised on the log: a cfg's `wait` is frame-counted, and a background client
         # does not render every frame, so a batched cfg let several dumps arm before one view was drawn (the first
         # 1_3 run lost 207 of 377 tags). Each dump is checked to come from THIS camera (its view= origin).
@@ -356,7 +440,7 @@ def main():
                 e["verdict"] = "CAMERA_FAILED"     # the camera never got there (tele refused / reset): not judged
             elif not e.get("sub"):
                 e["verdict"] = ("HIDDEN_VARIANT" if HIDDEN_VARIANT.search(nm) else
-                                "HIDDEN_BY_SCRIPT" if nm in hidden else "NOT_SUBMITTED")
+                                "HIDDEN_BY_SCRIPT" if is_hidden(nm, hidden) else "NOT_SUBMITTED")
             elif e["sub"]["surfs"] == 0:
                 e["verdict"] = "CULLED"
             elif (e.get("pixels") or 0) < 40:
@@ -364,7 +448,7 @@ def main():
             else:
                 e["verdict"] = "OK"
         # ---- stills of the fails, world on
-        fails = [e for e in man if e["verdict"] not in ("OK", "HIDDEN_VARIANT")]
+        fails = [] if a.only_setpieces else [e for e in man if e["verdict"] not in ("OK", "HIDDEN_VARIANT", "HIDDEN_BY_SCRIPT")]
         items = []
         for e in fails[:120]:
             pth = None
@@ -387,12 +471,20 @@ def main():
             sheet(ref_items, os.path.join(out, "refstills_sheet.jpg"), cols=4,
                   title="%s reference stills (ours | emulator where available)" % a.map)
             json.dump(rs, open(os.path.join(out, "refspots_used.json"), "w"), indent=1)
+        # ---- SET PIECES (Frontline): hidden at load by design (fl_sp_all), shown while they play - the invisible
+        # jeep (bug-11583) was one of these, so a load-time audit alone can never see that bug. Each set piece with a
+        # start spot is started by putting the camera player in its radius; then ~14 dumps, the camera re-aimed each
+        # time at where the dump says the piece is. Run LAST: it changes the level (bombs, the house).
+        sp_items = []
+        if not a.no_setpieces:
+            sp_items = setpieces(c, M, a.map, man, shots)
         c.keep_log(os.path.join(out, "client_qconsole.log"))
     from collections import Counter
     cnt = Counter(e["verdict"] for e in man)
     res = {"map": a.map, "pk3": pk3, "entities": len(man), "verdicts": dict(cnt),
            "fails": sum(v for k, v in cnt.items() if k not in ("OK", "HIDDEN_VARIANT")), "secs": round(time.time() - t0),
-           "items": man}
+           "items": man, "setpieces": sp_items,
+           "setpiece_verdicts": dict(Counter(r["verdict"] for r in sp_items))}
     json.dump(res, open(os.path.join(out, "drawaudit.json"), "w"), indent=1, default=str)
     with open(os.path.join(out, "drawaudit.tsv"), "w") as f:
         f.write("verdict\tmodel\tname\tent\tsurfs\tpixels\tvantage\n")
