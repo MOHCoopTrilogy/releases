@@ -25,7 +25,7 @@ JOBS = {
     "sgren": (["sgren", "m5l2b", "scene_sgren.json", "P0", "SPR", "VOL"], {}),
     "remap": (["remap", "m5l2b", "scene_remap.json", "R0", "R1"], {}),
     "muzzle": (["muzzle", "m5l2b", "scene_muzzle.json", "R0", "R1"], {}),
-    "m18col": (["m18col", "m5l2b", "scene_m18col.json", "VOL"], {}),
+    "m18col": (["m18col", "m5l2b", "scene_m18col.json", "SPR", "VOL"], {}),
 }
 # preview = low res / few samples to judge the motion before the long render; full = 512 px production frames
 BL = {
