@@ -21,10 +21,27 @@
     0.007,
     0.015,
     0.04
+   ],
+   "offset": [
+    0,
+    0,
+    -0.0051
    ]
   },
   "zoomR": 0.012,
-  "note": "disc peep is a solid plate: rear = plate top (post tip level with it)"
+  "note": "disc peep is a solid, unpainted plate: the converter cuts a round aperture INTO THE MESH (both faces + wall; the faces share texels at offset spots, so an alpha punch would open two holes) - rear = aperture centre, 0.0051 L under the plate top (deviation)",
+  "punch": {
+   "r": 0.0016,
+   "box": [
+    0.672,
+    0.677,
+    -0.0055,
+    0.0065,
+    0.014,
+    0.0355
+   ],
+   "mesh": true
+  }
  },
  "ea_smg_thompson": {
   "front": {

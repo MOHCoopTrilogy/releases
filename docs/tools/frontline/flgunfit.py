@@ -563,6 +563,7 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
     base = base_gun(cfg["base"], rows_json)
     for role, bn in (cfg.get("bones") or {}).items():     # a base bone the generic role names do not find
         base["roles"][role] = base["names"].index(bn)
+    shipped = disc["parts"]
     disc, dropped = drop_parts(disc, fr, cfg.get("drop"))
     if fr["kind"] == "none":
         T, t, M, Ff, Rf, info = fit_center(fr, base, disc)
@@ -571,6 +572,10 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
                                     cfg.get("shift"))
     if dropped:
         info["dropped"] = dropped
+    if fr.get("cut"):              # a peep aperture cut into the mesh (discguns_sights.json punch "mesh"): after the fit
+        cut = {id(shipped[i]): p for i, p in fr["cut"].items()}
+        disc = dict(disc, parts=[cut.get(id(p), p) for p in disc["parts"]])
+        info["cut_parts"] = sorted(int(i) for i in fr["cut"])
     if fr["kind"] == "scope":      # the row keeps the base convention F = R + 12 u along the (disc) scope axis
         Ff = Rf + (Ff - Rf) / np.linalg.norm(Ff - Rf) * 12.0
     stub = cfg["stub"]

@@ -86,6 +86,8 @@ class Gun:
         if "bore" in spec:              # explicit bore height/lateral at the muzzle (fractions) when the tip is odd
             self.O = self.O + np.array([spec["bore"][0], 0, spec["bore"][1]]) * self.L
         self.punched = {}
+        self.parts = disc["parts"]
+        self.cut = {}
 
     def to_m(self, f):
         a, s, h = f
@@ -206,6 +208,154 @@ class Gun:
         self.punched = masks
         return masks
 
+    def punch_mesh(self, R, ps):
+        """A peep aperture cut INTO THE MESH (punch "mesh": true) - for a solid plate whose two faces share texels at
+        different spots (an alpha punch would open each face twice, offset) or whose texture cannot carry alpha. Every
+        bore-facing planar face inside ps["box"] that the bore-parallel line through R crosses gets a round n-gon hole of
+        radius ps["r"] * L (its own outer vertices kept, so no T-junction with the plate's sides), and the holes of
+        consecutive faces are joined by an inner wall. -> {part index: new part}; the fit stage swaps them in AFTER the
+        fit (the fit sees the disc as shipped)."""
+        r, n = ps["r"] * self.L, int(ps.get("n", 24))
+        a0, a1, s0, s1, h0, h1 = ps["box"]
+        cx, cz = R[0], R[2]
+        phi = 2 * np.pi * np.arange(n) / n
+        ring2 = np.stack([cx + r * np.cos(phi), cz + r * np.sin(phi)], 1)
+        out, rings = {}, []
+        for pi, p in enumerate(self.parts):
+            Vc = np.round(np.asarray(p["V"], float), 5) @ self.M.T
+            UV = np.asarray(p["UV"], float)
+            T = np.asarray(p["T"])
+            Fr = np.array([self.to_f(v) for v in Vc])
+            inb = ((Fr[:, 0] >= a0) & (Fr[:, 0] <= a1) & (Fr[:, 1] >= s0) & (Fr[:, 1] <= s1) & (Fr[:, 2] >= h0)
+                   & (Fr[:, 2] <= h1))
+            nrm = np.cross(Vc[T[:, 1]] - Vc[T[:, 0]], Vc[T[:, 2]] - Vc[T[:, 0]])
+            ln = np.linalg.norm(nrm, axis=1)
+            face = inb[T].all(1) & (ln > 0) & (np.abs(nrm[:, 1]) > 0.9 * np.where(ln > 0, ln, 1))
+            idx = np.where(face)[0]
+            if not len(idx):
+                continue
+            ymean = Vc[T[idx]][:, :, 1].mean(1)
+            groups, tol = [], 1e-4 * self.L
+            for j in idx[np.argsort(ymean)]:
+                yj = Vc[T[j]][:, 1].mean()
+                if groups and abs(yj - groups[-1][0]) < tol:
+                    groups[-1][1].append(j)
+                else:
+                    groups.append([yj, [j]])
+            V2, U2, B2 = [v for v in np.asarray(p["V"], float)], [u for u in UV], list(p["bone"])
+            drop, add = set(), []
+            for yg, g in groups:
+                G = T[g]
+                cont = None
+                for t in G:                                    # the triangle the hole centre lies in (x/z plane)
+                    P = Vc[t][:, [0, 2]]
+                    A = np.array([P[1] - P[0], P[2] - P[0]]).T
+                    if abs(np.linalg.det(A)) < 1e-14:
+                        continue
+                    lam = np.linalg.solve(A, np.array([cx, cz]) - P[0])
+                    if lam.min() >= -1e-6 and lam.sum() <= 1 + 1e-6:
+                        cont = t
+                        break
+                if cont is None:
+                    continue
+                # the face's outer loop: edges used once (keyed by position, duplicates merged)
+                key = {i: tuple(np.round(Vc[i], 6)) for i in np.unique(G)}
+                rep, ecount = {}, {}
+                for i in np.unique(G):
+                    rep.setdefault(key[i], i)
+                for t in G:
+                    for e in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                        k = tuple(sorted((key[e[0]], key[e[1]])))
+                        ecount[k] = ecount.get(k, 0) + 1
+                bnd = [k for k, c in ecount.items() if c == 1]
+                bv = sorted({q for k in bnd for q in k})
+                if len(bnd) != len(bv) or len(bv) < 3:
+                    raise RuntimeError("%s: punch face at y=%.4f is not one simple loop" % (self.key, yg))
+                ob = [rep[q] for q in bv]
+                th = np.arctan2(Vc[ob, 2] - cz, Vc[ob, 0] - cx)
+                ob = [ob[k] for k in np.argsort(th)]
+                th = np.sort(th)
+                # the hole must sit inside the face with a rim (distance from the centre to every outer edge > 1.2 r)
+                for k in range(len(ob)):
+                    A2, B2e = Vc[ob[k]][[0, 2]], Vc[ob[(k + 1) % len(ob)]][[0, 2]]
+                    d = B2e - A2
+                    tt = np.clip(np.dot([cx, cz] - A2, d) / max(1e-18, d @ d), 0, 1)
+                    if np.hypot(*(A2 + tt * d - [cx, cz])) < 1.2 * r:
+                        raise RuntimeError("%s: punch r too large for the face at y=%.4f" % (self.key, yg))
+                # hole vertices: position on the face plane and UV from the containing triangle (barycentric)
+                hid = []
+                for q in ring2:
+                    best = None
+                    for t in G:
+                        P = Vc[t][:, [0, 2]]
+                        A = np.array([P[1] - P[0], P[2] - P[0]]).T
+                        if abs(np.linalg.det(A)) < 1e-14:
+                            continue
+                        lam = np.linalg.solve(A, q - P[0])
+                        m = min(lam.min(), 1 - lam.sum())
+                        if best is None or m > best[0]:
+                            best = (m, t, lam)
+                    _, t, lam = best
+                    w = np.array([1 - lam.sum(), lam[0], lam[1]])
+                    pc = w @ Vc[t]
+                    hid.append(len(V2))
+                    V2.append(pc @ self.M)                   # canonical -> raw (M is orthonormal)
+                    U2.append(w @ UV[t])
+                    B2.append(p["bone"][t[0]])
+                sgn = np.sign(np.sum(nrm[g, 1]))
+                # zipper the annulus by angle around the centre (both loops are star-shaped from it)
+                tho = np.concatenate([th, th + 2 * np.pi])
+                thh = np.arctan2(np.sin(phi), np.cos(phi))
+                thh = thh + 2 * np.pi * (thh < th[0])
+                order_h = np.argsort(thh)
+                hl = [hid[k] for k in order_h] + [hid[order_h[0]]]
+                ha = list(np.sort(thh)) + [np.sort(thh)[0] + 2 * np.pi]
+                ol = ob + [ob[0]]
+                oa = list(th) + [th[0] + 2 * np.pi]
+                i = j = 0
+                VV = np.array(V2) @ self.M.T
+                tris = []
+                while i < len(ob) or j < n:
+                    if j >= n or (i < len(ob) and oa[i + 1] <= ha[j + 1]):
+                        tris.append([ol[i], hl[j], ol[i + 1]])
+                        i += 1
+                    else:
+                        tris.append([ol[i], hl[j], hl[j + 1]])
+                        j += 1
+                for t in tris:
+                    nn = np.cross(VV[t[1]] - VV[t[0]], VV[t[2]] - VV[t[0]])
+                    add.append(t if np.sign(nn[1]) == sgn else [t[0], t[2], t[1]])
+                drop.update(int(x) for x in g)
+                rings.append((pi, yg, hid, sgn))
+            if drop:
+                keep = [list(t) for k, t in enumerate(T) if k not in drop]
+                out[pi] = dict(p, V=np.array(V2), UV=np.array(U2), T=np.array(keep + add), bone=B2)
+        # the inner wall between consecutive faces' holes (front face -> rear face of each plate)
+        rings.sort(key=lambda x: x[1])
+        for (pa, ya, ha_, sa), (pb, yb, hb, sb) in zip(rings, rings[1:]):
+            if pa != pb or sa == sb or abs(yb - ya) > 0.01 * self.L:
+                continue
+            q = out[pa]
+            V2, U2, B2, T2 = list(q["V"]), list(q["UV"]), list(q["bone"]), [list(t) for t in q["T"]]
+            fa, fb = [], []
+            for src, dst in ((ha_, fa), (hb, fb)):
+                for k in src:
+                    dst.append(len(V2))
+                    V2.append(V2[k])
+                    U2.append(U2[k])
+                    B2.append(B2[k])
+            VV = np.array(V2) @ self.M.T
+            for k in range(n):
+                k1 = (k + 1) % n
+                for t in ([fa[k], fa[k1], fb[k1]], [fa[k], fb[k1], fb[k]]):
+                    cen = VV[t].mean(0)
+                    nn = np.cross(VV[t[1]] - VV[t[0]], VV[t[2]] - VV[t[0]])
+                    inward = np.array([cx - cen[0], 0, cz - cen[2]])
+                    T2.append(t if nn @ inward > 0 else [t[0], t[2], t[1]])
+            out[pa] = dict(q, V=np.array(V2), UV=np.array(U2), T=np.array(T2), bone=B2)
+        self.cut = out
+        return out
+
 
 def solve(gun, spec):
     """-> F, R (canonical metres)"""
@@ -224,7 +374,10 @@ def solve(gun, spec):
     else:
         F = gun.feature(spec["front"])
     if "punch" in spec:
-        gun.punch(R, spec["punch"])
+        if spec["punch"].get("mesh"):
+            gun.punch_mesh(R, spec["punch"])
+        else:
+            gun.punch(R, spec["punch"])
     if spec["rear"].get("s_from_front"):
         R = R.copy()
         R[0] = F[0]
@@ -243,6 +396,9 @@ def solve_key(key, disc, spec):
         return {"F": None, "R": None, "kind": "none", "L": round(float(g.L), 4), "O": g.O.round(5).tolist(),
                 "M": g.M.round(6).tolist(), "punch": {}, "lens_r": 0.0}
     F, R = solve(g, spec)
-    return {"F": F.round(5).tolist(), "R": R.round(5).tolist(), "kind": spec.get("kind", "iron"), "L": round(float(g.L), 4),
-            "O": g.O.round(5).tolist(), "M": g.M.round(6).tolist(), "punch": g.punched,
-            "lens_r": round(float(getattr(g, "lens_r", 0.0)), 5)}
+    rec = {"F": F.round(5).tolist(), "R": R.round(5).tolist(), "kind": spec.get("kind", "iron"), "L": round(float(g.L), 4),
+           "O": g.O.round(5).tolist(), "M": g.M.round(6).tolist(), "punch": g.punched,
+           "lens_r": round(float(getattr(g, "lens_r", 0.0)), 5)}
+    if g.cut:                            # {part index: part with the aperture cut in} - flgunfit swaps them in after the fit
+        rec["cut"] = g.cut
+    return rec
