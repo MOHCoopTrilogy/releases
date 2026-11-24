@@ -27,3 +27,17 @@ cfx2_soot
 		alphaGen vertex
 	}
 }
+
+cfx2_dust
+{
+	qer_hzmSoftEdge 96
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.5
+	{
+		animMapOnce 10 textures/coop_fx/fx/dust001.png textures/coop_fx/fx/dust002.png textures/coop_fx/fx/dust003.png textures/coop_fx/fx/dust004.png textures/coop_fx/fx/dust005.png textures/coop_fx/fx/dust006.png textures/coop_fx/fx/dust007.png textures/coop_fx/fx/dust008.png textures/coop_fx/fx/dust009.png textures/coop_fx/fx/dust010.png textures/coop_fx/fx/dust011.png textures/coop_fx/fx/dust012.png textures/coop_fx/fx/dust013.png textures/coop_fx/fx/dust014.png textures/coop_fx/fx/dust015.png textures/coop_fx/fx/dust016.png textures/coop_fx/fx/dust017.png textures/coop_fx/fx/dust018.png textures/coop_fx/fx/dust019.png textures/coop_fx/fx/dust020.png textures/coop_fx/fx/dust021.png textures/coop_fx/fx/dust022.png textures/coop_fx/fx/dust023.png textures/coop_fx/fx/dust024.png textures/coop_fx/fx/dust025.png textures/coop_fx/fx/dust026.png textures/coop_fx/fx/dust027.png textures/coop_fx/fx/dust028.png textures/coop_fx/fx/dust029.png textures/coop_fx/fx/dust030.png textures/coop_fx/fx/dust031.png textures/coop_fx/fx/dust032.png textures/coop_fx/fx/dust033.png textures/coop_fx/fx/dust034.png textures/coop_fx/fx/dust035.png textures/coop_fx/fx/dust036.png textures/coop_fx/fx/dust037.png textures/coop_fx/fx/dust038.png textures/coop_fx/fx/dust039.png textures/coop_fx/fx/dust040.png textures/coop_fx/fx/dust041.png textures/coop_fx/fx/dust042.png textures/coop_fx/fx/dust043.png textures/coop_fx/fx/dust044.png textures/coop_fx/fx/dust045.png textures/coop_fx/fx/dust046.png textures/coop_fx/fx/dust047.png textures/coop_fx/fx/dust048.png
+		blendfunc blend
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
