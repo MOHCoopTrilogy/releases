@@ -1,0 +1,295 @@
+{
+ "_doc": "fire-smooth (PLAN 6c) round 6 (flame loop scroll fixed: no aliased boiling) (camera clear of the pillar), m6l2b night plaza (fx_1025's night spot): every fire type. yaw 90 = screen RIGHT is +x: shots 1-3 the player's converted EA system on screen LEFT (private client only), ours RIGHT; shots 4-6 ours only.",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "OLD": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipBlend 0",
+    "set r_hzmFlipRandPhase 0",
+    "set cg_hzmConvFxAll 0",
+    "record eaf5_OLD"
+   ]
+  },
+  "NEW": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipBlend 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "record eaf6_NEW"
+   ]
+  }
+ },
+ "pre": [
+  "set r_hzmSpriteSoftPer 1",
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "playback": [
+  "set r_hzmSpriteSoftPer 1"
+ ],
+ "shots": [
+  {
+   "name": "fire_l",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 280,
+    "h": 45,
+    "look_h": 55
+   },
+   "fx": [
+    {
+     "model": "models/emitters/ea_1_11_rus1_strawrooffirea_01_1.tik",
+     "kind": "em",
+     "d": [
+      -70,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_fire_l.tik",
+     "kind": "em",
+     "d": [
+      70,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1200,
+   "clear": 2500
+  },
+  {
+   "name": "fire_m",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 280,
+    "h": 45,
+    "look_h": 55
+   },
+   "fx": [
+    {
+     "model": "models/emitters/ea_1_11_rus1_smallfire_03_1.tik",
+     "kind": "em",
+     "d": [
+      -70,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_fire_m.tik",
+     "kind": "em",
+     "d": [
+      70,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1200,
+   "clear": 2500
+  },
+  {
+   "name": "wreck",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 280,
+    "h": 45,
+    "look_h": 55
+   },
+   "fx": [
+    {
+     "model": "models/emitters/ea_1_11_rus1_tankfire_01_1.tik",
+     "kind": "em",
+     "d": [
+      -70,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_wreck.tik",
+     "kind": "em",
+     "d": [
+      70,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1200,
+   "clear": 2500
+  },
+  {
+   "name": "map_inferno_campfire",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 280,
+    "h": 45,
+    "look_h": 55
+   },
+   "fx": [
+    {
+     "model": "models/emitters/tehao_Fire.tik",
+     "kind": "em",
+     "d": [
+      -70,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/inferno.tik",
+     "kind": "em",
+     "d": [
+      70,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1200,
+   "clear": 2500
+  },
+  {
+   "name": "spread_smoke",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 280,
+    "h": 45,
+    "look_h": 55
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_fs_fire_m.tik",
+     "kind": "em",
+     "d": [
+      -70,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/firesmoke.tik",
+     "kind": "em",
+     "d": [
+      70,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1200,
+   "clear": 2500
+  },
+  {
+   "name": "burnman_spread_l",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 280,
+    "h": 45,
+    "look_h": 55
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_burn_torso.tik",
+     "kind": "em",
+     "d": [
+      -70,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_fs_fire_l.tik",
+     "kind": "em",
+     "d": [
+      70,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1200,
+   "clear": 2500
+  }
+ ]
+}

@@ -65,7 +65,7 @@ def shaders():
 
 
 def model_for(b, alt_smoke=False):
-    tex, shape, fps = b["tex"], b["shape"], None
+    tex, shape, fps = b["tex"], b.get("force_shape") or b["shape"], None
     if tex == "285a1ff7":                                   # the flame sheet
         sw = {"32x32": "", "32x16": "w", "64x32": "w", "16x32": "t", "32x64": "t"}.get(shape, "")
         fps = int(round(float(b.get("fps", 30))))
@@ -118,9 +118,9 @@ def _comps(text):
 
 
 def _yup(text):
-    """EA systems authored Y-up (tankFire, SmallFire: acceleration 50-94 along Y): swap the 2nd and 3rd components so
-    Y becomes MOHAA's up. (The converted map places them flat, angles 0 yaw 0, so there their flames lean sideways -
-    reported in PLAN 6c for the converter owner.)"""
+    """tankFire reads as authored Y-up (acceleration 50 along Y, launch speed 41 along Y): swap the 2nd and 3rd
+    components so Y becomes MOHAA's up. (Tried on SmallFire_03 too and REJECTED by eaf4: the converted original, unswapped,
+    already draws a tall rising flame at night; swapped, ours went round.)"""
     c = _comps(text)
     if len(c) == 3:
         c[1], c[2] = c[2], c[1]
@@ -128,14 +128,16 @@ def _yup(text):
 
 
 def block(pkg, eid, name, rate=1.0, size=1.0, spread=1.0, vel=1.0, alpha=1.0, alt_smoke=False, fps=None, lift=0.0,
-          yup=False):
+          yup=False, shape=None):
     b = dict(DEC[pkg][eid])
+    if shape:
+        b["force_shape"] = shape
     if fps:
         b["fps"] = fps
     L = ["originemitter %s" % name, "\t\t("]
     A = L.append
     for k, v in b.items():
-        if k in ("tex", "shape", "blend", "fps"):
+        if k in ("tex", "shape", "blend", "fps", "force_shape"):
             continue
         if k == "spawnrate":
             v = "%.4g" % (float(v) * rate)
@@ -259,10 +261,10 @@ def fire_s(alt=False, k=1.0):
     """EA RUS1_SmallFire_03: two flame layers, a white heat core, a faint ground glow + a thin smoke of RoofFire D"""
     # lift: EA placed these on roofs and debris; on open ground a sprite centred at z 0 is half under the floor (cut and
     # soft-faded), so the flames are raised by about half their own size
-    return [block("smallfire_03", "e0", "fl0", yup=True, size=k, spread=k, lift=9 * k),
-            block("smallfire_03", "e3", "fl1", yup=True, size=k, spread=k, lift=11 * k),
-            block("smallfire_03", "e1", "core", yup=True, size=k, spread=k),
-            block("smallfire_03", "e2", "gl", yup=True, size=k),
+    return [block("smallfire_03", "e0", "fl0", size=k, spread=k, lift=9 * k),
+            block("smallfire_03", "e3", "fl1", size=k, spread=k, lift=11 * k),
+            block("smallfire_03", "e1", "core", size=k, spread=k),
+            block("smallfire_03", "e2", "gl", size=k),
             block("strawrooffired", "e1", "sm", rate=0.18 * k, size=0.8 * k, spread=0.4 * k, alt_smoke=alt)]
 
 
@@ -276,10 +278,13 @@ def fire_big(alt=False, f=1.0, smoke=True):
     # eaf3 QA against the xemu roof fire: EA's building fire is MANY thin tongues spread along the burning edge, never a
     # stack. Squeezing its emit box to a ground spot (spread 0.45) piled the same flames into one white-hot ball, so the
     # tongues are now smaller (size 0.72) and keep most of EA's spread (0.85)
-    out = [block("strawrooffirea", "e2", "fl0", rate=0.75 * f, size=0.72 * f, spread=0.85 * f, lift=26 * f, alpha=0.9),
+    # it2 (xemu vs EA's own system in our engine vs ours): the original's roof flames are TALL thin tongues; drawn as
+    # square quads, even EA's own texture made a broad blob here. The tall cut (1:2) and a lower alpha keep the gaps
+    out = [block("strawrooffirea", "e2", "fl0", rate=0.75 * f, size=0.72 * f, spread=0.85 * f, lift=40 * f, alpha=0.7,
+                 shape="16x32"),
            block("strawrooffirea", "e3", "fl1", rate=0.6 * f, spread=0.85 * f, lift=8 * f),
            # (no white "core": SmallFire's blended white heat blob, scaled up, read as a white-hot ball - eaf3 QA)
-           block("smallfire_03", "e2", "gl", yup=True, size=1.5 * f)]
+           block("smallfire_03", "e2", "gl", size=1.5 * f)]
     if smoke:
         out += [block("strawrooffirea", "e1", "sm", rate=0.30 * f, spread=0.45 * f, alt_smoke=alt),
                 block("strawrooffirea", "e0", "smk", rate=0.15 * f, spread=0.3 * f, alt_smoke=alt)]
@@ -371,9 +376,9 @@ def smoke_tiks():
 
 def body_fire(k=1.0, rate=0.8):     # k 1 = the small fire size: 18-44 u tongues (the old torso flames were 28-49 u)
     """a burning man (burning.scr): the small fire's flame layers at body size, a thin smoke - no ground glow"""
-    return [block("smallfire_03", "e3", "fl1", yup=True, size=k, spread=k, rate=rate),
-            block("smallfire_03", "e0", "fl0", yup=True, size=k * 1.2, spread=k, rate=rate * 0.7),
-            block("smallfire_03", "e1", "core", yup=True, size=k * 1.3, spread=k, rate=rate * 0.6),
+    return [block("smallfire_03", "e3", "fl1", size=k, spread=k, rate=rate),
+            block("smallfire_03", "e0", "fl0", size=k * 1.2, spread=k, rate=rate * 0.7),
+            block("smallfire_03", "e1", "core", size=k * 1.3, spread=k, rate=rate * 0.6),
             block("strawrooffired", "e1", "sm", rate=0.08, size=0.5, spread=0.15)]
 
 

@@ -658,9 +658,13 @@ small additive particles (20-60 flames/s, life 0.5-2.3 s) overlapping; a 16-fram
 random start roll (about +-28 deg) and a slow spin (+-13 deg/s); shrink over life (scalerate -0.3..-1.2); a fade-in over
 the first ~20 % and out over the last ~20 %; colour over life yellow-white -> deep orange (`convfx`); single soft
 smoke puffs (no flipbook) rolled +-90 deg, spun, 7-11 s life; a soft radial glow. The flame texture's colour is a
-function of its alpha (thin = black, mid = deep red-orange, dense = yellow-white). **SmallFire / tankFire are authored
-Y-up** (acceleration 50-94 along Y): the converted map places them at pitch 0, so there their flames may lean
-sideways - for the converter owner to check against ref_xemu tank_fire.png (not changed here).
+function of its alpha (thin = black, mid = deep red-orange, dense = yellow-white). **tankFire reads as authored
+Y-up** (acceleration 50 along Y): the converted map places it at pitch 0, so there its flames may lean sideways - for
+the converter owner to check against ref_xemu tank_fire.png (not changed here; SmallFire_03 is NOT, eaf4).
+**The biggest gap is not the texture (it2):** EA's own system and disc texture, drawn by OUR engine as a flat ground
+fire, looks like ours - a broad soft mass - while xemu shows tall thin tongues clinging to the beams. The look comes from
+(a) placement along the burning edge (roll / line emit boxes), (b) tall quads, (c) gaps between tongues. Round 5 uses
+the tall cut and lower alpha; a line-emitter variant for building fires is the next step.
 
 **Built:**
 - Engine (smokefire-eng 2c865095, client only, no protocol/API/uniform-table change; merges clean with volsmoke-eng):

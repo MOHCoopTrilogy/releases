@@ -87,8 +87,10 @@ def ramp(a):
 # ------------------------------------------------------------------------------------------- flame
 # fitted (2026-11-24, 70-step random search against EA's flame statistics: coverage, alpha percentiles, edge gradient,
 # frame-to-frame change, row / column profiles)
-P = dict(width=0.553, taper=0.532, warp=0.70, gain=0.659, base=2.0, scroll=4.0, top=1.069, bottom=0.30, cx=0.05,
-         ridge=5.0, rmix=0.815, pulse=0.45, tper=5, sat=3.15, edge=0.85, dfreq=2.2)   # round 2: crisper tongues (EA edge gradient)
+P = dict(width=0.553, taper=0.532, warp=0.70, gain=0.659, base=2.0, scroll=1.0, top=1.069, bottom=0.30, cx=0.05,
+         ridge=5.0, rmix=0.815, pulse=0.45, tper=2, sat=3.15, edge=0.85, dfreq=2.2)   # round 2: crisper tongues (EA edge gradient); round 3: scroll 1 / tper 2 - the old scroll 4
+# moved the detail ~8 px per EA frame, about one noise period, so it aliased into boiling (motion step 1.7 vs EA 1.28,
+# rise 0 vs EA's 1.25 px per frame upward); now 0.9 px per frame upward, less boiling
 
 
 def flame_frames(res=64, p=P, seed=7):
