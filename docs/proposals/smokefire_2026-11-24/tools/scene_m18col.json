@@ -3,13 +3,26 @@
  "loadwait": 90,
  "postload": 8,
  "variants": {
+  "SPR": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1"
+   ]
+  },
   "VOL": {
    "paks": [
     "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3"
    ],
    "bins": {
-    "renderer_opengl2.dll": "H:/hzm_work/volsmoke_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
-    "cgame.dll": "H:/hzm_work/volsmoke_build/code/client/cgame/Release/cgame.dll"
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_volbuild/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_volbuild/code/client/cgame/Release/cgame.dll"
    },
    "sets": [
     "set r_hzmVolSmoke 2"
@@ -27,9 +40,9 @@
    ],
    "cam": {
     "yaw": 270,
-    "dist": 700,
-    "h": 120,
-    "look_h": 330
+    "dist": 900,
+    "h": 150,
+    "look_h": 420
    },
    "fx": [
     {
