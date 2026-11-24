@@ -1,0 +1,90 @@
+{
+ "_doc": "living fire 6b round 3, merged engine: m5l2b street hay (fs9 blow-out recheck with tamed flames; medium plume + Alt puff)",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "MRG": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "hay",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 800,
+    "h": 200,
+    "look_h": 120
+   },
+   "fx": [],
+   "sets": [
+    "set coop_wind \"28 0\""
+   ],
+   "fxsets": [
+    "set coop_fireIgniteZone 3",
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -5700",
+    "set coop_fireIgniteZ -31",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 2000,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  },
+  {
+   "name": "close",
+   "at": [
+    -3950,
+    -470,
+    -47
+   ],
+   "cam": {
+    "yaw": 9,
+    "dist": 332,
+    "h": 87,
+    "look_h": 10,
+    "abs": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 3",
+    "set coop_fireIgniteX -3950",
+    "set coop_fireIgniteY -470",
+    "set coop_fireIgniteZ -7",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 3000,
+    "n": 15
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}

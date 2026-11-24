@@ -5,10 +5,12 @@
 //   coop_fireSpread      0 off (default while a prototype) / 1 visual / 2 visual + fire damage + AI avoidance (badplace)
 //   coop_fireSpreadMax   live spreading fires per map (10)
 //   coop_fireSpreadDisc  1 = spread also on the own-disc missions (default 0: they keep the original's events)
-//   coop_fireWindYaw     the yaw the wind blows TOWARD (overrides the per-map table; "" = table, else calm)
 //   coop_fireSpreadTotal fires ever started per map (120); slots of burnt-out fires are reused (64 live records)
-// Wind: fs_wind sets the server cvar coop_wind "x y" (u/s) on EVERY map, "" = calm - volsmoke-eng game.dll publishes it
-// (configstring 29) to cgame: sprite wind, rain slant, fire-smoke lean (VOLUMETRIC.md 17). Never in InitGame (bug-11611).
+// Wind: coop_mod/wind.scr owns the map wind (coop_wind + level.coop_windYaw); spread is biased downwind of it.
+// Burning soldiers (coop_mod/burning.scr, BURNING.md): its burn_poll READS this file's registry (level.coop_fsN /
+// coop_fsState / coop_fsStage / coop_fsOrg - keep those names) and ignites enemies standing in m / l fires. While it runs
+// the living burn (level.coop_burnOn 2), fs_damage hands German AI to it and does not damage them itself; with
+// coop_burn 0 or 1 (corpses only - it never lights a living man) fs_damage keeps damaging them as before.
 //   coop_fireIgnite 1 + coop_fireIgniteX/Y/Z   dev only (coop_dev 1 or cheats): ignite there; the cvar resets to 0
 // Material: the existing `traced` command (world solid, mask 1) returns the hit surface's surfaceFlags - the BSP's own
 // surfaceparm. Flammable = grass / foliage (class 1) and wood / paper / carpet (class 2); untyped (0) = not. A per-map
@@ -28,7 +30,8 @@ init:{
 	level.coop_fsActN = 0
 	level.coop_fsSweep = 0
 	level.coop_fsTotal = 0
-	waitthread fs_wind
+	level.coop_fsLit = 0
+	level.coop_fsWind = level.coop_windYaw	// coop_mod/wind.scr ran a frame after map start; NIL = calm
 	local.why = waitthread fs_blocked
 	level.coop_fsBlocked = local.why
 	if( local.why != "" ){
@@ -84,46 +87,6 @@ fs_map:{
 	}
 }end
 
-// the map wind: level.coop_fsWind (yaw it blows TOWARD, for the spread bias) + the coop_wind cvar (u/s), "" = calm.
-// Gentle, outdoor countryside maps only; towns, interiors, snow (their own weather) and Omaha stay calm.
-fs_wind:{
-	level.coop_fsWind = NIL
-	local.spd = 24
-	local.m = getcvar( "mapname" )
-	switch( local.m ){
-		case "m3l2":
-			level.coop_fsWind = 20
-			break
-		case "m3l3":
-			level.coop_fsWind = 40
-			break
-		case "m4l3":
-			level.coop_fsWind = 300
-			break
-		case "m5l2a":
-		case "m5l2b":
-			level.coop_fsWind = 110
-			break
-		case "m6l1a":
-		case "m6l1c":
-			level.coop_fsWind = 200
-			local.spd = 18
-			break
-		default:
-			break
-	}
-	local.w = getcvar( "coop_fireWindYaw" )
-	if( local.w != "" ){ level.coop_fsWind = float( local.w ) }
-	if( level.coop_fsWind == NIL ){
-		setcvar "coop_wind" ""
-		println( "^~^~^ FIRESPREAD wind calm" )
-		end
-	}
-	local.wx = int( ( cos level.coop_fsWind ) * local.spd )
-	local.wy = int( ( sin level.coop_fsWind ) * local.spd )
-	setcvar "coop_wind" ( local.wx + " " + local.wy )
-	println( "^~^~^ FIRESPREAD wind " + level.coop_fsWind + " coop_wind " + local.wx + " " + local.wy )
-}end
 
 // add a fuel zone (map scripts / tests): origin radius class
 zone local.o local.r local.c:{
@@ -266,6 +229,7 @@ fs_add local.org local.cls local.par local.src:{
 	level.coop_fsStage[local.i] = ""
 	level.coop_fsEnt[local.i] = NULL
 	level.coop_fsSmoke[local.i] = NULL
+	level.coop_fsSmokeM[local.i] = NULL
 	level.coop_fsBad[local.i] = 0
 	level.coop_fsState[local.i] = 1
 	if( local.cls == 1 ){
@@ -309,12 +273,19 @@ fs_want local.i:{
 fs_setStage local.i local.st:{
 	local.e = level.coop_fsEnt[local.i]
 	if( local.e != NULL && local.e != NIL ){ local.e remove }
+	if( level.coop_fsLitF[local.i] == 1 ){
+		level.coop_fsLit--
+		level.coop_fsLitF[local.i] = 0
+	}
 	level.coop_fsEnt[local.i] = NULL
 	level.coop_fsStage[local.i] = local.st
 	if( local.st == "out" ){
 		local.sm = level.coop_fsSmoke[local.i]
 		if( local.sm != NULL && local.sm != NIL ){ local.sm remove }
 		level.coop_fsSmoke[local.i] = NULL
+		local.sm = level.coop_fsSmokeM[local.i]
+		if( local.sm != NULL && local.sm != NIL ){ local.sm remove }
+		level.coop_fsSmokeM[local.i] = NULL
 		if( level.coop_fsBad[local.i] == 1 ){
 			level removebadplace ( "coop_fs" + local.i )
 			level.coop_fsBad[local.i] = 0
@@ -324,14 +295,33 @@ fs_setStage local.i local.st:{
 		println( "^~^~^ FIRESPREAD out " + local.i )
 		end
 	}
-	local.tk = "models/emitters/coop_fire_" + local.st + ".tik"
-	if( local.st == "l" ){ local.tk = "models/emitters/coop_fs_fire_l.tik" }
+	// at most 3 fires carry a firelight (fs15: a street of lit fires overexposed the walls); the rest use the
+	// generated unlit copies (tools/gen_fs_fire.py *_nl). Stage changes re-decide, so light follows the live fires
+	local.tk = "models/emitters/coop_fire_s.tik"
+	if( local.st == "m" || local.st == "l" ){
+		local.tk = "models/emitters/coop_fs_fire_" + local.st + "_nl.tik"
+		if( level.coop_fsLit < 3 ){
+			local.tk = "models/emitters/coop_fs_fire_" + local.st + ".tik"
+			level.coop_fsLit++
+			level.coop_fsLitF[local.i] = 1
+		}
+	}
 	local.e = spawn local.tk
 	if( local.e == NULL || local.e == NIL ){ end }
 	local.e.origin = level.coop_fsOrg[local.i] + ( 0 0 2 )
 	local.e notsolid
 	local.e anim start
 	level.coop_fsEnt[local.i] = local.e
+	// a medium fire feeds a small fire-smoke plume (30 s; its Alt-marked puff hides where the volume runs)
+	if( local.st == "m" && level.coop_fsSmokeM[local.i] == NULL ){
+		local.sm = spawn "models/emitters/coop_fs_smoke_m.tik"
+		if( local.sm != NULL && local.sm != NIL ){
+			local.sm.origin = level.coop_fsOrg[local.i] + ( 0 0 8 )
+			local.sm notsolid
+			local.sm anim start
+			level.coop_fsSmokeM[local.i] = local.sm
+		}
+	}
 	// a large fire feeds a volumetric fire-smoke plume (gl2 volsmoke kind 3; its Alt-marked sprite puff elsewhere).
 	// One marker per fire: 60 s outdoors; under a roof (within 320 u) the 120 s indoor tik - the engine keeps indoor
 	// smoke still, capped below the roof and building up twice as slowly, so the room needs the longer life
@@ -484,6 +474,9 @@ fs_damage:{
 				local.a = level.coop_fsAct[local.j]
 				if( local.a == NULL || local.a == NIL ){ continue }
 				if( local.a.health <= 0 ){ continue }
+				// burning.scr runs the living burn: its burn_poll lights German AI standing in this fire, its death is
+				// the real MOD_ON_FIRE path - no second damage source here (BURNING.md; level.coop_burnOn is set by its init)
+				if( level.coop_burnOn == 2 && local.a.team == "german" ){ continue }
 				local.in = waitthread fs_in local.o local.r local.a.origin
 				if( local.in != 1 ){ continue }
 				local.a damage $world ( local.dps * 0.5 ) $world local.a.origin ( 0 0 0 ) ( 0 0 1 ) 0 0 21 -1

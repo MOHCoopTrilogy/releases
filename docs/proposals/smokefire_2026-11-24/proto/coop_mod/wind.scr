@@ -1,0 +1,53 @@
+// coop_mod/wind.scr
+// HZM coop [smokefire 6b] THE MAP WIND, for every map and independent of any feature that reads it.
+//   thread coop_mod/wind.scr::init      (main.scr, beside the other per-map inits)
+// Sets the server cvar coop_wind "x y" (u/s, the engine clamps +-120) from the table below, "" = calm (the clients'
+// own defaults). volsmoke-eng game.dll publishes it as configstring 29 ("v1 x y") and cgame feeds vss_wind_x/y: sprite
+// `wind`, the rain slant and the fire-smoke / column lean (VOLUMETRIC.md 17). The map change clears the configstring,
+// so this runs on EVERY map. Never written in InitGame (bug-11611): this thread waits a frame first.
+//   level.coop_windYaw   the yaw the wind blows TOWARD, NIL when calm (firespread.scr's downwind spread bias)
+//   level.coop_windSpeed u/s
+//   coop_windYaw         override the table's yaw (dev / tests); coop_windSpeed overrides the speed
+// Gentle, outdoor countryside maps only. Towns, interiors, snow maps (their own weather) and Omaha stay calm.
+
+init:{
+	waitframe
+	level.coop_windYaw = NIL
+	level.coop_windSpeed = 24
+	local.m = getcvar( "mapname" )
+	switch( local.m ){
+		case "m3l2":
+			level.coop_windYaw = 20
+			break
+		case "m3l3":
+			level.coop_windYaw = 40
+			break
+		case "m4l3":
+			level.coop_windYaw = 300
+			break
+		case "m5l2a":
+		case "m5l2b":
+			level.coop_windYaw = 110
+			break
+		case "m6l1a":
+		case "m6l1c":
+			level.coop_windYaw = 200
+			level.coop_windSpeed = 18
+			break
+		default:
+			break
+	}
+	local.w = getcvar( "coop_windYaw" )
+	if( local.w != "" ){ level.coop_windYaw = float( local.w ) }
+	local.w = getcvar( "coop_windSpeed" )
+	if( local.w != "" ){ level.coop_windSpeed = float( local.w ) }
+	if( level.coop_windYaw == NIL ){
+		setcvar "coop_wind" ""
+		println( "^~^~^ WIND calm " + local.m )
+		end
+	}
+	local.wx = int( ( cos level.coop_windYaw ) * level.coop_windSpeed )
+	local.wy = int( ( sin level.coop_windYaw ) * level.coop_windSpeed )
+	setcvar "coop_wind" ( local.wx + " " + local.wy )
+	println( "^~^~^ WIND " + local.m + " yaw " + level.coop_windYaw + " coop_wind " + local.wx + " " + local.wy )
+}end

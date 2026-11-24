@@ -448,6 +448,36 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
   - Indoor: fs10 (m3l3 wood deck under a roof) shows dark smoke building under the ceiling. Horizontal bright streaks
     where the flames meet the floor come from the test renderer lacking the smokefire-eng soft particles; the merged
     renderer has them.
+- **Round 3:**
+  - **Merged engine test:** scratch worktree `H:\hzm_work\sfvs-merge` (branch `sfvs-merge-scratch` = volsmoke-eng
+    `7883211a` + smokefire-eng `cdb5ef37`, clean merge), build `H:\hzm_work\sfvs_build` (cgame, game, gl2). fs14 (the
+    same m3l3 deck, camera 420 u back): no floor streaks and no torn edges; the dark plume collects under the church
+    roof. The fs10 artefacts were the missing soft-particle merge plus a camera only 68 u away, inside the plume.
+  - **Burning soldiers hand-off** (`burning.scr`, BURNING.md; that file is unchanged). Its `burn_poll` reads this
+    registry (`level.coop_fsN / State / Stage / Org`, names now frozen) and ignites Germans standing in m / l fires.
+    `fs_damage` skips German AI only while `level.coop_burnOn == 2`: the living burn is the one damage source and its
+    death is MOD_ON_FIRE. Mode 1 (corpses only) never lights a living man, so there firespread keeps damaging them;
+    a hand-off at "non-zero" would make Germans fireproof in mode 1.
+  - **Medium stage:** `coop_fs_fire_m.tik` (Alt-marked puff) + `coop_fs_smoke_m.tik` (`hzm_volsmoke_fs_m`,
+    `3 90 380 0.025 35 8`, 30 s). fs15: the round black puff is gone; small plumes lean from the medium fires.
+  - **Flames:** `tools/gen_fs_fire.py` derives `coop_fs_fire_m/l(_nl).tik` from the Phase 0 tiks:
+    - flame alpha x0.5 with tint `1.0 0.72 0.48`, firelight x0.6;
+    - `_nl` copies with no light; at most 3 lit fires at once;
+    - a screen-style flame blend was tried and REJECTED (fs19: cyan sheets as flames fade).
+    The fs9 / fs17 white-out is fires spreading to within ~100 u of the camera, filling the view with additive
+    sprites. In play no fire starts within 384 u of a player. fs20 reshot it with the player parked at the camera:
+    35 spreads were refused near him, the flames stay orange and the wall is lit but not blown out.
+  - **Wind:** `proto/coop_mod/wind.scr::init`, threaded from main.scr on every map (test pak hook). It sets
+    `coop_wind` plus `level.coop_windYaw`; firespread only reads the yaw. fs14 shows `WIND m3l3 ... 18 15` and
+    cgame's `HZMWIND 18.0 15.0`.
+  - **Harness:**
+    - The auto camera now takes the clearest of 12 yaws (traced fraction).
+    - `tele` parks the player 48 u behind the camera, so snapshots follow the camera's area and the 384 u
+      player rule holds at the camera.
+  - **t1l2 town hall: NOT captured.** fs13, fs16, fs18 and fs21 all show the same frozen view, whatever the
+    camera or teleport. Neither the script camera nor a player move reaches the client on t1l2 under this harness;
+    the fires did ignite (log). The indoor fill capture is fs14 instead: an m3l3 church interior, camera 420 u
+    back.
 
 ## 7. Texture sourcing and licences
 
