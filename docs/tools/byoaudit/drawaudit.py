@@ -263,7 +263,7 @@ def shoot(c, name, outdir, timeout=8, send=True):
     return None
 
 
-def setpieces(c, M, mapname, man, shots, dumps=14, ts=0.1, hold=75):
+def setpieces(c, M, mapname, man, shots, dumps=14, ts=0.1, hold=75, since=0):
     """[sodraw 2026-11-24] the v1.10.92 gate never framed four pieces that do draw: bomb A lives ~0.5 s (it starts
     late on the bomber's clock), the rockets ~2 s, and the rocket pass starts only after its 45 s hold for the
     Panzer's shots, when the camera had long moved on. So: game time runs at `ts` (timescale, a cheat) while a spot
@@ -301,7 +301,7 @@ def setpieces(c, M, mapname, man, shots, dumps=14, ts=0.1, hold=75):
         return re.search(r"\^~\^~\^ FLSP %s %s " % (what, k), c.text()[since:]) is not None
 
     for k in sorted(at, key=int):
-        if logged("end", k, 0):
+        if logged("end", k, since):
             continue                       # played already (a child of an earlier spot, or started by the walk)
         p = at[k]
         eye = [p[0], p[1], p[2] + EYE + 48]
@@ -400,35 +400,38 @@ def main():
     t0 = time.time()
     with byoclient.Client(a.map, sets=[("coop_dev", "1"), ("coop_fltest", "0"), ("coop_eatest", "0")], coop=False,
                           w=a.w, h=a.h, port=a.port) as c:
-        if not c.wait(r"Spawning Entities Done|FLAI ", 420):
-            raise RuntimeError("map never loaded")
-        # a map may re-send the gamestate after load (Their Dying Breath does: the 2026-11-24 EA run lost its cheats
-        # that way and the auditor died - every still a death screen). Wait until no resend for 20 s.
-        quiet, t0w = 0, time.time()
-        n0 = c.text().count("dropped gamestate")
-        while quiet < 20 and time.time() - t0w < 180:
+        def ready(since=0):
+            if not c.wait(r"Spawning Entities Done|FLAI ", 420, since):
+                raise RuntimeError("map never loaded")
+            # a map may re-send the gamestate after load (Their Dying Breath does: the 2026-11-24 EA run lost its
+            # cheats that way and the auditor died - every still a death screen). Wait until no resend for 20 s.
+            quiet, t0w = 0, time.time()
+            n0 = c.text().count("dropped gamestate")
+            while quiet < 20 and time.time() - t0w < 180:
+                time.sleep(5)
+                n = c.text().count("dropped gamestate")
+                quiet = 0 if n != n0 else quiet + 5
+                n0 = n
             time.sleep(5)
-            n = c.text().count("dropped gamestate")
-            quiet = 0 if n != n0 else quiet + 5
-            n0 = n
-        time.sleep(5)
-        for _ in range(3):
-            start = len(c.text())
-            step(c, ["noclip", "wait 300", "dog 1", "wait 300", "notarget 1", "wait 300", "cg_drawviewmodel 0", "cg_hud 0",
-                     "ui_hud 0", "cg_draw2d 0", "set coop_hudOff 1", "set r_hzmDrawOnly -1", "set r_drawworld 1",
-                     "set cl_paused 0"])
-            time.sleep(3)
-            tail = c.text()[start:]
-            # noclip is a TOGGLE and a resent exec runs twice (the 2026-11-24 1_1 run ended with noclip OFF): judge
-            # by the LAST state printed
-            if tail.rfind("noclip ON") > tail.rfind("noclip OFF") and "godmode ON" in tail:
-                break
-            if tail.rfind("noclip OFF") > tail.rfind("noclip ON"):
-                step(c, ["noclip"])
-                time.sleep(2)
-                if c.text().rfind("noclip ON") > c.text().rfind("noclip OFF"):
+            for _ in range(3):
+                start = len(c.text())
+                step(c, ["noclip", "wait 300", "dog 1", "wait 300", "notarget 1", "wait 300", "cg_drawviewmodel 0",
+                         "cg_hud 0", "ui_hud 0", "cg_draw2d 0", "set coop_hudOff 1", "set r_hzmDrawOnly -1",
+                         "set r_drawworld 1", "set cl_paused 0"])
+                time.sleep(3)
+                tail = c.text()[start:]
+                # noclip is a TOGGLE and a resent exec runs twice (the 2026-11-24 1_1 run ended with noclip OFF):
+                # judge by the LAST state printed
+                if tail.rfind("noclip ON") > tail.rfind("noclip OFF") and "godmode ON" in tail:
                     break
-        time.sleep(2)
+                if tail.rfind("noclip OFF") > tail.rfind("noclip ON"):
+                    step(c, ["noclip"])
+                    time.sleep(2)
+                    if c.text().rfind("noclip ON") > c.text().rfind("noclip OFF"):
+                        break
+            time.sleep(2)
+
+        ready()
         log0 = c.text()
         # characters at their spawns (the map script's own load lines)
         for rx in LOADSPAWN:
@@ -534,7 +537,15 @@ def main():
         # time at where the dump says the piece is. Run LAST: it changes the level (bombs, the house).
         sp_items = []
         if not a.no_setpieces:
-            sp_items = setpieces(c, M, a.map, man, shots)
+            since = 0
+            if todo or not a.no_stills:
+                # [sodraw 2026-11-24] the camera tour above walks into set-piece triggers (the rockets, the flyby and
+                # the jeep scene played before this phase in the first full run with the new phase: NEVER_SEEN): a
+                # fresh level for the set pieces
+                since = len(c.text())
+                c.rcon("map " + a.map)
+                ready(since)
+            sp_items = setpieces(c, M, a.map, man, shots, since=since)
         c.keep_log(os.path.join(out, "client_qconsole.log"))
     from collections import Counter
     cnt = Counter(e["verdict"] for e in man)
