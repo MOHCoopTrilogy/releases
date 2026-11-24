@@ -351,7 +351,9 @@
   {"audit": "step", "key": "4452 -3184 -166", "reason": "a 25u step up onto a floor whose ceiling (cdb m0 z -57..-48, drawn) is 85u over it: Frontline's standing capsule (91.2u) does not fit under it either", "by": "socoll", "date": "2026-11-24"},
   {"audit": "step", "key": "4419 -3147 -146", "reason": "same low ceiling as 4452 -3184 (cdb m0 z -58..-55, 85u over the floor): too low for Frontline's 91.2u standing capsule too", "by": "socoll", "date": "2026-11-24"},
   {"audit": "step", "key": "4490 -2192 -166", "reason": "a closed door: the disc's wood collision (cdb m4 x 4512-4516, y -2220..-2169, floor to z -38) fills the drawn doorway; the original never opens it", "by": "socoll", "date": "2026-11-24"},
-  {"audit": "step", "key": "2931 -1711 -167", "reason": "the drawn side wall of the narrow stair (165e80 x 2913, top ~z -118 = 53u over the yard; cdb m0/m2): a real wall, the original cannot walk through it either", "by": "socoll", "date": "2026-11-24"}
+  {"audit": "step", "key": "2931 -1711 -167", "reason": "the drawn side wall of the narrow stair (165e80 x 2913, top ~z -118 = 53u over the yard; cdb m0/m2): a real wall, the original cannot walk through it either", "by": "socoll", "date": "2026-11-24"},
+  {"audit": "draw", "key": "fl_om_sp3", "reason": "bomb A (set piece 3, a child of the bomber): hidden at load by design (fl_sp_all), so the entity pass has no vantage; the set-piece phase proves it drawn (SP_OK, renderer surfs=1 while it falls; full 1_1 run 2026-11-24)", "by": "sodraw", "date": "2026-11-24"},
+  {"audit": "draw", "key": "fl_om_sp4", "reason": "bomb B (set piece 4, a child of the bomber): hidden at load by design (fl_sp_all), so the entity pass has no vantage; the set-piece phase proves it drawn (SP_OK, renderer surfs=1 while it falls; full 1_1 run 2026-11-24)", "by": "sodraw", "date": "2026-11-24"}
  ],
  "coop_fl_1_3": [],
  "coop_ea_1_11": [
