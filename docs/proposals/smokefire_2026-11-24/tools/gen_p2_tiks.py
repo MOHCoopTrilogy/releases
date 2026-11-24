@@ -30,7 +30,7 @@ C = {
     "m":   dict(fb="fb", fbs=1.40, fblife=1.6, flash=0.75, dl=(750, 0.12, 360, 1.4), ring=(0.45, 6.5, 0.50, 0.6), dust=8,
                 dusts=0.55, clods=18, streaks=14, linger=4, lings=0.8, linglife=11, scorch=90, shake=(1.3, 1300, 0.6),
                 haze=(170, 0.9, 2.4), col=0, cookoff=(), stint=(0.95, 0.90, 0.84)),
-    "l":   dict(fb="bb", fbs=1.50, fblife=2.0, flash=0.95, dl=(900, 0.14, 420, 1.6), ring=(0.55, 7.0, 0.55, 0.65), dust=10,
+    "l":   dict(fb="bb", fbs=2.00, fblife=2.0, flash=0.95, dl=(900, 0.14, 420, 1.6), ring=(0.55, 7.0, 0.55, 0.65), dust=10,
                 dusts=0.7, clods=24, streaks=16, linger=5, lings=1.0, linglife=15, scorch=120, shake=(1.8, 1800, 0.8),
                 haze=(220, 0.9, 2.8), col=4, cookoff=()),
     "xl":  dict(fb="bb", fbs=2.30, fblife=2.0, flash=1.25, dl=(1100, 0.16, 520, 2.0), ring=(0.7, 7.0, 0.6, 0.6), dust=10,
@@ -46,6 +46,16 @@ SOOT = (0.30, 0.29, 0.28)
 
 def ospawn(lines):
     return "originspawn\n\t\t(\n" + "".join("\t\t\t%s\n" % l for l in lines) + "\t\t)"
+
+
+_FLIP = os.path.join(LAYER, "scripts", "coop_fx_p2_flip.shader")
+
+
+def sets(fb):
+    """the fireball render plus its --jit variants that exist (cfx2_<fb><n>f / s): each card picks one at random, so no
+    two blasts match. Fire and soot may pick different variants - both are centred on the burst, the core stays inside"""
+    txt = open(_FLIP, encoding="latin-1").read() if os.path.isfile(_FLIP) else ""
+    return [fb] + [fb + str(n) for n in (1, 2, 3) if ("cfx2_%s%df\n" % (fb, n)) in txt and ("cfx2_%s%ds\n" % (fb, n)) in txt]
 
 
 def blast(k, snow=False):
@@ -69,9 +79,9 @@ def blast(k, snow=False):
     def fireball(t, sc, off):
         sc = sc * sc_card
         # fire + soot cards share age, so the flipbooks stay registered; the soot shell is drawn a touch bigger
-        add(t, ospawn(["model %s.spr" % (FIRE["ball"] % fb), "count 1", "alpha 1", "life %.2f" % life, "scale %.2f" % sc,
+        add(t, ospawn(["model " + " ".join("%s.spr" % (FIRE["ball"] % v) for v in sets(fb)), "count 1", "alpha 1", "life %.2f" % life, "scale %.2f" % sc,
                        "offset %d %d %d" % off]))
-        add(t, ospawn(["model cfx2_%ss.spr" % fb, "count 1", "alpha 1", "color %.2f %.2f %.2f" % c.get("stint", (0.80, 0.76, 0.72)) if not snow
+        add(t, ospawn(["model " + " ".join("cfx2_%ss.spr" % v for v in sets(fb)), "count 1", "alpha 1", "color %.2f %.2f %.2f" % c.get("stint", (0.80, 0.76, 0.72)) if not snow
                        else "color 0.85 0.85 0.86", "life %.2f" % life, "scale %.2f" % (sc * 1.08),
                        "offset %d %d %d" % (off[0], off[1], off[2] + 6), "fadein %.2f" % (life * 0.25), "fadedelay %.2f" % (life * 0.7)]))
     fireball(0, s, (0, 0, int(40 * s)))

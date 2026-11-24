@@ -323,6 +323,27 @@ priority (blasts > muzzle > fires), firelight `noshadow`.
   road (each wreck's three flames are distinct; the test layout packs nine fires in a row). Fix order: drop the disc clip,
   use `--jit` variants instead (their turned burst breaks the grid diamond), larger heavy-shell card, retest one wreck
   and wrecks >= 600 u apart; then the EA fire through `FIRE`.
+- **Round 2 HAND-OFF (2026-11-24 ~17:00, context low)**:
+  - done: disc clip OFF by default (`p2_fireball.py --round` to re-enable); heavy shell card x1.33 (`l` fbs 2.0);
+    `gen_p2_tiks.py sets()` picks a random variant per card from `cfx2_<fb|bb>[n]f/s` once they exist; scenes
+    `scene_p2g.json` (m5l2b: 3 blasts, tank kill, one wreck, three wrecks 650 u apart) and `scene_p2t.json` (t2l4 snow,
+    near the player start -40 -6482 288: grenade, shell, wreck), all player-POV + video; `sf_run.py` cam `"pov": true`
+    puts the PLAYER at the camera spot with `viewangles` set by script (works: `runs/p2h/B/*_0000.jpg`).
+  - **capture still black with the player POV** (`runs/p2h/B/*.avi`, 328 / 442 frames, every pixel 0) - so it is NOT the
+    script camera: the `video` path itself returns black under gl2 (suspect: it reads the default framebuffer, gl2 draws
+    to an FBO; or `demo_editor 1`'s render takes the capture). Next test: a `screenshotJPEG` during the same playback - a
+    good still + a black AVI frame = the video readback. The motion agent may already have a working path: check PLAN /
+    their notes first and use theirs.
+  - variant renders: `H:/hzm_work/smokefire/bl/p2var_runner.py` (background, takes `heavy.lock` / `heavy2.lock`, 2
+    renders per 30-min hold, 3-min gap, waits while the user's game runs - it was waiting at 16:55). Log
+    `H:/hzm_work/smokefire/bl/p2var/done.log`. When "ALL DONE": `python tools/p2_fireball.py <p2var/hllball_v1> fb1 20
+    --n 32 --px 512 --fgain 3.0` (fb2, bb1 / bb2 from hllbig at 16 fps likewise), `python tools/gen_p2_tiks.py`,
+    `gen_fx_pak.py build --layer p1 --layer p2`, `fx_coverage.py check --phase p2 --with <p1_p2 pak>`, then capture
+    `scene_p2g.json` / `scene_p2t.json` A B and QA (100 ms stills until the video path works).
+  - single wreck on bare ground (`runs/p2h/B/p2h_B_02_wreck1_12000.jpg`): the three flames still read as one wide band
+    at ground level; on a real tank they sit on the hull (traced). If still a band: drop flame3, flame2 at +-110 u.
+  - not started: item 6 (map-placed artillery / mortar / flak / set-piece swaps - needs a per-map entity survey first).
+  - wait for the EA fire (motion agent) before any final media; it drops in through `FIRE`.
 - **Next**: (1) re-shoot 1c blasts, QA, then the user's first look; (2) more frames (64, `--step 1`) or engine frame
   blending for the fireball - 32 frames over 1.6 s steps visibly; (3) 2-3 fireball variants (one render seed each) so no
   two blasts match; (4) map-placed artillery / mortar / flak / set-piece swaps (P2-C round 2); (5) snow map (t2l4) shots.

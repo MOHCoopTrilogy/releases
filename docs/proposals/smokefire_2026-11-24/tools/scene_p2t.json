@@ -1,0 +1,163 @@
+{
+ "_doc": "Phase 2 round 2 snow (t2l4, near the player start): grenade (grenexp_snow), heavy shell, a wreck.",
+ "loadwait": 120,
+ "postload": 8,
+ "variants": {
+  "A": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/p2/zzzzzzzzzzzzzz_p2_test.pk3",
+    "C:/mohaa-coop-dev/hzm-mohaa-coop-mod/zzzzzzzzzzzzzzzzz_coop_burn.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "launch": {
+    "cg_hzmFxSet": 0,
+    "coop_fx2": 0,
+    "coop_blastShake": 0
+   },
+   "sets": [
+    "set r_hzmSpriteSoftPer 1",
+    "set cg_hzmSmokeGridLight 1",
+    "set coop_blastShakeDbg 1",
+    "set coop_scorchTime 90"
+   ]
+  },
+  "B": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_p2/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/p2/zzzzzzzzzzzzzz_p2_test.pk3",
+    "C:/mohaa-coop-dev/hzm-mohaa-coop-mod/zzzzzzzzzzzzzzzzz_coop_burn.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "launch": {
+    "cg_hzmFxSet": 1,
+    "coop_fx2": 1,
+    "coop_blastShake": 1
+   },
+   "sets": [
+    "set r_hzmSpriteSoftPer 1",
+    "set cg_hzmSmokeGridLight 1",
+    "set coop_blastShakeDbg 1",
+    "set coop_scorchTime 90"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "grenade",
+   "at": [
+    -40,
+    -6150,
+    288
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 360,
+    "h": 70,
+    "look_h": 70,
+    "pov": true,
+    "auto": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/f1grenadeexplosion.tik",
+     "kind": "expl",
+     "cgm": "grenade"
+    }
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 4
+   },
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  },
+  {
+   "name": "heavyshell",
+   "at": [
+    -40,
+    -6150,
+    288
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 560,
+    "h": 100,
+    "look_h": 120,
+    "pov": true,
+    "auto": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/explosionpzb41shell.tik",
+     "kind": "expl",
+     "cgm": "heavyshell"
+    }
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 5
+   },
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  },
+  {
+   "name": "wreck1",
+   "at": [
+    -40,
+    -6150,
+    288
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 700,
+    "h": 120,
+    "look_h": 260,
+    "pov": true,
+    "auto": true
+   },
+   "fx": [
+    {
+     "model": "-",
+     "kind": "wreck"
+    }
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 6
+   },
+   "times": [
+    12000
+   ],
+   "settle": 1500,
+   "clear": 500
+  }
+ ]
+}

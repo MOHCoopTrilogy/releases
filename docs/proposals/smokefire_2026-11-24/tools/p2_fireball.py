@@ -74,7 +74,9 @@ for k, (f, s) in enumerate(zip(F, S)):
     # (round 1 QA: "orange rotated square"). Clip it to a soft disc of its own area, centred on its own centroid.
     fl = rgb.max(-1)
     m = fl > 0.06
-    if m.sum() > 20:
+    # round 1f QA: the clip over-rounded the ball into a flat yellow disc - OFF by default (--round), the --jit variants
+    # (turned burst) break the grid diamond instead
+    if "--round" in sys.argv and m.sum() > 20:
         yy, xx = np.mgrid[0:PX, 0:PX]
         my, mx = (fl * yy).sum() / fl.sum(), (fl * xx).sum() / fl.sum()
         R = np.sqrt(m.sum() / np.pi)

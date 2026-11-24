@@ -55,7 +55,11 @@ cam:
 	level.sf_cam = spawn Camera
 	level.sf_cam fov 80
 	waitthread place
-	if(level.gametype != 0){ waitthread coop_mod/cutscene.scr::cut_cam level.sf_cam }else{ cuecamera level.sf_cam }
+	// sf_pov 1: no script Camera - the PLAYER is the camera (a demo records the player's view, never a script Camera's:
+	// the demo+video replay of a Camera shot was pure black, bug-11666)
+	if( getcvar "sf_pov" != "1" ){
+		if(level.gametype != 0){ waitthread coop_mod/cutscene.scr::cut_cam level.sf_cam }else{ cuecamera level.sf_cam }
+	}
 	println "^~^~^ SFCAM cam"
 	local.last = ""
 	while(1){
@@ -79,6 +83,14 @@ place:
 	level.sf_lk.origin = ( local.lx local.ly ( local.g2[2] + local.lz - local.gz ) )
 	if( getcvar "sf_abs" == "1" ){ level.sf_lk.origin = ( local.lx local.ly local.lz ) }
 	if( getcvar "sf_auto" == "1" ){ local.o = waitthread autocam level.sf_lk.origin local.o }
+	if( getcvar "sf_pov" == "1" && $player != NULL ){
+		local.d = level.sf_lk.origin - local.o
+		local.a = vector_toangles local.d
+		$player[1].origin = local.o - ( 0 0 82 )
+		$player[1].viewangles = local.a
+		println ("^~^~^ SFCAM pov player " + $player[1].origin + " angles " + local.a)
+		end
+	}
 	level.sf_cam movetopos local.o
 	// tele: park the (noclip, notarget) player 48 u behind the camera, 40 u lower - snapshots follow the PLAYER's PVS,
 	// and game rules keyed to player distance (living fire: no new fire within 384 u of a player) then hold at the
@@ -240,6 +252,7 @@ def script(variant):
         cx, cy = x - cm.get("dist", 300) * math.cos(yaw), y - cm.get("dist", 300) * math.sin(yaw)
         c("set sf_abs %d" % (1 if cm.get("abs") else 0))
         c("set sf_auto %d" % (1 if cm.get("auto") else 0))
+        c("set sf_pov %d" % (1 if cm.get("pov") else 0))   # pov: the player IS the camera (demo capture)
         c("set sf_tele %d" % (1 if cm.get("tele") else 0))   # tele: park the player by the camera (entity PVS)   # auto: turn / pull in until the camera has a clear line to the subject
         for nm, v in (("sf_gz", z), ("sf_cx", cx), ("sf_cy", cy), ("sf_cz", z + cm.get("h", 40)), ("sf_lx", x), ("sf_ly", y),
                       ("sf_lz", z + cm.get("look_h", 60))):
