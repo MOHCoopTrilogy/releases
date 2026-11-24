@@ -5,7 +5,7 @@
 
 hzm_volsmoke_m18
 {
-	qer_hzmVolSmoke 1 360 460 0.045 12 8
+	qer_hzmVolSmoke 2 260 900 0.02 40 6
 	cull none
 	spriteGen parallel_oriented
 	{
@@ -37,16 +37,5 @@ cfx2_billow_alt
 		blendfunc blend
 		rgbGen vertex
 		alphaGen vertex
-	}
-}
-
-hzm_volsmoke_m18col
-{
-	qer_hzmVolSmoke 0 90 820 0.03 45
-	cull none
-	spriteGen parallel_oriented
-	{
-		map textures/coop_fx/fx/billow001.png
-		blendFunc GL_ZERO GL_ONE
 	}
 }
