@@ -423,3 +423,13 @@ filmed in game (the face-off is open ground). Byte check: EA_COVER 0 vs 1 = 39 n
 lines only, data level.ea_anim cv / turn. Open: C71e (side-steps), Agony, open-ground bursts, the decoded blend times;
 a cover-clip still / GIF; the user's playtest. Before/after GIF NOT sent: QA failed (two partisans standing inside
 each other in the after half; a corpse on the ground), H:/hzm_work/eatactic/before_after_faceoff.gif.
+
+## Stand-ins replaced (agent "standins", 2026-11-24) - user: "I don't want stand ins"
+Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
+- C80 AI-held guns: AI-only copies of the stock tiks on the converted EA guns (`$include models/weapons/byo/setup/<stub>_ea.txt`):
+  mesh + the disc gun's own fire clips (the NPC fire events are not decoded); stats / names unchanged. A dead man's gun
+  drops as the player's byo EA gun (loot gun). The spawn "G 43" (33 of the disc's Germans) is the stock SCOPED G43 tik ->
+  the EA G43 Sniper mesh: the original's Gewehr is the iron one (ea_rifle_gewehr) - USER'S CALL (coop_g43_irons would
+  change stats slightly). The tower sniper's Kar98 sniper has no EA mesh: stock.
+- C81 mod soldiers (tower sniper, co-op officer, bodyguards, waves): GermanInfantryWinterizedA / GermanOfficerA. No sniper
+  character on the disc (the sniper is winter infantry); the Nemesis commander is never cloned.

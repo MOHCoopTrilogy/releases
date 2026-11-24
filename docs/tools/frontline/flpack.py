@@ -1614,6 +1614,11 @@ AI_GUNS = {"1_1": {"bank": "11GunBnk.abk", "volume": 0.75, "min": 48, "max": 302
     "colt 45": {"key": "colt45", "tik": "models/weapons/colt45.tik", "stub": "colt45_fl"},
     "panzerschreck": {"key": "panzerschreck", "tik": "models/weapons/panzerschreck.tik", "stub": "panzerschreck_fl"},
     "bazooka": {"key": "bazooka", "tik": "models/weapons/bazooka.tik", "stub": "bazooka_fl"}}}}
+# [standins 2026-11-24, coordinator: Anchor & Anvil joins] 1_3: the same disc meshes (and the level's own KAR98.msh); its
+# GunBnk's AI fire streams are not mapped yet, so no "body": the byo setup's tiki-local clips give the disc gun's own fire,
+# the Kar98 keeps the stock fire
+AI_GUNS["1_3"] = {"bank": None, "guns": {k: {x: y for x, y in g.items() if x not in ("body", "tail")}
+                                         for k, g in AI_GUNS["1_1"]["guns"].items()}}
 
 
 def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L=None):
@@ -1630,11 +1635,13 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         if os.path.isdir(_p) and _p not in sys.path:
             sys.path.append(_p)
     import eaprops
-    abk = disc.read(d + spec["bank"])
-    live = set(flaudio.bnk_live_streams(abk).values())
-    bnk_path = os.path.join(tmp, "gun.bnk")
-    with open(bnk_path, "wb") as f:
-        f.write(abk[abk.find(b"BNKl"):])
+    live, bnk_path = set(), None
+    if spec.get("bank"):
+        abk = disc.read(d + spec["bank"])
+        live = set(flaudio.bnk_live_streams(abk).values())
+        bnk_path = os.path.join(tmp, "gun.bnk")
+        with open(bnk_path, "wb") as f:
+            f.write(abk[abk.find(b"BNKl"):])
     pre = f"fl{level.replace('_', '')}"
     done, ali = {}, []
 
@@ -1650,7 +1657,7 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 log("ai guns: GunBnk stream", st, "not decoded")
         return done[st]
 
-    parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}'
+    parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}' if spec.get("bank") else ""
     for name, g in sorted(spec["guns"].items()):
         tik = eaprops.effective_file(mohaa_base, g["tik"])
         if not tik:
