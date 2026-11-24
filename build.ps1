@@ -630,6 +630,13 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
 # --- Deploy cfgs. THREE targets: the live launch profile uses fs_homepath G:\mohaa-gl2\home, and a
 #     homepath cfg SHADOWS the basepath copy - stale cfgs there silently ate deployed changes (bug-1633). ---
 $gl2HomeDir = "G:\mohaa-gl2\home\maintt"
+# [2026-11-24] the burning add-on hand-placed in the live home ahead of a full deploy (user: "just go ahead and add the
+# enemy burning feature"): its script pak SHADOWS the code pk3's copies of main/aihandler/officer/pain/... (homepath
+# wins), so every real deploy removes it - the code pk3 and the burn pk3 deployed here carry the same feature.
+foreach ($ov in @("zzzzzzzzzzzzzzzzz_coop_burn_scripts.pk3", "zzzzzzzzzzzzzzzzz_coop_burn.pk3")) {
+    $ovp = Join-Path $gl2HomeDir $ov
+    if (Test-Path $ovp) { Remove-Item -LiteralPath $ovp -Force; Write-Host "  Removed hand-placed $ov from $gl2HomeDir" }
+}
 $cfgTargets = @($deployDir, $appDataDir)
 if (Test-Path $gl2HomeDir) { $cfgTargets += $gl2HomeDir }
 foreach ($destDir in $cfgTargets) {
