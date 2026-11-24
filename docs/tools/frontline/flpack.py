@@ -83,6 +83,15 @@ def alias_bridge(mohaa_base, mapname, token="coop_fl", only=None, skip=()):
         "\n".join(defs[k] for k in sorted(defs)) + "\n"
 
 
+def map_scoped(ali, level):
+    """[flsteps 2026-11-24] the level's own aliases go live on ITS map only: maps "coop_fl" is a prefix of every
+    Frontline map, so each mission pak registered the other mission's aliases too - and its aliascache lines took
+    sound index slots there (bug-11266 class), and its stock-family impacts (snd_bh_* / snd_b_*) mixed into the other
+    level's pool. The token is a prefix match, so "coop_fl_1_1" reaches coop_fl_1_1 only."""
+    tok = 'maps "coop_fl_%s"' % level
+    return [a.replace('maps "coop_fl"', tok) for a in ali]
+
+
 def spec(level):
     with open(os.path.join(HERE, "fl_levels.json")) as f:
         return json.load(f)[level]
@@ -845,8 +854,8 @@ def _impacts(disc, level, files, ali, tmp, d, vgm, imp, log):
 
 # [flsteps 2026-11-24] the MOHAA step families a disc mission's collision can carry (flconvert STEPS_: rock -> the
 # alias "stone") and the disc class each falls back to when no material of the level carries it (the decode's
-# reading: stone 1, crunch 2, metal 3, wood 5; glass = surface 3 = class 1). Every level writes the SAME families, so
-# the shared ubersound/fl_aliasbridge.scr (the last pak's copy wins) skips the same set whichever pak it came from.
+# reading: stone 1, crunch 2, metal 3, wood 5; glass = surface 3 = class 1). Every level writes the same families (its own
+# bridge, ubersound/fl_aliasbridge_<l>.scr, skips them), so no Frontline map has a step family half stock.
 STEP_FAMILIES = {"stone": 1, "glass": 1, "dirt": 2, "gravel": 2, "metal": 3, "wood": 5}
 STEP_FAMILY_OF = {"rock": "stone"}
 
@@ -1072,11 +1081,15 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     # ---- [decodeaudit r100, senders 2] the sounds the converted clips play (c80f -> <l>animSnd.som) ----
     if sp.get("anim_sounds"):
         _anim_sounds(disc, L, level, files, ali, tmp, d, vgm, sp, log)
-    files[f"ubersound/fl_{level}.scr"] = ("// GENERATED on this PC by the Frontline converter\n" + "\n".join(ali) + "\n").encode()
+    files[f"ubersound/fl_{level}.scr"] = ("// GENERATED on this PC by the Frontline converter\n" + "\n".join(map_scoped(ali, level))
+                                          + "\n").encode()
 
+    # [flsteps 2026-11-24] one bridge PER LEVEL (own file name, own map token): the shared ubersound/fl_aliasbridge.scr
+    # was the same path in both mission paks, so the last pak's copy (Anchor & Anvil) stood on both maps with ITS skip
+    # set - Sealed Orders' stock snd_bh_glass was missing, and every skip had to agree across levels
     if mohaa_base:
-        files["ubersound/fl_aliasbridge.scr"] = alias_bridge(mohaa_base, "coop_fl_" + level,
-                                                             skip=tuple(_impact_skip)).encode("latin-1")
+        files[f"ubersound/fl_aliasbridge_{level}.scr"] = alias_bridge(mohaa_base, "coop_fl_" + level, token="coop_fl_" + level,
+                                                                      skip=tuple(_impact_skip)).encode("latin-1")
 
     # ---- music ----
     segs = flaudio.split_schl(disc.read(d + sp["music"]["bank"]))
@@ -1528,7 +1541,7 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     carried = set(re.findall(r'level\.fl_(?:axis|ally)_gkey\[\d+\] = "([^"]+)"', "\n".join(lines)))
     gali = _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log)
     if gali:
-        files[f"ubersound/fl_{level}.scr"] += ("\n".join(gali) + "\n").encode()
+        files[f"ubersound/fl_{level}.scr"] += ("\n".join(map_scoped(gali, level)) + "\n").encode()
     if any("_drop[" in q for q in lines):
         lines.append("\tlevel.fl_drop_ok = 1")
     lines.append(f"\tlevel.fl_ammo_n = {n_ammo}")
