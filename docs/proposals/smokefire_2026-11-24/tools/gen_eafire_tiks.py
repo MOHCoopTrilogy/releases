@@ -30,9 +30,9 @@ OUT = os.path.join(FX, "pak_fire")
 BASE_EMIT = os.path.join(FX, "pak", "models", "emitters")
 
 # ------------------------------------------------------------------------------------------- shaders
-FL = " ".join("textures/coop_fx/ea/flame%02d.tga" % i for i in range(32))
-FLW = " ".join("textures/coop_fx/ea/flamew%02d.tga" % i for i in range(32))
-FLT = " ".join("textures/coop_fx/ea/flamet%02d.tga" % i for i in range(32))
+FL = " ".join("textures/coop_fx/ea/flame%02d.tga" % i for i in range(0, 32, 2))
+FLW = " ".join("textures/coop_fx/ea/flamew%02d.tga" % i for i in range(0, 32, 2))
+FLT = " ".join("textures/coop_fx/ea/flamet%02d.tga" % i for i in range(0, 32, 2))
 
 
 def _sh(name, stage, blend, scale, soft, alt=False):
@@ -43,7 +43,9 @@ def _sh(name, stage, blend, scale, soft, alt=False):
 
 
 USED_FPS = set()     # (shape suffix, EA fps) of every flame block written: one shader each (EA plays 4 to 52 fps); our
-                     # 32-frame loop is the same loop as EA's 16 frames, so it plays at twice EA's frame rate
+                     # loop uses EVERY OTHER of its 32 frames = 16, at EA's own rate: with the gl2 cross-fade a 16-frame loop at
+                     # 31 fps moves LINEARLY between frames (motion step 1.30 like EA); 32 frames at 62 fps gave a new,
+                     # differently-directed shape every render frame (step 1.57-1.70, eaf5 / eaf6)
 
 
 def shaders():
@@ -52,7 +54,7 @@ def shaders():
          "// spritescale makes one scale unit the world size EA's own sprite had (flame 32 px, glow 32 px, puff 64 px).\n\n"]
     for sw, fps in sorted(USED_FPS):
         frames, sc = {"": (FL, "0.5"), "w": (FLW, "0.5"), "t": (FLT, "1")}[sw]
-        s.append(_sh("cfxe_flame%s%d" % (sw, fps), "animMap %d %s" % (fps * 2, frames), "a", sc, 12))
+        s.append(_sh("cfxe_flame%s%d" % (sw, fps), "animMap %d %s" % (fps, frames), "a", sc, 12))
     s.append(_sh("cfxe_glow_a", "clampmap textures/coop_fx/ea/glow.tga", "a", "1", 8))
     s.append(_sh("cfxe_glow_b", "clampmap textures/coop_fx/ea/glow.tga", "b", "1", 8))
     for k in "abc":
@@ -239,6 +241,12 @@ def tik(dst, note, blocks, keep_from=None, light=None, skel="dummy3.skd", head=N
     txt = TIK % (note, body, on, off)
     if skel != "dummy3.skd":
         txt = txt.replace("skelmodel dummy3.skd", "skelmodel " + skel)
+        # the animations must be the skeleton's own clips (eaf5: tehao_Fire on cube_CampFire.skd with dummy3.skc never
+        # ran `start`, so no emitter came on)
+        if head is not None:
+            ms = re.search(r"\n\s*start (\S+\.skc)", head)
+            if ms:
+                txt = txt.replace("dummy3.skc", ms.group(1))
     if head is not None:
         # keep the original setup / server block (path, scale, a drawn model such as tehao_Fire's campfire logs)
         hs = re.search(r"setup\s*\{.*?\n\}", head, re.S)
@@ -269,7 +277,7 @@ def fire_s(alt=False, k=1.0):
 
 
 def fire_m(alt=False):
-    return fire_s(alt, k=1.6)
+    return fire_s(alt, k=2.1)     # eaf5 before/after: k 1.6 read much smaller than the old medium fire
 
 
 def fire_big(alt=False, f=1.0, smoke=True):
@@ -300,7 +308,7 @@ def wreck(lo=False):
     mod's own `col`, which the volumetric smoke replaces on gl2)"""
     r = 0.6 if lo else 1.0
     return [block("tankfire", "e0", "fb", yup=True, rate=r, size=1.3, spread=1.3),
-            block("tankfire", "e1", "fl0", yup=True, rate=r, size=1.4, spread=1.4),
+            block("tankfire", "e1", "fl0", yup=True, rate=r, size=1.9, spread=1.6),   # eaf5: bigger, closer to the old wreck flames,
             block("tankfire", "e2", "gl", yup=True),
             block("tankfire", "e3", "sm", yup=True, rate=0.5 * r, spread=1.3),
             # the building-fire body (StrawRoofFireA flames) so a wreck burns like the roofs the user rates "top tier"
@@ -310,7 +318,7 @@ def wreck(lo=False):
 # ------------------------------------------------------------------------------------------- every other mod fire / smoke
 # The fx_1025 map fires share one template (flame / embers / smoke + light + haze), differing only in the flame scale
 # S. They inherit the shared system: S >= 1.6 -> the large (building) fire scaled S / 2.05, else the small fire at
-# k = 1.6 * S / 1.15 (coop_fire_m's S 1.15 = k 1.6). Light and haze spot kept as they were. Smoke-only tiks keep their
+# k = 2.1 * S / 1.15 (coop_fire_m S 1.15 = k 2.1). Light and haze spot kept as they were. Smoke-only tiks keep their
 # counts and sizes (the user found gun / impact smoke "way too much" twice) and only change sprite: our soft puffs, a
 # random start roll and a slow spin, and EA's alpha curve, instead of a 5 fps flipbook.
 MAP_FIRES = ("fire", "firegood", "fancyfire", "inferno", "residual_fire", "t2l4_fire", "tehao_Fire", "tehao_cheapFire",
@@ -353,7 +361,7 @@ def map_fires():
     for src in MAP_FIRES:
         s, bl = blocks_of(src)
         S = _num(dict(bl)["flame"], "scale", 1.0)
-        fire = fire_big(f=S / 2.05, smoke=False) if S >= 1.6 else fire_s(k=1.6 * S / 1.15)[:4]
+        fire = fire_big(f=S / 2.05, smoke=False) if S >= 1.6 else fire_s(k=2.1 * S / 1.15)[:4]
         keep = []
         for nm, body in bl:
             if nm in ("lt", "hz"):

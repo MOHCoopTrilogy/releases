@@ -9,7 +9,7 @@ cfxe_flame4
 	spriteGen parallel_oriented
 	spritescale 0.5
 	{
-		animMap 8 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame01.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame03.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame05.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame07.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame09.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame11.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame13.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame15.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame17.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame19.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame21.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame23.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame25.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame27.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame29.tga textures/coop_fx/ea/flame30.tga textures/coop_fx/ea/flame31.tga
+		animMap 4 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame30.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex
@@ -23,7 +23,7 @@ cfxe_flame26
 	spriteGen parallel_oriented
 	spritescale 0.5
 	{
-		animMap 52 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame01.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame03.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame05.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame07.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame09.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame11.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame13.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame15.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame17.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame19.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame21.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame23.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame25.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame27.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame29.tga textures/coop_fx/ea/flame30.tga textures/coop_fx/ea/flame31.tga
+		animMap 26 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame30.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex
@@ -37,7 +37,7 @@ cfxe_flame31
 	spriteGen parallel_oriented
 	spritescale 0.5
 	{
-		animMap 62 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame01.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame03.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame05.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame07.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame09.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame11.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame13.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame15.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame17.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame19.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame21.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame23.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame25.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame27.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame29.tga textures/coop_fx/ea/flame30.tga textures/coop_fx/ea/flame31.tga
+		animMap 31 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame30.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex
@@ -51,7 +51,7 @@ cfxe_flamet31
 	spriteGen parallel_oriented
 	spritescale 1
 	{
-		animMap 62 textures/coop_fx/ea/flamet00.tga textures/coop_fx/ea/flamet01.tga textures/coop_fx/ea/flamet02.tga textures/coop_fx/ea/flamet03.tga textures/coop_fx/ea/flamet04.tga textures/coop_fx/ea/flamet05.tga textures/coop_fx/ea/flamet06.tga textures/coop_fx/ea/flamet07.tga textures/coop_fx/ea/flamet08.tga textures/coop_fx/ea/flamet09.tga textures/coop_fx/ea/flamet10.tga textures/coop_fx/ea/flamet11.tga textures/coop_fx/ea/flamet12.tga textures/coop_fx/ea/flamet13.tga textures/coop_fx/ea/flamet14.tga textures/coop_fx/ea/flamet15.tga textures/coop_fx/ea/flamet16.tga textures/coop_fx/ea/flamet17.tga textures/coop_fx/ea/flamet18.tga textures/coop_fx/ea/flamet19.tga textures/coop_fx/ea/flamet20.tga textures/coop_fx/ea/flamet21.tga textures/coop_fx/ea/flamet22.tga textures/coop_fx/ea/flamet23.tga textures/coop_fx/ea/flamet24.tga textures/coop_fx/ea/flamet25.tga textures/coop_fx/ea/flamet26.tga textures/coop_fx/ea/flamet27.tga textures/coop_fx/ea/flamet28.tga textures/coop_fx/ea/flamet29.tga textures/coop_fx/ea/flamet30.tga textures/coop_fx/ea/flamet31.tga
+		animMap 31 textures/coop_fx/ea/flamet00.tga textures/coop_fx/ea/flamet02.tga textures/coop_fx/ea/flamet04.tga textures/coop_fx/ea/flamet06.tga textures/coop_fx/ea/flamet08.tga textures/coop_fx/ea/flamet10.tga textures/coop_fx/ea/flamet12.tga textures/coop_fx/ea/flamet14.tga textures/coop_fx/ea/flamet16.tga textures/coop_fx/ea/flamet18.tga textures/coop_fx/ea/flamet20.tga textures/coop_fx/ea/flamet22.tga textures/coop_fx/ea/flamet24.tga textures/coop_fx/ea/flamet26.tga textures/coop_fx/ea/flamet28.tga textures/coop_fx/ea/flamet30.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex
@@ -65,7 +65,7 @@ cfxe_flamew40
 	spriteGen parallel_oriented
 	spritescale 0.5
 	{
-		animMap 80 textures/coop_fx/ea/flamew00.tga textures/coop_fx/ea/flamew01.tga textures/coop_fx/ea/flamew02.tga textures/coop_fx/ea/flamew03.tga textures/coop_fx/ea/flamew04.tga textures/coop_fx/ea/flamew05.tga textures/coop_fx/ea/flamew06.tga textures/coop_fx/ea/flamew07.tga textures/coop_fx/ea/flamew08.tga textures/coop_fx/ea/flamew09.tga textures/coop_fx/ea/flamew10.tga textures/coop_fx/ea/flamew11.tga textures/coop_fx/ea/flamew12.tga textures/coop_fx/ea/flamew13.tga textures/coop_fx/ea/flamew14.tga textures/coop_fx/ea/flamew15.tga textures/coop_fx/ea/flamew16.tga textures/coop_fx/ea/flamew17.tga textures/coop_fx/ea/flamew18.tga textures/coop_fx/ea/flamew19.tga textures/coop_fx/ea/flamew20.tga textures/coop_fx/ea/flamew21.tga textures/coop_fx/ea/flamew22.tga textures/coop_fx/ea/flamew23.tga textures/coop_fx/ea/flamew24.tga textures/coop_fx/ea/flamew25.tga textures/coop_fx/ea/flamew26.tga textures/coop_fx/ea/flamew27.tga textures/coop_fx/ea/flamew28.tga textures/coop_fx/ea/flamew29.tga textures/coop_fx/ea/flamew30.tga textures/coop_fx/ea/flamew31.tga
+		animMap 40 textures/coop_fx/ea/flamew00.tga textures/coop_fx/ea/flamew02.tga textures/coop_fx/ea/flamew04.tga textures/coop_fx/ea/flamew06.tga textures/coop_fx/ea/flamew08.tga textures/coop_fx/ea/flamew10.tga textures/coop_fx/ea/flamew12.tga textures/coop_fx/ea/flamew14.tga textures/coop_fx/ea/flamew16.tga textures/coop_fx/ea/flamew18.tga textures/coop_fx/ea/flamew20.tga textures/coop_fx/ea/flamew22.tga textures/coop_fx/ea/flamew24.tga textures/coop_fx/ea/flamew26.tga textures/coop_fx/ea/flamew28.tga textures/coop_fx/ea/flamew30.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex

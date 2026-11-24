@@ -25,10 +25,10 @@ originemitter fl0
 			color 1 0.8457 0.5527
 			alpha 0.5156
 			life 0.6446
-			scalemin 1.019
-			scalemax 2.317
+			scalemin 1.338
+			scalemax 3.04
 			scalerate -1.201
-			offsetalongaxis range -8.602 9.819 range -5.582 7.335 16.65
+			offsetalongaxis range -11.29 12.89 range -7.326 9.627 21.86
 			randvelaxis range -36.92 6.897 range -1.016 7.496 range -11.7 15.58
 			accel -30.01 94 36.23
 			angles 0 0 range -13.3001 28.6786
@@ -48,10 +48,10 @@ originemitter fl1
 			color 0.8516 0.6133 0.3848
 			alpha 0.5885
 			life 0.529
-			scalemin 1.002
-			scalemax 2.562
+			scalemin 1.316
+			scalemax 3.362
 			scalerate -1.0926
-			offsetalongaxis range -14.59 29.31 range -14.6 29.23 range 15.91 46.78
+			offsetalongaxis range -19.15 38.47 range -19.16 38.37 range 20.89 61.4
 			randvelaxis range -22.62 43.61 range 0.48 39.54 range 36 14.32
 			accel 0 34.44 16.32
 			angles 0 0 range -28.5131 52.62
@@ -72,10 +72,10 @@ originemitter core
 			color 1 1 1
 			alpha 1
 			life 1.1
-			scalemin 0.5679
-			scalemax 1.123
+			scalemin 0.7454
+			scalemax 1.474
 			scalerate -0.6734
-			offsetalongaxis range -20.7 41.88 range -20.83 42.06 range 0 2.665
+			offsetalongaxis range -27.17 54.97 range -27.34 55.2 range 0 3.497
 			randvelaxis range -14.88 4.32 range -0.96 4.8 range -12.01 3.243
 			accel -3.36 -4.335 35.9
 			avelocity 0 0 range -7.4485 15.3251
@@ -93,8 +93,8 @@ originemitter gl
 			color 0.5 0.457 0.0527
 			alpha 0.138
 			life 3.2405
-			scalemin 21.99
-			scalemax 54.03
+			scalemin 28.86
+			scalemax 70.92
 			scalerate -0.3086
 			offsetalongaxis -3.943 0 13.46
 			randvelaxis range -3.352 2.88 range 0.4549 0.7598 -0.4159

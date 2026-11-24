@@ -689,6 +689,26 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
   60 fps, 3511 frames for a 58 s demo; frames checked by eye). The tool sets `cl_aviMotionJpeg 1`, starts `demo`, waits
   200 ms, then `video` (bug-11673's black AVIs: compare against this order and these cvars before touching the engine).
   Delete the .avi after the mp4 is written (~1.1 GB per minute).
+- **Rounds (media `H:\hzm_work\smokefire\media\firesmooth\`, 60 fps; runs `H:\hzm_work\smokefire\runs\eaf1..7`; xemu
+  reference `H:\hzm_work\smokefire\fireref\xrec_gable\video_01.mkv`, snapshot `ea_gable` + `rr:110 ru:90`, ~30 unique
+  fps):** it1 day, round 1 (blob); it2/it3 night m6l2b (1430 -4300 -88, yaw 90); it3 tall cut + no white core;
+  it4 flame scroll no longer aliases; it5 (final this session) 16 frames at EA's rate (cross-faded), campfire tik's own
+  anim clips, medium fire / wreck sizes back up. **Demo playback re-reads the pak:** a video shows the pak in the client
+  at PLAYBACK time, not at recording.
+- **Objective check, fire_l vs EA's own system in our engine (fire_motion_stats.py, 7 s):** step (frame jump vs its
+  neighbours; ~1 = smooth) OLD 1.33 / r1 1.70 / r4 1.57 / **r5 1.37** vs EA 1.28; size wobble (the visible
+  pulse/reset) OLD 0.092 / **r5 0.021** vs EA 0.013; pops 0 everywhere; energy r5 1.06x EA. Still apart: flicker
+  amplitude (ours 0.09 vs 0.17 - steadier), width 0.8x, and the pattern's rise (EA's own flame frames rise 1.25 px per
+  frame, ours ~0.9 in the texture but it does not register at region scale).
+- **Honest status (it5):** smooth in motion, no loop resets, no frame steps, tongues instead of a blob - but NOT yet
+  indistinguishable from the xemu building fire: the original's flames are thin, crisp licks clinging to beams; ours
+  are a sheet of softer tongues on open ground. Next, in order: (1) a building-fire variant that emits along a line /
+  plane (EA StrawRoofFire D/C verbatim, entity roll = the roof or wall) and a test spot against a real wall / roof;
+  (2) crisper, smaller tongues at distance (the tall cut stretches a 64 px frame - make native 32x64 frames);
+  (3) re-check flicker amplitude; (4) the user's blind A/B. Burning man flames read faint at 280 u - review on
+  burning.scr's own test (scene_burn_p1). The day test (it1) also showed additive fire washes out on bright maps.
+- Not done: gfx_flip_gate.json (nothing built for the user's game); `pak_fire` is staged only (not in the mod pak,
+  not deployed); OPEN.md not updated (over its ceiling; this section is the status).
 - **Phase 2 hand-off:** adopt the shared fire by calling `gen_eafire_tiks.block()` / `fire_big()` / `fire_s()` for
   afterburn instead of cfx_flame blocks; the cross-fade already applies to your flipbooks (A/B with r_hzmFlipBlend 0).
 

@@ -25,10 +25,10 @@ originemitter fl0
 			color 1 0.8457 0.5527
 			alpha 0.5156
 			life 0.6446
-			scalemin 0.8814
-			scalemax 2.003
+			scalemin 1.157
+			scalemax 2.629
 			scalerate -1.201
-			offsetalongaxis range -7.438 8.49 range -4.827 6.342 14.4
+			offsetalongaxis range -9.762 11.14 range -6.335 8.324 18.9
 			randvelaxis range -36.92 6.897 range -1.016 7.496 range -11.7 15.58
 			accel -30.01 94 36.23
 			angles 0 0 range -13.3001 28.6786
@@ -48,10 +48,10 @@ originemitter fl1
 			color 0.8516 0.6133 0.3848
 			alpha 0.5885
 			life 0.529
-			scalemin 0.8667
-			scalemax 2.215
+			scalemin 1.138
+			scalemax 2.907
 			scalerate -1.0926
-			offsetalongaxis range -12.62 25.34 range -12.63 25.28 range 13.76 40.45
+			offsetalongaxis range -16.56 33.26 range -16.57 33.18 range 18.06 53.09
 			randvelaxis range -22.62 43.61 range 0.48 39.54 range 36 14.32
 			accel 0 34.44 16.32
 			angles 0 0 range -28.5131 52.62
@@ -72,10 +72,10 @@ originemitter core
 			color 1 1 1
 			alpha 1
 			life 1.1
-			scalemin 0.491
-			scalemax 0.971
+			scalemin 0.6445
+			scalemax 1.274
 			scalerate -0.6734
-			offsetalongaxis range -17.9 36.21 range -18.01 36.37 range 0 2.304
+			offsetalongaxis range -23.49 47.53 range -23.64 47.73 range 0 3.024
 			randvelaxis range -14.88 4.32 range -0.96 4.8 range -12.01 3.243
 			accel -3.36 -4.335 35.9
 			avelocity 0 0 range -7.4485 15.3251
@@ -93,8 +93,8 @@ originemitter gl
 			color 0.5 0.457 0.0527
 			alpha 0.138
 			life 3.2405
-			scalemin 19.01
-			scalemax 46.72
+			scalemin 24.95
+			scalemax 61.32
 			scalerate -0.3086
 			offsetalongaxis -3.943 0 13.46
 			randvelaxis range -3.352 2.88 range 0.4549 0.7598 -0.4159
@@ -108,15 +108,15 @@ originemitter gl
 		)
 originemitter sm
 		(
-			spawnrate 6.48
+			spawnrate 8.505
 			model cfxe_puff_a.spr cfxe_puff_b.spr cfxe_puff_c.spr
 			color 0.2637 0.209 0.1602
 			alpha 0.362
 			life 5.3524
-			scalemin 0.3012
-			scalemax 0.7804
+			scalemin 0.3953
+			scalemax 1.024
 			scalerate 0.4359
-			offsetalongaxis range -7.831 14.39 range -7.891 14.34 range 0 9.098
+			offsetalongaxis range -10.28 18.88 range -10.36 18.82 range 0 11.94
 			randvelaxis range 6.513 28.45 range -5.498 17.51 14.95
 			accel 1.44 0 4.354
 			angles 0 0 range -13.7487 29.5586
@@ -127,7 +127,7 @@ originemitter sm
 			convfx color 0.4141 0.3125 0.2188 0.5312 0.4297 0.3125
 			convfx colorend 0 0 0 0.1094 0.0938 0.1094
 			convfx alpha 0.3125 0.7734 0 0.0998 0.7194
-			convfx emit 2.16 3
+			convfx emit 2.835 3
 			convfx preroll
 		)
 originemitter lt

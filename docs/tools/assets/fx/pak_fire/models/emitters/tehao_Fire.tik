@@ -26,10 +26,10 @@ originemitter fl0
 			color 1 0.8457 0.5527
 			alpha 0.5156
 			life 0.6446
-			scalemin 0.8125
-			scalemax 1.846
+			scalemin 1.066
+			scalemax 2.423
 			scalerate -1.201
-			offsetalongaxis range -6.856 7.825 range -4.449 5.846 13.27
+			offsetalongaxis range -8.998 10.27 range -5.839 7.673 17.42
 			randvelaxis range -36.92 6.897 range -1.016 7.496 range -11.7 15.58
 			accel -30.01 94 36.23
 			angles 0 0 range -13.3001 28.6786
@@ -49,10 +49,10 @@ originemitter fl1
 			color 0.8516 0.6133 0.3848
 			alpha 0.5885
 			life 0.529
-			scalemin 0.7989
-			scalemax 2.042
+			scalemin 1.049
+			scalemax 2.68
 			scalerate -1.0926
-			offsetalongaxis range -11.63 23.36 range -11.64 23.3 range 12.68 37.28
+			offsetalongaxis range -15.26 30.66 range -15.27 30.58 range 16.65 48.93
 			randvelaxis range -22.62 43.61 range 0.48 39.54 range 36 14.32
 			accel 0 34.44 16.32
 			angles 0 0 range -28.5131 52.62
@@ -73,10 +73,10 @@ originemitter core
 			color 1 1 1
 			alpha 1
 			life 1.1
-			scalemin 0.4526
-			scalemax 0.895
+			scalemin 0.5941
+			scalemax 1.175
 			scalerate -0.6734
-			offsetalongaxis range -16.5 33.38 range -16.6 33.52 range 0 2.124
+			offsetalongaxis range -21.65 43.81 range -21.79 44 range 0 2.787
 			randvelaxis range -14.88 4.32 range -0.96 4.8 range -12.01 3.243
 			accel -3.36 -4.335 35.9
 			avelocity 0 0 range -7.4485 15.3251
@@ -94,8 +94,8 @@ originemitter gl
 			color 0.5 0.457 0.0527
 			alpha 0.138
 			life 3.2405
-			scalemin 17.52
-			scalemax 43.06
+			scalemin 23
+			scalemax 56.52
 			scalerate -0.3086
 			offsetalongaxis -3.943 0 13.46
 			randvelaxis range -3.352 2.88 range 0.4549 0.7598 -0.4159
@@ -142,8 +142,8 @@ originemitter hz
 
 animations
 {
-	idle dummy3.skc
-	start dummy3.skc
+	idle cube_CampFire.skc
+	start cube_CampFire.skc
 	{
 		client
 		{
@@ -156,7 +156,7 @@ animations
 			enter emitteron hz
 		}
 	}
-	stop dummy3.skc
+	stop cube_CampFire.skc
 	{
 		client
 		{

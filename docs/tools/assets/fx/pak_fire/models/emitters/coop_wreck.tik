@@ -50,10 +50,10 @@ originemitter fl0
 			color 0.8516 0.6133 0.3848
 			alpha 0.5833
 			life 0.529
-			scalemin 0.8022
-			scalemax 2.05
+			scalemin 1.089
+			scalemax 2.782
 			scalerate -1.0941
-			offsetalongaxis range -2.527 12.99 range -8.799 8.799 range -5.376 13.09
+			offsetalongaxis range -2.888 14.84 range -10.06 10.06 range -6.144 14.96
 			randvelaxis range -27.52 46.11 range 35.52 11.92 range 0.48 40.76
 			accel 0 10.56 50.85
 			angles 0 0 range -28.5131 52.62
