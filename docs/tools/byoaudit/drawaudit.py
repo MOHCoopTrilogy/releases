@@ -263,7 +263,14 @@ def shoot(c, name, outdir, timeout=8, send=True):
     return None
 
 
-def setpieces(c, M, mapname, man, shots, dumps=14):
+def setpieces(c, M, mapname, man, shots, dumps=14, ts=0.1, hold=75):
+    """[sodraw 2026-11-24] the v1.10.92 gate never framed four pieces that do draw: bomb A lives ~0.5 s (it starts
+    late on the bomber's clock), the rockets ~2 s, and the rocket pass starts only after its 45 s hold for the
+    Panzer's shots, when the camera had long moved on. So: game time runs at `ts` (timescale, a cheat) while a spot
+    plays, and ~1 dump/s sees a piece many times; the camera follows ANY wanted piece not yet seen drawn (the bombs
+    are the bomber's children, started at its spot); a spot whose piece has not started is held at timescale 1 up to
+    `hold` s for its FLSP start; a spot whose piece already ended is skipped; the first dump that sees a piece drawn
+    takes its still (spd_<k>; a bomb or rocket is a few pixels or behind smoke there - the dump is the proof)."""
     t = (M.read("maps/%s_data.scr" % mapname) or b"").decode("latin-1")
     om = dict(re.findall(r'level\.fl_sp_om\[(\d+)\] = "(\w+)"', t))
     at = {k: [float(v) for v in xyz] for k, *xyz in re.findall(r"level\.fl_sp_at\[(\d+)\] = \( (\S+) (\S+) (\S+) \)", t)}
@@ -272,12 +279,48 @@ def setpieces(c, M, mapname, man, shots, dumps=14):
     want = {model_of[n]: (k, n) for k, n in om.items() if n in model_of}      # *N -> (sp index, targetname)
     seen = {m: {"k": k, "name": n, "motion": mot.get(k, ""), "dumps": 0, "max_surfs": 0, "orgs": []}
             for m, (k, n) in want.items()}
+    by_k = {r["k"]: r for r in seen.values()}
+    # a child piece (the bombs) starts the moment its parent's spot fires and lives ~0.4 s of game time: the camera
+    # faces the middle of the children's key paths from the start instead of waiting for a dump to find them
+    par = dict(re.findall(r'level\.fl_sp_parent\[(\d+)\] = "(\w+)"', t))
+    keys = {}
+    for nm, i, x, y, z in re.findall(r'level\.fl_mot\["(\w+)"\]\[(\d+)\] = \( (\S+) (\S+) (\S+) \)', t):
+        keys.setdefault(nm, []).append((int(i), [float(x), float(y), float(z)]))
+    base = {k: [float(v) for v in xyz] for k, *xyz in re.findall(r"level\.fl_sp_base\[(\d+)\] = \( (\S+) (\S+) (\S+) \)", t)}
+
+    def kids_mid(k):
+        pts = []
+        for kk, pn in par.items():
+            if pn == mot.get(k) and keys.get(mot.get(kk)):
+                ks = sorted(keys[mot[kk]])
+                b = np.array(base.get(kk, [0.0, 0.0, 0.0]))
+                pts.append((np.array(ks[0][1]) + np.array(ks[-1][1])) / 2 + b)
+        return np.mean(pts, axis=0) if pts else None
+
+    def logged(what, k, since):
+        return re.search(r"\^~\^~\^ FLSP %s %s " % (what, k), c.text()[since:]) is not None
+
     for k in sorted(at, key=int):
+        if logged("end", k, 0):
+            continue                       # played already (a child of an earlier spot, or started by the walk)
         p = at[k]
         eye = [p[0], p[1], p[2] + EYE + 48]
-        step(c, ["tele %.0f %.0f %.0f" % (p[0], p[1], p[2] + 48), "wait 300"])
+        mark = len(c.text())
+        step(c, ["timescale %g" % ts, "wait 300"])          # its own step: in the same cfg as the tele it was late
+        km = kids_mid(k)
+        face = []
+        if km is not None:
+            d = km - np.array(eye)
+            face = ["face %.1f %.1f 0" % (-math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), math.degrees(math.atan2(d[1], d[0])))]
+        step(c, ["tele %.0f %.0f %.0f" % (p[0], p[1], p[2] + 48)] + face + ["wait 300"])
+        if not logged("start", k, mark):
+            step(c, ["timescale 1"])
+            t0 = time.time()
+            while time.time() - t0 < hold and not logged("start", k, mark):
+                time.sleep(0.5)
+            step(c, ["timescale %g" % ts])
         aim = None
-        for i in range(dumps):
+        for i in range(dumps * 3):
             tag = "sp%s_%d" % (k, i)
             lines = (["face %.1f %.1f 0" % aim, "wait 200"] if aim else []) + ["r_hzmdrawdump " + tag]
             start = max(0, len(c.text()) - 10)
@@ -286,19 +329,33 @@ def setpieces(c, M, mapname, man, shots, dumps=14):
             if not m:
                 continue
             txt = c.text()[start:m.end()]
+            aim, pend, new, few = None, False, [], None
             for mm in DUMP.finditer(txt):
                 if mm.group(1) != tag or mm.group(4) not in seen:
                     continue
                 r = seen[mm.group(4)]
+                was = r["max_surfs"]
                 r["dumps"] += 1
                 r["max_surfs"] = max(r["max_surfs"], int(mm.group(3)))
                 org = [float(v) for v in mm.group(8, 9, 10)]
                 r["orgs"].append(org)
-                if r["k"] == k:            # keep the camera on the piece this spot starts
+                if was == 0 and r["max_surfs"] > 0:
+                    new.append(r["k"])
+                # follow what is not yet seen drawn, the least-dumped first (bomb A is in frame ~2 s even slowed)
+                if r["max_surfs"] == 0 and (few is None or r["dumps"] < few or (r["dumps"] == few and r["k"] == k)):
+                    pend, few = True, r["dumps"]
                     d = np.array(org) - np.array(eye)
                     aim = (-math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), math.degrees(math.atan2(d[1], d[0])))
+            for kk in new:
+                step(c, ["screenshot spd_%s" % kk])
+                shoot(c, "spd_%s" % kk, shots, send=False)
+            # every piece this spot starts (the two rockets share one trigger; the second waits 0.6 s) is seen or over
+            sibs = [kk for kk in at if at[kk] == at[k]]
+            if i + 1 >= dumps and not pend and all(by_k.get(kk) is None or by_k[kk]["max_surfs"] > 0
+                                                   or logged("end", kk, mark) for kk in sibs):
+                break
             time.sleep(0.3)
-        step(c, ["screenshot spk_%s" % k])
+        step(c, ["timescale 1", "screenshot spk_%s" % k])
         shoot(c, "spk_%s" % k, shots, send=False)
     out = []
     for m, r in seen.items():
