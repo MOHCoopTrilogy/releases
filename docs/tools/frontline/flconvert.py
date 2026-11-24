@@ -1231,6 +1231,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # original player-clip boundary from a wall, a fitted column, a headroom cap or our edge-of-world clip
     NOSHOT_ = flpack.spec(level).get("clip_noshot")
     NOSHOT_ = NOSHOT_ if NOSHOT_ == "all" else bool(NOSHOT_)
+    # [sogate 2026-11-24] fl_levels "clip_noshot_cols" (socoll, 79eef7e5): the fitted column boxes (flfit: Frontline's
+    # player-only wrap columns refitted) and the headroom caps (ours) are player + monster clip, so they stop players
+    # and AI but not bullets, as the original's wrap does (shotaudit 1_1: 10 brushes, 235 rays). Absent = solid (1_3)
+    NOSHOT_COLS_ = 0x30000 if flpack.spec(level).get("clip_noshot_cols") else flbsp.CONTENTS_SOLID
     # [audio13 7b] "glass" (SURF_GLASS, surfaceflags.h): 1_3's window panes (material 12, ImpBnk surface 3), so a bullet
     # on them plays the disc's glass impact through snd_bh_glass (fl_levels "impacts"); 1_1 uses none
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
@@ -1329,11 +1333,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     stats["water_volume_brushes"] = nwv
     for lo_, hi_ in caps:
         B.add_brush_planes(B.shader("textures/common/fl_coll_cap", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP,
-                                    flbsp.CONTENTS_SOLID), [], lo_, hi_)
+                                    NOSHOT_COLS_), [], lo_, hi_)
         nb += 1
     for lo_, hi_ in colboxes:
         B.add_brush_planes(B.shader("textures/common/fl_coll_column", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP,
-                                    flbsp.CONTENTS_SOLID), [], lo_, hi_)
+                                    NOSHOT_COLS_), [], lo_, hi_)
         nb += 1
     if os.environ.get("FL_DEBUGCOLL"):
         # QA aid (never shipped): draw every collision triangle, tinted by its Frontline material, so screenshots show
