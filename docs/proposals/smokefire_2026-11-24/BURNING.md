@@ -540,3 +540,42 @@ not the conclusions. The three critical claims were spot-checked against the sou
 
 Not yet vetted: the look (needs the Phase 0 stills), the badplace cost on a crowded map (needs the patrol profile),
 and the public servers' game.dll build (bug-2080).
+
+---
+
+## 13. Phase 0 results (2026-11-24, gl2, private test client, m3l3)
+
+The user approved the plan with the coordinator's picks: enemies only; fires, fuel blasts and fire damage only (no
+random-explosion chance); roll survival at the plan's share; **sourced CC0 / free-licence screams** (source and
+licence per file, mixed like the retail barks); one-step char now; a burning man raises the alarm on stealth maps;
+`coop_burn` default Off until the user has seen it; off on the disc missions, Omaha and MP; no player burning.
+
+Test kit (never shipped): `burning/tools/burn_p0_pak.py` builds `zzzzzzzzzzzzzzzz_burn_p0.pk3` from the deployed paks
+(anim pack + `$include`, char skins 4-7 on `german_wehrmact_soldier` + `german_young_heads`, the char shaders and
+overlay, `coop_burn_torso/limb.tik`, `global/burn_p0.scr`); `burning/tools/scene_burn_p0.json` drives `tools/sf_run.py`
+(`SF_CLIENT=G:\mohaa-burn`). Seven rounds, 0 Script Errors in the final ones. Stills and GIFs: `H:\hzm_work\burning\p0_out\`.
+
+| check | verdict |
+|---|---|
+| `death_fire` (unused retail clip) | **use it** - hand to the face, stagger, drop to the knees, fall on his front; reads as a burning death. Alias in the pack, so `killed.scr`'s `waittill flaggedanimdone` is safe |
+| `A_11_writhing_idle` | **use it** - on his back, twisting; it is the "rolling on the ground" pose (also the extinguish attempt) |
+| `24A207_DiveRoll` | **reject** - a combat dive roll: ~200 u of root motion and it ends crouched aiming the rifle |
+| `A_21_passenger1_panic` | **reject** - a seated truck-passenger pose; on a standing actor he sinks into a crouch |
+| so "drop and roll" becomes | `scared_run_intro` -> run -> `writhing_idle` 2-3 s -> (extinguished) a get-up chain from the pain set (`*_pain_floortoknees` -> `*_pain_kneestostand`, to check) or (not) `death_fire`'s last pose / death |
+| char on gl2 (two-stage shader on skin 4) | **works** - the multiply stage is NOT dropped by the LIGHTALL collapse. Overlay 0.22-0.72 keeps the cloth readable; gear surfaces (1-3 skins) padded to 4 so helmet and kit char too. `surface "all" "+skin4"` on a live actor works |
+| flames | torso + one forearm + one calf; **`scalemin`/`scalemax` are absolute** (bug-11609): the torso flame is 0.11-0.19 (~30-50 u), the limb 0.06-0.11 |
+| smoke | the torso tik's dark puffs read as smoke against the wall; a little heavy - lighten in Phase 1 |
+| test-only artefacts seen | world-space particles from a removed actor linger ~0.5 s; the script must guard NIL as well as NULL (bug-11610, T5) |
+
+**Screams: blocked on a download.** Three CC0 candidates found (Freesound, all CC0 1.0 per their pages; a Freesound
+download needs an account, and downloading needs the user's go-ahead):
+
+| file | uploader | length / format | content |
+|---|---|---|---|
+| [Man screaming.wav](https://freesound.org/s/325548/) | Archeos | 29.8 s, 44.1 kHz WAV, 3.8 MB | a 30-year-old male actor, a series of screams of pain and fear |
+| [male scream pain torture.wav](https://freesound.org/s/530471) | martian | 30.8 s, 48 kHz mono WAV, 2.8 MB | a paid professional actor, pain screams |
+| [Pain part 2: groan, torture, suffering](https://freesound.org/people/kentspublicdomain/sounds/344681) | kentspublicdomain | 47.5 s, 44.1 kHz stereo WAV, 8.0 MB | groans and suffering (the writhing / dying layer) |
+
+Once downloaded: cut 8-12 one-shots (0.8-2.5 s), loudness-match to the retail `den_pain` lines, alias them
+`snd_coop_burn_scream1..N` with the retail barks' `soundparms` and `dialog` channel, a per-file credits table, and a
+montage for the user to approve by ear.
