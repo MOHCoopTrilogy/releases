@@ -581,4 +581,4 @@ Ring art is git-ignored: bake with `gen_wheel_art.py <mod> --only 8,9` at merge.
 - The board header and campaign row now read 'Brittany' (was 'St. Mathieu'): user review.
 
 ## Absence gate - first run on v1.10.92 FAILS all three disc missions (2026-11-24)
-- `absence_gate.py check` blocks the next publish until fixed or waived. Report (local): H:\hzm_work\absence\out\ABSENCE_REPORT.md; bugs 11599-11601. Open: 1_3 group 65557 never spawns + 3 of 65540 cleaned up first; 1_1 late spawns; EA walk stalls at trigger 108; invisible bullet stops / standing-step stalls on all three.
+- `absence_gate.py check` blocks the next publish until fixed or waived. Report (local): H:\hzm_work\absence\out\ABSENCE_REPORT.md; bugs 11599-11601. Open: 1_3 group 65557 never spawns + 3 of 65540 cleaned up first; 1_1 late spawns; EA walk stalls at trigger 108; invisible bullet stops / standing-step stalls on all three. EA 1_11 shot / step: closed by round 4 (converter 0.7.64 carves + per-place evidence waivers, FIDELITY C72); box-keyed shot waivers need the gate's box-key match (uncommitted, coll13).

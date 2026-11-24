@@ -127,6 +127,15 @@ sc.frame_current = 1
 bpy.ops.mesh.primitive_uv_sphere_add(radius=P["rad"], location=(0, 0, P["cen_z"]), segments=24, ring_count=12)
 fl = bpy.context.object
 fl.name = "Flow"
+# [smoke&fire Phase 2] --jit N: a VARIANT of the same preset (no two blasts alike): the burst sphere is turned and nudged
+# and the vorticity detuned, so the bake grows a different silhouette (0 = the original)
+_jit = float(opt.get("jit", 0))
+if _jit:
+    fl.rotation_euler = (math.radians(17 * _jit), math.radians(29 * _jit), math.radians(41 * _jit))
+    fl.location.x += 0.12 * _jit
+    fl.location.y -= 0.07 * _jit
+    P["vort"] *= 1.0 + 0.15 * ((_jit % 3) - 1)
+    d.vorticity = P["vort"]
 fm = fl.modifiers.new("Fluid", "FLUID"); fm.fluid_type = "FLOW"
 f = fm.flow_settings
 f.flow_type = "BOTH" if not SMOKE_ONLY else "SMOKE"

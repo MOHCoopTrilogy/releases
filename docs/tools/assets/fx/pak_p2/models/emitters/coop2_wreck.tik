@@ -39,10 +39,10 @@ originemitter flame2
 			fadedelay 0.5
 			alpha 0.85
 			life 0.9
-			scale 0.95
+			scale 0.75
 			scalemin 0.8
 			scalemax 1.1
-			offset range 38 52 crandom 10 18
+			offset range 78 96 crandom 12 20
 			randvel crandom 3 crandom 3 range 0 8
 		)
 originemitter flame3
@@ -53,10 +53,10 @@ originemitter flame3
 			fadedelay 0.45
 			alpha 0.8
 			life 0.85
-			scale 0.8
+			scale 0.65
 			scalemin 0.8
 			scalemax 1.1
-			offset range -50 -36 crandom 14 26
+			offset range -98 -80 crandom 14 26
 			randvel crandom 3 crandom 3 range 0 8
 		)
 originemitter vol

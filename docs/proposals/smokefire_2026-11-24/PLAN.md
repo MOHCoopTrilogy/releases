@@ -302,6 +302,27 @@ priority (blasts > muzzle > fires), firelight `noshadow`.
     fixes are built (soot cut where the fire burns, fire gain x1.5, linger alpha 0.32 / x1.3 size) but **not yet seen in
     game**: the 33 ms burst lost most frames (screenshots stall at 30 fps under the p2 load) - re-shoot at 100 ms, or
     with the motion agent's 30-60 fps capture.
+- **Round 1d-1f (coordinator: EA fire is the standard; wreck flame band; beige fireball; dark discs; engine capture)**:
+  - fire layers swappable: every fire sprite the Phase 2 tiks draw is named once in `gen_p2_tiks.py` `FIRE`
+    (`P2_FIRESET='{"flame": "<ea shader>", "ball": "...", "ember": "..."}'` + regenerate) - the EA-recipe fire drops in there;
+  - fireball draw order: the soot card fades in over the first quarter of its life and is cut where the fire burns, so
+    the core is fire over smoke and the smoke takes over only as the core fades;
+  - wreck: hull flames spaced (+-80..98 u, smaller) and the wreck record traced onto the hull top (a killed tank's
+    flames sat inside the hull at ground level); lingering soot alpha 0.32, x1.3;
+  - capture: `video` works only during demo playback. `sf_run.py` now records a demo per `video` shot and replays it
+    in a second launch (`demo_editor 1`, per-FRAME pause polling through the 26 s cgame load - an ms `wait` is emptied
+    by the one huge load frame - then `demo_seek 0`, `video`, play): 60 fps AVIs with no dropped frames (328 / 505
+    frames). **Open: the replayed view is pure black** (the shot is filmed through a script Camera; the replay does not
+    show it). `SF_PLAYONLY=1` re-runs only the playback pass. Hand to / compare with the motion agent's capture.
+  - variants: `mk_smoke.py --jit N` (turned / nudged burst, detuned vorticity); render script
+    `H:/hzm_work/smokefire/bl/p2var.sh` (4 bakes, ~1 h CPU, not run yet).
+- **Round 1f QA** (`H:/hzm_work/smokefire/runs/p2f/peekAB.jpg`, 100 ms stills): the beige wash is gone (bright core,
+  then dust, then soot) and a killed tank now burns on its hull under the column. NOT shippable yet: the fireball is a
+  perfectly round flat yellow disc (the diamond fix over-rounded it; the shipped fx_1025 fireball's ragged shape reads
+  better), the heavy shell's fireball is small, and three wrecks 300 u apart still read as one flame band across the
+  road (each wreck's three flames are distinct; the test layout packs nine fires in a row). Fix order: drop the disc clip,
+  use `--jit` variants instead (their turned burst breaks the grid diamond), larger heavy-shell card, retest one wreck
+  and wrecks >= 600 u apart; then the EA fire through `FIRE`.
 - **Next**: (1) re-shoot 1c blasts, QA, then the user's first look; (2) more frames (64, `--step 1`) or engine frame
   blending for the fireball - 32 frames over 1.6 s steps visibly; (3) 2-3 fireball variants (one render seed each) so no
   two blasts match; (4) map-placed artillery / mortar / flak / set-piece swaps (P2-C round 2); (5) snow map (t2l4) shots.
@@ -600,6 +621,45 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
     carries `in 0/1`.
   - Indoor plume: the indoor marker colour is `0.30 0.29 0.27` (outdoor stays `0.16`). fs26: a grey plume rises
     and leans up to the church roof, readable against it.
+
+## 6c. Fire-smooth: every fire on the European Assault recipe (2026-11-24) - layer `pak_fire`, engine `smokefire-eng` 2c865095
+
+User: our fire "resets and repeats ... every frame you can tell"; "the euro assault fire should be the standard for all
+fires"; "the fires on the buildings are top tier"; "if we cant use it exactly you need to perfect it".
+
+**Why ours read choppy (diagnosed):** (1) `cfx_flame` = 26 frames at 30 fps hard-switched, ONE big upright sprite per
+flame (7.5/s, life 1.07 s); each sprite wraps its loop mid-life (0.87 s loop) and every flame is born on frame 1, so
+the same shape sequence repeats in plain sight; (2) `cfx_puff` smoke = 16 frames at **5 fps** with no blend - each
+step is visible; (3) no roll or spin anywhere; (4) few, large particles, so every birth / death is an event; (5) the
+flame frames have a flat, hard-cut base (the floor streaks).
+**What EA does (decoded from the converted 1_11 packages, numbers in `eafire/ea_1_11_fire_decoded.json`):** many
+small additive particles (20-60 flames/s, life 0.5-2.3 s) overlapping; a 16-frame 32 px flame loop at 26-52 fps; a
+random start roll (about +-28 deg) and a slow spin (+-13 deg/s); shrink over life (scalerate -0.3..-1.2); a fade-in over
+the first ~20 % and out over the last ~20 %; colour over life yellow-white -> deep orange (`convfx`); single soft
+smoke puffs (no flipbook) rolled +-90 deg, spun, 7-11 s life; a soft radial glow. The flame texture's colour is a
+function of its alpha (thin = black, mid = deep red-orange, dense = yellow-white). **SmallFire / tankFire are authored
+Y-up** (acceleration 50-94 along Y): the converted map places them at pitch 0, so there their flames may lean
+sideways - for the converter owner to check against ref_xemu tank_fire.png (not changed here).
+
+**Built:**
+- Engine (smokefire-eng 2c865095, client only, no protocol/API/uniform-table change; merges clean with volsmoke-eng):
+  gl2 sprite flipbook cross-fade (`r_hzmFlipBlend` 1), random start frame for LOOPING sprite flipbooks hashed from the
+  particle's birth time (`r_hzmFlipRandPhase` 1, never animMapOnce), sub-ms start jitter in cgame, `convfx` accepted
+  on every map (`cg_hzmConvFxAll` 1). The cross-fade helps every existing flipbook too (5 fps smoke, Phase 2 sets).
+- Textures (ours, procedural, `tools/gen_eafire_tex.py`; EA's are only measured locally): 32-frame flame loop (EA's
+  16-frame loop played at 2x - half the change per step) + wide / tall cuts, radial glow, 3 cauliflower puffs + a wisp.
+  Fitted to EA's statistics (coverage, alpha percentiles, row / column profiles, frame-to-frame change).
+- Tiks (`tools/gen_eafire_tiks.py` -> `docs/tools/assets/fx/pak_fire`, ONE shared fire system): EA blocks verbatim,
+  only the sprite swapped (spritescale keeps EA's world size). coop_fire_s/m (SmallFire_03 x1 / x1.6), coop_fire_l
+  (StrawRoofFireA = the building fire), coop_wreck(_lo) (tankFire + building-fire body), all 8 firespread copies
+  (replaces gen_fs_fire.py output: same light / indoor / unlit / *_alt smoke rules), the 10 fx_1025 map fires (by flame
+  scale), 6 smoke-only tiks (counts / sizes unchanged, puffs rolled + spun + EA alpha curve), the burning man's torso /
+  limb (burn_p0_pak.py ships them when present).
+- Harness: `sf_demo_video.py` (the engine's `video` only works in demo playback: sf_run records a demo via a variant
+  `record` set, this plays it back at a fixed 60 fps frame time - no dropped frames), `sf_sbs.py` (side-by-side),
+  `fire_motion_stats.py` (energy, flicker, step = frame jump vs neighbours, pops, rise, size wobble).
+- **Phase 2 hand-off:** adopt the shared fire by calling `gen_eafire_tiks.block()` / `fire_big()` / `fire_s()` for
+  afterburn instead of cfx_flame blocks; the cross-fade already applies to your flipbooks (A/B with r_hzmFlipBlend 0).
 
 ## 7. Texture sourcing and licences
 

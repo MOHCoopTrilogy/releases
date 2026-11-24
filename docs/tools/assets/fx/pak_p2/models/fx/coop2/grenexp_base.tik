@@ -62,6 +62,7 @@ init
 			life 1.60
 			scale 2.38
 			offset 0 0 46
+			fadein 0.40
 			fadedelay 1.12
 		)
 		sfx originspawn

@@ -74,6 +74,7 @@ animations
 			life 1.60
 			scale 1.90
 			offset 0 0 38
+			fadein 0.40
 			fadedelay 1.12
 		)
 		enter originspawn

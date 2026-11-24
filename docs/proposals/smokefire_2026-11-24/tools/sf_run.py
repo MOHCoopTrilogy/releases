@@ -181,6 +181,9 @@ def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
+VIDS = []
+
+
 def script(variant):
     L = []
     c = L.append
@@ -252,6 +255,16 @@ def script(variant):
         k += 1
         w(300)
         c("screenshotJPEG %s_%s_%02d_%s_0000" % (tag, variant, k, sh["name"]))
+        vid = sh.get("video")
+        if vid:
+            # [smoke&fire Phase 2] the engine's own capture, in two passes: this pass RECORDS a demo of the shot; a
+            # second launch plays each demo back under `video` (allowed only during demo playback, cl_main.c), which
+            # fixes every frame's msec to 1000/cl_aviFrameRate - so no frame can drop (the 33 ms screenshotJPEG
+            # burst lost most frames, bug-11661)
+            vname = "%s_%s_%02d_%s" % (tag, variant, k, sh["name"])
+            VIDS.append((vname, vid.get("secs", 4), vid.get("fps", 60)))
+            c("record %s" % vname)
+            w(1200)   # lead-in: the playback's first ~0.5 s is lost to the map load before `video` starts
         for fx in sh["fx"]:
             d = fx.get("d", [0, 0, 0])
             if fx.get("kind") == "fire":
@@ -262,9 +275,12 @@ def script(variant):
             c("set sf_model %s" % fx["model"]); c("set sf_kind %s" % fx.get("kind", "sm")); c("set sf_life %s" % fx.get("life", 0))
             c("set sf_cgm %s" % fx.get("cgm", "-")); c("set sf_anim %s" % fx.get("anim", "idle"))
             c("testthread global/sf_run.scr fx")
-        t = 0
-        bu = sh.get("burst")
-        marks = sorted(set(sh.get("times", []) + ([bu["every"] * (i + 1) for i in range(bu["n"])] if bu else [])))
+        if vid:
+            w(int(vid.get("secs", 4) * 1000))
+            c("stoprecord")
+        t = int(vid.get("secs", 4) * 1000) if vid else 0
+        bu = None if vid else sh.get("burst")
+        marks = sorted(set([m for m in sh.get("times", []) if m > t] + ([bu["every"] * (i + 1) for i in range(bu["n"])] if bu else [])))
         for m in marks:
             w(m - t); t = m
             c("screenshotJPEG %s_%s_%02d_%s_%04d" % (tag, variant, k, sh["name"], m))
@@ -300,6 +316,9 @@ def run(variant):
         os.remove(LOG)
     shutil.rmtree(SHOTS, ignore_errors=True)
     os.makedirs(SHOTS, exist_ok=True)
+    shutil.rmtree(os.path.join(MAINTT, "videos"), ignore_errors=True)
+    if not os.environ.get("SF_PLAYONLY"):     # SF_PLAYONLY=1: re-run only the playback pass over the demos already there
+        shutil.rmtree(os.path.join(MAINTT, "demos"), ignore_errors=True)
     L = script(variant)
     secs = sum(int(x.split()[1]) for x in L if x.startswith("wait ")) / 1000.0
     with open(r"H:\hzm_work\display_queue.txt", "a") as q:
@@ -319,6 +338,27 @@ def run(variant):
     boot = ["set in_joystick 0", "set in_gamepad 0", "set in_mouse 0", "set in_nograb 1", "set s_volume 0", "set s_musicvolume 0",
             "set s_ambientvolume 0", "set coop_tinnitusBaseVol 0", "set developer 1"]
     open(os.path.join(MAINTT, "sf_run.cfg"), "w", newline="\n").write("\n".join(late + boot + L) + "\n")
+    t0 = time.time()
+    if not os.environ.get("SF_PLAYONLY"):
+        wait_client(args, secs)
+    if VIDS:
+        # pass 2: play every recorded shot back under `video` (fixed frame time, no dropped frames)
+        P = ["wait 8000", "set demo_editor 1", "set cl_aviMp4 0", "set cg_draw2d 0", "set cg_drawviewmodel 0", "set ui_hud 0", "set cg_drawhud 0"]
+        for vname, vs, fps in VIDS:
+            P += ["set cl_aviFrameRate %d" % fps, "demo %s" % vname, "wait 1"]
+            # the demo editor's commands work only once the demo plays (DE_Ready): keep asking it to pause through the
+            # map load, then rewind to 0, and only then start `video` and play - the load is never in the clip
+            P += ["finishloadingscreen", "demo_pause 1", "wait 1"] * 400   # one FRAME each: the 26 s cgame load is one huge frame that empties any ms wait at once   # the mod loading screen waits for a click
+            P += ["demo_seek 0", "wait 500", "video %s" % vname, "demo_pause 0",
+                  "wait %d" % int(vs * 1000 + 1500), "stopvideo", "disconnect", "wait 3000"]
+        P.append("quit")
+        open(os.path.join(MAINTT, "sf_run.cfg"), "w", newline="\n").write("\n".join(late + boot + P) + "\n")
+        wait_client(args, sum(v[1] + 25 for v in VIDS) * 4 + 60)
+        del VIDS[:]
+    collect(variant, t0)
+
+
+def wait_client(args, secs):
     cl = hw.launch_background(args[0], args[1:], CLIENT, policy=False, log=log, display=mon[0])
     t0 = time.time()
     try:
@@ -333,6 +373,9 @@ def run(variant):
         if cl.proc.poll() is None:
             cl.proc.kill()
         cl.close()
+
+
+def collect(variant, t0):
     out = os.path.join(OUTROOT, variant)
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
@@ -340,6 +383,11 @@ def run(variant):
     for fn in sorted(os.listdir(SHOTS)):
         shutil.move(os.path.join(SHOTS, fn), os.path.join(out, fn))
         n += 1
+    vd = os.path.join(MAINTT, "videos")
+    if os.path.isdir(vd):
+        for fn in sorted(os.listdir(vd)):
+            shutil.move(os.path.join(vd, fn), os.path.join(out, fn))
+            n += 1
     if os.path.exists(LOG):
         shutil.copyfile(LOG, os.path.join(out, "qconsole.log"))
     log("variant", variant, "shots", n, "out", out, "seconds", int(time.time() - t0))

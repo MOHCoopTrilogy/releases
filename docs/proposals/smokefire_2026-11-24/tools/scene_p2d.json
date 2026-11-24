@@ -1,0 +1,254 @@
+{
+ "_doc": "smoke&fire Phase 2 round 1 (PLAN.md Phase 2 design). A = Phase 0+1 stack + living fire, coop_fx2 0 / cg_hzmFxSet 0 / coop_blastShake 0; B = + pak_p2, all three on. Same engine (sfvs_build: volsmoke + smokefire-eng incl. shake + fx set). Round 1b: fireball centred, no roll, sorted commands; tank camera abs+auto; 3 road wrecks. Round 1d: engine video capture (cl_aviFrameRate 60, fixed frame time); 1c fixes + wreck flame spacing + soot fade-in.",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "A": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/p2/zzzzzzzzzzzzzz_p2_test.pk3",
+    "C:/mohaa-coop-dev/hzm-mohaa-coop-mod/zzzzzzzzzzzzzzzzz_coop_burn.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "launch": {
+    "cg_hzmFxSet": 0,
+    "coop_fx2": 0,
+    "coop_blastShake": 0
+   },
+   "sets": [
+    "set r_hzmSpriteSoftPer 1",
+    "set cg_hzmSmokeGridLight 1",
+    "set coop_blastShakeDbg 1",
+    "set coop_scorchTime 90"
+   ]
+  },
+  "B": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_p2/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/p2/zzzzzzzzzzzzzz_p2_test.pk3",
+    "C:/mohaa-coop-dev/hzm-mohaa-coop-mod/zzzzzzzzzzzzzzzzz_coop_burn.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "launch": {
+    "cg_hzmFxSet": 1,
+    "coop_fx2": 1,
+    "coop_blastShake": 1
+   },
+   "sets": [
+    "set r_hzmSpriteSoftPer 1",
+    "set cg_hzmSmokeGridLight 1",
+    "set coop_blastShakeDbg 1",
+    "set coop_scorchTime 90"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "grenade",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 330,
+    "h": 60,
+    "look_h": 70,
+    "tele": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/f1grenadeexplosion.tik",
+     "kind": "expl",
+     "cgm": "grenade"
+    }
+   ],
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 4
+   }
+  },
+  {
+   "name": "bazooka",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 420,
+    "h": 70,
+    "look_h": 90,
+    "tele": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/bazookaexplosion.tik",
+     "kind": "expl",
+     "cgm": "bazooka"
+    }
+   ],
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 4
+   }
+  },
+  {
+   "name": "heavyshell",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 520,
+    "h": 90,
+    "look_h": 120,
+    "tele": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/explosionpzb41shell.tik",
+     "kind": "expl",
+     "cgm": "heavyshell"
+    }
+   ],
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 5
+   }
+  },
+  {
+   "name": "tankkill",
+   "at": [
+    1436,
+    -7672,
+    -114
+   ],
+   "cam": {
+    "yaw": 60,
+    "dist": 800,
+    "h": 260,
+    "look_h": 120,
+    "abs": true,
+    "auto": true,
+    "tele": true
+   },
+   "fx": [
+    {
+     "model": "-",
+     "kind": "rd"
+    }
+   ],
+   "times": [
+    9000,
+    14000
+   ],
+   "settle": 6000,
+   "clear": 2000,
+   "video": {
+    "fps": 60,
+    "secs": 7
+   }
+  },
+  {
+   "name": "wreck3",
+   "at": [
+    2711,
+    -6100,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 1000,
+    "h": 140,
+    "look_h": 320,
+    "tele": true
+   },
+   "fx": [
+    {
+     "model": "-",
+     "kind": "wreck",
+     "d": [
+      0,
+      200,
+      0
+     ]
+    },
+    {
+     "model": "-",
+     "kind": "wreck",
+     "d": [
+      -320,
+      -150,
+      0
+     ]
+    },
+    {
+     "model": "-",
+     "kind": "wreck",
+     "d": [
+      360,
+      -250,
+      0
+     ]
+    }
+   ],
+   "times": [
+    8000,
+    14000
+   ],
+   "settle": 1500,
+   "clear": 500,
+   "video": {
+    "fps": 60,
+    "secs": 6
+   }
+  }
+ ]
+}

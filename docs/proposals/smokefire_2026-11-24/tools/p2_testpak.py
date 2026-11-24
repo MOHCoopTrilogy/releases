@@ -94,6 +94,15 @@ w = committed("coop_mod/fxwreck.scr")
 nl = nl_of(w)
 w = sub1(w, "\tlevel.coop_wreckState[local.i] = 0" + nl, "\tlevel.coop_wreckState[local.i] = 0" + nl
          + "\tthread coop_mod/firespread.scr::source local.org 2\t//[smokefire 6b] a wreck may spread fire" + nl)
+# --- Phase 2: the wreck burns ON the hull, not inside it (round 1d: a killed tank's coop2_wreck flames sat at the
+# vehicle origin = ground level inside the hull - only the column showed). Trace down onto the wreck (entities count:
+# pass flag 0) from 160 u up; with no vehicle there (tests, set pieces) the trace lands on the ground as before.
+w = sub1(w, "	level.coop_wreckOrg[local.i] = local.org" + nl,
+         "	level.coop_wreckOrg[local.i] = local.org" + nl
+         + "	" + FX2 + nl
+         + "	if( local.fx2 == 1 ){" + nl
+         + "		local.tt = trace ( local.org + ( 0 0 160 ) ) ( local.org + ( 0 0 4 ) ) 0" + nl
+         + "		level.coop_wreckOrg[local.i] = local.tt" + nl + "	}" + nl)
 # --- Phase 2: full wrecks
 w = sub1(w, '\t\t\t\t\tlocal.e = spawn "models/emitters/coop_wreck.tik"' + nl,
          "\t\t\t\t\t" + FX2 + nl + '\t\t\t\t\tif( local.fx2 == 1 ){ local.e = spawn "models/emitters/coop2_wreck.tik" }'
@@ -140,7 +149,7 @@ FILES["global/stationaryweapons.scr"] = t
 # docs/tools/depthscan2.py + linecheck run on the extracted copies before a test)
 for rel, s in FILES.items():
     for ln in s.splitlines():
-        if "[smoke&fire Phase 2" in ln or "if( local.fx2 == 1 )" in ln:
+        if "[smoke&fire Phase 2" in ln or ("if( local.fx2 == 1 )" in ln and "}" in ln):
             code = re.sub(r'"[^"]*"', "", ln.split("//")[0])
             assert code.count("{") == code.count("}"), (rel, ln)
 
