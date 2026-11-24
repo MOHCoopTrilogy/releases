@@ -25,6 +25,7 @@ JOBS = {
     "sgren": (["sgren", "m5l2b", "scene_sgren.json", "P0", "SPR", "VOL"], {}),
     "remap": (["remap", "m5l2b", "scene_remap.json", "R0", "R1"], {}),
     "muzzle": (["muzzle", "m5l2b", "scene_muzzle.json", "R0", "R1"], {}),
+    "m18col": (["m18col", "m5l2b", "scene_m18col.json", "VOL"], {}),
 }
 # preview = low res / few samples to judge the motion before the long render; full = 512 px production frames
 BL = {
@@ -33,7 +34,8 @@ BL = {
                         ("dust", "--res 64 --px 256 --samples 12 --step 4 --scol 0.55")],
     "blender_full": [("billow", "--res 128 --px 512 --samples 40 --step 1 --scol 0.82"),
                      ("soot", "--res 128 --px 512 --samples 40 --step 1 --scol 0.14"),
-                     ],   # dust: production after its preview is signed off; wreck columns are volumetric (VOLUMETRIC.md)
+                     ],   # wreck columns are volumetric (VOLUMETRIC.md)
+    "blender_dust": [("dust", "--res 112 --px 512 --samples 32 --step 1 --scol 0.55")],
 }
 
 

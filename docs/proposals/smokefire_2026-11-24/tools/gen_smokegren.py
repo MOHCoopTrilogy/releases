@@ -119,7 +119,7 @@ def client(a, b, c, sp, marker, vt):
 
 def main():
     v = fc.PakVFS(fc.shipped_paks()[0])
-    markers = {}
+    markers, cols = {}, {}
     for rel, (a, b, c, sp, marker, vt, R, H, D, rise) in G.items():
         mod = os.path.join(ROOT, "hzm-mohaa-coop-mod", *rel.split("/"))
         src = open(mod, encoding="latin-1").read() if os.path.isfile(mod) else v.read_name(rel.lower()).decode("latin-1")
@@ -137,6 +137,12 @@ def main():
         k = out.find("{", k) + 1
         out = out[:k] + ("\n\t\t\tenter originspawn ( count 1 model %s.spr color %s alpha 1 life 40 fadein 1 fadedelay 30 )"
                          % (marker, vt)) + out[k:]
+        if marker == "hzm_volsmoke_m18":
+            # the M18 is a SIGNAL: a tall coloured plume rising out of the bank (a volumetric COLUMN, kind 0, its own
+            # budget of 4) - the bank primitive is a flattened ground ellipsoid and stays low whatever its height
+            out = out[:k] + ("\n\t\t\tenter originspawn ( count 1 model hzm_volsmoke_m18col.spr color %s alpha 1 life 36 fadein 4"
+                             " fadedelay 26 )" % vt) + out[k:]
+            cols["hzm_volsmoke_m18col"] = (90, 820, 0.03, 45)
         if out.count("{") != out.count("}") or out.count("(") != out.count(")"):
             sys.exit("unbalanced output for " + rel)
         p = os.path.join(LAYER, *rel.split("/"))
@@ -155,6 +161,9 @@ def main():
     m = re.search(r"(?s)cfx2_billow\n\{(.*?)\n\}\n", flip)
     body = m.group(1).replace("\tcull none", "\tqer_hzmVolSmokeAlt\n\tcull none", 1)
     sh += ["cfx2_billow_alt", "{" + body, "}", ""]
+    for m, (R, H, D, rise) in sorted(cols.items()):
+        sh += ["%s" % m, "{", "\tqer_hzmVolSmoke 0 %d %d %g %d" % (R, H, D, rise), "\tcull none", "\tspriteGen parallel_oriented",
+               "\t{", "\t\tmap textures/coop_fx/fx/billow001.png", "\t\tblendFunc GL_ZERO GL_ONE", "\t}", "}", ""]
     open(os.path.join(LAYER, "scripts", "coop_fx_p1_grenades.shader"), "w", encoding="latin-1", newline="\n").write("\n".join(sh))
     print("wrote scripts/coop_fx_p1_grenades.shader", sorted(markers))
 

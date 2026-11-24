@@ -162,6 +162,21 @@ def script(variant):
     first = True
     for sh in cfg["shots"]:
         x, y, z = sh["at"]
+        if sh.get("cam") is None:            # first-person shot (the player's own view, e.g. muzzle smoke): no camera
+            for s_ in sh.get("sets", []):
+                c(s_)
+            w(sh.get("settle", 1500))
+            k += 1
+            c("screenshotJPEG %s_%s_%02d_%s_0000" % (tag, variant, k, sh["name"]))
+            for fx in sh["fx"]:
+                if fx.get("kind") == "fire":
+                    c("+attackprimary"); w(fx.get("ms", 200)); c("-attackprimary")
+            t = 0
+            for m in sorted(sh.get("times", [])):
+                w(m - t); t = m
+                c("screenshotJPEG %s_%s_%02d_%s_%04d" % (tag, variant, k, sh["name"], m))
+            w(sh.get("clear", 2000))
+            continue
         cm = sh["cam"]
         yaw = math.radians(cm.get("yaw", 0))
         cx, cy = x - cm.get("dist", 300) * math.cos(yaw), y - cm.get("dist", 300) * math.sin(yaw)

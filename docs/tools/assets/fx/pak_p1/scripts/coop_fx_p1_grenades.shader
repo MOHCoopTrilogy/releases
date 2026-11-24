@@ -39,3 +39,14 @@ cfx2_billow_alt
 		alphaGen vertex
 	}
 }
+
+hzm_volsmoke_m18col
+{
+	qer_hzmVolSmoke 0 90 820 0.03 45
+	cull none
+	spriteGen parallel_oriented
+	{
+		map textures/coop_fx/fx/billow001.png
+		blendFunc GL_ZERO GL_ONE
+	}
+}
