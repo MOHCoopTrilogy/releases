@@ -238,6 +238,22 @@ class Level:
             out.append({"i": i, "pos": (x, y, z), "a": a, "packed": packed, "eoff": eoff})
         return out
 
+    def nav_edges(self):
+        """[soreach 2026-11-24] the navpoints' links: the low byte of `packed` is a count of u16 neighbour indices at
+        file offset `eoff` (high bytes 0xACA7 on every 1_1 point). Symmetric on 1_1 (6188 directed links, none one-way);
+        9 separate nets there - an area's soldiers walk only their own. [(i, j)] with i < j."""
+        d = self._bpd()
+        nv = self.navpoints()
+        out = set()
+        for n in nv:
+            c = n["packed"] & 0xFF
+            if not c or n["eoff"] + 2 * c > len(d):
+                continue
+            for j in struct.unpack_from("<%dH" % c, d, n["eoff"]):
+                if j < len(nv) and j != n["i"]:
+                    out.add((min(n["i"], j), max(n["i"], j)))
+        return sorted(out)
+
     def entities(self):
         d = self._bpd()
         off, cnt = self.bpd_sections()[3]

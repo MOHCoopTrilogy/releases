@@ -1534,7 +1534,17 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     cnodes_ = [] if os.environ.get("FL_NO_COVER") else flcover.nodes(L.cover, taken_, nav_)
     stats["cover_points"] = len(L.cover)
     stats["cover_nodes"] = len(cnodes_)
-    if len(kept) + len(cnodes_) > 4000:   # [anvil bug-11264] MAX_PATHNODES 4096 less headroom
+    # [soreach 2026-11-24] the disc's own navpoint links the engine would drop (over 384u, or ends the 64u merge moved):
+    # nodes along them, so a net the disc has as one stays one (flnavlink.py). fl_levels "nav_links" (1_1); counted in
+    # the map_time stamp below like the cover nodes
+    lnodes_ = []
+    if sp.get("nav_links") and not os.environ.get("FL_NO_NAVLINK"):
+        import flnavlink
+        bru_, grid_, lift_ = flcover.points.last
+        lnodes_ = flnavlink.edge_links([X(n_["pos"]) for n_ in L.navpoints()], L.nav_edges(),
+                                       nav_ + [(x_, y_, z_) for x_, y_, z_, c_ in cnodes_], bru_, grid_, lift_, log=print)
+    stats["navlink_nodes"] = len(lnodes_)
+    if len(kept) + len(cnodes_) + len(lnodes_) > 4000:   # [anvil bug-11264] MAX_PATHNODES 4096 less headroom
         print("WARNING: %d path + %d cover nodes - over the engine limit, raise nav_spacing" % (len(kept), len(cnodes_)))
     print("pathnodes %d + cover %d" % (len(kept), len(cnodes_)))
     # [flfix2] bug-10969: the engine keeps the AI path graph it builds for a map in <home>/maps/<map>.pth and reuses it
@@ -1552,6 +1562,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     for x_, y_, z_, c_ in cnodes_:
         B.entity([("classname", "info_pathnode"), ("origin", f"{x_} {y_} {z_ + 16:.0f}"),
                   ("angle", f"{c_['node_yaw']:.0f}"), ("spawnflags", str(c_["flags"]))])
+    for x_, y_, z_ in lnodes_:
+        B.entity([("classname", "info_pathnode"), ("origin", f"{x_} {y_} {z_ + 16:.0f}")])
 
     # spawn points on Frontline's own navpoints (they are known-walkable): the 8 nearest the player start
     # for the allies/coop start and the 8 nearest the far end for axis - one shared point jams 8 bodies
