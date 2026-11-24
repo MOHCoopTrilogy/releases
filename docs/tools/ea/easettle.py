@@ -302,8 +302,16 @@ def apply(stream, placed, coll, log=print):
     lo = [min(v[i] for v in allv) - 5.0 for i in range(3)]
     hi = [max(v[i] for v in allv) + 5.0 for i in range(3)]
     static = []
+    # 0.7.63 (EA, absence gate C71, coordinator 2026-11-24): the .cdb sand (type 6) rubble under the corners is the
+    # original's own collision proxy of the FALLEN pieces (settled through it they land on it: median -2.4u, it was
+    # +26.8u on top of it; the original's player stands on that sand, xemu walk logs). The pieces fall through it.
+    # EA_SETTLE_SAND=1 = the old settle onto the sand.
+    import os
+    skip = () if os.environ.get("EA_SETTLE_SAND") == "1" else (6,)
     for _n, vs, ts in coll:
         for t in ts:
+            if len(t) > 3 and t[3] in skip:
+                continue
             tri = (tuple(vs[t[0]]), tuple(vs[t[1]]), tuple(vs[t[2]]))
             if all(lo[0] < p[0] < hi[0] and lo[1] < p[1] < hi[1] and lo[2] < p[2] < hi[2] for p in tri):
                 static.append(tri)
