@@ -339,6 +339,83 @@ effect to a class of our toolkit and emits a tik that uses OUR art with the ORIG
 
 ---
 
+## 6b. Living fire & smoke (user 2026-11-24: "Fires also usually spread, and so does smoke") - DESIGN (vetted), prototype next
+
+Goal: a fire grows over its first seconds, then spreads to nearby flammable things; smoke grows, drifts downwind, pools
+low, fills rooms slowly and thins. gl2 only (user: no gl1 work). Everything behind server settings, default visual-only
+until the route checks below pass. **Script-only on the server side: no new engine command** (vetting, below).
+
+### Fire spread (server, `coop_mod/firespread.scr`, one thread per map)
+- **Sources** (registered, never discovered by polling): burning wrecks (`fxwreck.scr::wreck` registers its origin),
+  blast fires (a script hook on the HE / bazooka / shell explosion path - only when the blast lands on flammable
+  ground), burning / fuel barrels when they explode, map-placed fire emitters (`emitters/fire*`, `tehao_*fire*`,
+  `firegood`, `inferno`) listed once at map start. No flamethrower exists in any pak (inventory), so none.
+- **Material test - the existing `traced` script command** (scriptthread.cpp:2187, impl :7556; already used by
+  `aircraft.scr:903`, `aimaneuver.scr:227`) returns `surfaceFlags` / `shaderNum` / `contents`; populated for brushes,
+  patches and LOD terrain (cm_trace.c:482/502/678/758). Use mask 1 (world solid; the default mask hits bodies), test bits
+  with `&`. Flammable = SURF_WOOD / GRASS / FOLIAGE / PAPER / CARPET; flags 0 (texture with no shader entry) = NOT
+  flammable; water contents = not. Retail typing is loose (scan of the retail shader scripts: wood 303, grass 72,
+  foliage 38, paper 32; much real grass is typed dirt / gravel / sand, `thatchroof_*` is typed grass, `common/woodclip`
+  / `grassclip` are invisible clip brushes), so surface bits are a first filter and a **per-map allow table** (fuel
+  zones: origin + radius + class) is the authority for the prototype maps. Props: hay / crates are mostly static BSP
+  models, not entities - they come from the per-map zone table, not a targetname scan.
+- **Spread step** (every 2 s per fire, deterministic from a per-map seed): a fire older than its grow time (6-10 s) tries
+  3 candidate points on a ring 96-220 u away, biased downwind; each is traced down to the ground and accepted only if
+  flammable, line-of-sight from the parent (no spreading through walls), not under water / snow, and outside every
+  no-fire volume. A secondary fire starts small (`coop_fire_s`), grows to m/l by fuel class (grass 20 s, wood 60 s,
+  hay / fuel 45 s with a flare-up), then burns out (embers + smoke tail). It may spread once it is grown.
+- **Caps (performance and gameplay):** 10 active spreading fires per map (`coop_fireSpreadMax`), 3 children per parent,
+  a global 1 new fire / 1.5 s, the fxwreck LOD ranking reused for which fires get light + full emitters (the rest go
+  "lo"); a burnt patch never reignites (a 128 u grid of burnt cells). Fire models stay **silent** (bug-2313).
+- **No-fire volumes:** fixed spawn points (`spawnlocations.scr`, 512 u) AND live respawn origins
+  (`flags["coop_respawnOrigin"]`) and downed players; no new fire within 384 u of any player at ignition (spawns never in
+  view); objective entities and required-route corridors (per-map list from the maptest patrol routes + objective
+  markers); ladders and doorways.
+- **Never spreads on:** Omaha (m3l1a - user rule: the beach stays as is); MP / Push arenas (gate on `coop_mpRun`, not
+  inCoopMode - bug-2968; bots bake hurt zones only at navmesh build, bug-2926, so they cannot see dynamic fires); disc
+  missions unless `coop_fireSpreadDisc 1` - and that gate also blocks the explosion hook and the emitter scan there
+  (the original's events stay as decoded), done in script because a tik cannot read a server cvar.
+
+### Gameplay (behind `coop_fireSpread 0 / 1 visual / 2 visual + damage`, server cvar, default 1 until checked)
+- **Damage: the Dying Breath polling recipe, not a trigger_hurt** (`coop_ea_1_11.scr:957-993`: every 0.25 s,
+  `damage ... MOD 21` = MOD_FIRE; players lose a % of max_health, AI a flat amount). A trigger_hurt is a fixed amount per
+  touch - harmless to 750 hp players or lethal to 100 hp AI - and costs an entity. One poll thread for all fires (not per
+  fire). Skip dead, downed (`coop_dbno_active`), `nodamage` / godmode players.
+- **AI avoidance: `level badplace <name> <origin> <radius>` with NO team argument** (level.cpp:612; the team argument is
+  broken: "allies" = mask 3 = both teams, "axis" = mask 4 = neither, "both" is a script error; omitted = both). Every
+  badplace gets a duration and is re-added under the same name while the fire lives (same-name replace), so a crashed
+  thread cannot leave a permanent no-go. Escorts, scripted-sequence actors, MG-nest gunners and squad followers get
+  `ignorebadplaces 1`. Cost: each add / remove / expiry rescans every path node and re-paths every pathing actor
+  (navigate.cpp:1187, actor.cpp:10562) - profile it; never used by the mod before (risk medium-high). Fallback if it
+  storms: badplaces only for grown fires, refreshed every 10 s.
+- **Route safety:** the default flips to 2 only after the maptest harness walks every required route of the campaign
+  maps and both disc missions with spread forced on, including AI escorts, and reports no blocked objective / stuck
+  escort (`^~^~^ FIRESPREAD blocked`).
+
+### Smoke spread (gl2 volumes, sprite fallback approximate)
+- Each fire feeds smoke by size: small fires sprite puffs only; grown fires a volumetric **bank** (kind 1) that thickens
+  and drifts downwind; the biggest (a wreck, a burning building) a **column** (kind 0) whose top leans and spreads at
+  altitude. Volumetric caps are the renderer's (4 banks + 4 columns per view), ranked by size / distance.
+- **Wind:** one per-map wind vector (worldspawn key if present, else a per-map default table, else calm) in ONE free
+  configstring (29-31 are free; 28 is lightning; "v1 x y"), read by cgame into the sprite wind and the volume pass. The
+  configstring wins over the `vss_wind_x/y` cvars and tik `wind` while set (the server cannot set client cvars - only
+  `coop_*` writes are accepted, bug-3080). This is the only engine (cgame) change in 6b - volumetric agent.
+- **Pooling / indoors** (volumetric agent): a bank sampled against the ground trace sinks into low ground; a source
+  under a roof (trace up hits within 300 u) grows slower, lives 2x longer and does not drift (fills the room).
+- **Thinning:** every source fades its density over its last 30 % of life; banks merge when they overlap.
+
+### Networking and budgets
+- A fire is ONE server entity (script_model with the fire tik; emitters client-side) + one badplace; damage is one
+  shared poll thread; smoke volumes are client tempmodel markers from that tik - nothing per particle crosses the wire.
+  10 fires = ~10 entities + 10 badplaces. Spread decisions are server-only; clients just see entities appear.
+- Sprite budget: a grown fire ~15 live sprites; 10 fires ~150 - against what is LEFT of the shared `cg_max_tempmodels`
+  4000 on busy maps (bug-2303: smoke "dying down" when it ran out), not against the whole pool.
+- Script safety: no new script command, so no game.dll / public-server mismatch (an unknown command fails the WHOLE
+  file - scriptcompiler.cpp:1121); firespread lives in its own file, called once from main.
+
+### Proof (gl2 only): hero stills + GIFs, before / after, same camera: a fire spreading through a hay / crate yard, smoke
+filling a street and a building, a wreck column leaning in wind; a route walk report.
+
 ## 7. Texture sourcing and licences
 
 - **Default: our own renders.** Blender (GPL; outputs are ours) Mantaflow smoke/fire + Cycles volume, and the fx_1025
