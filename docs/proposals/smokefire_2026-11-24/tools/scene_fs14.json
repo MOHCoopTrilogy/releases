@@ -1,0 +1,60 @@
+{
+ "_doc": "living fire 6b round 3, merged engine: m3l3 deck under a roof (fs10 streaks / torn edges recheck), camera pulled back",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "MRG": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "deck",
+   "at": [
+    1800,
+    -2420,
+    -280
+   ],
+   "cam": {
+    "yaw": 45,
+    "dist": 420,
+    "h": 150,
+    "look_h": 40,
+    "abs": true,
+    "auto": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 0",
+    "set coop_fireIgniteX 1800",
+    "set coop_fireIgniteY -2420",
+    "set coop_fireIgniteZ -240",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 2000,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}

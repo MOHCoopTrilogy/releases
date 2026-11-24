@@ -7,6 +7,12 @@
 #ifndef ReportWebhook
 #define ReportWebhook ""
 #endif
+; [2026-09-25, bug-2907] refuse to build a stub with no webhook: it writes an empty ReportWebhook= into
+; every new player's updater.ini, and nothing downstream can recover it. Build with
+; /DReportWebhook=<ReportWebhook from publish_secrets.ini> (see the 09-19 stub build).
+#if ReportWebhook == ""
+  #error ReportWebhook is empty - pass /DReportWebhook from publish_secrets.ini
+#endif
 #ifndef AppVer
 #define AppVer "1.0.0"
 #endif
@@ -43,6 +49,12 @@ Source: "{#Crt}\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion
 ; bootstrap: icon, problem reporter, the updater + its launcher, and the tuned default settings
 Source: "{#Dev}\installer\mohcoop.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Dev}\installer\report_problem.ps1"; DestDir: "{app}"; Flags: ignoreversion
+; [v1.10.88, servergui 2026-11-22] the MOH Coop Server window (dedicated / host-and-play) + its generated settings
+; catalogue. Also in the update manifest (publish_release.ps1), which is how existing installs get it.
+Source: "{#Dev}\installer\servergui\hzm_server_gui.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Dev}\installer\servergui\hzm_server_gui.vbs"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Dev}\installer\servergui\mohcoop_server.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Dev}\docs\generated\server_settings.json"; DestDir: "{app}"; DestName: "hzm_server_settings.json"; Flags: ignoreversion
 Source: "{#Dev}\updater\updater.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Dev}\updater\launch_coop.vbs"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Dev}\installer\omconfig_default.cfg"; DestDir: "{app}\home\maintt\configs"; DestName: "omconfig.cfg"; Flags: ignoreversion
@@ -61,6 +73,12 @@ Name: "{autoprograms}\MOH Trilogy Coop"; Filename: "{sys}\wscript.exe"; \
   Parameters: """{app}\launch_coop.vbs"""; \
   WorkingDir: "{app}"; IconFilename: "{app}\mohcoop.ico"
 Name: "{autoprograms}\MOH Trilogy Coop - Report a Problem"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\report_problem.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\mohcoop.ico"
+Name: "{autodesktop}\MOH Coop Server"; Filename: "{sys}\wscript.exe"; \
+  Parameters: """{app}\hzm_server_gui.vbs"""; \
+  WorkingDir: "{app}"; IconFilename: "{app}\mohcoop_server.ico"; Comment: "Host the MOH Coop Trilogy: dedicated server or host-and-play"
+Name: "{autoprograms}\MOH Coop Server"; Filename: "{sys}\wscript.exe"; \
+  Parameters: """{app}\hzm_server_gui.vbs"""; \
+  WorkingDir: "{app}"; IconFilename: "{app}\mohcoop_server.ico"
 
 [Run]
 ; On finish (checkbox, checked by default): run the launcher, which runs the updater. On this
@@ -133,7 +151,7 @@ begin
     'into a co-op mission. Nothing from those games is downloaded or shipped: the conversion reads your own disc ' +
     'image. Leave both unticked to skip - you can add them later in the game (Settings -> OWN DISCS).',
     False, False);
-  ByoPage.Add('Medal of Honor: Frontline - SEALED ORDERS (St. Mathieu, 1944)');
+  ByoPage.Add('Medal of Honor: Frontline - SEALED ORDERS, ANCHOR AND ANVIL (Brittany, 1944)');  { [v1.10.91] 'AND': an & in a caption is an accelerator }
   ByoPage.Add('Medal of Honor: European Assault - THEIR DYING BREATH (Stalingrad, 1943)');
   ByoFiles := CreateInputFilePage(ByoPage.ID,
     'Your own discs (optional)',
@@ -277,6 +295,8 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
+    { the installer made the MOH Coop Server shortcut: tell updater.ps1 never to make it again (deleted = stays deleted) }
+    SaveStringToFile(ExpandConstant('{app}') + '\servergui_shortcut.done', 'made by the installer', False);
     SaveByoImages();
     SaveStringToFile(ExpandConstant('{app}') + '\install_info.txt',
       'Version=' + '{#AppVer}' + #13#10 +

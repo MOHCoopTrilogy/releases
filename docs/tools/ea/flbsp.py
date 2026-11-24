@@ -63,6 +63,12 @@ class BSP:
         self.vis_cell = 0          # >0: leafs no wider than this, clustered on a 2D grid of this size
         self.vis_radius = 0        # cluster sees cluster when their cell centres are within this distance
         self.grid_light = 0.0      # >0: write an entity light grid from the world vertex colours, times this gain
+        self.light_volumes = []    # [bloommix] opt-in interior volumes [(centre, yaw, hx, hy, hz)] for the light grid
+        self.probe_volumes = []    # 0.7.48 (EA) [(box, eairrad volume in map xy, name)]: columns inside take the probe blend
+        self.probe_gain = 60.0     # probe mean irradiance (texture multiplier) -> grid colour
+        # MOHAA static models (LUMP_STATICMODELDEF 25 / DATA 24): (model path, origin, angles, scale, rgb per vertex)
+        # render-only, client-side, no entity; the renderer walks them all (frustum + radius cull, no leaf lists)
+        self.static_models = []
 
     # ---------- tables ----------
     def shader(self, name, surface_flags=0, content_flags=0):
@@ -113,22 +119,40 @@ class BSP:
         self.brushes.append({"shader": shader_ix, "sides": sides, "bounds": (list(lo), list(hi))})
         return len(self.brushes) - 1
 
-    def add_prism(self, shader_ix, a, b, c, thickness, centered=False):
+    def add_prism(self, shader_ix, a, b, c, thickness, centered=False, vertical_sides=False):
         """Thin convex brush on triangle abc. centered=False: the slab lies behind the face (front face = abc's
         normal). centered=True: the slab straddles the face (+-thickness/2) - independent of the source winding,
         which Frontline's collision does not keep consistent (a reversed floor would otherwise grow a slab
-        UPWARD and every such triangle becomes a step the navmesh cannot climb)."""
+        UPWARD and every such triangle becomes a step the navmesh cannot climb).
+        vertical_sides=True (a floor-like triangle, |normal z| >= 0.5): the edge faces stand vertical over the
+        triangle's edges instead of square to its tilt. A tilted slab's square edge face leans over its uphill
+        neighbour - a steep (55-60 degree) sliver standing up to 2u proud where a flat floor meets a downslope, and
+        the engine's step-up lands on it, finds it too steep and takes the step back (PM_StepSlideMove): the player
+        stood still at the bridge's west end, eastbound only, at walking speed. A vertical face is a plain 0-2u
+        riser the step-up always clears."""
         n = _norm(_cross(_sub(b, a), _sub(c, a)))
         if n is None:
             return None
         d = _dot(n, a)
         front = thickness / 2.0 if centered else 0.0
         back_d = thickness - front
-        top = [(p[0] + n[0] * front, p[1] + n[1] * front, p[2] + n[2] * front) for p in (a, b, c)]
-        back = [(p[0] - n[0] * back_d, p[1] - n[1] * back_d, p[2] - n[2] * back_d) for p in (a, b, c)]
+        vert = vertical_sides and abs(n[2]) >= 0.5
+        if vert:
+            top = [(p[0], p[1], p[2] + front / n[2]) for p in (a, b, c)]
+            back = [(p[0], p[1], p[2] - back_d / n[2]) for p in (a, b, c)]
+        else:
+            top = [(p[0] + n[0] * front, p[1] + n[1] * front, p[2] + n[2] * front) for p in (a, b, c)]
+            back = [(p[0] - n[0] * back_d, p[1] - n[1] * back_d, p[2] - n[2] * back_d) for p in (a, b, c)]
         planes = [(n, d + front), ((-n[0], -n[1], -n[2]), -(d - back_d))]
         for p, q in ((a, b), (b, c), (c, a)):
-            e = _norm(_cross(_sub(q, p), n))       # outward for a CCW-from-front triangle
+            if vert:
+                e = _norm((q[1] - p[1], -(q[0] - p[0]), 0.0))
+                if e is not None:
+                    opp = c if (p, q) == (a, b) else (a if (p, q) == (b, c) else b)
+                    if _dot(e, opp) - _dot(e, p) > 0:
+                        e = (-e[0], -e[1], -e[2])
+            else:
+                e = _norm(_cross(_sub(q, p), n))       # outward for a CCW-from-front triangle
             if e is None:
                 return None
             planes.append((e, _dot(e, p)))
@@ -269,6 +293,30 @@ class BSP:
                     out.append([sm[k] / n for k in range(3)] if n else (None if _pass == 0 else list(mean)))
             cell = out
         cell = [c if c is not None else list(mean) for c in cell]
+        # [bloommix 2026-11-15] interior volumes (the original's IrradianceVolumeTriggers, eazones.light_volumes): a column
+        # whose centre lies in one takes the mean light of the world vertices INSIDE that volume, not the 256u outdoor
+        # average that bled through the walls (a soldier in a dark hut was lit like the street). Empty = unchanged.
+        vol_light = []
+        for (vc, vyaw, vhx, vhy, vhz) in self.light_volumes:
+            ca, sa = math.cos(math.radians(vyaw)), math.sin(math.radians(vyaw))
+            sm, n = [0.0, 0.0, 0.0], 0
+            for srf in self.surfaces:
+                if "sky" in self.shaders[srf["shader"]][0].lower():
+                    continue
+                for v in srf["verts"]:
+                    dx, dy, dz = v[0][0] - vc[0], v[0][1] - vc[1], v[0][2] - vc[2]
+                    if abs(dz) <= vhz and abs(dx * ca + dy * sa) <= vhx and abs(dy * ca - dx * sa) <= vhy:
+                        sm[0] += v[3][0]; sm[1] += v[3][1]; sm[2] += v[3][2]; n += 1
+            if n:
+                vol_light.append((vc, ca, sa, vhx, vhy, [sm[k] / n for k in range(3)]))
+        self.light_volume_report = [(round(vl[0][0]), round(vl[0][1]), [round(x, 1) for x in vl[5]]) for vl in vol_light]
+        probe_vol = []
+        for pvt in self.probe_volumes:
+            (pbox, pvol, pname), pfac = pvt[:3], (pvt[3] if len(pvt) > 3 else 1.0)
+            (pc, pyaw, phx, phy, _phz) = pbox
+            probe_vol.append((pc, math.cos(math.radians(pyaw)), math.sin(math.radians(pyaw)), phx, phy, pvol, pname,
+                              pfac))
+        self.probe_report = {}
         cols = []                                # per column, bilinear between the coarse cells
         for x in range(bx):
             fx = (x + 0.5) / C - 0.5
@@ -282,6 +330,29 @@ class BSP:
                 c_, d_ = cell[x0 + (y0 + 1) * cx], cell[x0 + 1 + (y0 + 1) * cx]
                 cols.append(tuple((a_[k] * (1 - tx) + b_[k] * tx) * (1 - ty) + (c_[k] * (1 - tx) + d_[k] * tx) * ty
                                   for k in range(3)))
+                if vol_light:
+                    px, py = org[0] + 32.0 * x, org[1] + 32.0 * y
+                    hit = [vl[5] for vl in vol_light if abs((px - vl[0][0]) * vl[1] + (py - vl[0][1]) * vl[2]) <= vl[3]
+                           and abs((py - vl[0][1]) * vl[1] - (px - vl[0][0]) * vl[2]) <= vl[4]]
+                    if hit:
+                        cols[-1] = tuple(sum(h[k] for h in hit) / len(hit) for k in range(3))
+                if probe_vol:
+                    import eairrad
+                    px, py = org[0] + 32.0 * x, org[1] + 32.0 * y
+                    ph = [pv for pv in probe_vol if abs((px - pv[0][0]) * pv[1] + (py - pv[0][1]) * pv[2]) <= pv[3]
+                          and abs((py - pv[0][1]) * pv[1] - (px - pv[0][0]) * pv[2]) <= pv[4]]
+                    if ph:
+                        ph = [min(ph, key=lambda pv: pv[3] * pv[4])]     # the most specific volume holds the column
+                        pe = [eairrad.probe_at(pv[5], px, py) for pv in ph]
+                        prev = cols[-1]
+                        cols[-1] = tuple(min(255.0, self.probe_gain * ph[0][7] * sum(e[k] for e in pe) / len(pe))
+                                         for k in range(3))
+                        for pv in ph:
+                            rep = self.probe_report.setdefault(pv[6], [0, [0.0] * 3, [0.0] * 3])
+                            rep[0] += 1
+                            for k in range(3):
+                                rep[1][k] += prev[k]
+                                rep[2][k] += cols[-1][k]
         step = 1.0                               # coarsen until the map's colours fit the 255 palette slots
         while True:
             q = [(int(c[0] / step + 0.5), int(c[1] / step + 0.5), int(c[2] / step + 0.5)) for c in cols]
@@ -437,6 +508,14 @@ class BSP:
             if _g:
                 lumps[16], lumps[17], lumps[18] = _g
 
+        if self.static_models:
+            defs, data = bytearray(), bytearray()
+            for model, org, ang, sc, rgbs in self.static_models:
+                # firstVertexData counts BYTES of the 3-byte colour lump (the loader turns it into a color4ub offset)
+                defs += struct.pack("<128s3f3ffii", model.encode()[:127], *org, *ang, sc, len(data), len(rgbs))
+                for r, g, b_ in rgbs:
+                    data += bytes((r, g, b_))
+            lumps[24], lumps[25] = bytes(data), bytes(defs)
         ent = ""
         for kv in self.entities:
             ent += "{\n" + "".join(f'"{k}" "{v}"\n' for k, v in kv) + "}\n"

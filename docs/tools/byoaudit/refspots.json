@@ -1,0 +1,6 @@
+{
+ "_doc": "drawaudit.py reference stills. Per map: 'spots' replaces the automatic list (start, objectives, every 4th trigger), 'extra' adds spots ({name, eye [x y z], angles [pitch yaw]}), 'refs' maps a spot name to an emulator still (H:/hzm_work/ref_xemu, LOCAL ONLY) of the SAME place in the SAME mission state. Only coordinates live here, never disc content.",
+ "coop_fl_1_1": {"extra": [], "refs": {}},
+ "coop_fl_1_3": {"extra": [], "refs": {}},
+ "coop_ea_1_11": {"extra": [], "refs": {}}
+}

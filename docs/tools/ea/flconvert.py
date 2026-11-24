@@ -28,7 +28,7 @@ import flpack  # noqa: E402
 import flseam  # noqa: E402
 import flgeom  # noqa: E402
 
-CONVERTER_VERSION = "0.7.5"   # 0.7.5 an entity light grid from the baked vertex light (tanks and soldiers no longer daylit at night), silent panic bark; 0.7.4 baked light written for the mod's world gain (the night was near three times too bright), two-layer terrain upgrades graded (crater rims), far glows given back the fog share, silent bark aliases; 0.7.2 particle sizes are half extents (quads twice as wide); 0.7.1 the level's own global fog record sets the far plane and its colour (the village is a night level), width and height end scales of a particle kept apart; 0.7.0 the level's own particle systems (eafx: emitters + sprite sheets from the disc's ProcParticleType records; engine convfx); 0.6.1 music events by the .mpf's own table (eamusic); [eapolish] eadb names (the eaents lookup gave wrong names), the EA logic VM tables (eavm)
+CONVERTER_VERSION = "0.7.64"   # 0.7.64 (EA, absence gate 2026-11-24, on-route rule) headroom carves where the ORIGINAL's shorter, thinner player walked under the XD_108 sand rubble edges, the leaning beam at -5056 980 and the sand overhang at 477 -1009 (ea_levels headroom_carve, 7th value = cut only |normal z| >= it: never a wall face); 0.7.63 (EA, absence gate C71) the fallen XD_108 corner pieces settle through the .cdb sand rubble (their collision proxy on the disc) and take no slabs of their own - the player stands on the sand as on the original (EA_SETTLE_SAND=1 = old); 0.7.62 (EA, absence gate 2026-11-24) the smart-object collision slabs 1u about the drawn surface as the .cdb slabs (were 4u; EA_SOB_THICK=4 = old); 0.7.61 (EA, absence gate 2026-11-24) the .cdb collision slabs are 1u about the original's surface (were 4u, standing 2u proud of it: bullets stopped grazing posts, sills and wall tops beside what is drawn; EA_COLL_THICK=4 = old); 0.7.60(EA, user-approved 2026-11-23, FIDELITY C69) the crypt ramp out of the Nemesis pocket: monster-clip stairs (ea_levels clip_stairs) under a collision-only headroom carve of its ceiling, foot to lintel (headroom_carve), path nodes up it - the Nemesis spawns at his own point and walks out as on the disc; 0.7.59 (EA decode 2026-11-23) cloud layers: speed from the emulator (the texture moves |dlt| / T units a second, ~3.9x the 0.7.58 drift; direction checked, unchanged), the dome height 256 that matches the original dome's drift by elevation, each layer's elevation fade from its decoded vertex alpha (tcMod hzmSkyFade, renderer eadecode-eng); NPCSpawnPoint soldier types 2-3 (ea_sp_slots); archetype Accuracy / fighting distance (map); previous: 0.7.58 (EA) the night sky box graded by elevation to the original's brightness at the player start (ea_levels sky_grade, measured on the emulator; the world unchanged; EA_SKY_GRADE=0 = off); the dead soldiers' drop tables are read (eadefs.drop_tables: level.ea_drop_w / ea_drop_item); 0.7.57 (EA, decode audit gaps 11 + C53) the original's own footsteps, landings, bullet impacts, bullet whizzes and Panzer engine / turret loops from scr.abk replace those stock alias pools on coop_ea maps (eadiscsfx.py: event names = the XBE's own name builders, CRC-checked against Audio.ubr; layered events pre-mixed; EA_DISC_SFX=0 = stock); the cloud layers' cycle is 1 / (3 x rate) = 66.7 s, measured on the emulator (67.0 s), not 200 s; the named partisans' health scale from the AI side of the disc (eadefs.NPC_AXIS: the German NPC Gewehr / MP40 hits on 1500 hp, x1.57 = 48 / 99 hits vs the disc's 50 / 94); 0.7.56 (EA, gap 2 follow-up) narrow crossings (the partisan cellar stair) get a straight node chain the engine's body fits (eanav.chain_repair); 0.7.55 (EA, decode audit gap 2) the AI path nodes come from the original's own navmesh and cover rigs (eanav.py; EA_NAV_GEN=1 = the old generated lattice); 0.7.54 (EA, gap 4 follow-up) the NPC Gewehr is the G43 (the mod's AI reload now has its case); the Nemesis has his own health scale, the closest one number allows to the disc's 31 G43 / 50 PPSh hits (level.ea_ar_hpk 1.63: 27 / 55); 0.7.53 (EA, decode audit gap 4) the level's definition blocks are read (eadefs.py): each spawn point's archetype (hit points, skill tier, reaction, fighting distance: level.ea_ar_* / ea_sp_arch) and the weapons' per-hit damage; the hit points carried by shots-to-kill parity against the co-op kit (level.ea_hpScale 1.68: a German takes 2 G43 / 4 PPSh body hits as on the disc); field meanings [PROV] (FIDELITY C56); 0.7.52 (EA, decode audit gap 22) the sky chunk 0x9a5872d8 is read (easky.disc_parts / disc_anims): the skirt below the horizon is drawn from its own mesh - a ring plus a floor, polar uv, the fog colour AT the horizon darkening to the nadir (it was drawn upside down from the trace: a dark band where the land ends, seen from height); the two cloud layers scroll as their MatAnim0 tracks (direction, A:B speed 2:1; cycle read as 1 / rate = 200 s, unverified) in their vertex colour; EA_SKIRT_TRACE=1 / EA_CLOUDS_SPEC=1 = the old skirt / cloud values (FIDELITY C52); 0.7.51 (EA) the original's decoded fog is the default (rises to its EndPercentage 44 % at End and holds there; far plane / vis radius follow, the far city shows through; GPU timing showed no cost; FIDELITY C46); EA_FOG_OPAQUE=1 = the old opaque-at-95 m fog; 0.7.50 (EA, decode audit) DirectDamageTriggers ported (level.ea_dd_*: the two village medium fires burn 5 % of max health a second, MOD_FIRE; DEFAULT.XBE 0x8f370 / 0x8f490), inert BasicTriggers logged instead of dropped silently; the Panzer behaviour sheet (the level's <treadedVehicle> XML: level.ea_tkx; EnableWeapons ea_tk_wpn): the drive speed and acceleration follow it; FogTrigger words 27 / 29 decoded as StartPercentage / EndPercentage (fogBlock shader constant; emulator stills confirm a 44 % cap), EA_FOG_CEIL=1 builds that curve (not the default, FIDELITY C46); pickups carry the original's difficulty mask and Ammo (level.ea_pu_diff / ea_pu_ammo: on Hero 11 of 12 medkits are not placed); the village flicker light's AnimLightDef colour keys and radius (level.ea_dl_rgb / rad); 0.7.49 (EA + FL) a solid SURF_SKY ceiling slab at the top of the sky box (the box is draw-only: the cgame snow / rain up-trace found no sky anywhere, so falling snow never drew on Dying Breath; FL_NO_SKYCLIP=1 = off); (EA) worldspawn hzm_skystorm 1250 (the nofog sky fogs as a blizzard closes in, renderer dawn-eng); (EA) the dawn sky layers, hzm_mist_dawn and level.ea_dawnSky behind ea_levels dawn.enabled (false until the dawn-eng renderer ships; EA_DAWN=1 for tests); alias bridge: first definition within a file (item_drop planting-sound fix, ca5fa258); 0.7.48 (EA) characters lit from the original's baked irradiance probes (eairrad: chunk 0xec5d66b5, the IrradianceVolumeTrigger VolumeID's probe triangle blend, x 255 / world gain, x the zone's bloom share 1 + 0.5 k), the disc characters' shaders rgbGen lightingGrid, IrradianceVolumeTrigger boxes read as half extents (irrad_box), and the bloom zones' 4th field = the original's additive bloom as a renormalised mix weight (engine bloommix-eng r_ppZoneMix; code decode F4); 0.7.47 (EA) the leader's ExplainsPlan clip turned +90 (eaanimconv ICS_TURN, level.ea_icsTurn): his body faces north through the speech as the original's, not east into the cellar wall (emulator leader_retry frames; user 2026-11-22); 0.7.46 (EA) the held prop rides Bip01 R Hand with its own clip of the disc object joint against the hand (eaanimconv.HELD_CLIPS, level.ea_held_hand; an actor ignores the scene clip's tag_weapon_right channels, 399353ce); 0.7.45 (EA) worldspawn hzm_capsulestep 1: the engine's capsule step rule (capsule-eng) for the original's capsule player - a step under a low header takes the highest step that fits, a step onto a steep face is kept; 0.7.44 (EA) level.ea_jawRest: the disc characters' closed-mouth say clip eajaw_rest ends a jaw line in any state (character agent 10b7117d); 0.7.43 (EA) the leader's held PPSh in ExplainsPlan: the clip drives tag_weapon_right along the disc object joint and the disc NPC PPSh is converted (level.ea_held_tik, character agent 150099bd); 0.7.42 (EA) ICS scenes carry the point's HeadTurn (ea_sc_head): the speaker's head tracks the player, the body stays on the point's yaw (emulator leader frames); 0.7.41 (EA) far ground mist (user-approved 2026-11-16): ea_levels mist_extra boxes as worldspawn hzm_mist2/3 in the creek mist colour, and skyline_pull base_mist pulls the skyline cards toward the mist colour at their foot; 0.7.40 (EA) footsteps: each collision triangle's brush gets a shader with the surfaceparm of the original's step surface for its .cdb type (snow / wood / rock / sand / metal / glass; code-decode agent); 0.7.39 (EA) a squad objective whose point is not standable moves to the nearest standing spot within 4 m instead of being dropped (the counter-attack squad SQ01 had no first objective and stood at its spawn: the church defence never ended); 0.7.38 (EA) squad objectives send on ObjectiveReached (ea_so_sr / st / sm: the w47 messages to the w27 targets when a squad member is inside the objective's sphere; the cellar partisans' objective 2 comes from the railgun centre squad falling back); 0.7.37 (EA) SoundDialogueTriggers carry their Team (ea_lo_team, w22) and HeadTurn (ea_lo_head, w23): the line comes from the first actor of that team inside the volume, his head aimed at the player as it starts; 0.7.36 (EA) MMG points carry their own height (ea_mg_pz; ea_mg_pos is grounded) and the crew point's height (ea_mg_cz) for the disc pole mount; level.ea_anim["mmgc"] (the crouched gunner); 0.7.35 (EA) spawn points carry when their death channel sends (send-on-death word 45, repeat 46, every Nth death 55: ea_sp_dsend / drep / dN; the counter-attack points send once, on their 4th death); 0.7.34 (EA) a DemoCharge the original starts inactive (StartActive, word 34) listens on its first group and is set only once that group is activated (the comm tower charges; ea_lo_dis); 0.7.33 (EA) the SoundDefTriggers' sound definitions read by FIELD NAME through Audio.ubr's own property table (volume and pitch with their random ranges, loop, falloff; bug-11257: the fixed window read the next record's), level.ea_sd_lp; 0.7.32 (EA) ICS points emit their send slots 2-7 (ea_isl_*: targets + Activate / Deactivate; the script relays them when the point's scene or pose ends - final sweep 2026-11-15, only slot 1 was relayed); 0.7.31 (EA) the pieces the original drops at load (<sob>__falling: the XD_108 building corners) are settled onto the .cdb at conversion (easettle.py; user-approved, FIDELITY U12); 0.7.30 (EA) door clearances: ea_levels.json headroom_carve boxes cut the collision only (the barn by the hut point: a 76u arch, MOHAA stands 94u; engine-forced deviation); 0.7.29 (EA) path nodes the engine never links to the main graph and no AI place stands by are dropped (ea_pathdrop.json, generated by docs/tools/ea/islandsweep.py from the engine's own .pth; the meeting house's sealed ground floor captured the partisan squad's follow goals); 0.7.28 (EA) no step-lip box on a ramp (the partisan cellar stair: a lip box from the older sweep stood 19.5u over the ramp top, the AI walked down and never back up - every cellar order was an unreachable path); 0.7.27 (EA) the cells' second ELF object (the translucent / cut-out pass: barbed wire, grass and wheat cards, wall-top snow, ground decals; 52 of 76 cells on 1_11, never read) is decoded (eacore._cell_objects), hard cut-out cards there drawn with alpha test, opaque decal cards with polygonOffset; stair ramps: one step profile per ramp plane (the two triangles of a ramp stepped on their own lowest vertex: 24-36u risers on the altar steps), lowered to fit the 94u box where a header hangs over the stair (the church basement stair under the west wall footing: the engine steps only with 9-18u free over the box) and risers held to 16u / 8u by the room; floor slabs (|normal z| >= 0.5) stand on vertical edge faces (a tilted slab's square edge face stood 2u proud and 55-60 degrees steep where a floor meets a downslope: the step-up landed on it and was taken back - the bridge's west end, eastbound at walking speed); the bridge deck's floor columns cover every cell a deck triangle touches and test the level's floor per cell (cell centres alone missed the long narrow deck triangles: 0.7.25-0.7.26 left a strip of the deck with no floor and walkers dropped into the stream); 0.7.26 (EA) step lips: ea_levels.json lip_steps (generated by the lip sweep) - a floor edge 18-32u high in the walkable area gets a 16u clip box on its low side, standing on its own floor, at half the rise (lip edges on 1_11: 1,944 -> 918); 0.7.25 (EA) the distance PVS reaches the fog's solid distance (user decision: vis_radius = the fog record's far plane, 4,560u on 1_11; 0.7.24 drew everything); the original's steep invisible stair ramps (type 0, 45-57 degrees, too steep for MOHAA) are 8u clip columns in 12u steps (the church basement and altar steps); floor the .cdb leaves out under an own-collision object is 16u axial clip columns (one thin prism on a big bridge-deck triangle snagged the player hull); squad-goal node snap opt-in only (EA_SOSNAP=1); 0.7.24 (EA) the .cdb collision type is read: type 0, the original's invisible blocker volume, is player/monster/vehicle clip (shots, grenades and sight pass; was solid: invisible walls that stopped bullets and the AI's sight) and no PVS occluder; no PVS on EA maps (user-approved: a cluster saw only 1,536u while the fog is opaque at 4,560u - popping, vanishing railgun, soldiers, turret); a smart object with its own collision gets slabs on its drawn floor the .cdb leaves out (the wooden bridge deck); two-layer smart-object meshes (base + top, uv2: the railgun hull and radio tower were one smeared texture); unindexed world draws read as strips (9,812 vertices of foliage and ragged-edge cards were dropped); a BasicTrigger that starts switched off (ea_lo_dis); 0.7.23 (EA) the partisan woman in her own disc model (eachar.py: her skinned mesh and textures from the level stream, on the stock human skeleton from the player's install, into this pak only; level.ea_chr_tik); pose points for the wall vaults and the tower rig (the squad whose first objective stands on the point; DeathFromAbove falls); 0.7.22 (EA) message ids named from their CRC32 (Disable, Vanish, ObjectiveAdd, IncrementCounter, StartTimer; eadb.NAMES), an Action_Message sends every one of its messages (ea_ga_m: the railgun destroy sent its MMG points a bare Activate instead of Disable + Vanish), MMG points carry their own group (ea_mg_grp); 0.7.21 (EA) a loudspeaker point plays its own sound event when it is a speech stream (ea_pa_ev), PA group from word 32; 0.7.20 (EA) MG squads from the StayOnMMG objectives (ea_mg_obj), loudspeaker points (ea_pa_*), scene cue tables from the rig event records (ea_sc_*); 0.7.19 (EA) sky box sides: the -x and +y images were written under each other's name (the engine draws image lf on -x and bk on +y), which put hard seams in the sky; 0.7.18 (EA) the disc sky is kept out of the fog (the original does not fog its sky; the engine fogged it by elevation and at a 95 m fog end it showed as flat fog colour, no clouds, no moon): the sky shader carries one no-op stage with nofog; 0.7.17 (EA) fog and sky from the original: fog is linear from 0 to opaque at the record's far distance (it was started at 18 m and capped at 44 percent from two words that are not decoded), and the sky box is built from the level's own sky textures and moon (it was a stock MOHAA night sky); 0.7.16 (EA) ICS points with an actor group relay their slot-1 sends once the actor is in place (the second partisan leader, the idle partisans and the Locate Partisan Fighters objective came at the wrong moments: at load, at a later line, and only on completion); 0.7.15 (EA) path-node bridges: a group that finds no way out on the 40u lattice is searched again on a 20u lattice whose cells may shift up to 9u (the church side door is 36u wide and passes the hull on one row only), groups are re-tried in rounds until nothing joins, and a link climbs at most 17u (19-20u pews and kerbs made links the engine never makes): the church was off the node graph and every order across it ended "unreachable path"; spawn points read alive-at-once from word 50 (min, max, alive sit at 48-50; word 55 was misread and held most groups to one man at a time); 0.7.14 (EA) each mounted gun names its squad: the one whose first squad objective the level places at the gun (was: any squad with MMG in its name, and any German near the gun); 0.7.13 (EA) facings read from the record's row 1 (spawn points, tanks, mounted guns and the player start stood a quarter turn off: gunners spawned beside their guns, the squad faced the map edge); 0.7.12 (EA) gag triggers carry the record's once flag (a leader line played four times), spawn points of squads named for a mounted gun are marked (the gunner squad takes its gun); 0.7.11 headroom lift stops 2.5u (was 6u) under the floor above, a 100u door header now clears the 94u hull, and a header vertex in the door jamb (no floor straight under it) is lifted too, so is the tall wall triangle over a door and a header underside beside a stair, lift height 104u (98u left exactly the hull height less the collision prisms); 0.7.10 headroom relief also for hanging up-facing triangles, relieved places listed in the report; 0.7.9 worldspawn map_time is a hash of the entities and collision (the engine kept the first conversion's cached path graph for ever); 0.7.8 path node groups with no straight-walk link to the rest are bridged with 40u node chains or dropped; 0.7.7 a fine path node is skipped only for a near node it can walk straight to (cellar nodes stood unlinked either side of a pillar); 0.7.6 smart-object meshes anchored on their own origin (the radio tower stood as its top half in the air, wall chunks and the railgun's overlay sat displaced), the railgun and its wreck are solid, path nodes on every floor level and in tight places (cellars, stairs, doorways), charge heights kept; 0.7.5 an entity light grid from the baked vertex light (tanks and soldiers no longer daylit at night), silent panic bark; 0.7.4 baked light written for the mod's world gain (the night was near three times too bright), two-layer terrain upgrades graded (crater rims), far glows given back the fog share, silent bark aliases; 0.7.2 particle sizes are half extents (quads twice as wide); 0.7.1 the level's own global fog record sets the far plane and its colour (the village is a night level), width and height end scales of a particle kept apart; 0.7.0 the level's own particle systems (eafx: emitters + sprite sheets from the disc's ProcParticleType records; engine convfx); 0.6.1 music events by the .mpf's own table (eamusic); [eapolish] eadb names (the eaents lookup gave wrong names), the EA logic VM tables (eavm)
 MERGE_CELL = 1536.0
 ZIP_TIME = (2002, 5, 28, 0, 0, 0)   # fixed timestamp for deterministic zips
 
@@ -219,9 +219,14 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     if game == "ea" and not os.environ.get("EA_NO_SOB"):
         import easob
         import eadb as _eadb
-        for rec, sob, ms in easob.placed(L.stream, _eadb.DB(L.stream)):
-            base_ = sob[:-2] if sob.endswith("_D") else sob
-            (sob_dyn if base_ in easob.DYNAMIC else sob_static).append((rec, sob, ms))
+        _placed = easob.placed(L.stream, _eadb.DB(L.stream))
+        # 0.7.31 (EA, user-approved 2026-11-15): the pieces the original drops at load (<sob>__falling: the XD_108
+        # building corners) are settled onto the .cdb here, no run-time fall (easettle.py, FIDELITY C21)
+        import easettle
+        easettle.apply(L.stream, _placed, coll)
+        for rec, sob, ms in _placed:
+            base_ = sob[:-2] if sob.endswith(("_D", "_d")) else sob
+            (sob_dyn if base_ in easob.DYNAMIC or base_ in easob.BREAKABLE else sob_static).append((rec, sob, ms))
         for _r, _s, ms in sob_static:
             meshes += ms
     rup, rdown = floor_vote([(m["verts"][a], m["verts"][b], m["verts"][c]) for m in meshes for a, b, c in m["tris"]])
@@ -232,6 +237,13 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
 
     B = flbsp.BSP()
     B.vis_cell = 1024.0
+    # 0.7.25 (EA) user decision 2026-11-12 (option 1): the distance PVS stays, but it reaches the fog's solid
+    # distance (the far plane from the level's fog record, set below): with vis_radius 0 a cluster saw only the
+    # clusters within 1,536u while the fog is opaque at 4,560u - surfaces popped on the bridge, the railgun, soldiers
+    # and a Panzer turret dropped out in plain view. Drawing the whole level (0.7.24) cost ~9 ms a frame at the
+    # start overlook. EA_NOVIS=1 draws everything (comparison builds).
+    if game == "ea" and os.environ.get("EA_NOVIS") == "1":
+        B.vis_cell = 0
     B.vis_radius = float(flpack.spec(level, game).get("vis_radius", 0))
     files = {}
     shader_lines = []
@@ -244,17 +256,101 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         with open(tmp) as f:
             texmap = json.load(f).get(level, {})
 
+    _HD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hd")
+
+    for _k, _v in texmap.items():
+        if isinstance(_v, dict):
+            _v.setdefault("_key", _k)
+    _baked = {}
+
+    def _bake_local(up, fp):
+        """[user 2026-11-15 'Online', roof cKVL] a "bake" swap, as the Frontline flhd.bake: one repeat of the DISC texture
+        redrawn with the CC0 material - the tile repeated `repeat` times inside it (the surfaces' texture coordinates stay
+        the disc's), tinted to the disc texture's mean colour with a little contrast off, and the disc's own low-frequency
+        stains (a wrapped blur of it over its mean) multiplied back over it. JPEG bytes, or None."""
+        import io as _io
+        import numpy as _np
+        from PIL import Image as _I, ImageFilter as _F
+        t = L.texture(up["_key"])
+        if not (t and t["rgba"]):
+            return None
+        o = _I.frombytes("RGBA", (t["w"], t["h"]), bytes(t["rgba"])).convert("RGB")
+        bk = up["bake"]
+        rx, ry = (int(v) for v in bk.get("repeat", (1, 1)))
+        mean = _np.asarray(o, _np.float64).reshape(-1, 3).mean(0)
+        _src = _I.open(fp).convert("RGB")
+        if int(bk.get("rotate", 0)) % 360:      # the CC0 courses turned to run the way the disc tiles run
+            _src = _src.rotate(int(bk["rotate"]), expand=True)
+        a = _np.asarray(_src, _np.float64)
+        _ds = float(bk.get("desat", 0.0))
+        if _ds > 0:                         # the CC0 photo's own hue spread (terracotta tiles) pulled toward grey first,
+            _gy = (a @ _np.array([0.299, 0.587, 0.114]))[:, :, None]     # then the tint gives it the disc's palette
+            a = a * (1.0 - _ds) + _gy * _ds
+        m = a.reshape(-1, 3).mean(0)
+        a = (a - m) * float(bk.get("contrast", 0.85)) * (mean.mean() / max(m.mean(), 1.0)) ** 0.5 + m * (mean / _np.maximum(m, 1.0))
+        px = min(1024, max(256, 4096 // max(rx, ry)))
+        tile = _I.fromarray(_np.clip(a, 0, 255).astype(_np.uint8)).resize((px, px), _I.LANCZOS)
+        W, H = px * rx, px * ry
+        out = _I.new("RGB", (W, H))
+        for x in range(rx):
+            for y in range(ry):
+                out.paste(tile, (x * px, y * px))
+        k = float(bk.get("overlay", 1.0))
+        if k > 0:
+            w, h = o.size
+            big = _I.new("RGB", (3 * w, 3 * h))
+            for x in range(3):
+                for y in range(3):
+                    big.paste(o, (x * w, y * h))
+            lo = big.filter(_F.GaussianBlur(max(0.8, float(bk.get("blur", 0.045)) * w))).crop((w, h, 2 * w, 2 * h))
+            ratio = _np.asarray(lo.resize((W, H), _I.BICUBIC), _np.float64) / _np.maximum(mean, 1.0)
+            ratio = 1.0 + k * (_np.clip(ratio, 0.45, 1.8) - 1.0)
+            out = _I.fromarray(_np.clip(_np.asarray(out, _np.float64) * ratio, 0, 255).astype(_np.uint8))
+        b = _io.BytesIO()
+        out.save(b, "JPEG", quality=92, subsampling=0)
+        return b.getvalue()
+
+    def _local(up):
+        """[look 2026-11-13] a texture shipped next to the converter (hd/<file>, CC0, credited in hd/CREDITS.txt): its
+        bytes, or None. It is written into the converted pak under textures/hd/<file>. With "bake" the texture is
+        redrawn per disc texture (_bake_local) and written under textures/hd/<key>_<file>."""
+        if not up.get("local"):
+            return None
+        fp = os.path.join(_HD_DIR, up["local"])
+        if not os.path.isfile(fp):
+            return None
+        if up.get("bake") and up.get("_key"):
+            kk = up["_key"]
+            if kk not in _baked:
+                try:
+                    _baked[kk] = _bake_local(up, fp)
+                except Exception as e:      # a failed bake falls back to the plain local texture
+                    print("bake %s failed: %s" % (kk, e))
+                    _baked[kk] = None
+            if _baked[kk] is not None:
+                up.setdefault("path", "textures/hd/%s_%s" % (kk.replace("~", "-"), up["local"]))
+                return _baked[kk]
+        up.setdefault("path", "textures/hd/" + up["local"])
+        return open(fp, "rb").read()
+
     def upgrade_ok(up):
-        """only when the player's own install carries the pak that holds the texture"""
+        """only when the player's own install carries the pak that holds the texture (or the converter ships it)"""
+        if up.get("local"):
+            data = _local(up)
+            if data is None:
+                return False
+            files.setdefault(up["path"], data)
+            return True
         if not mohaa_base:
             return False
         for gdir in ("maintt", "mainta", "main"):
             pk = os.path.join(mohaa_base, gdir, up["pak"])
             if os.path.exists(pk):
                 try:
-                    return up["path"] in zipfile.ZipFile(pk).namelist()
+                    if up["path"] in zipfile.ZipFile(pk).namelist():
+                        return True
                 except Exception:
-                    return False
+                    pass
         return False
 
     # textures whose meshes carry real vertex alpha (Frontline's water: 203)
@@ -272,19 +368,43 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         t = L.texture(key)
         if not (t and t["rgba"]):
             return None
-        fl = [fmean(t["rgba"][c::4]) for c in range(3)]
-        for gdir in ("maintt", "mainta", "main"):
-            pk = os.path.join(mohaa_base, gdir, up["pak"])
-            if os.path.exists(pk):
-                try:
-                    from PIL import Image
-                    im = Image.open(_io.BytesIO(zipfile.ZipFile(pk).read(up["path"]))).convert("RGB").resize((64, 64))
-                    px = im.tobytes()
-                    hd = [fmean(px[c::3]) for c in range(3)]
-                    return tuple(max(0.3, min(hi, round(f / max(1.0, h), 3))) for f, h in zip(fl, hd))
-                except Exception:
-                    return None
-        return None
+        # [look 2026-11-13] a cut-out card is graded on its solid texels only (the clear ones hold no colour)
+        cut = bool(up.get("alpha"))
+        if cut:
+            sol = [i for i in range(0, len(t["rgba"]), 4) if t["rgba"][i + 3] >= 128]
+            fl = [fmean(t["rgba"][i + c] for i in sol) for c in range(3)] if sol else None
+            if not fl:
+                return None
+        else:
+            fl = [fmean(t["rgba"][c::4]) for c in range(3)]
+
+        def _hd_mean(data):
+            from PIL import Image
+            im = Image.open(_io.BytesIO(data)).convert("RGBA").resize((64, 64))
+            px = im.tobytes()
+            idx = [i for i in range(0, len(px), 4) if px[i + 3] >= 128] if cut else list(range(0, len(px), 4))
+            if not idx:
+                return None
+            return [fmean(px[i + c] for i in idx) for c in range(3)]
+        data = _local(up)
+        if data is None:
+            for gdir in ("maintt", "mainta", "main"):
+                pk = os.path.join(mohaa_base, gdir, up["pak"]) if up.get("pak") else None
+                if pk and os.path.exists(pk):
+                    try:
+                        data = zipfile.ZipFile(pk).read(up["path"])
+                        break
+                    except Exception:
+                        continue
+        if data is None:
+            return None
+        try:
+            hd = _hd_mean(data)
+        except Exception:
+            return None
+        if not hd:
+            return None
+        return tuple(max(0.3, min(hi, round(f / max(1.0, h), 3))) for f, h in zip(fl, hd))
 
     debug_ids = {}
 
@@ -306,8 +426,13 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             # upgrade to a texture the mod already ships (fl_texmap.json); Frontline's vertex light stays on top
             sc = up.get("tc_scale", 1.0)
             tcm = ("\t\ttcMod scale %g %g\n" % (sc, sc)) if sc != 1.0 else ""
-            shader_lines.append(name + "\n{\n\tsurfaceparm nolightmap\n\tcull none\n\t{\n\t\tmap " + up["path"] + "\n"
-                                + tcm + "\t\trgbGen vertex\n\t}\n}\n")
+            # [look 2026-11-13] "alpha": a cut-out card (tree, bush) keeps its hard alpha edge and writes depth
+            acut = "\t\talphaFunc GE128\n\t\tdepthWrite\n" if up.get("alpha") else ""
+            # stock card recipe (scripts/trees.shader, TAnatural.shader): nomipmaps, or thin twigs dissolve into dashes
+            # under GE128 at distance
+            nomip = "\tnomipmaps\n" if up.get("alpha") else ""
+            shader_lines.append(name + "\n{\n\tsurfaceparm nolightmap\n" + nomip + "\tcull none\n\t{\n\t\tmap " + up["path"] + "\n"
+                                + tcm + acut + "\t\trgbGen vertex\n\t}\n}\n")
             stats["upgraded"] = stats.get("upgraded", 0) + 1
             if up.get("grade", True):
                 g = grade_for(key, up)
@@ -369,11 +494,25 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                                 "\tcull none\n\t{\n\t\tmap " + name + ".tga\n\t\tblendFunc add\n\t\trgbGen vertex\n\t}\n}\n")
             tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
             return tex_names[key]
+        _hard = (sum(1 for a in rgba[3::4] if 0 < a < 250) / max(1, len(rgba) // 4) < 0.10
+                 and any(a < 128 for a in rgba[3::4]))
+        if getattr(L, "hint", None) and L.hint(key) == "glow" and _hard and game == "ea":
+            # 0.7.27 (EA) a blended card whose texture is a hard cut-out (barbed wire, grass and wheat cards in the
+            # cells' second object): cut out with depth, as the alpha-tested world cards - blended without depth
+            # write they would sort through each other and the fog
+            stats["glow_cutout"] = stats.get("glow_cutout", 0) + 1
+            shader_lines.append(f"{name}\n{{\n\tsurfaceparm nolightmap\n\tsurfaceparm trans\n\tcull none\n\t{{\n\t\tmap {name}.tga\n"
+                                f"\t\talphaFunc GE128\n\t\trgbGen vertex\n\t\tdepthWrite\n\t}}\n}}\n")
+            tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
+            return tex_names[key]
         if getattr(L, "hint", None) and L.hint(key) == "glow":
             # EA light cards (EAGL render state: alpha blend, no depth write) - drawn as soft translucent light
             stats["glow"] = stats.get("glow", 0) + 1
+            # 0.7.27 (EA): an opaque texture on such a card is a decal laid on the ground or a wall (snow drifts, tracks
+            # in the cells' second object): pulled toward the eye so it does not flicker with the surface under it
+            _po = "\tpolygonOffset\n" if game == "ea" and not any(a < 250 for a in rgba[3::4]) else ""
             shader_lines.append(name + "\n{\n\tsurfaceparm nolightmap\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n"
-                                "\tcull none\n\t{\n\t\tmap " + name + ".tga\n\t\tblendFunc blend\n\t\trgbGen vertex\n\t}\n}\n")
+                                + _po + "\tcull none\n\t{\n\t\tmap " + name + ".tga\n\t\tblendFunc blend\n\t\trgbGen vertex\n\t}\n}\n")
             tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
             return tex_names[key]
         has_alpha = any(a < 250 for a in rgba[3::4])
@@ -400,6 +539,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # render-only reskins from fl_modelmap.json (MOHAA art from the player's install, nothing shipped)
     _mm = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"{game}_modelmap.json")
     reskin = json.load(open(_mm)).get(level, {}).get("reskin", {}) if os.path.exists(_mm) else {}
+    # "trees": a tree-card texture whose cards are dropped and replaced by a stock 3D tree (static model) at each
+    # card cluster. "trial" entries apply only with EA_TREE_TRIAL set (user approval pending).
+    trees3d = {k: v for k, v in (json.load(open(_mm)).get(level, {}).get("trees", {}) if os.path.exists(_mm) else {}).items()
+               if not k.startswith("_") and (not v.get("trial") or os.environ.get("EA_TREE_TRIAL"))}
+    tree_cards = {}
 
     def short_key(key):
         return str(key).replace(f"{level}_ART", "").replace(".cpt", "").replace("@", "_").strip("_")
@@ -468,6 +612,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             return (min(zs), max(zs)) if zs else (0.0, 0.0)
         return f
 
+    _skp = flpack.spec(level, game).get("skyline_pull") if game == "ea" else None
     batches = {}
     for m in meshes:
         if not m["tris"]:
@@ -476,8 +621,53 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     for m in meshes:
         if not m["tris"]:
             continue
+        _tk = str(m["tex"]).replace(f"{level}_ART", "").replace(".cpt", "").replace("@", "_").strip("_").split("#")[0] if m["tex"] else ""
+        if _tk in trees3d:
+            # card geometry kept aside for placement; nothing of it is drawn (collision comes from the .cdb, untouched)
+            tree_cards.setdefault(_tk, []).append(([X(v) for v in m["verts"]], m["tris"], m["cols"]))
+            continue
         sh = tex_shader(m["tex"])
         P = [X(v) for v in m["verts"]]
+        # [2026-11-15] the distant city skyline (ea_levels.json skyline_pull: its texture keys, the distance to draw it
+        # at and the eye height it is scaled about). The original shows the ruined city along the whole horizon from the
+        # vantage (ref_xemu atmo far_*c); ours sat 6,000-11,000u out, past the 4,560u far plane, and never drew. Each
+        # mesh moves toward the map centre to `dist`, scaled about the eye so it covers the same part of the view.
+        if _skp and m["tex"] and str(m["tex"]).replace(f"{level}_ART", "").replace(".cpt", "").replace("@", "_").strip("_").split("#")[0] in _skp["keys"]:
+            # about the vantage eye (skyline_pull eye: the place the original's horizon frames are taken from), so from
+            # there the skyline covers exactly the part of the view it does in the original
+            _ex, _ey = (_skp.get("eye") or (0.0, 0.0, 0.0))[:2]
+            _mx = sum(q[0] for q in P) / len(P) - _ex; _my = sum(q[1] for q in P) / len(P) - _ey
+            _d = math.hypot(_mx, _my)
+            if _d > float(_skp["dist"]):
+                _k = float(_skp["dist"]) / _d
+                # min_dist: no card nearer the vantage than this after the pull (coordinator QA trial 3: the near
+                # cards read sharp and close); the factor only grows, so each card still covers the same angle
+                _dmin = min(math.hypot(q[0] - _ex, q[1] - _ey) for q in P)
+                if _skp.get("min_dist") and _dmin * _k < float(_skp["min_dist"]):
+                    _k = float(_skp["min_dist"]) / max(_dmin, 1.0)
+                _ez = float(_skp.get("eye_z", -480.0))
+                P = [(_ex + (q[0] - _ex) * _k, _ey + (q[1] - _ey) * _k, _ez + (q[2] - _ez) * _k) for q in P]
+                stats["skyline_pulled"] = stats.get("skyline_pulled", 0) + 1
+                # haze: the original's skyline is a lighter, hazier silhouette backlit by the fire glow (coordinator QA
+                # 2026-11-15 on the trial sheet): the vertex colour pulled toward a haze colour by `mix`
+                _hz = _skp.get("haze")
+                if _hz:
+                    _hm = float(_hz[3])
+                    m = dict(m, cols=[(int(c[0] * (1 - _hm) + _hz[0] * _hm), int(c[1] * (1 - _hm) + _hz[1] * _hm),
+                                       int(c[2] * (1 - _hm) + _hz[2] * _hm), c[3]) for c in m["cols"]])
+                # [2026-11-16] base_mist: the ruins stand IN the far ground mist - each vertex pulled toward the mist colour
+                # by its height (full `mix` at zbase, none at ztop, smoothstep), so the skyline has no hard dark foot
+                _bm = _skp.get("base_mist")
+                _mc = (flpack.spec(level, game).get("mist_rgb") or None)
+                if _bm and _mc:
+                    _z0, _z1 = float(_bm["zbase"]), float(_bm["ztop"])
+                    _cols = []
+                    for q_, c in zip(P, m["cols"]):
+                        t_ = min(1.0, max(0.0, (_z1 - q_[2]) / max(1.0, _z1 - _z0)))
+                        t_ = t_ * t_ * (3 - 2 * t_) * float(_bm.get("mix", 0.75))
+                        _cols.append(tuple(int(round(c[k] * (1 - t_) + min(255.0, _mc[k] * 255.0 * float(_bm.get("gain", 1.6))) * t_))
+                                           for k in range(3)) + (c[3],))
+                    m = dict(m, cols=_cols)
         tris = [wind(a, b, c, flip_render) for a, b, c in m["tris"]]
         # vertex normals
         acc = [[0.0, 0.0, 0.0] for _ in P]
@@ -579,6 +769,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             vv = []
             for i, q in enumerate(P):
                 r_, g_, b_, _a = m["cols"][i]
+                if m.get("uvs2") and m["tex"] and "+" in m["tex"]:
+                    # 0.7.24 two-layer smart-object mesh (the railgun hull): vertex alpha = the top layer's weight,
+                    # uv2 in the lightmap texcoords, as the world's two-layer terrain
+                    vv.append((q, m["uvs"][i], (0.0, 0.0, 1.0), (r_, g_, b_, _a), m["uvs2"][i]))
+                    continue
                 vv.append((q, m["uvs"][i], (0.0, 0.0, 1.0), (r_, g_, b_, 255)))
             sids.append(B.add_soup(tex_shader(m["tex"]), vv, [i for t in tris for i in t]))
             tri_world += [(P[a], P[b], P[c]) for a, b, c in tris]
@@ -649,17 +844,174 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     stats["surfaces"] = nmerged
 
     # sky box (quads around the world, both windings) so the void renders as a MOHAA sky
-    sky = B.shader(sky_shader or flpack.spec(level, game).get("sky", "textures/sky/mohday1"), 0x4 | flbsp.SURF_NOLIGHTMAP, 0)
+    _skyname = sky_shader or flpack.spec(level, game).get("sky", "textures/sky/mohday1")
+    _sd = flpack.spec(level, game).get("sky_disc") if game == "ea" and not sky_shader else None
+    if _sd and not os.environ.get("EA_NO_DISCSKY"):
+        # 0.7.17: the level's own sky textures as the sky box (easky.py), not a stock MOHAA sky
+        import easky
+        _faces = easky.build(L, _sd)
+        if _faces:
+            _clouds = _faces.pop("clouds", None)
+            for _suf, (_w, _h, _px) in _faces.items():
+                files[f"env/{game}_{level}_sky_{_suf}.tga"] = tga_bytes(_w, _h, _px)
+            # [2026-11-15, sweep S5] the original's two alpha cloud layers (cAe3) as scrolling stages on the sky dome,
+            # fog-free like the box (ea_levels.json sky_disc cloud_layers: scale, scroll, colour, alpha)
+            _cst = ""
+            # 0.7.52 (gap 22): the layers' scroll and colour from the disc's own MatAnim0 tracks and vertex colours
+            # (easky.cloud_layers); EA_CLOUDS_SPEC=1 = the hand-set ea_levels values
+            _cls = _sd.get("cloud_layers", [])
+            # [0.7.59, EA decode 2026-11-23] the dome height that gives the original's drift by elevation (easky.CLOUD_HEIGHT)
+            # and each layer's elevation fade (easky.cloud_fade -> 'tcMod hzmSkyFade', renderer eadecode-eng: an engine
+            # without it warns once and draws the layer unfaded, as 0.7.58 did). EA_CLOUD_FADE=0 = no fade
+            _cfade = []
+            _sky_ch = 512.0
+            if _clouds and os.environ.get("EA_CLOUDS_SPEC") != "1":
+                _sky_ch = float(os.environ.get("EA_CLOUD_HEIGHT") or easky.CLOUD_HEIGHT)
+                _cls = easky.cloud_layers(L.stream, _cls, cloud_height=_sky_ch)
+                if os.environ.get("EA_CLOUD_FADE") != "0":
+                    _cfade = easky.cloud_fade(L.stream)
+                    stats["disc_sky_cloud_fade"] = _cfade
+                stats["disc_sky_cloud_motion"] = [(c.get("scroll"), c.get("rgb"), c.get("_disc")) for c in _cls]
+            if _clouds:
+                files[f"textures/{game}/{level}/sky_clouds.tga"] = tga_bytes(*_clouds)
+                for _ci, _cl in enumerate(_cls):
+                    # [0.7.59] the layer's fade rides as the LAST tcMod (an older engine stops its tcMod list there)
+                    _cl["fade"] = _cfade[_ci] if _ci < len(_cfade) and _cfade[_ci] else None
+                    _cst += ("\t{\n\t\tmap textures/%s/%s/sky_clouds.tga\n\t\tblendFunc blend\n\t\ttcMod scale %g %g\n"
+                             "\t\ttcMod scroll %g %g\n%s\t\trgbGen const %g %g %g\n%s\t\tnofog\n\t}\n"
+                             % (game, level, _cl["scale"], _cl["scale"], _cl["scroll"][0], _cl["scroll"][1],
+                                ("\t\ttcMod hzmSkyFade %s\n" % " ".join("%g %g" % k_ for k_ in _cl["fade"])) if _cl["fade"] else "",
+                                _cl["rgb"][0], _cl["rgb"][1], _cl["rgb"][2],
+                                # (MOHAA's ParseVector takes no parentheses: "( r g b )" left a stray number and
+                                # the sky shader lost its box - trial 2026-11-15 sky = the no-box fallback 0.25)
+                                # no "alpha": the texture's own alpha (the original's cloud shapes); a const alpha
+                                # lays one even grey sheet over the whole dome (trial 2026-11-15: sky 63,72,81)
+                                ("\t\talphaGen const %g\n" % _cl["alpha"]) if "alpha" in _cl else ""))
+                stats["disc_sky_clouds"] = len(_sd.get("cloud_layers", []))
+            # [2026-11-22, user request: night to dawn over the mission, FIDELITY C44] ea_levels.json "dawn": computed (not
+            # disc) sky layers on the dome, each blended in over its own window of the dawn progress (alphaGen
+            # oneMinusSkyAlpha lo hi; coop_mod/eadawn.scr moves $world skyalpha 1 -> 0 on the mission clock, renderer
+            # dawn-eng). They go UNDER the original's cloud layers, which then draw over the dawn sky, and the clouds come
+            # in again lit by the morning. At skyalpha 1 (dawn off, or before it starts) every dawn stage is at alpha 0.
+            _dawn = flpack.spec(level, game).get("dawn") if game == "ea" and not os.environ.get("EA_NO_DAWN") else None
+            _dst = ""
+            if _dawn and (_dawn.get("enabled", True) or os.environ.get("EA_DAWN") == "1"):
+                import eadawn_sky
+                _dl = eadawn_sky.build(_dawn, cloud=_sky_ch)   # [0.7.59] the same dome as the cloud layers
+                for _dn, (_dw, _dh, _dpx, _lo, _hi) in _dl.items():
+                    files[f"textures/{game}/{level}/dawn_{_dn}.tga"] = tga_bytes(_dw, _dh, _dpx)
+                _dst = eadawn_sky.shader_stages(game, level, _dl)
+                _cst += eadawn_sky.cloud_dawn_stages(game, level, _cls if _clouds else [], _dawn)
+                stats["dawn_layers"] = sorted(_dl)
+            _skyname = f"textures/{game}/{level}/sky"
+            shader_lines.append(_skyname + "\n{\n\tsurfaceparm nolightmap\n\tsurfaceparm noimpact\n\tsurfaceparm sky\n"
+                                f"\tskyParms env/{game}_{level}_sky {int(_sky_ch)} -\n"
+                                # the no-op nofog stage is only there to make the shader nofog (shader-level flag); the
+                                # dawn stages carry nofog themselves, and the engine takes at most 8 stages (4 dawn + 2
+                                # clouds + 2 morning clouds = 8: with the no-op the WHOLE sky shader was rejected)
+                                + ("" if os.environ.get("EA_SKY_FOGGED") or _dst else
+                                   "\t{\n\t\tmap $whiteimage\n\t\tblendFunc GL_ZERO GL_ONE\n\t\tnofog\n\t}\n")
+                                + _dst + _cst + "}\n")
+            stats["disc_sky"] = sorted(_faces)
+    sky = B.shader(_skyname, 0x4 | flbsp.SURF_NOLIGHTMAP, 0)
     blo = [max(min(s["bounds"][0][k] for s in B.surfaces) - 1024, -16300) for k in range(3)]
     bhi = [min(max(s["bounds"][1][k] for s in B.surfaces) + 1024 + 4096 * (k == 2), 16300) for k in range(3)]
     corners = [(x, y, z) for z in (blo[2], bhi[2]) for y in (blo[1], bhi[1]) for x in (blo[0], bhi[0])]
     for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
         vs = [(corners[i], (0.0, 0.0), (0.0, 0.0, 1.0), (255, 255, 255, 255)) for i in q]
         B.add_soup(sky, vs, [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+    if not os.environ.get("FL_NO_SKYCLIP"):
+        # [2026-11-22] (EA and Frontline alike) the sky box above is draw-only: no collision, so a trace straight up met NOTHING anywhere, and the
+        # cgame snow / rain (cg_nature.cpp CG_RainGlobal: a drop only where the up-trace lands on SURF_SKY,
+        # coop_rainSkyStrict 1) treated the whole level as indoors - the snow theme never drew a flake (user: "seems like
+        # it almost never happens"). One thin solid SURF_SKY slab at the box's top gives every open column its sky;
+        # roofs still stop the trace first, so interiors stay dry. 4096u+ over the highest surface: nothing reaches it.
+        _skyclip = B.shader(_skyname + "_clip", 0x4 | flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP, flbsp.CONTENTS_SOLID)
+        B.add_brush_planes(_skyclip, [], (blo[0], blo[1], bhi[2] - 16.0), (bhi[0], bhi[1], bhi[2]))
+        stats["sky_ceiling_brush"] = [blo[0], blo[1], bhi[0], bhi[1], bhi[2]]
+    # [0.7.59, EA decode 2026-11-23, FIDELITY C69] ea_levels "clip_stairs": invisible MONSTER-clip steps over a ramp the
+    # original's soldier walks but MOHAA's cannot (walkable normal z >= 0.7 = 45.6 deg): the crypt ramp out of the
+    # Nemesis pocket (navmesh polygons 0 -> 1 -> 4, ~46 deg, 84u wide). Each step: a box over [x, x + step] along the
+    # ramp, from just under the ramp to the highest floor under the step's run (risers <= 17u: the actor steps 18u).
+    # Players are not affected (monsterclip only). Path nodes on the steps come from path_nodes_extra
+    _cs = flpack.spec(level, game).get("clip_stairs", []) if game == "ea" and os.environ.get("EA_CLIP_STAIRS") != "0" else []
+    if _cs:
+        _mclip = B.shader(f"textures/{game}/{level}/hzm_monsterclip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP, 0x20000)
+        _ns = 0
+        for _st in _cs:
+            (_x0, _x1), (_y0, _y1), _stp = _st["x"], _st["y"], float(_st.get("step", 16.0))
+            _ym = (_y0 + _y1) / 2.0
+            _z = grid.ground(_x0, _ym, _st["z0"] + 24.0, _st["z0"] - 40.0)
+            _x = _x0
+            while _x < _x1 - 0.5 and _z is not None:
+                _xe = min(_x1, _x + _stp)
+                _top = max(g_ for g_ in (grid.ground(_xx, _yy, _z + 40.0, _z - 30.0) for _xx in (_x, (_x + _xe) / 2, _xe)
+                                         for _yy in (_y0 + 8, _ym, _y1 - 8)) if g_ is not None)
+                _lo = _z - 4.0
+                if _top - _lo > 4.0:
+                    B.add_brush_planes(_mclip, [], (_x, _y0, _lo), (_xe, _y1, _top))
+                    _ns += 1
+                _z = _top
+                _x = _xe
+        stats["clip_stairs"] = _ns
+
+    # [2026-11-15, coordinator QA trial 2] the burning city's horizon glow as a world-space arc behind the pulled-in
+    # skyline (ea_levels.json skyline_pull "glow_arc"): an additive, fog-free strip on a circle round the vantage eye,
+    # bright just above the horizon and fading up and down, feathered at both ends of its yaw range. Painted into the
+    # sky it showed from every place in the level (an orange band over the creek at rg_wreck_1 the original does not
+    # have); as geometry at `r` from the vantage it lies past the far plane from the rest of the map.
+    _ga = (_skp or {}).get("glow_arc") if game == "ea" else None
+    if _ga:
+        _ex, _ey = (_skp.get("eye") or (0.0, 0.0))[:2]
+        _ez = float(_ga.get("eye_z", -520.0))
+        _r = float(_ga.get("r", 4300.0))
+        _y0, _y1 = (float(v) for v in _ga["yaw"])
+        _fe = float(_ga.get("feather", 15.0))
+        _rows = [(-float(_ga.get("dn", 2.0)), 0.0), (float(_ga.get("peak", 1.5)), 1.0),
+                 (float(_ga.get("peak", 1.5)) + float(_ga.get("up", 3.5)), 0.35), (float(_ga.get("peak", 1.5)) + 2.6 * float(_ga.get("up", 3.5)), 0.0)]
+        _c = [float(v) for v in _ga["rgb"]]
+        _gname = f"textures/{game}/{level}/hzm_glowarc"
+        shader_lines.append(_gname + "\n{\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n\tcull none\n"
+                            "\t{\n\t\tmap $whiteimage\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen vertex\n\t\tnofog\n\t}\n}\n")
+        _gsh = B.shader(_gname, flbsp.SURF_NOLIGHTMAP | flbsp.SURF_NODLIGHT if hasattr(flbsp, "SURF_NODLIGHT") else flbsp.SURF_NOLIGHTMAP, 0)
+        _steps = max(2, int((_y1 - _y0) / 3.0))
+        _gv, _gi = [], []
+        for _i in range(_steps + 1):
+            _yw = _y0 + (_y1 - _y0) * _i / _steps
+            _w = min(1.0, max(0.0, min(_yw - _y0, _y1 - _yw) / _fe))
+            _w = _w * _w * (3 - 2 * _w)
+            _cx, _cy = _ex + _r * math.cos(math.radians(_yw)), _ey + _r * math.sin(math.radians(_yw))
+            for _el, _k in _rows:
+                _z = _ez + _r * math.tan(math.radians(_el))
+                # hot: the original's glow is brightest over each fire, dimmer between ([yaw, gain] bumps on a base)
+                _ht = _ga.get("hot")
+                _hw = 1.0
+                if _ht:
+                    _hw = float(_ga.get("base", 0.4)) + sum(float(g_) * math.exp(-0.5 * ((_yw - float(y_)) / float(_ga.get("hot_sigma", 5.0))) ** 2) for y_, g_ in _ht)
+                _col = tuple(int(min(255, v * _w * _k * _hw)) for v in _c) + (255,)
+                _gv.append(((_cx, _cy, _z), (0.0, 0.0), (0.0, 0.0, 1.0), _col))
+        _nr = len(_rows)
+        for _i in range(_steps):
+            for _j in range(_nr - 1):
+                a_, b_ = _i * _nr + _j, (_i + 1) * _nr + _j
+                _gi += [a_, b_, b_ + 1, a_, b_ + 1, a_ + 1]
+        B.add_soup(_gsh, _gv, _gi)
+        stats["glow_arc"] = len(_gv)
 
     clip = B.shader("textures/common/fl_collision", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP, flbsp.CONTENTS_SOLID)
+    # 0.7.24 (EA) collision type 0 is the original's blocker volume: the only entry of the .cdb type table with
+    # its top bit set (0x80000005), and on 1_11 74 percent of its area (7,142 of 9,685 m2) has nothing drawn within
+    # 25 cm, against 0-1 percent for the ten material types (dirt, wood, stone ...). Built solid it stopped bullets
+    # and the AI's sight along every trench lip and field edge (user 2026-11-12: "one huge invisible wall ... my
+    # bullets are hitting it"). It is emitted as clip: it still stops players, soldiers and tanks where the
+    # original did, and shots, grenades and sight pass. EA_CLIP0=solid brings the old build back for comparison.
+    clip0 = B.shader("textures/common/ea_coll_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP,
+                     0x10000 | 0x20000 | 0x80000)     # CONTENTS_PLAYERCLIP | MONSTERCLIP | VEHICLECLIP
+    nclip0 = 0
     nb = rejected = 0
     ctris = []
+    _clip0 = set()
+    _ctype = {}     # 0.7.40: collision triangle -> its .cdb collision type (footstep surface)
     for name, vs, ts in coll:
         if os.environ.get("FL_COLL_ONLY") and os.environ["FL_COLL_ONLY"] not in name:
             continue
@@ -667,6 +1019,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         for a, b, c, _f in ts:
             a2, b2, c2 = wind(a, b, c, flip_coll)
             ctris.append((P[a2], P[b2], P[c2]))
+            if game == "ea" and _f == 0 and os.environ.get("EA_CLIP0") != "solid":
+                _clip0.add(ctris[-1])
+            if game == "ea":
+                _ctype[ctris[-1]] = _f
     added_drawn = []
     # [eapolish] 2026-11-10 user: invisible walls are fine where the original had them (1:1 is the bar): the
     # original's own collision is kept as it is - the clip-sheet rebuild (drop / drawn collision / wire) is opt-in
@@ -782,11 +1138,478 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             B.add_soup(wire, [(pp, st, (0.0, 0.0, 1.0), med_light + (255,)) for pp, st in q], [0, 1, 2, 0, 2, 3])
             nfe += 1
         stats["sheets"]["visible_edges"] = nfe
+    if game == "ea" and not os.environ.get("EA_NO_HEADROOM"):
+        # 0.7.7 headroom relief: European Assault's soldier is shorter than MOHAA's 94u standing box, so a door
+        # header, beam or stair ceiling 78-103u over the floor let the original's player through and stops ours (an
+        # invisible wall at head height, on a stair from the downhill side only) - and stops every AI for good, the
+        # AI box cannot crouch (the partisans never left their cellar: its door header hangs 85u over the stair).
+        # A HANGING collision triangle (not facing up; every vertex 78u+ over the ground
+        # around it) gets its vertices that hang lower than 104u lifted to 104u; never up through a floor above.
+        _hg = flgeom.TriGrid(ctris, cell=64.0)
+        _hc = {}
+
+        def _hgr(x, y, ztop, zbot):
+            # the highest FLOOR (a collision triangle facing up) under (x, y) between zbot and ztop; a ceiling below
+            # the vertex is not ground (TriGrid.ground takes both)
+            best_ = None
+            for i_ in _hg.near(x, y, 1):
+                a_, b_, c_ = _hg.tris[i_]
+                m_ = flgeom._cross(flgeom._sub(b_, a_), flgeom._sub(c_, a_))
+                if m_[2] <= 1e-9 or m_[2] / math.sqrt(flgeom._dot(m_, m_)) < 0.5:
+                    continue
+                d1 = (x - b_[0]) * (a_[1] - b_[1]) - (a_[0] - b_[0]) * (y - b_[1])
+                d2 = (x - c_[0]) * (b_[1] - c_[1]) - (b_[0] - c_[0]) * (y - c_[1])
+                d3 = (x - a_[0]) * (c_[1] - a_[1]) - (c_[0] - a_[0]) * (y - a_[1])
+                if (d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0):
+                    continue
+                z_ = a_[2] - (m_[0] * (x - a_[0]) + m_[1] * (y - a_[1])) / m_[2]
+                if zbot <= z_ <= ztop and (best_ is None or z_ > best_):
+                    best_ = z_
+            return best_
+
+        def _hz(v):
+            # (floor straight under the vertex, highest floor within the 45u square the standing hull rests on)
+            k_ = (round(v[0], 1), round(v[1], 1), round(v[2], 1))
+            if k_ in _hc:
+                return _hc[k_]
+            d_ = _hgr(v[0], v[1], v[2] - 4.0, v[2] - 200.0)
+            best_ = d_
+            for dx_ in (-45, -30, -15, 0, 15, 30, 45):      # 30u of hull + the brush's own thickness
+                for dy_ in (-45, -30, -15, 0, 15, 30, 45):
+                    g_ = _hgr(v[0] + dx_, v[1] + dy_, v[2] - 4.0, v[2] - 200.0)
+                    if g_ is not None and (best_ is None or g_ > best_):
+                        best_ = g_
+            if d_ is None:
+                d_ = best_      # 0.7.11: a header vertex in the door jamb has no floor straight under it
+            _hc[k_] = (d_, best_)
+            return _hc[k_]
+        _out, _nv, _nt, _nup, _hp = [], 0, 0, 0, []
+        _hdbg = [float(c) for c in os.environ["EA_HEADDBG"].split(",")] if os.environ.get("EA_HEADDBG") else None
+        for t in ctris:
+            n_ = flgeom._cross(flgeom._sub(t[1], t[0]), flgeom._sub(t[2], t[0]))
+            l_ = math.sqrt(flgeom._dot(n_, n_))
+            if l_ < 1e-6:
+                _out.append(t)
+                continue
+            # 0.7.10: a triangle that faces up is relieved too when it hangs (a roof slope or an upper stair flight
+            # 78-98u over the steps below it: the Nebelwerfer house's stair). Its own neighbours (the next tread of
+            # the same flight) are floor within 50u, so an ordinary floor or stair is never touched.
+            _up = n_[2] / l_ >= 0.5
+            gs_ = [_hz(v) for v in t]
+            # hanging: every vertex 78u+ over the floor under it (the original's soldier stood there) and 50u+ over
+            # the floor around it (a wall standing on a ledge is not hanging over the ledge)
+            _dn = n_[2] / l_ <= -0.5
+            bs_ = []
+            _cx = (t[0][0] + t[1][0] + t[2][0]) / 3.0
+            _cy = (t[0][1] + t[1][1] + t[2][1]) / 3.0
+            _why = ""
+            for v, (d_, r_) in zip(t, gs_):
+                if d_ is not None and v[2] - d_ < 78.0:
+                    # 0.7.11: the vertex may sit on the edge of a landing beside the door: read the floor 3u inside
+                    _l = math.hypot(_cx - v[0], _cy - v[1])
+                    if _l > 6.0:
+                        _d2 = _hgr(v[0] + (_cx - v[0]) * 3.0 / _l, v[1] + (_cy - v[1]) * 3.0 / _l, v[2] - 4.0, v[2] - 200.0)
+                        if _d2 is not None and v[2] - _d2 >= 78.0:
+                            d_ = _d2
+                            if v[2] - r_ < 50.0 or r_ > _d2 + 30.0:
+                                r_ = _d2
+                if d_ is None:
+                    # 0.7.11: no floor within 200u under it. High over a floor far below (the top of the wall over
+                    # a door): passes, unmoved. Nothing under it at all (a wall foot under the floor): not hanging.
+                    _l = math.hypot(_cx - v[0], _cy - v[1]) or 1.0     # also 3u inside: the vertex may be on the wall's edge
+                    if _hgr(v[0], v[1], v[2] - 4.0, v[2] - 1500.0) is None and _hgr(v[0] + (_cx - v[0]) * 3.0 / _l, v[1] + (_cy - v[1]) * 3.0 / _l, v[2] - 4.0, v[2] - 1500.0) is None:
+                        bs_ = None
+                        _why = "void under"
+                        break
+                    bs_.append(None)
+                elif v[2] - d_ < 78.0:
+                    bs_ = None
+                    _why = "under 78 %.1f" % (v[2] - d_)
+                    break
+                elif v[2] - r_ < 50.0:
+                    if not _dn:
+                        bs_ = None
+                        _why = "ledge %.1f" % (v[2] - r_)
+                        break
+                    bs_.append(d_)      # 0.7.11: an underside beside a stair tread: over the floor straight under it
+                else:
+                    bs_.append(r_)
+            if _hdbg and abs(_cx - _hdbg[0]) < 120 and abs(_cy - _hdbg[1]) < 120:
+                print("HEADDBG", [tuple(round(c, 1) for c in v) for v in t], "bases", bs_, _why)
+            if bs_ is None or all(b_ is None for b_ in bs_):
+                _out.append(t)
+                continue
+            nt_ = []
+            ch_ = False
+            for v, r_ in zip(t, bs_):
+                if r_ is None:
+                    nt_.append(v)
+                    continue
+                z_ = r_ + 104.0     # 0.7.11: 98 left 94u less the two 2u collision prisms (floor up, header down)
+                if v[2] < z_:
+                    f_ = _hgr(v[0], v[1], z_ + 8.0, v[2] + 1.0)
+                    if f_ is not None:
+                        z_ = min(z_, f_ - 2.5)      # 0.7.11: was 6.0 (left 92u under a 100u header)
+                    if z_ > v[2] + 0.5:
+                        nt_.append((v[0], v[1], z_))
+                        _nv += 1
+                        ch_ = True
+                        continue
+                nt_.append(v)
+            _nt += 1 if ch_ else 0
+            if ch_:
+                _nup += 1 if _up else 0
+                _hp.append((sum(v[0] for v in t) / 3.0, sum(v[1] for v in t) / 3.0, min(v[2] for v in t)))
+            _out.append(tuple(nt_))
+            if t in _clip0:
+                _clip0.add(tuple(nt_))
+            if t in _ctype:
+                _ctype[tuple(nt_)] = _ctype[t]
+        ctris = _out
+        _hcl = []
+        for p_ in _hp:
+            for c_ in _hcl:
+                if abs(c_[0] - p_[0]) < 160 and abs(c_[1] - p_[1]) < 160 and abs(c_[2] - p_[2]) < 120:
+                    c_[3] += 1
+                    break
+            else:
+                _hcl.append([round(p_[0]), round(p_[1]), round(p_[2]), 1])
+        stats["headroom"] = {"triangles": _nt, "vertices": _nv, "up_facing": _nup, "places": _hcl}
+    # 0.7.25 (EA) the original lays an invisible ramp (collision type 0) over drawn steps that have no collision
+    # of their own; the church's basement stair is one at 47 degrees. EA walks it, MOHAA does not walk a floor
+    # steeper than 45.6 degrees (normal z 0.7): the user could not climb it either way. Such a ramp (normal z
+    # 0.55-0.72, 24u or taller) is emitted as steps instead: 16u clip columns on its footprint whose tops follow the
+    # ramp in 12u risers (under the 18u step), same place, same height. EA_RAMPSTEPS=0 keeps the plain ramp.
+    def _columns(t, shader_, quant=None, depth=24.0, cell=16, gap_off=None):
+        """16u axial clip columns on triangle t's footprint, their tops on its plane (quant: tops stepped to that
+        rise). Axial boxes have no sloped edge faces for the player hull to snag on (a thin prism on one big deck
+        triangle stopped the player on the bridge: the engine bevels brushes on the axes only).
+        0.7.27: a cell counts when any of 16 points across it (4u apart) is on the triangle - the cell centre
+        alone missed the bridge's long narrow deck triangles, and a 72-96u strip of the deck had no floor again
+        (0.7.25-0.7.26: the walkers dropped into the stream). gap_off (the object's pivot): only cells with no
+        level collision floor 10u under to 8u over the deck, tested per cell, not per triangle (the bank
+        slope 10-27u under the deck's ends passed for its floor: walkers went down it under the deck)."""
+        n_ = face_normal(*t)
+        if n_ is None or abs(n_[2]) < 1e-3:
+            return []
+        a_, b_, c_ = t
+        d_ = n_[0] * a_[0] + n_[1] * a_[1] + n_[2] * a_[2]
+        xs_ = [v[0] for v in t]
+        ys_ = [v[1] for v in t]
+        z0_ = min(v[2] for v in t)
+
+        def _inside(x_, y_):
+            def s_(p1, p2):
+                return (x_ - p2[0]) * (p1[1] - p2[1]) - (p1[0] - p2[0]) * (y_ - p2[1])
+            e1, e2, e3 = s_(a_, b_), s_(b_, c_), s_(c_, a_)
+            return not ((e1 < 0 or e2 < 0 or e3 < 0) and (e1 > 0 or e2 > 0 or e3 > 0))
+        ids_ = []
+        h_ = cell / 2.0
+        gx_ = int(min(xs_) // cell) * cell
+        while gx_ < max(xs_):
+            gy_ = int(min(ys_) // cell) * cell
+            while gy_ < max(ys_):
+                cx_, cy_ = gx_ + h_, gy_ + h_
+                _st = [2.0 + 4.0 * k_ for k_ in range(int(cell // 4))]
+                if _inside(cx_, cy_) or any(_inside(gx_ + ox_, gy_ + oy_) for ox_ in _st for oy_ in _st):
+                    zr_ = (d_ - n_[0] * cx_ - n_[1] * cy_) / n_[2]
+                    zq_ = z0_ + math.floor((zr_ - z0_) / quant) * quant if quant else round(zr_)
+                    if gap_off is not None and _cg.ground(cx_ + gap_off[0], cy_ + gap_off[1], zr_ + gap_off[2] + 8.0,
+                                                          zr_ + gap_off[2] - 10.0) is not None:
+                        gy_ += cell
+                        continue
+                    ids_.append(B.add_brush_planes(shader_, [], (gx_, gy_, zq_ - depth), (gx_ + cell, gy_ + cell, zq_)))
+                gy_ += cell
+            gx_ += cell
+        return ids_
+
+    def _is_ramp(t):
+        n_ = face_normal(*t)
+        if n_ is None or not (0.55 <= abs(n_[2]) < 0.72):
+            return False
+        zs_ = [v[2] for v in t]
+        return max(zs_) - min(zs_) >= 24.0
+
+    # 0.7.27 (EA) one stair profile per ramp PLANE, fitted to the room over it. 0.7.25 stepped each triangle on its
+    # own lowest vertex, so the two triangles of one ramp disagreed by up to 12u (24-36u risers on the altar steps'
+    # east flight). And a stair walked by EA's shorter soldier passes under headers MOHAA's 94u box cannot: the
+    # church basement stair rises under the church's west wall footing (the wall bottom 104u over the tread, the
+    # ground outside right above it - it cannot be lifted), and the engine steps up only with 18u (else 9u) free
+    # over the box (bg_slidemove.cpp PM_StepSlideMove): the user stopped one step up, every time. So each 8u column
+    # is lowered until a box standing on it - at the rearmost place it still stands on it - fits with a 9u step of
+    # room, and each riser is held to 16u where the box has 18u of room, 8u where it has only 9u. The feet run
+    # under the drawn treads there (at most ~30u, only under the header); elsewhere the profile is as before.
+    _rs_on = game == "ea" and os.environ.get("EA_RAMPSTEPS", "1") == "1"
+    _rmp = [t for t in ctris if t in _clip0 and _is_ramp(t)] if _rs_on else []
+    _rset = set(_rmp)
+    _rgroups = {}
+    for t in _rmp:
+        n_ = face_normal(*t)
+        if n_[2] < 0:
+            n_ = (-n_[0], -n_[1], -n_[2])
+        d_ = n_[0] * t[0][0] + n_[1] * t[0][1] + n_[2] * t[0][2]
+        _rgroups.setdefault((round(n_[0], 2), round(n_[1], 2), round(n_[2], 2), round(d_ / 4.0)), []).append((t, n_, d_))
+    _OG = flgeom.TriGrid([t for t in ctris if t not in _rset], cell=64.0) if _rmp else None
+
+    def _room(x_, y_, ax_, t_, lift_):
+        """a standing box on top t_, lifted lift_, has nothing over it from t_+40 up (the stair's own risers and
+        treads are under t_+40). ax_ 0/1: the stair runs along x/y; the box is 4u wide across it (side walls are
+        not ceilings) and the hull's 15u (+2u slab) along it."""
+        lo_, hi_ = t_ + 40.0, t_ + lift_ + 94.0 + 2.0
+        h_ = (17.0, 4.0, (hi_ - lo_) / 2.0) if ax_ == 0 else (4.0, 17.0, (hi_ - lo_) / 2.0)
+        c_ = (x_, y_, (lo_ + hi_) / 2.0)
+        for i_ in _OG.near(x_, y_, 24.0):
+            if flgeom.tri_box(c_, h_, *_OG.tris[i_]):
+                return False
+        return True
+    nsteps = 0
+    _rlow = []
+    for _k in sorted(_rgroups):
+        _g = _rgroups[_k]
+        n_ = _g[0][1]
+        d_ = sum(e[2] for e in _g) / len(_g)
+        zb_ = min(v[2] for t, _n, _d in _g for v in t)
+        zt_ = max(v[2] for t, _n, _d in _g for v in t)
+        hl_ = math.hypot(n_[0], n_[1]) or 1.0
+        ux_, uy_ = -n_[0] / hl_, -n_[1] / hl_          # uphill, horizontal
+        ax_ = 0 if abs(ux_) >= abs(uy_) else 1
+        cols_ = {}
+        for t, _n, _d in _g:
+            a_, b_, c_ = t
+
+            def _inside(x_, y_):
+                def s_(p1, p2):
+                    return (x_ - p2[0]) * (p1[1] - p2[1]) - (p1[0] - p2[0]) * (y_ - p2[1])
+                e1, e2, e3 = s_(a_, b_), s_(b_, c_), s_(c_, a_)
+                return not ((e1 < 0 or e2 < 0 or e3 < 0) and (e1 > 0 or e2 > 0 or e3 > 0))
+            gx_ = int(min(v[0] for v in t) // 8) * 8
+            while gx_ < max(v[0] for v in t):
+                gy_ = int(min(v[1] for v in t) // 8) * 8
+                while gy_ < max(v[1] for v in t):
+                    # a cell the ramp covers any corner of (centres only left the top row short at a slanted
+                    # edge: 24-36u up onto the sanctuary), its top on the ramp to the nearest 12u, never over its top
+                    if (gx_, gy_) not in cols_ and any(_inside(gx_ + ox_, gy_ + oy_) for ox_, oy_ in ((4, 4), (0.5, 0.5), (7.5, 0.5), (0.5, 7.5), (7.5, 7.5))):
+                        zr_ = (d_ - n_[0] * (gx_ + 4.0) - n_[1] * (gy_ + 4.0)) / n_[2]
+                        cols_[(gx_, gy_)] = min(zt_, zb_ + round((zr_ - zb_) / 12.0) * 12.0)
+                    gy_ += 8
+                gx_ += 8
+        # the box standing on a column at its rearmost: centre 19u downhill of the column centre
+        back_ = lambda gx_, gy_: (gx_ + 4.0 - 19.0 * ux_, gy_ + 4.0 - 19.0 * uy_)
+        tops_ = {}
+        for (gx_, gy_), t0_ in cols_.items():
+            bx_, by_ = back_(gx_, gy_)
+            tt_ = t0_
+            while tt_ > t0_ - 72.0 and not _room(bx_, by_, ax_, tt_, 9.0):
+                tt_ -= 1.0
+            tops_[(gx_, gy_)] = tt_ if tt_ > t0_ - 72.0 else t0_
+        cap_ = dict(tops_)
+        # risers along each lane (uphill order): 16u where the box has an 18u step of room, 8u where only 9u
+        lanes_ = {}
+        for (gx_, gy_) in tops_:
+            lat_ = round(((gx_ + 4.0) * -uy_ + (gy_ + 4.0) * ux_) / 8.0)
+            lanes_.setdefault(lat_, []).append((gx_, gy_))
+        for lat_, cs_ in lanes_.items():
+            cs_.sort(key=lambda c: (c[0] + 4.0) * ux_ + (c[1] + 4.0) * uy_)
+            prev_ = zb_
+            for c in cs_:
+                bx_, by_ = back_(*c)
+                r_ = 16.0 if _room(bx_, by_, ax_, prev_, 18.0) else 8.0
+                tops_[c] = min(tops_[c], prev_ + r_)
+                prev_ = tops_[c]
+            # the floor the lane steps out onto (8u past its last column): a ramp narrower than its drawn flight
+            # (the altar's east wedge) ended 24-36u under the sanctuary - the lane's last columns climb to it in
+            # 16u risers, never over their room cap
+            lx_, ly_ = cs_[-1][0] + 4.0 + 8.0 * ux_, cs_[-1][1] + 4.0 + 8.0 * uy_
+            up_ = grid.ground(lx_, ly_, prev_ + 40.0, prev_ - 8.0)
+            if up_ is not None and up_ - prev_ > 16.0:
+                nxt_ = up_
+                for c in reversed(cs_):
+                    if nxt_ - tops_[c] <= 16.0:
+                        break
+                    tops_[c] = min(cap_[c], nxt_ - 16.0)
+                    nxt_ = tops_[c]
+        # a side edge: where the level's floor beside a column (any direction) stands 17-36u over it, the
+        # column takes half that rise (a ramp narrower than its drawn flight - the altar's east wedge - left a 24u
+        # lip up onto the sanctuary across its slope, x >= 5280 on 1_11)
+        # (three passes: a lifted column is a floor for its own downhill neighbour - the wedge is two columns deep at
+        # its east end, -527 / -515 under a -491 edge)
+        _lift = {}
+        for _pass in range(3):
+            _new = {}
+            for (gx_, gy_), tt_ in tops_.items():
+                best_ = None
+                for ox_, oy_ in ((8, 0), (-8, 0), (0, 8), (0, -8)):
+                    # (a neighbour cell may be a column and still carry the level's own higher floor: the
+                    # sanctuary's edge overlaps the wedge's top cells)
+                    g_ = _OG.ground(gx_ + 4.0 + ox_, gy_ + 4.0 + oy_, tt_ + 40.0, tt_ + 2.0)   # not the ramps
+                    nt_ = _lift.get((gx_ + ox_, gy_ + oy_))     # a column counts only once it was lifted itself
+                    if nt_ is not None and (g_ is None or nt_ > g_):
+                        g_ = nt_
+                    if g_ is not None and 17.0 <= g_ - tt_ <= 36.0 and (best_ is None or g_ > best_):
+                        best_ = g_
+                if best_ is not None:
+                    mid_ = round((tt_ + best_) / 2.0)
+                    bx_, by_ = back_(gx_, gy_)
+                    if _room(bx_, by_, ax_, mid_, 9.0):
+                        _new[(gx_, gy_)] = mid_
+                        if os.environ.get("EA_LIPDBG"):
+                            print("RAMPLIP", _pass, gx_, gy_, tt_, best_, mid_)
+            if not _new:
+                break
+            for c, v in _new.items():
+                if v > tops_[c]:
+                    tops_[c] = v
+                    _lift[c] = v
+        stats["ramp_side_lips"] = stats.get("ramp_side_lips", 0) + len(_lift)
+        for (gx_, gy_), tt_ in sorted(tops_.items()):
+            B.add_brush_planes(clip0, [], (gx_, gy_, tt_ - 24.0), (gx_ + 8, gy_ + 8, tt_))
+            nb += 1
+            if tt_ < cols_[(gx_, gy_)] - 0.5:
+                _rlow.append(round(cols_[(gx_, gy_)] - tt_))
+        nsteps += len(_g)
+        stats.setdefault("ramp_steps_at", []).append([round(sum(v[j] for t, _n, _d in _g for v in t) / (3 * len(_g))) for j in range(3)])
+    stats["ramp_cols_lowered"] = [len(_rlow), max(_rlow) if _rlow else 0]
+    # 0.7.30 (EA) door clearances, engine-forced (coordinator 2026-11-13, as Frontline's lintel clearances): ea_levels.json
+    # "headroom_carve" boxes [x0, y0, z0, x1, y1, z1] cut the collision inside them (exact convex subtraction, the
+    # drawn arch untouched). The barn by the hut point (2000, -2850): its only door is an arch 76u high over the floor,
+    # under MOHAA's 94u box - the men who spawn inside never got out (EA's soldier is shorter).
+    _carve = flpack.spec(level, game).get("headroom_carve", []) if game == "ea" else []
+    if _carve:
+        def _csplit(poly_, n_, d_):
+            ins_, out_ = [], []
+            for i_ in range(len(poly_)):
+                p_, q_ = poly_[i_], poly_[(i_ + 1) % len(poly_)]
+                dp_ = n_[0] * p_[0] + n_[1] * p_[1] + n_[2] * p_[2] - d_
+                dq_ = n_[0] * q_[0] + n_[1] * q_[1] + n_[2] * q_[2] - d_
+                if dp_ <= 0:
+                    ins_.append(p_)
+                if dp_ >= 0:
+                    out_.append(p_)
+                if (dp_ < 0 < dq_) or (dq_ < 0 < dp_):
+                    f_ = dp_ / (dp_ - dq_)
+                    x_ = tuple(p_[k_] + f_ * (q_[k_] - p_[k_]) for k_ in range(3))
+                    ins_.append(x_)
+                    out_.append(x_)
+            return (ins_ if len(ins_) >= 3 else None), (out_ if len(out_) >= 3 else None)
+
+        def _csub(poly_, lo_, hi_):
+            pieces_, cur_ = [], poly_
+            for n_, d_ in (((1, 0, 0), hi_[0]), ((-1, 0, 0), -lo_[0]), ((0, 1, 0), hi_[1]), ((0, -1, 0), -lo_[1]),
+                           ((0, 0, 1), hi_[2]), ((0, 0, -1), -lo_[2])):
+                in_, out_ = _csplit(cur_, n_, d_)
+                if out_:
+                    pieces_.append(out_)
+                if not in_:
+                    return pieces_
+                cur_ = in_
+            return pieces_
+        _ncut = 0
+        for bx_ in _carve:
+            lo_, hi_ = bx_[0:3], bx_[3:6]
+            # 0.7.64 (absence gate 2026-11-24) an optional 7th value: cut only triangles with |normal z| >= it (overhangs,
+            # rubble slopes, leaning beams over the original's walk; a wall face beside it is never holed)
+            _mnz = float(bx_[6]) if len(bx_) > 6 else 0.0
+            _new = []
+            for t in ctris:
+                if t in _rset or min(v[k] for v in t for k in (0,)) > hi_[0] or max(v[0] for v in t) < lo_[0] \
+                        or min(v[1] for v in t) > hi_[1] or max(v[1] for v in t) < lo_[1] \
+                        or min(v[2] for v in t) > hi_[2] or max(v[2] for v in t) < lo_[2]:
+                    _new.append(t)
+                    continue
+                if _mnz > 0:
+                    _e1 = [t[1][k] - t[0][k] for k in range(3)]
+                    _e2 = [t[2][k] - t[0][k] for k in range(3)]
+                    _nz = _e1[0] * _e2[1] - _e1[1] * _e2[0]
+                    _nl = ((_e1[1] * _e2[2] - _e1[2] * _e2[1]) ** 2 + (_e1[2] * _e2[0] - _e1[0] * _e2[2]) ** 2 + _nz * _nz) ** 0.5
+                    if _nl < 1e-9 or abs(_nz) / _nl < _mnz:
+                        _new.append(t)
+                        continue
+                _ncut += 1
+                c0_ = t in _clip0
+                for pc_ in _csub([tuple(v) for v in t], lo_, hi_):
+                    for j_ in range(1, len(pc_) - 1):
+                        nt_ = (tuple(pc_[0]), tuple(pc_[j_]), tuple(pc_[j_ + 1]))
+                        _new.append(nt_)
+                        if c0_:
+                            _clip0.add(nt_)
+                        if t in _ctype:
+                            _ctype[nt_] = _ctype[t]
+            ctris = _new
+        stats["headroom_carved"] = _ncut
+    # 0.7.27 (EA) floor slabs with vertical edge faces (flbsp.add_prism vertical_sides; EA_VPRISM=0: the old slabs)
+    _vprism = game == "ea" and os.environ.get("EA_VPRISM", "1") == "1"
+    # 0.7.40 (EA) footsteps: the original picks its step sound by the collision type's surface (code-decode agent,
+    # CODE_FINDINGS_footsteps.md: .cdb type -> sec8 type table +6 -> engine surface): 8 Snow / 11 SnowSlush -> snow,
+    # 1 WoodSolid / 5 WoodHollow -> wood, 3 / 7 Concrete -> rock, 6 SandDry -> sand, 4 / 10 Metal -> metal, 9 GlassShatter
+    # -> glass; 0 (blocker) and 2 (none) keep the plain clip. MOHAA reads the step surface off the brush side's shader
+    # flags, so each surface gets its own collision shader. EA_STEPS=0: the plain clip everywhere (no surfaceparm)
+    _steps = {}
+    if game == "ea" and os.environ.get("EA_STEPS", "1") == "1":
+        _sf = {8: ("snow", 0x4000000), 11: ("snow", 0x4000000), 1: ("wood", 0x4000), 5: ("wood", 0x4000),
+               3: ("rock", 0x10000), 7: ("rock", 0x10000), 6: ("sand", 0x1000000), 4: ("metal", 0x8000),
+               10: ("metal", 0x8000), 9: ("glass", 0x400000)}
+        _shs = {}
+        for k_, (nm_, fl_) in _sf.items():
+            if nm_ not in _shs:
+                _shs[nm_] = B.shader("textures/common/fl_collision_" + nm_, flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | fl_,
+                                     flbsp.CONTENTS_SOLID)
+            _steps[k_] = _shs[nm_]
+    _nsteps = {}
     for t in ctris:
-        if B.add_prism(clip, *t, thickness=float(os.environ.get("FL_THICK", "4")), centered=True) is None:
+        c0 = t in _clip0
+        if t in _rset:
+            continue
+        _sh = clip
+        if not c0 and _steps:
+            _sh = _steps.get(_ctype.get(t), clip)
+            _nsteps[_ctype.get(t)] = _nsteps.get(_ctype.get(t), 0) + 1
+        # 0.7.61 (EA, absence gate 2026-11-24) the .cdb slabs are 1u (+-0.5u about the original's surface; were 4u):
+        # the 2u-proud slab stopped bullets grazing posts, sills and wall tops beside what is drawn (1_11 shot audit
+        # 1,998 -> 780 failed rays, step fails 185 -> 156 places). EA_COLL_THICK=4: the old slabs
+        _thk = float(os.environ.get("EA_COLL_THICK", "1")) if game == "ea" else float(os.environ.get("FL_THICK", "4"))
+        if B.add_prism(clip0 if c0 else _sh, *t, thickness=_thk, centered=True,
+                       vertical_sides=_vprism) is None:
             rejected += 1
         else:
             nb += 1
+            nclip0 += c0
+    stats["coll_clip0"] = nclip0
+    if _nsteps:
+        stats["coll_steps"] = {str(k_): v_ for k_, v_ in sorted(_nsteps.items(), key=lambda kv: str(kv[0]))}
+    # 0.7.26 (EA) step lips: ea_levels.json "lip_steps" (generated by the lip sweep on the walk audit, deterministic
+    # per disc level): a floor edge 18-32u high in the walkable area is over MOHAA's 18u step - the user's "random
+    # invisible walls", two thirds of them collision standing above what is drawn. Each gets a 16u clip box on its
+    # low side at half the rise: two steps of 9-16u. Clip only (players and soldiers), shots are not touched.
+    _lips = flpack.spec(level, game).get("lip_steps", []) if game == "ea" and os.environ.get("EA_LIPS", "1") == "1" else []
+    _seen_l = set()
+    _lskip = 0
+    for lx_, ly_, lz_, lr_ in _lips:
+        k_ = (int(lx_ // 16), int(ly_ // 16), int(lz_ // 8))
+        if k_ in _seen_l:
+            continue
+        # the box stands on the collision floor under its own centre (a box set at the cell's height floated over
+        # a floor sloping away and its back became a new wall: the first re-sweep found 1,764 lips onto boxes)
+        g_ = grid.ground(lx_, ly_, lz_ + 20.0, lz_ - 40.0)
+        top_ = lz_ + lr_
+        if g_ is None or not (18.0 < top_ - g_ <= 36.0):
+            _lskip += 1
+            continue
+        # 0.7.28: no lip box on a ramp. The sweep ran on older collision; where a stair has since become a ramp
+        # (ramp steps, 0.7.25+) a box on it stands proud of the ramp by more than a step (the partisan cellar
+        # stair: 19.5u over the ramp, 5u over the landing) and the AI went down that stair but never back up: skipped where the box's own downhill side
+        # would be over a step.
+        _gs = [grid.ground(lx_ + dx_, ly_ + dy_, lz_ + 20.0, lz_ - 40.0) for dx_, dy_ in ((-8, 0), (8, 0), (0, -8), (0, 8))]
+        _gs = [v_ for v_ in _gs if v_ is not None]
+        if len(_gs) == 4 and max(_gs) - min(_gs) > 6.0 and g_ + (top_ - g_) / 2.0 - min(_gs) > 17.5:
+            _lskip += 1
+            stats["lip_steps_ramp"] = stats.get("lip_steps_ramp", 0) + 1
+            continue
+        _seen_l.add(k_)
+        B.add_brush_planes(clip0, [], (lx_ - 8.0, ly_ - 8.0, g_ - 32.0), (lx_ + 8.0, ly_ + 8.0, g_ + (top_ - g_) / 2.0))
+        nb += 1
+    stats["lip_steps_skipped"] = _lskip
+    stats["lip_steps"] = len(_seen_l)
+    stats["ramp_steps"] = nsteps
     drawnclip = B.shader("textures/common/ea_coll_drawn", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP, flbsp.CONTENTS_SOLID)
     for t in added_drawn:
         if B.add_prism(drawnclip, *t, thickness=4.0, centered=True) is not None:
@@ -794,6 +1617,13 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
 
     # [eapolish] visible collision for the smart objects: thin slabs on their drawn triangles
     sobclip = B.shader("textures/common/ea_coll_sob", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP, flbsp.CONTENTS_SOLID)
+    # 0.7.62 (EA, absence gate): the smart-object slabs 1u about the drawn surface as the .cdb slabs (0.7.61); 4u
+    # slabs stood 2u proud of the drawn tombstones / gates / crates (22 step stops). EA_SOB_THICK=4 = the old slabs
+    _sob_thk = float(os.environ.get("EA_SOB_THICK", "1")) if game == "ea" else 4.0
+    _falling_sobs = set()
+    if game == "ea" and sob_static:
+        import easettle as _es
+        _falling_sobs = set(_es.falling(L.stream))
     # 1:1 (user 2026-11-10): a smart object whose own collision is already in the level's .cdb (the railgun, the
     # bridge, the ammo dump: 27-88 triangles inside its box) keeps exactly that; only the ones the .cdb leaves
     # without collision (tower, tombstones, gates, crates) get collision on their drawn triangles. Doubling the
@@ -810,28 +1640,143 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         n_ = 0
         for j in _cg.near((lo_[0] + hi_[0]) / 2, (lo_[1] + hi_[1]) / 2, max(hi_[0] - lo_[0], hi_[1] - lo_[1]) / 2 + 16):
             c_ = [sum(v[k] for v in _cg.tris[j]) / 3 for k in range(3)]
-            if all(lo_[k] <= c_[k] <= hi_[k] for k in range(3)):
+            # 0.7.6: only collision in the upper 60% of the object's height counts. The railgun's box held 32 .cdb
+            # triangles, all of them the GROUND under it (1 m of height against the gun's 8 m): it was taken for
+            # "has its own collision" and got none - players walked through it
+            if all(lo_[k] <= c_[k] <= hi_[k] for k in range(3)) and c_[2] >= lo_[2] + 0.4 * (hi_[2] - lo_[2]):
                 n_ += 1
         return n_ >= 10
+
+    # 0.7.24: an object with its own .cdb collision can still have floor the .cdb does not carry: the wooden
+    # bridge's .cdb covers its two ends only, and a 72-96u strip across the middle of the deck let the player
+    # fall through (user 2026-11-12, "i straight up fell thru this bridge"; the original's deck there is the
+    # smart object's own collision, gone when it is blown). Its drawn walkable triangles (facing up) with no
+    # collision floor within 24u under them get slabs; a dynamic object's go into its own model, so they leave
+    # with it. Walls are left as the .cdb has them (1:1).
+    def floor_gaps(tris_world):
+        out_ = []
+        for k_, t in enumerate(tris_world):
+            n_ = face_normal(*t)
+            # 0.7.27: either winding (the smart-object meshes are drawn cull none: the bridge's big deck quad
+            # faces down and was never given a floor)
+            if n_ is None or abs(n_[2]) < 0.7:
+                continue
+            # 0.7.27: every walkable drawn triangle; _columns tests the gap per cell (gap_off)
+            out_.append(k_)
+        return out_
     for _r, _s, ms in sob_static:
         tw = [tuple(X(v) for v in (m["verts"][a], m["verts"][b], m["verts"][c])) for m in ms for a, b, c in m["tris"]]
+        # 0.7.63 (EA, C71): the fallen pieces (easettle) take no slabs or floor columns of their own: the .cdb sand rubble is the
+        # original's collision for them (the player stands on it, xemu walk logs); EA_SETTLE_SAND=1 = the old slabs
+        if os.environ.get("EA_SETTLE_SAND") != "1" and _s in _falling_sobs:
+            stats["sob_fallen_noslab"] = stats.get("sob_fallen_noslab", 0) + 1
+            continue
         if own_coll(tw):
             stats["sob_own_coll"] = stats.get("sob_own_coll", 0) + 1
+            for k_ in floor_gaps(tw):
+                if _columns(tw[k_], sobclip, depth=8.0, gap_off=(0.0, 0.0, 0.0)):
+                    stats["sob_floor_gaps"] = stats.get("sob_floor_gaps", 0) + 1
             continue
         for t in tw:
-            if B.add_prism(sobclip, *t, thickness=4.0, centered=True) is not None:
+            if B.add_prism(sobclip, *t, thickness=_sob_thk, centered=True) is not None:
                 stats["sob_coll"] = stats.get("sob_coll", 0) + 1
+    # ---- tree cards -> stock 3D trees (ea_modelmap.json "trees") ----
+    # EA levels carry no navpoints: the AI walks the info_pathnodes laid below. A trunk box must not pinch a gap
+    # shut, so a trunk is skipped where a wall of the disc collision stands within 40u of the box.
+    _walls = {}
+    for _, vs_, ts_ in coll:
+        for a_, b2_, c_, *_r in ts_:
+            A_, B_, C_ = X(vs_[a_]), X(vs_[b2_]), X(vs_[c_])
+            nz = face_normal(A_, B_, C_)
+            if nz and abs(nz[2]) < 0.5:
+                for q_ in (A_, B_, C_, tuple((A_[k] + B_[k] + C_[k]) / 3 for k in range(3))):
+                    _walls.setdefault((int(q_[0] // 64), int(q_[1] // 64)), []).append(q_)
+
+    def _wall_near(bx, by, z0, r, z1=120.0):
+        for dx in (-2, -1, 0, 1, 2):
+            for dy in (-2, -1, 0, 1, 2):
+                for q_ in _walls.get((int(bx // 64) + dx, int(by // 64) + dy), ()):
+                    if z0 - 16 < q_[2] < z0 + z1 and math.hypot(q_[0] - bx, q_[1] - by) < r:
+                        return True
+        return False
+
+    def _tree_rgb(spec_, rgb):
+        # dimmed and pulled toward grey: the frosted canopy is brighter and colder than the disc's bare cards
+        g_ = sum(rgb) / 3.0
+        d_ = float(spec_.get("light_desat", 0.0)); k_ = float(spec_.get("light_gain", 1.0))
+        return tuple(min(255, int(round(k_ * (c * (1.0 - d_) + g_ * d_)))) for c in rgb)
+
+    def _place_tree(spec_, bx, by, zlo, sc, rgb, yaw):
+        """one static model + its trunk box; returns 1 when the trunk got collision"""
+        oz = zlo - float(spec_.get("sink", 4.0))
+        B.static_models.append((spec_["model"], (bx, by, oz), (0.0, float(yaw), 0.0), sc, [rgb] * int(spec_["verts"])))
+        th = float(spec_.get("trunk_half", 0.0)) * sc
+        if th <= 0:
+            return 0
+        if _wall_near(bx, by, zlo, th + 40.0):
+            return 0
+        # the box sits inside the bark (the mesh trunk is ~6.4u radius at mid height, model units) and stops below
+        # the first branch (trunk_top), so shots beside the trunk and through the crown pass
+        B.add_brush_planes(clip, [], (bx - th, by - th, zlo - 8.0), (bx + th, by + th, oz + float(spec_["trunk_top"]) * sc))
+        _trunks.append((bx, by, zlo, th))
+        return 1
+    _tree_rgbs = []
+    _trunks = []
+    for _tk, groups in sorted(tree_cards.items()):
+        spec_ = trees3d[_tk]
+        comps = []
+        for P_, T_, C_ in groups:
+            par = list(range(len(P_)))
+
+            def _f(i):
+                while par[i] != i:
+                    par[i] = par[par[i]]; i = par[i]
+                return i
+            for a, b, c in T_:
+                par[_f(b)] = _f(a); par[_f(c)] = _f(a)
+            cc = {}
+            for i in range(len(P_)):
+                cc.setdefault(_f(i), []).append(i)
+            for ix in cc.values():
+                comps.append(([P_[i] for i in ix], [C_[i] for i in ix]))
+        # one tree = the card components standing on one spot (crossed cards); tallest first
+        trees_ = []
+        for vs, cols in sorted(comps, key=lambda c: -(max(v[2] for v in c[0]) - min(v[2] for v in c[0]))):
+            cx = (min(v[0] for v in vs) + max(v[0] for v in vs)) / 2; cy = (min(v[1] for v in vs) + max(v[1] for v in vs)) / 2
+            for t in trees_:
+                if math.hypot(t[0] - cx, t[1] - cy) < max(24.0, 0.25 * t[2]):
+                    t[3].extend(vs); t[4].extend(cols); break
+            else:
+                trees_.append([cx, cy, max(v[2] for v in vs) - min(v[2] for v in vs), list(vs), list(cols)])
+        n_trunk = 0
+        for _cx, _cy, _h, vs, cols in trees_:
+            zlo = min(v[2] for v in vs); zhi = max(v[2] for v in vs)
+            low = [v for v in vs if v[2] < zlo + 0.08 * (zhi - zlo)]
+            bx = sum(v[0] for v in low) / len(low); by = sum(v[1] for v in low) / len(low)
+            # scale: the model's height above its origin matches the card tree's height
+            sc = (zhi - zlo) / float(spec_["model_height"])
+            # light: the cards' own mean vertex colour (unlit pure white -> the level median, as for world draws)
+            lit = [(med_light if (r == g == b_ == 255) else (r, g, b_)) for r, g, b_, *_a in cols]
+            rgb = _tree_rgb(spec_, tuple(sum(c[k] for c in lit) / len(lit) for k in range(3)))
+            _tree_rgbs.append(rgb)
+            # a yaw from the spot itself: deterministic, and no two neighbours face the same way
+            yaw = (int(bx * 7.0 + by * 13.0) * 37) % 360
+            n_trunk += _place_tree(spec_, bx, by, zlo, sc, rgb, yaw)
+        stats.setdefault("trees3d", {})[_tk] = {"model": spec_["model"], "trees": len(trees_), "trunks": n_trunk,
+                                                "h_med": round(sorted(t[2] for t in trees_)[len(trees_) // 2]) if trees_ else 0}
     sob_ents = []
     for rec, sob, sids, tri_world, piv in sob_models:
         tw_world = [tuple(tuple(v[k] + piv[k] for k in range(3)) for v in t) for t in tri_world]
         if own_coll(tw_world):
-            bids = []                     # the .cdb already carries its collision (1:1)
+            # the .cdb already carries its collision (1:1), but for floor it leaves out (0.7.24, floor_gaps)
+            bids = [b for k_ in floor_gaps(tw_world) for b in _columns(tri_world[k_], sobclip, depth=8.0, gap_off=piv)]
             stats["sob_own_coll"] = stats.get("sob_own_coll", 0) + 1
+            stats["sob_floor_gaps_" + sob] = len(bids)
         else:
-            bids = [b for b in (B.add_prism(sobclip, *t, thickness=4.0, centered=True) for t in tri_world) if b is not None]
+            bids = [b for b in (B.add_prism(sobclip, *t, thickness=_sob_thk, centered=True) for t in tri_world) if b is not None]
         B.models.append({"surfaces": sids, "brushes": bids})
         kv = [("classname", "script_object"), ("model", "*%d" % len(B.models)),
-              ("targetname", ("ea_sobD_" if sob.endswith("_D") else "ea_sob_") + rec.name)]
+              ("targetname", ("ea_sobD_" if sob.endswith(("_D", "_d")) else "ea_sob_") + rec.name)]
         if piv != (0.0, 0.0, 0.0):
             kv.append(("origin", "%.1f %.1f %.1f" % piv))
         sob_ents.append(kv)
@@ -854,21 +1799,78 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                     # and stays there. The engine's fog is a ramp from farplane_bias to opaque at the far plane, so
                     # the far plane goes where the same slope would reach opaque, and farplane_maxfog (engine
                     # extension) stops the ramp at the record's most; the far plane then no longer culls.
-                    _st = _r.f(27)
-                    _st = _st * 48.0 if 0.0 <= _st < _far else 0.0
-                    sp["farplane"] = int(max(2400.0, min(16000.0, _st + (_far * 48.0 - _st) * 100.0 / _most)))
+                    # 0.7.17: the original's fog state read from its GPU at the opening is linear from 0 m to opaque at
+                    # 95 m in this colour: the start is word 26 (0.0) and the end word 28 (95.0); words 27 / 29 are
+                    # decoded below (0.7.50). The far plane does not cull, so the sky
+                    # and the fogged shapes beyond it are still drawn, as the original draws them.
+                    # 0.7.50 DECODED (AUDIT gap 10; DEFAULT.XBE 0x90a20 -> fog manager 0x18eb80 / 0x18ec40): words 26 / 28
+                    # are Start / End distance (m) and go to the GPU fog registers; words 27 / 29 are StartPercentage /
+                    # EndPercentage, x0.01 into the vertex-shader constant fogBlock = {start, end, 1 - EndPct, StartPct}
+                    # that the world (Moh3_Msh_Texture14) and skin shaders bind. Emulator stills (ref_xemu atmo/fogcap,
+                    # 2026-11-22): the ruined-city skyline 100-150 m out stays at 37-40 / 39-42 / 42-45 against fog
+                    # 50 / 56 / 63 = a near-black texel fogged 44 %, so the fog CAPS at EndPct (it is not opaque at 95 m).
+                    # The decoded curve is 18 % at Start rising to 44 % at End, flat beyond. The default (0.7.51) builds it as
+                    # the engine can: a ramp from Start to EndPct at End, held there by farplane_maxfog (the engine fog
+                    # has no floor at the eye, so the 18 % near the player is not reproduced). Not the default: it
+                    # removes the solid distance the user's U1 visibility decision rests on (see FIDELITY C46)
+                    # 0.7.51 (user rule 2026-11-22: it held frame rate) the decoded curve is the DEFAULT; EA_FOG_OPAQUE=1
+                    # builds the 0.7.17 curve (linear to opaque at the far distance, far plane = that distance)
+                    if os.environ.get("EA_FOG_OPAQUE") != "1":
+                        _st = _r.f(26)
+                        _st = _st * 48.0 if 0.0 <= _st < _far else 0.0
+                        sp["farplane"] = int(max(2400.0, min(16000.0, _st + (_far * 48.0 - _st) * 100.0 / _most)))
+                        if _most < 99.0:
+                            sp["farplane_maxfog"] = "%.3f" % (_most / 100.0)
+                    else:
+                        _st = _r.f(26)
+                        _st = _st * 48.0 if 0.0 <= _st < _far else 0.0
+                        sp["farplane"] = int(max(1200.0, min(16000.0, _far * 48.0)))
                     sp["farplane_color"] = "%.3f %.3f %.3f" % tuple(c / 255.0 for c in _col)
                     if _st > 1.0:
                         sp["farplane_bias"] = "%d" % _st
-                    if _most < 99.0:
-                        sp["farplane_maxfog"] = "%.3f" % (_most / 100.0)
-                        sp["farplane_cull"] = "0"
+                    sp["farplane_cull"] = "0"
                     stats["disc_fog"] = [sp["farplane"], sp["farplane_color"], sp.get("farplane_bias"), sp.get("farplane_maxfog")]
+                    # 0.7.25: the PVS reaches what the fog still lets through
+                    B.vis_radius = max(B.vis_radius, float(sp["farplane"]))
+                    stats["vis_radius"] = B.vis_radius
                 break
     ws = [("classname", "worldspawn"), ("message", f"{ {'fl': 'Frontline', 'ea': 'European Assault'}[game]} {level} (converted locally, converter {CONVERTER_VERSION})"),
           ("farplane", "0" if os.environ.get("FL_DEBUGCOLOR") else str(sp.get("farplane", 12000))), ("farplane_color", sp.get("farplane_color", "0.55 0.6 0.65")),
           ("ambientlight", os.environ.get("EA_AMBIENT", "12 14 17") if game == "ea" else "40 40 40")]
     ws += [(k, sp[k]) for k in ("farplane_bias", "farplane_maxfog", "farplane_cull") if k in sp]
+    if game == "ea" and os.environ.get("EA_CAPSULESTEP", "1") != "0":
+        # 0.7.45: the original's player is a capsule with no step-up routine (decode: ea_player_move_notes.md): the engine's
+        # capsule step rule (capsule-eng, sv_capsuleStep) keeps the highest step that fits under a low header and does not
+        # undo a step that lands on a steep face - the low "invisible walls" the user could jump but not walk over
+        ws.append(("hzm_capsulestep", "1"))
+    if game == "ea":
+        # [2026-11-22] the sky is nofog (0.7.18), so a blizzard / dust storm closed the ground fog under a clear sky.
+        # hzm_skystorm: the renderer (dawn-eng) fogs the sky by the share the fog has closed in from the map's own
+        # distance toward 1250 (wxextreme.scr's murk). Unknown to an older renderer, which ignores it.
+        ws.append(("hzm_skystorm", "1250"))
+    if game == "ea":
+        # the original's standing low mist as the engine's height mist (eafx.mist_key; tr_hzm_mist.c, user-approved 2026-11-13)
+        import eafx as _eafx
+        _mist = _eafx.mist_key(L.stream, X, level)
+        if _mist:
+            ws.append(("hzm_mist", _mist))
+            stats["hzm_mist"] = _mist
+            # [2026-11-16] far ground mist (ea_levels.json "mist_extra"): more boxes of the same mist, in its colour, drawn by
+            # the renderer as hzm_mist2.. (user: low fog to hide the black shapes of the distant buildings)
+            for _k, _mx in enumerate(flpack.spec(level, game).get("mist_extra") or ()):
+                if _k >= 3:
+                    break
+                _c = _mist.split()[8:11]
+                ws.append(("hzm_mist%d" % (_k + 2), "%.0f %.0f %.0f %.0f %.0f %.0f %.6f %.0f %s" % (
+                    *_mx["box"], *_mx["z"], float(_mx["density"]), float(_mx.get("edge", 500)), " ".join(_c))))
+                stats["hzm_mist_extra"] = _k + 1
+            # [2026-11-22, dawn, FIDELITY C44] the mist's morning colour / density factor: the renderer moves every mist box
+            # toward it by the dawn progress (1 - $world skyalpha; tr_hzm_mist.c, dawn-eng). Only with the dawn sky.
+            _dsp = flpack.spec(level, game).get("dawn") or {}
+            _dmist = _dsp.get("mist") if not os.environ.get("EA_NO_DAWN") and (_dsp.get("enabled", True) or os.environ.get("EA_DAWN") == "1") else None
+            if _dmist:
+                ws.append(("hzm_mist_dawn", "%.3f %.3f %.3f %.3f" % tuple(float(v) for v in _dmist)))
+                stats["hzm_mist_dawn"] = ws[-1][1]
     B.entity(ws)
     if game == "ea":
         # [eapolish] the Panzers' driving paths: each tank squad's SquadObjective points in order (the original orders
@@ -913,24 +1915,470 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         anchors = [X(r.pos) for r in _db.recs if r.cls in ("NPCSpawnPoint", "SquadObjective_New", "BasicTrigger",
                                                             "Player", "ICSPoint", "MMGPoint") and r.pos != (0.0, 0.0, 0.0)]
         cells = {}
+
+        def _levels(x, y, ztop, zbot):
+            # the distinct floor heights under (x, y), highest first (TriGrid.ground gives only the highest)
+            out_, top_ = [], ztop
+            while True:
+                g_ = grid.ground(x, y, top_, zbot)
+                if g_ is None:
+                    return out_
+                out_.append(g_)
+                top_ = g_ - 72.0
         for a in anchors:
             for gx in range(int((a[0] - 1600) // 160), int((a[0] + 1600) // 160) + 1):
                 for gy in range(int((a[1] - 1600) // 160), int((a[1] + 1600) // 160) + 1):
                     x, y = gx * 160 + 80, gy * 160 + 80
                     if (x - a[0]) ** 2 + (y - a[1]) ** 2 > 1600 ** 2:
                         continue
-                    g = grid.ground(x, y, a[2] + 160, a[2] - 260)
-                    if g is None:
-                        continue
-                    key = (gx, gy, int(g // 96))
-                    if key in cells:
-                        continue
-                    cells[key] = (x, y, g) if grid.box_free(x, y, g, lift=18.0, margin=2.0) else None
+                    # 0.7.6: every floor level under the column, not just the highest - a cellar's spawn points
+                    # got their nodes on the house floor above it ("couldn't find start node", the partisans never
+                    # left the basement)
+                    for g in _levels(x, y, a[2] + 160, a[2] - 260):
+                        key = (gx, gy, int(g // 96))
+                        if key in cells:
+                            continue
+                        cells[key] = (x, y, g) if grid.box_free(x, y, g, lift=18.0, margin=2.0) else None
         nodes = sorted(v for v in cells.values() if v)
-        for x, y, g in nodes[:3800]:
+        # fine pass (40u): stairs, corridors and doorways are narrower than the coarse grid's free standing spots;
+        # a fine node goes only where no node stands within 100u on its level, so open ground stays at 160u
+        _ng = {}
+        for v in nodes:
+            _ng.setdefault((int(v[0] // 128), int(v[1] // 128)), []).append(v)
+
+        def _has_near(x, y, g, r=100.0):
+            for ix in (-1, 0, 1):
+                for iy in (-1, 0, 1):
+                    for q in _ng.get((int(x // 128) + ix, int(y // 128) + iy), ()):
+                        if (q[0] - x) ** 2 + (q[1] - y) ** 2 < r * r and abs(q[2] - g) < 72 \
+                                and _walk((x, y, g), q):
+                            return True
+            return False
+
+        _wm = [2.0]        # hull margin of the straight-walk test (the 4u collision slabs)
+
+        def _walk(p_, q_):
+            # 0.7.7: the node hull can walk p -> q in a straight line (every 16u: ground within an 18u step up,
+            # free standing room). A near node behind a pillar, a wall or a kerb taller than a step is no link.
+            import math as _m
+            n_ = max(1, int(_m.hypot(q_[0] - p_[0], q_[1] - p_[1]) / 16.0))
+            z_ = p_[2]
+            for k_ in range(1, n_ + 1):
+                x_ = p_[0] + (q_[0] - p_[0]) * k_ / n_
+                y_ = p_[1] + (q_[1] - p_[1]) * k_ / n_
+                # 0.7.15: a step up of at most 17u (was 20): the engine's AI climbs 18u, and a 19-20u pew, kerb or
+                # rubble edge linked nodes here that the engine never links (whole node groups cut off)
+                g_ = grid.ground(x_, y_, z_ + 17.0, z_ - 30.0)
+                if g_ is None or not grid.box_free(x_, y_, g_, lift=18.0, margin=_wm[0]):
+                    return False
+                z_ = g_
+            return abs(z_ - q_[2]) < 20.0
+        fine, seen_f = [], set()
+        for a in anchors:
+            for gx in range(int((a[0] - 640) // 40), int((a[0] + 640) // 40) + 1):
+                for gy in range(int((a[1] - 640) // 40), int((a[1] + 640) // 40) + 1):
+                    if (gx, gy) in seen_f:
+                        continue
+                    seen_f.add((gx, gy))
+                    x, y = gx * 40 + 20, gy * 40 + 20
+                    for g in _levels(x, y, a[2] + 160, a[2] - 260):
+                        if _has_near(x, y, g) or not grid.box_free(x, y, g, lift=24.0, margin=2.0):
+                            continue
+                        fine.append((x, y, g))
+                        _ng.setdefault((int(x // 128), int(y // 128)), []).append((x, y, g))
+        stats["pathnodes_fine"] = len(fine)
+        nodes = sorted(nodes + fine)
+        if not os.environ.get("EA_NO_BRIDGE"):
+            # 0.7.8 bridges: a node is only useful if the engine can LINK it (a straight hull walk to another node).
+            # The partisan leader's corner of the cellar had one node, hemmed in by a pillar, a low wall and a
+            # table: the engine took it as his start node and every order ended "unreachable path". Nodes are
+            # grouped by straight-walk links; each group cut off from the rest gets a chain of 40u nodes walked
+            # around the obstacle to the nearest other group. A group of one or two that cannot be bridged is
+            # dropped (it only ever captured men standing near it).
+            import math as _m
+            from collections import deque as _dq
+            _par = {}
+
+            def _find(a_):
+                while _par.get(a_, a_) != a_:
+                    _par[a_] = _par.get(_par[a_], _par[a_])
+                    a_ = _par[a_]
+                return a_
+
+            def _link(p_, q_):
+                return abs(p_[2] - q_[2]) < 72.0 and _walk(p_, q_) and _walk(q_, p_)
+
+            def _near(p_, r_):
+                bx_, by_, k_ = int(p_[0] // 128), int(p_[1] // 128), int(r_ // 128) + 1
+                for ix_ in range(-k_, k_ + 1):
+                    for iy_ in range(-k_, k_ + 1):
+                        for q_ in _ng.get((bx_ + ix_, by_ + iy_), ()):
+                            if q_ != p_ and (q_[0] - p_[0]) ** 2 + (q_[1] - p_[1]) ** 2 < r_ * r_:
+                                yield q_
+            for p_ in nodes:
+                for q_ in _near(p_, 240.0):
+                    if q_ > p_ and _find(p_) != _find(q_) and _link(p_, q_):
+                        _par[_find(p_)] = _find(q_)
+            _comps = {}
+            for p_ in nodes:
+                _comps.setdefault(_find(p_), []).append(p_)
+            _groups = sorted(_comps.values(), key=len)
+            stats["pathnode_groups"] = len(_groups)
+            _added, _dropped, _left = [], set(), 0
+            _offs0 = ((0, 0),)
+            _offs9 = ((0, 0), (3, 0), (-3, 0), (6, 0), (-6, 0), (9, 0), (-9, 0), (0, 3), (0, -3), (0, 6), (0, -6), (0, 9), (0, -9))
+            _nm = [0]
+
+            def _rounds():
+                # a bridge joins a group to ANY other group, so one round can leave a cluster of joined groups still
+                # cut off from the main one (the church: 85 nodes joined to a 16-node neighbour, nothing more).
+                # The groups are recomputed and tried again until a round joins nothing.
+                grp_ = _groups
+                fail_ = set()
+                for _r in range(8):
+                    n0_ = _nm[0]
+                    for m_ in grp_[:-1]:
+                        k_ = (m_[0], len(m_))
+                        if m_[0] not in _dropped and k_ not in fail_:
+                            n1_ = _nm[0]
+                            yield m_
+                            if _nm[0] == n1_:
+                                fail_.add(k_)       # unchanged groups are not tried again
+                    if _nm[0] == n0_:
+                        return
+                    cm_ = {}
+                    for p_ in nodes + _added:
+                        if p_ not in _dropped:
+                            cm_.setdefault(_find(p_), []).append(p_)
+                    grp_ = sorted(cm_.values(), key=len)
+            for members_ in _rounds():
+                rc_ = _find(members_[0])
+                for pitch_, offs_, lim_ in ((40, _offs0, 2000), (20, _offs9, 4000)):
+                    mg_ = 2.0
+                    prev_ = {m_: None for m_ in members_}
+                    keys_ = {(m_[0], m_[1], int(m_[2] // 24)) for m_ in members_}
+                    q_ = _dq(members_)
+                    hit_, nexp_ = None, 0
+                    while q_ and nexp_ < len(members_) + lim_ and hit_ is None:
+                        c_ = q_.popleft()
+                        nexp_ += 1
+                        if prev_[c_] is not None:
+                            for o_ in _near(c_, 150.0):
+                                if o_ not in prev_ and _find(o_) != rc_ and _link(c_, o_):
+                                    hit_ = (c_, o_)
+                                    break
+                            if hit_:
+                                break
+                        bx_ = _m.floor(c_[0] / pitch_) * pitch_ + pitch_ // 2
+                        by_ = _m.floor(c_[1] / pitch_) * pitch_ + pitch_ // 2
+                        for dx_ in (-pitch_, 0, pitch_):
+                            for dy_ in (-pitch_, 0, pitch_):
+                                x_, y_ = bx_ + dx_, by_ + dy_
+                                # the second pass lets a cell shift up to 9u along x or y: a 36u doorway passes the hull only
+                                # within a few units of its centre line
+                                for ox_, oy_ in offs_:
+                                    g_ = grid.ground(x_ + ox_, y_ + oy_, c_[2] + 24.0, c_[2] - 60.0)
+                                    if g_ is None:
+                                        continue
+                                    k_ = (x_, y_, int(g_ // 24))
+                                    if k_ in keys_:
+                                        break
+                                    if not grid.box_free(x_ + ox_, y_ + oy_, g_, lift=24.0, margin=mg_):
+                                        continue
+                                    s_ = (x_ + ox_, y_ + oy_, g_)
+                                    if s_ in prev_ or not _link(c_, s_):
+                                        continue
+                                    keys_.add(k_)
+                                    prev_[s_] = c_
+                                    q_.append(s_)
+                                    break
+                    if hit_ is not None:
+                        break
+                if hit_ is None:
+                    _wm[0] = 2.0
+                if hit_ is None:
+                    if len(members_) <= 2:
+                        _dropped.update(members_)
+                    else:
+                        _left += 1
+                    continue
+                c_ = hit_[0]
+                chain_ = [hit_[1]]
+                while c_ is not None:
+                    chain_.append(c_)
+                    c_ = prev_[c_]
+                # chain_: the far group's node, the walked cells, the member the walk left from; a 20u walk is
+                # thinned to the farthest cells that still link (the engine refuses nodes packed too tight)
+                i_ = 0
+                while i_ < len(chain_) - 1:
+                    j_ = i_ + 1
+                    if pitch_ < 40:
+                        while j_ + 1 < len(chain_) and _m.hypot(chain_[j_ + 1][0] - chain_[i_][0], chain_[j_ + 1][1] - chain_[i_][1]) < 150.0 \
+                                and _link(chain_[i_], chain_[j_ + 1]):
+                            j_ += 1
+                    c_ = chain_[j_]
+                    if j_ < len(chain_) - 1:
+                        _added.append(c_)
+                        _ng.setdefault((int(c_[0] // 128), int(c_[1] // 128)), []).append(c_)
+                        _par[c_] = rc_
+                    i_ = j_
+                _wm[0] = 2.0
+                _par[rc_] = _find(hit_[1])
+                _nm[0] += 1
+            nodes = sorted([v for v in nodes if v not in _dropped] + _added)
+            # 0.7.29: nodes the ENGINE never links to the main graph (ea_pathdrop.json, generated by
+            # islandsweep.py from the .pth the engine wrote for the previous build, the way lip_steps come from the
+            # lip sweep): groups the main graph cannot reach or that cannot reach it, with no place an AI is put or
+            # sent (spawn, pose, squad objective, MMG, ICS, scene) on their floor within 160u. Nobody starts or is
+            # sent there; their nodes only captured goals beside them (the meeting house's sealed ground floor over
+            # the partisan cellar took the squad's follow goals: every one ended "unreachable path"). Without them the
+            # engine snaps such a goal to a node it can reach. The converter's own walk test (_walk) is not the
+            # engine's: it joined these groups, so only the engine's graph can say which they are.
+            _dp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ea_pathdrop.json")
+            _drop = (json.load(open(_dp)).get(level, []) if os.path.exists(_dp) else []) if os.environ.get("EA_KEEP_ISLANDS") != "1" else []
+            _dg = {}
+            for d_ in _drop:
+                _dg.setdefault((int(d_[0] // 64), int(d_[1] // 64)), []).append(d_)
+
+            def _isdrop(p_):
+                bx_, by_ = int(p_[0] // 64), int(p_[1] // 64)
+                for ix_ in (-1, 0, 1):
+                    for iy_ in (-1, 0, 1):
+                        for d_ in _dg.get((bx_ + ix_, by_ + iy_), ()):
+                            if abs(d_[0] - p_[0]) < 3.0 and abs(d_[1] - p_[1]) < 3.0 and abs(d_[2] - p_[2]) < 48.0:
+                                return True
+                return False
+            _iso = {v for v in nodes if _isdrop(v)} if _drop else set()
+            nodes = [v for v in nodes if v not in _iso]
+            _left = len({_find(p_) for p_ in nodes}) - 1
+            stats["pathnode_bridges"] = {"added": len(_added), "dropped": len(_dropped), "groups_left": _left,
+                                         "islands_dropped": len(_iso), "islands_listed": len(_drop)}
+        # ---- extra trees (ea_extratrees.json, user-approved 2026-11-13): stock 3D trees filling the bare fringes,
+        # out of the play space. Kept off: every path node (the AI's walkable lattice around its spawn points,
+        # objectives, triggers and the player start) by route_margin, the AI/objective anchors, the mounted guns'
+        # fields of fire, the smart objects (railgun, tower, bridge, dump, church pieces), walls/fences, roofs and
+        # second floors, slopes, and any ground the disc's own trees do not stand on (roads, ice, yards).
+        _xp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ea_extratrees.json")
+        _xs = json.load(open(_xp)).get(level) if os.path.exists(_xp) else None
+        if _xs and _xs.get("enabled", True) and not os.environ.get("EA_NO_EXTRATREES"):
+            spec_ = _xs
+            # ground texture under each render cell (highest up-facing triangle)
+            _ft = {}
+            for m in meshes:
+                if not m["tris"] or not m["tex"]:
+                    continue
+                _k = str(m["tex"]).replace(f"{level}_ART", "").replace(".cpt", "").replace("@", "_").strip("_").split("#")[0]
+                P_ = [X(v) for v in m["verts"]]
+                for a, b, c in m["tris"]:
+                    n_ = face_normal(P_[a], P_[b], P_[c])
+                    if not n_ or abs(n_[2]) < 0.8:
+                        continue
+                    cz = (P_[a][2] + P_[b][2] + P_[c][2]) / 3
+                    for q_ in (P_[a], P_[b], P_[c], ((P_[a][0] + P_[b][0] + P_[c][0]) / 3, (P_[a][1] + P_[b][1] + P_[c][1]) / 3, cz)):
+                        kk = (int(q_[0] // 64), int(q_[1] // 64))
+                        if kk not in _ft or _ft[kk][0] < cz:
+                            _ft[kk] = (cz, _k)
+            # the ground the disc's own trees stand on
+            _tc = {}
+            for m in meshes:
+                if not m["tex"]:
+                    continue
+                _k = str(m["tex"]).replace(f"{level}_ART", "").replace(".cpt", "").replace("@", "_").strip("_").split("#")[0]
+                if _k not in spec_["learn_from"]:
+                    continue
+                P_ = [X(v) for v in m["verts"]]
+                zmin = min(v[2] for v in P_)
+                for v in P_:
+                    if v[2] < zmin + 24:
+                        f_ = _ft.get((int(v[0] // 64), int(v[1] // 64)))
+                        if f_ and abs(f_[0] - v[2]) < 32:
+                            _tc[f_[1]] = _tc.get(f_[1], 0) + 1
+            _tot = sum(_tc.values()) or 1
+            _okg = {k for k, v in _tc.items() if v >= float(spec_.get("ground_min_share", 0.03)) * _tot
+                    and k not in spec_.get("ground_exclude", [])}
+            stats["extratrees_ground"] = sorted(_okg)
+            # what to keep clear of
+            _ng2 = {}
+            for v in nodes:
+                _ng2.setdefault((int(v[0] // 256), int(v[1] // 256)), []).append(v)
+            rm = float(spec_.get("route_margin", 256))
+            _anch = [(X(r.pos), float(spec_["mg_margin"] if r.cls == "MMGPoint" else spec_["anchor_margin"]))
+                     for r in _db.recs if r.cls in ("NPCSpawnPoint", "SquadObjective_New", "BasicTrigger", "Player",
+                                                    "ICSPoint", "MMGPoint") and r.pos != (0.0, 0.0, 0.0)]
+            _anch += [(X(r_.pos), float(spec_["setpiece_margin"])) for r_, _s, _m in sob_static + sob_dyn]
+            _have = [(sm[1][0], sm[1][1]) for sm in B.static_models]
+            _hg = {}
+            for h_ in _have:
+                _hg.setdefault((int(h_[0] // 128), int(h_[1] // 128)), []).append(h_)
+
+            # [2026-11-15] view_clear: vista cones the original leaves open (the far-fires vantage, ref_xemu atmo
+            # far_*c) get no extra trees, so the added clumps never stand between the eye and the burning skyline
+            _vc = [(float(v["eye"][0]), float(v["eye"][1]), float(v["yaw"][0]), float(v["yaw"][1]), float(v["dist"]))
+                   for v in spec_.get("view_clear", [])]
+
+            def _clear(x, y):
+                for ex_, ey_, y0_, y1_, d_ in _vc:
+                    if (x - ex_) ** 2 + (y - ey_) ** 2 < d_ * d_ and                             y0_ <= math.degrees(math.atan2(y - ey_, x - ex_)) <= y1_:
+                        return False
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        for q_ in _ng2.get((int(x // 256) + dx, int(y // 256) + dy), ()):
+                            if (q_[0] - x) ** 2 + (q_[1] - y) ** 2 < rm * rm:
+                                return False
+                for q_, r_ in _anch:
+                    if (q_[0] - x) ** 2 + (q_[1] - y) ** 2 < r_ * r_:
+                        return False
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        for q_ in _hg.get((int(x // 128) + dx, int(y // 128) + dy), ()):
+                            if (q_[0] - x) ** 2 + (q_[1] - y) ** 2 < float(spec_["spacing"]) ** 2:
+                                return False
+                return True
+
+            _rej = {}
+
+            def _no(k):
+                _rej[k] = _rej.get(k, 0) + 1
+
+            # the drawn ground the disc's trees stand on, as exact triangles (the fringe toward the fog line often has
+            # no collision at all: nobody was meant to walk there)
+            _rt = []
+            for m in meshes:
+                if not m["tris"] or not m["tex"]:
+                    continue
+                _k = str(m["tex"]).replace(f"{level}_ART", "").replace(".cpt", "").replace("@", "_").strip("_").split("#")[0]
+                if _k not in _okg:
+                    continue
+                P_ = [X(v) for v in m["verts"]]
+                for a, b, c in m["tris"]:
+                    n_ = face_normal(P_[a], P_[b], P_[c])
+                    if n_ and abs(n_[2]) >= 0.8:
+                        _rt.append((P_[a], P_[b], P_[c]))
+            rgrid = flgeom.TriGrid(_rt)
+
+            def _ground_ok(x, y):
+                f_ = _ft.get((int(x // 64), int(y // 64)))
+                if not f_ or f_[1] not in _okg:
+                    return _no("ground_tex")
+                g0 = rgrid.ground(x, y, f_[0] + 64.0, f_[0] - 64.0)
+                if g0 is None:
+                    return _no("ground_tex")
+                # anything solid over the drawn ground (a roof, a bridge, a ledge): no tree
+                if grid.ground(x, y, g0 + 900.0, g0 + 24.0) is not None:
+                    return _no("roof")
+                zs = []
+                for ox, oy in ((64, 0), (-64, 0), (0, 64), (0, -64), (14, 14), (-14, -14), (14, -14), (-14, 14)):
+                    g_ = rgrid.ground(x + ox, y + oy, g0 + 120.0, g0 - 120.0)
+                    if g_ is None:
+                        return _no("edge")
+                    zs.append(g_)
+                if max(zs + [g0]) - min(zs + [g0]) > float(spec_.get("max_rise", 36)):
+                    return _no("slope")
+                if _wall_near(x, y, g0, float(spec_.get("wall_margin", 96)), 400.0):
+                    return _no("wall")
+                # the trunk's foot on the lowest ground under it: never a floating root on a slope
+                return min([g0] + zs[4:])
+
+            def _h(i, j, k=0):
+                return ((i * 73856093) ^ (j * 19349663) ^ (k * 83492791)) & 0xFFFFFF
+            xs_ = [_r[0] * 64 for _r in _ft]
+            ys_ = [_r[1] * 64 for _r in _ft]
+            cell = float(spec_.get("cell", 128))
+            cands = []
+            for gx in range(int(min(xs_) // cell), int(max(xs_) // cell) + 1):
+                for gy in range(int(min(ys_) // cell), int(max(ys_) // cell) + 1):
+                    hh = _h(gx, gy)
+                    x = gx * cell + (hh & 0xFF) / 255.0 * cell
+                    y = gy * cell + ((hh >> 8) & 0xFF) / 255.0 * cell
+                    cands.append((hh, x, y))
+            cands.sort()
+            hmin, hmax = spec_["height_range"]
+            n_x = n_tr = 0
+            cl_ = []
+            for hh, x, y in cands:
+                if n_x >= int(spec_["max"]):
+                    break
+                if any((c_[0] - x) ** 2 + (c_[1] - y) ** 2 < float(spec_["cluster_gap"]) ** 2 for c_ in cl_):
+                    continue
+                if not _clear(x, y):
+                    _no("play_space")
+                    continue
+                if _ground_ok(x, y) is None:
+                    continue
+                cl_.append((x, y))
+                # a natural clump around the seed: 2..6 trees within cluster_radius, spaced
+                want = 2 + (hh >> 16) % 5
+                for t_ in range(want * int(spec_.get("tries", 8))):
+                    if want <= 0 or n_x >= int(spec_["max"]):
+                        break
+                    h2 = _h(int(x), int(y), t_ + 1)
+                    if t_ == 0:
+                        px, py = x, y
+                    else:
+                        ang = (h2 & 0x3FF) / 1024.0 * 2 * math.pi
+                        rr = float(spec_["cluster_radius"]) * (0.3 + 0.7 * ((h2 >> 10) & 0xFF) / 255.0)
+                        px, py = x + rr * math.cos(ang), y + rr * math.sin(ang)
+                    if not _clear(px, py):
+                        continue
+                    gz = _ground_ok(px, py)
+                    if gz is None:
+                        continue
+                    ht = hmin + (hmax - hmin) * ((h2 >> 18) & 0x3F) / 63.0
+                    sc = ht / float(spec_["model_height"])
+                    # the swapped trees' median light (already dimmed); without them the level median, dimmed
+                    rgb = (tuple(sorted(c[k] for c in _tree_rgbs)[len(_tree_rgbs) // 2] for k in range(3)) if _tree_rgbs
+                           else _tree_rgb(spec_, med_light))
+                    n_tr += _place_tree(spec_, px, py, gz, sc, rgb, (h2 >> 4) % 360)
+                    _hg.setdefault((int(px // 128), int(py // 128)), []).append((px, py))
+                    n_x += 1
+                    want -= 1
+            stats["extratrees"] = {"trees": n_x, "clusters": len(cl_), "trunks": n_tr, "tris": n_x * int(spec_.get("tris", 160)), "seed_rejects": _rej}
+        # 0.7.55 (decode audit gap 2): the ORIGINAL's navigation (eanav.py: the area navmesh chunk 0x99503409 and the
+        # 882 cover rigs) replaces the generated lattice above as the AI's path nodes: nodes on its portals and inside
+        # its polygons, a crossing pair where our collision denies a portal, and cover nodes from the rigs. The lattice
+        # still runs first (the extra trees keep off it, so their layout is unchanged). EA_NAV_GEN=1 = the old graph.
+        _ea_cov = []
+        if game == "ea" and not os.environ.get("EA_NAV_GEN"):
+            import eanav
+            _nn, _ea_cov, _nst = eanav.build(L.stream, X, grid)
+            _rep, _rst = eanav.repair_portals(L.stream, X, grid, _nn + [c[:3] for c in _ea_cov])
+            # 0.7.56: narrow crossings (the partisan cellar stair) get a straight chain the engine's body fits
+            _ch, _cst = eanav.chain_repair(L.stream, X, grid, _rst.get("unrepaired_pairs", []))
+            _rep = _rep + _ch
+            _have = {(round(q[0]), round(q[1])) for q in _nn + _rep}
+            # borrowing stays at EVERY portal the pairs did not cross: a chain alone left the raised building cut off
+            _bor = [q for q in eanav.borrow(L.stream, X, nodes, _rst["unrepaired"]) if (round(q[0]), round(q[1])) not in _have]
+            _rst["chained"] = _cst["chains"]
+            stats["eanav"] = dict(_nst, portals=_rst["portals"], portals_linked=_rst["linked"],
+                                  portals_repaired=_rst["repaired"], portals_unrepaired=_rst["unrepaired"],
+                                  portals_chained=_rst["chained"], gen_borrowed=len(_bor), gen_lattice_replaced=len(nodes))
+            print("eanav:", stats["eanav"])
+            nodes = [tuple(float(v) for v in q) for q in _nn + _rep + _bor]
+        # a path node a trunk box would hold inside the AI's hull is dropped (the AI paths around the trunk)
+        _tg = {}
+        for t_ in _trunks:
+            _tg.setdefault((int(t_[0] // 128), int(t_[1] // 128)), []).append(t_)
+        _nodes2 = []
+        for x, y, g in nodes:
+            if any(abs(t_[0] - x) < t_[3] + 18 and abs(t_[1] - y) < t_[3] + 18 and abs(t_[2] - g) < 64
+                   for dx in (-1, 0, 1) for dy in (-1, 0, 1) for t_ in _tg.get((int(x // 128) + dx, int(y // 128) + dy), ())):
+                continue
+            _nodes2.append((x, y, g))
+        stats["pathnodes_in_trunk_dropped"] = len(nodes) - len(_nodes2)
+        spec_nodes_extra = [tuple(float(v) for v in q) for q in flpack.spec(level, game).get("path_nodes_extra", [])] if game == "ea" else []
+        stats["pathnodes_extra"] = len(spec_nodes_extra)
+        nodes = _nodes2
+        # 0.7.27 (EA) per-level extra path nodes (ea_levels.json "path_nodes_extra", map units, floor height): the
+        # node lattice skipped the partisan cellar's stair foot (no node between -553 on the stair and the cellar
+        # floor): every actor in the cellar got "unreachable path" - the leader, the partisans, the follow squad
+        nodes = list(spec_nodes_extra) + nodes
+        for x, y, g in nodes[:3800 - len(_ea_cov)]:
             kept.append((x, y, g))
             B.entity([("classname", "info_pathnode"), ("origin", f"{x:.0f} {y:.0f} {g + 16:.0f}")])
-        stats["pathnodes"] = min(len(nodes), 3800)
+        for x, y, g, fl_, yw_ in _ea_cov:      # eanav cover nodes (corner / crate / cover), facing per the rig
+            B.entity([("classname", "info_pathnode"), ("origin", f"{x:.0f} {y:.0f} {g + 16:.0f}"),
+                      ("spawnflags", str(fl_)), ("angles", f"0 {yw_:.0f} 0")])
+        stats["pathnodes"] = min(len(nodes), 3800 - len(_ea_cov)) + len(_ea_cov)
         kept = []          # not the coop spawn ring source below (that stays around the player start)
     for n in L.navpoints():
         p = X(n["pos"])
@@ -950,7 +2398,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         import eapack
         o = eapack.find_object(L, sp["objects"]["start"], X, grid, zrange_m)
         if o:
-            player = {"pos": tuple(o["pos"]), "strs": ["Player"]}
+            player = {"pos": tuple(o["pos"]), "strs": ["Player"], "yaw": o.get("yaw")}
     if player is None and sp.get("start"):
         player = {"pos": tuple(sp["start"]), "strs": ["Player"]}
     if player and not kept:
@@ -977,6 +2425,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         far = max(kept, key=lambda q: (q[0] - ps[0]) ** 2 + (q[1] - ps[1]) ** 2)
         for i, q in enumerate(nearest(ps, 8)):
             yaw = math.degrees(math.atan2(-q[1], -q[0])) % 360
+            if game == "ea" and player.get("yaw") is not None:     # the original's own start facing (row 1)
+                yaw = (player["yaw"] + 90) % 360
             for cls in (("info_player_start",) if i == 0 else ()) + ("info_player_deathmatch", "info_player_allied"):
                 B.entity([("classname", cls), ("origin", f"{q[0]:.0f} {q[1]:.0f} {q[2] + 40:.0f}"), ("angle", f"{yaw:.0f}")])
         for q in nearest(far, 8):
@@ -993,16 +2443,120 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             _s["verts"] = [v[:3] + ((int(v[3][0] * _k + 0.5), int(v[3][1] * _k + 0.5), int(v[3][2] * _k + 0.5), v[3][3]),) + tuple(v[4:])
                            for v in _s["verts"]]
         stats["world_gain"] = round(1.0 / _k, 3)
+        # 0.7.51 (user 2026-11-22: "The church is also extremely dark inside"): per-interior world light gain, by the
+        # original's IrradianceVolumeTrigger boxes (eazones.irrad_box), from ea_levels "interior_gain" {volume name: g};
+        # EA_INTERIOR_GAIN="NAME=g,NAME=g" overrides (tests). Measured against the emulator's nave stills (ref_xemu
+        # atmo/interiors, the same spot): FIDELITY C52
+        _ig = dict(flpack.spec(level, game).get("interior_gain", {}))
+        if os.environ.get("EA_INTERIOR_GAIN"):
+            _ig = {kv.split("=")[0]: float(kv.split("=")[1]) for kv in os.environ["EA_INTERIOR_GAIN"].split(",") if "=" in kv}
+        if _ig:
+            import eadb as _eadbg
+            import eazones as _ezg
+            _vols = [(r.name, _ezg.irrad_box(r, X)) for r in _eadbg.DB(L.stream).of("IrradianceVolumeTrigger") if r.name in _ig]
+            _nv = 0
+            for _s in B.surfaces:
+                _vv = []
+                for v in _s["verts"]:
+                    g = next((_ig[n] for n, bx in _vols if _ezg.inside(bx, v[0])), None)
+                    if g:
+                        _nv += 1
+                        v = v[:3] + ((min(255, int(v[3][0] * g + 0.5)), min(255, int(v[3][1] * g + 0.5)),
+                                      min(255, int(v[3][2] * g + 0.5)), v[3][3]),) + tuple(v[4:])
+                    _vv.append(v)
+                _s["verts"] = _vv
+            stats["interior_gain"] = {"volumes": {n: _ig[n] for n, _b in _vols}, "verts": _nv}
         # models take their light from a grid written out of the same vertex colours (see flbsp._light_grid)
         B.grid_light = float(os.environ.get("EA_ENT_LIGHT", "1.0"))
         stats["ent_light_gain"] = B.grid_light
+        # [bloommix 2026-11-15] the original's interior irradiance volumes: models inside take the interior's own baked
+        # light (eazones.light_volumes; AUDIT F5). EA_LIGHT_VOLUMES=0 restores the plain grid.
+        if os.environ.get("EA_LIGHT_VOLUMES", "1") != "0":
+            import eadb as _eadbz
+            import eazones
+            B.light_volumes = eazones.light_volumes(_eadbz.DB(L.stream), X)
+            stats["light_volumes"] = len(B.light_volumes)
+            # 0.7.48 (EA) the original lights characters from its baked irradiance probes (eairrad; code decode
+            # 2026-11-17), not the world's vertex light: a column inside an IrradianceVolumeTrigger (the smallest one
+            # holding it: the interiors inside the level-wide EXT_00) takes that volume's probe blend at that spot (mean
+            # irradiance, a texture multiplier) x EA_IRRAD_GAIN, and the disc characters' shaders read the grid
+            # directly (eachar, rgbGen lightingGrid). EA_IRRAD=0 = the vertex mean
+            if os.environ.get("EA_IRRAD", "1") != "0":
+                import eairrad
+                pv = eairrad.volumes(L.stream)
+                B.probe_volumes = []
+                # the original's bloom ADDS k x blur(S) over the whole frame, characters included (code decode F4); our
+                # world is matched to its final frames (the add already in), our post mix is renormalised and so keeps
+                # a character at the probe's pre-bloom level: the character light takes the add's share instead,
+                # 1 + k x 0.5 (a face's blur is about half its own level against the room; cellar check 2026-11-22: three
+                # emulator spots within ~10 %). k from the volume's bloom: interiors the door strips' level, exteriors
+                # the level-wide record's (eazones.bloom_mix's k). EA_IRRAD_BLOOMSHARE=0 = the bare probe
+                _bl = _eadbz.DB(L.stream).of("BloomTrigger")
+                _glb = [r for r in _bl if r.u(22) == 1]
+                _out_lv = eazones._bloom_level(_glb[0]) if _glb else 135
+                _in_lv = max([eazones._bloom_level(r) for r in _bl if r.u(22) != 1] or [_out_lv])
+                _lev = _glb[0].u(24) if _glb else 1
+                _share = float(os.environ.get("EA_IRRAD_BLOOMSHARE", "0.5"))
+
+                def _kfac(lv):
+                    m = eazones.bloom_mix(lv, _lev)
+                    return 1.0 + _share * (m / (1.0 - m))             # k = m / (1 - m)
+                stats["irradiance_char_factor"] = [round(_kfac(_in_lv), 3), round(_kfac(_out_lv), 3)]
+                for _r in _eadbz.DB(L.stream).of("IrradianceVolumeTrigger"):
+                    if _r.u(22) not in pv:       # interiors and exteriors alike: every character is lit by a probe set
+                        continue
+                    _nodes, _tris, _sc = pv[_r.u(22)]
+                    _mn = [(X((nx, ny, 0.0))[0], X((nx, ny, 0.0))[1], nc) for nx, ny, nc in _nodes]
+                    B.probe_volumes.append((eazones.irrad_box(_r, X), (_mn, _tris, _sc), _r.name,
+                                            _kfac(_in_lv if "_INT_" in _r.name else _out_lv)))
+                # the probe is a texture multiplier, as the world's baked vertex colour is: both are written divided by
+                # the renderer's world gain (EA_WORLD_GAIN; the entity light path takes the same r_mapOverBright gain,
+                # gl2 tr_image.c overbrightMult), so a character takes E x texture as on the disc (shader x1, DECODE.md)
+                B.probe_gain = float(os.environ.get("EA_IRRAD_GAIN", str(255.0 / float(os.environ.get("EA_WORLD_GAIN", "2.83")))))
+                stats["irradiance_volumes"] = len(B.probe_volumes)
+                stats["irradiance_gain"] = B.probe_gain
     import flvis
-    B.vis_occluders = flvis.occluders([(X(vs[a]), X(vs[b]), X(vs[c])) for _, vs, ts in coll for a, b, c, _f in ts])
+    # 0.7.24 (EA) the PVS occluders are walls you cannot see through: the original's blocker volumes (collision type
+    # 0, invisible) are left out. As occluders they cut whole clusters out of sight from behind a trench lip or a
+    # field edge: user 2026-11-12, textures popping crossing the bridge, the railgun and enemies vanishing in the
+    # distance, a Panzer without its turret until he came close.
+    B.vis_occluders = flvis.occluders([(X(vs[a]), X(vs[b]), X(vs[c])) for _, vs, ts in coll for a, b, c, _f in ts
+                                       if not (game == "ea" and _f == 0)])
     bsp_path = out_pk3 + ".bsp.tmp"
+    # The engine caches the linked path graph in <home>/maps/<map>.pth and reuses it while the worldspawn "map_time"
+    # matches (its file-date test is a stub). Converted maps carried no map_time, so a re-converted map kept the
+    # FIRST conversion's node graph for ever: node and collision fixes never reached the AI. map_time is now a hash
+    # of the entities and the collision brushes, so any change to either rebuilds the graph.
+    import hashlib as _hl
+    _mt = _hl.sha1(repr(B.entities).encode("utf-8", "replace"))
+    _mt.update(repr([b_["bounds"] for b_ in B.brushes]).encode())
+    B.entities[0].append(("map_time", _mt.hexdigest()[:16]))
     info = B.write(bsp_path)
+    if getattr(B, "probe_report", None):
+        stats["irradiance_report"] = {n: (r[0], [round(v / r[0], 1) for v in r[1]], [round(v / r[0], 1) for v in r[2]])
+                                      for n, r in B.probe_report.items()}
     with open(bsp_path, "rb") as f:
         files[f"maps/{mapname}.bsp"] = f.read()
     os.remove(bsp_path)
+    if _skp:
+        # the skyline is drawn fog-free, as the original draws its horizon (nofog is a stage keyword)
+        for _i, _sl in enumerate(shader_lines):
+            for _k2 in _skp["keys"]:
+                if _sl.startswith(tdir + _k2 + "\n") and "nofog" not in _sl:
+                    shader_lines[_i] = _sl.replace("\t\trgbGen vertex\n", "\t\trgbGen vertex\n\t\tnofog\n", 1)
+                # soft: the original's skyline is a soft, low-contrast silhouette that nearly merges with the glow -
+                # the cards draw a blurred, flattened copy of their texture (blur px, contrast kept)
+                _sf = _skp.get("soft")
+                if _sf and _sl.startswith(tdir + _k2 + "\n") and (tdir + _k2 + ".tga") in files:
+                    from PIL import Image as _I, ImageFilter as _F
+                    import numpy as _np
+                    _im = _I.open(io.BytesIO(files[tdir + _k2 + ".tga"])).convert("RGBA")
+                    _a = _np.asarray(_im.filter(_F.GaussianBlur(float(_sf.get("blur", 1.5)))), _np.float32)
+                    _m = _a[:, :, :3].reshape(-1, 3).mean(0)
+                    _a[:, :, :3] = _m + (_a[:, :, :3] - _m) * float(_sf.get("contrast", 0.6))
+                    _b = io.BytesIO(); _I.fromarray(_np.clip(_a, 0, 255).astype(_np.uint8), "RGBA").save(_b, "TGA")
+                    files[tdir + _k2 + "_soft.tga"] = _b.getvalue()
+                    shader_lines[_i] = shader_lines[_i].replace("map " + tdir + _k2 + ".tga", "map " + tdir + _k2 + "_soft.tga")
     files[f"scripts/{game}_{level}.shader"] = "".join(shader_lines).encode()
     if game == "ea":
         import eapack     # EA: level data script from the disc's object DB + strings (audio: separate step)
@@ -1010,6 +2564,55 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         dk = f"maps/coop_ea_{level}_data.scr"
         if sob_static or sob_dyn:      # [eapolish] the smart objects are real geometry: the script drops its stand-ins
             files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", b"\tlevel.ea_sob = 1\n\tlevel.ea_data_ok = 1")
+        if stats.get("dawn_layers"):  # [2026-11-22] the sky carries the dawn layers: coop_mod/eadawn.scr may run
+            files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", b"\tlevel.ea_dawnSky = 1\n\tlevel.ea_data_ok = 1")
+        if stats.get("clip_stairs") and dk in files:   # [0.7.59] the map lets the pocket Nemesis spawn in place
+            files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", b"\tlevel.ea_clipStairs = 1\n\tlevel.ea_data_ok = 1")
+        # 0.7.25: a squad goal off the path-node graph ("couldn't find end node": the order never ran) is moved to
+        # the nearest path node within 192u across and 64u up or down; one within 48u of a node is left alone
+        import re as _re
+        _pn = [tuple(float(v) for v in dict(e)["origin"].split()) for e in B.entities
+               if dict(e).get("classname") == "info_pathnode"]
+        _snap = {"moved": 0, "kept": 0, "none": 0}
+
+        def _so(m_):
+            q_ = [float(v) for v in m_.group(2).split()]
+            best_, bd_ = None, None
+            for n_ in _pn:
+                if abs((n_[2] - 16.0) - (q_[2] - 24.0)) > 64.0:
+                    continue
+                d_ = (n_[0] - q_[0]) ** 2 + (n_[1] - q_[1]) ** 2
+                if bd_ is None or d_ < bd_:
+                    best_, bd_ = n_, d_
+            if best_ is not None and bd_ <= 48.0 ** 2:
+                _snap["kept"] += 1
+                return m_.group(0)
+            # 0.7.25b: only to a node on the SAME floor (|dz| <= 24u) that the hull can walk to in a straight line
+            # from the goal (the 0.7.7 node-link test); never across a wall or up a floor (the blind version took
+            # the cellar goal a floor up through a wall)
+            gz_ = q_[2] - 24.0
+            if "_walk" not in _wk:
+                _snap["none"] += 1
+                return m_.group(0)
+            cand_ = sorted((((n_[0] - q_[0]) ** 2 + (n_[1] - q_[1]) ** 2), n_) for n_ in _pn
+                           if abs((n_[2] - 16.0) - gz_) <= 24.0)
+            for d_, n_ in cand_:
+                if d_ > 192.0 ** 2:
+                    break
+                if _wk["_walk"]((q_[0], q_[1], gz_), (n_[0], n_[1], n_[2] - 16.0)):
+                    _snap["moved"] += 1
+                    return m_.group(1) + "( %.0f %.0f %.0f )" % (n_[0], n_[1], n_[2] - 16.0 + 24.0)
+            _snap["none"] += 1
+            return m_.group(0)
+        # 0.7.25a (blind nearest node) took the cellar goal (-3771 -379 -656) a floor up through a wall (path failures
+        # 237 -> 1,090); 0.7.25b moves a goal only to a same-floor node the hull walks to (EA_SOSNAP=0 turns it off)
+        _wk = {"_walk": _walk} if "_walk" in dir() else {}
+        # 0.7.25b with the node-link walk test is no better (playerless: 237 -> 1,161; the cellar goal still went
+        # to -3578 -385 -523, the reinforcements' goal next to their spawn failed 512 times): OFF, opt-in only
+        if os.environ.get("EA_SOSNAP") == "1":
+            files[dk] = _re.sub(r"(\tlevel\.ea_so_pos\[\d+\] = )\(([^)]*)\)", _so,
+                                files[dk].decode("latin-1")).encode("latin-1")
+        stats["so_snap"] = _snap
     else:
         pack = flpack.build(L.disc, L, level, X, vgm, files, mohaa_base=mohaa_base, grid=grid) if vgm else None
 

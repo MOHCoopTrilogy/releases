@@ -1,0 +1,80 @@
+{
+ "_doc": "living fire 6b prototype: dev ignite on m3l3 grass field + wood cell; timelapse 4 s x 30; coop_fireSpread 2",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "FS": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_volbuild/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_volbuild/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "grass",
+   "at": [
+    4864,
+    -1280,
+    -400
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 900,
+    "h": 420,
+    "look_h": 40
+   },
+   "fx": [],
+   "fxsets": [
+    "set coop_fireIgniteX 4864",
+    "set coop_fireIgniteY -1280",
+    "set coop_fireIgniteZ -360",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 4000,
+    "n": 30
+   },
+   "settle": 3000,
+   "clear": 5000
+  },
+  {
+   "name": "wood",
+   "at": [
+    1792,
+    -2304,
+    64
+   ],
+   "cam": {
+    "yaw": 45,
+    "dist": 900,
+    "h": 420,
+    "look_h": 40
+   },
+   "fx": [],
+   "fxsets": [
+    "set coop_fireIgniteX 1792",
+    "set coop_fireIgniteY -2304",
+    "set coop_fireIgniteZ 104",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 4000,
+    "n": 30
+   },
+   "settle": 3000,
+   "clear": 5000
+  }
+ ]
+}

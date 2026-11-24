@@ -155,6 +155,22 @@ if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_weapon_hd_pak check 
 python "C:\mohaa-coop-dev\docs\tools\gen_fixes_pak.py" check
 if ($LASTEXITCODE -ne 0 -and $env:HZM_SKIP_LOADOUT_CHECK -eq '1') { Write-Host "WARNING: gen_fixes_pak check failed - SKIPPED by HZM_SKIP_LOADOUT_CHECK=1 (generator ahead of the shipped files)" -ForegroundColor Yellow; $global:LASTEXITCODE = 0 }
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_fixes_pak check - see its message (build / restore)" -ForegroundColor Red; exit 1 }
+# [smoke & fire 2026-11-24] SMOKE/FIRE COVERAGE GATE: every smoke and fire asset the shipped set can load is classified
+# upgraded / excluded (with a reason) / todo in docs/tools/assets/fx/fx_coverage.json, and every "upgraded" one must WIN
+# on pak order (fx_1025's grenade lost to hd_fxfix for nine releases unseen). Report: `fx_coverage.py report`.
+# [smoke & fire Phase 0, 2026-11-24] zzzzzzzzzzzzz_coop_fx.pk3 is GENERATED (pinned base + docs/tools/assets/fx/pak + repairs +
+# sprite sizes): check it matches its sources before the coverage gate reads it. Fix: python docs/tools/gen_fx_pak.py build
+python "C:\mohaa-coop-dev\docs\tools\gen_fx_pak.py" check
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_fx_pak check - run: python docs/tools/gen_fx_pak.py build" -ForegroundColor Red; exit 1 }
+python "C:\mohaa-coop-dev\docs\tools\fx_coverage.py" check
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by fx_coverage check - classify the new asset in docs/tools/assets/fx/fx_coverage.json, or fix the pak order" -ForegroundColor Red; exit 1 }
+# [burning 2026-11-24] zzzzzzzzzzzzzzzzz_coop_burn.pk3 is GENERATED (docs/tools/gen_burn_pak.py: the generic human re-derived
+# from whichever copy wins today + the burn anim include, char skins on the axis tiks, the flame tiks, the screams). It is
+# REBUILT on every build, so it can never shadow a newer generic human (TRAPS T12). The scream aliases are generated too.
+python "C:\mohaa-coop-dev\docs\tools\gen_burn_screams.py" check
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_burn_screams check - run: python docs/tools/gen_burn_screams.py" -ForegroundColor Red; exit 1 }
+python "C:\mohaa-coop-dev\docs\tools\gen_burn_pak.py" build
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_burn_pak build - see its message" -ForegroundColor Red; exit 1 }
 # [user 2026-08-18] WIRING GATE: every exec resolves to a real file (exact case), every vstr
 # in our namespaces is assigned somewhere, every bus token is registered AND dispatched.
 python "C:\mohaa-coop-dev\docs\tools\ui_wiring_audit.py"
@@ -509,6 +525,16 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
         Copy-Item -Path $shadowPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_hd_shadowfix.pk3') -Force
         Write-Host "  Deployed shadow-fix pak -> $destDir"
     }
+    # [2026-11-15, bug-11243/11244] Stock-HD pak for the own-disc missions (Sealed Orders, Their Dying Breath), built
+    # out-of-band by docs/tools/upscale_discstock.py on the m3l1a recipe (our ESRGAN 4x of the winning stock file, DXT
+    # .dds full mips) and copied like it. Ten z so its .dds out-sort dds_hdmem/dds_override/hd_fx; its sprite shaders
+    # (scripts/zz_hd_discstock.shader) re-scale every upscaled sprite AND the oversized zzzzzz_hd_fx sprites back to
+    # stock size. Add any rename to publish_release.ps1 in the same commit.
+    $discPak = Join-Path $srcDir 'zzzzzzzzzz_coop_hd_discstock.pk3'
+    if (Test-Path $discPak) {
+        Copy-Item -Path $discPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_hd_discstock.pk3') -Force
+        Write-Host "  Deployed disc-mission stock HD pak -> $destDir"
+    }
     # [2026-09-25] The HD sky pak, built out-of-band by docs/tools/gen_sky_hd.py (Real-ESRGAN, cached), so it is
     # copied rather than repacked. Its members are NEW names (env/hzmhd/<box>_<suf>.tga) that only the gl2
     # r_skyHD hook asks for, so pak order cannot hide or override them; the ten z just keep it beside its
@@ -590,7 +616,7 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
     # fx = fire/explosion flipbooks, music = Frontline music, stress = stress reloads, late = merged weapon tiks,
     # hzm_menus3d = the 3D OPTIONS attic). Copied verbatim; listed in publish_release.ps1's staging in the same change.
     # [v1.10.68] + coop_finishes_hd = the finishes2 set (variant tiks, coats, masks, tiles, shaders; docs/tools/finishes2.py).
-    foreach ($xp in @('zzzzzz_co-op_hzm_mod_assets_tey.pk3', 'zzzzzzzzzz_coop_maps.pk3', 'zzzzzzzzzzzzz_coop_snd.pk3', 'zzzzzzzzzzzzzzz_coop_scopeglass.pk3', 'zzzzzzzzzzzz_coop_fixes2.pk3', 'zzzzzzzzzzzzz_coop_fx.pk3', 'zzzzzzzzzzzzz_coop_music.pk3',
+    foreach ($xp in @('zzzzzz_co-op_hzm_mod_assets_tey.pk3', 'zzzzzzzzzz_coop_maps.pk3', 'zzzzzzzzzzzzz_coop_snd.pk3', 'zzzzzzzzzzzzzzz_coop_scopeglass.pk3', 'zzzzzzzzzzzz_coop_fixes2.pk3', 'zzzzzzzzzzzzz_coop_fx.pk3', 'zzzzzzzzzzzzzzzzz_coop_burn.pk3', 'zzzzzzzzzzzzz_coop_music.pk3',
                       'zzzzzzzzzzzzz_coop_stress.pk3', 'zzzzzzzzzzzzzz_coop_late.pk3', 'zzzzzzzzzzzzzz_hzm_menus3d.pk3', 'zzzzzzzzzz_coop_mapclips.pk3', 'zzzzzzzzzz_coop_finishes_hd.pk3', 'zzzzzzzzzzzzzzzz_coop_wpnfix.pk3')) {
         $xpPath = Join-Path $srcDir $xp
         if (Test-Path $xpPath) {
@@ -604,6 +630,14 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
 # --- Deploy cfgs. THREE targets: the live launch profile uses fs_homepath G:\mohaa-gl2\home, and a
 #     homepath cfg SHADOWS the basepath copy - stale cfgs there silently ate deployed changes (bug-1633). ---
 $gl2HomeDir = "G:\mohaa-gl2\home\maintt"
+# [2026-11-24] the burning add-on hand-placed in the live home ahead of a full deploy (user: "just go ahead and add the
+# enemy burning feature"): its script pak SHADOWS the code pk3's copies of main/aihandler/officer/pain/... (homepath
+# wins), so every real deploy removes it - the code pk3 and the burn pk3 deployed here carry the same feature.
+foreach ($ov in @("zzzzzzzzzzzzzzzzz_coop_burn_scripts.pk3", "zzzzzzzzzzzzzzzzz_coop_burn.pk3",
+                  "zzzzzzzzzzzzzzzzz_coop_journal.pk3")) {   # + the FL journal hold-Use add-on (same day)
+    $ovp = Join-Path $gl2HomeDir $ov
+    if (Test-Path $ovp) { Remove-Item -LiteralPath $ovp -Force; Write-Host "  Removed hand-placed $ov from $gl2HomeDir" }
+}
 $cfgTargets = @($deployDir, $appDataDir)
 if (Test-Path $gl2HomeDir) { $cfgTargets += $gl2HomeDir }
 foreach ($destDir in $cfgTargets) {
@@ -651,7 +685,13 @@ $binaries = @(
     # carries two fixes without which a dedicated server does not work AT ALL: bug-1664 (the command
     # buffer never ran, so it booted to silence and loaded no map) and bug-1667 (the Windows timer
     # was never raised, pinning the "slow server" icon on). publish_release.ps1 ships it too.
-    @{ Name = "omohaaded.exe";        Src = "C:\mohaa-coop-dev\openmohaa-hzm\.cmake\Release\omohaaded.exe" }
+    @{ Name = "omohaaded.exe";        Src = "C:\mohaa-coop-dev\openmohaa-hzm\.cmake\Release\omohaaded.exe" },
+    # [user 2026-11-11] THE DISC CONVERTER WAS NEVER DEPLOYED HERE. Players get byo_convert.ps1 + hzmconv.zip from the
+    # updater; the dev install has no updater, so its converted disc missions stayed on the conversion that first wrote
+    # them (the user played a first-day Sealed Orders). With these beside the exe the game's own start-up check
+    # (CL_ByoReconvertStart) re-converts them whenever the converter's version moves, exactly as for a player.
+    @{ Name = "byo_convert.ps1";      Src = "C:\mohaa-coop-dev\installer\byo_convert.ps1" },
+    @{ Name = "hzmconv.zip";          Src = "H:\hzm_work\frontline_tools\hzmconv_release\hzmconv.zip" }
 )
 foreach ($bin in $binaries) {
     if (-not (Test-Path $bin.Src)) { continue }

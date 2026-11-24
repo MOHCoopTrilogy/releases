@@ -1,0 +1,654 @@
+// coop_mod/firespread.scr
+// HZM coop [smokefire 6b] LIVING FIRE: a fire grows, spreads to flammable ground nearby, then burns out.
+// Design + vetting: docs/proposals/smokefire_2026-11-24/PLAN.md section 6b. PROTOTYPE - off unless coop_fireSpread is set.
+//   thread coop_mod/firespread.scr::source <origin> <class>   register a spread source (burning wreck, blast); class 1-3
+//   coop_fireSpread      0 off (default while a prototype) / 1 visual / 2 visual + fire damage + AI avoidance (badplace)
+//   coop_fireSpreadMax   live spreading fires per map (10)
+//   coop_fireSpreadDisc  1 = spread also on the own-disc missions (default 0: they keep the original's events)
+//   coop_fireSpreadTotal fires ever started per map (120); slots of burnt-out fires are reused (64 live records)
+// Wind: coop_mod/wind.scr owns the map wind (coop_wind + level.coop_windYaw); spread is biased downwind of it.
+// Burning soldiers (coop_mod/burning.scr, BURNING.md): its burn_poll READS this file's registry (level.coop_fsN /
+// coop_fsState / coop_fsStage / coop_fsOrg - keep those names) and ignites enemies standing in m / l fires. While it runs
+// a man burns (flags coop_burning), fs_damage leaves him to it; anyone it refuses keeps taking fire damage here.
+//   coop_fireIgnite 1 + coop_fireIgniteX/Y/Z   dev only (coop_dev 1 or cheats): ignite there; the cvar resets to 0
+// Material: the existing `traced` command (world solid, mask 1) returns the hit surface's surfaceFlags - the BSP's own
+// surfaceparm. Flammable = grass / foliage (class 1) and wood / paper / carpet (class 2); untyped (0) = not. A per-map
+// zone table (fs_map) overrides it both ways (hay yards = class 3, firebreaks = class 0).
+// Never spreads: SP, the MP framework on campaign maps (coop_mpRun), lobby, training, Omaha (m3l1a/b), the disc missions
+// (unless coop_fireSpreadDisc 1), within 384 u of a player or 512 u of a spawn / respawn point, through walls, in water.
+// One fire = one effect entity (models/emitters/coop_fire_s/m/l.tik, silent) + one smoke bank marker when large + one
+// badplace (mode 2); damage is one shared 0.5 s poll (the Dying Breath recipe, MOD_FIRE 21), not a trigger per fire.
+// ^~^~^ FIRESPREAD lines are machine-parseable (ignite / spread / out / blocked).
+
+init:{
+	wait 1	// after the map script's own main (disc flags, zone tables) - this thread never runs inside main.scr::main
+	level.coop_fsN = 0
+	level.coop_fsLive = 0
+	level.coop_fsNextAny = 0
+	level.coop_fsSeed = 7
+	level.coop_fsActN = 0
+	level.coop_fsSweep = 0
+	level.coop_fsTotal = 0
+	level.coop_fsLit = 0
+	level.coop_fsWind = level.coop_windYaw	// coop_mod/wind.scr ran a frame after map start; NIL = calm
+	local.why = waitthread fs_blocked
+	level.coop_fsBlocked = local.why
+	if( local.why != "" ){
+		println( "^~^~^ FIRESPREAD off " + local.why )
+		end
+	}
+	waitthread fs_map
+	thread fs_manager
+	thread fs_damage
+}end
+
+// "" when fire may spread on this map, otherwise the reason
+fs_blocked:{
+	if( level.gametype == 0 ){ end "sp" }
+	if( level.coop_mpRun == 1 ){ end "mp" }
+	if( level.coop_lobbyMap == 1 ){ end "lobby" }
+	if( level.coop_trainingMap == 1 ){ end "training" }
+	local.m = getcvar( "mapname" )
+	if( local.m == "m3l1a" || local.m == "m3l1b" ){ end "omaha" }
+	local.d = waitthread fs_isDisc local.m
+	if( local.d == 1 && getcvar( "coop_fireSpreadDisc" ) != "1" ){ end "disc" }
+}end ""
+
+// the own-disc missions (bring-your-own-disc conversions); their map scripts also set level.coop_discBarksOnly
+fs_isDisc local.m:{
+	if( level.coop_discBarksOnly == 1 ){ end 1 }
+	if( local.m == "coop_fl_1_1" || local.m == "coop_fl_1_3" || local.m == "coop_ea_1_11" ){ end 1 }
+}end 0
+
+fs_mode:{
+	local.v = getcvar( "coop_fireSpread" )
+	if( local.v == "" ){ end 0 }
+	local.v = int( local.v )
+	if( local.v < 0 ){ local.v = 0 }
+	if( local.v > 2 ){ local.v = 2 }
+}end local.v
+
+// per-map wind + fuel zones. Zone class: 0 = firebreak (never burns), 1 grass, 2 wood, 3 hay / fuel (flare-up)
+fs_map:{
+	level.coop_fsZoneN = 0
+	level.coop_fsNoN = 0
+	local.m = getcvar( "mapname" )
+	// firebreaks: fuel the surface bits over-select. Two kinds - a BSP shader index that never burns
+	// (level.coop_fsNoShader[n] = 1; `traced` returns the hit's shaderNum = the BSP shader lump index, listed by
+	// docs/proposals/smokefire_2026-11-24/tools/fs_fuelscan.py) and zone class 0 (origin radius). Bridges are routes.
+	switch( local.m ){
+		case "m5l2b":
+			level.coop_fsNoShader[27] = 1	// textures/general_industrial/bridgeplank (the road bridges read WOOD)
+			waitthread zone ( 2640 -1570 -32 ) 420 0	// the north bridge's plank_flat deck (index 15/16/54 is also used indoors)
+			break
+		default:
+			break
+	}
+}end
+
+
+// add a fuel zone (map scripts / tests): origin radius class
+zone local.o local.r local.c:{
+	if( level.coop_fsZoneN == NIL ){ level.coop_fsZoneN = 0 }
+	level.coop_fsZoneN++
+	level.coop_fsZoneO[level.coop_fsZoneN] = local.o
+	level.coop_fsZoneR[level.coop_fsZoneN] = local.r
+	level.coop_fsZoneC[level.coop_fsZoneN] = local.c
+}end
+
+// a no-fire volume (objective, required route): origin radius
+nofire local.o local.r:{
+	if( level.coop_fsNoN == NIL ){ level.coop_fsNoN = 0 }
+	level.coop_fsNoN++
+	level.coop_fsNoO[level.coop_fsNoN] = local.o
+	level.coop_fsNoR[level.coop_fsNoN] = local.r
+}end
+
+// deterministic pseudo-random 0..1 (per-map sequence; a script LCG, no engine seed)
+fs_rand:{
+	level.coop_fsSeed = ( level.coop_fsSeed * 75 + 74 ) % 65537
+	local.r = float( level.coop_fsSeed ) / 65537.0
+}end local.r
+
+// bit test for a power of two (no bitwise operator in the mod's scripts: the aircraft.scr division recipe)
+fs_bit local.v local.b:{
+	local.q = int( local.v / local.b )
+	local.r = local.q - int( local.q / 2 ) * 2
+}end local.r
+
+// fuel class of the ground under local.p (0 none, 1 grass, 2 wood, 3 hay); the ground point goes to level.coop_fsHit
+fs_class local.p:{
+	level.coop_fsHit = NIL
+	if( level.coop_fsWorldNum == NIL ){
+		local.wd = $world
+		if( local.wd == NULL ){ end 0 }
+		level.coop_fsWorldNum = local.wd.entnum
+	}
+	local.s = local.p + ( 0 0 64 )
+	local.e = local.p - ( 0 0 192 )
+	local.tr = traced local.s local.e 0 ( 0 0 0 ) ( 0 0 0 ) 1
+	if( local.tr["startSolid"] == 1 || local.tr["allSolid"] == 1 ){ end 0 }
+	if( local.tr["fraction"] >= 1.0 ){ end 0 }
+	if( local.tr["entityNum"] != level.coop_fsWorldNum ){ end 0 }
+	local.h = local.tr["endpos"]
+	level.coop_fsHit = local.h
+	// water / slime / lava between the start and the ground
+	local.tw = traced local.s local.h 0 ( 0 0 0 ) ( 0 0 0 ) 56
+	if( local.tw["fraction"] < 1.0 ){ end 0 }
+	for( local.i = 1; local.i <= level.coop_fsZoneN; local.i++ ){
+		if( vector_length( local.h - level.coop_fsZoneO[local.i] ) < level.coop_fsZoneR[local.i] ){
+			end level.coop_fsZoneC[local.i]
+		}
+	}
+	local.sf = local.tr["surfaceFlags"]
+	level.coop_fsShader = local.tr["shaderNum"]
+	if( local.sf == NIL ){ end 0 }
+	if( level.coop_fsShader != NIL ){
+		if( level.coop_fsNoShader[level.coop_fsShader] == 1 ){ end 0 }
+	}
+	if( local.sf < 0 ){ local.sf = local.sf + 2147483647 + 1 }
+	// SURF_NODRAW: clip brushes (woodclip, foliageclip, nodraw) carry a type for footsteps but are not the visible ground
+	if( ( waitthread fs_bit local.sf 128 ) == 1 ){ end 0 }
+	// a face that is ALSO rock / metal / dirt / grill / mud / puddle / glass / gravel / sand / snow is not fuel
+	// (q3map merges the brush's types: stone walls read rock + wood)
+	local.nf = 32768
+	while( local.nf <= 67108864 ){
+		if( local.nf != 524288 && local.nf != 33554432 ){
+			if( ( waitthread fs_bit local.sf local.nf ) == 1 ){ end 0 }
+		}
+		local.nf = local.nf * 2
+	}
+	if( ( waitthread fs_bit local.sf 524288 ) == 1 ){ end 1 }
+	if( ( waitthread fs_bit local.sf 33554432 ) == 1 ){ end 1 }
+	if( ( waitthread fs_bit local.sf 16384 ) == 1 ){ end 2 }
+	if( ( waitthread fs_bit local.sf 8192 ) == 1 ){ end 2 }
+	if( ( waitthread fs_bit local.sf 134217728 ) == 1 ){ end 2 }
+}end 0
+
+fs_cell local.p:{
+	local.k = "c" + int( local.p[0] / 128 ) + "_" + int( local.p[1] / 128 )
+}end local.k
+
+// 1 when a new fire may start at local.p
+fs_safe local.p local.nearPlayer:{
+	for( local.i = 1; local.i <= 8; local.i++ ){
+		local.sp = $( "coopPlayerSpawn" + local.i )
+		if( local.sp != NULL ){
+			if( vector_length( local.sp.origin - local.p ) < 512 ){ end 0 }
+		}
+	}
+	if( $player != NULL ){
+		for( local.k = 1; local.k <= $player.size; local.k++ ){
+			local.pl = $player[local.k]
+			if( local.pl == NULL ){ continue }
+			if( local.nearPlayer > 0 && vector_length( local.pl.origin - local.p ) < local.nearPlayer ){ end 0 }
+			local.ro = local.pl.flags["coop_respawnOrigin"]
+			if( local.ro != NIL ){
+				if( vector_length( local.ro - local.p ) < 512 ){ end 0 }
+			}
+		}
+	}
+	for( local.i = 1; local.i <= level.coop_fsNoN; local.i++ ){
+		if( vector_length( level.coop_fsNoO[local.i] - local.p ) < level.coop_fsNoR[local.i] ){ end 0 }
+	}
+}end 1
+
+// register a spread source that has its own visuals (a burning wreck): it spreads, never burns out
+source local.org local.cls:{
+	if( level.coop_fsBlocked == NIL || level.coop_fsBlocked != "" ){ end }
+	if( local.cls == NIL ){ local.cls = 2 }
+	waitthread fs_add local.org local.cls 0 1
+}end
+
+// a new fire record. local.src 1 = a source (no entity, no burn-out)
+fs_add local.org local.cls local.par local.src:{
+	local.tot = 120
+	if( getcvar( "coop_fireSpreadTotal" ) != "" ){ local.tot = int( getcvar( "coop_fireSpreadTotal" ) ) }
+	if( local.src != 1 && level.coop_fsTotal >= local.tot ){ end 0 }
+	// reuse a burnt-out record (its entity, marker and badplace are gone; the burnt grid stays)
+	local.i = 0
+	for( local.k = 1; local.k <= level.coop_fsN; local.k++ ){
+		if( level.coop_fsState[local.k] == 0 ){
+			local.i = local.k
+			break
+		}
+	}
+	if( local.i == 0 ){
+		if( level.coop_fsN >= 64 ){ end 0 }
+		level.coop_fsN++
+		local.i = level.coop_fsN
+	}
+	if( local.src != 1 ){ level.coop_fsTotal++ }
+	level.coop_fsOrg[local.i] = local.org
+	level.coop_fsCls[local.i] = local.cls
+	level.coop_fsPar[local.i] = local.par
+	level.coop_fsSrc[local.i] = local.src
+	level.coop_fsKids[local.i] = 0
+	level.coop_fsBorn[local.i] = level.time
+	level.coop_fsStage[local.i] = ""
+	level.coop_fsEnt[local.i] = NULL
+	level.coop_fsSmoke[local.i] = NULL
+	level.coop_fsSmokeM[local.i] = NULL
+	level.coop_fsBad[local.i] = 0
+	level.coop_fsState[local.i] = 1
+	// indoors (fs_roofed): smaller, fainter flames, a short light, the long-life plume (fs14 church)
+	level.coop_fsIn[local.i] = waitthread fs_roofed local.org
+	if( local.cls == 1 ){
+		level.coop_fsGrow[local.i] = 6
+		level.coop_fsLife[local.i] = 22
+	}
+	else if( local.cls == 3 ){
+		level.coop_fsGrow[local.i] = 5
+		level.coop_fsLife[local.i] = 45
+	}
+	else{
+		level.coop_fsGrow[local.i] = 10
+		level.coop_fsLife[local.i] = 60
+	}
+	level.coop_fsGrow[local.i] = level.coop_fsGrow[local.i] * ( 0.8 + 0.4 * ( waitthread fs_rand ) )
+	level.coop_fsNextTry[local.i] = level.time + level.coop_fsGrow[local.i]
+	local.c = waitthread fs_cell local.org
+	level.coop_fsBurnt[local.c] = 1
+	if( local.src != 1 ){ level.coop_fsLive++ }
+	println( "^~^~^ FIRESPREAD ignite " + local.i + " cls " + local.cls + " par " + local.par + " in " + level.coop_fsIn[local.i] + " at " + local.org )
+}end local.i
+
+// the stage a fire should show now: "s" / "m" / "l" / "out"
+fs_want local.i:{
+	local.age = level.time - level.coop_fsBorn[local.i]
+	local.g = level.coop_fsGrow[local.i]
+	local.l = level.coop_fsLife[local.i]
+	local.c = level.coop_fsCls[local.i]
+	if( local.age >= local.l ){ end "out" }
+	if( local.age < local.g * 0.5 ){ end "s" }
+	if( local.age < local.g ){ end "m" }
+	if( local.c == 1 ){
+		// grass flashes through: medium, then dies back fast
+		if( local.age < local.l * 0.7 ){ end "m" }
+		end "s"
+	}
+	if( local.age < local.l * 0.75 ){ end "l" }
+	if( local.age < local.l * 0.9 ){ end "m" }
+}end "s"
+
+fs_setStage local.i local.st:{
+	local.e = level.coop_fsEnt[local.i]
+	if( local.e != NULL && local.e != NIL ){ local.e remove }
+	if( level.coop_fsLitF[local.i] == 1 ){
+		level.coop_fsLit--
+		level.coop_fsLitF[local.i] = 0
+	}
+	level.coop_fsEnt[local.i] = NULL
+	level.coop_fsStage[local.i] = local.st
+	if( local.st == "out" ){
+		local.sm = level.coop_fsSmoke[local.i]
+		if( local.sm != NULL && local.sm != NIL ){ local.sm remove }
+		level.coop_fsSmoke[local.i] = NULL
+		local.sm = level.coop_fsSmokeM[local.i]
+		if( local.sm != NULL && local.sm != NIL ){ local.sm remove }
+		level.coop_fsSmokeM[local.i] = NULL
+		if( level.coop_fsBad[local.i] == 1 ){
+			level removebadplace ( "coop_fs" + local.i )
+			level.coop_fsBad[local.i] = 0
+		}
+		level.coop_fsState[local.i] = 0
+		level.coop_fsLive--
+		println( "^~^~^ FIRESPREAD out " + local.i )
+		end
+	}
+	// at most 3 fires carry a firelight, 2 if this one is indoors (fs15: a street of lit fires overexposed the walls;
+	// fs14: a church drowned in light); the rest use the generated unlit copies (tools/gen_fs_fire.py *_nl). Indoor
+	// fires use the *_in copies. Stage changes re-decide, so the light follows the live fires
+	local.tk = "models/emitters/coop_fire_s.tik"
+	if( local.st == "m" || local.st == "l" ){
+		local.sfx = ""
+		local.cap = 3
+		if( level.coop_fsIn[local.i] == 1 ){
+			local.sfx = "_in"
+			local.cap = 2
+		}
+		local.tk = "models/emitters/coop_fs_fire_" + local.st + local.sfx + "_nl.tik"
+		if( level.coop_fsLit < local.cap ){
+			local.tk = "models/emitters/coop_fs_fire_" + local.st + local.sfx + ".tik"
+			level.coop_fsLit++
+			level.coop_fsLitF[local.i] = 1
+		}
+	}
+	local.e = spawn local.tk
+	if( local.e == NULL || local.e == NIL ){ end }
+	local.e.origin = level.coop_fsOrg[local.i] + ( 0 0 2 )
+	local.e notsolid
+	local.e anim start
+	level.coop_fsEnt[local.i] = local.e
+	// a medium fire feeds a small fire-smoke plume (30 s; its Alt-marked puff hides where the volume runs)
+	if( local.st == "m" && level.coop_fsSmokeM[local.i] == NULL ){
+		local.sm = spawn "models/emitters/coop_fs_smoke_m.tik"
+		if( local.sm != NULL && local.sm != NIL ){
+			local.sm.origin = level.coop_fsOrg[local.i] + ( 0 0 8 )
+			local.sm notsolid
+			local.sm anim start
+			level.coop_fsSmokeM[local.i] = local.sm
+		}
+	}
+	// a large fire feeds a volumetric fire-smoke plume (gl2 volsmoke kind 3; its Alt-marked sprite puff elsewhere).
+	// One marker per fire: 60 s outdoors; under a roof (within 320 u) the 120 s indoor tik - the engine keeps indoor
+	// smoke still, capped below the roof and building up twice as slowly, so the room needs the longer life
+	if( local.st == "l" && level.coop_fsSmoke[local.i] == NULL ){
+		local.sk = "models/emitters/coop_fs_smoke.tik"
+		if( level.coop_fsIn[local.i] == 1 ){
+			local.sk = "models/emitters/coop_fs_smoke_in.tik"
+			println( "^~^~^ FIRESPREAD indoor " + local.i )
+		}
+		local.sm = spawn local.sk
+		if( local.sm != NULL && local.sm != NIL ){
+			local.sm.origin = level.coop_fsOrg[local.i] + ( 0 0 8 )
+			local.sm notsolid
+			local.sm anim start
+			level.coop_fsSmoke[local.i] = local.sm
+		}
+	}
+	// AI avoidance (mode 2): the engine badplace, no team argument (the team argument is broken: PLAN 6b)
+	if( level.coop_fsBad[local.i] == 0 && ( local.st == "m" || local.st == "l" ) && ( waitthread fs_mode ) == 2 ){
+		level badplace ( "coop_fs" + local.i ) level.coop_fsOrg[local.i] 128
+		level.coop_fsBad[local.i] = 1
+	}
+}end
+
+// one spread attempt from fire local.i: up to 3 candidates on a 96-220 u ring, biased downwind
+fs_try local.i:{
+	local.o = level.coop_fsOrg[local.i]
+	local.max = 10
+	if( getcvar( "coop_fireSpreadMax" ) != "" ){ local.max = int( getcvar( "coop_fireSpreadMax" ) ) }
+	for( local.t = 1; local.t <= 3; local.t++ ){
+		if( level.coop_fsLive >= local.max ){ end 0 }
+		if( level.coop_fsKids[local.i] >= 3 ){ end 0 }
+		if( level.coop_fsWind != NIL && ( waitthread fs_rand ) < 0.7 ){
+			local.yaw = level.coop_fsWind + ( ( waitthread fs_rand ) - 0.5 ) * 120
+		}
+		else{
+			local.yaw = ( waitthread fs_rand ) * 360
+		}
+		local.d = 96 + ( waitthread fs_rand ) * 124
+		// indoors the pews burned as one band (fs22): a roofed parent throws its sparks further, 200-300 u
+		if( level.coop_fsIn[local.i] == 1 ){ local.d = 200 + ( waitthread fs_rand ) * 100 }
+		local.cx = ( cos local.yaw ) * local.d
+		local.cy = ( sin local.yaw ) * local.d
+		local.c = local.o + ( local.cx local.cy 0 )
+		local.cls = waitthread fs_class local.c
+		if( local.cls < 1 ){ continue }
+		local.h = level.coop_fsHit
+		local.dz = local.h[2] - local.o[2]
+		if( local.dz > 96 || local.dz < -128 ){ continue }
+		// line of sight from the parent's flames (no spreading through walls / floors)
+		local.ls = traced ( local.o + ( 0 0 32 ) ) ( local.h + ( 0 0 32 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
+		if( local.ls["fraction"] < 1.0 ){ continue }
+		// already burnt (or burning): silent - "blocked" is kept for safety / route vetoes the maptest reads
+		local.ck = waitthread fs_cell local.h
+		if( level.coop_fsBurnt[local.ck] == 1 ){ continue }
+		local.ok = waitthread fs_safe local.h 384
+		if( local.ok != 1 ){
+			println( "^~^~^ FIRESPREAD blocked " + local.i + " at " + local.h )
+			continue
+		}
+		// INDOORS (fs_roofed): separate fires, not one band - no live fire within 200 u and at most 4 live fires
+		// under a roof. Outdoor spread is unchanged
+		if( ( waitthread fs_roofed local.h ) == 1 ){
+			local.near = 0
+			local.nin = 0
+			for( local.k = 1; local.k <= level.coop_fsN; local.k++ ){
+				if( level.coop_fsState[local.k] != 1 || level.coop_fsSrc[local.k] == 1 ){ continue }
+				if( level.coop_fsIn[local.k] == 1 ){ local.nin++ }
+				if( vector_length( level.coop_fsOrg[local.k] - local.h ) < 200 ){ local.near = 1 }
+			}
+			if( local.near == 1 || local.nin >= 4 ){ continue }
+		}
+		local.n = waitthread fs_add local.h local.cls local.i 0
+		if( local.n > 0 ){
+			level.coop_fsKids[local.i]++
+			println( "^~^~^ FIRESPREAD spread " + local.i + " -> " + local.n )
+			end 1
+		}
+	}
+}end 0
+
+fs_manager:{
+	while( 1 ){
+		wait 0.5
+		local.mode = waitthread fs_mode
+		// dev ignite
+		local.ig = getcvar( "coop_fireIgnite" )
+		if( local.ig != "" && local.ig != "0" ){
+			setcvar "coop_fireIgnite" "0"
+			if( getcvar( "coop_dev" ) == "1" || getcvar( "cheats" ) == "1" ){
+				local.ix = float( getcvar( "coop_fireIgniteX" ) )
+				local.iy = float( getcvar( "coop_fireIgniteY" ) )
+				local.iz = float( getcvar( "coop_fireIgniteZ" ) )
+				local.v = ( local.ix local.iy local.iz )
+				// coop_fireIgniteAI 1: at the feet of the living German nearest that point instead (burning hand-off test)
+				if( getcvar( "coop_fireIgniteAI" ) == "1" ){
+					local.ga = waitthread fs_nearGerman local.v ( int( getcvar( "coop_fireIgniteAIskip" ) ) )
+					if( local.ga != NIL ){
+						println( "^~^~^ FIRESPREAD igniteAI " + local.ga.entnum + " at " + local.ga.origin )
+						local.v = local.ga.origin + ( 0 0 40 )
+					}
+				}
+				// coop_fireIgniteZone N: make a fuel zone of class N (3 = hay / crates) r 320 there first
+				local.zc = getcvar( "coop_fireIgniteZone" )
+				if( local.zc != "" && local.zc != "0" ){ waitthread zone local.v 320 ( int( local.zc ) ) }
+				waitthread fs_probe local.v
+				local.f = waitthread fs_find local.v
+				if( local.f == NIL ){
+					println( "^~^~^ FIRESPREAD ignite none near " + local.v )
+				}
+				else{
+					waitthread fs_add local.f level.coop_fsFoundCls 0 0
+				}
+			}
+		}
+		for( local.i = 1; local.i <= level.coop_fsN; local.i++ ){
+			if( level.coop_fsState[local.i] != 1 ){ continue }
+			if( level.coop_fsSrc[local.i] != 1 ){
+				local.w = waitthread fs_want local.i
+				if( local.mode == 0 ){ local.w = "out" }
+				if( local.w != level.coop_fsStage[local.i] ){ waitthread fs_setStage local.i local.w }
+				if( level.coop_fsState[local.i] != 1 ){ continue }
+			}
+			if( local.mode == 0 ){ continue }
+			if( level.time < level.coop_fsNextTry[local.i] ){ continue }
+			level.coop_fsNextTry[local.i] = level.time + 2
+			if( level.time < level.coop_fsNextAny ){ continue }
+			if( level.coop_fsSrc[local.i] != 1 && level.coop_fsStage[local.i] == "s" ){ continue }
+			local.r = waitthread fs_try local.i
+			if( local.r == 1 ){ level.coop_fsNextAny = level.time + 1.5 }
+		}
+	}
+}end
+
+// fire damage (mode 2): one shared poll for every fire, every 0.5 s. Players lose a share of their own max health
+// (750 coop health must hurt like 100), AI a flat amount - the Dying Breath recipe (coop_ea_1_11.scr ea_dd), MOD_FIRE.
+fs_damage:{
+	while( 1 ){
+		wait 0.5
+		if( level.coop_fsLive < 1 ){ continue }
+		if( ( waitthread fs_mode ) != 2 ){ continue }
+		waitthread fs_sweepActors
+		for( local.i = 1; local.i <= level.coop_fsN; local.i++ ){
+			if( level.coop_fsState[local.i] != 1 || level.coop_fsSrc[local.i] == 1 ){ continue }
+			local.st = level.coop_fsStage[local.i]
+			if( local.st == "l" ){
+				local.r = 110
+				local.dps = 8
+			}
+			else if( local.st == "m" ){
+				local.r = 72
+				local.dps = 5
+			}
+			else{
+				continue
+			}
+			local.o = level.coop_fsOrg[local.i]
+			if( $player != NULL ){
+				for( local.k = 1; local.k <= $player.size; local.k++ ){
+					local.p = $player[local.k]
+					if( local.p == NULL || local.p.health <= 0 ){ continue }
+					if( local.p.flags["coop_dbno_active"] == 1 ){ continue }
+					local.in = waitthread fs_in local.o local.r local.p.origin
+					if( local.in != 1 ){ continue }
+					local.mh = local.p.max_health
+					if( local.mh == NIL || local.mh <= 0 ){ local.mh = 100 }
+					local.p damage $world ( local.mh * local.dps * 0.005 ) $world local.p.origin ( 0 0 0 ) ( 0 0 1 ) 0 0 21 -1
+				}
+			}
+			for( local.j = 1; local.j <= level.coop_fsActN; local.j++ ){
+				local.a = level.coop_fsAct[local.j]
+				if( local.a == NULL || local.a == NIL ){ continue }
+				if( local.a.health <= 0 ){ continue }
+				// burning.scr (BURNING.md): its burn_poll lights Germans standing in this fire; once he BURNS
+				// (flags coop_burning) it drives him to the real MOD_ON_FIRE death - no second damage source here. A man it
+				// refuses (manned gunner, scene actor, boss, crawler, dog, in water, coop_burn 0 / 1, the coop_burnMax cap)
+				// never burns and keeps taking this fire's damage (fs22: a gunner was refused every poll)
+				if( local.a.flags["coop_burning"] == 1 ){
+					if( local.a.flags["coop_fsHanded"] != 1 ){
+						local.a.flags["coop_fsHanded"] = 1
+						println( "^~^~^ FIRESPREAD handoff " + local.a.entnum + " to burning.scr" )
+					}
+					continue
+				}
+				local.in = waitthread fs_in local.o local.r local.a.origin
+				if( local.in != 1 ){ continue }
+				local.a damage $world ( local.dps * 0.5 ) $world local.a.origin ( 0 0 0 ) ( 0 0 1 ) 0 0 21 -1
+			}
+		}
+	}
+}end
+
+fs_in local.o local.r local.p:{
+	local.dz = local.p[2] - local.o[2]
+	if( local.dz < -48 || local.dz > 96 ){ end 0 }
+	local.dx = local.p[0] - local.o[0]
+	local.dy = local.p[1] - local.o[1]
+	if( local.dx * local.dx + local.dy * local.dy > local.r * local.r ){ end 0 }
+}end 1
+
+// actors near any live fire, refreshed by a sliced entity walk (128 entity numbers per call, a full pass in ~4 s)
+fs_sweepActors:{
+	local.max = int( getcvar( "maxentities" ) )
+	if( local.max <= 0 ){ local.max = 1024 }
+	if( level.coop_fsSweep == 0 ){ level.coop_fsActNew = 0 }
+	local.end = level.coop_fsSweep + 128
+	if( local.end > local.max ){ local.end = local.max }
+	for( local.n = level.coop_fsSweep; local.n < local.end; local.n++ ){
+		local.e = getentbyentnum local.n
+		if( local.e == NULL || local.e == NIL ){ continue }
+		if( local.e.classname != "Actor" ){ continue }
+		level.coop_fsActNew++
+		level.coop_fsActTmp[level.coop_fsActNew] = local.e
+	}
+	level.coop_fsSweep = local.end
+	if( level.coop_fsSweep >= local.max ){
+		level.coop_fsSweep = 0
+		level.coop_fsActN = level.coop_fsActNew
+		for( local.j = 1; local.j <= level.coop_fsActN; local.j++ ){ level.coop_fsAct[local.j] = level.coop_fsActTmp[local.j] }
+	}
+}end
+
+// dev: the fuel class on a 7 x 7 grid (128 u) around local.v, one console line per row (picks test spots / zones)
+fs_probe local.v:{
+	for( local.y = 3; local.y >= 0 - 3; local.y-- ){
+		local.row = ""
+		for( local.x = 0 - 3; local.x <= 3; local.x++ ){
+			local.px = local.x * 128
+			local.py = local.y * 128
+			local.c = waitthread fs_class ( local.v + ( local.px local.py 0 ) )
+			local.row = local.row + local.c
+		}
+		println( "^~^~^ FIRESPREAD probe " + local.y + " " + local.row )
+		if( local.y == 0 ){
+			local.sr = ""
+			for( local.x = 0 - 3; local.x <= 3; local.x++ ){
+				local.px = local.x * 128
+				waitthread fs_class ( local.v + ( local.px 0 0 ) )
+				local.sr = local.sr + " " + level.coop_fsShader
+			}
+			println( "^~^~^ FIRESPREAD probeshader" + local.sr )
+			local.rr = ""
+			for( local.x = 0 - 3; local.x <= 3; local.x++ ){
+				local.px = local.x * 128
+				local.rr = local.rr + ( waitthread fs_roofed ( local.v + ( local.px 0 0 ) ) )
+			}
+			println( "^~^~^ FIRESPREAD proberoof " + local.rr )
+		}
+	}
+}end
+
+// dev: the nearest flammable ground to local.v (rings of 8 points, 128 u apart, out to 1024 u); NIL when none
+fs_find local.v:{
+	local.c = waitthread fs_class local.v
+	if( local.c > 0 ){
+		level.coop_fsFoundCls = local.c
+		end level.coop_fsHit
+	}
+	for( local.d = 128; local.d <= 1024; local.d = local.d + 128 ){
+		for( local.a = 0; local.a < 360; local.a = local.a + 45 ){
+			local.px = ( cos local.a ) * local.d
+			local.py = ( sin local.a ) * local.d
+			local.c = waitthread fs_class ( local.v + ( local.px local.py 0 ) )
+			if( local.c > 0 ){
+				level.coop_fsFoundCls = local.c
+				end level.coop_fsHit
+			}
+		}
+	}
+}end NIL
+
+// dev: the living German nearest local.v (burning.scr's actor list), NIL when none; local.skipGunner 1 = not a manned gunner
+fs_nearGerman local.v local.skipGunner:{
+	local.arr = level.coop_actorArray["german"]
+	if( local.arr == NIL ){ end NIL }
+	local.best = NIL
+	local.bd = 999999
+	for( local.i = 1; local.i <= local.arr.size; local.i++ ){
+		local.a = local.arr[local.i]
+		if( local.a == NULL || local.a == NIL ){ continue }
+		if( !( isAlive local.a ) ){ continue }
+		if( local.skipGunner == 1 ){
+			local.g = waitthread coop_mod/officer.scr::coop_isMannedGunner local.a
+			if( local.g == 1 ){ continue }
+		}
+		local.d = vector_length( local.a.origin - local.v )
+		if( local.d < local.bd ){
+			local.bd = local.d
+			local.best = local.a
+		}
+	}
+}end local.best
+
+// 1 when local.p is under a roof: straight up, world geometry that is not sky within 2048 u. A 320 u test missed
+// the tall church nave (fs24: pews 70 u apart, none flagged indoor); the sky brush is what outdoors hits.
+// An INVISIBLE face (SURF_NODRAW: caulk, nodraw, a solid clip ceiling) is not the roof by itself: the test goes on
+// up through it (up to 3 such layers) and decides on what lies above. Playerclip is not CONTENTS_SOLID, so mask 1
+// never hits it (tools/fs_roofscan.py: m3l3's 11 caulked undersides all have a real roof above)
+fs_roofed local.p:{
+	local.s = local.p + ( 0 0 16 )
+	local.e = local.p + ( 0 0 2048 )
+	for( local.k = 0; local.k < 4; local.k++ ){
+		local.up = traced local.s local.e 0 ( 0 0 0 ) ( 0 0 0 ) 1
+		if( local.up["startSolid"] == 1 ){ end 0 }
+		if( local.up["fraction"] >= 1.0 ){ end 0 }
+		local.sf = local.up["surfaceFlags"]
+		if( local.sf == NIL ){ end 1 }
+		if( local.sf < 0 ){ local.sf = local.sf + 2147483647 + 1 }
+		if( ( waitthread fs_bit local.sf 4 ) == 1 ){ end 0 }
+		if( ( waitthread fs_bit local.sf 128 ) != 1 ){ end 1 }
+		// nodraw: step past this brush (64 u, then up to 8 x 16 u until the trace no longer starts solid)
+		local.s = local.up["endpos"] + ( 0 0 64 )
+		local.n = 0
+		while( local.n < 8 ){
+			local.t2 = traced local.s ( local.s + ( 0 0 1 ) ) 0 ( 0 0 0 ) ( 0 0 0 ) 1
+			if( local.t2["startSolid"] != 1 ){ break }
+			local.s = local.s + ( 0 0 16 )
+			local.n++
+		}
+		if( local.s[2] >= local.e[2] ){ end 0 }
+	}
+}end 1

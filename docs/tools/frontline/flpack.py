@@ -83,6 +83,15 @@ def alias_bridge(mohaa_base, mapname, token="coop_fl", only=None, skip=()):
         "\n".join(defs[k] for k in sorted(defs)) + "\n"
 
 
+def map_scoped(ali, level):
+    """[flsteps 2026-11-24] the level's own aliases go live on ITS map only: maps "coop_fl" is a prefix of every
+    Frontline map, so each mission pak registered the other mission's aliases too - and its aliascache lines took
+    sound index slots there (bug-11266 class), and its stock-family impacts (snd_bh_* / snd_b_*) mixed into the other
+    level's pool. The token is a prefix match, so "coop_fl_1_1" reaches coop_fl_1_1 only."""
+    tok = 'maps "coop_fl_%s"' % level
+    return [a.replace('maps "coop_fl"', tok) for a in ali]
+
+
 def spec(level):
     with open(os.path.join(HERE, "fl_levels.json")) as f:
         return json.load(f)[level]
@@ -843,6 +852,94 @@ def _impacts(disc, level, files, ali, tmp, d, vgm, imp, log):
     return skip
 
 
+# [flsteps 2026-11-24] the MOHAA step families a disc mission's collision can carry (flconvert STEPS_: rock -> the
+# alias "stone") and the disc class each falls back to when no material of the level carries it (the decode's
+# reading: stone 1, crunch 2, metal 3, wood 5; glass = surface 3 = class 1). Every level writes the same families (its own
+# bridge, ubersound/fl_aliasbridge_<l>.scr, skips them), so no Frontline map has a step family half stock.
+STEP_FAMILIES = {"stone": 1, "glass": 1, "dirt": 2, "gravel": 2, "metal": 3, "wood": 5}
+STEP_FAMILY_OF = {"rock": "stone"}
+
+
+def _footsteps(disc, L, level, files, ali, tmp, d, vgm, sp, log):
+    """[flsteps 2026-11-24] the disc's own footsteps (<l>MovBnk.abk, EventSystem module 4, flaudio.step_sets). The
+    cgame plays snd_step_<surface> / snd_landing_<surface> by the brush side's surface type (cg_specialfx
+    CG_FootstepMain / CG_LandingSound, the player's and every AI's tik footstep commands alike) and
+    snd_step_equipment beside a step. Each family the converter writes (fl_levels "footsteps" via flconvert STEPS_)
+    becomes the disc class its materials carry: the material record's surface (<l>_C.cdb +4) through the bank's
+    surface table. Steps: every live variant of the class set, the pitch the disc gives a full-speed step (action 8:
+    table 0x741 + jitter; the metal set its own fixed range); landings: the same set at the landing's pitch (action 9 -
+    the disc's light landing IS a step sample; the hard-landing body thump, set 0x6ff, has no MOHAA slot); equipment:
+    the disc's kit-rattle set. Written as plain `alias` (bug-11266: no sound index slots at load) with maps
+    "coop_fl_<l>": live on this map only; the stock families leave the alias bridge (alias_bridge skip), so every
+    other map keeps the stock sounds. -> the skipped prefixes ([] when the bank does not read: stock stays)"""
+    try:
+        abk = disc.read(d + f"{level.replace('_', '')}MovBnk.abk")
+    except Exception as e_:
+        log("footsteps: no movement bank (%s), stock steps kept" % e_)
+        return []
+    ss = flaudio.step_sets(abk)
+    live = flaudio.bnk_live_streams(abk)
+    if not ss or not ss.get("classes"):
+        log("footsteps: movement graph not read, stock steps kept")
+        return []
+    # family -> disc class, from the level's own material records
+    surf = flaudio.cdb_step_surfaces(L.files.get(f"{level}_C.cdb", b""))
+    fam_cls = dict(STEP_FAMILIES)
+    seen = {}
+    for mat, fam in (sp.get("footsteps") or {}).items():
+        fam = STEP_FAMILY_OF.get(fam, fam)
+        s_ = surf.get(int(mat))
+        if fam in fam_cls and s_ is not None:
+            seen.setdefault(fam, set()).add(ss["surface"].get(s_, 1))
+    for fam, cl in seen.items():
+        if len(cl) > 1:
+            log("footsteps: family", fam, "spans disc classes", sorted(cl), "- the lowest taken")
+        fam_cls[fam] = min(cl)
+    bnk_path = os.path.join(tmp, "mov.bnk")
+    with open(bnk_path, "wb") as f:
+        f.write(abk[abk.find(b"BNKl"):])
+    sdir = f"sound/fl/{level}/step/"
+    done = {}
+
+    def rel_of(slot, tag):
+        if slot not in done:
+            done[slot] = None
+            dst = os.path.join(tmp, f"mov{slot}.wav")
+            if flaudio.vgm_decode(vgm, bnk_path, dst, live[slot]):
+                data = flaudio.wav_mono(dst)
+                if any(data[44:]):                  # 1_3 class 4 holds one all-zero sample
+                    done[slot] = f"{sdir}{tag}_{slot:03d}.wav"
+                    files[done[slot]] = data
+        return done[slot]
+
+    ap, (jlo, jhi) = ss.get("action_pitch") or {}, ss.get("jitter") or (0, 0)
+
+    def pitch(cls_, action):
+        fx = ss["pitch"].get(cls_)
+        lo, hi = fx if fx else ((ap.get(action, 4096) + jlo), (ap.get(action, 4096) + jhi))
+        return "%.3f %.3f" % (lo / 4096.0, (hi - lo) / 4096.0)
+
+    tok = 'maps "coop_fl_%s"' % level           # a prefix token: this map only (coop_fl would reach both missions)
+    skip, counts = [], {}
+    for fam, cls_ in sorted(fam_cls.items()):
+        rels = [r for r in (rel_of(s_, f"c{cls_}") for s_ in ss["classes"].get(cls_, []) if s_ in live) if r]
+        if not rels:
+            log("footsteps: class", cls_, "has no live sample, stock", fam, "kept")
+            continue
+        for j, r in enumerate(rels, 1):
+            ali.append(f"alias snd_step_{fam}{j} {r} soundparms 0.65 0.3 {pitch(cls_, 8)} 200 2500 auto loaded {tok}")
+            ali.append(f"alias snd_landing_{fam}{j} {r} soundparms 0.9 0.1 {pitch(cls_, 9)} 200 2500 auto loaded {tok}")
+        skip += [f"snd_step_{fam}", f"snd_landing_{fam}"]
+        counts[fam] = (cls_, len(rels))
+    kit = [r for r in (rel_of(s_, "kit") for s_ in ss.get("kit", []) if s_ in live) if r]
+    for j, r in enumerate(kit, 1):
+        ali.append(f"alias snd_step_equipment{j} {r} soundparms 0.4 0.3 1.0 0.0 130 1600 body loaded {tok}")
+    if kit:
+        skip.append("snd_step_equipment")
+    log("footsteps: family -> (class, variants)", counts, "kit", len(kit), "files", len([v for v in done.values() if v]))
+    return skip
+
+
 def _anim_sounds(disc, L, level, files, ali, tmp, d, vgm, sp, log):
     """[decodeaudit r100, senders 2] the c80f n opcodes in the clips flanimconv converts play row n of <l>animSnd.som
     (flaudio.soma_rows) through the PLAYSOUND player; flanimconv writes them as the clip's own `sound fl<l>_anim<n>`
@@ -978,14 +1075,21 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     _impact_skip = []
     if sp.get("impacts"):
         _impact_skip = _impacts(disc, level, files, ali, tmp, d, vgm, sp["impacts"], log)
+    # ---- [flsteps 2026-11-24] the disc's own footsteps / landings / kit rattle (MovBnk) for the stock step families ----
+    if sp.get("footsteps"):
+        _impact_skip += _footsteps(disc, L, level, files, ali, tmp, d, vgm, sp, log)
     # ---- [decodeaudit r100, senders 2] the sounds the converted clips play (c80f -> <l>animSnd.som) ----
     if sp.get("anim_sounds"):
         _anim_sounds(disc, L, level, files, ali, tmp, d, vgm, sp, log)
-    files[f"ubersound/fl_{level}.scr"] = ("// GENERATED on this PC by the Frontline converter\n" + "\n".join(ali) + "\n").encode()
+    files[f"ubersound/fl_{level}.scr"] = ("// GENERATED on this PC by the Frontline converter\n" + "\n".join(map_scoped(ali, level))
+                                          + "\n").encode()
 
+    # [flsteps 2026-11-24] one bridge PER LEVEL (own file name, own map token): the shared ubersound/fl_aliasbridge.scr
+    # was the same path in both mission paks, so the last pak's copy (Anchor & Anvil) stood on both maps with ITS skip
+    # set - Sealed Orders' stock snd_bh_glass was missing, and every skip had to agree across levels
     if mohaa_base:
-        files["ubersound/fl_aliasbridge.scr"] = alias_bridge(mohaa_base, "coop_fl_" + level,
-                                                             skip=tuple(_impact_skip)).encode("latin-1")
+        files[f"ubersound/fl_aliasbridge_{level}.scr"] = alias_bridge(mohaa_base, "coop_fl_" + level, token="coop_fl_" + level,
+                                                                      skip=tuple(_impact_skip)).encode("latin-1")
 
     # ---- music ----
     segs = flaudio.split_schl(disc.read(d + sp["music"]["bank"]))
@@ -1437,7 +1541,7 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     carried = set(re.findall(r'level\.fl_(?:axis|ally)_gkey\[\d+\] = "([^"]+)"', "\n".join(lines)))
     gali = _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log)
     if gali:
-        files[f"ubersound/fl_{level}.scr"] += ("\n".join(gali) + "\n").encode()
+        files[f"ubersound/fl_{level}.scr"] += ("\n".join(map_scoped(gali, level)) + "\n").encode()
     if any("_drop[" in q for q in lines):
         lines.append("\tlevel.fl_drop_ok = 1")
     lines.append(f"\tlevel.fl_ammo_n = {n_ammo}")

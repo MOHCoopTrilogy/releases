@@ -44,6 +44,23 @@ def levels():
     return list(LEVELS)
 
 
+def convert_guns(image, out_dir, mohaa, progress, opts):
+    """[discguns] the disc's first-person guns as cosmetic variants (eaguns.py), with their own disc sounds (decoded
+    from the player's banks at convert time) and upscaled skins: ONE pak of its own, never touching the level paks.
+    Optional like the films: a failure never fails the conversion."""
+    try:
+        import eaguns
+        progress(step="guns", game="ea")
+        vgm = os.path.join(TOOLS, "vgmstream", "vgmstream-cli.exe")
+        up = os.path.join(TOOLS, "upscaler", "realesrgan-ncnn-vulkan.exe")
+        return eaguns.convert(image, out_dir, mohaa, progress,
+                              {"upscale": opts.get("upscale", True), "vgm": vgm if os.path.exists(vgm) else None,
+                               "esrgan": up if os.path.exists(up) else None})
+    except Exception as e:
+        progress(step="guns", game="ea", skipped=str(e))
+        return []
+
+
 def convert(image, level, out_dir, mohaa, progress, opts):
     import flconvert
     out = os.path.join(out_dir, "zzzz_coop_ea_%s.pk3" % level)
@@ -96,4 +113,20 @@ def convert(image, level, out_dir, mohaa, progress, opts):
                     files.append(hp)
             except Exception as e:     # optional too
                 progress(step="upscale", game="ea", level=level, skipped=str(e))
+            try:                       # the level's own characters (eachar.py textures), same upscaler
+                import eacharup
+                cp = os.path.join(out_dir, "zzzz_ea_hdchr_%s.pk3" % level)
+                eacharup.main(out, level, cp, up)
+                if os.path.exists(cp):
+                    files.append(cp)
+            except Exception as e:
+                progress(step="upscale", game="ea", level=level, skipped="characters: %s" % e)
+            try:                       # the level's own prop models (eaprops.py textures): ESRGAN + CC0 detail
+                import eapropsup
+                pp = os.path.join(out_dir, "zzzz_ea_hdprops_%s.pk3" % level)
+                eapropsup.main(out, level, pp, up)
+                if os.path.exists(pp):
+                    files.append(pp)
+            except Exception as e:
+                progress(step="upscale", game="ea", level=level, skipped="props: %s" % e)
     return files

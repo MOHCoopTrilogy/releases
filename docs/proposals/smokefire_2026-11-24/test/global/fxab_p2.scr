@@ -1,0 +1,34 @@
+// Smoke & fire Phase 2 A/B tour (TEST KIT ONLY - never shipped). Started by F9 (fxab_p2.cfg).
+// The same blasts in the same place, so F11 (old / new set) and F10 (shake) can be judged in motion.
+main:
+	local.p = $player
+	if(local.p == NULL){ local.p = $player[1] }
+	local.f = angles_toforward ( 0 local.p.viewangles[1] 0 )
+	local.at = local.p.origin + ( vector_scale local.f 420 )
+	iprintlnbold ("FX tour (Phase 2 set " + ( getcvar "coop_fx2" ) + ", shake " + ( getcvar "coop_blastShake" ) + "): grenade")
+	waitthread blast "models/fx/f1grenadeexplosion.tik" "grenade" local.at
+	wait 6
+	iprintlnbold "FX tour: bazooka"
+	waitthread blast "models/fx/bazookaexplosion.tik" "bazooka" local.at
+	wait 6
+	iprintlnbold "FX tour: heavy shell"
+	waitthread blast "models/fx/explosionpzb41shell.tik" "heavyshell" ( local.at + ( vector_scale local.f 200 ) )
+	wait 7
+	iprintlnbold "FX tour: vehicle death -> burning wreck"
+	local.v = local.at + ( vector_scale local.f 500 )
+	local.m = "models/fx/fx_tank_explosion.tik"
+	if( ( getcvar "coop_fx2" ) == "1" ){ local.m = "models/fx/coop2/vehdeath.tik" }
+	local.e = spawn script_model "model" local.m "origin" ( local.v[0] + " " + local.v[1] + " " + local.v[2] )
+	local.e notsolid
+	local.e anim start
+	thread coop_mod/fxwreck.scr::wreck local.v
+	wait 8
+	if(local.e != NULL){ local.e remove }
+	iprintlnbold "FX tour: done - the wreck burns on (the column appears within ~2 s). F9 to repeat"
+end
+
+blast local.m local.k local.o:
+	// the real cgame explosion path (CG_MakeExplosionEffect -> the special-effects table -> coop2 with cg_hzmFxSet 1)
+	local.e = spawn local.m "origin" ( local.o[0] + " " + local.o[1] + " " + local.o[2] )
+	local.e explosioneffect local.k
+end

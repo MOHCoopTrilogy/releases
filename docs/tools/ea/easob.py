@@ -9,7 +9,7 @@ Reverse-engineered 2026-11-10 on the user's own Xbox USA disc (1_11):
     part (.shstrtab/.strtab/.symtab/.rel.data + section headers, eartc's layout): symbols __Model:::<part>,
     __BBOX:::<part> (f32 min[3], max[3], local metres), __VB:::__GPvb_16..19 (positions, uv, colour, normal),
     __RM:::__GP_RM_<part>_<n>, and R_MIPS_32 relocations to the __EAGL::TAR texture shapes (as in a .cpt cell);
-  - positions are int16 x3 normalised to the box: local = centre + (v + 16384) / 8192 * half-extent;
+  - positions are int16 x3 normalised to the box: local = (v + 16384) / 8192 * max(|min|, |max|) per axis (origin-anchored);
   - index strips: u32 0x00040000 at X-0x10, count at X, u16 strip at X+0x20 (the .cpt rule with 4 for 5).
 .data of each ELF starts at ELF+0x40; symbol values are .data offsets.
 """
@@ -22,6 +22,7 @@ RTC_TYPE_MARK = b"RTC\0"
 # smart objects the mission changes (blown up / opened): inline brush models, the rest is world geometry
 DYNAMIC = {"SMA_RailGun6", "SMA_RadioTower5", "XD_Rus1_ammo_dump", "SMA_WoodBridge6", "SP_R1_LeftHandGate",
            "SP_R1_RightHandGate"}
+BREAKABLE = set()       # [dbfix] smart objects with a broken variant <sob>_d (filled by placed())
 
 
 def chunks(d):
@@ -120,8 +121,10 @@ class Store:
         mx = struct.unpack_from("<3f", c, data + bb + 12)
         if not all(abs(v) < 500 for v in mn + mx) or any(mx[k] < mn[k] for k in range(3)):
             return None
-        cen = [(mn[k] + mx[k]) / 2 for k in range(3)]
-        half = [(mx[k] - mn[k]) / 2 for k in range(3)]
+        # the int16 grid is anchored on the part's LOCAL ORIGIN (v = -16384), one unit = the box's largest reach
+        # from that origin on the axis / 8192. Centre + half-extent only agrees with that for a box symmetric about
+        # the origin (the railgun): the radio tower (z 0..10.4) came out as its top half hung at 5.2..10.4
+        sc = [max(abs(mn[k]), abs(mx[k])) for k in range(3)]
         out = []
         prev_end = 0
         seg = c[e - 0x80:]
@@ -149,6 +152,21 @@ class Store:
                     if 3 <= cnt < 65536 and x + 0x20 + 2 * cnt <= p:
                         ib = (x + 0x20, cnt)
                         break
+            if ib is None:
+                # 0.7.27: the same index block also comes with a pointer, not 0x00040000, in the word before it (the
+                # radio tower's guy wires: count, seven zero words, then the strip with its degenerate repeats that
+                # split the wires). Missed, the vertices were read as one strip and every wire was joined to the next
+                # by a 3-21 m2 sheet. Accepted when the strip is exactly the draw's vertices: all below n, n-1 used.
+                for x in range(p - 0x24, max(prev_end, 0x14), -4):
+                    cnt = struct.unpack_from("<I", seg, x)[0]
+                    if not (3 <= cnt < 65536 and x + 0x20 + 2 * cnt <= p):
+                        continue
+                    if any(struct.unpack_from("<7I", seg, x + 4)):
+                        continue
+                    cand = struct.unpack_from("<%dH" % cnt, seg, x + 0x20)
+                    if max(cand) == n - 1 and cnt >= n and len(set(cand)) == n:
+                        ib = (x + 0x20, cnt)
+                        break
             idx = struct.unpack_from("<%dH" % ib[1], seg, ib[0]) if ib else tuple(range(n))
             prev_end = (run[-1] + 4 * n) if run else p + size
             if not idx or max(idx) >= n:
@@ -156,15 +174,44 @@ class Store:
             pos = []
             for i in range(n):
                 v = struct.unpack_from("<3h", seg, p + 6 * i)
-                pos.append(tuple(cen[j] + (v[j] + 16384) / 8192.0 * half[j] for j in range(3)))
+                pos.append(tuple((v[j] + 16384) / 8192.0 * sc[j] for j in range(3)))
             uv = [tuple(t / 1024.0 for t in struct.unpack_from("<2h", seg, att["uv"] + 4 * i)) for i in range(n)] \
                 if "uv" in att else [(0.0, 0.0)] * n
             col = [seg[att["col"] + 4 * i:att["col"] + 4 * i + 4] for i in range(n)] if "col" in att else None
+            uv2 = [tuple(t / 1024.0 for t in struct.unpack_from("<2h", seg, att["uv2"] + 4 * i)) for i in range(n)] \
+                if "uv2" in att else None
             last = (run[-1] + 4 * n) if run else p + size
             nm = re.search(rb"([\w]+)_RM = (Moh3_\w+)", seg[last:last + 0x1000])
-            out.append({"pos": pos, "uv": uv, "col": col, "tris": list(eacpt.strip_tris(idx)),
-                        "tex": self.texture(part, nm.group(1).decode() if nm else None),
+            shp = self.textures(part, nm.group(1).decode() if nm else None)
+            # 0.7.24: a Texture2 render model names two shapes, base + top, and carries a second UV set: the
+            # world's two-layer recipe (vertex alpha = the top layer's weight). The railgun's four hull meshes all
+            # name the same base (ZSsw) and their own top; drawn with the base alone the hull was one smeared,
+            # wrongly tiled texture (user 2026-11-12, "the texture is all kinds of messed up"; the radio tower too)
+            tex = shp[0] if shp else None
+            if len(shp) > 1 and uv2 is not None and (nm and nm.group(2) == b"Moh3_Msh_Texture2"):
+                tex = shp[0] + "+" + shp[1]
+            tris = list(eacpt.strip_tris(idx))
+            out.append({"pos": pos, "uv": uv, "uv2": uv2 if tex and "+" in tex else None, "col": col,
+                        "tris": tris, "tex": tex,
                         "shader": nm.group(2).decode() if nm else ""})
+        return out
+
+    def textures(self, part, rmname):
+        """every texture shape the render model's relocations reference, in order, without repeats"""
+        c, e, syms, rel = self.models[part]
+        rms = sorted(s[1] for s in syms if s[0].startswith("__RM:::"))
+        lo, hi = 0, 1 << 30
+        if rmname:
+            v = next((s[1] for s in syms if s[0] == "__RM:::__GP_RM_" + rmname), None)
+            if v is not None:
+                lo = v
+                hi = next((x for x in rms if x > v), v + 0x4000)
+        out = []
+        for off, si in rel:
+            if lo <= off < hi and si < len(syms) and "TAR:::" in syms[si][0]:
+                m = re.search(r"SHAPENAME=([^,;]+),(\d+)", syms[si][0])
+                if m and m.group(1) not in out:
+                    out.append(m.group(1))
         return out
 
     def texture(self, part, rmname):
@@ -197,10 +244,16 @@ def placed(stream, db, skip_classes=(), light=150.0):
         if not path.lower().endswith(".sob"):
             continue
         sob0 = path.replace("\\", "/").split("/")[-1].rsplit(".", 1)[0]
-        for sob in (sob0, sob0 + "_D"):
+        for sob in (sob0, sob0 + "_D", sob0 + "_d"):
             # the destroyed variant (<sob>_D_Art_n) of the ones the mission blows up, placed with the same transform
-            if sob != sob0 and sob0 not in DYNAMIC:
+            if sob.endswith("_D") and sob != sob0 and sob0 not in DYNAMIC:
                 continue
+            # [dbfix] the broken variant (<sob>_d_Art_n) of the ones a shot or a blast breaks: the graveyard's
+            # tombstones and crosses (SX_tomb_*, S_XA_Cross_no2); the record names its break package at word 18
+            if sob.endswith("_d") and sob != sob0:
+                if sob0 in DYNAMIC or not S.parts(sob):
+                    continue
+                BREAKABLE.add(sob0)
             out += _placement(S, r, sob, light)
     return out
 
@@ -218,7 +271,7 @@ def _placement(S, r, sob, light):
                 cols = [(min(255, 2 * a), min(255, 2 * b), min(255, 2 * cc), d) for a, b, cc, d in cols]
                 ms.append({"cell": "sob", "draw": len(ms), "tex": m["tex"], "tex2": None, "shader": m["shader"],
                            "verts": [world(v, r.rot, r.pos) for v in m["pos"]], "cols": cols, "uvs": m["uv"],
-                           "uvs2": None, "tris": m["tris"], "sob": sob, "placement": r.name})
+                           "uvs2": m.get("uv2"), "tris": m["tris"], "sob": sob, "placement": r.name})
         if ms:
             # EA lights smart objects at run time; their vertex colour is only a dark tint (mean ~30, x2 = 60 against
             # the world's baked ~140): unlit they read as black masses (the railgun) - bring each placement to the

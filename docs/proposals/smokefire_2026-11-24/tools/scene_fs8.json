@@ -1,0 +1,56 @@
+{
+ "_doc": "living fire 6b m3l3 retry: a grass spot INSIDE the play space (pathnode cluster on grass terrain; fs1/fs6 spots were decorative terrain beyond the boundary wall, drawn in fog)",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "FS": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/volsmoke_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/volsmoke_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/volsmoke_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "grass",
+   "at": [
+    1040,
+    -2400,
+    -192
+   ],
+   "cam": {
+    "yaw": 45,
+    "dist": 650,
+    "h": 240,
+    "look_h": 0
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 0",
+    "set coop_fireIgniteX 1040",
+    "set coop_fireIgniteY -2400",
+    "set coop_fireIgniteZ -152",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 2000,
+    "n": 45
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}

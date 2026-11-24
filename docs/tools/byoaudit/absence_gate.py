@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+"""absence_gate - the release gate for ABSENCE bugs on the bring-your-own-disc missions (bug-11583 invisible jeep,
+bug-11569 bullets blocked over railings, bug-11568 fire escape only crouched, bug-11586 enemies that never spawn).
+"The mission runs" is not enough: these five checks prove that what should be there IS there.
+
+  python absence_gate.py run   [--maps coop_fl_1_1,coop_fl_1_3,coop_ea_1_11] [--paks DIR] [--out DIR]
+                               [--offline] [--walk coop_fl_1_1=<server log>] [--no-draw]
+        runs every audit on the converted paks in --paks (default H:\\hzm_work\\rel1092\\verify\\paks - the paks the
+        CURRENT converter produced from the user's discs), applies absence_waivers.json, writes
+        <out>/ABSENCE_REPORT.md + absence_report.json and stamps absence_gate.json with the converter digest
+  python absence_gate.py check
+        publish_release.ps1: exit 1 unless absence_gate.json is a PASS for the converter sources as they are now
+        (docs/tools/frontline/conv_guard.py digest + HZMCONV_VERSION). Any converter change voids the stamp.
+  python absence_gate.py report <out>
+        re-render the report from the audits already in <out> (no runs)
+
+Per map, the five audits (all ours; everything they write is converted disc content and stays LOCAL under
+H:\\hzm_work\\absence - only absence_gate.json (counts and a digest) and absence_waivers.json (ids, coordinates and
+reasons) are committed):
+  1 draw     drawaudit.py   every BSP set piece / prop / vehicle / pane and every character at its load spawn,
+                            proven drawn by the renderer (draw surfaces) and on screen (pixels)       [live client]
+  2 shot     shotaudit.py   bullets over every clip sheet / low obstacle and across the field of fire [offline]
+  3 step     stepaudit.py   every stair / door / opening on the AI graph and the player's walk, standing [offline]
+  4 spawn    spawnaudit.py  every record the original spawns, against a mission walk's server log  [dedicated walk]
+  5 stills   drawaudit.py   fixed camera spots, contact sheet for a human (not pass/fail)             [live client]
+A map PASSES when no audit has an unwaived fail. A waiver is {"audit", "key", "reason"} in absence_waivers.json; keys:
+draw = model or char name, shot = brush index, step = "x y z" of the place (48u), spawn = "<side> <i>".
+"""
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+GATE = os.path.join(HERE, "absence_gate.json")
+WAIVERS = os.path.join(HERE, "absence_waivers.json")
+MAPS = ["coop_fl_1_1", "coop_fl_1_3", "coop_ea_1_11"]
+PAKS = r"H:\hzm_work\rel1092\verify\paks"
+OUT = r"H:\hzm_work\absence\runs"
+CLIENT = r"H:\hzm_work\absence\client"
+WALKER = r"H:\hzm_work\absence\client2"     # the walks' own folder (srvhome, home, home2): they can overlap a draw run
+SLOT = r"H:\hzm_work\screen_slot.py"
+PY = sys.executable
+
+
+def conv_state():
+    sys.path.insert(0, os.path.join(ROOT, "docs", "tools", "frontline"))
+    import conv_guard  # noqa: E402
+    items, _newest = conv_guard.tree_now()
+    ver = conv_guard.version_of(open(os.path.join(ROOT, "docs", "tools", "frontline", "hzmconv.py"),
+                                     encoding="utf-8").read()) if os.path.exists(
+        os.path.join(ROOT, "docs", "tools", "frontline", "hzmconv.py")) else "?"
+    return conv_guard.digest(items), ver
+
+
+def waivers():
+    try:
+        return json.load(open(WAIVERS, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def waived(W, mapname, audit, key):
+    for w in W.get(mapname, []):
+        if w.get("audit") == audit and str(w.get("key")) == str(key):
+            return w.get("reason", "")
+    return None
+
+
+def sh(args, log):
+    print(">", " ".join(args), flush=True)
+    with open(log, "a", encoding="utf-8") as f:
+        r = subprocess.run(args, stdout=f, stderr=subprocess.STDOUT)
+    return r.returncode
+
+
+def slot(what, minutes=15, agent="absence"):
+    # never the words solo / fps / frame time in `what`: screen_slot runs such a hold ALONE and stalls everyone
+    return subprocess.run([PY, "-I", SLOT, "acquire", agent, str(minutes), what]).returncode == 0
+
+
+def unslot(agent="absence"):
+    subprocess.run([PY, "-I", SLOT, "release", agent])
+
+
+# ------------------------------------------------------------------ the walk for the spawn audit
+def walk(mapname, outdir, paks=PAKS):
+    """the map's own self-test route walk on a private dedicated server (EA: test 1, the team walk with two
+    background clients - test 10, the client-less stand-in, stalls at GagDialogueTrigger02; Frontline: test 9 with
+    two background clients). Runs in WALKER (its own homes). Returns the server log path."""
+    os.environ["BYO_CLIENT"] = WALKER
+    os.environ.setdefault("BYO_SRVPORT", "12861")
+    sys.path.insert(0, HERE)
+    import aiaudit  # noqa: E402
+    import byoclient  # noqa: E402
+    # the maps' test hooks are dev-gated (coop_dev 1); the Frontline route walk dwells 5 s per point (walk92 recipe)
+    if not getattr(byoclient.Server, "_absence", False):
+        _init = byoclient.Server.__init__
+
+        def init(self, map, sets=(), **kw):
+            _init(self, map, sets=list(sets) + [("coop_dev", "1"), ("coop_flRouteDwell", "5")], **kw)
+        byoclient.Server.__init__ = init
+        byoclient.Server._absence = True
+    link_paks(WALKER, ("srvhome", "home", "home2"), paks)
+    ea = "_ea_" in mapname
+    if not slot("absence walk %s 2 clients muted capped 60" % mapname, agent="absence2"):
+        raise RuntimeError("no screen slot")
+    try:
+        aiaudit.run(mapname, outdir, "mission", clients=2, test="1" if ea else "9", minutes=40 if ea else 30,
+                    game="ea" if ea else "fl")
+    finally:
+        unslot("absence2")
+    return os.path.join(outdir, "server_qconsole.log")
+
+
+def link_paks(folder, homes, paks):
+    """hardlink (else copy) the converted paks under test into each home of a harness folder"""
+    for h in homes:
+        d = os.path.join(folder, h, "maintt")
+        os.makedirs(d, exist_ok=True)
+        for p in os.listdir(paks):
+            if not p.endswith(".pk3"):
+                continue
+            s, t = os.path.join(paks, p), os.path.join(d, p)
+            if os.path.exists(t) and os.path.getsize(t) == os.path.getsize(s) and os.path.getmtime(t) == os.path.getmtime(s):
+                continue
+            if os.path.exists(t):
+                os.remove(t)
+            try:
+                os.link(s, t)
+            except OSError:
+                import shutil
+                shutil.copy2(s, t)
+
+
+# ------------------------------------------------------------------ judge
+def judge(mapname, mdir, W):
+    res = {"map": mapname, "audits": {}}
+
+    def load(name):
+        p = os.path.join(mdir, name)
+        return json.load(open(p)) if os.path.exists(p) else None
+
+    d = load(os.path.join("draw", "drawaudit.json"))
+    if d:
+        rows = []
+        sys.path.insert(0, HERE)
+        import drawaudit  # noqa: E402
+        hidden = drawaudit.script_hidden(mapname)
+        sp0 = d.get("setpieces") or (load(os.path.join("drawsp", "drawaudit.json")) or {}).get("setpieces") or []
+        spnames = {r["name"] for r in sp0}
+        for e in d["items"]:
+            if e["verdict"] == "NOT_SUBMITTED" and e.get("name") in spnames:
+                continue                              # a set piece: hidden until it plays, judged in the set-piece phase
+            if e["verdict"] == "NOT_SUBMITTED" and e.get("vantage") and not e.get("dumped"):
+                e["verdict"] = "CAMERA_FAILED"        # older drawaudit.py: the camera never reached it (unverified)
+            if e["verdict"] == "NOT_SUBMITTED" and drawaudit.is_hidden(e.get("name"), hidden):
+                e["verdict"] = "HIDDEN_BY_SCRIPT"     # the released map script hides it (info: check the original)
+            if e["verdict"] == "NOT_SUBMITTED" and e.get("char"):
+                e["verdict"] = "CHAR_NOT_AT_SPAWN"    # no man within 160u of his load spawn when the camera came:
+                #                                       moved off / died since load - info, the spawn audit covers him
+            if e["verdict"] in ("HIDDEN_BY_SCRIPT", "CHAR_NOT_AT_SPAWN"):
+                continue
+            if e["verdict"] in ("OK", "HIDDEN_VARIANT"):
+                continue
+            key = e.get("model") or e.get("char")
+            w = waived(W, mapname, "draw", key) or waived(W, mapname, "draw", e.get("name"))
+            rows.append({"verdict": e["verdict"], "what": key, "name": e.get("name", ""), "ent": (e.get("sub") or {}).get("ent"),
+                         "surfs": (e.get("sub") or {}).get("surfs"), "pixels": e.get("pixels"),
+                         "where": ((e.get("vantage") or [None])[0]), "box": [e.get("lo"), e.get("hi")], "waived": w})
+        # set pieces (Frontline): from the draw run itself, or a separate --only-setpieces run in drawsp/
+        sp = d.get("setpieces") or (load(os.path.join("drawsp", "drawaudit.json")) or {}).get("setpieces") or []
+        for r in sp:
+            if r["verdict"] == "SP_OK":
+                continue
+            w = waived(W, mapname, "draw", r["model"]) or waived(W, mapname, "draw", r["name"])
+            rows.append({"verdict": r["verdict"], "what": r["model"], "name": "%s (set piece %s %s)" % (
+                r["name"], r["k"], r["motion"]), "ent": None, "surfs": r["max_surfs"], "pixels": None,
+                "where": (r["orgs"] or [None])[0], "box": None, "waived": w})
+        res["audits"]["draw"] = {"ran": True, "checked": d["entities"] + len(sp), "verdicts": d["verdicts"],
+                                 "setpieces": {v: sum(1 for r in sp if r["verdict"] == v) for v in {r["verdict"] for r in sp}},
+                                 "rows": rows, "fails": sum(1 for r in rows if r["waived"] is None)}
+    else:
+        res["audits"]["draw"] = {"ran": False, "fails": None}
+    s = load("shotaudit.json")
+    if s:
+        rows = []
+        for f in s["fails"]:
+            w = waived(W, mapname, "shot", f["brush"])
+            rows.append({**{k: f[k] for k in ("brush", "shader", "contents", "bmin", "bmax", "rays", "kinds", "example")}, "waived": w})
+        res["audits"]["shot"] = {"ran": True, "checked": s["rays"], "failed_rays": s["failed_rays"], "rows": rows,
+                                 "fails": sum(1 for r in rows if r["waived"] is None)}
+    else:
+        res["audits"]["shot"] = {"ran": False, "fails": None}
+    t = load("stepaudit.json")
+    if t:
+        rows = []
+        for g in t["groups"]:
+            key = "%d %d %d" % tuple(g["at"])
+            w = None
+            for wv in W.get(mapname, []):
+                if wv.get("audit") == "step":
+                    try:
+                        q = [float(v) for v in str(wv["key"]).split()]
+                        if sum((a - b) ** 2 for a, b in zip(q, g["at"])) ** 0.5 < 48:
+                            w = wv.get("reason", "")
+                    except ValueError:
+                        pass
+            f = g["first"]
+            rows.append({"at": key, "links": g["links"], "src": f.get("src"), "need": f["need"], "from": f["from"],
+                         "to": f["to"], "dz": f["dz"], "stand": f["stand"], "crouch": f["crouch"], "why": f["why"],
+                         "hits": [h["shader"] for h in f["hits"]], "waived": w})
+        res["audits"]["step"] = {"ran": True, "checked": t["walked"] + t.get("frontier_tested", 0), "rows": rows,
+                                 "fails": sum(1 for r in rows if r["waived"] is None)}
+    else:
+        res["audits"]["step"] = {"ran": False, "fails": None}
+    p = load("spawnaudit.json")
+    if p:
+        kinds = {"MISSED", "REFUSED", "LATE"} | ({"NOT_REACHED"} if p["walk_completed"] else set())
+        rows = []
+        for r in p["rows"]:
+            if r["verdict"] == "OK" and not r.get("flags"):
+                continue
+            key = "%s %d" % (r["side"], r["i"])
+            w = waived(W, mapname, "spawn", key)
+            rows.append({**r, "fail": r["verdict"] in kinds, "waived": w})
+        res["audits"]["spawn"] = {"ran": True, "checked": p["records"], "walk_completed": p["walk_completed"],
+                                  "verdicts": p["verdicts"], "rows": rows,
+                                  # a walk that never finished proves nothing about what comes after it
+                                  "fails": sum(1 for r in rows if r["fail"] and r["waived"] is None)
+                                  + (0 if p["walk_completed"] else 1)}
+    else:
+        res["audits"]["spawn"] = {"ran": False, "fails": None}
+    res["stills"] = os.path.exists(os.path.join(mdir, "draw", "refstills_sheet.jpg"))
+    res["pass"] = all(a["ran"] and a["fails"] == 0 for a in res["audits"].values())
+    return res
+
+
+def report(out, results, digest, ver):
+    L = ["# Absence gate - converter %s" % ver, "", "digest `%s`, %s" % (digest[:16], time.strftime("%Y-%m-%d %H:%M")), "",
+         "| map | draw | shot | step | spawn | stills | verdict |", "|---|---|---|---|---|---|---|"]
+    for r in results:
+        A = r["audits"]
+
+        def cell(k):
+            a = A[k]
+            return "not run" if not a["ran"] else ("%d fail / %s" % (a["fails"], a.get("checked")))
+        L.append("| %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("step"),
+                                                              cell("spawn"), "sheet" if r["stills"] else "-",
+                                                              "PASS" if r["pass"] else "FAIL"))
+    for r in results:
+        A = r["audits"]
+        L += ["", "## %s" % r["map"]]
+        if A["draw"]["ran"]:
+            L += ["", "### draw (%s)" % A["draw"]["verdicts"], "", "| verdict | model | name | ent | surfs | pixels | camera | waived |", "|---|---|---|---|---|---|---|---|"]
+            for x in A["draw"]["rows"]:
+                L.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (x["verdict"], x["what"], x["name"], x["ent"], x["surfs"],
+                                                                     x["pixels"], x["where"], x["waived"] or ""))
+        if A["shot"]["ran"]:
+            L += ["", "### shot (%d failed rays of %d)" % (A["shot"]["failed_rays"], A["shot"]["checked"]), "",
+                  "| brush | shader | contents | box | rays | kinds | example shot from -> stop | waived |", "|---|---|---|---|---|---|---|---|"]
+            for x in A["shot"]["rows"][:60]:
+                L.append("| %d | %s | %s | %s..%s | %d | %s | %s -> %s | %s |" % (
+                    x["brush"], x["shader"].rsplit("/", 1)[-1], x["contents"], x["bmin"], x["bmax"], x["rays"],
+                    ",".join("%s:%d" % kv for kv in x["kinds"].items()), x["example"]["from"], x["example"]["stop"], x["waived"] or ""))
+            if len(A["shot"]["rows"]) > 60:
+                L.append("| ... %d more brushes (absence_report.json) | | | | | | | |" % (len(A["shot"]["rows"]) - 60))
+        if A["step"]["ran"]:
+            L += ["", "### step", "", "| place | links | source | need | dz | standing | crouched | stalled by | hits | waived |", "|---|---|---|---|---|---|---|---|---|---|"]
+            for x in A["step"]["rows"]:
+                L.append("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s |" % (x["at"], x["links"], x["src"], x["need"], x["dz"],
+                                                                          x["stand"], x["crouch"], x["why"], ",".join(x["hits"][:3]), x["waived"] or ""))
+        if A["spawn"]["ran"]:
+            L += ["", "### spawn (%s, walk %s)" % (A["spawn"]["verdicts"], "complete" if A["spawn"]["walk_completed"] else "INCOMPLETE"), "",
+                  "| verdict | side i | rec / name | class | group | starters (fired) | flags | at | waived |", "|---|---|---|---|---|---|---|---|---|"]
+            for x in A["spawn"]["rows"]:
+                L.append("| %s%s | %s %s | %s | %s | %s | %s (%s) | %s | %s | %s |" % (
+                    x["verdict"], "" if x["fail"] else " (info)", x["side"], x["i"], x.get("rec") or x.get("name", ""), x.get("class", ""),
+                    x.get("group"), " ".join(map(str, x.get("starters", []))) or ("in data" if x.get("starter_in_data") else "-"),
+                    " ".join(map(str, x.get("starters_fired", []))), " ".join(x.get("flags", [])), x.get("at", ""), x["waived"] or ""))
+    open(os.path.join(out, "ABSENCE_REPORT.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    json.dump(results, open(os.path.join(out, "absence_report.json"), "w"), indent=1, default=str)
+
+
+def cmd_run(a):
+    digest, ver = conv_state()
+    out = os.path.join(a.out, ver)
+    os.makedirs(out, exist_ok=True)
+    W = waivers()
+    walks = dict(kv.split("=", 1) for kv in (a.walk or []))
+    results = []
+    for m in a.maps.split(","):
+        mdir = os.path.join(out, m)
+        os.makedirs(mdir, exist_ok=True)
+        log = os.path.join(mdir, "audit.log")
+        pk3 = os.path.join(a.paks, "zzzz_%s.pk3" % m)
+        sh([PY, os.path.join(HERE, "shotaudit.py"), pk3, m, mdir], log)
+        sh([PY, os.path.join(HERE, "stepaudit.py"), pk3, m, mdir], log)
+        if not a.offline:
+            link_paks(CLIENT, ("home",), a.paks)
+            if not a.no_draw:
+                if slot("absence drawaudit %s SP client muted capped 60" % m):
+                    try:
+                        sh([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT], log)
+                    finally:
+                        unslot()
+            wl = walks.get(m) or walk(m, os.path.join(mdir, "walk"), a.paks)
+            sh([PY, os.path.join(HERE, "spawnaudit.py"), pk3, m, wl, mdir], log)
+        elif m in walks:
+            sh([PY, os.path.join(HERE, "spawnaudit.py"), pk3, m, walks[m], mdir], log)
+        results.append(judge(m, mdir, W))
+    report(out, results, digest, ver)
+    stamp(results, digest, ver, a.paks, out)
+    print(open(os.path.join(out, "ABSENCE_REPORT.md"), encoding="utf-8").read().split("\n## ")[0])
+
+
+def stamp(results, digest, ver, paks, out):
+    paks_id = hashlib.sha256("".join("%s:%d" % (p, os.path.getsize(os.path.join(paks, p))) for p in sorted(os.listdir(paks))
+                                     if p.endswith(".pk3")).encode()).hexdigest()[:16]
+    g = {"_doc": "written by docs/tools/byoaudit/absence_gate.py run; read by 'check' (publish_release.ps1). Counts only.",
+         "converter_digest": digest, "converter_version": ver, "paks": paks, "paks_id": paks_id,
+         "date": time.strftime("%Y-%m-%dT%H:%M:%S"), "report": os.path.join(out, "ABSENCE_REPORT.md"),
+         "maps": {r["map"]: {k: (v["fails"] if v["ran"] else "not run") for k, v in r["audits"].items()} | {"pass": r["pass"]}
+                  for r in results},
+         "pass": all(r["pass"] for r in results) and {r["map"] for r in results} >= set(MAPS)}
+    json.dump(g, open(GATE, "w"), indent=1)
+
+
+def cmd_check(_a):
+    try:
+        g = json.load(open(GATE))
+    except (OSError, ValueError):
+        print("ABSENCE GATE: no absence_gate.json - run `python docs/tools/byoaudit/absence_gate.py run` on the paks the "
+              "current converter produced")
+        return 1
+    digest, ver = conv_state()
+    if g.get("converter_digest") != digest:
+        print("ABSENCE GATE: the converter changed since the last absence run (stamped %s, %s; now %s) - re-convert "
+              "and re-run absence_gate.py run" % (g.get("converter_version"), g.get("date"), ver))
+        return 1
+    if not g.get("pass"):
+        bad = {m: v for m, v in g.get("maps", {}).items() if not v.get("pass")}
+        print("ABSENCE GATE: FAIL %s - see %s; fix, or waive each finding with a reason in absence_waivers.json"
+              % (json.dumps(bad), g.get("report")))
+        return 1
+    print("ABSENCE GATE: pass (converter %s, %s)" % (ver, g.get("date")))
+    return 0
+
+
+def cmd_report(a):
+    digest, ver = conv_state()
+    W = waivers()
+    results = [judge(m, os.path.join(a.out, m), W) for m in MAPS if os.path.isdir(os.path.join(a.out, m))]
+    report(a.out, results, digest, ver)
+    if a.stamp:
+        stamp(results, digest, ver, a.paks, a.out)
+    print(open(os.path.join(a.out, "ABSENCE_REPORT.md"), encoding="utf-8").read().split("\n## ")[0])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--maps", default=",".join(MAPS))
+    r.add_argument("--paks", default=PAKS)
+    r.add_argument("--out", default=OUT)
+    r.add_argument("--offline", action="store_true")
+    r.add_argument("--no-draw", action="store_true")
+    r.add_argument("--walk", action="append", help="<map>=<server qconsole.log of a finished walk>")
+    sub.add_parser("check")
+    p = sub.add_parser("report")
+    p.add_argument("out")
+    p.add_argument("--paks", default=PAKS)
+    p.add_argument("--stamp", action="store_true")
+    a = ap.parse_args()
+    sys.exit({"run": cmd_run, "check": cmd_check, "report": cmd_report}[a.cmd](a) or 0)
+
+
+if __name__ == "__main__":
+    main()

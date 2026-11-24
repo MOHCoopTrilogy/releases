@@ -20,6 +20,7 @@ diffusion, trails, FogMultiplier.
 Nothing here is stored in the repository except this code: every output is derived at convert time.
 """
 import math
+import os
 import re
 import struct
 import zlib
@@ -121,6 +122,154 @@ def packages(db):
     return {k: [n for _i, n in sorted(v)] for k, v in out.items()}
 
 
+def _halo(txt, i, h):
+    """a copy of emitter block e<i> as e<i>h: sizes x h['scale'], alpha x h['alpha'], rate x h['rate']"""
+    t = txt.replace("originemitter e%d\n" % i, "originemitter e%dh\n" % i, 1)
+
+    def mul(key, k, cap=None):
+        def f(m):
+            v = float(m.group(2)) * k
+            return m.group(1) + _f(min(cap, v) if cap else v)
+        return re.sub(r"(\t%s )([-0-9.]+)" % key, f, t)
+    for key, k, cap in (("scalemin", float(h.get("scale", 3.0)), None), ("scalemax", float(h.get("scale", 3.0)), None),
+                        ("alpha", float(h.get("alpha", 0.4)), 1.0), ("spawnrate", float(h.get("rate", 0.5)), None)):
+        t = mul(key, k, cap)
+    # the convfx alpha curve carries the per-particle alpha on converted maps: scale its three levels as well
+    def fa(m):
+        v = [float(x) for x in m.group(1).split()]
+        ka = float(h.get("alpha", 0.4))
+        return "convfx alpha " + " ".join(_f(min(1.0, x * ka)) for x in v[:3]) + " " + " ".join(_f(x) for x in v[3:])
+    t = re.sub(r"convfx alpha ([-0-9. ]+)", fa, t)
+    return t
+
+
+def _fire_tune(level, low, dn):
+    """(size, colour gain, alpha gain) for a flame system of a village fire package, from ea_levels.json "fire_tune"
+    {"match": [package name parts], "system": part of the system name, "size", "gain", "alpha_gain"}; None otherwise.
+    The original's roof fires (ref_xemu atmo roof_fires2 / corners_before, from disc (-11, 53)) are tall, bright open
+    flames standing well above the rooflines; converted 1:1 they came out as thin licks on the timbers."""
+    import json, os
+    try:
+        ft = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ea_levels.json"))).get(level, {}).get("fire_tune")
+    except (OSError, ValueError):
+        ft = None
+    if not ft or os.environ.get("EA_NO_FIRETUNE"):
+        return None
+    if not any(m in low for m in ft.get("match", ())) or ft.get("system", "flame") not in dn.lower():
+        return None
+    # [0.7.32] "per": {package name part: size multiplier} on top of the common size, for one package the emulator
+    # frames show larger than the rest (1_11: StrawRoofFireD_01, the corners_before gable fire)
+    size = float(ft.get("size", 1.0))
+    for k, m in (ft.get("per") or {}).items():
+        if k in low:
+            size *= float(m)
+    return (size, float(ft.get("gain", 1.0)), float(ft.get("alpha_gain", 1.0)))
+
+
+class _Scaled:
+    """the level transform with its unit scale times k (a pulled-in distant package keeps its size on screen)"""
+    def __init__(self, X, k):
+        self.s, self.m = X.s * k, X.m
+
+
+def _distant_pull(db, X, level):
+    """{package name (lower): (k, offset in the placement's axes, colour gain)} for the distant fire and glow
+    packages. The original draws its effects in a pass of their own with fog off; ours sit beyond the far plane
+    and are clipped. With ea_levels.json "distant_fx_pull" approved (or EA_DISTPULL=1), each one is drawn on the
+    line from the nearest place the AI and players use (spawn, objective, trigger, player start) out to it, at
+    `dist` units from that place, everything scaled by the same factor so it covers the same part of the view."""
+    import json, os
+    try:
+        spec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ea_levels.json"))).get(level, {})
+    except (OSError, ValueError):
+        spec = {}
+    dp = spec.get("distant_fx_pull")
+    if not dp or not (dp.get("approved") or os.environ.get("EA_DISTPULL")):
+        return {}
+    anch = [X(r.pos) for r in db.recs if r.cls in ("NPCSpawnPoint", "SquadObjective_New", "BasicTrigger", "Player",
+                                                   "ICSPoint", "MMGPoint") and r.pos != (0.0, 0.0, 0.0)]
+    if not anch:
+        return {}
+    D = float(dp.get("dist", 2400.0))
+    out = {}
+    for r in db.of("EffectsPackage"):
+        xp = [t for _k, t in r.strings() if t.lower().endswith(".xpd")]
+        if not xp or "distant" not in xp[0].lower() or r.pos == (0.0, 0.0, 0.0):
+            continue
+        low = _base(xp[0]).lower()
+        P = X(r.pos)
+        # with an "eye" (the vantage the original's horizon frames are taken from) every distant package is placed from
+        # there, behind the pulled-in skyline (flconvert skyline_pull uses the same eye); else from the nearest AI place
+        A = tuple(dp["eye"]) if dp.get("eye") else min(anch, key=lambda a: (a[0] - P[0]) ** 2 + (a[1] - P[1]) ** 2)
+        d = math.sqrt((A[0] - P[0]) ** 2 + (A[1] - P[1]) ** 2 + (A[2] - P[2]) ** 2)
+        # glow_dist: the horizon glow drawn in front of the pulled skyline (whose near cards reach ~3,000u), so the
+        # band lights the haze over the ruins instead of hiding behind them (trial 2026-11-15: no band at 4,300u)
+        D_ = float(dp.get("glow_dist", D)) if "glow" in low else D
+        if d <= D_ or low in out:
+            continue
+        k = D_ / d
+        W = tuple((A[i] + (P[i] - A[i]) * k) - P[i] for i in range(3))       # world shift, our units
+        f0, l0, u0 = r.rot[0:3], r.rot[3:6], r.rot[6:9]
+        fw = (f0[0], f0[1] * X.m, f0[2]); lw = (l0[0], l0[1] * X.m, l0[2]); uw = (u0[0], u0[1] * X.m, u0[2])
+        off = tuple(sum(W[i] * ax[i] for i in range(3)) for ax in (fw, lw, uw))
+        out[low] = (k, off, float(dp.get("gain", 1.0)), float(dp.get("alpha_gain", 1.0)), dp.get("halo"))
+    return out
+
+
+def mist_key(stream, X, level):
+    """the engine's hzm_mist worldspawn value ("x0 y0 x1 y1 zcore ztop density edge r g b") from the level's always-on
+    low mist package (a package whose name holds 'fog', placed with no group: on from the start - Dying Breath's
+    creek, RUS1_Fog_02). The box is the package's own emit volume around its placement, grown by the cards' half
+    width; the layer is dense at the placement height and thins to nothing at the top of its cards; the colour is
+    the cards' own start colour. Density and a colour gain come from ea_levels.json "mist" (user-approved
+    2026-11-13: the same layout as the original's mist cards, drawn by the engine as height mist - no hard lines at
+    walls, no popping, no cards seen edge-on, no mist indoors). None when the level has none or "mist" is off."""
+    import json, os
+    import eadb, eavm
+    try:
+        spec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ea_levels.json"))).get(level, {})
+    except (OSError, ValueError):
+        spec = {}
+    ms = spec.get("mist")
+    if not ms or not ms.get("enabled", True) or os.environ.get("EA_NO_MIST"):
+        return None
+    db = eadb.DB(stream)
+    defs, _tex = parse(stream)
+    pk = packages(db)
+    best = None
+    for r in db.of("EffectsPackage"):
+        xp = [t for _k, t in r.strings() if t.lower().endswith(".xpd")]
+        if not xp or "fog" not in xp[0].lower() or r.pos == (0.0, 0.0, 0.0):
+            continue
+        if [x for k, v in eavm.lists(r, 15) if k == "g" for x in v]:
+            continue                                    # switched on by the mission: not the standing mist
+        ds = [defs[n] for n in pk.get(_base(xp[0]).lower(), ()) if n in defs]
+        if not ds:
+            continue
+        u, m = X.s, X.m
+        P = X(r.pos)
+        xs = [v * u for d in ds for v in (d.g("LocMinX", 0.0), d.g("LocMaxX", 0.0))]
+        ys = sorted(v * u * m for d in ds for v in (d.g("LocMinY", 0.0), d.g("LocMaxY", 0.0)))
+        zt = max(d.g("LocMaxZ", 0.0) + abs(d.g("SizeMaxHeight", 1.0)) for d in ds) * u
+        edge = max(abs(d.g("SizeMaxWidth", 1.0)) for d in ds) * u
+        area = (max(xs) - min(xs)) * (ys[-1] - ys[0])
+        c = [sum(_c(d.g("ColorStart" + k, 128)) for d in ds) / len(ds) for k in "RGB"]
+        if best is None or area > best[0]:
+            best = (area, P[0] + min(xs), P[1] + ys[0], P[0] + max(xs), P[1] + ys[-1], P[2], P[2] + zt, edge, c)
+    if best is None:
+        return None
+    _a, x0, y0, x1, y1, zc, ztop, edge, c = best
+    g = float(ms.get("gain", 1.0))
+    # desat: pulled toward the cards' own grey (the user remembers the mist as white against the blue night)
+    dsat = float(ms.get("desat", 0.0))
+    gy = sum(c) / 3.0
+    c = [v * (1.0 - dsat) + gy * dsat for v in c]
+    # tint: per-channel multiplier (the original's creek band reads 59:73:89, bluer than the cards' start colour)
+    c = [v * float(t) for v, t in zip(c, ms.get("tint", (1.0, 1.0, 1.0)))]
+    return "%.0f %.0f %.0f %.0f %.0f %.0f %.6f %.0f %.3f %.3f %.3f" % (
+        x0, y0, x1, y1, zc, ztop, float(ms.get("density", 0.001)), edge, *(min(1.0, v * g) for v in c))
+
+
 # ------------------------------------------------------------------ sprites
 def _resample(rgba, w, h, tw, th):
     if (tw, th) == (w, h):
@@ -186,7 +335,7 @@ class Sprites:
             self.img[cid] = im
         return self.img[cid]
 
-    def shader(self, cid, cols, rows, fps, aspect, additive):
+    def shader(self, cid, cols, rows, fps, aspect, additive, nofog=False):
         """shader name of a sprite whose image is `aspect` (width / height) wide, and its image width in pixels"""
         im = self.image(cid)
         if im is None:
@@ -200,9 +349,10 @@ class Sprites:
             tw, th = _pow2(max(fw, fh)), _pow2(max(fw, fh) / aspect)
         else:
             tw, th = _pow2(max(fw, fh) * aspect), _pow2(max(fw, fh))
-        key = (cid, cols, rows, round(fps, 1) if cols * rows > 1 else 0, tw, th, bool(additive))
+        key = (cid, cols, rows, round(fps, 1) if cols * rows > 1 else 0, tw, th, bool(additive), bool(nofog))
         if key not in self.shaders:
-            name = "ea_%s_fx_%08x_%dx%d_%s%d" % (self.level, cid, tw, th, "a" if additive else "b", len(self.shaders))
+            name = "ea_%s_fx_%08x_%dx%d_%s%s%d" % (self.level, cid, tw, th, "a" if additive else "b", "n" if nofog else "",
+                                                   len(self.shaders))
             paths = []
             for fr in range(cols * rows):
                 rel = "textures/ea/%s/fx/%08x_%dx%d_%02d.tga" % (self.level, cid, tw, th, fr)
@@ -213,8 +363,11 @@ class Sprites:
             stage = ("animMap %.2f %s" % (max(0.5, fps), " ".join(paths))) if len(paths) > 1 else ("clampmap " + paths[0])
             blend = "blendFunc GL_SRC_ALPHA GL_ONE" if additive else "blendFunc blend"
             self.shaders[key] = name
+            # nofog: a distant system drawn the way the original draws its effects, in a pass with fog off. It is a STAGE
+            # keyword in both MOHAA renderers (gl1 and gl2 ParseStage); at shader level gl2 rejects the whole shader
+            # (unknown general shader parameter) and nothing of the system is drawn
             self.order.append("%s\n{\n\tcull none\n\tnomipmaps\n\tspriteGen parallel_oriented\n\t{\n\t\t%s\n\t\t%s\n"
-                              "\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n\n" % (name, stage, blend))
+                              "\t\trgbGen vertex\n\t\talphaGen vertex\n%s\t}\n}\n\n" % (name, stage, blend, "\t\tnofog\n" if nofog else ""))
         return self.shaders[key], tw
 
 
@@ -238,7 +391,7 @@ def _lim(v):
     return max(-1.0e6, min(1.0e6, v))
 
 
-def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0):
+def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0, off=(0.0, 0.0, 0.0), alpha_gain=1.0, size_k=1.0):
     """-> (text of the originemitter block, on-time class, particle life, live particles)"""
     u, m = X.s, X.m
     g = d.g
@@ -259,7 +412,7 @@ def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0):
     # A particle's size is the half width and half height of its quad (corners at +-size). Read as the full
     # width, every fire was a scatter of specks and every smoke column a string of beads; against footage of
     # the level the flame masses and plumes are about twice that. EA_FX_SIZEK overrides for an A/B.
-    w0, w1, h0, h1 = (v * SIZE_K for v in (w0, w1, h0, h1))
+    w0, w1, h0, h1 = (v * SIZE_K * size_k for v in (w0, w1, h0, h1))
     w0, w1 = min(w0, w1), max(w0, w1)
     wm, hm = max(1e-3, (w0 + w1) / 2), max(1e-3, (h0 + h1) / 2)
     # Width and height each have their own end scale. A MOHAA sprite has one scale, so the picture is cut to the
@@ -276,7 +429,9 @@ def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0):
         es = math.sqrt(max(1e-4, esx * esy))
     additive = int(g("RenderType", 0)) == 0
     shader, tw = sprites.shader(d.tex(), int(g("HorizCount", 1)), int(g("VertCount", 1)), g("UVAnimRate", 0.0),
-                                min(16.0, max(1 / 16.0, wm / hm)), additive)
+                                min(16.0, max(1 / 16.0, wm / hm)), additive,
+                                # the pulled-in distant systems are drawn fog-free (EA_FX_FOGGED=1: with the global fog, as v1.10.80)
+                                nofog=any(abs(v) > 1e-6 for v in off) and os.environ.get("EA_FX_FOGGED") != "1")
     if shader is None:
         return None, on, life, 0
     L = ["originemitter e%d" % idx, "\t\t("]
@@ -286,7 +441,15 @@ def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0):
     c0 = [_c(g("ColorStart" + x, 128)) for x in "RGB"] + [_c(g("ColorStartMax" + x, 128)) for x in "RGB"]
     c1 = [_c(g("ColorEnd" + x, 128)) for x in "RGB"] + [_c(g("ColorEndMax" + x, 128)) for x in "RGB"]
     a0, a1, ae = _c(g("AlphaStart", 128)), _c(g("AlphaStartMax", 128)), _c(g("AlphaEnd", 128))
-    if additive and gain != 1.0:
+    if additive and gain != 1.0 and alpha_gain != 1.0:
+        # a pulled-in distant fire (distant_fx_pull): brightened without bleaching - every colour of the system is
+        # scaled by one factor, held where its brightest channel reaches 1, so the orange stays orange
+        top = max(c0 + c1 + [1e-3])
+        f_ = min(gain, 1.0 / top)
+        c0 = [v * f_ for v in c0]
+        c1 = [v * f_ for v in c1]
+        a0, a1, ae = (min(1.0, v * alpha_gain) for v in (a0, a1, ae))
+    elif additive and gain != 1.0:
         # a far glow sits beyond the fog's far end: the mod's screen fog pass lays the level's most-fog share over it
         # (the disc fogs geometry per vertex, a glow sprite over the sky keeps its light), so that share is given back
         c0 = [min(1.0, v * gain) for v in c0]
@@ -300,8 +463,10 @@ def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0):
     if abs(es - 1.0) > 1e-3:
         A("\t\t\tscalerate %s" % _f((es - 1.0) / life))
     ylo, yhi = sorted((g("LocMinY") * m, g("LocMaxY") * m))
-    A("\t\t\toffsetalongaxis %s %s %s" % (_rng(g("LocMinX") * u, g("LocMaxX") * u), _rng(ylo * u, yhi * u),
-                                 _rng(g("LocMinZ") * u, g("LocMaxZ") * u)))
+    # off: a constant shift in the placement's own axes (a distant package drawn nearer, distant_fx_pull)
+    A("\t\t\toffsetalongaxis %s %s %s" % (_rng(g("LocMinX") * u + off[0], g("LocMaxX") * u + off[0]),
+                                 _rng(ylo * u + off[1], yhi * u + off[1]),
+                                 _rng(g("LocMinZ") * u + off[2], g("LocMaxZ") * u + off[2])))
     vlo, vhi = sorted((g("VelMinY") * m, g("VelMaxY") * m))
     vel = (g("VelMinX"), g("VelMaxX"), vlo, vhi, g("VelMinZ"), g("VelMaxZ"))
     if any(abs(v) > 1e-6 for v in vel):
@@ -386,11 +551,15 @@ animations
 """
 
 
-def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600, far_gain=1.0):
+def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600, far_gain=1.0, extra=None):
     """Write the emitters of every effects package into `files`; append the script table to `lines`.
-    used: {package name as the script knows it: number of always-on placements} (None = every package once)"""
+    used: {package name as the script knows it: number of always-on placements} (None = every package once)
+    extra: {package name: [def name, ...]} systems named outside the effects packages (0.7.52: the weather triggers'
+    .xdd, a package of its own name)"""
     defs, tex = parse(stream)
     pk = packages(db)
+    for k_, v_ in (extra or {}).items():
+        pk.setdefault(k_.lower(), [x.lower() for x in v_])
     sprites = Sprites(stream, tex, level, files)
     want = {n.lower(): (n, c) for n, c in (used or {k: 1 for k in pk}).items()}
     # live particles of everything that burns all the time, to hold the client's particle budget
@@ -404,6 +573,7 @@ def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600,
                 total += ((0.5 if 0.0 < far < 1.0e4 else 1.0) * cnt * max(1, int(d.g("EmitRate", 1))) * TICK
                           / max(1, int(d.g("EmitDelay", 1))) * d.g("PartLifetime", 1.0))
     rate_scale = min(1.0, budget / total) if total > 0 else 1.0
+    pull = _distant_pull(db, X, level)
     made, missing = 0, []
     lines.append("\t// ---- particle systems converted from the disc (eafx): parts of each package, on-time, tail ----")
     for low in sorted(want):
@@ -413,7 +583,23 @@ def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600,
             d = defs.get(dn)
             if d is None:
                 continue
-            txt, on, life, _live = emitter(d, i, X, sprites, rate_scale, far_gain if "distant" in low else 1.0)
+            if low in pull:
+                k_, off_, g_, ag_, halo_ = pull[low]
+                # glow_size: the horizon glow systems drawn wider (the original's glow runs the width of the horizon)
+                _gs = float((halo_ or {}).get("glow_size", 1.0)) if "glow" in dn.lower() and "distantglow" in low else 1.0
+                txt, on, life, _live = emitter(d, i, _Scaled(X, k_), sprites, rate_scale, g_, off_, ag_, _gs)
+                if txt is not None and halo_ and "glow" in dn.lower():
+                    # the halo: the system's own glow again, wider and fainter, lighting the fog round the fire
+                    p = parts.setdefault(on, {"txt": [], "names": [], "tail": 0.0})
+                    p["txt"].append(_halo(txt, i, halo_))
+                    p["names"].append("e%dh" % i)
+            else:
+                ft_ = _fire_tune(level, low, dn)
+                if ft_:
+                    # a village fire's flame system matched to the original's roof fires (tall bright open flames)
+                    txt, on, life, _live = emitter(d, i, X, sprites, rate_scale, ft_[1], (0.0, 0.0, 0.0), ft_[2], ft_[0])
+                else:
+                    txt, on, life, _live = emitter(d, i, X, sprites, rate_scale, far_gain if "distant" in low else 1.0)
             if txt is None:
                 continue
             p = parts.setdefault(on, {"txt": [], "names": [], "tail": 0.0})

@@ -1,0 +1,137 @@
+{
+ "_doc": "sprite remap: R0 = retail / fx_1025 smoke sprites, R1 = cg_hzmSprRemap 1 (our billow / soot, size-matched). Same Phase 1 pak and binaries.",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "R0": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmSpriteSoftPer 1",
+    "set cg_hzmSmokeGridLight 1",
+    "set cg_hzmSprRemap 0"
+   ]
+  },
+  "R1": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmSpriteSoftPer 1",
+    "set cg_hzmSmokeGridLight 1",
+    "set cg_hzmSprRemap 1"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "kar98",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": null,
+   "sets": [
+    "set cg_drawviewmodel 1",
+    "tele 2711 -5550 -20",
+    "face 5 90 0",
+    "give models/weapons/kar98.tik",
+    "use models/weapons/kar98.tik"
+   ],
+   "fx": [
+    {
+     "kind": "fire",
+     "ms": 150
+    }
+   ],
+   "times": [
+    60,
+    150,
+    300,
+    500,
+    800,
+    1200,
+    1800
+   ],
+   "settle": 4000,
+   "clear": 2500
+  },
+  {
+   "name": "mp40",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": null,
+   "sets": [
+    "set cg_drawviewmodel 1",
+    "tele 2711 -5550 -20",
+    "face 5 90 0",
+    "give models/weapons/mp40.tik",
+    "use models/weapons/mp40.tik"
+   ],
+   "fx": [
+    {
+     "kind": "fire",
+     "ms": 150
+    }
+   ],
+   "times": [
+    60,
+    150,
+    300,
+    500,
+    800,
+    1200,
+    1800
+   ],
+   "settle": 4000,
+   "clear": 2500
+  },
+  {
+   "name": "m1_garand",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": null,
+   "sets": [
+    "set cg_drawviewmodel 1",
+    "tele 2711 -5550 -20",
+    "face 5 90 0",
+    "give models/weapons/m1_garand.tik",
+    "use models/weapons/m1_garand.tik"
+   ],
+   "fx": [
+    {
+     "kind": "fire",
+     "ms": 150
+    }
+   ],
+   "times": [
+    60,
+    150,
+    300,
+    500,
+    800,
+    1200,
+    1800
+   ],
+   "settle": 4000,
+   "clear": 2500
+  }
+ ]
+}

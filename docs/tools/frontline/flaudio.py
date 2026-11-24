@@ -390,6 +390,67 @@ def bark_slots(abk, module=15, event_param=0x968, events=range(1, 11)):
     return res
 
 
+def step_sets(abk, module=4, surface_param=0x718, action_param=0x715, kit_set=0x1407, pitch_table=0x741,
+              pitch_jitter=0x7D0):
+    """[flsteps 2026-11-24] the player / AI movement module of a <l>MovBnk bank (EventSystem module 4; the step / land
+    code 0x5dc90 and the AI's 0x80226 send {4, action 0x715, surface 0x718, source 0x71a}; codedecode
+    fl_footsteps_notes.md). Surface (the material record's +4 word, 0 / none = 1) -> a 1e.01 table (0x13d6) -> a
+    5-way 0a.xx switch whose output i gates port 7 of one surface sample set: class i+1. Every live slot of a surface
+    set is a step variant (the action's 7-way selector 0x773 picks a random index 0..4 for the steps, actions 4..8, and
+    the landing, action 9; the higher indices it picks for jump / hard land are empty in these sets). Port 0 (pitch,
+    0x1000 = 1.0) of a set is either a fixed 08.01 random range (the metal set: 4000..4200) or the action table
+    0x741 + the 08.01 jitter 0x7d0 (-500..500). The kit rattle set 0x1407 is gated on for actions 4..9, player only.
+    -> {"surface": {surface: class}, "classes": {class: [BNK slots]}, "kit": [BNK slots],
+        "pitch": {class: (fixed (lo, hi)) or None}, "action_pitch": {action: value} , "jitter": (lo, hi)} or {}"""
+    g = aems_graph(abk, module)
+    if not g:
+        return {}
+    feeds = {}
+    for k, nd in g.items():
+        for outs in nd["out"]:
+            for port, dst in outs:
+                feeds.setdefault((dst, port), []).append(k)
+    pid = {nd["id"]: k for k, nd in g.items() if nd["type"] == (1, 0)}
+    if surface_param not in pid:
+        return {}
+    tab = [k for k, nd in g.items() if nd["type"] == (0x1E, 1) and pid[surface_param] in feeds.get((k, 0), [])]
+    if not tab:
+        return {}
+    sw = [k for k, nd in g.items() if nd["type"][0] == 0x0A and tab[0] in feeds.get((k, 0), [])]
+    if not sw:
+        return {}
+    classes, pitch = {}, {}
+    for i, outs in enumerate(g[sw[0]]["out"]):
+        sets = [dst for port, dst in outs if port == 7 and g.get(dst, {}).get("type") == (4, 0x0B)]
+        if not sets:
+            continue
+        classes[i + 1] = aems_set_slots(abk, g[sets[0]])
+        src = [s for s in feeds.get((sets[0], 0), []) if g[s]["type"] == (8, 1)]
+        pitch[i + 1] = tuple(g[src[0]]["inl"][:2]) if src else None
+    by_id = {nd["id"]: nd for nd in g.values()}
+    kit = aems_set_slots(abk, by_id[kit_set]) if by_id.get(kit_set, {}).get("type") == (4, 0x0B) else []
+    ap = aems_table(abk, by_id[pitch_table]) if by_id.get(pitch_table, {}).get("type") == (0x1E, 1) else {}
+    jit = tuple(by_id[pitch_jitter]["inl"][:2]) if by_id.get(pitch_jitter, {}).get("type") == (8, 1) else (0, 0)
+    return {"surface": aems_table(abk, g[tab[0]]), "classes": classes, "kit": kit, "pitch": pitch,
+            "action_pitch": ap, "jitter": jit}
+
+
+def cdb_step_surfaces(cdb):
+    """[flsteps] the per-level material table (<l>_C.cdb inside level.viv; header word 8 = count, word 13 = offset):
+    12-byte records {u8 flags, u8 pad, s16 impact class, s16 footstep surface, u16 pad, u32 hash}
+    -> {material index: footstep surface} (0 becomes 1, as 0x5dc9f does)"""
+    if not cdb or len(cdb) < 0x38:
+        return {}
+    n, off = struct.unpack_from("<I", cdb, 32)[0], struct.unpack_from("<I", cdb, 52)[0]
+    out = {}
+    for i in range(n):
+        if off + 12 * i + 12 > len(cdb):
+            break
+        b = struct.unpack_from("<h", cdb, off + 12 * i + 4)[0]
+        out[i] = b if b > 0 else 1
+    return out
+
+
 def bnk_live_streams(abk):
     """BNK slot -> 1-based vgmstream stream index (live slots only)"""
     bnk = abk[abk.find(b"BNKl"):]

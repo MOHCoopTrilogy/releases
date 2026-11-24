@@ -1,0 +1,156 @@
+{
+ "_doc": "Phase 1 media: P0 = approved Phase 0 + release cgame, P1 = + Phase 1 layer (M18 cloud) + D7 grid lighting on (new cgame/gl2). P1 also: scorch variants (cg_hzmScorchVar 1).",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "P0": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/zzzzzzzzzzzzz_coop_fx.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll"
+   }
+  },
+  "P1": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set cg_hzmSmokeGridLight 1",
+    "set cg_hzmScorchVar 1"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "m18",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 60,
+    "look_h": 70
+   },
+   "fx": [
+    {
+     "model": "models/fx/m18_smoke_grenadeexplosion.tik",
+     "kind": "anim",
+     "anim": "idle",
+     "life": 30
+    }
+   ],
+   "times": [
+    500,
+    1500,
+    3000,
+    6000,
+    10000,
+    16000,
+    24000
+   ],
+   "settle": 7000,
+   "clear": 10000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  },
+  {
+   "name": "smokecol",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 420,
+    "h": 90,
+    "look_h": 160
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_smokecol.tik",
+     "kind": "em",
+     "life": 14
+    }
+   ],
+   "times": [
+    2000,
+    5000,
+    9000,
+    12000
+   ],
+   "settle": 7000,
+   "clear": 4000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  },
+  {
+   "name": "scorch",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 230,
+    "h": 210,
+    "look_h": 0
+   },
+   "fx": [
+    {
+     "model": "models/fx/f1grenadeexplosion.tik",
+     "kind": "expl",
+     "cgm": "grenade",
+     "d": [
+      -90,
+      0,
+      0
+     ]
+    },
+    {
+     "model": "models/fx/explosionpzb41shell.tik",
+     "kind": "expl",
+     "cgm": "heavyshell",
+     "d": [
+      110,
+      -40,
+      0
+     ]
+    }
+   ],
+   "times": [
+    300,
+    1500,
+    6000,
+    9000,
+    12000
+   ],
+   "settle": 7000,
+   "clear": 3000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  }
+ ]
+}

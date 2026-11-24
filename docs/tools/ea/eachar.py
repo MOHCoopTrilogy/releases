@@ -396,7 +396,12 @@ def _jaw_clips(level, files, log=print):
         files["models/human/ea_%s/anim/%s.skc" % (level, alias)] = skc
         rows.append("\t%s\t\tanim/%s.skc" % (alias, alias))
         dl.append('\tlevel.ea_jaw["ea%s_v%s"] = "%s"' % (level.replace("_", ""), m.group(1), alias))
-    log("eachar: talking jaw: %d voice-line clips" % len(rows))
+    # eajaw_rest: a closed mouth, two frames, NOT looping - the map script ends a line with `say eajaw_rest`, valid
+    # whatever state the say slot is in (a bare `say` is refused once AI hand-back or pain has already ended the slot)
+    files["models/human/ea_%s/anim/eajaw_rest.skc" % level] = mohskel.write_skc(
+        1.0 / 30.0, [JAW_NAME + " rot"], [{JAW_NAME + " rot": _jaw_quat(0.0)}] * 2)
+    rows.append("\teajaw_rest\t\tanim/eajaw_rest.skc")
+    log("eachar: talking jaw: %d voice-line clips + eajaw_rest" % (len(rows) - 1))
     return rows, dl
 
 
@@ -769,6 +774,95 @@ def skin(model, sdata, skel, bone_block, nbones, bidx, label):
     return head + bone_block + body, surf_names
 
 
+# Held props of the scene rigs (eaanimconv.ICS_PROP): the original's NPC weapon mesh as a static model in the frame of
+# the EA object joint it rides (JO_object_R; the disc attaches the NPC weapon there unturned - its left-hand grip checks
+# out on the walk / run / crouch clips, 3-6 cm from the barrel jacket). The scene clip writes that joint's frame onto
+# tag_weapon_right, so the model is attached to that tag at offset 0 / angles 0. 52 u/m, the characters' scale; the tik
+# is unscaled (an attached entity does not take the actor's 0.52)
+# 0.7.46: an actor ignores the clip's tag channels (eaanimconv.HELD_CLIPS), so the prop also carries one clip per scene
+# clip, named as the actor's scene alias (e.g. ea_ics_explainsplan_1): its root follows the object joint against
+# the stock right hand, and the scene attaches it to "Bip01 R Hand" at 0 / 0 and plays that clip with the actor's
+# (level.ea_held_hand)
+HELD = {"ppsh": "NpcWpn_PPSH_Art_0"}
+# 0.7.48: the disc characters (and their held props) take the light grid as it is - the original lights a character
+# with its probe x texture (eairrad), and the grid now carries that probe. MOHAA's lightingSpherical would scale the
+# grid by 0.18 over the worldspawn ambientlight (gl2 tr_sphere_shade.cpp RB_Sphere_ResetPointColors), which is why a
+# 3x grid moved the cellar faces only 1.2-1.3x. EA_CHAR_GRIDLIGHT=0 = lightingSpherical as before
+CHAR_RGBGEN = "lightingGrid" if os.environ.get("EA_CHAR_GRIDLIGHT", "1") != "0" else "lightingSpherical"
+HELD_SCALE = 0.52      # the character tiks' scale: the hand-relative positions are model units
+
+
+def held_props(stream, level, files, bone_block, log=print):
+    """write models/human/ea_<level>_held_<key>.tik per HELD entry; returns the data-script lines"""
+    import eaprops
+    out = []
+    S = eaprops._sob_store(stream)
+    jt, ov, oc, orf, oe = struct.unpack_from("<5i", bone_block, 64)
+    root = bone_block[:oe]                          # the stock root bone record (Bip01, pos + rot)
+    mdir = "models/human/ea_%s" % level
+    for key, part in HELD.items():
+        ms = S.mesh(part) if part in S.models else None
+        if not ms:
+            log("eachar: held prop %s not in the level stream" % part)
+            continue
+        tex = eaprops._shapes(stream, {(x["tex"] or "").split("+")[0] for x in ms})
+        surfs, tik_surf, sh = [], [], []
+        for k, x in enumerate(ms):
+            V = [tuple(v * 52.0 for v in q) for q in x["pos"]]
+            N = [(0.0, 0.0, 0.0)] * len(V)
+            for a, b, c in x["tris"]:
+                fn_ = _cross(_sub(V[b], V[a]), _sub(V[c], V[a]))
+                for i in (a, b, c):
+                    N[i] = _add(N[i], fn_)
+            N = [_norm(n) if any(n) else (0.0, 0.0, 1.0) for n in N]
+            verts = [(V[j], N[j], x["uv"][j], [(0, 1.0, V[j])]) for j in range(len(V))]
+            sn = "held_%s_%d" % (key, k)
+            surfs.append((sn, verts, [tuple(tr) for tr in x["tris"]]))
+            shape = (x["tex"] or "").split("+")[0]
+            im = tex.get(shape)
+            if im is None:
+                continue
+            tname = "textures/ea_%s/held_%s_%s.tga" % (level, key, shape.lower())
+            files[tname] = _tga(im)
+            shname = "ea_%s_held_%s_%s" % (level, key, shape.lower())
+            sh.append("%s\n{\n\tcull none\n\t{\n\t\tmap %s\n\t\trgbGen %s\n\t}\n}\n" % (shname, tname, CHAR_RGBGEN))
+            tik_surf.append("\tsurface %s shader %s\n" % (sn, shname))
+        if any(len(s[1]) > TIKI_MAX_VERTS or len(s[2]) > TIKI_MAX_TRIS for s in surfs):
+            log("eachar: held prop %s over the engine's surface limits; skipped" % part)
+            continue
+        files["%s/held_%s.skd" % (mdir, key)] = eaprops.write_skd("held_" + key, root, 1, surfs)
+        allv = [v[0] for s in surfs for v in s[1]]
+        lo = tuple(min(v[i] for v in allv) for i in range(3))
+        hi = tuple(max(v[i] for v in allv) for i in range(3))
+        rad = math.sqrt(max(_dot(lo, lo), _dot(hi, hi)))
+        files["%s/held_%s.skc" % (mdir, key)] = eaprops.write_skc(
+            0.05, ["Bip01 pos", "Bip01 rot"], [{"Bip01 pos": (0.0, 0.0, 0.0, 0.0), "Bip01 rot": (0.0, 0.0, 0.0, 1.0)}],
+            (lo, hi), rad)
+        hand_rows = []
+        try:
+            import eaanimconv
+            clips = dict(eaanimconv.HELD_CLIPS)
+        except Exception:
+            clips = {}
+        for alias, frs in sorted(clips.items()):
+            pf = [{"Bip01 pos": tuple(p[k] * HELD_SCALE for k in range(3)) + (0.0,), "Bip01 rot": tuple(q)}
+                  for p, q in frs]
+            far = max(math.sqrt(sum(f["Bip01 pos"][k] ** 2 for k in range(3))) for f in pf) + rad
+            files["%s/held_%s_%s.skc" % (mdir, key, alias)] = eaprops.write_skc(
+                1.0 / 30.0, ["Bip01 pos", "Bip01 rot"], pf, ((-far,) * 3, (far,) * 3), far)
+            hand_rows.append("\t%s held_%s_%s.skc\n" % (alias, key, alias))
+            out.append('\tlevel.ea_held_hand["%s"] = 1' % alias)
+        files.setdefault("scripts/ea_%s_chars.shader" % level, b"")
+        files["scripts/ea_%s_chars.shader" % level] += "".join(sh).encode()
+        tikp = "models/human/ea_%s_held_%s.tik" % (level, key)
+        files[tikp] = (("TIKI\nsetup\n{\n\tscale 1.0\n\tpath %s\n\tskelmodel held_%s.skd\n%s}\n\ninit\n{\n\tserver\n"
+                        "\t{\n\t\tclassname Animate\n\t}\n}\n\nanimations\n{\n\tidle held_%s.skc\n%s}\n") % (
+            mdir, key, "".join(tik_surf), key, "".join(hand_rows))).encode()
+        out.append('\tlevel.ea_held_tik["%s"] = "%s"' % (key, tikp))
+        log("eachar: held prop %s -> %s (%d verts)" % (part, tikp, len(allv)))
+    return out
+
+
 def build(stream, level, mohaa_base, files, lines, log=print):
     """write each known character's model into the converted pak; the data script names its .tik"""
     if not mohaa_base:
@@ -795,6 +889,8 @@ def build(stream, level, mohaa_base, files, lines, log=print):
             import eaanimconv
             anim_block = eaanimconv.build(stream, level, bytes(72) + struct.pack("<3i", 0, nbones, 84) + bone_block,
                                           files, log=log, stock=_stock_reader(mohaa_base))
+            for _rig, _turn in sorted(eaanimconv.ICS_TURN.items()):     # the map script turns the head look with it
+                lines.append('\tlevel.ea_icsTurn["%s"] = %g' % (_rig, _turn))
         except Exception as e:     # never fail the conversion: the characters keep the stock animations only
             log("eachar: animations skipped (%s)" % e)
     if JAW_NAME in bidx:
@@ -809,6 +905,11 @@ def build(stream, level, mohaa_base, files, lines, log=print):
                 anim_block = "animations\n{\n\t$path models/human/ea_%s\n%s\n}\n" % (level, "\n".join(jaw_rows))
             lines.extend(jaw_lines)
             lines.append("\tlevel.ea_jawOn = 1")
+    if skel and anim_block:
+        try:
+            lines.extend(held_props(stream, level, files, bone_block, log))
+        except Exception as e:     # never fail the conversion: the scene keeps the actor's own weapon
+            log("eachar: held props skipped (%s)" % e)
     for mname, chr_names, label in CHARS:
         m = read_model(stream, mname)
         if not m or not m["meshes"]:
@@ -833,9 +934,9 @@ def build(stream, level, mohaa_base, files, lines, log=print):
                 shader_lines.append(shname)
                 files.setdefault("scripts/ea_%s_chars.shader" % level, b"")
                 files["scripts/ea_%s_chars.shader" % level] += (
-                    "%s\n{\n\tcull none\n\t{\n\t\tmap %s\n%s\t\trgbGen lightingSpherical\n\t}\n}\n\n" % (
+                    "%s\n{\n\tcull none\n\t{\n\t\tmap %s\n%s\t\trgbGen %s\n\t}\n}\n\n" % (
                         shname, tname, "\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA\n\t\tdepthWrite\n" if cut
-                        else "")).encode()
+                        else "", CHAR_RGBGEN)).encode()
                 # '#a' (GeoPrimState ABM_BLEND) pieces are alpha-BLENDED as on the disc: the German helmet carries a
                 # soft shadow card under its brim (alpha 0..222 gradient) that an alpha test drew as a solid black
                 # band across his eyes; the opaque texels still write depth

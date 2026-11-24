@@ -143,46 +143,50 @@ document as opt-in — right now shipped behaviour is whatever a fallback branch
 ---
 
 <a name="defects"></a>
-## MP Progression + Service Record — SHIPPED v1.7.0 (2026-09-14); playtest tail only (details: buglog, FEATURES)
+## MP Progression + Service Record - SHIPPED v1.7.0
 
-Engine + script bot-verified; client-rendered parts need a real machine. The armory/appearance/service-record
-detail and the preview helmet-double (Allied `_nohat` twins exist, Axis don't; live spawn correct via nodraw) are
-carried by the **2026-09-20 session block below**. The MP framework engages on ALL dm maps (stock `mohdm1-6`) +
-`obj/mp_*` (bug-2638); Push/Base-Assault keep their own Campaign-Maps pickers for the SP maps.
-
-### MP session (2026-09-20) — progression persistence FIXED, rank card SHIPPED, menu-parity roadmap
-- **PROGRESSION PERSISTENCE — the real cause FIXED 2026-11-10 (bug-10912, branch `mpprog`, not released).** bug-2749
-  (CL_Init USERINFO registration) was one of THREE gates; the other two kept every MP record at zero: the blob stufftext
-  was QUOTED (client set it empty, T8) and `;`-delimited (userinfo refuses `;`). Now `,` on the wire, unquoted. Rank tiers
-  now load at join, not at the first kill (bug-10913). Proven bot-driven on a dedicated + private client + server restart
-  (`docs/proposals/mpprog_2026-11-10/`); **still needs one real playtest** (kill, quit, rejoin: `MPPROG load VERIFIED`).
-  **Open:** `win_buildabase` has no writer (basebuild has no win point) - Architect challenge unreachable, its skin
-  stays earnable by kills; `mp_unlock_audit.py` lists it as a known WARN.
-  **Open:** the Armory FINISH padlocks read the old global `coop_mpUfin_*` cvars, but finishes now open per gun
-  (`mp_finish_map.scr::mpfin_open`) - the padlock can disagree with the server. Weapon-tile padlocks fixed (bug-10926).
-- **MP END-OF-ROUND RANK CARD — SHIPPED + code-path verified (bug-2751).** `xp.scr::xp_mp_roundcard` draws a debrief
-  in the pre-next-round pause (emblem, +XP, bar, PROMOTED; HUD 160-167), wired into `push_win`+`rounds_win`. The
-  rank-up **bar + ceremony already fired in MP** via `xp_award_mp`; this card was the missing visual. **VERIFY** the
-  emblem/bar render on a real client (devboot confirmed `MPROUNDCARD shown`).
-- **MENU PARITY (user 2026-09-20: "MP menus as good as coop"). DONE this session (detail in buglog):** armory default
-  label fixed off Panzerschreck (2752); WEAPON FINISH moved Appearance→Armory (2753); cosmetic LOCK display (padlock +
-  "Unlocks at N kills") added (2755); SR graphical PROGRESS BARS added, reusing coop's `coop_bf*` art (2756);
-  **preview helmet-DOUBLE FIXED** (2754 — vstr-free body-swap: viewer body = `_nohat` twin + the skin's baked hat as an
-  attached Standard-Issue piece, `SKIN_STD`); **skin DEPTH** allied 12→24, axis 12→18 (2757, each with a twin + std
-  piece; auto-fit menu layout). **All of these render only on a real client — the bars, the preview de-double, and the
-  new skins' fit need your eyes.** **STILL OPEN (need art / an engine command / curation):**
-  - **Preview fit verification.** The 30 skins' twin+piece pairings should look right (allied reuse coop's fit-tested
-    pairs; axis map to matching German/Italian pieces) — but confirm on a client; report any helmet that sits wrong.
-  - **Deeper skin depth** toward coop's 135: more allied is pure `skinGet` rows (twins+std already exist); more axis
-    needs a `_nohat` twin generated per skin (`gen_axis_nohat.py`, ~1 line each once its headgear is classified).
-  - **SR pins/favorites + MEDALS view.** Pins need a client command like coop's `coop_pintoggle` (`CL_PinToggle_f`);
-    medals + page background art are **new art assets** I can't author. Coop ref: `ui/coop_sr.urc`.
+Archived 2026-11-17 to `docs/archive/open-mp-progression-2026-09.md` (shipped; playtest tail only).
 
 ## Awaiting the next playtest (2026-08-17)
 
 Archived 2026-11-01 to `docs/archive/open-awaiting-playtest-2026-08-17.md` (stale; check there before re-reporting an August item).
 
 ## Defects with evidence
+
+### Dying Breath decode audit, EA half - converter 0.7.50 (2026-11-22)
+Progress and hand-off: H:\hzm_work\decodeaudit\EA_PROGRESS.md. Built: fire damage (C47), Panzer sheet speed (C48),
+pickups by skill (C50), flicker light (C15). Fog (C46): the decoded fog caps at 44 % (EA_FOG_CEIL=1); it held frame
+rate in a contended GPU timing (fps/), so by the user's rule it becomes the default next batch, after one clean re-measure
+at 3440x1440. Church "extremely dark": ours median 15-19 vs the original's 21 at the emulator's nave spot - fix next
+(world gain, west-door bloom strip, dawn indoors). Decoded, not built: cemetery weather STN_weather01 (#9), the 7
+vehicle / impact / grenade fx packages (#3). Not started: archetypes (#4), #11, #20, #22 (sky mesh located).
+Navmesh (#2) DONE in converter 0.7.55 (FIDELITY C57, hand-off H:\hzm_work\decodeaudit\EA_NAV.md); open from it:
+the Nemesis pocket ramp (47 deg, C35) stays cut off from the node graph (the cellar stair is chained since 0.7.56,
+the cover-anim errors fixed in mod 5cc59e324); the partisan leader staying in the cellar matches the disc (FIDELITY
+C57: his only objective is in the cellar); the live install's BYO pak is not re-converted.
+**0.7.59 (2026-11-23, root 22c52ae1, mod de2c3dce4): engine branch `eadecode-eng` 34eda88a AWAITS MERGE + build** (game.dll `projectile_exploded` delegate for the disc's detonation packages; gl1/gl2 `tcMod hzmSkyFade` cloud fade - older engines: stock blasts, unfaded clouds). Then: re-measure the re-graded night sky (predicted only), film one package at a blast. Closed: FIDELITY C62-C69 (impossibles listed there); C69 Nemesis ramp = converter clip-stair only.
+
+### Dying Breath night to dawn - engine `dawn-eng`, awaiting merge + playtest (2026-11-22)
+User request (FIDELITY C44): coop_mod/eadawn.scr runs the dawn on the mission clock. Needs renderer `dawn-eng` (alphaGen
+skyAlpha, hzm_mist_dawn, SHADER_MAX_VERTEXES 8192); until it ships ea_levels `dawn.enabled` stays false (an older
+renderer crashes on the 8-stage dome). At merge: flip it, re-convert, playtest the pacing, the sun bearing (70) and
+the new snow / blizzard odds (C45; hzm_skystorm fogs the sky in a blizzard).
+
+### Dying Breath character light + bloom (converter 0.7.48, engine bloommix-eng; 2026-11-22)
+Characters are lit from the original's decoded probes (FIDELITY C42) and the bloom zones mix as the original's
+additive bloom renormalised (C43). Validated: the partisan cellar (3 emulator spots, faces +6 % / +11-15 %) and the
+outdoor caller. UNVALIDATED: the church nave (INT_10/11), INT_12 and the huts - the emulator's walker cannot reach
+them yet (stuck at (52,63) / (19.8,55.8)); check them when it can. Parked (option C): a pre-bloom world (world gain
+/ (1 + k) per zone) with a truly ADDITIVE bloom, which would drop C42's 1 + 0.5 k character approximation - a re-grade
+of the whole map. The cellar lantern's warm directional side is averaged into the colour-only grid.
+
+### Dying Breath ICS head look - engine gate (2026-11-17)
+The full head look (head over the shoulder, body held on the ICS point's yaw, as the original) needs game.dll's
+`headlooklimit` (engine branch `dbhead-eng` 4f66b0af, to merge into rel-1.10.38-engine). Until that engine ships the map
+keeps the probe off. **Done 2026-11-17: `coop_eaHeadLim` is on by default (mod 51d38eb1), v1.10.87 ships the engine** (mod cd56b0e0;
+discbot v205 on the engine matched leader_04). Without it the head reaches the stock 60 deg and the body holds.
+Also open there: the leader's raised right foot rests on nothing in ExplainsPlan, and the original holds a long gun across
+his body while leaning (ours stands empty-handed) - FIDELITY C36.
 
 ### End-of-mission debrief, take two - branch `debrief2`, not merged (2026-11-03)
 cgame-drawn debrief (sheet, animated rank bar, 256 px vector insignia, one unlock card at a time with its picture,
@@ -397,58 +401,12 @@ The full list is [FEATURES.md](FEATURES.md). These are the ones someone consciou
 <a name="planned"></a>
 ## Planned, not built
 
-### 3D Join Game door - CLOSED 2026-11-02
-User: the right-hand attic door (MULTIPLAYER, `scenehot "mp"`) "should go into the multiplayer menu" - which it already does (fly-in, then `pushmenu multiplayer`, where Join Game is). Nothing to build.
-
 ### Attic v1.10.62 re-bake + animated tone arm - BUILT, harness-verified, not merged (2026-11-03)
 Branch `attic-62` 12c2cc06 (mod worktree `hzm-mod-attic`) + pak `H:\hzm_work\attic62\ship\zzzzzzzzzzzzzz_hzm_menus3d.pk3` (on the mpui ship pak). Moved briefing door, stock props baked in, FIELD REPORT board / REPORT A BUG toolbox, needle hotspot with lift/drop/play (exe needs menu-sceneanim), dark bottle-green shades (bg re-baked), a round 96-segment record. Open: `scenemodelanim ... once` via globalwidgetcommand loses its mode (engine); the needle is mouse-only (pad uses the gramophone hotspot, same sequence). README: `docs/proposals/attic_polish_2026-11-02/README.md` "v1.10.62".
 
 ### Attic polish + gramophone theme picker - BUILT, harness-verified, not merged (2026-11-02)
 Branch `attic-polish` (mod worktree `hzm-mod-attic`) + a rebuilt menus3d pak (`docs/proposals/attic_polish_2026-11-02/README.md`: defect table, rebuild order, release file list). Gramophone corner (its own side table; the gramophone is the control: click = next record with a needle drop, the sleeve of what is playing + the record's label show the title, a 'Shuffle ?' tag while shuffling; shuffle stays the default, a pick persists via `ui_mmBoot`); black bakelite phones, GL2 teal chrome fixed, phantom wall shadow and roof speck painted out, softer hover glow, New Game tags legible + captions say the action. Needs eyes: the sleeve at the user's 3440x1440, the needle-drop sound, a restart keeping the picked record. The menus3d pak must be re-assembled from the hub session's final pak (`polish_pak.py`).
 
-### v1.10.56 playtest list
-Norway hold last 45 s rush, two halftracks never stacked (east fallback + launch lock), pitched-roof perches 1-4 now allowed
-(coop_asnCornerTol 6), bipod flush, storeroom gun pick-up after death, CC0 weapon sheets in game (PIAT canvas softer).
-
-| Item | State | Anchor |
-|---|---|---|
-| **Coop test menu** — 94 tests across 10 subsystems, each with catches/drive/verify/evidence/risk | **The largest designed-but-unexecuted work in the project.** Several named probes exist, so parts may be built. **No run log or results file found.** Either schedule it or explicitly retire it. | `_research/coop_test_menu.md` (132 KB) |
-| **Remastered main-menu room** (3D rebuild, `ui_menuRoom` twin in main.urc, default ON per user) | STAGED 09-28 (contact-gated, 2 QA rounds), not applied (mod frozen to v1.10.3). In-engine test harness ready; needs slot "menuroom". Other painted rooms (options_main, war_records ...) planned. | `docs/proposals/menu_redesign_2026-09-28/remaster_test/INTEGRATION.md` |
-| **Bipod / supported aim** | Verdict: BUILD a weapon-stance supported aim (~250 LOC, game.dll + pk3); REJECT the turret-swap approach. Needs no new usercmd bit, no new PMF, no new stat. | `bipod_design.md` |
-| **Limb dismemberment** | ⚠️ Read bug-861 and bug-892 first — the phase-0 precursor shipped and was pulled the same week. | `_research/limb_dismemberment_plan.md` |
-| **Cover-peek physical step-out** | User verdict on peek v1: *"VERY janky - you dont actually pop out from the door opening."* Root cause understood: peek v1 only releases the torso and swings the camera; **the BODY never physically steps toward the corner**, so the muzzle stays behind the wall edge. Design queued: slide origin ~24–32u toward the detected open side (traced, collision-safe), slide back on release, keep velocity zero. | bug-311 |
-| **Jeep .30cal manning pose** | Measure-first, explicitly not to be guessed. | bug-309 |
-| **Blender sprint carry-pose** | Pipeline 100% working; **the user paused mid-edit** at arm-bone selection. | `blender_sprint_edit.md` |
-| **Installer** | Built (Inno Setup 6, git-tracked). **DO NOT EXECUTE until explicitly asked.** | `installer/hzm_coop.iss` |
-| **gl1 post-FX → gl2 ports** | 7 remaining; bloom is the template. | see [gl2](#gl2) |
-| **Shadow mapping Phase B/C** | Not started. Phase A decal shadows shipped and user-approved. | `shadows_status.md` |
-| **NAT phases 2+** | Phase 1 committed and locally verified. | `nat_holepunch_plan.md` |
-| **Weapon-weight Phase 2** | Movement drag + rotational muzzle swing. | `weapon_weight_research.md` |
-| **m3l1b FLAK objective v2** | Gun crews, back-field defenders, plant animation. | `m3l1b_cut_flak88_objective.md` |
-| **Deployables skill tree** | **REJECTED by the user** — building their own model. Doc kept, marked superseded. | `skilltree_plan.md` |
-
-**gl2 render upgrades** (designed 2026-09-13, `_research/gl2_render_upgrades_design.md`) — **BUILT + SHIPPED**
-in `renderer_opengl2.dll`, menu-wired (`coop_postfx.urc`), seeded (`coop_defaults.cfg`). Verified in the
-engine 2026-09-15: exposure-aware bloom (`r_ppBloomMode 1` default), render-scale supersampling + FSR1
-(`r_renderScale`/`r_fsrSharpness`, 1.0 native default), soft particles (`r_softParticles 1`), MSAA
-(`r_ext_multisample`), tonemap/exposure, per-map + night colour grade. (A2C: see the gfx flip entry.)
-**Still awaiting a PLAYTEST** to tune/confirm, not code.
-
-**MP armories slice 2** (designed 2026-09-13, **APPROVED, not built**;
-`_research/mp_armories_slice1_plan.md`) - engine hooks E1-E7, a live dispatcher, and a side picker to
-make slice 1's inert MP-only screens (committed 59fa75d7) reachable.
-
-**Security layer 2 - exe-side server-origin taint** - now **BUILT + SELF-TESTED** (2026-09-13, bug-2580
-follow-up), runtime covtrace pass pending (see Awaiting-verification above). Filters EVERY server-origin
-line in the exe; a refuse-list for self-vstr'd cvars (no persisted taint); `globalwidgetcommand`
-laundering stays a residual; a real cgame API handshake (v3->4).
-
-Reference design notes, do not duplicate here: `hzm-mohaa-coop-mod/_research/compass_bar_design.md`,
-`mp_decisions_2026-09-13.md`, `koth_source_notes.md`.
-
----
-
-<a name="discrepancies"></a>
 ## Record-vs-code discrepancies
 
 Moved to [archive/open-record-vs-code.md](archive/open-record-vs-code.md) - they are documentation
@@ -611,3 +569,16 @@ Ring art is git-ignored: bake with `gen_wheel_art.py <mod> --only 8,9` at merge.
 - **Emotes 5 more** (branch emotes-seek, mod f61a0de9, engine 0e4a028e): merge.
 - **Snow impacts**: seen and retuned 2026-11-04 (coop_finSnowFx test, stills docs/proposals/snowfx_2026-11-04). Open: every scripted grenade blast there is followed by a low dark-grey billow that is NOT from grenexp_snow (a column-only variant still had it, snowfx163h); source unknown (vss_draw 0 from the harness did not remove it; the hd_fx grenexp tiks are not loaded).
 - **v1.10.62 Discord post** went out without notes; follow-up post awaits the user's OK.
+
+## Sealed Orders (coop_fl_1_1) open items (decode audit 2026-11-22)
+- Undecoded, with agents: AI tuning (accuracy / health / weapon / reaction, soldier*.cls, weapbul), the .bpd sec4 particle templates + CREATEEXPLOSION, kind-0 / sec2/5/6 / .psp / cdb bits 11-21 (codedecode: CODE_FINDINGS_fl_1_1_audit.md); bark clip choice (ref_xemu TRACE_barks_fl.md).
+- Decoded, not converted: 11VehBnk / 11ImpBnk / 11VocBnk / 11GunBnk samples (which is which needs the AEMS graph); in-clip sounds c806 / c80f (1_1animSnd.som bank unresolved).
+- Disc scene clips on (jeep ride / thrown, talkers, shout): need the user's look in a client; seat offsets on the jeep unverified. Progress: H:\hzm_work\decodeaudit\FL_PROGRESS.md.
+
+## Anchor & Anvil (coop_fl_1_3) integration (v1.10.91, 2026-11-23) - awaiting a playtest
+- Verified by harness only (H:\hzm_worknvinteg): source-converter run writes both paks + markers, tile / lock / hidden states, join card, 0 Script Errors, 1_1 coop end (its own exitNext + missioncomplete lines, test-only hook) -> co_lobby1 -> coop_fl_1_3 loaded. A human should play the 1_1 -> 1_3 hand-off in a listen game and the Full / Chronological campaigns.
+- Engine refused-join text names ANCHOR & ANVIL: rel-1.10.38-engine 402fee29 (bug-11523), verified on a test server; not built into the release yet.
+- The board header and campaign row now read 'Brittany' (was 'St. Mathieu'): user review.
+
+## Absence gate - first run on v1.10.92 FAILS all three disc missions (2026-11-24)
+- `absence_gate.py check` blocks the next publish until fixed or waived. Report (local): H:\hzm_work\absence\out\ABSENCE_REPORT.md; bugs 11599-11601. Open: 1_3 group 65557 never spawns + 3 of 65540 cleaned up first; 1_1 late spawns; EA walk stalls at trigger 108; invisible bullet stops / standing-step stalls on all three.

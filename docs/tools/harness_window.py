@@ -292,6 +292,18 @@ def monitors():
     return res
 
 
+USER_GAMES = ("anno117",)  # the user's other games: while one runs, test windows stay off the primary display
+
+
+def _user_fullscreen_game():
+    try:
+        import subprocess
+        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=20).stdout.lower()
+    except Exception:
+        return True
+    return any('"%s.exe"' % g in out for g in USER_GAMES)
+
+
 def test_display(name=None):
     """the monitor test windows live on: $HZM_TEST_DISPLAY (e.g. \\\\.\\DISPLAY2), else the first non-primary one.
     Refuses (NoTestDisplay) rather than fall back to the primary - that is the user's screen."""
@@ -299,7 +311,21 @@ def test_display(name=None):
     mons = monitors()
     # The user picks the test screen by RESOLUTION (2026-11-09: "Ultra wide" - the 34in 3440x1440, even while it is
     # the primary). HZM_TEST_RES overrides; "" disables the resolution pick (old non-primary rule).
-    res = os.environ.get("HZM_TEST_RES", "3440x1440")
+    # [user 2026-11-11] ALL test clients on the small 1920x1080 screen only, never the ultrawide or the TV (supersedes 11-09).
+    # [user 2026-11-15] "use my primary display for testing" (supersedes 11-11): default is the PRIMARY display.
+    # [user 2026-11-15 latest] "move testing to my main screen, just don't let it get in the way of Anno 117 I'm
+    # playing": the primary display, EXCEPT while a fullscreen game of the user's runs on it - then the small 1920x1080
+    res = os.environ.get("HZM_TEST_RES", "auto")
+    if not name and res == "auto":
+        # [user 2026-11-16] "Secondary monitor is up for you to use for testing": the small 1920x1080 screen
+        # (supersedes 11-15 primary). Never the 3840x2160 TV; no 1920x1080 screen connected = no test window.
+        # HZM_TEST_RES=primary restores the 11-15 rule (primary, placed behind the user's game).
+        res = "1920x1080"
+    if not name and res == "primary":
+        for m in mons:
+            if m["primary"]:
+                return m
+        raise NoTestDisplay("no primary display found")
     if not name and res:
         try:
             rw, rh = (int(v) for v in res.lower().split("x"))
@@ -309,6 +335,11 @@ def test_display(name=None):
             l, t, r, b = m["rect"]
             if (r - l, b - t) == (rw, rh):
                 return m
+        if rw:
+            # [user 2026-11-13] never fall back to another screen (after a reboot the 1080 screen was missing and test
+            # windows landed on the TV): no 1920x1080 display connected = no test window at all
+            raise NoTestDisplay("no %s display connected (have %s) - test windows only go on that screen" % (
+                res, ["%dx%d" % (m["rect"][2] - m["rect"][0], m["rect"][3] - m["rect"][1]) for m in mons]))
     for m in mons:
         if name and m["device"].lower() == name.lower():
             if m["primary"]:
@@ -655,7 +686,12 @@ class Watcher(threading.Thread):
         def mv():
             rec["visible_at_call"] = bool(u32.IsWindowVisible(hwnd))   # False = placed before the first show
             a = time.perf_counter()
-            ok = u32.SetWindowPos(hwnd, None, x, y, 0, 0, PLACE_FLAGS)
+            if _user_fullscreen_game():
+                # [user 2026-11-15] "you can still test just don't let it overtake my game": the test window goes
+                # to the BOTTOM of the z-order (behind the user's game) and is never activated; captures are PrintWindow
+                ok = u32.SetWindowPos(hwnd, wt.HWND(1), x, y, 0, 0, PLACE_FLAGS & ~SWP_NOZORDER)
+            else:
+                ok = u32.SetWindowPos(hwnd, None, x, y, 0, 0, PLACE_FLAGS)
             rec.update({"ok": bool(ok), "returned_ms": round((time.perf_counter() - a) * 1000, 1),
                         "rect_after": _wrect(hwnd)})
             with self.lock:

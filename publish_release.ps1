@@ -17,7 +17,10 @@ param(
     [switch]$SkipBuild,
     # [v1.10.68] the bring-your-own-disc converter, built by docs/tools/frontline/build_hzmconv.py (our code + LGPL /
     # permissive runtimes, no disc data); installer/byo_convert.ps1 unpacks it beside the exe on first use
-    [string]$HzmconvZip = "H:\hzm_work\frontline_tools\hzmconv_release\hzmconv.zip"
+    [string]$HzmconvZip = "H:\hzm_work\frontline_tools\hzmconv_release\hzmconv.zip",
+    # [2026-11-24] absence gate override: a non-empty reason publishes past a failing absence gate (printed as a
+    # warning). For an emergency hotfix that does not touch the disc missions - never to ship a known absence bug.
+    [string]$AbsenceGateOverride = ""
 )
 $ErrorActionPreference = "Stop"
 
@@ -45,6 +48,25 @@ $eap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
 $tagExists = ($LASTEXITCODE -eq 0)
 $ErrorActionPreference = $eap
 if ($tagExists) { throw "release $tag already exists - never overwrite a published tag; bump the version" }
+
+# [2026-11-11] CONVERTER VERSION GATE. A player's converted disc missions are re-converted only when the shipped
+# converter's version word differs from the one their missions were written by. A converter change shipped under the
+# same HZMCONV_VERSION therefore never reaches anybody who already converted a disc - the user played a first-day
+# Sealed Orders for that reason. conv_guard.py compares the converter sources with the last shipped ones
+# (docs/tools/frontline/conv_shipped.json) and also refuses an hzmconv.zip older than those sources.
+& python "$dev\docs\tools\frontline\conv_guard.py" check $HzmconvZip
+if ($LASTEXITCODE -ne 0) { throw "converter version gate failed (see above)" }
+
+# [2026-11-24] ABSENCE GATE (bug-11583 invisible jeep, bug-11569 bullets blocked over railings, bug-11568 stairs only
+# crouched, bug-11586 enemies that never spawn). "The mission runs" missed all four. docs/tools/byoaudit/absence_gate.py
+# run proves on the paks the CURRENT converter made that every placed entity draws, bullets pass over what you can see
+# over, every stair/door is walked standing and every record the original spawns appears in a walk. `check` refuses
+# when that stamp is missing, failing, or older than the converter sources (any converter change voids it).
+& python "$dev\docs\tools\byoaudit\absence_gate.py" check
+if ($LASTEXITCODE -ne 0) {
+    if ($AbsenceGateOverride) { Write-Warning "ABSENCE GATE OVERRIDDEN: $AbsenceGateOverride" }
+    else { throw "absence gate failed (see above) - run docs\tools\byoaudit\absence_gate.py run; fix or waive each finding" }
+}
 
 # [2026-08-11] WHAT'S NEW CARD GATE. v1.2.6 shipped with the card still titled v1.2.5-era content,
 # and the stealth route was flipped ON minutes after publishing - so the next release could have
@@ -131,6 +153,8 @@ $stage["home/maintt/zzzzzzzzz_coop_terrain.pk3"] = "$mod\zzzzzzzzz_coop_terrain.
 # out-of-band pk3 to build.ps1, ADD IT HERE IN THE SAME COMMIT.
 $stage["home/maintt/zzzzzzzzzz_coop_hd_m3l1a.pk3"]    = "$mod\zzzzzzzzzz_coop_hd_m3l1a.pk3"
 $stage["home/maintt/zzzzzzzzzz_coop_hd_shadowfix.pk3"] = "$mod\zzzzzzzzzz_coop_hd_shadowfix.pk3"
+# [2026-11-15, bug-11243/11244] Stock-HD pak for the own-disc missions (docs/tools/upscale_discstock.py) - copied by build.ps1 the same way.
+$stage["home/maintt/zzzzzzzzzz_coop_hd_discstock.pk3"] = "$mod\zzzzzzzzzz_coop_hd_discstock.pk3"
 # [2026-09-25] HD sky pak (docs/tools/gen_sky_hd.py), copied by build.ps1 the same way - added HERE in the same
 # change, per the warning above. Inert unless renderer_opengl2.dll has the r_skyHD hook and r_skyHD is on.
 $stage["home/maintt/zzzzzzzzzz_coop_hd_skies.pk3"]    = "$mod\zzzzzzzzzz_coop_hd_skies.pk3"
@@ -162,7 +186,7 @@ foreach ($wpnPakName in @('zzzzzzzzzz_coop_hd_wpn_1low.pk3', 'zzzzzzzzzz_coop_hd
 $stage["home/maintt/zzzzzzzzzz_coop_scopes.pk3"]  = "$mod\zzzzzzzzzz_coop_scopes.pk3"
 # [v1.10.37] out-of-band paks from the test copies - copied by build.ps1 the same way, added HERE in the same change.
 # [v1.10.68] + zzzzzzzzzz_coop_finishes_hd.pk3 (the finishes2 set, ~190 MB; its own file so the updater re-downloads it only on change).
-foreach ($xp in @('zzzzzz_co-op_hzm_mod_assets_tey.pk3', 'zzzzzzzzzz_coop_maps.pk3', 'zzzzzzzzzzzzz_coop_snd.pk3', 'zzzzzzzzzzzzzzz_coop_scopeglass.pk3', 'zzzzzzzzzzzz_coop_fixes2.pk3', 'zzzzzzzzzzzzz_coop_fx.pk3', 'zzzzzzzzzzzzz_coop_music.pk3',
+foreach ($xp in @('zzzzzz_co-op_hzm_mod_assets_tey.pk3', 'zzzzzzzzzz_coop_maps.pk3', 'zzzzzzzzzzzzz_coop_snd.pk3', 'zzzzzzzzzzzzzzz_coop_scopeglass.pk3', 'zzzzzzzzzzzz_coop_fixes2.pk3', 'zzzzzzzzzzzzz_coop_fx.pk3', 'zzzzzzzzzzzzzzzzz_coop_burn.pk3', 'zzzzzzzzzzzzz_coop_music.pk3',
                   'zzzzzzzzzzzzz_coop_stress.pk3', 'zzzzzzzzzzzzzz_coop_late.pk3', 'zzzzzzzzzzzzzz_hzm_menus3d.pk3', 'zzzzzzzzzz_coop_mapclips.pk3', 'zzzzzzzzzz_coop_finishes_hd.pk3', 'zzzzzzzzzzzzzzzz_coop_wpnfix.pk3')) {
     if (Test-Path "$mod\$xp") { $stage["home/maintt/$xp"] = "$mod\$xp" }
 }
@@ -198,11 +222,23 @@ $stage["home/maintt/zzzzz_xw_weapons.pk3"] = "$gog\maintt\zzzzz_xw_weapons.pk3"
 # Both live at the install root beside openmohaa.exe. The converted paks are NEVER staged (BYO guard below).
 $stage["byo_convert.ps1"] = "$dev\installer\byo_convert.ps1"
 $stage["hzmconv.zip"]     = $HzmconvZip
+# [v1.10.88, servergui 2026-11-22] the MOH Coop Server window (dedicated / host-and-play host GUI), beside the exe like
+# byo_convert.ps1, so EXISTING players get it through the updater; updater.ps1 makes its desktop shortcut once
+# (servergui_shortcut.done). hzm_server_settings.json is the GENERATED settings catalogue (docs/tools/docgen.py build ->
+# docs/generated/server_settings.json): never hand-edit it, and it must match the code being shipped (checked below).
+$serverGuiKeys = @('hzm_server_gui.ps1', 'hzm_server_gui.vbs', 'mohcoop_server.ico', 'hzm_server_settings.json')
+$stage["hzm_server_gui.ps1"]       = "$dev\installer\servergui\hzm_server_gui.ps1"
+$stage["hzm_server_gui.vbs"]       = "$dev\installer\servergui\hzm_server_gui.vbs"
+$stage["mohcoop_server.ico"]       = "$dev\installer\servergui\mohcoop_server.ico"
+$stage["hzm_server_settings.json"] = "$dev\docs\generated\server_settings.json"
 # KUN weapons pack (Surgical Ops KUN HD guns) removed per design - no longer built or shipped.
 # NOTE: omconfig default is deliberately NOT in the update manifest - the installer seeds it
 # once; auto-updates never stomp player settings.
 
 foreach ($k in $stage.Keys) { if (-not (Test-Path $stage[$k])) { throw "staged file missing: $($stage[$k])" } }
+# the server GUI's catalogue must describe the mod being shipped: regenerate it in memory (~10 s) and compare
+& python "$dev\docs\tools\gen_server_catalogue.py" --check "$dev\docs\generated\server_settings.json"
+if ($LASTEXITCODE -ne 0) { throw "docs/generated/server_settings.json is stale - run: python docs\tools\docgen.py build" }
 
 # >>> GFX FLIP GUARD [2026-09-25, gl2 MSAA/shadow plan section 3.5]. That work is built in an isolated engine copy
 # (openmohaa-hzm-gfx) and tested ONLY as G:\mohaa-gl2\renderer_opengl2flip.dll. Nothing from it may ship before its
@@ -397,7 +433,7 @@ try {
         if ($k -like 'home/maintt/*') {
             $e = @{ name = ("maintt/" + $k.Substring('home/maintt/'.Length)); src = $stage[$k] }
             $entriesAll += $e; $entriesMod += $e
-        } elseif ($k -in $engineKeys -or $k -in @('byo_convert.ps1', 'hzmconv.zip')) {   # [v1.10.68] beside the exe
+        } elseif ($k -in $engineKeys -or $k -in @('byo_convert.ps1', 'hzmconv.zip') -or $k -in $serverGuiKeys) {   # [v1.10.68] beside the exe
             $entriesAll += @{ name = $k; src = $stage[$k] }
         }
     }
@@ -522,6 +558,7 @@ Write-Host "release $tag is LIVE"
 $relJson = & $gh api "repos/$repoSlug/releases/tags/$tag" | ConvertFrom-Json
 $asset = $relJson.assets | Where-Object { $_.name -eq "manifest-$Version.json" }
 if ($asset) { & $gh api -X PATCH "repos/$repoSlug/releases/assets/$($asset.id)" -f name=manifest.json | Out-Null; Write-Host "manifest.json published" }
+& python "$dev\docs\tools\frontline\conv_guard.py" stamp $HzmconvZip   # what shipped is the new baseline for the converter version gate
 
 # --- 6. record manifests in the repo (raw.githubusercontent fallback + audit trail) ---
 # release is LIVE at this point, so NOW the local baseline may advance
@@ -587,6 +624,14 @@ try {
     )
     $n = 0
     foreach ($s in $srcs) {
+        # bug-11455: the release recipe copied only the binaries into .cmake, so v1.10.89 archived October PDB/MAPs
+        # that resolve a dump to the wrong function. A symbol file must be as new as its binary (the linker writes both).
+        $bin = if (Test-Path "$s.dll") { "$s.dll" } else { "$s.exe" }
+        foreach ($ext in @(".pdb", ".map")) {
+            if ((Test-Path $bin) -and (Test-Path "$s$ext") -and ((Get-Item $bin).LastWriteTime - (Get-Item "$s$ext").LastWriteTime).TotalMinutes -gt 10) {
+                Write-Host "WARNING: $(Split-Path "$s$ext" -Leaf) is older than its binary - copy the matching symbols from the engine build folder" -ForegroundColor Yellow
+            }
+        }
         foreach ($ext in @(".pdb", ".map")) {
             if (Test-Path "$s$ext") { Copy-Item "$s$ext" (Join-Path $symDir (Split-Path "$s$ext" -Leaf)) -Force; $n++ }
         }

@@ -193,11 +193,14 @@ def _grid(lo, hi, boxes):
 
 class MapGeo:
     @classmethod
-    def load(cls, pk3, mapname):
+    def load(cls, pk3, mapname, mask=None):
+        """mask: the brush contents kept for trace() (default the player's CONTENTS_SOLID | CONTENTS_PLAYERCLIP;
+        shotaudit passes the bullet mask)"""
         z = zipfile.ZipFile(pk3)
         names = {n.lower(): n for n in z.namelist()}
         data = z.read(names[f"maps/{mapname}.bsp".lower()])
         m = cls()
+        m.mask = mask if mask is not None else (CONTENTS_SOLID | CONTENTS_PLAYERCLIP)
         m.pk3, m.mapname = pk3, mapname
         m.files = names
         m._z = z
@@ -221,8 +224,35 @@ class MapGeo:
         pl = np.frombuffer(lump(L_PLANES), np.float32).reshape(-1, 4).astype(np.float64)
         bs = np.frombuffer(lump(L_BRUSHES), np.int32).reshape(-1, 3)
         sd = np.frombuffer(lump(L_BRUSHSIDES), np.int32).reshape(-1, 3)
-        solid = [(cf & (CONTENTS_SOLID | CONTENTS_PLAYERCLIP)) != 0 for _n, _sf, cf in self.shaders]
-        keep = [i for i in range(len(bs)) if solid[bs[i, 2]]]
+        solid = [(cf & self.mask) != 0 for _n, _sf, cf in self.shaders]
+        # models lump: (mins, maxs, firstSurface, numSurfaces, firstBrush, numBrushes); model 0 = world, *N = inline
+        ml = lump(L_MODELS)
+        self.models = [struct.unpack_from("<6f4i", ml, i) for i in range(0, len(ml) - 39, 40)]
+        # [ea-absence 2026-11-24] inline models the map script hides AND makes notsolid at load: the EA converter's
+        # destroyed smart-object variants "ea_sobD_<placement>" (coop_ea_1_11.scr ea_props: hide + notsolid until
+        # their blast). They are neither drawn nor solid when the player arrives, so the audits leave them out (they
+        # stood as invisible solid over the intact railgun, tower, tombstones). No Frontline map has the name.
+        _ents = parse_entities(lump(L_ENTITIES).split(b"\0")[0].decode("latin-1"))
+        self.hidden_models = set()
+        for _e in _ents:
+            if str(_e.get("targetname", "")).startswith("ea_sobD_") and str(_e.get("model", "")).startswith("*"):
+                try:
+                    self.hidden_models.add(int(_e["model"][1:]))
+                except ValueError:
+                    pass
+        _hb, _hs = set(), set()
+        for _mi in self.hidden_models:
+            if 0 < _mi < len(self.models):
+                _m = self.models[_mi]
+                _hs.update(range(_m[6], _m[6] + _m[7]))
+                _hb.update(range(_m[8], _m[8] + _m[9]))
+        keep = [i for i in range(len(bs)) if solid[bs[i, 2]] and i not in _hb]
+        self.borig = np.array(keep, np.int64)          # kept brush -> its index in the BSP brush lump
+        self.bmodel = np.zeros(len(keep), np.int64)    # kept brush -> the model that owns it (0 = world)
+        for mi, mm in enumerate(self.models):
+            if mi and mm[9]:
+                lo_, hi_ = mm[8], mm[8] + mm[9]
+                self.bmodel[(self.borig >= lo_) & (self.borig < hi_)] = mi
         maxs = max(int(bs[i, 1]) for i in keep)
         self.bplanes = np.zeros((len(keep), maxs, 4))
         self.bnsides = np.zeros(len(keep), np.int64)
@@ -248,6 +278,8 @@ class MapGeo:
         tris, tsh = [], []
         ssz = struct.calcsize("<12i3f9f2if")
         for i in range(0, len(srf), ssz):
+            if i // ssz in _hs:
+                continue
             s = struct.unpack_from("<12i", srf, i)
             shader, _fog, _typ, fv, nvv, fi, ni = s[:7]
             nm, sf, cf = self.shaders[shader]
@@ -268,6 +300,12 @@ class MapGeo:
         self._bmark = np.zeros(len(self.bnsides), np.int64)
         self._rmark = np.zeros(len(self.rtri), np.int64)
         self._stamp = 0
+        # static models (LUMP_STATICMODELDEF 25): drawn by the world, NOT in rtri (their mesh lives in a TIKI);
+        # audits that judge "is something drawn here" treat their neighbourhood separately
+        sm = lump(25)
+        self.statics = [(struct.unpack_from("<128s", sm, i)[0].split(b"\0")[0].decode("latin-1"),
+                         np.array(struct.unpack_from("<3f", sm, i + 128)), struct.unpack_from("<f", sm, i + 152)[0])
+                        for i in range(0, len(sm) - 163, 164)]
         el = lump(L_ENTITIES).split(b"\0")[0].decode("latin-1")
         self.entities = parse_entities(el)
         # the map's own step height (converted maps: worldspawn "hzm_stepsize", HZM engine sv_stepSize), else STEPSIZE

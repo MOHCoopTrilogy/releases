@@ -1,0 +1,144 @@
+{
+ "_doc": "burning P0 round 7: medium flames (30-50 u) + one forearm + one calf limb flame",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "BP0": {
+   "paks": [
+    "H:/hzm_work/burning/paks/zzzzzzzzzzzzzzzz_burn_p0.pk3"
+   ],
+   "sets": []
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "charflame",
+   "at": [
+    4864,
+    -1280,
+    -400
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 190,
+    "h": 50,
+    "look_h": 38
+   },
+   "fx": [],
+   "sets": [
+    "set burn_limbs 1",
+    "set burn_anim -",
+    "set burn_char 1",
+    "set burn_flame 1",
+    "set burn_fmodel coop_burn_torso",
+    "set burn_fmode dd",
+    "set burn_delay 0.3",
+    "set burn_yaw 180",
+    "testthread global/burn_p0.scr spawn"
+   ],
+   "settle": 3000,
+   "times": [
+    400,
+    1200
+   ],
+   "clear": 3000
+  },
+  {
+   "name": "hero",
+   "at": [
+    4864,
+    -1280,
+    -400
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 230,
+    "h": 60,
+    "look_h": 30
+   },
+   "fx": [],
+   "fxsets": [
+    "set burn_limbs 1",
+    "set burn_anim burn_death_fire",
+    "set burn_char 1",
+    "set burn_flame 1",
+    "set burn_fmodel coop_burn_torso",
+    "set burn_fmode dd",
+    "set burn_delay 0.3",
+    "set burn_yaw 180",
+    "testthread global/burn_p0.scr spawn"
+   ],
+   "settle": 1500,
+   "burst": {
+    "every": 125,
+    "n": 48
+   },
+   "clear": 3000
+  },
+  {
+   "name": "roll",
+   "at": [
+    4864,
+    -1280,
+    -400
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 250,
+    "h": 60,
+    "look_h": 25
+   },
+   "fx": [],
+   "fxsets": [
+    "set burn_limbs 1",
+    "set burn_anim burn_diveroll",
+    "set burn_char 1",
+    "set burn_flame 1",
+    "set burn_fmodel coop_burn_torso",
+    "set burn_fmode dd",
+    "set burn_delay 0.3",
+    "set burn_yaw 180",
+    "testthread global/burn_p0.scr spawn"
+   ],
+   "settle": 1500,
+   "burst": {
+    "every": 125,
+    "n": 32
+   },
+   "clear": 3000
+  },
+  {
+   "name": "writhe",
+   "at": [
+    4864,
+    -1280,
+    -400
+   ],
+   "cam": {
+    "yaw": 0,
+    "dist": 230,
+    "h": 70,
+    "look_h": 10
+   },
+   "fx": [],
+   "fxsets": [
+    "set burn_limbs 1",
+    "set burn_anim burn_writhe",
+    "set burn_char 1",
+    "set burn_flame 1",
+    "set burn_fmodel coop_burn_torso",
+    "set burn_fmode dd",
+    "set burn_delay 0.3",
+    "set burn_yaw 180",
+    "testthread global/burn_p0.scr spawn"
+   ],
+   "settle": 1500,
+   "burst": {
+    "every": 125,
+    "n": 24
+   },
+   "clear": 1000
+  }
+ ]
+}

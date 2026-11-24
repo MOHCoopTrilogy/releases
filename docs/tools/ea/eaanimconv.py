@@ -1,0 +1,646 @@
+#!/usr/bin/env python3
+"""European Assault clips -> MOHAA .skc for the converted disc characters. Our own code, stdlib only; runs on the
+PLAYER's PC inside the converter, output only into the player's own converted pak.
+
+Retargeting (2026-11-15): eachar.repose() carries each EA bone group ('piece') from the EA bind pose onto the stock
+standing pose P by a rotation R (and the skin's offsets are expressed in the stock bones' frames in P). An EA clip
+moves an EA joint by D(t) = G(t) G(bind)^-1. The stock bone that carries that joint's vertices therefore has to turn
+by D'(t) R^-1 (D' = D in MOHAA's axes) from its P frame (undo the re-pose, then the clip's own turn, so a limb points
+where the clip points it - R D' R^-1 turned the A-posed arms by the re-pose too): its rows at t are that rotation
+applied to its P rows.
+From those global frames the channels are written the way the engine reads them (mohskel: row-vector, local =
+global * parent^-1; the legs as their foot IK target in model space). Positions come from the stock skeleton's
+own lengths; only the pelvis moves by the EA pelvis' own translation (root motion), in the skin's scale.
+"""
+import math
+import os
+import re
+
+import eaanim
+import eachar
+import mohskel
+
+# stock bone <- the EA joint whose motion it carries (the 'primary' joint of eachar's piece)
+PRIMARY = {"Bip01 Pelvis": "JO_pelvis", "Bip01 Spine": "JO_lumbar1", "Bip01 Spine1": "JO_lumbar2",
+           "Bip01 Spine2": "JO_thoracic", "Bip01 Neck": "JO_neck", "Bip01 Head": "JO_head"}
+for _s in "LR":
+    PRIMARY.update({"Bip01 %s Clavicle" % _s: "JO_clavicleScapula_" + _s, "Bip01 %s UpperArm" % _s: "JO_shoulder_" + _s,
+                    "Bip01 %s Forearm" % _s: "JO_elbow_" + _s, "Bip01 %s Hand" % _s: "JO_wrist_" + _s,
+                    "Bip01 %s Thigh" % _s: "JO_hip_" + _s, "Bip01 %s Calf" % _s: "JO_knee_" + _s,
+                    "Bip01 %s Foot" % _s: "JO_ankle_" + _s, "Bip01 %s Toe0" % _s: "JO_ball_" + _s})
+
+C3 = [[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]      # EA model axes -> MOHAA's ((x, y, z) -> (y, -x, z))
+
+
+def _mm(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _tr(a):
+    return [[a[j][i] for j in range(3)] for i in range(3)]
+
+
+def _mv(a, v):
+    return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+
+def _cols(axes):
+    """EA bind axes (3 model-space vectors) as a column-vector rotation matrix"""
+    return [[axes[j][i] for j in range(3)] for i in range(3)]
+
+
+def ea_globals(skel, sample):
+    """[(rotation (column-vector 3x3), position)] per EA bone for one sampled frame {joint hash: (q, t)}"""
+    G = [None] * len(skel)
+    for i, b in enumerate(skel):
+        p = b["parent"]
+        if b["hash"] in sample:
+            q, t = sample[b["hash"]]
+            Rl, tl = eaanim.qmat(q), list(t)
+        elif p >= 0:
+            Rp, Rb = _cols(skel[p]["axes"]), _cols(b["axes"])
+            Rl = _mm(_tr(Rp), Rb)
+            tl = _mv(_tr(Rp), [b["pos"][k] - skel[p]["pos"][k] for k in range(3)])
+        else:
+            Rl, tl = [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]], list(b["pos"])
+        if p < 0:
+            G[i] = (Rl, tl)
+        else:
+            Rp, tp = G[p]
+            G[i] = (_mm(Rp, Rl), [tp[k] + _mv(Rp, tl)[k] for k in range(3)])
+    return G
+
+
+def clip_heading(bank, clip, skel, t):
+    """the clip's body heading at t (degrees, + = turned left): the hip axis, right hip -> left hip"""
+    byname = {b["name"]: i for i, b in enumerate(skel)}
+    G = ea_globals(skel, bank.sample(clip, min(clip["duration"], t)))
+    a, b = G[byname["JO_hip_L"]][1], G[byname["JO_hip_R"]][1]
+    return math.degrees(math.atan2(a[1] - b[1], a[0] - b[0]))
+
+
+def convert_clip(bank, clip, skel, bones, fps=30.0, root_motion=True, yaw=0.0, fwd=0.0, lat=0.0, objtag=None,
+                 unturn=False):
+    """MOHAA .skc bytes of one EA clip for the stock human skeleton (bones = mohskel.read_skd_bones of the stock skd);
+    yaw (degrees, about the model origin) turns the whole clip - the gunner clips are turned so the gun hands point
+    straight ahead, since the engine yaws a gunner with his turret (actor_machinegunner.cpp ThinkHoldGun_TurretGun).
+    objtag: an EA object joint (JO_object_R) whose frame the clip writes onto tag_weapon_right, so a prop attached to
+    that tag sits where the original's held object does (see ICS_PROP).
+    unturn: a turn-in-place clip for the engine's own turn (coop_mod/eatactic.scr TURNS): the clip's net turn comes out
+    at an even rate (the engine turns the actor at that rate over the clip, so the body follows the original's own
+    turn profile and ends square on the entity: no pop), and its pelvis drift over the ground comes out the same way"""
+    cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    Rz = [[cy, -sy, 0.0], [sy, cy, 0.0], [0.0, 0.0, 1.0]]
+    turn = 0.0
+    if unturn:
+        h0 = clip_heading(bank, clip, skel, 0.0)
+        turn = (clip_heading(bank, clip, skel, clip["duration"]) - h0 + 540.0) % 360.0 - 180.0
+        if abs(abs(turn) - 180.0) < 2.0:      # a half turn reads +-180: take the way the clip goes through
+            turn = math.copysign(180.0, (clip_heading(bank, clip, skel, clip["duration"] * 0.5) - h0 + 540.0) % 360.0 - 180.0)
+    J = {nm: (p, eachar._axes(*a)) for nm, (p, a) in eachar.POSE.items()}
+    T, s = eachar.repose(skel, J)
+    byname = {b["name"]: i for i, b in enumerate(skel)}
+    bind = [(_cols(b["axes"]), list(b["pos"])) for b in skel]
+    bmap = {b[0]: b for b in bones}
+    nf = max(1, int(round(clip["duration"] * fps)) + 1)
+    pel = byname["JO_pelvis"]
+    p0 = bind[pel][1]
+    frames = []
+    pend = None
+    if unturn:
+        Ge = ea_globals(skel, bank.sample(clip, clip["duration"]))
+        pend = [Ge[pel][1][k] - p0[k] for k in range(3)]
+    for f in range(nf):
+        G = ea_globals(skel, bank.sample(clip, min(clip["duration"], f / fps)))
+        if unturn:
+            k_ = min(1.0, f / float(nf - 1)) if nf > 1 else 1.0
+            a_ = math.radians(yaw - turn * k_)
+            Rz = [[math.cos(a_), -math.sin(a_), 0.0], [math.sin(a_), math.cos(a_), 0.0], [0.0, 0.0, 1.0]]
+        rows = {}
+        for m, e in PRIMARY.items():
+            if e not in byname or m not in J:
+                continue
+            i = byname[e]
+            D = _mm(G[i][0], _tr(bind[i][0]))                 # EA delta from bind (column-vector)
+            Dm = _mm(_mm(C3, D), _tr(C3))
+            R = T[i][2] if i in T else [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]]
+            Q = _mm(Dm, _tr(R))                               # back to the EA bind direction, then the clip's turn
+            rows[m] = [_mv(Rz, _mv(Q, ax)) for ax in J[m][1]]   # the P rows turned by Q (and the clip's yaw)
+        ch = {}
+        # pelvis: Bip01 carries its origin, Pelvis its rows
+        dp = [G[pel][1][k] - p0[k] for k in range(3)] if root_motion else [0.0, 0.0, 0.0]
+        if pend is not None:
+            dp = [dp[0] - pend[0] * k_, dp[1] - pend[1] * k_, dp[2]]
+        dpm = [dp[1] * 100.0 * s, -dp[0] * 100.0 * s, dp[2] * 100.0 * s]
+        porg = _mv(Rz, [J["Bip01 Pelvis"][0][k] + dpm[k] for k in range(3)])
+        porg[0] += fwd                                  # after the turn: along the actor's forward (+X), model units
+        porg[1] += lat                                  # and to his left (+Y)
+        ch["Bip01 pos"] = (porg[0], porg[1], porg[2], 0.0)
+        ch["Bip01 rot"] = (0.0, 0.0, 0.0, 1.0)
+        ch["Bip01 Pelvis pos"] = (0.0, 0.0, 0.0, 0.0)
+        ch["Bip01 Pelvis rot"] = mohskel.rows_to_quat(rows["Bip01 Pelvis"])
+        glob = {"Bip01": [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0], porg],
+                "Bip01 Pelvis": rows["Bip01 Pelvis"] + [porg]}
+        # rotation bones down the hierarchy (file order: parents first)
+        for nm, par, jt, v in bones:
+            if nm in glob or par not in glob:
+                continue
+            P = glob[par]
+            if jt == 0 and nm in rows:
+                loc = _mm(rows[nm], _tr(P[:3]))                # local = global * parent^-1 (rows)
+                ch[nm + " rot"] = mohskel.rows_to_quat(loc)
+                glob[nm] = mohskel.mul(mohskel.quat_to_rows(ch[nm + " rot"]) + [list(v[0:3])], P)
+            elif jt == 1 and nm in J and par in J:
+                # a carried tag (eyes, weapon tags): its P frame relative to its parent, unchanged
+                Jl = mohskel.mul([list(r) for r in J[nm][1]] + [list(J[nm][0])],
+                                 mohskel.inv([list(r) for r in J[par][1]] + [list(J[par][0])]))
+                ch[nm + " rot"] = mohskel.rows_to_quat(Jl[:3])
+                ch[nm + " pos"] = tuple(Jl[3]) + (0.0,)
+                glob[nm] = mohskel.mul(Jl, P)
+            elif jt == 2:      # thigh (IK shoulder): solve the leg forward, the foot target is its result
+                side = nm.split(" ")[1]
+                th, ca, fo = nm, "Bip01 %s Calf" % side, "Bip01 %s Foot" % side
+                off = v[4:7]
+                o = [P[3][j] + off[0] * P[0][j] + off[1] * P[1][j] + off[2] * P[2][j] for j in range(3)]
+                up, lo = bmap[ca][3][0], bmap[fo][3][0]
+                knee = [o[j] + rows[th][0][j] * up for j in range(3)]
+                ank = [knee[j] + rows[ca][0][j] * lo for j in range(3)]
+                ch[fo + " pos"] = (ank[0], ank[1], ank[2], 0.0)
+                ch[fo + " rot"] = mohskel.rows_to_quat(rows[fo])
+                glob[th] = rows[th] + [o]
+                glob[ca] = rows[ca] + [knee]
+                glob[fo] = rows[fo] + [ank]
+        for side in "LR":
+            fo, toe = "Bip01 %s Foot" % side, "Bip01 %s Toe0" % side
+            if fo in glob and toe in rows:
+                ch[toe + " rot"] = mohskel.rows_to_quat(_mm(rows[toe], _tr(glob[fo][:3])))
+        if objtag and objtag in byname and "Bip01 R Hand" in glob:
+            # the held object: the EA object joint's axes (MOHAA axes, the clip's yaw) as the tag's rows, at the stock
+            # hand plus the joint's own offset from the EA wrist (the hand piece is rigid: 100 x s model units / m)
+            Ro, po = G[byname[objtag]]
+            pw = G[byname["JO_wrist_R"]][1]
+            trow = [_mv(Rz, _mv(C3, [Ro[k][c] for k in range(3)])) for c in range(3)]
+            off = _mv(Rz, _mv(C3, [(po[k] - pw[k]) * 100.0 * s for k in range(3)]))
+            hand = glob["Bip01 R Hand"]
+            Tl = mohskel.mul(trow + [[hand[3][k] + off[k] for k in range(3)]], mohskel.inv(hand))
+            ch["tag_weapon_right rot"] = mohskel.rows_to_quat(Tl[:3])
+            ch["tag_weapon_right pos"] = tuple(Tl[3]) + (0.0,)
+        ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
+        frames.append(ch)
+    chans = sorted(frames[0], key=lambda c: [b[0] for b in bones].index(c.rsplit(" ", 1)[0])
+                   if c.rsplit(" ", 1)[0] in [b[0] for b in bones] else 999)
+    return mohskel.write_skc(1.0 / fps, chans, frames), frames
+
+
+def convert_loco(bank, clip, skel, bones, target_speed, fps=30.0, tik_scale=0.52):
+    """a locomotion LOOP for the actor: the clip's travel over one cycle comes out of the body channels (Bip01 pos and
+    the model-space foot IK targets) and goes into the frame deltas, as the stock walk/run files carry it, so the
+    engine moves the actor. The cycle is time-scaled so the actor keeps MOHAA's own speed (target_speed, world u/s,
+    read from the stock clip the alias replaces): the feet stay planted, the cadence changes instead.
+    Returns (skc bytes, info {ea_speed, target, rate})"""
+    _, frames = convert_clip(bank, clip, skel, bones, fps=fps, root_motion=True)
+    if len(frames) < 3:
+        return None, None
+    p0, p1 = frames[0]["Bip01 pos"], frames[-1]["Bip01 pos"]
+    tr = (p1[0] - p0[0], p1[1] - p0[1])                  # model units over the whole clip (= one cycle)
+    frames = frames[:-1]                                  # the last sample is the first pose one cycle on
+    nf = len(frames)
+    out = []
+    for f, ch in enumerate(frames):
+        k = f / float(nf)
+        c2 = dict(ch)
+        for name, v in ch.items():
+            if name == "Bip01 pos" or (name.endswith(" Foot pos")):
+                c2[name] = (v[0] - tr[0] * k, v[1] - tr[1] * k, v[2], v[3])
+        out.append(c2)
+    dur = clip["duration"]
+    ea_speed = math.hypot(*tr) * tik_scale / dur if dur > 0 else 0.0
+    rate = ea_speed / target_speed if target_speed > 1e-3 and ea_speed > 1e-3 else 1.0
+    ft = (dur / nf) * rate                                # slower playback when the original moves faster
+    deltas = [(tr[0] / nf, tr[1] / nf, 0.0)] * nf
+    chans = list(out[0].keys())
+    order = [b[0] for b in bones]
+    chans.sort(key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
+    skc = mohskel.write_skc(ft, chans, out, flags=0x20, deltas=deltas)
+    return skc, {"ea_speed": ea_speed, "target": target_speed, "rate": rate, "cycle": nf * ft}
+
+
+# ---- the clip sets the converter writes (1_11's own clip names are hashes; these are read from its state graphs) ----
+# MG gunner (state graph 'MMG'): an 11-point traverse / elevation grid per state; the grid points are named by the
+# clip's own aim (hands' yaw in degrees right / left of the chest's forward, hands' height in cm): r<deg>_z<cm>
+MMG_GRID = {
+    "idle": ("46d13d0f 67203735 51f46f11 9d382f04 98a35c90 6a189054 9bb576e4 4e953bf4 573c7193 d76d4239 b27037e7", True),
+    "aim": ("20eec3c6 85fe72df 11c9ba32 3f1f63a3 4b0d3c70 aca888b7 a270753e ecb27753 1f2c6094 35b307d3 f24de2c4", True),
+    "fire": ("74933e1a 07d0c0de 7bd00209 8361c23c acd05c0d 958e4d39 a556acdf b99e9086 4ad27270 e4812e32 86831a5b", True),
+    "hit": ("dfe9bcc3 f56b812f ac04dddd 0f17512d b40a4375 d4e07cfa dcba45dd 151cc681 4526f423 4f80852b", False),
+}
+MMG_CENTRE = "51f46f11"     # l9_z124: the idle point that needs the least turn; the one-shots (enter, exit, deaths) take its yaw
+# the engine seats a gunner 62.4u flat behind and 71.8u under the gun pivot (stock seat; dbx test 27 measured 62-64).
+# Offsets here are in MODEL units: the character tiks scale 0.52 (eachar), so world / 0.52
+MMG_FWD = 0.0
+# Where the MG42's grip really is: the stock gunner (MG42_stand_idle_a, FK, x0.52) holds it 22.7u ahead, 8.6u to his
+# RIGHT and 68.7u up from his origin at the stock seat 62.4 back / 71.8 down, i.e. 39.7 behind, 8.6 right of and 3.1 below
+# the pivot. Our centre cell has its hands 23.0 ahead and 68.9 up on the centreline: on the STOCK seat it only needs the
+# 8.6u to the right (an earlier "13u behind the pivot" grip estimate led to the 27u shift and to turretseat 36 74: wrong)
+MMG_SIDE = -8.6 / 0.52
+# the disc's own MG42 on its pintle pole (eaprops, user's "pole" pick 2026-11-15): its grip is 8.8 behind, 2.3 right and
+# 1.8 under the pivot; seated with turretseat 31.8 70.7 the ea_mmgp_* set holds the hands 2.3u right
+MMG_SIDE_POLE = -2.3 / 0.52
+MMG_CROUCH = 0x327c561f      # NONCOVER_CROUCH_IDLE aim loop (graph 9930d76b): the crouched gunner at a low gun
+MMG_ONE = {"enter": "58f52873", "exit": "647c2159", "death": "7a12045e", "death_explosion": "573a6031"}
+# ambient / scripted scenes, by the rig the level's ICS points name (level.ea_ps_rig / ea_sc_rig): the clips of that
+# rig's state graph that have length (single-frame state poses left out), longest first. Alias ea_ics_<rig>_<n>.
+# Each clip's root is the rig point on the floor, facing the point's yaw: the clip already carries the original's own
+# root turn (ExplainsPlan and PolishingWeapon play turned 180, TyingBootLaces 80, GuardIdling 90) and seat heights
+# (PolishingWeapon's pelvis 43 cm, TyingBootLaces' 51 cm over the root: the bench must be there).
+# scene rigs whose clip carries the original's held object on tag_weapon_right (eachar.held_props converts the
+# object; the scene attaches it to that tag at offset 0 / angles 0 and hides the actor's own weapon). ExplainsPlan: the
+# leader's PPSh (his spawn point's NpcWpn_PPSH, mesh NpcWpn_PPSH_Art_0) on JO_object_R - two grips, before and after
+# he stands at 11.7 s
+ICS_PROP = {"explainsplan": "JO_object_R"}
+# scene clips whose root facing does not come out as the original shows it: a turn (degrees, counter-clockwise from
+# above) applied to the whole clip. Filled from emulator frames only (ref_xemu leader_facing).
+# ExplainsPlan: the clip's character_root is turned 180 and its body came out facing the point's yaw + 180 (east,
+# into the cellar wall: user 2026-11-22 "body faces the wrong way"); the original's leader faces NORTH through the
+# speech (leader_00..06, leader_retry_centre_down at ~17 s: profile facing north from an east-looking camera; he
+# stands on ICS_03 - two retry cameras triangulate him 0.35 m from it). +90 brings the body to north
+ICS_TURN = {"explainsplan": 90.0}
+# An ACTOR does not take the clip's tag_weapon_right channels (discbot v220 + server tag dumps 2026-11-17: on the
+# scene actor the tag keeps the stock weapon grip against the hand whatever the clip writes, while a script_model of
+# the same tik follows them): the held prop therefore rides "Bip01 R Hand" and carries the object joint's frame
+# against the hand as its own clip, frame for frame with the scene clip. {scene alias: [(pos, rot) per 30 fps frame]}
+# in MODEL units (eachar.held_props scales the positions by the characters' 0.52)
+HELD_CLIPS = {}
+SCENES = {
+    "partisanidling": "d4f7a161 0a84ccf5 982e0d67",
+    "crouchedpartisanfemale": "ad30af0a 614ca96c 29619877",
+    "explainsplan": "cfebf641 936dea29 db40db32",
+    "partisanleadersaysgofight": "e5e54e87 23edf3ec",
+    "polishingweapon": "3ae7a727 72ca963c",
+    "tyingbootlaces": "fca8bb38 b4858a23",
+    "callsplayer": "d933ab7c 22c28d69 428633ce 0aab02d5",
+    "guardidling": "8b9bc128 c3b6f033 7a4c26b6",
+    "guardatpost": "1926945c 2a1ead82 510ba547",
+    "guardstopsplayer": "cfe6595e fdfda7cd 87cb6845",
+}
+
+
+# More ICS rigs (2026-11-15), each with its clips in its graph's order and the state the graph names after them
+# (rig record: crc32 of the rig name, its graph id 0x50-0x94 bytes on; in these graphs a state's name FOLLOWS its
+# clips). Aliases ea_ics_<rig>_<n> in this order; *IDLE states loop. 0.02 s clips are held poses.
+SCENES_STATES = {
+    "blockingdoor": "813863af:ACTION 41464f54:ENTER c028d7d3:EXIT 8805e6c8:IDLE",
+    "kickopengate": "bab2f9da:ACTION a5fcf274:ENTER 745afc5f:EXIT 3c77cd44:IDLE",
+    "speakingintomike": "046ccf4a:ACTION 70da7206:ENTER 329b6a7d:EXIT 7ab65b66:IDLE",
+    "nemesisorders": "2e44b951:ACTION 3787fdfd:ENTER dddbee93:EXIT 95f6df88:IDLE",
+    "placingcharge": "79bbcd75:ACTION a046fc89:ENTER ce031298:EXIT 862e2383:IDLE",
+    "jumpoverwall": "be47778b:ACTION 8b54b6f2:ENTER 6813fb22:EXIT 203eca39:IDLE",
+    "jumpintochurch01": "fac93a47:ACTION 0134099e:ENTER 6d657b39:EXIT 25484a22:IDLE",
+    "jumpintochurch02": "74463da4:ACTION 30dc1303:ENTER ebf10997:EXIT a3dc388c:IDLE",
+    "hidingincover01": "203259a9:ACTION 9aef37f5:ENTER d299a0f9:EXIT 5b396449:EXIT 87d7bf5f:IDLE 3a457e3f:IDLE 7c477b13:OW_ENTER",
+    "hidingincover2": "76b5211c:ACTION ae53a1c0:ENTER 00d66990:EXIT ba780615:EXIT dfc09831:IDLE 052e963c:IDLE 9a60458d:OW_ENTER",
+    "hidejumpover01": "d9629448:ACTION 73fdb969:ENTER a3b209ff:EXIT eb9f38e4:IDLE 7c477b13:OW_ENTER",
+    "hidejumpover02": "57ed93ab:ACTION 4215a3f4:ENTER 25267b51:EXIT 6d0b4a4a:IDLE 7c477b13:OW_ENTER",
+    "hidejumpover03": "9b479335:ACTION e462a840:ENTER ee7aa8f4:EXIT a65799ef:IDLE 7c477b13:OW_ENTER",
+    "cheering01": "477b1caa:ACTION 0ee0f86e:ENTER b96dbf70:EXIT f1408e6b:IDLE",
+    "cheering02": "c9f41b49:ACTION 3f08e2f3:ENTER 3ff9cdde:EXIT 77d4fcc5:IDLE",
+    "cheering03": "055e1bd7:ACTION 997fe947:ENTER f4a51e7b:EXIT bc882f60:IDLE",
+    "deadposeflatonground01": "6fc63309:IDLE",
+    # DeathFromAbove.aso (graph 68afb9d4): the sniper on a tower - aim over cover, hide, hit and the fall (DEATH_REACT)
+    "deathfromabove": "58be6869:AIM_OVER_FIRE_RELEASE 2e333b5d:AIM_OVER_FIRE_RELEASE ee885d30:AIM_OVER_FIRE_START "
+                      "276ae269:AIM_OVER_IDLE 78773183:AIM_OVER_PEEK 240c8be0:AIM_STAND_IDLE 0ee947c9:DEATH_REACT "
+                      "94fd1126:DEATH_REACT b5806981:DEATH_REACT 87d7bf5f:HIDE_IDLE d33345f8:HIT_REACT 8c4a6495:HIT_REACT",
+}
+
+
+# Live-AI locomotion (2026-11-15, user-approved): the original's walk and run cycles under the STOCK alias names in the
+# disc character tiks, so every anim script (runto_*, motionblend) plays them. Needs the engine's "first definition of a
+# non-random alias wins" (our animations block precedes the $include of new_generic_human.tik); without it the engine
+# picks either definition. Weapon groups of the disc crews: mp40 (MP40), thompson (PPSh), rifle (Kar98k), unarmed.
+# The stock clip each alias replaces sets the speed (convert_loco keeps it); its line's flags (autosteps_*) are kept.
+LOCO_GROUPS = ("mp40", "thompson", "rifle", "unarmed")
+LOCO = {
+    "run_forward": "34691ee9",          # RUN (graph abebe588): 0.67 s cycle, the original moves ~275 u/s
+    "walk_alert_forward": "997a78cf",   # WALK: 0.60 s cycle, ~176 u/s - the original's walk is a brisk patrol walk
+}
+# Non-lethal hit reactions (graph 9930d76b, ChooseHitReaction -> GetHitLocation; 0.2 s full-body flinches): the
+# stand tree (@0df0) and the crouch tree (@1890), by the original's own hit zones (see ANIM_NOTES: zone = hit joint)
+# Idles and reloads (graph 9930d76b): {stock alias: (clip, loop)}; the stock alias's event block (reload sound, the
+# hand swap of the rifle reload) is copied with its frame numbers moved to the same point of our clip
+STATIC = {
+    # STAND IDLE (37f69f45 and the ChooseNewAimPose variants) is NOT put on <group>_aim: the stock aim_up / aim_down /
+    # shoot clips blend against the stock aim pose, and the idle aliases (stand_alert01/02, bored) are 'random' groups
+    "mp40_crouch_alert": ("327c561f", True), "thompson_crouch_alert": ("327c561f", True),
+    "rifle_crouch_alert": ("327c561f", True),                                                   # NONCOVER_CROUCH_IDLE
+    "mp40_reload": ("70250ac8", False), "thompson_reload": ("70250ac8", False),                # STAND RELOAD, SMG
+    "kar98_reload": ("d427e00d", False),                                                        # STAND RELOAD, rifle
+    # standing corner cover (graph 6c9b378b): STAND PEEK LEFT / RIGHT, STAND LEFT FIRE START (fire events copied and
+    # moved). The right-corner shoot is left stock: the stock intro / shoot move the gun to the off hand
+    "mp40_wall_peek_left": ("699c3539", False), "thompson_wall_peek_left": ("699c3539", False),
+    "rifle_wall_peek_left": ("699c3539", False),
+    "mp40_wall_peek_right": ("dec320dd", False), "thompson_wall_peek_right": ("dec320dd", False),
+    "rifle_wall_peek_right": ("dec320dd", False),
+    "mp40_wall_left_shoot": ("4141f9d4", False), "thompson_wall_left_shoot": ("4141f9d4", False),
+    "rifle_wall_left_shoot": ("4141f9d4", False),
+}
+HITS = {
+    "stand_hit_head": "579d6c72", "stand_hit_larm": "140c7011", "stand_hit_rarm": "33bfbb81",
+    "stand_hit_leg": "140c7011", "stand_hit_lowertorso": "b5072b4f", "stand_hit_back": "513dbf63",
+    "crouch_hit_head": "94855a6c", "crouch_hit_Larm": "896ede4b", "crouch_hit_Rarm": "f8e6559a",
+    "crouch_hit_leg": "896ede4b", "crouch_hit_lowertorso": "98dae79a", "crouch_hit_back": "a8412f50",
+    "crouch_hit_uppertorso01": "a8412f50", "crouch_hit_uppertorso02": "a8412f50",
+}
+
+
+# Ordinary soldier deaths: graph 84033c53 (HitReactions.aso). Its states pick by core pose (ChooseDeathPose), hit
+# type and hit location; the named states that follow are DEATH_REACT (low/prone), DEATH_REACT_EXPLOSION (by
+# GetHitDirection) and DEATH_REACT_HIT_BY_VEHICLE_BACK / _FRONT. The tree keys (which location takes which clip) are
+# not decoded: the clips are named by what they do, measured on the clip (facing +Y: a fall to -Y is a hit from the
+# FRONT, a fall to +X - the man's right - a hit from his LEFT). <side> = where the hit came from.
+DEATHS = {
+    "stand_front": "f70d21c3 8767d54c 10b50cc4 6d90c4aa 7275489a 9648062a 0f415790 17067651 b11393d6",
+    "stand_back": "88878a56 e622f2a5 73462e17 600146c7 6ca1f415 36d6a6d8 c83d990b",
+    "stand_left": "f060e5da d7d8153b c21f76c8",
+    "stand_right": "118edbec",
+    "stand_back_flung": "4b8f3976 6838e0ee",
+    "crouch_front": "ff247e71 5734ad48 81199f57 138f9b31",
+    "crouch_back": "0b05852a",
+    "crouch_right": "6140ebd2",
+    "prone": "ad7d9333 4fc34180 26e83893",
+    "explosion_front": "d5bce6d2",
+    "explosion_back": "6ca484ca",
+    "explosion_left": "a766919c",
+    "explosion_right": "2f5d3268",
+    "vehicle_front": "9125c233",
+    "vehicle_back": "9a258b22",
+}
+
+
+# [eatactic 2026-11-24] the original's cover-point and turn clips for the Dying Breath stand-in of its CoverPointTactic /
+# FixedFireTactic (coop_mod/eatactic.scr, anim/ea_cover.scr; FIDELITY C70). From the cover graph 6c9b378b
+# (CoverPoint.aso) and the fixed-fire graph 9930d76b (FixedFire.aso), names read off each graph's own state strings
+# (graphdump + gdcollapse, H:/hzm_work/eacast/run/gd_cover_c.txt). A state with two or three clips picks by
+# GetWeaponType: the first is the SMG's (its fire clip 0.33 s = a 3-4 round burst at the NPC MP40 / PPSh's 0.1 s shot
+# interval), the second the rifle's (0.97 s: the shot and the bolt) [PROV: the selector's keys are not decoded].
+# Aliases ea_cv_<group>_<what> for the MOHAA weapon groups the disc crews carry (eatactic: mp40 = MP40, thompson = PPSh,
+# rifle = Kar98k / G 43). {what: (smg clip, rifle clip, loop)}; one clip for both = the same hash twice.
+COVER = {
+    "crouch_hide": ("87d7bf5f", "3a457e3f", True),          # CROUCH (low cover, ducked)
+    "crouch_hide2aim": ("945c9772", "945c9772", False),     # crouch_hide_TO_crouch_aim_over
+    "crouch_aim": ("f1f20d6b", "f1f20d6b", True),           # CROUCH-OVER-FIRE-START hold (raised over the cover)
+    "crouch_fire": ("955ecce3", "652fda80", False),         # CROUCH-OVER-FIRE-SINGLESHOT
+    "crouch_aim2hide": ("e4ff7ccf", "e4ff7ccf", False),     # crouch_aim_over_TO_crouch_hide
+    "crouch_peek": ("60e4e648", "397a6287", False),         # CROUCH-PEEK-OVER
+    "crouch_hide2peek": ("9c446586", "9c446586", False),    # crouch_hide_TO_crouch_peek_over
+    "crouch_peek2hide": ("691319b2", "691319b2", False),    # crouch_peek_over_TO_crouch_hide
+    "crouch_reload": ("c6742c45", "8857171c", False),       # CROUCH-RELOAD
+    "stand_hide": ("dfc09831", "052e963c", True),           # STAND (corner / high cover)
+    "stand_hide2left": ("8443b55e", "8443b55e", False),     # stand_hide_TO_stand_aim_left
+    "stand_left": ("cdf5cd51", "cdf5cd51", True),           # STAND-LEFT-FIRE-START hold
+    "stand_leftfire": ("e93cee74", "c4eb6f81", False),      # STAND-LEFT-FIRE-SINGLESHOT
+    "stand_left2hide": ("fdad470d", "fdad470d", False),     # stand_aim_left_TO_stand_hide
+    "stand_hide2right": ("0c7816aa", "0c7816aa", False),    # stand_hide_TO_stand_aim_right
+    "stand_right": ("f4fb9515", "f4fb9515", True),          # STAND-RIGHT-FIRE-START hold
+    "stand_rightfire": ("0b75310a", "ef3dbfc1", False),     # STAND-RIGHT-FIRE-SINGLESHOT
+    "stand_right2hide": ("8b07f10a", "8b07f10a", False),    # stand_aim_right_TO_stand_hide
+    "stand_reload": ("9e630b2b", "d0403072", False),        # STAND-RELOAD
+}
+COVER_GROUPS = {"mp40": 0, "thompson": 0, "rifle": 1}
+# shots per fire clip (frames at 30 fps, as the stock crate_shoot event blocks): NPC MP40 3 / PPSh 4 rounds, 0.1 s apart
+# (EnemyWeaponType fields dd5c06d9 / 50eb9816 [PROV]); the rifle one shot at the start
+COVER_SHOTS = {"mp40": (0, 3, 6), "thompson": (0, 3, 6, 9), "rifle": (0,)}
+# turn in place (FixedFire.aso NONCOVER-STAND/CROUCH-TURN-LEFT/RIGHT-45/90/180-AIM, the healthy clip of each pair;
+# angles measured on the clips: 45 / 90 / 180, + = left). Picked by the angle at 30 / 60 / 120 degrees (DEFAULT.XBE
+# 0x29118-0x291bb). Written unturned (convert_clip unturn): the engine turns the actor over the clip
+TURNS = {
+    "stand_l45": "80380036", "stand_l90": "45fc8af4", "stand_l180": "8884ce1e",
+    "stand_r45": "06d4ddbc", "stand_r90": "c310577e", "stand_r180": "856f48fd",
+    "crouch_l45": "d82f2758", "crouch_l90": "1debad9a", "crouch_l180": "22d69566",
+    "crouch_r45": "5ec3fad2", "crouch_r90": "9b077010", "crouch_r180": "2f3d1385",
+}
+
+# [eatactic round 2] the Agony tactic (agony_tactic.cpp, DEFAULT.XBE 0x281f0; health state 0x16be0): a man hit at or
+# under 30 % of his health falls into agony and lies there (AGONY_IDLE) until a hit kills him. Clips from the fixed-fire
+# graph 9930d76b: the falls agony_b_FROM_crouch_aim_a / _FROM_stand_injured_aim_a, the AGONY_IDLE pair
+# (ChooseAgonyIdle), the hit while down (ChooseAgonyHitReact), and the get-up noncover_injured_stand_from_agonyB
+AGONY = {
+    "drop_crouch": ("d38e62a8", False), "drop_stand": ("b1b23e15", False),
+    "idle1": ("4f4ae434", True), "idle2": ("dfe928d6", True),
+    "hit": ("7e4aef91", False), "getup": ("12726837", False),
+}
+
+
+def aim_label(bank, skel, h):
+    """'r<deg>_z<cm>' / 'l<deg>_z<cm>' of a gunner clip's first frame: the hands' yaw about the chest and their height"""
+    bn = {b["name"]: i for i, b in enumerate(skel)}
+    G = ea_globals(skel, bank.sample(bank.clip(h), 0.0))
+    wl, wr, th = G[bn["JO_wrist_L"]][1], G[bn["JO_wrist_R"]][1], G[bn["JO_thoracic"]][1]
+    mid = [(wl[k] + wr[k]) / 2 for k in range(3)]
+    yaw = math.degrees(math.atan2(mid[0] - th[0], mid[1] - th[1]))
+    return "%s%d_z%d" % ("r" if yaw >= 0 else "l", round(abs(yaw)), round(mid[2] * 100))
+
+
+def hands(bank, skel, bones, h, yaw=0.0, t=0.0):
+    """(right hand, left hand) origins of a converted clip at time t, MOHAA model space (x forward, y left, z up)"""
+    _, frames = convert_clip(bank, bank.clip(h), skel, bones, yaw=yaw)
+    T = mohskel.fk(bones, frames[min(len(frames) - 1, int(round(t * 30)))])
+    return T["Bip01 R Hand"][3], T["Bip01 L Hand"][3]
+
+
+def gun_yaw(bank, skel, bones, h):
+    """the yaw that turns a gunner clip so the midpoint of his hands lies straight ahead of the model origin"""
+    r, l = hands(bank, skel, bones, h)
+    return -math.degrees(math.atan2((r[1] + l[1]) / 2, (r[0] + l[0]) / 2))
+
+
+def _stock_alias(stock, alias):
+    """(skc path under models/human/animation, flags) of a stock alias, from the player's own human_*.tik files"""
+    for tik in ("human_%s.tik" % alias.split("_")[0], "human_rifle.tik", "human_unarmed.tik"):
+        t = stock("models/human/animation/" + tik)
+        if not t:
+            continue
+        m = re.search(r"^\s*%s\s+(\S+\.skc)([^\n{/]*)" % re.escape(alias), t.decode("latin-1"), re.M | re.I)
+        if m:
+            return m.group(1), m.group(2).strip()
+    return None, ""
+
+
+def _stock_block(stock, alias, scale=1.0):
+    """the { server / client } event block under a stock alias line (weapon hand swaps, reload sounds), or "".
+    Frame-numbered events are moved to the same fraction of our clip (scale = our frames / stock frames);
+    entry / exit / last events are kept as they are."""
+    for tik in ("human_%s.tik" % alias.split("_")[0], "human_rifle.tik", "human_unarmed.tik"):
+        t = stock("models/human/animation/" + tik)
+        if not t:
+            continue
+        t = t.decode("latin-1")
+        m = re.search(r"^\s*%s\s+\S+\.skc[^\n]*\n\s*\{" % re.escape(alias), t, re.M | re.I)
+        if not m:
+            continue
+        i, depth = m.end() - 1, 0
+        for j in range(i, len(t)):
+            if t[j] == "{":
+                depth += 1
+            elif t[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    blk = t[i:j + 1].replace("\r", "")
+                    return re.sub(r"(?m)^(\s*)(\d+)(\s)", lambda q: "%s%d%s" % (
+                        q.group(1), int(round(int(q.group(2)) * scale)), q.group(3)), blk)
+        return ""
+    return ""
+
+
+def _stock_frames(skc):
+    import struct
+    return struct.unpack_from("<i", skc, 44)[0] if skc and len(skc) > 48 else 0
+
+
+def _stock_speed(skc):
+    import struct
+    h = struct.unpack_from("<4s3if3ff3i", skc, 0)
+    nf, ft = h[11], h[4]
+    tx = sum(struct.unpack_from("<f", skc, 48 + 48 * f + 28)[0] for f in range(nf))
+    ty = sum(struct.unpack_from("<f", skc, 48 + 48 * f + 32)[0] for f in range(nf))
+    return math.hypot(tx, ty) * 0.52 / (nf * ft) if nf and ft else 0.0
+
+
+def build(stream, level, skd_bytes, files, log=print, stock=None):
+    """write the clip sets as models/human/ea_<level>/anim/*.skc; returns the tik 'animations' block text"""
+    import struct
+    import easkin
+    try:
+        bank = eaanim.Bank(stream)
+    except ValueError:
+        return ""
+    skel = easkin.skeleton(stream)
+    bones = mohskel.read_skd_bones(skd_bytes)
+    rows = []
+    HELD_CLIPS.clear()
+
+    def put(alias, h, loop, yaw=0.0, objtag=None):
+        if h not in bank.clips:
+            return
+        mmg = alias.startswith(("mmg_", "mmgp_", "mmgc_"))
+        lat = (MMG_SIDE_POLE if alias.startswith(("mmgp_", "mmgc_")) else MMG_SIDE) if mmg else 0.0
+        skc, frs = convert_clip(bank, bank.clip(h), skel, bones, yaw=yaw, fwd=MMG_FWD if mmg else 0.0, lat=lat,
+                                objtag=objtag)
+        if objtag and frs and "tag_weapon_right rot" in frs[0]:
+            # the held object's frame relative to the hand, per frame, for the prop's own clip (HELD_CLIPS)
+            HELD_CLIPS["ea_" + alias] = [(fr["tag_weapon_right pos"], fr["tag_weapon_right rot"]) for fr in frs]
+        if loop:
+            skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+        files["models/human/ea_%s/anim/%s.skc" % (level, alias)] = skc
+        rows.append("ea_%s\t\tanim/%s.skc" % (alias, alias))
+    # the idle, aim and fire grids list their points in the same order: all three take the idle clip's label
+    idle = [int(x, 16) for x in MMG_GRID["idle"][0].split()]
+    lab = [aim_label(bank, skel, h) if h in bank.clips else None for h in idle]
+    centre = gun_yaw(bank, skel, bones, int(MMG_CENTRE, 16))
+    for pre in ("mmg_", "mmgp_"):          # mmgp_: the disc's own MG42 on its pintle pole (eaprops), grip 2.3u right
+        for state, (hs, loop) in MMG_GRID.items():
+            for i, hx in enumerate(hs.split()):
+                h = int(hx, 16)
+                if h in bank.clips:
+                    tag = lab[i] if state != "hit" and i < len(lab) and lab[i] else aim_label(bank, skel, h)
+                    put("%s%s_%s" % (pre, state, tag), h, loop, gun_yaw(bank, skel, bones, h))
+        for nm, hx in MMG_ONE.items():
+            put(pre + nm, int(hx, 16), False, centre)
+    # ea_mmgc_idle (the original's crouched aim pose) - written but NOT the original's MG crouch: the emulator's
+    # crouched gunner at the church's nest 1 is the standing grid's aim-UP cells (z111/z113: the gunner drops the grip
+    # to raise the muzzle; grid Y = pitch/40 with EA's sign, positive = up). Kept for a gun that truly sits too low.
+    if MMG_CROUCH in bank.clips:
+        put("mmgc_idle", MMG_CROUCH, True, gun_yaw(bank, skel, bones, MMG_CROUCH))
+    for rig, hs in SCENES.items():
+        for n, hx in enumerate(hs.split()):
+            put("ics_%s_%d" % (rig, n + 1), int(hx, 16), n == 0 and rig not in ("explainsplan", "partisanleadersaysgofight", "callsplayer", "guardstopsplayer"),
+                objtag=ICS_PROP.get(rig), yaw=ICS_TURN.get(rig, 0.0))
+    for rig, hs in SCENES_STATES.items():
+        for n, hs_ in enumerate(hs.split()):
+            hx, st = hs_.split(":")
+            put("ics_%s_%d" % (rig, n + 1), int(hx, 16), st.endswith("IDLE"))
+    # opt-in (EA_LOCO=1) until the engine build with "first definition wins" ships, then default on
+    if stock is not None and os.environ.get("EA_LOCO", "1") == "1":
+        for grp in LOCO_GROUPS:
+            for suffix, hx in LOCO.items():
+                alias = "%s_%s" % (grp, suffix)
+                path, flags = _stock_alias(stock, alias)
+                if not path or int(hx, 16) not in bank.clips:
+                    continue
+                sb = stock("models/human/animation/" + path)
+                tgt = _stock_speed(sb) if sb else 0.0
+                skc, info = convert_loco(bank, bank.clip(int(hx, 16)), skel, bones, tgt)
+                if not skc:
+                    continue
+                fn = "loco_%s" % alias
+                files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+                rows.append("%s\t\tanim/%s.skc%s" % (alias, fn, ("\t" + flags) if flags else ""))
+                log("eaanimconv: %s <- %s: original %.0f u/s, MOHAA %.0f u/s, played at %.2fx" % (
+                    alias, hx, info["ea_speed"], info["target"], 1.0 / info["rate"]))
+        for alias, (hx, loop) in STATIC.items():
+            path, flags = _stock_alias(stock, alias)
+            if not path or "random" in flags.lower() or int(hx, 16) not in bank.clips:
+                continue
+            skc, _ = convert_clip(bank, bank.clip(int(hx, 16)), skel, bones)   # root height kept: a crouch idle sits low
+            if loop:
+                skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+            sb = stock("models/human/animation/" + path)
+            nf0 = _stock_frames(sb)
+            blk = _stock_block(stock, alias, _stock_frames(skc) / float(nf0) if nf0 else 1.0)
+            fn = "st_%s" % alias.lower()
+            files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+            rows.append("%s\t\tanim/%s.skc%s%s" % (alias, fn, ("\t" + flags) if flags else "",
+                                                   ("\n" + blk) if blk else ""))
+        # non-lethal hit reactions by location (same opt-in); stock aliases flagged 'random' keep the stock clips
+        # (a random alias pools every definition, so ours would only be mixed in)
+        for grp in LOCO_GROUPS:
+            for suffix, hx in HITS.items():
+                alias = "%s_%s" % (grp, suffix)
+                path, flags = _stock_alias(stock, alias)
+                if not path or "random" in flags.lower() or int(hx, 16) not in bank.clips:
+                    continue
+                skc, _ = convert_clip(bank, bank.clip(int(hx, 16)), skel, bones)
+                fn = "hit_%s" % alias.lower()
+                files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+                rows.append("%s\t\tanim/%s.skc%s" % (alias, fn, ("\t" + flags) if flags else ""))
+    for kind, hs in DEATHS.items():
+        for n, hx in enumerate(hs.split()):
+            put("death_%s_%d" % (kind, n + 1), int(hx, 16), False)
+    # [eatactic] cover-point and turn clips (EA_COVER=0: none, the 0.7.62 output)
+    if os.environ.get("EA_COVER", "1") == "1":
+        done = {}
+        for grp, wi in COVER_GROUPS.items():
+            for what, (hs, hr, loop) in COVER.items():
+                h = int((hs, hr)[wi], 16)
+                if h not in bank.clips:
+                    continue
+                key = (h, loop)
+                if key not in done:
+                    skc, _ = convert_clip(bank, bank.clip(h), skel, bones)
+                    if loop:
+                        skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+                    fn = "cv_%s" % (what if hs == hr else "%s_%s" % (what, ("smg", "rifle")[wi]))
+                    files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+                    done[key] = fn
+                fn = done[key]
+                blk = ""
+                if what.endswith("fire"):
+                    blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d fire\n" % fr for fr in COVER_SHOTS[grp]) + "\t\t}\n\t}"
+                rows.append("ea_cv_%s_%s\t\tanim/%s.skc%s" % (grp, what, fn, blk))
+        for what, hx in TURNS.items():
+            h = int(hx, 16)
+            if h not in bank.clips:
+                continue
+            skc, _ = convert_clip(bank, bank.clip(h), skel, bones, unturn=True)
+            files["models/human/ea_%s/anim/turn_%s.skc" % (level, what)] = skc
+            rows.append("ea_turn_%s\t\tanim/turn_%s.skc" % (what, what))
+        for what, (hx, loop) in (AGONY.items() if os.environ.get("EA_AGONY", "1") == "1" else ()):
+            h = int(hx, 16)
+            if h not in bank.clips:
+                continue
+            skc, _ = convert_clip(bank, bank.clip(h), skel, bones)
+            if loop:
+                skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+            files["models/human/ea_%s/anim/ag_%s.skc" % (level, what)] = skc
+            rows.append("ea_ag_%s\t\tanim/ag_%s.skc" % (what, what))
+    log("eaanimconv: %d clips -> models/human/ea_%s/anim" % (len(rows), level))
+    return "animations\n{\n\t$path models/human/ea_%s\n%s\n}\n" % (level, "\n".join("\t" + r for r in rows))

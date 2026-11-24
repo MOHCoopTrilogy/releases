@@ -156,6 +156,25 @@ mapping from a shipped exe back to a commit**, and given the uncommitted engine 
 be one. Per-file asset reuse is normal (manifest 1.1.55 points `game.dll` at v1.1.55 but
 `openmohaa.exe`/`cgame.dll` at v1.1.51 and `renderer_opengl1.dll` at v1.1.50).
 
+**Absence gate (own-disc missions, every release; 2026-11-24).** "The mission runs" (no script errors,
+objectives done, a bot at the end) missed an invisible jeep, bullets stopped over railings, stairs you could
+only crouch up and enemies that never spawned (bug-11583/11569/11568/11586). Before publishing, re-convert the
+three missions with the converter you are about to ship (paks into `H:\hzm_work\rel<NN>\verify\paks`), then:
+
+```
+python docs\tools\byoaudit\absence_gate.py run --paks H:\hzm_work\rel<NN>\verify\paks
+```
+
+It runs draw (live client: every placed entity proven drawn and on screen), shot (bullets over every clip sheet
+and low obstacle, offline), step (every stair/door/opening walked standing by the engine-faithful sim, offline),
+spawn (every record the original spawns, against a dedicated route walk) and the reference-stills contact sheet,
+writes `ABSENCE_REPORT.md` under `H:\hzm_work\absence\runs\<converter version>\` (local only: disc content) and
+stamps `docs/tools/byoaudit/absence_gate.json`. `publish_release.ps1` runs `absence_gate.py check` and **refuses**
+when the stamp is missing, failing, or older than the converter sources. A finding that is by design gets a
+waiver with a reason in `absence_waivers.json`; `-AbsenceGateOverride "<reason>"` exists only for a hotfix that
+does not touch the disc missions. The draw audit needs the renderer with `r_hzmdrawdump` / `r_hzmDrawOnly`
+(openmohaa-hzm branch `drawaudit-eng`, in `H:\hzm_work\absence\client`). Tool docs: `docs/tools/byoaudit/README.md`.
+
 ### Running and testing
 
 Launch OpenMOHAA (Breakthrough profile, `com_target_game 2`) → Multiplayer → Start Game → HZM Coop

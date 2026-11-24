@@ -30,10 +30,21 @@ def scr_str(s):
 
 
 def level_strings(disc, level):
-    d = f"DATA/{level.split('_')[0]}/{level}/strings.viv"
-    out = {}
-    data = disc.read(d)
+    """the level's own strings.viv over the game's shared one (DATA/SHARED/STRINGS.VIV: the nemesis and OSS dossier
+    lines, 'Defeat %1!', 'Document Added to Inventory!' - dbfix 0.7.27); the level's own wins on a shared key"""
     import viv
+    out = {}
+    for d in ("DATA/SHARED/STRINGS.VIV", f"DATA/{level.split('_')[0]}/{level}/strings.viv"):
+        try:
+            data = disc.read(d)
+        except Exception:
+            continue
+        out.update(_viv_strings(viv, data))
+    return out
+
+
+def _viv_strings(viv, data):
+    out = {}
     for name, off, size in viv.parse_toc(data):
         blob = data[off:off + size]
         text = blob.decode("utf-16") if blob[:2] in (b"\xff\xfe", b"\xfe\xff") else blob.decode("latin-1")
@@ -128,7 +139,7 @@ def music(L, level, mspec, vgm, files, lines, log=print, events=()):
     return n
 
 
-def voices(L, level, text, vgm, files, lines, log=print):
+def voices(L, level, text, vgm, files, lines, log=print, extra=()):
     """[eapolish] the original's scripted voice lines (eavoice.py: UBER event -> str.ast stream), decoded on this PC
     to sound/ea/<level>/<n>.wav with a dialog alias each; level.ea_voice[cue] / ea_voice_len[cue]"""
     import os
@@ -144,7 +155,7 @@ def voices(L, level, text, vgm, files, lines, log=print):
     except Exception as e:      # a disc without them: subtitles only
         log("eapack: no voice data", e)
         return 0
-    got = eavoice.lines(ubr, ast, [k for k in text if re.match(r"^\d", k)])
+    got = eavoice.lines(ubr, ast, [k for k in text if re.match(r"^\d", k)] + list(extra))
     tmp = tempfile.mkdtemp(prefix="eavoice_")
     ali, n = [], 0
     try:
@@ -171,6 +182,220 @@ def voices(L, level, text, vgm, files, lines, log=print):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     files[f"ubersound/ea_{level}_voice.scr"] = ("// GENERATED on this PC by the European Assault converter\n" +
+                                                 "\n".join(ali) + "\n").encode()
+    return n
+
+
+def ambience(L, level, db, X, vgm, files, lines, log=print):
+    """[dbfix 0.7.6] the level's own ambience loops. An AmbienceTrigger record names a sound event (string field 33:
+    Amb_Start, Amb_Battle_Village, Amb_Cemetery ...) and carries a trigger volume; SOUND/Audio.ubr maps the event
+    (id = CRC32 of its name, record type 0xf645799c - speech is 0xfd0fb324) to its stream in SOUND/str.ast. Each
+    distinct stream is decoded once on this PC (mono, half rate: a loaded loop) to sound/ea/<level>/amb<n>.wav;
+    level.ea_am_* lists the zones. The map script plays the loop of the zone a player entered last."""
+    import array
+    import os
+    import shutil
+    import struct
+    import subprocess
+    import tempfile
+    import wave
+    import zlib
+    import eavm
+    import eavoice
+    recs = [r for r in db.of("AmbienceTrigger") if r.pos != (0.0, 0.0, 0.0) and r.s(33)]
+    if not recs:
+        return 0
+    d = f"DATA/{level.split('_')[0]}/{level}/SOUND/"
+    try:
+        ubr = L.disc.read(d + "Audio.ubr")
+        ast = L.disc.read(d + "str.ast")
+    except Exception as e:
+        log("eapack: no ambience data", e)
+        return 0
+    idx = {}
+    mark = struct.pack("<I", 0xF645799C)
+    o = ubr.find(mark)
+    while o >= 0:
+        if o >= 12:
+            i, flag, ev = struct.unpack_from("<III", ubr, o - 12)
+            if flag == 0x80000000 and ev == struct.unpack_from("<I", ubr, o + 4)[0] and i < 100000:
+                idx[ev] = i
+        o = ubr.find(mark, o + 4)
+    ents = eavoice.ast_members(ast)
+    tmp = tempfile.mkdtemp(prefix="eaamb_")
+    alias_of, ali, n = {}, [], 0
+    try:
+        for ev_name in sorted(set(r.s(33) for r in recs)):
+            i = idx.get(zlib.crc32(ev_name.encode()) & 0xffffffff)
+            if i is None or i >= len(ents):
+                log("eapack: ambience event without a stream", ev_name)
+                continue
+            off, sz, _nm = ents[i]
+            if ast[off:off + 4] != b"SCHl":
+                continue
+            src, dst = os.path.join(tmp, "a.hab"), os.path.join(tmp, "a.wav")
+            with open(src, "wb") as f:
+                f.write(ast[off:off + sz])
+            r_ = subprocess.run([vgm, "-o", dst, src], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
+            if r_.returncode != 0 or not os.path.exists(dst):
+                log("eapack: ambience stream not decoded", ev_name)
+                continue
+            with wave.open(dst, "rb") as w:
+                ch, rate, sw = w.getnchannels(), w.getframerate(), w.getsampwidth()
+                pcm = array.array("h", w.readframes(w.getnframes())) if sw == 2 else None
+            os.remove(dst)
+            if pcm is None:
+                continue
+            # mono, half rate (mean of the 2 * channels samples of each frame pair): a small loaded loop
+            step = 2 * ch
+            out = array.array("h", (sum(pcm[k:k + step]) // step for k in range(0, len(pcm) - step + 1, step)))
+            n += 1
+            rel = f"sound/ea/{level}/amb{n}.wav"
+            with wave.open(dst, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(rate // 2)
+                w.writeframes(out.tobytes())
+            with open(dst, "rb") as f:
+                files[rel] = f.read()
+            os.remove(dst)
+            alias = f"ea{level.replace('_', '')}_amb{n}"
+            alias_of[ev_name] = alias
+            ali.append(f'aliascache {alias} {rel} soundparms 1.0 0.0 1.0 0.0 160 1600 auto loaded maps "coop_ea"')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    k = 0
+    for r in recs:
+        a = alias_of.get(r.s(33))
+        if not a:
+            continue
+        k += 1
+        q = X(r.pos)
+        kind, rad, hx, hy, hz = eavm.shape(r, X)
+        lines.append(f'\tlevel.ea_am_name[{k}] = "{r.name}"')
+        lines.append(f'\tlevel.ea_am_alias[{k}] = "{a}"')
+        lines.append(f"\tlevel.ea_am_pos[{k}] = ( {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} )")
+        lines.append(f"\tlevel.ea_am_yaw[{k}] = {r.yaw:.0f}")
+        lines.append(f"\tlevel.ea_am_shape[{k}] = {kind}")
+        lines.append(f"\tlevel.ea_am_r[{k}] = {rad:.0f}")
+        lines.append(f"\tlevel.ea_am_hx[{k}] = {hx:.0f}")
+        lines.append(f"\tlevel.ea_am_hy[{k}] = {hy:.0f}")
+    lines.append(f"\tlevel.ea_am_n = {k}")
+    files[f"ubersound/ea_{level}_amb.scr"] = ("// GENERATED on this PC by the European Assault converter\n" +
+                                               "\n".join(ali) + "\n").encode()
+    return n
+
+
+def sounddefs(L, level, db, vgm, files, lines, log=print):
+    """[0.7.32] the disc's own samples of the level's SoundDefTriggers (fire loops, barbed wire, the plunger; the PA
+    points are voices()). SOUND/Audio.ubr holds per sound definition 12-word records
+        u32 INDEX, u32 BANK, u32 hash, u32 class, u32 hash, u32 0xff..0200, u32 packed, u32, u32, u32 c, u32, u32
+    BANK says where INDEX points: 0x80000000 = str.ast (the speech / stream archive), 0x40000000 = scr.abk, 1 / 2 /
+    4 / 8 = L1 / L2 / L3 / L4.abk (decoded 2026-11-15 from the index ranges: the largest index of each bank kind fits
+    that bank's stream count; scr.abk sample 152 is the one looping sample there, the fires). Volume, pitch (with their
+    random ranges), loop and falloff from the record's own named fields (0.7.33, see below). Each distinct sample is decoded once (vgmstream
+    subsong INDEX + 1) to sound/ea/<level>/sd_<hash>.wav; level.ea_sd_alias["<hash>"] names its alias."""
+    import os
+    import shutil
+    import struct
+    import subprocess
+    import tempfile
+    hashes = sorted(set("%08x" % r.u(30) for r in db.of("SoundDefTrigger")
+                        if "GERMANPA" not in r.name.upper() and len(r.w) > 30 and r.u(30))
+                    # [0.7.52, gap 3] the effects packages' own PlaySound steps (word 16 = the owning package's name,
+                    # word 20 = the sound definition)
+                    | set("%08x" % r.u(20) for r in db.of("Action_PlaySound")
+                          if (r.s(16) or "").lower().replace("ru1s_", "rus1_") in
+                          {(a.s(16) or "").replace("\\", "/").split("/")[-1].rsplit(".", 1)[0].lower().replace("ru1s_", "rus1_")
+                           for a in db.of("Action_CreateParticle")} and len(r.w) > 20 and r.u(20)))
+    if not hashes:
+        return 0
+    d = f"DATA/{level.split('_')[0]}/{level}/SOUND/"
+    try:
+        ubr = L.disc.read(d + "Audio.ubr")
+    except Exception as e:
+        log("eapack: no Audio.ubr for the sound definitions", e)
+        return 0
+    banks = {0x40000000: "scr.abk", 1: "L1.abk", 2: "L2.abk", 4: "L3.abk", 8: "L4.abk", 16: "L5.abk", 32: "L6.abk"}
+    tmp = tempfile.mkdtemp(prefix="easd_")
+    ali, n = [], 0
+    try:
+        # [0.7.33, bug-11257] Audio.ubr is self-describing (the code-decode agent, CODE_FINDINGS_ea_1_11.md F8): header
+        # 'UBER', 0, 2, 0, nfields, nrecords, stride, ?, then nfields x {CRC32(field name), type, byte offset}; records of
+        # `stride` bytes follow. Every field is read by NAME through that table (the fixed 12-word window read volume and
+        # pitch from the next record). The sample index field has no recovered name: CRC 0xbc1069ff.
+        import zlib
+        _nf, _nr, _st = struct.unpack_from("<III", ubr, 16)
+        _off = {}
+        for _i in range(_nf):
+            _c, _t, _o = struct.unpack_from("<III", ubr, 32 + 12 * _i)
+            _off[_c] = (_t, _o)
+        _base = 32 + 12 * _nf
+
+        def _fo(name):
+            return _off.get(zlib.crc32(name.encode()) & 0xffffffff, (None, None))[1]
+        F = {k: _fo(k) for k in ("Volume Min", "Volume Max", "Loop", "FalloffEnd", "Pitch Min", "Pitch Max", "FalloffStart",
+                                 "Bank Type", "Alias")}
+        F["Sample"] = _off.get(0xBC1069FF, (None, None))[1]
+        if None in F.values():
+            log("eapack: Audio.ubr field table lacks", [k for k, v in F.items() if v is None])
+            return 0
+        byalias = {}
+        for _r in range(_nr):
+            rs = _base + _r * _st
+            if rs + _st > len(ubr):
+                break
+            byalias.setdefault(struct.unpack_from("<I", ubr, rs + F["Alias"])[0], rs)
+        for h in hashes:
+            hv = int(h, 16)
+            rs = byalias.get(hv)
+            bk = struct.unpack_from("<I", ubr, rs + F["Bank Type"])[0] if rs is not None else None
+            if rs is None or bk not in banks:
+                log("eapack: sound definition not found or not in a bank", h, bk and hex(bk))
+                continue
+            idx, bank = struct.unpack_from("<I", ubr, rs + F["Sample"])[0], banks[bk]
+            vmin, vmax, loop = ubr[rs + F["Volume Min"]], ubr[rs + F["Volume Max"]], ubr[rs + F["Loop"]]
+            fend = struct.unpack_from("<H", ubr, rs + F["FalloffEnd"])[0]
+            fstart = struct.unpack_from("<H", ubr, rs + F["FalloffStart"])[0]
+            pmin = struct.unpack_from("<H", ubr, rs + F["Pitch Min"])[0]
+            pmax = struct.unpack_from("<H", ubr, rs + F["Pitch Max"])[0]
+            vol = max(0.05, min(1.5, vmin / 100.0))
+            vrnd = max(0.0, (vmax - vmin) / 100.0)
+            pit = pmin / 4096.0 if 1024 <= pmin <= 16384 else 1.0
+            prnd = max(0.0, (pmax - pmin) / 4096.0) if 1024 <= pmax <= 16384 else 0.0
+            mind = max(16, int(fstart * 48))
+            maxd = max(mind + 64, int(fend * 48))
+            lines.append(f'\tlevel.ea_sd_lp["{h}"] = {1 if loop else 0}')
+            try:
+                raw = L.disc.read(d + bank)
+            except Exception as e:
+                log("eapack: no bank", bank, e)
+                continue
+            src, dst = os.path.join(tmp, "b.abk"), os.path.join(tmp, "s.wav")
+            with open(src, "wb") as f:
+                f.write(raw)
+            r_ = subprocess.run([vgm, "-s", str(idx + 1), "-i", "-o", dst, src], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL,
+                                creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
+            if r_.returncode != 0 or not os.path.exists(dst):
+                log("eapack: sound definition sample not decoded", h, bank, idx)
+                continue
+            rel = f"sound/ea/{level}/sd_{h}.wav"
+            with open(dst, "rb") as f:
+                files[rel] = f.read()
+            os.remove(dst)
+            alias = f"ea{level.replace('_', '')}_sd_{h}"
+            ali.append(f'aliascache {alias} {rel} soundparms {vol:.2f} {vrnd:.2f} {pit:.3f} {prnd:.3f} {mind} {maxd} auto loaded maps "coop_ea"')
+            lines.append(f'\tlevel.ea_sd_alias["{h}"] = "{alias}"')
+            lines.append(f'\tlevel.ea_sd_src["{h}"] = "{bank} #{idx}"')
+            n += 1
+            log("eapack: sound definition", h, "=", bank, "sample", idx, "vol", vol, "+", vrnd, "pitch", round(pit, 3), "+",
+                round(prnd, 3), "loop", loop, "dist", mind, maxd)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if ali:
+        files[f"ubersound/ea_{level}_sd.scr"] = ("// GENERATED on this PC by the European Assault converter\n" +
                                                  "\n".join(ali) + "\n").encode()
     return n
 
@@ -276,6 +501,17 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
                 g = grid.ground(x, y, z0 + 48, z0 - 96)
                 if g is not None and grid.box_free(x, y, g, lift=2.0, margin=8.0):
                     return (round(x), round(y), g)
+        # 0.7.10 a point on a hillside: the lift-2 box cuts the slope itself everywhere, and the spawn point was
+        # dropped (TAKE_IT_MMG_01). Same search with the feet lifted 14u (the walls' margin unchanged); the actor is
+        # dropped to the floor when it spawns.
+        for r in range(0, 96 + 1, step):
+            n = 1 if r == 0 else max(8, int(2 * math.pi * r / step))
+            for k in range(n):
+                a = 2 * math.pi * k / n
+                x, y = x0 + r * math.cos(a), y0 + r * math.sin(a)
+                g = grid.ground(x, y, z0 + 48, z0 - 96)
+                if g is not None and grid.box_free(x, y, g, lift=14.0, margin=8.0):
+                    return (round(x), round(y), g)
         return None
 
     def free(p):
@@ -308,7 +544,7 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     if "start" in found:
         p, yaw = found["start"]
         lines.append(f'\tlevel.ea_start = ( {p[0]:.0f} {p[1]:.0f} {p[2] + 24:.0f} )')
-        lines.append(f'\tlevel.ea_start_yaw = {yaw % 360:.0f}')
+        lines.append(f'\tlevel.ea_start_yaw = {(yaw + 90) % 360:.0f}')      # facing = row 1
     na = nl = 0
     seen = []
     for o in places:
@@ -380,10 +616,82 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
         g = grid.ground(q[0], q[1], q[2] + 48, q[2] - 160)
         return (q[0], q[1], g + 2) if g is not None else None
     vm = eavm.build(db, X, strict_spot, ground_pt, text, lines, log)
+    # [0.7.53, decode audit gap 4] the archetypes' hit points, skill tier, reaction and fighting distance, and the
+    # weapons' per-hit damage, from the level's own definition blocks (eadefs.py; field meanings [PROV]). Health is
+    # carried by the Frontline agent's shots-to-kill parity: K so that the co-op kit's G43 / PPSh need the same body
+    # hits on a 50-hp German as the disc's PlayerGewehr / PlayerPPSH (level.ea_hpScale)
+    import eadefs
+    _dd = eadefs.read(L.stream)
+    _arch = sorted({eavm.base(r.s(18)) for r in db.of("NPCSpawnPoint") if (r.s(18) or "").lower().endswith(".xdd")})
+    for a in _arch:
+        x = _dd["ArchetypeType"].get(eadefs.crc(a))
+        if not x:
+            log("eadefs: archetype not found", a)
+            continue
+        lines.append(f'\tlevel.ea_ar_hp["{a}"] = {int(x.get(eadefs.F_HP, 0))}')
+        lines.append(f'\tlevel.ea_ar_tier["{a}"] = {int(x.get(eadefs.F_TIER, 0))}')
+        lines.append(f'\tlevel.ea_ar_react["{a}"] = {float(x.get(eadefs.F_REACT, 0.0)):.2f}')
+        lines.append(f'\tlevel.ea_ar_range["{a}"] = {float(x.get(eadefs.F_RANGE, 0.0)) * 48:.0f}')
+    _disc = [eadefs.bullet_damage(_dd, w, "PlayerWeaponType") for w in eadefs.OUR_KIT]
+    if all(_disc):
+        _k, _rng = eadefs.hp_scale(50, [d_[0] for d_ in _disc], list(eadefs.OUR_KIT.values()))
+        if _k:
+            lines.append(f"\tlevel.ea_hpScale = {_k}")
+        log("eadefs: kit damage disc %s ours %s -> hp scale %s (feasible %s)" % ([d_[0] for d_ in _disc],
+                                                                              list(eadefs.OUR_KIT.values()), _k, _rng))
+        # [0.7.54] an enemy archetype whose hit points differ (the Nemesis, 800) gets its own K, the closest one number
+        # allows (eadefs.best_scale); the allies keep level.ea_hpScale: the player never shoots them, and their hits come
+        # from German AI on the mod's AI-vs-AI damage, so the disc gives no parity for them (FIDELITY C56)
+        _axis = {eavm.base(r.s(18)) for r in db.of("NPCSpawnPoint")
+                 if (r.s(18) or "").lower().endswith(".xdd") and eadb.team_of(r.npc()["character"]) == "axis"}
+        for a in sorted(_axis):
+            x = _dd["ArchetypeType"].get(eadefs.crc(a))
+            hp = int(x.get(eadefs.F_HP, 0)) if x else 0
+            if hp > 0 and hp != 50:
+                kk, hits = eadefs.best_scale(hp, [d_[0] for d_ in _disc], list(eadefs.OUR_KIT.values()))
+                lines.append(f'	level.ea_ar_hpk["{a}"] = {kk}')
+                log("eadefs: %s hp %d -> own scale %s, hits disc/ours %s" % (a, hp, kk, hits))
+        # [0.7.57, C56] the allies' own K from the AI side of the disc: the hits a German's NPC Gewehr (30) / MP40 (16)
+        # need on them there against the hits our German G43 / MP40 (NPC_AXIS) need here; the named partisans' 1500 hp
+        # get 50 / 94 hits on the disc. An archetype the global K already fits keeps it (Allied_Squad 40 hp)
+        _npc = [eadefs.bullet_damage(_dd, w) for w in eadefs.NPC_AXIS]
+        if all(_npc):
+            _allies = {eavm.base(r.s(18)) for r in db.of("NPCSpawnPoint")
+                       if (r.s(18) or "").lower().endswith(".xdd") and eadb.team_of(r.npc()["character"]) == "allies"}
+            for a in sorted(_allies):
+                x = _dd["ArchetypeType"].get(eadefs.crc(a))
+                hp = int(x.get(eadefs.F_HP, 0)) if x else 0
+                if hp <= 0:
+                    continue
+                _ok = all(math.ceil(hp * _k / o_ - 1e-9) == math.ceil(hp / d_[0] - 1e-9)
+                          for d_, o_ in zip(_npc, eadefs.NPC_AXIS.values()))
+                if _ok:
+                    continue
+                kk, hits = eadefs.best_scale(hp, [d_[0] for d_ in _npc], list(eadefs.NPC_AXIS.values()))
+                lines.append(f'	level.ea_ar_hpk["{a}"] = {kk}')
+                log("eadefs: ally %s hp %d -> own scale %s, German NPC hits disc/ours %s" % (a, hp, kk, hits))
+    # [0.7.58, decode audit #20] what a dead soldier drops (eadefs.drop_tables: DropItemTableType Axis / Allied; outcome
+    # weights nothing / health / ammo for the player's weapon / own-weapon check / slot-1 item, and slot 1's weapon)
+    for _team, _t in eadefs.drop_tables(_dd).items():
+        for _k, _w in enumerate(_t["w"]):
+            lines.append(f'	level.ea_drop_w["{_team}_{_k}"] = {_w:g}')
+        lines.append(f'	level.ea_drop_item["{_team}"] = "{(_t["slots"][0][0] or "").lower()}"')
+        log("eadefs: drops %s weights %s slots %s" % (_team, _t["w"], _t["slots"]))
+    for w in sorted({eavm.base(r.s(20)) for r in db.of("NPCSpawnPoint") if (r.s(20) or "").lower().endswith(".xdd")}):
+        bd = eadefs.bullet_damage(_dd, w)
+        if bd:
+            lines.append(f'\tlevel.ea_wd_dmg["{w}"] = {bd[0]:g}')
+            log("eadefs: %s per-hit damage %g (head x%g)" % (w, bd[0], bd[1] or 1))
     nvoice = 0
     if vgm:
-        nvoice = voices(L, level, text, vgm, files, lines, log)
+        nvoice = voices(L, level, text, vgm, files, lines, log, vm.get("pa_events", ()))
     vm["voices"] = nvoice
+    vm["ambience"] = ambience(L, level, db, X, vgm, files, lines, log) if vgm else 0
+    vm["sounddefs"] = sounddefs(L, level, db, vgm, files, lines, log) if vgm else 0
+    # [bloommix 2026-11-15] the original's bloom door strips, mixer-snapshot boxes and interior volumes (eazones.py,
+    # read by coop_mod/zonefx.scr): level.coop_zn_*
+    import eazones
+    vm["zones"] = eazones.emit(L, level, db, X, lines, log)
     nmus = 0
     if vgm and spec.get("music"):
         # [eapolish] the original's music EVENTS (its music triggers, eavm) play the sections the .mpf's own
@@ -394,13 +702,91 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     import eafx
     fxused = collections.Counter(eavm.base(t) for r in db.of("EffectsPackage") for _k, t in r.strings()
                                  if t.lower().endswith(".xpd"))
+    # [dbfix] the break packages of breakable smart objects (word 18 of the tombstones): played once, not always on
+    for r in db.recs:
+        if r.cls.startswith(("SX_", "S_X")) and (r.s(18) or "").lower().endswith(".xpd"):
+            fxused.setdefault(eavm.base(r.s(18)), 0)
+    # [0.7.52, gap 9] the weather triggers' particle system (WeatherExteriorTrigger word 22): one package of its own name
+    wxextra = {}
+    for r in db.of("WeatherExteriorTrigger"):
+        if (r.s(22) or "").lower().endswith(".xdd"):
+            wxextra[eavm.base(r.s(22))] = [eavm.base(r.s(22))]
+            fxused[eavm.base(r.s(22))] = 1
+    # [0.7.52, gap 3] the packages no placement names (the tank's muzzle / smoke / exhaust / death, the weapon impacts,
+    # the grenade blast): built too, played by the map script at its own events (level.ea_fx_ev)
+    _pkname = {}
+    for r in db.of("Action_CreateParticle"):
+        if r.s(16):
+            _pkname.setdefault(eafx._base(r.s(16)).replace("ru1s_", "rus1_"), eavm.base(r.s(16)))
+    _have = {k.lower() for k in fxused}
+    for low, nm in sorted(_pkname.items()):
+        if low not in _have:
+            fxused[nm] = 0
+    for ev, low in (("tank_explode", "tankexplode"), ("tank_exhaust", "tank_exhaust_01"), ("tank_smoke", "glb_tanksmoke_01"),
+                    ("tank_muzzle", "glb_nighttank_muzzle"), ("tank_hit", "glb_tankbullet_01"),
+                    ("bazooka_hit", "glb_bazookabullet_01"), ("grenade", "rus_grenade_02")):
+        if low in _pkname:
+            lines.append(f'\tlevel.ea_fx_ev["{ev}"] = "{_pkname[low]}"')
     vm["fx"] = eafx.build(L.stream, db, X, level, files, lines, used=dict(fxused), log=log,
-                          far_gain=float(spec.get("far_fx_gain", 1.0)))
+                          far_gain=float(spec.get("far_fx_gain", 1.0)), extra=wxextra)
+    # [0.7.52, gap 3] the packages' non-particle steps in their order: Wait (s), Explosion (word 18 radius m, word 19
+    # damage), CameraShake (word 18 = its time, as the gags read it; words 17 / 19 not decoded), PlaySound (word 20 =
+    # the sound definition, level.ea_sd_alias). The particle parts keep their own on-times (eafx)
+    # (an Action record's word 16 names its owner: a gag or an effects package, by name without extension)
+    _sname = {k.lower(): k for k in fxused}
+    _steps = {}
+    for r in db.recs:
+        if r.cls in ("Action_Wait", "Action_Explosion", "Action_CameraShake", "Action_PlaySound"):
+            _low = eafx._base(r.s(16) or "").replace("ru1s_", "rus1_")
+            if _low in _pkname and _low in _sname:
+                _steps.setdefault(_sname[_low], []).append(r)
+    _ns = 0
+    for pkg, rs in sorted(_steps.items()):
+        rs = sorted(rs, key=lambda a: a.u(15) or 0)
+        if not any(a.cls != "Action_Wait" for a in rs):
+            continue
+        _ns += 1
+        lines.append(f'\tlevel.ea_fxs_n["{pkg}"] = {len(rs)}')
+        for k, a in enumerate(rs, 1):
+            key = f'"{pkg}_{k}"'
+            act = a.cls[7:]
+            lines.append(f"\tlevel.ea_fxs_k[{key}] = \"{act}\"")
+            if act == "Wait":
+                lines.append(f"\tlevel.ea_fxs_a[{key}] = {a.u(17) if (a.u(17) or 0) < 600 else round(a.f(17), 3)}")
+            elif act == "Explosion":
+                lines.append(f"\tlevel.ea_fxs_a[{key}] = {abs(a.f(18) or 0.0) * 48:.0f}")
+                lines.append(f"\tlevel.ea_fxs_b[{key}] = {abs(a.f(19) or 0.0):.1f}")
+            elif act == "CameraShake":
+                lines.append(f"\tlevel.ea_fxs_a[{key}] = {round(a.f(18) or 0.5, 2)}")
+            elif act == "PlaySound":
+                lines.append(f'\tlevel.ea_fxs_a[{key}] = "%08x"' % (a.u(20) or 0))
+    log("eapack: %d effects packages carry explosion / shake / sound steps" % _ns)
+    # [0.7.23] the level's own character models (eachar.py: the partisan woman so far), into this pak only
+    import eachar
+    eachar.build(L.stream, level, mohaa_base, files, lines, log=log)
+    # [0.7.33] the level's own prop models (eaprops.py: the Panzer IV, intact and destroyed, on the stock tank entity),
+    # into this pak only; the map script uses one once the user approved it (level.ea_prop_tik / ea_prop_own)
+    import eaprops
+    eaprops.build(L.stream, level, mohaa_base, files, lines, log=log)
+    # [dbfix] which disc clip families this pak carries (eaanimconv: models/human/<level>/anim/<family>_*.skc), so the map
+    # script only plays a family the player's own conversion has (an older BYO pak: retail anims, no unknown-animation stall)
+    _fams = {"mmg": "mmg_", "mmgp": "mmgp_", "mmgc": "mmgc_", "death": "death_", "cv": "cv_", "turn": "turn_", "ag": "ag_"}   # mmgp_: the pole MG42's crew set (eaprops, 47216ebc); mmgc_: the crouched gunner behind a low pole gun (b2b4f179); [eatactic] cv_ / turn_: cover-point and turn clips (eaanimconv COVER / TURNS)
+    _anims = [k.split("/")[-1].lower() for k in files if "/anim/" in k and k.lower().endswith(".skc")]
+    for fk_, pre_ in _fams.items():
+        lines.append(f'\tlevel.ea_anim["{fk_}"] = {1 if any(n.startswith(pre_) for n in _anims) else 0}')
+    lines.append(f'\tlevel.ea_anim["ics"] = {1 if any(not n.startswith(("mmg_", "mmgp_", "mmgc_", "death_", "cv_", "turn_", "ag_")) for n in _anims) else 0}')
     lines += [f"\tlevel.ea_axis_n = {na}", f"\tlevel.ea_ally_n = {nl}", "\tlevel.ea_data_ok = 1", "}end", ""]
     files[f"maps/coop_ea_{level}_data.scr"] = "\n".join(lines).encode("latin-1")
     if mohaa_base:
         import flpack      # stock aliases are map-filtered: re-declare the AA-campaign ones for coop_ea (Frontline recipe)
         _br = flpack.alias_bridge(mohaa_base, "coop_ea_" + level)
+        # [0.7.57, decode audit gap 11] the disc's own footsteps, landings, bullet impacts, whizzes and Panzer engine
+        # loops replace those stock pools (eadiscsfx.py); the bridge then leaves the replaced pools out
+        import eadiscsfx
+        _sfx = eadiscsfx.build(L, level, vgm, files, _br, log=log)
+        if _sfx:
+            _br = eadiscsfx.drop_pools(_br, _sfx)
+            vm["disc_sfx"] = sorted(_sfx)
         # The allied riflemen use the stock Soviet models, which carry no generic combat head lines, so the AI's
         # sighted / attack / spread shouts fall through to sound aliases no pak defines and the server log fills
         # with missing-alias errors. The install has no Russian generic lines and American ones would be wrong on

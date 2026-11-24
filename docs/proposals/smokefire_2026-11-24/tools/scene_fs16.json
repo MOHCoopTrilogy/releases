@@ -1,0 +1,59 @@
+{
+ "_doc": "living fire 6b round 3, merged engine: t1l2 town hall indoor fill. Camera at fs13's auto spot (1841 -1953 74), the fire 300 u across the room it looked into; fire origin raised +12 (fs13 fires never drew)",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "MRG": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set r_hzmVolSmokeDebug 3",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set coop_fireSpread 2",
+    "set coop_fireSpreadMax 10"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "hall",
+   "at": [
+    1581,
+    -1803,
+    8
+   ],
+   "cam": {
+    "yaw": 150,
+    "dist": 300,
+    "h": 66,
+    "look_h": 30,
+    "abs": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 0",
+    "set coop_fireIgniteX 1581",
+    "set coop_fireIgniteY -1803",
+    "set coop_fireIgniteZ 48",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 3000,
+    "n": 40
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}

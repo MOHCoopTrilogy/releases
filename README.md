@@ -50,6 +50,168 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.92 - Anchor & Anvil (fixes)
+
+- **Anchor & Anvil:** enemies and the opening conversation are there from the start, the fire escape climbs standing, you can shoot over railings and low walls, sharper textures with readable signs.
+- **Sealed Orders:** the jeep is back, lighter smoke, every enemy the original has, the bridge hold keeps you at the bridge.
+- **Their Dying Breath:** the church defence no longer stalls when players die.
+
+### v1.10.91 - Anchor & Anvil
+
+- **New bring-your-own-disc mission: Anchor & Anvil** (Frontline): the Lorient harbour, the trucks, the walkway ramp, the U-boat sinking, alarms with the original's bell.
+- **Their Dying Breath:** the original's AI routes and cover, enemy toughness and drops, Panzers that fire, the original's sky, clouds and sounds.
+- **Sealed Orders:** the original's explosions, barks and vehicle sounds; snipers and the church tower MG fixed; breaking window glass.
+- **Everyone:** no more sliding down hills, tanks fire on the Spearhead maps, disc guns stay picked on EQUIP, safe respawn checkpoints on the disc missions.
+- **MOH Coop Server app:** TPS and lag log, crash report, reachability test, player admin, demo library, playlists (whole chapters and campaigns), session history, resource monitor, plain setting names.
+
+### v1.10.90 - Own Your Arsenal (hotfix)
+
+- **No more crash when joining a server from the main menu** on the default OpenGL 2 renderer.
+- **MOH Coop Server app:** 0 keeps every demo, start with Windows with the window open, the real port shown (and no silent move off 12203 when the game is open), new profiles on 12203, automatic restart after an error, timeout up to 3600 s.
+- **Menu bird calls play again.**
+
+### v1.10.89 - Own Your Arsenal
+
+- **Guns from your own discs:** converting Frontline or European Assault unlocks that game's guns (15 + 22) with their original sounds and full aimed sights, in the Armory and on the weapon rack. Nothing from the discs ships with the mod.
+- **New gun:** the silenced Sten Mk II(S).
+- **Their Dying Breath:** fight from night to dawn as the sun rises; snow really falls, with more snow and blizzards; no more phantom charge-planting sound.
+- **Your squad:** takes cover first, then fights from it; squad orders have randomized voice lines from the trilogy.
+- **Mission start:** the title card appears instantly and the typewriter clicks for every letter.
+
+### v1.10.88 - Host and Hold
+
+- **New MOH Coop Server app** (desktop icon): easy setup, every coop setting, dedicated or host-and-play, pick the CPU thread the server runs on, automatic per-map recording, router and firewall setup (asks first), auto-restart, Discord notices.
+- **Disc missions:** no more invisible low walls to jump, and the crawl tunnels and crouch spots work.
+- **Sealed Orders:** hold the bridge until the paratroopers land, the far-bank wave waits for the tower MG, snipers in real cover, a proper officer fight.
+- **Their Dying Breath:** hold the church until a friendly squad arrives; the partisan leader faces the room and holds his PPSh; people lit from the original game's own light, with its soft indoor haze.
+- **Also:** dogs fight without errors, the officer's binoculars are easy to spot, and Frontline owners hear its pistol cock in the Armory.
+
+### v1.10.87 - Steady Aim
+
+- **M1 Garand and Mosin aimed reloads** stay in your shoulder and on target, with the action in view, in every stance.
+- **Sealed Orders:** MG gunners knocked off their gun pick up an MP40, shop windows have the original's frames and glass, nest MG42s sit on their sandbags, and the 25-point health pickup is the original's medkit case.
+- **Their Dying Breath:** the church defence always ends (no more "2 remaining" hang), partisans turn their heads to you as in the original, and the glowing-partisan and cut-line script errors are fixed.
+
+### v1.10.86 - Squad Orders
+
+- **Squad orders:** tap N to switch your squad between following and holding (they take cover), hold N for a placement marker that sends them into cover there. A squad icon by your item icons and on the ability wheel shows what they're doing. Squadmates attack enemies in sight instead of standing still.
+- **New default keys never replace yours.** If v1.10.81-.84 put the squad command over something you had on N, rebind it in Options > Controls (the Squad row).
+- **Join Game cards show your own coop soldier**, and scoped finish skins use the rifle's scoped animations.
+- **Sealed Orders:** take the bridge yourselves (a respawning bazooka against the Panzer, more defenders and snipers), new Secure the Bridge and Defend the Bridge objectives, Pvt Castro as a secondary objective, the officer in cover from the start, the house doors and windows back.
+- **Their Dying Breath:** board up the church windows (pick up planks, hold Use at a window), an enemies-remaining counter with Germans pushing in, an officer after the cellar, a tower sniper, mist hiding the distant town, and no more stalls at the end.
+
+### v1.10.85 - Hold the Bridge (fixes)
+
+- **Multiplayer progression fixed:** finish picks work again, kills with finished guns count again, and your per-gun stats are back on the right guns (converted automatically once).
+- **Mounted guns get the credit** for their kills, not the weapon in your hands.
+- **Their Dying Breath:** no floating MG42s, the comm tower charge is always there, the church counter-attack comes to you, revived partisans fight again, partisans speak and turn to you as in the original, footsteps match the ground.
+- **Sealed Orders:** bullets pass the invisible walls along the canal and bridge, footsteps match the ground, and eight new Service Record challenges.
+
+### v1.10.84 - Hold the Bridge
+
+- **Sealed Orders' bridge is a fight now:** three snipers on upper floors and roofs, a gunner on the church-tower MG42, an officer in the square calling reinforcements, and Germans rushing you when you take the jeep's .30 cal (now a 150-round belt).
+- **Sealed Orders' own Panzer IV, MG42, canteen, medkit and field phone**, from your disc.
+- **Playtest fixes:** the bridge water reflects on both sides, no invisible wall around the burnt-out Panzer, see-through bushes and hedges no longer block you.
+- **Their Dying Breath:** machine-gun nests at the original's height, gunners crouching or standing with their aim.
+- **One spinning medal** on the intro and loading screens.
+
+### v1.10.83 - The Original Cast (fixes)
+
+- **Their Dying Breath's ending follows the original:** the comm tower charges unlock when the original allows, the church objective appears only after the railgun falls, the church scene waits for the allied squad, and the mission ends when both counter-attack squads are wiped out.
+- **Downed squadmates lie down** while they wait to be revived (all maps).
+- **Sealed Orders:** the original's overcast sky from your own disc, the background ambience, allies no longer stuck on a roof, and soft smoke plumes instead of black blobs.
+- Your disc missions are converted again automatically to pick up the fixes.
+
+### v1.10.82 - The Original Cast (hotfix)
+
+- **Disc mission voice lines no longer go silent.** Conway at the tower, the interrogation and the enemy shouts play again in Sealed Orders.
+- **Sealed Orders: the roster objective completes at the clipboard** again, not at the tower MG.
+- Your disc missions are converted again automatically to pick up the fix.
+
+### v1.10.81 - The Original Cast
+
+#### Squad commands (both disc missions, and paratroopers everywhere)
+- **Hold N to send your squad** to where you are aiming: they spread out, take cover and hold there. **Tap N to call them back.** Rebind it under Options > Controls; on a gamepad it is a new "Squad" slot on the hold-Y wheel.
+- **Green stars on the compass** mark your squadmates and turn grey when one dies.
+- **In co-op the squad is shared out**: each player commands only his own men.
+- **Paratroopers can be commanded the same way** when they drop.
+
+#### Their Dying Breath (bring-your-own-disc mission)
+- **Soldiers move like the original.** Running, walking, hits, crouching, reloading, corner cover and deaths use the game's own animations; deaths depend on where a soldier is hit.
+- **Faces talk.** Mouths move with the voice, the way the original does it.
+- **The original's MG crews** man their guns with their own animations, and the tank is the original's white winter Panzer.
+- **The night looks like the original:** a burning city glows on the horizon, cold blue mist lies in the creek, and the sky is dark.
+- **The original's sounds** for fires, barbed wire and the plunger, plus a quieter sound mix indoors and a soft indoor glow.
+- **Tombstones and crosses** break after the original's amount of damage. Collapsed building corners now sit where they settle in the original.
+- **Sharper textures** throughout, including a new tiled roof and sharper fire and smoke.
+
+#### Sealed Orders (bring-your-own-disc mission)
+- **All 20 of the original's soldiers** in their own models, with their own faces, sharper textures and the original's head shapes. The jeep crew rides in and fades out as on the disc.
+- **Soldiers fight like the original:** they use the original's cover spots, walk their own patrol routes, and calm down from alert to idle on the original's timers.
+- **The mission journal** from the original is shown when you first spawn.
+- **The original's fire and smoke** at their own sizes, sharper brick and wood, and the original's shouts in combat.
+
+#### Both disc missions
+- **Your disc missions are converted again automatically** with the new converter. Nothing from the disc ships with the mod.
+- **Stock items borrowed by the missions** (crates, sandbags, trees, fire and smoke, uniforms) are now in HD.
+
+#### Still needs playtesting
+- Squad commands in co-op, the talking faces, and the new sounds and indoor mix.
+- Both disc missions start to finish.
+
+### v1.10.80 - Fire and Fog
+
+#### Their Dying Breath (bring-your-own-disc mission)
+- **The original cast.** All six of the mission's characters now use their own disc models: German infantry and officers, the SS officer, the partisan leader, the partisans and the partisan woman. Their textures are upscaled and their bodies smoothed.
+- **Your squad.** After the leader's plan, his three partisans join you and follow you, as on the disc. If one goes down, hold Use beside them to get them back on their feet. Leave them too long and they are lost.
+- **The night looks like the original.** Low mist lies in the creek and you can see over it from the ridge. Fires glow on the horizon, the village fires light the walls and snow around them, and the overall darkness is matched to the original.
+- **The missing pieces are back:** barbed wire, grass and wheat, snow along wall tops, and ground decals. The graveyard's tombstones and crosses break when shot.
+- **Real winter trees.** The lone orchard trees are 3D trees with solid trunks, and more trees stand along the edges of the map. The snowy ground uses a sharper snow texture, the sky is four times sharper, and the moon no longer has a bright outline.
+- **Fixes:** the partisans can now leave their cellar, the AI can find its way through the graveyard and church, soldiers no longer get stuck in a barn or under the railgun, and the railgun hull and radio tower look right.
+
+#### Sealed Orders (bring-your-own-disc mission)
+- **Fire and smoke from the original:** the burning car and its smoke column, street flames, and smoke at the bombed house, which now visibly loses its wall.
+- **The hedgerows** use the original's own dark hedge texture, sharpened, with no gaps to see through.
+- **The door** opens and closes properly and shows the use icon.
+- **Soldiers fight with the original's own combat lines** for each area.
+- **The mission is as dark as the original**, and the lane trees are no longer yellow.
+
+#### Both disc missions
+- **More players, more enemies.** With one player the fight is exactly the original's. With more players each wave grows (up to 2.5 times), and the extra soldiers always spawn out of sight. Story characters are never copied.
+- **No copied enemies and no end-of-mission waves** from the mod's own systems.
+- **Your disc is converted again automatically** with the new converter. Nothing from the disc ships with the mod.
+
+#### Water
+- **Ripples from bullets and explosions**, rain rings on open water, and wakes behind boats.
+- **Softer shore edges** where water meets walls and quays.
+- Omaha keeps its current water.
+
+#### Weapons
+- **Thompson sights:** you can see through the rear sight on every variant. The 1928 has a raised Lyman-style peep sight.
+
+#### Still needs playtesting
+- Dying Breath's squad (following, reviving) and the creek mist and fires at night.
+- Both disc missions from start to finish with several players, to check the extra enemies.
+
+### v1.10.79 - Field Orders
+
+- **Sealed Orders follows the original's six objectives**, including manning the church-tower MG
+- **The jeep ambush, the bombed street and the wall breach play like the disc** - shoot the barrels or light the rag
+- **Allies hold, push and follow like they did on the disc**, and every mounted gun can be reached on foot
+- **Their Dying Breath gains more of its scenes** - gun crews, the checkpoint Halt, partisans warning of Panzers
+- **Only the original voices, and no officer waves** on the disc missions
+- **Needs playtesting** - both disc missions start to finish
+
+### v1.10.78 - Set Pieces
+
+- **Sealed Orders plays its set pieces like the disc** - the jeep ambush with a .30 cal you can take over, the wall breach, and bombers at the original's speed
+- **Their Dying Breath gains more of its scripted scenes** - loudspeaker calls, machine-gun squads, and tanks that take two rockets like the original
+- **Liberation is fairer** - a tougher hunter, less precise Germans, played contracts leave the war map
+- **Co-op missions have no time limit any more**
+- **One cold-sea look for all water**, out to the horizon, and **Real Reflections** on windows and metal (Post-FX menu, on by default)
+- **Engraving: click anywhere on the gun** to place it
+- **Needs playtesting** - both disc missions start to finish, and reflections and water across the maps
+
 ### v1.10.77 - Night Watch
 
 - **Their Dying Breath is a real night now** - the village is dark, the snow keeps its detail, and tanks and soldiers take the night light instead of glowing
