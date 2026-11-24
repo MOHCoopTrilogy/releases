@@ -41,6 +41,41 @@ CLIP = CONTENTS_PLAYERCLIP | CONTENTS_MONSTERCLIP
 Z0 = (0.0, 0.0, 0.0)
 
 
+NEAR_DRAWN = 4.0     # the documented rule: a stop within this many units (3D) of a drawn triangle is not a fail
+
+
+def tri_dist(p, T):
+    """distance from point p to the nearest of triangles T (n, 3, 3), vectorised (Ericson's closest point)"""
+    if not len(T):
+        return 1e9
+    a, b, c = T[:, 0], T[:, 1], T[:, 2]
+    ab, ac, ap = b - a, c - a, p - a
+    d1, d2 = (ab * ap).sum(1), (ac * ap).sum(1)
+    bp, cp = p - b, p - c
+    d3, d4 = (ab * bp).sum(1), (ac * bp).sum(1)
+    d5, d6 = (ab * cp).sum(1), (ac * cp).sum(1)
+    va, vb, vc = d3 * d6 - d5 * d4, d5 * d2 - d1 * d6, d1 * d4 - d3 * d2
+    den = va + vb + vc
+    den = np.where(den == 0, 1e-12, den)
+    q = a + ab * (vb / den)[:, None] + ac * (vc / den)[:, None]
+
+    def sd(x):
+        return np.where(x == 0, 1e-12, x)
+    m = (vc <= 0) & (d1 >= 0) & (d3 <= 0)
+    q[m] = (a + ab * (d1 / sd(d1 - d3))[:, None])[m]
+    m = (vb <= 0) & (d2 >= 0) & (d6 <= 0)
+    q[m] = (a + ac * (d2 / sd(d2 - d6))[:, None])[m]
+    m = (va <= 0) & (d4 - d3 >= 0) & (d5 - d6 >= 0)
+    q[m] = (b + (c - b) * ((d4 - d3) / sd((d4 - d3) + (d5 - d6)))[:, None])[m]
+    m = (d1 <= 0) & (d2 <= 0)
+    q[m] = a[m]
+    m = (d3 >= 0) & (d4 <= d3)
+    q[m] = b[m]
+    m = (d6 >= 0) & (d5 <= d6)
+    q[m] = c[m]
+    return float(np.linalg.norm(q - p, axis=1).min())
+
+
 def shot(M, a, b):
     """(stopped, hit point, brush) for a bullet a -> b; None when a starts inside a bullet-solid brush"""
     f, end, br, _n, ss = M.trace(a, b, Z0, Z0)
@@ -62,6 +97,14 @@ class Audit:
         self.fails = {}
         self.near_static = 0
         self.statics = np.array([o for _m, o, _s in self.S.statics]) if self.S.statics else None
+        self.near_drawn = 0
+        self._tmin, self._tmax = self.S.rtri.min(1), self.S.rtri.max(1)
+
+    def drawn_dist(self, p):
+        p = np.asarray(p, np.float64)
+        r = NEAR_DRAWN + 1.0
+        k = np.nonzero(np.all((self._tmin <= p + r) & (self._tmax >= p - r), 1))[0]
+        return tri_dist(p, self.S.rtri[k]) if len(k) else 1e9
 
     def test(self, a, b, kind, extra):
         self.rays += 1
@@ -74,6 +117,12 @@ class Audit:
         if self.statics is not None and len(self.statics) and \
                 np.min(np.hypot(self.statics[:, 0] - hit[0], self.statics[:, 1] - hit[1])) < 64:
             self.near_static += 1
+            return
+        # [gate rule 2026-11-24, coordinator] the stop is a fail only when it is more than NEAR_DRAWN off the drawn surface
+        # in 3D (nearest drawn triangle) - seen() alone tested +-4u vertically, so a ray grazing a post or a sill within
+        # 1-2u sideways counted as hitting thin air
+        if self.drawn_dist(hit) <= NEAR_DRAWN:
+            self.near_drawn += 1
             return
         rec = self.fails.get(br)
         if rec is None:
@@ -191,7 +240,7 @@ def main():
     out = {"map": a.map, "pk3": os.path.basename(a.pk3), "rays": A.rays, "rays_tops": ra, "rays_field": rl,
            "pathnodes": npts, "failed_rays": sum(f["rays"] for f in world),
            "failed_rays_script_objects": sum(f["rays"] for f in mover),
-           "blocking_brushes": len(world), "stops_near_static_models": A.near_static, "fails": world, "fails_script_objects": mover,
+           "blocking_brushes": len(world), "stops_near_static_models": A.near_static, "stops_near_drawn": A.near_drawn, "fails": world, "fails_script_objects": mover,
            "secs": round(time.time() - t0)}
     json.dump(out, open(os.path.join(a.outdir, "shotaudit.json"), "w"), indent=1)
     print("shotaudit %s: rays %d, FAILED %d (%d invisible bullet-blocking brushes) + %d on script_objects, %ds" % (
