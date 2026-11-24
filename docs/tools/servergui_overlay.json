@@ -805,6 +805,8 @@
     "coop_sprintReArm": "Sprint weapon re-arm delay (s)",
     "coop_sprintRegen": "Sprint stamina regen rate",
     "coop_sprintStamina": "Sprint stamina (s)",
+    "coop_sqAtkTime": "Squad attack order length (s)",
+    "coop_sqEngine": "Squad uses the map's cover points",
     "coop_sqFix": "Squadmate stuck-idle fix",
     "coop_sqGuard": "Squad responds when under fire",
     "coop_sqVoice": "Squad voice lines",

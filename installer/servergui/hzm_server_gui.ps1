@@ -31,6 +31,9 @@ param(
     [int]$SnapshotHeight = 720,
     [switch]$DryRun,
     [switch]$NoUi,
+    # QA only: extra arguments for byo_convert.ps1 when the Missions tab's "Convert my disc..." starts it
+    # (e.g. -Image <iso> -NoGui for a windowless end-to-end test)
+    [string]$ByoConvertArgs = "",
     [string]$SpeedTestUrl = "https://speed.cloudflare.com/__up",
     [string]$PublicIpUrl = "https://api.ipify.org"
 )
@@ -1503,6 +1506,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <DockPanel>
               <TextBlock DockPanel.Dock="Top" Text="Missions on this PC" Foreground="{StaticResource Accent}" Margin="0,0,0,4"/>
+              <TextBlock x:Name="txtByoHint" DockPanel.Dock="Bottom" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
+                         Text="Own-disc missions are converted on this PC from your own disc. Players who join need to convert their own disc too."/>
               <TreeView x:Name="tvMissions" Background="#FF14150F" BorderBrush="{StaticResource Edge}"/>
             </DockPanel>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0">
@@ -1928,15 +1933,51 @@ function Save-All {
 }
 
 # ---------------------------------------------------------------------------------------------------- missions tab
+# Own-disc boards (bug-11616): a disc this PC has not converted shows as a greyed row that cannot be picked, with a
+# "Convert my disc..." button that starts the same converter window as the game's Settings > Own Discs > Add. The pk3
+# scan runs off the UI thread ($script:Byo stays $null until the first scan answers: "checking this PC...").
+$script:Byo = $null; $script:ByoSig = $null; $script:ByoScan = $null; $script:ByoScanAgain = $false; $script:ByoForce = $false
+$script:ByoProc = $null
+function Get-ByoGame($b) { if (@($b["maps"] | Where-Object { $_["map"] -like "coop_ea_*" }).Count) { "ea" } else { "frontline" } }
 function Fill-Missions {
-    $tv = $ui.tvMissions; $tv.Items.Clear()
-    $byo = Get-ByoMaps $script:Inst
+    $tv = $ui.tvMissions
+    $open = @{}; foreach ($it in $tv.Items) { if ($it.IsExpanded -and $it.Uid) { $open[$it.Uid] = $true } }
+    $tv.Items.Clear()
+    $byo = if ($null -ne $script:Byo) { $script:Byo } else { @{} }
+    $busy = $script:ByoProc -and -not $script:ByoProc.HasExited
+    $ui.txtByoHint.Visibility = if (@($script:Cat["missions"] | Where-Object { $_["byo"] }).Count) { "Visible" } else { "Collapsed" }
     foreach ($b in $script:Cat["missions"]) {
         $maps = @($b["maps"] | Where-Object { -not $_["byo"] -or $byo.ContainsKey($_["map"]) })
-        if (-not $maps.Count) { continue }        # an own-disc board shows only when this PC has converted that disc
         $ti = New-Object Windows.Controls.TreeViewItem
+        $ti.Uid = "board_" + $b["board"]
+        if (-not $maps.Count) {
+            if (-not $b["byo"]) { continue }
+            # not converted here: a greyed row, never selectable, never on the Start list (Get-StartGroups skips it too)
+            $game = Get-ByoGame $b
+            $ti.Focusable = $false
+            $ti.Add_Selected({ param($s, $e) $s.IsSelected = $false; $e.Handled = $true })
+            $row = New-Object Windows.Controls.StackPanel; $row.Orientation = "Horizontal"
+            $tb = New-Object Windows.Controls.TextBlock; $tb.VerticalAlignment = "Center"; $tb.Foreground = $win.FindResource("Muted")
+            $tb.Text = $b["title"] + $(if ($null -eq $script:Byo) { "  (checking this PC...)" } else { "  (needs your own disc)" })
+            if ($null -ne $script:Byo) {
+                # the button first: at the default width a long title would push it off the right edge
+                $bt = New-Object Windows.Controls.Button; $bt.Margin = "0,1,8,1"; $bt.Padding = "8,1"; $bt.Tag = $game
+                $bt.Content = if ($busy) { "Converting..." } else { "Convert my disc..." }
+                $bt.IsEnabled = -not $busy
+                $bt.ToolTip = "Opens the converter (the same one as Settings > Own Discs > Add in the game). Pick your own disc image there."
+                $bt.Add_Click({ param($s, $e) Start-ByoConvert $s.Tag; $e.Handled = $true })
+                [void]$row.Children.Add($bt)
+            }
+            [void]$row.Children.Add($tb)
+            $ti.Header = $row
+            $ti.ToolTip = "Converted on this PC from your own $(if ($game -eq 'ea') { 'European Assault' } else { 'Frontline' }) disc image. Players who join need to convert their own disc too."
+            [void]$tv.Items.Add($ti)
+            continue
+        }
         $ti.Header = $b["title"] + $(if ($b["byo"]) { "   (your own disc)" } else { "" })
         $ti.Foreground = $ui.tbHostname.Foreground
+        if ($b["byo"]) { $ti.ToolTip = "Converted on this PC from your own disc. Players who join need to convert their own disc too." }
+        if ($open.ContainsKey($ti.Uid)) { $ti.IsExpanded = $true }
         foreach ($m in $maps) {
             $c = New-Object Windows.Controls.TreeViewItem
             $c.Header = Get-MapLabel $m["spec"]; $c.Tag = $m["spec"]; $c.Foreground = $ui.tbHostname.Foreground
@@ -1945,6 +1986,56 @@ function Fill-Missions {
         }
         [void]$tv.Items.Add($ti)
     }
+}
+# re-scan the own-disc paks off the UI thread; the lists are rebuilt only when what is converted changed (or -Force)
+function Update-ByoMissions([switch]$Force) {
+    if ($Force) { $script:ByoForce = $true }
+    if ($script:ByoScan) { $script:ByoScanAgain = $true; return }
+    $script:ByoScan = Invoke-Async { param($inst) Get-ByoMaps $inst } @($script:Inst) {
+        param($r)
+        $script:ByoScan = $null
+        $m = if ($r -is [hashtable]) { $r } else { @{} }
+        $sig = (@($m.Keys) | Sort-Object) -join ","
+        if ($script:ByoForce -or $sig -ne $script:ByoSig -or $null -eq $script:Byo) {
+            $script:Byo = $m; $script:ByoSig = $sig; $script:ByoForce = $false
+            Fill-Missions; Fill-Groups
+        }
+        if ($script:ByoScanAgain) { $script:ByoScanAgain = $false; Update-ByoMissions }
+    }
+}
+# the engine's CL_ByoConvert_f, from this app: byo_convert.ps1 beside openmohaa.exe, the same arguments, the paks into
+# <homepath>\maintt (where this app and its servers read them), and byo_status.txt read back when the window closes
+function Start-ByoConvert([string]$game) {
+    if ($game -ne "frontline" -and $game -ne "ea") { return }
+    if ($script:ByoProc -and -not $script:ByoProc.HasExited) { Set-Status "The disc converter is already open."; return }
+    $inst = $script:Inst
+    $ps1 = Join-Path $inst.Root "byo_convert.ps1"
+    if (-not (Test-Path -LiteralPath $ps1)) { Set-Status "The disc converter is not installed here - run the updater (launch_coop) once."; return }
+    $gameHome = $inst.Maintt.TrimEnd('\')
+    if (("$ps1$gameHome$($inst.Base)").Contains('"')) { return }
+    try { Remove-Item -LiteralPath (Join-Path $gameHome "byo_status.txt") -Force -ErrorAction SilentlyContinue } catch {}
+    $psi = New-Object Diagnostics.ProcessStartInfo
+    $psi.FileName = Join-Path ([Environment]::SystemDirectory) "WindowsPowerShell\v1.0\powershell.exe"
+    $psi.Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$ps1`" -Game $game " +
+                     "-GameHome `"$gameHome`" -MohaaBase `"$($inst.Base)`"" + $(if ($ByoConvertArgs) { " $ByoConvertArgs" } else { "" })
+    $psi.WorkingDirectory = $inst.Root; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    try { $script:ByoProc = [Diagnostics.Process]::Start($psi) } catch { Set-Status "Could not start the disc converter."; Write-Log "byo convert: $_"; return }
+    $script:ByoStatusFile = Join-Path $gameHome "byo_status.txt"
+    Write-Log "byo convert: started for $game (home $gameHome, base $($inst.Base))"
+    Set-Status "The disc converter window is open (it may be behind this window)."
+    Fill-Missions
+}
+function Watch-ByoConvert {
+    if (-not $script:ByoProc -or -not $script:ByoProc.HasExited) { return }
+    $script:ByoProc.Dispose(); $script:ByoProc = $null
+    $line = "The converter closed without a result."
+    try { if (Test-Path -LiteralPath $script:ByoStatusFile) { $t = @(Get-Content -LiteralPath $script:ByoStatusFile)[0]; if ("$t".Trim()) { $line = "$t".Trim() } } } catch {}
+    # the converter speaks to a player ("Restart the game"); here the server is what loads the new paks
+    $restart = if ($script:P -and (Test-Running $script:P)) { "Restart the server to play it." } else { "" }
+    $line = ($line -replace 'Restart the game to play it\.', $restart).Trim()
+    Write-Log "byo convert: $line"
+    Set-Status $line
+    Update-ByoMissions -Force
 }
 function Get-MapLabel([string]$spec) {
     if ($spec -eq $script:Cat["campaign"]["lobby_map"]) { return "Campaign lobby  ($spec)" }
@@ -2437,7 +2528,7 @@ $ui.btnDelProfile.Add_Click({
 $script:AsyncJobs = New-Object System.Collections.Generic.List[object]
 function Invoke-Async([scriptblock]$work, [object[]]$argList, [scriptblock]$done) {
     $iss = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
-    foreach ($fn in @("Send-Oob", "Get-ServerStatus", "Invoke-Rcon", "Get-JoinAddress", "Get-PublicIp", "Test-Reach", "Write-Log")) {
+    foreach ($fn in @("Send-Oob", "Get-ServerStatus", "Invoke-Rcon", "Get-JoinAddress", "Get-PublicIp", "Test-Reach", "Write-Log", "Get-ByoMaps")) {
         $c = Get-Command $fn -CommandType Function -ErrorAction SilentlyContinue
         if ($c) { $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry($fn, $c.Definition))) }
     }
@@ -2462,7 +2553,7 @@ function Complete-AsyncJobs {
 }
 $script:AsyncTimer = New-Object Windows.Threading.DispatcherTimer
 $script:AsyncTimer.Interval = [TimeSpan]::FromMilliseconds(150)
-$script:AsyncTimer.Add_Tick({ Complete-AsyncJobs })
+$script:AsyncTimer.Add_Tick({ Complete-AsyncJobs; try { Watch-ByoConvert } catch { Write-Log "byo watch: $_" } })
 $script:AsyncTimer.Start()
 
 # ---------------------------------------------------------------------------------------------------- in-page confirm
@@ -2634,11 +2725,12 @@ $ui.cbHistKind.Add_SelectionChanged({ if ($script:P) { Fill-History } })
 $ui.cbHistDays.Add_SelectionChanged({ if ($script:P) { Fill-History } })
 $ui.tabs.Add_SelectionChanged({ param($s, $e)
     if ($e.Source -ne $ui.tabs) { return }
-    if ($ui.tabs.SelectedIndex -eq 6) { Fill-Demos } elseif ($ui.tabs.SelectedIndex -eq 7) { Fill-History } })
+    if ($ui.tabs.SelectedIndex -eq 6) { Fill-Demos } elseif ($ui.tabs.SelectedIndex -eq 7) { Fill-History }
+    elseif ($ui.tabs.SelectedIndex -eq 1 -and -not $Snapshot) { Update-ByoMissions } })   # converted in the game meanwhile?
 
 # ---------------------------------------------------------------------------------------------------- start-list groups
 function Fill-Groups {
-    $script:Groups = Get-StartGroups $script:Cat (Get-ByoMaps $script:Inst)
+    $script:Groups = Get-StartGroups $script:Cat $(if ($null -ne $script:Byo) { $script:Byo } else { @{} })
     $ui.cbAddGroup.Items.Clear()
     foreach ($g in $script:Groups) { [void]$ui.cbAddGroup.Items.Add("$($g.Name)  ($($g.Maps.Count))") }
     if ($ui.cbAddGroup.Items.Count) { $ui.cbAddGroup.SelectedIndex = 0 }
@@ -2733,8 +2825,11 @@ $script:Specs = Get-PcSpecs
 $ui.txtInstall.Text = "Game files: $($script:Inst.Root)`nGame data (base): $($script:Inst.Base)`nMod files (home): $($script:Inst.Home)`nCatalogue: $($script:Cat['_path']) ($(@($script:Cat['settings']).Count) settings)$(if ($DryRun) { "`nDRY RUN: firewall, UPnP and start-with-Windows are logged, never executed" })"
 Refresh-ProfileList $first
 Load-ProfileToUi (Read-Profile $first)
+# the own-disc scan: synchronous only for -Snapshot (it renders and exits); the window asks a runspace (bug-11616)
+if ($Snapshot) { $script:Byo = Get-ByoMaps $script:Inst; $script:ByoSig = (@($script:Byo.Keys) | Sort-Object) -join "," }
 Fill-Missions
 Fill-Groups
+if (-not $Snapshot) { Update-ByoMissions }
 Update-RunButtons
 Show-Specs
 $ui.txtIps.Text = "This PC on your network: $(Get-LocalIp)"
@@ -2801,6 +2896,12 @@ if ($Snapshot) {
         if ($t -eq 1) { foreach ($it in $ui.tvMissions.Items) { $it.IsExpanded = ($ui.tvMissions.Items.IndexOf($it) -lt 2) } }
         if ($t -eq 5) { $ui.tbConsole.Text = (Read-Tail ((Get-ChildItem -LiteralPath (Join-Path $DataDir "logs") -Recurse -Filter "server_*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1).FullName) 6KB); Update-StatusTab }
         Save-Shot $names[$t]
+        if ($t -eq 1) {
+            # the own-disc boards sit at the end of the list: every board folded, so they are on screen
+            foreach ($it in $ui.tvMissions.Items) { $it.IsExpanded = $false }
+            $win.UpdateLayout(); $ui.tvMissions.Items[$ui.tvMissions.Items.Count - 1].BringIntoView()
+            Save-Shot "2b_missions_discs"
+        }
         if ($t -eq 2) { $ui.tbSearch.Text = "lives"; Save-Shot "3b_gameplay_search"; $ui.tbSearch.Text = "" }
         if ($t -eq 4) {
             $an = @("5a_adv_cpu", "5b_adv_tuning", "5c_adv_network", "5d_adv_reliability", "5f_adv_recording", "5e_adv_admin")
