@@ -579,3 +579,6 @@ Ring art is git-ignored: bake with `gen_wheel_art.py <mod> --only 8,9` at merge.
 - Verified by harness only (H:\hzm_worknvinteg): source-converter run writes both paks + markers, tile / lock / hidden states, join card, 0 Script Errors, 1_1 coop end (its own exitNext + missioncomplete lines, test-only hook) -> co_lobby1 -> coop_fl_1_3 loaded. A human should play the 1_1 -> 1_3 hand-off in a listen game and the Full / Chronological campaigns.
 - Engine refused-join text names ANCHOR & ANVIL: rel-1.10.38-engine 402fee29 (bug-11523), verified on a test server; not built into the release yet.
 - The board header and campaign row now read 'Brittany' (was 'St. Mathieu'): user review.
+
+## Absence gate - first run on v1.10.92 FAILS all three disc missions (2026-11-24)
+- `absence_gate.py check` blocks the next publish until fixed or waived. Report (local): H:\hzm_work\absence\out\ABSENCE_REPORT.md; bugs 11599-11601. Open: 1_3 group 65557 never spawns + 3 of 65540 cleaned up first; 1_1 late spawns; EA walk stalls at trigger 108; invisible bullet stops / standing-step stalls on all three.
