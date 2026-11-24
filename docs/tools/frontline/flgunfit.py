@@ -646,6 +646,12 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
     if al:
         tik += ["init", "{", "\tclient", "\t{", "\t\t// the disc's own clips, tiki-local: only this converted gun hears them"] \
             + al + ["\t}", "}", ""]
+    # [standins 2026-11-24] the same setup block and tiki-local clips without the body: the disc missions' AI-only gun
+    # copies `$include` it (flpack / eapack _ai_guns: the stock gun's body, name and stats on the disc mesh, with the
+    # disc's fire where the level has no AI fire of its own), overriding the mod's base-look copy (gen_disc_stubs.py)
+    files["models/weapons/byo/setup/%s.txt" % stub] = "\n".join(
+        ["// HZM coop discguns: CONVERTED on this PC (never shipped) - models/weapons/byo/%s.tik without its body" % stub]
+        + tik[3:]).encode()
     tik += ["$include models/weapons/byo/body/%s.txt" % body, ""]
     files["models/weapons/byo/%s.tik" % stub] = "\n".join(tik).encode()
     row = base["row"]

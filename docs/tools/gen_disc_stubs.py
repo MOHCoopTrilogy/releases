@@ -299,6 +299,12 @@ def outputs():
             raise SystemExit("two stubs share body %s: give the body a per-stub name" % bodyname)
         out["models/weapons/byo/body/%s.txt" % bodyname] = body
         out["models/weapons/byo/%s.tik" % stub] = st
+        # [standins 2026-11-24] the setup block alone, for the disc missions' AI-only gun copies (flpack / eapack
+        # _ai_guns: `$include models/weapons/byo/setup/<stub>.txt`): the base look here, the disc mesh once the player's
+        # converted gun pak overrides this path (flgunfit.write_gun writes the same block as the converted tik)
+        out["models/weapons/byo/setup/%s.txt" % stub] = (
+            HEADER + "Shipped SETUP of %s: the base %s look (a converted disc pak overrides it).\n" % (stub, base)
+            + split_setup(st)[1] + "\n")
         bname = re.search(r'(?m)^\s*name\s+"([^"]*)"', split_setup(text)[2]).group(1)
         alias.append('alias models/weapons/byo/%s.tik models/weapons/%s.tik "%s" "%s"' % (stub, base, display, bname))
     out["coop_mod/loadoutdisc.scr"] = disc_table()

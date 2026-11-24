@@ -786,3 +786,53 @@ def _build_mg42(stream, level, mohaa_base, files, lines, log):
         zhi = max(p[2] for pos, uv, tris, sh in pole for p in pos)
         lines.append('\tlevel.ea_poleH = %.1f' % ((zhi - zlo + 0.02) * MG42["scale"]))
     return done
+
+
+# [standins 2026-11-24] the disc missions' AI-held guns (flpack / eapack _ai_guns). An AI-only copy of the stock gun tik:
+# its stats, name and anims stay the stock gun's (the anim scripts key on the name), the mesh is the player's converted
+# disc gun - the setup block is `$include models/weapons/byo/setup/<stub>.txt`, which the mod ships with the base look
+# (gen_disc_stubs.py) and the converted gun pak overrides with the disc mesh (flgunfit.write_gun). TIKI `path` is per
+# script file, so the copy's own .skc names resolve through `$path <stock path>` (gen_disc_stubs finding 1); the clip
+# surface the anims toggle is wildcarded as in the shipped bodies (a disc magazine can span Clip, Clip_2, ...).
+def split_setup(t):
+    """-> (text before the setup block, the block, text after it); brace-matched, // comments skipped"""
+    m = re.search(r"(?mi)^\s*setup\s*\{", t)
+    if not m:
+        return None
+    i, depth = m.end() - 1, 0
+    while i < len(t):
+        if t.startswith("//", i):
+            i = t.find("\n", i)
+            if i < 0:
+                break
+            continue
+        c = t[i]
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return t[:m.start()], t[m.start():i + 1], t[i + 1:]
+        i += 1
+    return None
+
+
+def ai_gun_copy(text, stub, note):
+    """the AI-only copy (str) of a stock gun tik's text on the disc setup of byo stub `stub`; None when the tik has no
+    plain setup block or carries $include lines (the include-only grenade tiks)"""
+    t = text.replace("\r\n", "\n")
+    if re.search(r"(?mi)^\s*\$include", t):
+        return None
+    sp = split_setup(t)
+    if not sp:
+        return None
+    pre, setup, post = sp
+    m = re.search(r"(?mi)^\s*path\s+(\S+)", setup)
+    if not m:
+        return None
+    pre = re.sub(r"(?mi)^\s*TIKI\s*$", "", pre).strip()
+    clips = sorted(set(n for n in re.findall(r"(?mi)^[^/\n]*\bsurface\s+(\S+)\s+[+-]\w+", t) if n.lower() != "all"))
+    for s in clips:
+        post = re.sub(r"(?mi)(\bsurface\s+)%s(\s+[+-]\w+)" % re.escape(s), r"\g<1>%s*\2" % s, post)
+    return ("TIKI\n// " + note + "\n$include models/weapons/byo/setup/%s.txt\n$path %s\n" % (stub, m.group(1))
+            + ("\n" + pre + "\n" if pre else "") + post)

@@ -1539,7 +1539,7 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     _pathfinders(L, X, lines, log)
     # [decodeaudit r100 guns] the disc's gun fire for the guns this level's soldiers carry (AI_GUNS), the death drops
     carried = set(re.findall(r'level\.fl_(?:axis|ally)_gkey\[\d+\] = "([^"]+)"', "\n".join(lines)))
-    gali = _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log)
+    gali = _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L)
     if gali:
         files[f"ubersound/fl_{level}.scr"] += ("\n".join(map_scoped(gali, level)) + "\n").encode()
     if any("_drop[" in q for q in lines):
@@ -1587,20 +1587,39 @@ DEATH_DROP = {0x8efb8e12: "rifle",     # W14, ammo type 7: the player's M1 Garan
 # gun, a peak at ~26 m, 0 at 66 m) cannot be an alias (MOHAA only falls off with distance) and is left out. Each gun
 # becomes an AI-only copy of the stock tik the player's install loads (same name, so the reload / fire anims key; only
 # the fire alias changes): models/weapons/coop_fl<l>_<key>.tik, level.fl_gun_tik["<stock name, lower case>"]
+#
+# [standins 2026-11-24, user "I don't want stand ins"] the copy is also the DISC gun to look at: its setup block is the
+# player's converted disc gun of the same base ("stub": `$include models/weapons/byo/setup/<stub>.txt`, eaprops.ai_gun_copy;
+# the mod ships the base look at that path, the converted gun pak overrides it), and "drop" is the player's disc gun a
+# dead man leaves on the ground (itemhandler.scr enableWeapon, level.coop_discGunDrop). Every gun a soldier the MOD adds
+# can carry has a copy (officer waves, bodyguards, paratroopers, the gunners' hand guns: global/weapon.scr
+# level.coop_discAiGun), not only those the records name; "body" only where the bank holds the gun's AI fire, the
+# others keep the stock fire. The Kar98 has no first-person mesh on the disc: its copy carries the level's own AI-held
+# KAR98.msh (flprops.ai_kar98, "msh"). The Kar98 sniper and the grease gun have no Frontline mesh at all: stock
 AI_GUNS = {"1_1": {"bank": "11GunBnk.abk", "volume": 0.75, "min": 48, "max": 3024, "guns": {
-    "mauser kar 98k": {"key": "kar98", "tik": "models/weapons/kar98.tik", "alias": "kar98_snd_fire", "body": [4]},
-    "walther p38": {"key": "p38", "tik": "models/weapons/p38.tik", "alias": "p38_snd_fire", "body": [2]},
-    "mp40": {"key": "mp40", "tik": "models/weapons/mp40.tik", "alias": "mp40_snd_fire", "body": [5], "tail": [24, 14, 14]},
+    "mauser kar 98k": {"key": "kar98", "tik": "models/weapons/kar98.tik", "alias": "kar98_snd_fire", "body": [4],
+                       "msh": "KAR98.msh"},
+    "walther p38": {"key": "p38", "tik": "models/weapons/p38.tik", "alias": "p38_snd_fire", "body": [2], "stub": "p38_fl"},
+    "mp40": {"key": "mp40", "tik": "models/weapons/mp40.tik", "alias": "mp40_snd_fire", "body": [5], "tail": [24, 14, 14],
+             "stub": "mp40_fl"},
     "m1 garand": {"key": "m1", "tik": "models/weapons/m1_garand.tik", "alias": "m1_snd_fire", "body": [3],
-                  "tail": [21, 22, 23]},
+                  "tail": [21, 22, 23], "stub": "m1_garand_fl"},
     "thompson": {"key": "thompson", "tik": "models/weapons/thompsonsmg.tik", "alias": "thompson_snd_fire", "body": [6],
-                 "tail": [24, 14, 14]}}}}
+                 "tail": [24, 14, 14], "stub": "thompsonsmg_fl"},
+    "stg 44": {"key": "mp44", "tik": "models/weapons/mp44.tik", "stub": "mp44_fl"},
+    "shotgun": {"key": "shotgun", "tik": "models/weapons/shotgun.tik", "stub": "shotgun_fl"},
+    "bar": {"key": "bar", "tik": "models/weapons/bar.tik", "stub": "bar_fl"},
+    "g 43": {"key": "g43", "tik": "models/weapons/g43.tik", "stub": "g43_fl"},
+    "springfield '03 sniper": {"key": "springfield", "tik": "models/weapons/springfield.tik", "stub": "springfield_fl"},
+    "colt 45": {"key": "colt45", "tik": "models/weapons/colt45.tik", "stub": "colt45_fl"},
+    "panzerschreck": {"key": "panzerschreck", "tik": "models/weapons/panzerschreck.tik", "stub": "panzerschreck_fl"},
+    "bazooka": {"key": "bazooka", "tik": "models/weapons/bazooka.tik", "stub": "bazooka_fl"}}}}
 
 
-def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log):
-    """[decodeaudit r100 guns] AI_GUNS for the guns the level's soldiers carry (carried: stock names, lower case): the
-    disc's GunBnk samples as fl<l>_<key>_fire1 / _tail<n> (maps "coop_fl"), the AI-only tik copies, and
-    level.fl_gun_tik. -> the alias lines"""
+def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L=None):
+    """[decodeaudit r100 guns] AI_GUNS: the disc's GunBnk samples as fl<l>_<key>_fire1 / _tail<n> (maps "coop_fl"), the
+    AI-only tik copies (on the disc meshes, [standins]) and level.fl_gun_tik / fl_gun_ai / fl_gun_pick. carried (the
+    stock names the records name) no longer limits the copies: the mod's own soldiers carry the others. -> alias lines"""
     spec = AI_GUNS.get(level)
     if not spec or not mohaa_base or not carried:
         return []
@@ -1633,39 +1652,58 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log):
 
     parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}'
     for name, g in sorted(spec["guns"].items()):
-        if name not in carried:
-            continue
         tik = eaprops.effective_file(mohaa_base, g["tik"])
         if not tik:
-            log("ai guns:", g["tik"], "not in this install;", name, "keeps the stock fire")
+            log("ai guns:", g["tik"], "not in this install;", name, "keeps the stock gun")
             continue
-        body = [r for r in (sample(st) for st in g["body"]) if r]
-        if not body:
-            continue
-        fire, tail = f"{pre}_{g['key']}_fire", f"{pre}_{g['key']}_tail"
-        for k, rel in enumerate(body, 1):
-            ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
-        tails = [r for r in (sample(st) for st in g.get("tail", [])) if r]
-        for k, rel in enumerate(tails, 1):
-            ali.append(f'aliascache {tail}{k} {rel} {parms} auto loaded maps "coop_fl"')
-        t = tik.decode("latin-1")
-        rx = _re.compile(r"(?im)^([ \t]*)entry[ \t]+(stopaliaschannel|sound)[ \t]+" + _re.escape(g["alias"]) + r"[ \t]*$")
+        t = tik.decode("latin-1").replace("\r\n", "\n")
+        nsub, note = 0, "the fire is the stock gun's"
+        body = [r for r in (sample(st) for st in g.get("body", [])) if r]
+        if body:
+            fire, tail = f"{pre}_{g['key']}_fire", f"{pre}_{g['key']}_tail"
+            tails = [r for r in (sample(st) for st in g.get("tail", [])) if r]
+            rx = _re.compile(r"(?im)^([ \t]*)entry[ \t]+(stopaliaschannel|sound)[ \t]+" + _re.escape(g["alias"]) + r"[ \t]*$")
 
-        def rep(m):
-            out = f"{m.group(1)}entry {m.group(2)} {fire}"
-            if m.group(2).lower() == "sound" and tails:
-                out += f"\n{m.group(1)}entry sound {tail}"
-            return out
-        t2, nsub = rx.subn(rep, t.replace("\r\n", "\n"))
-        if not nsub:
-            log("ai guns:", g["tik"], "has no", g["alias"], "line;", name, "keeps the stock fire")
-            continue
+            def rep(m):
+                out = f"{m.group(1)}entry {m.group(2)} {fire}"
+                if m.group(2).lower() == "sound" and tails:
+                    out += f"\n{m.group(1)}entry sound {tail}"
+                return out
+            t2, nsub = rx.subn(rep, t)
+            if nsub:
+                t = t2
+                note = "the fire alias is the disc's"
+                for k, rel in enumerate(body, 1):
+                    ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
+                for k, rel in enumerate(tails, 1):
+                    ali.append(f'aliascache {tail}{k} {rel} {parms} auto loaded maps "coop_fl"')
+            else:
+                log("ai guns:", g["tik"], "has no", g["alias"], "line;", name, "keeps the stock fire")
+        out, look = None, "stock mesh"
+        if g.get("stub"):
+            out = eaprops.ai_gun_copy(t, g["stub"], "GENERATED on this PC by the Frontline converter: an AI-only copy of "
+                                      + g["tik"] + " (this install's own) on the disc gun " + g["stub"] + "; " + note)
+            look = "disc mesh " + g["stub"]
+        elif g.get("msh") and L is not None:
+            import flprops
+            out = flprops.ai_msh_gun(L, level, mohaa_base, files, t, g, log)
+            if out:
+                out = out.replace("\nsetup", "\n// GENERATED on this PC by the Frontline converter: an AI-only copy of "
+                                  + g["tik"] + " on the level's own " + g["msh"] + "; " + note + "\nsetup", 1)
+                look = "level mesh " + g["msh"]
+        if out is None:
+            if not nsub:
+                continue        # nothing of the disc's to carry: the stock gun as it is
+            hd, nl_, rest = t.partition("\n")      # the TIKI header stays the first line
+            out = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: an AI-only copy of " + g["tik"] +
+                   " (this install's own), " + note + "\n" + rest)
         rel = f"models/weapons/coop_{pre}_{g['key']}.tik"
-        hd, nl_, rest = t2.partition("\n")      # the TIKI header stays the first line
-        files[rel] = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: an AI-only copy of " + g["tik"] +
-                      " (this install's own), the fire alias is the disc's\n" + rest).encode("latin-1")
+        files[rel] = out.encode("latin-1")
         lines.append(f'\tlevel.fl_gun_tik["{name}"] = "{rel}"')
-        log("ai guns:", name, "->", rel, "lines", nsub, "body", g["body"], "tail", g.get("tail", []))
+        lines.append(f'\tlevel.fl_gun_ai["{g["tik"]}"] = "{rel}"')
+        if g.get("stub"):
+            lines.append(f'\tlevel.fl_gun_pick["{rel}"] = "models/weapons/byo/{g["stub"]}.tik"')
+        log("ai guns:", name, "->", rel, look, "fire lines", nsub, "body", g.get("body", []), "tail", g.get("tail", []))
     return ali
 
 def _actor_ai(e, side, n):

@@ -768,6 +768,7 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     # into this pak only; the map script uses one once the user approved it (level.ea_prop_tik / ea_prop_own)
     import eaprops
     eaprops.build(L.stream, level, mohaa_base, files, lines, log=log)
+    _ai_guns(level, mohaa_base, files, lines, log)
     # [dbfix] which disc clip families this pak carries (eaanimconv: models/human/<level>/anim/<family>_*.skc), so the map
     # script only plays a family the player's own conversion has (an older BYO pak: retail anims, no unknown-animation stall)
     _fams = {"mmg": "mmg_", "mmgp": "mmgp_", "mmgc": "mmgc_", "death": "death_", "cv": "cv_", "turn": "turn_", "ag": "ag_"}   # mmgp_: the pole MG42's crew set (eaprops, 47216ebc); mmgc_: the crouched gunner behind a low pole gun (b2b4f179); [eatactic] cv_ / turn_: cover-point and turn clips (eaanimconv COVER / TURNS)
@@ -800,3 +801,49 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
         _sil.append('alias pain_generic sound/null.wav soundparms 1.0 0 1 0 160 1600 dialog loaded maps "coop_ea"')
         files["ubersound/ea_aliasbridge.scr"] = (_br + "\n".join(_sil) + "\n").encode("latin-1")
     return {"vm": vm, "objects": sorted(found), "axis": na, "allies": nl, "text": len(spec.get("text", [])), "music": nmus}
+
+
+# [standins 2026-11-24, user "I don't want stand ins"] the guns the soldiers hold: an AI-only copy of each stock gun tik
+# (its stats, name and anims; eaprops.ai_gun_copy) on the player's converted European Assault gun of the same base -
+# the mesh and its tiki-local fire clips come from `models/weapons/byo/setup/<stub>.txt` (the mod ships the base look,
+# the converted gun pak overrides it). The NPC fire events are not decoded: the AI fires the disc gun's own clips.
+# The map script hands every give through them (global/weapon.scr level.coop_discAiGun) and a dead man's gun becomes
+# the player's disc gun on the ground (itemhandler.scr level.coop_discGunDrop). No EA Kar98 sniper exists: stock
+AI_GUNS = {"mp40": ("models/weapons/mp40.tik", "mp40_ea"), "ppsh": ("models/weapons/ppsh_smg.tik", "ppsh_smg_ea"),
+           "g43": ("models/weapons/g43.tik", "g43_ea"), "g43irons": ("models/weapons/coop_g43_irons.tik", "coop_g43_irons_ea"),
+           "kar98": ("models/weapons/kar98.tik", "kar98_ea"), "mp44": ("models/weapons/mp44.tik", "mp44_ea"),
+           "shotgun": ("models/weapons/shotgun.tik", "shotgun_ea"), "thompson": ("models/weapons/thompsonsmg.tik", "thompsonsmg_ea"),
+           "m1": ("models/weapons/m1_garand.tik", "m1_garand_ea"), "bar": ("models/weapons/bar.tik", "bar_ea"),
+           "mosin": ("models/weapons/mosin_nagant_rifle.tik", "mosin_nagant_rifle_ea"),
+           "colt45": ("models/weapons/colt45.tik", "colt45_ea"), "bazooka": ("models/weapons/bazooka.tik", "bazooka_ea"),
+           "nagant_sniper": ("models/weapons/nagant_sniper.tik", "nagant_sniper_ea"),
+           "garand_scoped": ("models/weapons/garand_scoped.tik", "garand_scoped_ea"),
+           "enfieldsniper": ("models/weapons/enfieldsniper.tik", "enfieldsniper_ea")}
+
+
+AI_GUN_LEVELS = ("1_11",)     # the converted missions that use them (the others' paks stay byte-identical)
+
+
+def _ai_guns(level, mohaa_base, files, lines, log=print):
+    if not mohaa_base or level not in AI_GUN_LEVELS:
+        return 0
+    import eaprops
+    pre = "ea%s" % level.replace("_", "")
+    n = 0
+    for key, (tik, stub) in sorted(AI_GUNS.items()):
+        raw = eaprops.effective_file(mohaa_base, tik)
+        if not raw:
+            log("eapack ai guns:", tik, "not in this install; stock")
+            continue
+        out = eaprops.ai_gun_copy(raw.decode("latin-1"), stub, "GENERATED on this PC by the European Assault converter: "
+                                  "an AI-only copy of " + tik + " (this install's own) on the disc gun " + stub)
+        if out is None:
+            log("eapack ai guns:", tik, "has no plain setup block; stock")
+            continue
+        rel = "models/weapons/coop_%s_%s.tik" % (pre, key)
+        files[rel] = out.encode("latin-1")
+        lines.append('\tlevel.ea_gun_tik["%s"] = "%s"' % (tik, rel))
+        lines.append('\tlevel.ea_gun_pick["%s"] = "models/weapons/byo/%s.tik"' % (rel, stub))
+        n += 1
+    log("eapack ai guns: %d AI-only copies on the disc guns" % n)
+    return n

@@ -481,3 +481,63 @@ def _panzer(L, level, mohaa_base, files, lines, log):
         "ring shift %.1f %.1f; trunnion %s muzzle %s)" % (level, len(hull_s), len(can_s), len(st_s), len(wr_s),
                                                            len(texkey), shift[0], shift[1],
                                                            tuple(round(v, 1) for v in trn), tuple(round(v, 1) for v in muz)))
+
+
+# [standins 2026-11-24] the AI-held Kar98: no first-person Kar98 exists on the disc (flguns), but each level carries the
+# gun its soldiers hold (1_1 level.viv KAR98.msh: metres, +y = muzzle, z up - the WaltherP38.msh grip sits at the origin
+# with its barrel along +y). It goes onto the stock kar98.skd bone block as the first-person guns do (flgunfit.fit_center:
+# disc +y -> the gun's +X, true scale, bounding-box centre on the base mesh's), every vertex on the gun bone. The stock
+# anims' clip surfaces (material7 / material8, the stripper clip of the reload) are kept as empty surfaces: the disc gun
+# has no separate clip, the original's reload shows none. -> the AI copy's tik text (stats / anims / fire as given), None
+def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
+    import numpy as np
+    import flgunfit
+    import flgunvfs
+    global eaprops
+    import eaprops as _ep
+    eaprops = _ep
+    msh = g["msh"]
+    if msh not in L.files:
+        log("ai guns: %s not on this level; %s keeps the stock mesh" % (msh, g["tik"]))
+        return None
+    flgunvfs.setup(mohaa_base, None)
+    stem = g["tik"].split("/")[-1][:-4]
+    base = flgunfit.base_gun(stem)
+    tdir = "textures/fl_%s_props" % level
+    pre = "fl_%s_ai%s" % (level, g["key"])
+    texkey, parts, shape_of = {}, [], {}
+    import hashlib
+    for dd in L.mesh(msh):
+        t = L.texture(dd["tex"]) if dd["tex"] else None
+        if not dd["tris"] or not t or t.get("rgba") is None:
+            continue
+        shape = hashlib.md5(bytes(t["rgba"])).hexdigest()[:8]
+        tp = "%s/%s.tga" % (tdir, shape)
+        if tp not in files:
+            files[tp] = eaprops._tga(t)
+        texkey[shape] = (tp, _alpha_mode(bytes(t["rgba"])))
+        shape_of[dd["tex"]] = shape
+        V = np.array(dd["verts"], dtype=float)[:, :3]
+        parts.append({"tex": dd["tex"], "V": V, "UV": np.array(dd["uvs"], dtype=float)[:, :2],
+                      "T": np.array(dd["tris"], dtype=int), "bone": ["weapon"] * len(V)})
+    if not parts:
+        log("ai guns: %s has no textured draw; %s keeps the stock mesh" % (msh, g["tik"]))
+        return None
+    fr = {"M": np.eye(3).tolist()}
+    T, t, M, _f, _r, info = flgunfit.fit_center(fr, base, {"parts": parts})
+    surfs = flgunfit.build_surfaces(base, {"parts": parts}, T, t, M, None, "disc")
+    gb = base["roles"]["gun"]
+    for nm in sorted(set(n for n in flgunfit.CLIP_RX.findall(base["eff"]) if n.lower() != "all")):
+        z = (0.0, 0.0, 0.0)
+        surfs.append((nm, [(z, (0.0, 0.0, 1.0), (0.0, 0.0), [(gb, 1.0, z)])] * 3, [(0, 1, 2)], None))
+    mdir = "models/weapons/fl_%s" % level
+    skd = "ai_%s.skd" % g["key"]
+    files["%s/%s" % (mdir, skd)] = flgunfit.write_skd("fl_ai_" + g["key"], base["block"], len(base["names"]),
+                                                      [(s[0], s[1], s[2]) for s in surfs])
+    _add_shaders(files, level, _shader_text(pre, texkey))
+    sl = ["\tsurface %s shader %s_%s" % (s[0], pre, shape_of[s[3]]) for s in surfs if s[3] in shape_of]
+    sl += ["\tsurface %s shader %s_%s" % (s[0], pre, sorted(texkey)[0]) for s in surfs if s[3] is None]
+    out = eaprops._retarget_tik(stock_text, mdir, skd, sl, anim_path=base["path"])
+    log("ai guns: %s -> %s/%s (%d surfaces, size disc %s / base %s)" % (msh, mdir, skd, len(surfs), info["size_disc"],
+                                                                     info["size_base"]))
+    return out
