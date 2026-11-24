@@ -289,6 +289,13 @@ HARNESSES = {
     # game/cgame from the slopegrip-eng worktree, basepath = G:\mohaa-gl2 read-only, two converted disc map paks copied
     # into the home, listen host, net_ip 127.0.0.1, net_port 12991, queue slot "slopegrip"
     r"H:\hzm_work\slopegrip\client": {"owner": "slopegrip", "home": r"H:\hzm_work\slopegrip\client\home"},
+    # absence gate (2026-11-24, byoaudit drawaudit.py / absence_gate.py): byte copies of the LIVE G:\mohaa-gl2 exe + DLLs,
+    # renderer_opengl2.dll from the drawaudit-eng worktree (r_hzmdrawdump / r_hzmDrawOnly), basepath = the GOG tree
+    # read-only, the release converted paks hardlinked into the home, SP client, net_port 12871
+    r"H:\hzm_work\absence\client": {"owner": "absence", "home": r"H:\hzm_work\absence\client\home"},
+    # the absence gate's walks (aiaudit mission, a dedicated server + 2 clients), net_port 12861+
+    r"H:\hzm_work\absence\client2": {"owner": "absence2", "home": r"H:\hzm_work\absence\client2\home"},
+    r"H:\hzm_work\absence\client3": {"owner": "absence3", "home": r"H:\hzm_work\absence\client3\home"},   # a 2nd draw run
 }
 # [2026-10-12] one slot PER OWNER (= per harness folder), no longer one for the whole PC: the user lifted the quiet rule
 # ("It's fine to hear the fans now"), so different harnesses run at the same time. Two clients of the SAME harness

@@ -17,7 +17,10 @@ param(
     [switch]$SkipBuild,
     # [v1.10.68] the bring-your-own-disc converter, built by docs/tools/frontline/build_hzmconv.py (our code + LGPL /
     # permissive runtimes, no disc data); installer/byo_convert.ps1 unpacks it beside the exe on first use
-    [string]$HzmconvZip = "H:\hzm_work\frontline_tools\hzmconv_release\hzmconv.zip"
+    [string]$HzmconvZip = "H:\hzm_work\frontline_tools\hzmconv_release\hzmconv.zip",
+    # [2026-11-24] absence gate override: a non-empty reason publishes past a failing absence gate (printed as a
+    # warning). For an emergency hotfix that does not touch the disc missions - never to ship a known absence bug.
+    [string]$AbsenceGateOverride = ""
 )
 $ErrorActionPreference = "Stop"
 
@@ -53,6 +56,17 @@ if ($tagExists) { throw "release $tag already exists - never overwrite a publish
 # (docs/tools/frontline/conv_shipped.json) and also refuses an hzmconv.zip older than those sources.
 & python "$dev\docs\tools\frontline\conv_guard.py" check $HzmconvZip
 if ($LASTEXITCODE -ne 0) { throw "converter version gate failed (see above)" }
+
+# [2026-11-24] ABSENCE GATE (bug-11583 invisible jeep, bug-11569 bullets blocked over railings, bug-11568 stairs only
+# crouched, bug-11586 enemies that never spawn). "The mission runs" missed all four. docs/tools/byoaudit/absence_gate.py
+# run proves on the paks the CURRENT converter made that every placed entity draws, bullets pass over what you can see
+# over, every stair/door is walked standing and every record the original spawns appears in a walk. `check` refuses
+# when that stamp is missing, failing, or older than the converter sources (any converter change voids it).
+& python "$dev\docs\tools\byoaudit\absence_gate.py" check
+if ($LASTEXITCODE -ne 0) {
+    if ($AbsenceGateOverride) { Write-Warning "ABSENCE GATE OVERRIDDEN: $AbsenceGateOverride" }
+    else { throw "absence gate failed (see above) - run docs\tools\byoaudit\absence_gate.py run; fix or waive each finding" }
+}
 
 # [2026-08-11] WHAT'S NEW CARD GATE. v1.2.6 shipped with the card still titled v1.2.5-era content,
 # and the stealth route was flipped ON minutes after publishing - so the next release could have

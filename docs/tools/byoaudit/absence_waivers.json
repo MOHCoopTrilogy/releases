@@ -1,0 +1,6 @@
+{
+ "_doc": "absence_gate.py waivers: per map a list of {\"audit\": draw|shot|step|spawn, \"key\", \"reason\", \"by\", \"date\"}. Keys: draw = model (*N / tik) or char/targetname, shot = brush index, step = \"x y z\" place (48u), spawn = \"<side> <i>\". Only a finding confirmed BY DESIGN against the original (emulator / decode) is waived; ids and coordinates only, never disc content.",
+ "coop_fl_1_1": [],
+ "coop_fl_1_3": [],
+ "coop_ea_1_11": []
+}

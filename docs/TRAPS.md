@@ -553,8 +553,8 @@ published (bug-2579) - check `$LASTEXITCODE`. **Gate on the tool's exit code, no
 *(d)-(h)*: [archive](archive/traps-pruned-2026-11-23.md).
 **Absence of a marker is not absence of behaviour** (`playsound` prints nothing): every new beat gets a `^~^~^`
 marker or a census reads it as missing.
-*(h)* **A rubric gates only what it measures**: water/wet passed every sparkle/seam gate; users saw ruled
-cut-offs at object edges (a 1-tap height map traces outlines). 
+*(h)* **A rubric gates only what it measures**: "the disc mission runs" passed an invisible jeep, blocked
+bullets, crouch-only stairs, lost spawns: `byoaudit/absence_gate.py`.
 
 **Harness:** ⭐ **the server UN-MUTES test clients at spawn** (bug-10805): `player.scr` stufftexts
 `s_volume <coop_tinnitusBaseVol>` (0.9) per spawn, tinnitus/wound muffles fixed volumes. After autoexec, on the

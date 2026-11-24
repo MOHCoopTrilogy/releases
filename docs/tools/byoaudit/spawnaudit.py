@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""spawnaudit - SPAWN audit of a converted own-disc mission: does every record the original spawns appear in a walk?
+Offline, our code; reads the pak's data script and the SERVER log of a mission walk (aiaudit.py mission --test 9, or a
+discbot run). Generalises the 1_3 hotfix table (anvil spawnaudit13.py) to all three missions.
+
+  python spawnaudit.py <pk3> <map> <server qconsole.log> <outdir>
+
+Frontline (coop_fl_*): every actor record level.fl_axis[i] / fl_ally[i] (record fl_*_rec, group fl_*_grp). Its group's
+STARTERS are the triggers that send it a start (fl_trig_send, any code) and the objects that name it (fl_obj_grp).
+European Assault (coop_ea_*): every spawn point level.ea_sp_*[i] (group ea_sp_grp, ea_sp_cnt men); a starter is any
+other data line that names the group.
+Verdicts (the walk's own lines: FLSPAWN ..., FLTRIG n fired, FLGRP ... refused, FLMISSION complete, EASPOFF):
+  OK            spawned (LATE when it waited > 15 s for an unseen spot, IN_VIEW when it spawned visible=1)
+  MISSED        a starter of its group FIRED in the walk (or it starts at load) and it never spawned  -> FAIL
+  REFUSED       the map script refused its group's start (FLGRP ... refused)                         -> FAIL
+  NOT_REACHED   it has starters but none fired in this walk (the walk never went there)              -> FAIL if the
+                walk completed the mission, else WARN
+  LATE          it spawned, but waited > 30 s for a spot no player saw (the walk had moved on)        -> FAIL
+  NO_STARTER    nothing in the data starts it and the map script logged it as never spawned, or no starter at all:
+                the original never spawns it either (info)
+  PARTIAL (EA)  fewer men than the record's count (info when an EASPOFF line turned the point off)
+Writes <outdir>/spawnaudit.json + spawnaudit.tsv.
+"""
+import json
+import os
+import re
+import sys
+import zipfile
+
+LATE_S = 15.0          # flagged
+LATE_FAIL_S = 30.0     # a FAIL: the user saw "enemies spawned late"
+
+
+def read_data(pk3, mapname):
+    z = zipfile.ZipFile(pk3)
+    names = {n.lower(): n for n in z.namelist()}
+    return z.read(names["maps/%s_data.scr" % mapname]).decode("latin-1")
+
+
+def walk_lines(log):
+    fired, refused, spawned, never, skipped, off = set(), {}, {}, set(), set(), {}
+    for ln in log.splitlines():
+        m = re.search(r"\^~\^~\^ FLTRIG (\w+) fired", ln)
+        if m:
+            fired.add(m.group(1))
+        m = re.search(r"\^~\^~\^ FLGRP start (\d+) by (?:trigger )?(\S+) refused", ln)
+        if m:
+            refused.setdefault(int(m.group(1)), []).append(m.group(2))
+        m = re.search(r"\^~\^~\^ FLSPAWN never (axis|ally) (\d+)", ln)
+        if m:
+            never.add((m.group(1), int(m.group(2))))
+        m = re.search(r"\^~\^~\^ FLSPAWN (axis|ally|allies) (\d+) skipped", ln)
+        if m:
+            skipped.add((m.group(1)[:4] if m.group(1) != "allies" else "ally", int(m.group(2))))
+        m = re.search(r"\^~\^~\^ FLSPAWN (?:load )?(axis|ally|allies) (\d+) (?:rec \S+ )?at .*?(?:visible=(\d) waited=([\d.]+)|atload=1|$)", ln)
+        if m and "skipped" not in ln and "never" not in ln:
+            side = "ally" if m.group(1) in ("ally", "allies") else "axis"
+            spawned.setdefault((side, int(m.group(2))), []).append(
+                (int(m.group(3) or 0), float(m.group(4) or 0.0)))
+        m = re.search(r"\^~\^~\^ EASPOFF (\d+) ", ln)
+        if m:
+            off[int(m.group(1))] = ln.split("EASPOFF", 1)[1].strip()
+    done = any(k in log for k in ("FLMISSION complete", "EAMISSION complete", "DISCBOT done", "FLROUTE done", "FLTEST end"))
+    return fired, refused, spawned, never, skipped, off, done
+
+
+def fl_audit(data, log):
+    fired, refused, spawned, never, skipped, _off, done = walk_lines(log)
+    starters = {}
+    for t, _j, g in re.findall(r"level\.fl_trig_send\[(\d+)\]\[(\d+)\] = (\d+)", data):
+        starters.setdefault(int(g), set()).add(t)
+    for o, g in re.findall(r'level\.fl_obj_grp\["([^"]+)"\] = (\d+)', data):
+        starters.setdefault(int(g), set()).add("obj:" + o)
+    rows = []
+    for side in ("axis", "ally"):
+        recs = {int(k): int(v) for k, v in re.findall(r"level\.fl_%s_rec\[(\d+)\] = (\d+)" % side, data)}
+        grp = {int(k): int(v) for k, v in re.findall(r"level\.fl_%s_grp\[(\d+)\] = (\d+)" % side, data)}
+        state = dict(re.findall(r'level\.fl_%s_state\[(\d+)\] = "([^"]*)"' % side, data))
+        cls = dict(re.findall(r'level\.fl_%s_cls\[(\d+)\] = "([^"]*)"' % side, data))
+        pos = dict(re.findall(r"level\.fl_%s\[(\d+)\] = \( ([^)]*)\)" % side, data))
+        for i in sorted(set(recs) | set(int(k) for k in pos)):
+            g = grp.get(i)
+            st = sorted(starters.get(g, ()), key=str)
+            fired_st = [s for s in st if s in fired or s.startswith("obj:")]
+            sp = spawned.get((side, i))
+            r = {"side": side, "i": i, "rec": recs.get(i), "group": g, "class": cls.get(str(i), ""),
+                 "start": state.get(str(i), ""), "at": pos.get(str(i), "").strip(), "starters": st,
+                 "starters_fired": [s for s in st if s in fired]}
+            if sp:
+                vis, waited = max(x[0] for x in sp), max(x[1] for x in sp)
+                r["verdict"] = "OK"
+                r["flags"] = ([] if waited <= LATE_S else ["LATE %.0fs" % waited]) + (["IN_VIEW"] if vis else [])
+                r["spawns"] = len(sp)
+            elif g in refused:
+                r["verdict"] = "REFUSED"
+                r["refused_by"] = refused[g]
+            elif (side, i) in skipped:
+                r["verdict"] = "MISSED"
+                r["why"] = "group cleaned up while he waited for an unseen spot"
+            elif (side, i) in never or not st:
+                r["verdict"] = "NO_STARTER"
+            elif r["starters_fired"]:
+                r["verdict"] = "MISSED"
+            elif fired_st:
+                r["verdict"] = "NOT_REACHED"
+                r["why"] = "only object starters (%s), not seen in the walk" % ",".join(fired_st)
+            else:
+                r["verdict"] = "NOT_REACHED"
+            rows.append(r)
+    return rows, done, sorted(fired, key=str)
+
+
+def ea_audit(data, log):
+    _fired, _refused, spawned, _never, _skipped, off, done = walk_lines(log)
+    grp = dict(re.findall(r'level\.ea_sp_grp\[(\d+)\] = "([^"]*)"', data))
+    cnt = {k: int(v) for k, v in re.findall(r"level\.ea_sp_cnt\[(\d+)\] = (\d+)", data)}
+    name = dict(re.findall(r'level\.ea_sp_name\[(\d+)\] = "([^"]*)"', data))
+    team = dict(re.findall(r'level\.ea_sp_team\[(\d+)\] = "([^"]*)"', data))
+    pos = dict(re.findall(r"level\.ea_sp_pos\[(\d+)\] = \( ([^)]*)\)", data))
+    other = "\n".join(l for l in data.splitlines() if "ea_sp_grp[" not in l)
+    rows = []
+    for k in sorted(grp, key=int):
+        i, g = int(k), grp[k]
+        side = "ally" if team.get(k, "") in ("allies", "ally", "american") else "axis"
+        sp = spawned.get((side, i)) or spawned.get(("axis" if side == "ally" else "ally", i)) or []
+        n = cnt.get(k, 1)
+        has_starter = bool(g) and ('"%s"' % g) in other
+        r = {"side": team.get(k, ""), "i": i, "group": g, "name": name.get(k, ""), "count": n, "made": len(sp),
+             "at": pos.get(k, "").strip(), "starter_in_data": has_starter}
+        if sp:
+            vis = max(x[0] for x in sp)
+            waited = max(x[1] for x in sp)
+            r["verdict"] = "OK" if len(sp) >= n else "PARTIAL"
+            r["flags"] = ([] if waited <= LATE_S else ["LATE %.0fs" % waited]) + (["IN_VIEW"] if vis else [])
+            if len(sp) < n and i in off:
+                r["flags"].append("turned off: " + off[i])
+        elif i in off:
+            r["verdict"] = "NO_STARTER"
+            r["why"] = "turned off before it made a man: " + off[i]
+        elif has_starter:
+            r["verdict"] = "NOT_REACHED"
+        else:
+            r["verdict"] = "NO_STARTER"
+        rows.append(r)
+    return rows, done, []
+
+
+def main():
+    pk3, mapname, logp, outdir = sys.argv[1:5]
+    os.makedirs(outdir, exist_ok=True)
+    data = read_data(pk3, mapname)
+    log = open(logp, "rb").read().decode("latin-1")
+    rows, done, fired = (ea_audit if "_ea_" in mapname else fl_audit)(data, log)
+    from collections import Counter
+    v = Counter(r["verdict"] for r in rows)
+    for r in rows:
+        if r["verdict"] in ("OK", "PARTIAL") and any(f.startswith("LATE") and float(f.split()[1][:-1]) > LATE_FAIL_S
+                                                   for f in r.get("flags", [])):
+            r["verdict"] = "LATE"
+    v = Counter(r["verdict"] for r in rows)
+    fail_kinds = {"MISSED", "REFUSED", "LATE"} | ({"NOT_REACHED"} if done else set())
+    fails = [r for r in rows if r["verdict"] in fail_kinds]
+    flags = Counter(f.split()[0] for r in rows for f in r.get("flags", []))
+    out = {"map": mapname, "log": logp, "walk_completed": done, "records": len(rows), "verdicts": dict(v),
+           "flags": dict(flags), "fails": len(fails), "triggers_fired": len(fired), "rows": rows}
+    json.dump(out, open(os.path.join(outdir, "spawnaudit.json"), "w"), indent=1)
+    keys = ["verdict", "side", "i", "rec", "group", "name", "class", "start", "count", "made", "flags", "starters",
+            "starters_fired", "at"]
+    with open(os.path.join(outdir, "spawnaudit.tsv"), "w") as f:
+        f.write("\t".join(keys) + "\n")
+        for r in rows:
+            f.write("\t".join(" ".join(map(str, r[k])) if isinstance(r.get(k), list) else str(r.get(k, "")) for k in keys) + "\n")
+    print("spawnaudit %s: %d records %s flags %s, walk %s, FAILS %d" % (
+        mapname, len(rows), dict(v), dict(flags), "complete" if done else "INCOMPLETE", len(fails)))
+
+
+if __name__ == "__main__":
+    main()
