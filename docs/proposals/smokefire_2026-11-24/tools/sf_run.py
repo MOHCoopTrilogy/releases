@@ -157,6 +157,14 @@ fx:
 		local.e notsolid
 		local.e anim start
 	}
+	// [smoke&fire Phase 2] wreck = a burning wreck record at the point (coop_mod/fxwreck.scr, the real LOD manager);
+	// rd = radiusdamage 6000 over 260 u at the point + 60 u (kills a vehicle through its own death script)
+	if(local.k == "wreck"){
+		thread coop_mod/fxwreck.scr::wreck ( local.fx local.fy local.g[2] )
+	}
+	if(local.k == "rd"){
+		radiusdamage ( local.fx local.fy ( local.g[2] + 60 ) ) 6000 260
+	}
 	println ("^~^~^ SFFX " + local.k + " " + local.m + " at " + local.os)
 	local.life = int( getcvar "sf_life" )
 	if(local.life > 0){

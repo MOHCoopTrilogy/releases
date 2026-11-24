@@ -216,6 +216,96 @@ Done so far: soft particles per sprite (`r_hzmSpriteSoftPer`), D7 grid lighting 
 4. Set pieces still retail: `cinematics_foregroundexplosion*`, `tehao_explosiondust`, `tehao_pilarexplosion`,
    `bombblast_snow`, `explosion_conflagration`, `aircraft_explosion`, `barracks_explosion` (after D4 repair).
 
+#### Phase 2 design (2026-11-24, written before building; user picks applied)
+User picks: Hell Let Loose look ("realistic, dramatic, modern"); camera shake **ON, light, distance-scaled**; at most
+**3** burning wreck columns; **Omaha (m3l1a/b) excluded**; disc missions only in Phase 4 (original placement and timing);
+**gl2 only** ("IDC about GL1"); every visual change = one-key A/B + a 5-minute test script, signed off in motion.
+
+**P2-A Art** - layer `docs/tools/assets/fx/pak_p2/` (built only with `gen_fx_pak.py build --layer p1 --layer p2` into
+`H:/hzm_work/smokefire/paks/p1_p2/`; moves into `pak/` at sign-off, the Phase 1 rule). Our own work only:
+| sprite | source | blend | use |
+|---|---|---|---|
+| `cfx2_fball` / `cfx2_fsoot` | Blender `mk_smoke.py hllball` fire + soot layers, ONE shared crop (`p2_fireball.py`) so the two cards stay registered | fire `GL_SRC_ALPHA GL_ONE` + vertex rgb/alpha (D6); soot blend | grenade / bazooka / shell fireball: bright core, dark soot shell rolling out of it |
+| `cfx2_bball` / `cfx2_bsoot` | `mk_smoke.py hllbig` (2.5x fuel, more soot, slower) | same | vehicle death, heavy shell, cook-off |
+| `cfx2_flash` | `gen_p2_tex.py` 4 frames, white-hot core, faint rays | additive | first 0.1 s; bloom catches it on `r_hdr` |
+| `cfx2_ring` | `gen_p2_tex.py` noisy annulus | blend, `spriteGen oriented` + tik `angles 90 0 0` (retail `bh_water_ring` recipe) | ground shockwave / dust ring, 0.3-0.5 s, tinted per class |
+| `cfx2_streak` | `gen_p2_tex.py` | additive, tik `alignstretch` | sparks / hot fragments |
+| reuse | Phase 1 `cfx2_dust`, `cfx2_soot*`, scorch a-d; retail `bh_dirt_piece`, `metalshard_*` | - | dust skirt, lingering smoke, clods, metal |
+
+**P2-B Blast classes** - new tiks only, `models/fx/coop2/` (never a retail-name override in `pak_p2`, so Omaha and every
+untouched map keep the shipped look by construction). Counts are authored for `cg_effectdetail 1.0` (TRAPS: retail is 0.2).
+| class | tik | flash dlight | fireball | ring / dust | debris | linger | scorch | shake mag / radius / s |
+|---|---|---|---|---|---|---|---|---|
+| s grenade | `coop2/grenexp_base.tik` | 600 u 0.10 s, amber 300 u 1.2 s | fball x1 + 2 small soot | ring 1, dust skirt 6 | 14 clods, 10 streaks | 3 soot, 8-12 s | `coop_scorch` 70 | 0.9 / 900 / 0.45 |
+| m bazooka / rifle gren | `coop2/bazookaexp_base.tik` | 750 / 0.12, 360 / 1.4 | fball x1.4 | ring, dust 8 | 18 clods, 14 streaks | 4 soot | 90 | 1.3 / 1300 / 0.6 |
+| l shell / tank shell | `coop2/heavyshellexp_base.tik`, `coop2/tankexp_base.tik` | 900 / 0.14, 420 / 1.6 | bball x1 | ring, dust 10 + a dirt column | 24 clods | 5 soot, 15 s | 120 | 1.8 / 1800 / 0.8 |
+| xl vehicle death | `coop2/vehdeath.tik` | 1100 / 0.16, 520 / 2.0 | bball x1.6 + cook-off bball at 0.7 s and 1.6 s | ring, dust 10 | 20 clods + 10 metal shards, 18 streaks | soot until the wreck column takes over | 140 | 2.2 / 2400 / 1.1 (+0.8 per cook-off) |
+| air (flak) | `coop2/blast_air.tik` | 500 / 0.08 | fball x0.8, no ground parts | - | 8 streaks | 2 dark puffs | none | 0.4 / 700 / 0.3 |
+Grenade-class blasts carry no column and no persistent fire (HLL grenades leave a dust cloud, not a fire).
+
+**P2-C Routing / A/B** (no retail override; Omaha skipped in code):
+- SFX-table blasts (every grenade / bazooka / shell / tank explosion message): cgame `cg_hzmFxSet 1` loads
+  `models/fx/coop2/<name>` when it exists (smokefire-eng `78fb0e5c`, read at cgame init = per map load).
+- Script-spawned deaths and wrecks: server cvar `coop_fx2 1` read by `fxwreck.scr::fx2` (returns 0 on m3l1a/b).
+- **Keys** (`test/fxab_p2.cfg`): **F9 live** `coop_blastShake 1 <-> 0`; **F10 content** flips `cg_hzmFxSet` and
+  `coop_fx2` together and restarts the mission (the honest "content" tier, section 5).
+- Map-placed retail emitters (mortar_*, exp_flak_*, set pieces) are **round 2**: a per-map script swap at map start
+  (`coop_fx2`), not a pak override - so the Omaha rule never depends on pak order.
+
+**P2-D Vehicle kill sequence** (tank, halftrack, truck, flak / nebelwerfer): `coop2/vehdeath.tik` (flash, big fireball,
+ring, shards, shake, 2 cook-offs) replaces the retail `fx_tank_explosion` / `explosion_tank` / `fx_truck_explosion` at the
+death sites when `coop_fx2 1`; then `fxwreck.scr` spawns `coop2_wreck.tik` for its rank 1..3 full wrecks (the user's cap
+of 3) - the volumetric column (kind 0, `hzm_volsmoke_col` 140 1150 0.05 80, VOLUMETRIC section 16) with `svflags
++broadcast` (already in `fxwreck.scr`), the sprite column marked `qer_hzmVolSmokeAlt` (fallback where the volume does not
+run), the main flame plus 2 smaller hull flames, embers, firelight, haze; `coop_wreck_pops.tik` keeps the later pops.
+Wreck sites gained: `vehicles_thinkers.scr` truck / sdkfz / flak88 deaths, retail `global/halftrack.scr` (line 137) and
+`global/stationaryweapons.scr` (line 67) as mod overrides with one line each. The wreck already registers with
+`firespread.scr::source <org> 2` (6b), so a wreck can light grass / crates and `burning.scr` lights men standing in it.
+All script changes are staged (`proto/`, applied in memory by `tools/p2_testpak.py`), like 6b.
+
+**P2-E Camera shake** (smokefire-eng `a23b00b5`): tik command `blastshake <mag deg> <radius> <dur s>`, strength
+`mag * (1 - d/r)^2 * coop_blastShake`, 40 ms attack + quadratic decay, three detuned sines per axis (a jolt, not a
+wobble); render-only (`cg.refdefViewAngles` after the recoil block: never `cg.viewkick`, never the usercmd), ADS /
+scope x0.35, summed offset capped at 2.5 deg, 8 slots. `coop_blastShake` flags 0, default **1** (the user's pick);
+`coop_blastShakeDbg 1` prints `^~^~^ BLASTSHAKE`. Not done: suppression during a server `earthquake` (the cgame cannot see
+it; the cap bounds the stack instead). One shake source per blast: the explosion message plays the class tik, which
+carries the command.
+
+**P2-F Proof / test** - `tools/scene_p2_*.json` via `sf_run.py` (variants A = Phase 0+1 stack, B = + p2 layer and
+`cg_hzmFxSet 1` / `coop_fx2 1`), same camera, m5l2b road (day) and t2l4 (snow); `sf_compare.py` hero + GIF per class;
+QA for blow-out, clones, clipping, floating debris before anything is shown. `fx_coverage.py` gets rules for the
+`coop2/*` tiks (`expect` = the staging pak); `--strict` remains the end-of-update gate.
+
+**P2-G Engine items deferred to round 2** (each own cvar, flags 0): random flipbook start frame, `qer_hzmEmissive`, dlight
+priority (blasts > muzzle > fires), firelight `noshadow`.
+
+#### Phase 2 round 1 status / hand-off (2026-11-24) - staged, nothing in the mod tree, nothing deployed
+- **Built**: engine smokefire-eng `a23b00b5` (blast shake) + `78fb0e5c` (`cg_hzmFxSet`), merged into the scratch
+  `sfvs-merge-scratch` (`ed18e876`, build `H:/hzm_work/sfvs_build`, cgame grep-checked for both strings). Art:
+  `tools/mk_smoke.py` presets `hllball` / `hllbig` (Blender, 512 px, 32 frames; renders `H:/hzm_work/smokefire/bl/p2full`),
+  `tools/p2_fireball.py` (fire + soot from ONE crop centred on the fire's start; diamond-rounding; soot kept off the
+  burning core; pale-rim fix), `tools/gen_p2_tex.py` (flash, ring, streak), `tools/gen_p2_tiks.py` (all `coop2` tiks +
+  `coop2_wreck.tik` from one class table; commands emitted time-sorted). Scripts: `tools/p2_testpak.py` (fxwreck `fx2`
+  helper, 11 vehicle-death sites incl. retail `halftrack.scr` / `stationaryweapons.scr`; dedicated m5l2b boot: 0 script
+  errors). Gate: `fx_coverage.py check --phase p2 --with <p1_p2 pak>` - 0 FAIL, every routed target present; the plain
+  `check` (build gate) is unchanged. Test kit: `test/fxab_p2.cfg` + `test/global/fxab_p2.scr` (F9 tour, F10 shake live,
+  F11 blast set + restart).
+- **Shared assets**: no shared fire / smoke sprite or tik was edited. `coop2_wreck.tik` reuses the shipped `cfx_flame` /
+  `cfx_ember` shaders and `cfx2_wreckcol_alt` = `cfx_puff` byte for byte + the Alt keyword. The motion-quality agent's
+  frame blending / random phase will apply to the `cfx2_fb*` / `cfx2_bb*` flipbooks unchanged (the fire + soot pair must
+  keep ONE shared clock and NO per-card roll - the soot sits around the fire; a random phase must be per PAIR, not per card).
+- **Evidence** (`H:/hzm_work/smokefire/runs/p2a|p2b|p2c`, media `H:/hzm_work/smokefire/media/p2b`):
+  - wreck columns (`05_wreck3_HERO.jpg`): clearly better - three volumetric columns with form and three hull fires each.
+  - shake: `^~^~^ BLASTSHAKE` fires for grenade 0.35 deg, bazooka 0.58, shell 0.90, tank 0.60 + two cook-offs 0.12.
+  - blasts: round 1b was NOT better than the shipped fx_1025 blasts - the fireball read as a pale beige ball (the soot
+    card's fire-lit early frames covered the fire), the lingering soot as dark discs, the tank fireball small. Round 1c
+    fixes are built (soot cut where the fire burns, fire gain x1.5, linger alpha 0.32 / x1.3 size) but **not yet seen in
+    game**: the 33 ms burst lost most frames (screenshots stall at 30 fps under the p2 load) - re-shoot at 100 ms, or
+    with the motion agent's 30-60 fps capture.
+- **Next**: (1) re-shoot 1c blasts, QA, then the user's first look; (2) more frames (64, `--step 1`) or engine frame
+  blending for the fireball - 32 frames over 1.6 s steps visibly; (3) 2-3 fireball variants (one render seed each) so no
+  two blasts match; (4) map-placed artillery / mortar / flak / set-piece swaps (P2-C round 2); (5) snow map (t2l4) shots.
+
 ### Phase 3 - modern smoke rendering (medium-risk engine) - ~5 days, only if Phase 1-2 look is approved and the user wants more
 1. **Sprite-sheet atlas with frame crossfade** (high risk) - smooth slow smoke from 64 frames over 30 s without stepping;
    collapses the per-animated-sprite draw split and cuts `MAX_DRAWIMAGES` use to 1 per set. Costs a GENERICDEF bit (64 -> 128

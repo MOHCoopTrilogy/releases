@@ -2,6 +2,13 @@
   "_doc": "Status rules for docs/tools/fx_coverage.py (smoke & fire update, docs/proposals/smokefire_2026-11-24/PLAN.md). Ordered; first match wins. match = regex on the asset id (tik:<path>, sprite:<shader>, weaponsmoke:<shader>, vss:<type>, disc:<converter>); optional family / detail = regex on those fields. status: upgraded (our new art or behaviour wins in game - verified by expect, a regex on the WINNING pak), excluded (left alone on purpose - reason required), todo (still the retail look; an HD upscale alone is todo). A rule that matches nothing fails the check. Map-level exclusions (Omaha m3l1a/m3l1b keeps retail-name effects; disc missions keep the converter's own) are enforced where effects are retargeted, not here.",
   "rules": [
     {
+      "phase": "p2",
+      "match": "^tik:models/(fx/coop2/|emitters/coop2_)",
+      "status": "upgraded",
+      "reason": "smoke&fire Phase 2 Hell Let Loose blast / wreck set, new names only (staged layer pak_p2, gen_p2_tiks.py)",
+      "expect": "zzzzzzzzzzzzz_coop_fx"
+    },
+    {
       "match": "^disc:",
       "status": "todo",
       "reason": "modern visuals on the original's events (user 2026-11-24 'Yes modern'), PLAN Phase 4 / section 6; A/B coop_flDiscFx / coop_eaDiscFx"
@@ -103,6 +110,32 @@
       "match": "^vss:",
       "status": "todo",
       "reason": "volumetric smoke type - PLAN Phase 1.2"
+    }
+  ],
+  "routes": [
+    {
+      "phase": "p2",
+      "match": "^tik:models/fx/(grenexp_base|grenexp_snow|bazookaexp_base|heavyshellexp_base|tankexp_base)\\.tik$",
+      "route": "models/fx/coop2/",
+      "via": "cgame cg_hzmFxSet 1, explosion messages; Omaha keeps the shipped set"
+    },
+    {
+      "phase": "p2",
+      "match": "^tik:models/(fx/fx_tank_explosion|emitters/explosion_tank)\\.tik$",
+      "target": "models/fx/coop2/vehdeath.tik",
+      "via": "coop_fx2 1 at the vehicle death sites (p2_testpak.py)"
+    },
+    {
+      "phase": "p2",
+      "match": "^tik:models/fx/fx_truck_explosion\\.tik$",
+      "target": "models/fx/coop2/vehdeath.tik",
+      "via": "coop_fx2 1; a truck's second blast and the motorbike -> coop2/cookoff.tik"
+    },
+    {
+      "phase": "p2",
+      "match": "^tik:models/emitters/coop_wreck\\.tik$",
+      "target": "models/emitters/coop2_wreck.tik",
+      "via": "coop_fx2 1 in fxwreck.scr (rank 1..3 full wrecks; volumetric column)"
     }
   ]
 }

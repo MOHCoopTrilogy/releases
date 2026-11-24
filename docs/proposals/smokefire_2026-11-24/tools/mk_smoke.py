@@ -50,6 +50,13 @@ P = {
     # dark soot billow (wreck columns, burning buildings): same motion, dense and dark (scol set by the caller)
     "soot": dict(dom=(5.6, 5.6, 6.4), cen_z=2.0, nframes=96, fuel=0.0, burst=6, vel=0.8, rad=0.5, buoy_a=0.35, buoy_b=0.0,
                  flame_vort=0.0, vort=1.2, burn=0.0, dissolve=0, smoke_amt=3.0, flame_smoke=0.0, steady=False, export=(6, 45)),
+    # [smoke&fire Phase 2] Hell Let Loose-style blast: the fuel burns out fast (short flash) and leaves a DENSE dark soot
+    # ball that rolls outward and up; flame_smoke turns burning fuel into soot so the dark shell grows out of the fire
+    "hllball": dict(dom=(5.8, 5.8, 6.4), cen_z=1.8, nframes=70, fuel=6.0, burst=4, vel=9.0, rad=0.4, buoy_a=0.8, buoy_b=1.6,
+                    flame_vort=1.6, vort=1.3, burn=1.0, dissolve=0, smoke_amt=3.0, flame_smoke=1.6, steady=False, export=(2, 65)),
+    # vehicle / fuel blast: 2.5x the fuel, slower and taller, more soot (tank, halftrack, truck)
+    "hllbig": dict(dom=(7.6, 7.6, 8.6), cen_z=2.3, nframes=70, fuel=11.0, burst=6, vel=7.0, rad=0.75, buoy_a=0.9, buoy_b=2.2,
+                   flame_vort=1.3, vort=1.0, burn=1.0, dissolve=0, smoke_amt=4.0, flame_smoke=2.0, steady=False, export=(2, 65)),
     # low dust skirt (blast dust, crate breaks): wide, flat, fast out then settling
     "dust": dict(dom=(6.0, 6.0, 4.0), cen_z=1.8, nframes=80, fuel=0.0, burst=3, vel=3.0, rad=0.4, buoy_a=0.10, buoy_b=0.0,
                  flame_vort=0.0, vort=1.0, burn=0.0, dissolve=0, smoke_amt=2.0, flame_smoke=0.0, steady=False, export=(4, 61)),
@@ -271,9 +278,9 @@ for lname, kv in looks:
             for _m in (mat_fire, mat_smoke):
                 _w = _m.node_tree.nodes.get('WVAL')
                 if _w: _w.outputs[0].default_value = fr * float(opt.get('wspeed', 0.07))
-            if layer == "smoke" and preset in ("fireball", "bigblast"):
+            if layer == "smoke" and preset in ("fireball", "bigblast", "hllball", "hllbig"):
                 t = (fr - a) / max(1, b - a)
-                lt.data.energy = 4000.0 * math.exp(-5.0 * t) * (P["rad"] + 0.6)
+                lt.data.energy = 4000.0 * math.exp((-9.0 if preset.startswith("hll") else -5.0) * t) * (P["rad"] + 0.6)   # hll: the soot goes dark once the fuel is gone
             sc.render.filepath = os.path.join(ld, "%s_%04d.png" % (layer[0], k + 1))
             bpy.ops.render.render(write_still=True)
             print("RENDERED", lname, layer, fr)

@@ -8,6 +8,7 @@
     --strict  also fail while any asset is still todo (the end-of-update gate)
     options: --live (the user's install G:/mohaa-gl2, read only, instead of the shipped set)
              --with <pak> (add/replace one pak, e.g. a candidate build; repeatable)
+             --phase p2 (also apply the rules of an unapproved phase; with --with its staging pak)
 
 THE SET. Shipped = retail GOG main/*.pk3, mainta/*.pk3, maintt/pak1-4 (basepath) + every home/maintt pak listed in
 manifests/latest.json, resolved to the mod tree copy (what the next build ships) else the GOG maintt copy. The live
@@ -279,8 +280,13 @@ def build(live=False, extra=()):
     return assets, ver, missing, paks
 
 
-def classify(assets):
-    rules = json.load(open(RULES, encoding="utf-8"))["rules"]
+def classify(assets, vfs=None, phases=()):
+    # [smoke&fire Phase 2] a rule with "phase": "p2" is active only with `--phase p2` (a staging check over a candidate
+    # pak, `--with H:/hzm_work/smokefire/paks/p1_p2/...`), so the shipped-set build gate never sees unapproved work.
+    # "routes" (phase-gated too): {match, route "<dir>/" | target "<path>"} - the asset is replaced at run time by a NEW
+    # name (cgame cg_hzmFxSet / a staged script), never overridden. Marks a["p2"]; FAIL when the target is not in the set,
+    # so "routed" is verified, not claimed. Status (the rules) is untouched: routing is a column of its own.
+    rules = [r for r in json.load(open(RULES, encoding="utf-8"))["rules"] if not r.get("phase") or r["phase"] in phases]
     hits = [0] * len(rules)
     fails = []
     for a in assets:
@@ -304,6 +310,19 @@ def classify(assets):
     for i, r in enumerate(rules):
         if not hits[i]:
             fails.append("rule %d (%s) matches nothing - stale registry" % (i, r["match"]))
+    routes = [r for r in json.load(open(RULES, encoding="utf-8")).get("routes", []) if r.get("phase") in phases]
+    for r in routes:
+        n = 0
+        for a in assets:
+            if a["kind"] == "tik" and re.search(r["match"], a["id"], re.I):
+                tgt = r.get("target") or (r["route"] + a["id"].split(":", 1)[1].rsplit("/", 1)[-1])
+                n += 1
+                if vfs is not None and not vfs.all(tgt):
+                    fails.append("%s: routed to %s (%s), which is not in the set" % (a["id"], tgt, r["phase"]))
+                else:
+                    a["p2"] = "%s -> %s (%s)" % (r["phase"], tgt, r.get("via", ""))
+        if not n:
+            fails.append("route %s matches nothing - stale registry" % r["match"])
     return fails
 
 
@@ -320,6 +339,13 @@ def report(assets, fails, ver, missing, paks):
         c = cnt[f]
         L.append("| %s | %d | %d | %d | %d |" % (f, c.get("upgraded", 0), c.get("excluded", 0), c.get("todo", 0),
                                                 sum(v for k, v in c.items() if k not in ("upgraded", "excluded", "todo"))))
+    rt = [a for a in assets if a.get("p2")]
+    if rt:
+        L += ["", "## Routed to a new-name replacement (staging phases)", "", "| family | routed | not routed |", "|---|---:|---:|"]
+        for f in sorted({a["family"] for a in rt}):
+            L.append("| %s | %d | %d |" % (f, sum(1 for a in assets if a["family"] == f and a.get("p2")),
+                                          sum(1 for a in assets if a["family"] == f and not a.get("p2"))))
+        L += [""] + ["- `%s`: %s" % (a["id"], a["p2"]) for a in sorted(rt, key=lambda a: a["id"])]
     L += ["", "## FAIL (%d)" % len(fails), ""] + ["- " + x for x in fails] + ["", "## Defects seen (any status)", ""]
     for a in assets:
         if a["health"]:
@@ -345,7 +371,8 @@ def main(argv):
             print(p, "->", " < ".join(os.path.basename(e[1]) for e in v.all(p)) or "NOT FOUND")
         return 0
     assets, ver, missing, paks = build(live, extra)
-    fails = classify(assets)
+    phases = tuple(argv[i + 1] for i, a in enumerate(argv) if a == "--phase")
+    fails = classify(assets, PakVFS(paks), phases)
     if missing:
         fails.append("manifest paks missing locally: %s" % ", ".join(missing))
     if cmd == "report":
