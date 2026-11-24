@@ -24,9 +24,9 @@ G = {   # rel include: (tone A, tone B, tone C, spout tone, marker, vol tint, ba
     "models/fx/M18_Smoke_GrenadeExplosion_base.txt": ("1.0 0.86 0.22", "0.93 0.74 0.16", "1.0 0.93 0.50", "1.0 0.90 0.36",
                                                        "hzm_volsmoke_m18", "1.0 0.85 0.2", 260, 900, 0.02, 40),
     "models/fx/SmokeGrenadeExplosionGerman_base.txt": ("0.86 0.86 0.84", "0.70 0.70 0.69", "0.95 0.95 0.94", "0.90 0.90 0.88",
-                                                        "hzm_volsmoke_sgren", "0.8 0.8 0.78", 380, 380, 0.02, 8),
+                                                        "hzm_volsmoke_sgren", "0.8 0.8 0.78", 380, 380, 0.015, 8),
     "models/fx/RDG-1_Smoke_grenadeExplosion_base.txt": ("0.84 0.85 0.86", "0.66 0.67 0.68", "0.94 0.95 0.96", "0.88 0.89 0.90",
-                                                         "hzm_volsmoke_sgren", "0.8 0.8 0.78", 380, 380, 0.02, 8),
+                                                         "hzm_volsmoke_sgren", "0.8 0.8 0.78", 380, 380, 0.015, 8),
 }
 
 
@@ -39,10 +39,10 @@ def client(a, b, c, sp, marker, vt, rise):
 			spawnrate 3.4
 			model cfx2_billow_alt.spr
 			color %(a)s
-			alpha 0.92
+			alpha %(aalpha)s
 			life 16.0 4.0
-			scalemin 0.5
-			scalemax 0.9
+			scalemin %(asmin)s
+			scalemax %(asmax)s
 			scalerate 0.34
 			offset crandom 14 crandom 14 range 4 12
 			randvel %(avel)s
@@ -61,10 +61,10 @@ def client(a, b, c, sp, marker, vt, rise):
 			spawnrate 1.8
 			model cfx2_billow_alt.spr
 			color %(b)s
-			alpha 0.85
+			alpha %(balpha)s
 			life 20.0 5.0
-			scalemin 0.85
-			scalemax 1.4
+			scalemin %(bsmin)s
+			scalemax %(bsmax)s
 			scalerate 0.24
 			offset crandom 30 crandom 30 range 2 8
 			randvel %(bvel)s
@@ -117,7 +117,9 @@ def client(a, b, c, sp, marker, vt, rise):
 """ % dict(a=a, b=b, c=c, sp=sp, marker=marker, vt=vt,
            avel="crandom 12 crandom 12 range 60 110" if rise else "crandom 16 crandom 16 range 18 40",
            aacc="crandom 5 crandom 5 18" if rise else "crandom 5 crandom 5 6",
-           bvel="crandom 14 crandom 14 range 30 60" if rise else "crandom 22 crandom 22 range 8 20")
+           bvel="crandom 14 crandom 14 range 30 60" if rise else "crandom 22 crandom 22 range 8 20",
+           aalpha="0.62" if rise else "0.92", asmin="0.32" if rise else "0.5", asmax="0.6" if rise else "0.9",
+           balpha="0.45" if rise else "0.85", bsmin="0.55" if rise else "0.85", bsmax="0.95" if rise else "1.4")
 
 
 def main():

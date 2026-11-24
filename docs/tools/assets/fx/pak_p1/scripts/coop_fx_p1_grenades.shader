@@ -16,7 +16,7 @@ hzm_volsmoke_m18
 
 hzm_volsmoke_sgren
 {
-	qer_hzmVolSmoke 1 380 380 0.02 8 8
+	qer_hzmVolSmoke 1 380 380 0.015 8 8
 	cull none
 	spriteGen parallel_oriented
 	{

@@ -37,10 +37,10 @@ init
 			spawnrate 3.4
 			model cfx2_billow_alt.spr
 			color 1.0 0.86 0.22
-			alpha 0.92
+			alpha 0.62
 			life 16.0 4.0
-			scalemin 0.5
-			scalemax 0.9
+			scalemin 0.32
+			scalemax 0.6
 			scalerate 0.34
 			offset crandom 14 crandom 14 range 4 12
 			randvel crandom 12 crandom 12 range 60 110
@@ -59,10 +59,10 @@ init
 			spawnrate 1.8
 			model cfx2_billow_alt.spr
 			color 0.93 0.74 0.16
-			alpha 0.85
+			alpha 0.45
 			life 20.0 5.0
-			scalemin 0.85
-			scalemax 1.4
+			scalemin 0.55
+			scalemax 0.95
 			scalerate 0.24
 			offset crandom 30 crandom 30 range 2 8
 			randvel crandom 14 crandom 14 range 30 60
