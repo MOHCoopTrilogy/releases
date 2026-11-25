@@ -428,8 +428,19 @@ each other in the after half; a corpse on the ground), H:/hzm_work/eatactic/befo
 Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
 - C80 AI-held guns: AI-only copies of the stock tiks on the converted EA guns (`$include models/weapons/byo/setup/<stub>_ea.txt`):
   mesh + the disc gun's own fire clips (the NPC fire events are not decoded); stats / names unchanged. A dead man's gun
-  drops as the player's byo EA gun (loot gun). The spawn "G 43" (33 of the disc's Germans) is the stock SCOPED G43 tik ->
-  the EA G43 Sniper mesh: the original's Gewehr is the iron one (ea_rifle_gewehr) - USER'S CALL (coop_g43_irons would
-  change stats slightly). The tower sniper's Kar98 sniper has no EA mesh: stock.
+  drops as the player's byo EA gun (loot gun). The tower sniper's Kar98 sniper has no EA mesh: stock.
+- C80a the Germans' Gewehr (user 2026-11-24: "Original"; root 498fccf4, mod 006762edc): the 33 spawn points (44 men with
+  the slots) that arm NpcWpn_Gewehr / NpcWpn_PS_Gewehr carry "G 43 Irons" (was the scoped "G 43" -> the EA G43 Sniper
+  mesh), the AI copy on the disc's iron-sight Gewehr (ea_rifle_gewehr). STAT CHANGES from the disc's NPC weapon (eadefs
+  EnemyWeaponType, [PROV] field readings): shot interval 0.18 -> 0.3 s (firedelay), magazine 10 -> 5 (clipsize; the AI
+  reload count level.coop_discAiClip in anim/reload.scr). Damage stays the tik's 50 (disc NPC Gewehr 30): the C56
+  shots-to-kill parity (allies' K) is built on our 50; a dead man's Gewehr drops as the player's coop_g43_irons_ea
+  (the kit's own stats, 10 rounds). Seen: 5-round magazines and reloads, no default-case reload lines.
+- C82 blasts with a disc package (mod e766a2a1b): the railgun, the comm tower (its package ComTower01 sits 70u away on
+  another group of the same logic sequence) and the wooden bridge no longer add the stock blast + explode_building sound
+  over the package's own particles / sound (ea_grp_pkg: same group or within 512u, the package's PlaySound sample in the
+  pak); the stock damage stays only where the package has no Explosion step (bridge). The ammo dump's package has no
+  steps: stock blast kept. The railgun's firing report = RUS1_railGun_muzzle's own sound (63d0f1da), the stock
+  coop_arty_leadin_far only without it. coop_eaBoomDouble 1 = old. UNVERIFIED in game (compiles).
 - C81 mod soldiers (tower sniper, co-op officer, bodyguards, waves): GermanInfantryWinterizedA / GermanOfficerA. No sniper
   character on the disc (the sniper is winter infantry); the Nemesis commander is never cloned.
