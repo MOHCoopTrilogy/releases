@@ -92,6 +92,16 @@ def map_scoped(ali, level):
     return [a.replace('maps "coop_fl"', tok) for a in ali]
 
 
+def _pick_key(L, level, e, kind):
+    """[standins 2026-11-24] the record's own disc pickup model key (flprops.pickup_key), only with the user-approved
+    fl_levels.json props "pickups" (absent: no line, the data script unchanged)"""
+    if L is None or not (spec(level).get("props") or {}).get("pickups"):
+        return None
+    import flprops
+    msh = flprops.pickup_mesh(L, e)
+    return flprops.pickup_key(kind, msh) if msh else None
+
+
 def spec(level):
     with open(os.path.join(HERE, "fl_levels.json")) as f:
         return json.load(f)[level]
@@ -1282,10 +1292,16 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             n_ammo += 1
             lines.append(f'\tlevel.fl_ammo[{n_ammo}] = {o}')
             lines.append(f'\tlevel.fl_ammo_kind[{n_ammo}] = "{AMMO[cls]}"')
+            pk_ = _pick_key(L, level, e, AMMO[cls])
+            if pk_:
+                lines.append(f'\tlevel.fl_ammo_pk[{n_ammo}] = "{pk_}"')
         elif cls in HEALTH:
             nh += 1
             lines.append(f'\tlevel.fl_health[{nh}] = {o}')
             lines.append(f'\tlevel.fl_health_amt[{nh}] = {HEALTH[cls]}')
+            pk_ = _pick_key(L, level, e, "h50" if HEALTH[cls] >= 50 else "h25")
+            if pk_:
+                lines.append(f'\tlevel.fl_health_pk[{nh}] = "{pk_}"')
         elif cls in ("MObjective_1_1", "M1_1_ResistanceDrop", "M1_1_ClipBoard", "M1_1_WallExplosion",
                      "M1_1_Field_Phone", "Conversation", "InterrogationOfficer"):
             lines.append(f'\tlevel.fl_pos["{cls}"] = {o}')

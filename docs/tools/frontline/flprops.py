@@ -133,7 +133,7 @@ def enabled(level, prop):
         return False
 
 
-PROPS = ("panzer", "mg42", "health", "phone")     # the fl_levels.json "props" keys, one per approval
+PROPS = ("panzer", "mg42", "health", "phone", "pickups")     # the fl_levels.json "props" keys, one per approval
 
 
 def build(L, level, mohaa_base, files, log=print):
@@ -151,6 +151,8 @@ def build(L, level, mohaa_base, files, log=print):
                 _panzer(L, level, mohaa_base, files, lines, log)
             elif p == "mg42":
                 _mg42(L, level, mohaa_base, files, lines, log)
+            elif p == "pickups":
+                _pickups(L, level, mohaa_base, files, lines, log)
             else:
                 for kind, spec in SMALL.items():
                     if spec["prop"] == p:
@@ -207,6 +209,69 @@ SMALL = {
 }
 
 
+# [standins 2026-11-24] the disc's own pickup mesh, PER RECORD: a StartPowerup record's word at byte 72 is zlib.crc32 of
+# the mesh's base name (decoded 2026-11-24 on both levels: 1_1 Health10 / 25 / 50 = MedicinalCanteen / MedicalKit /
+# FieldSurgeonPack; 1_3 Health10 = MedicinalCanteen_German, MP40Ammo 16 / 32 = smg_ammo_sml, 64 = smg_ammo_lrg, one
+# 32 = smg_ammo_med, Springfield03Ammo = rifle_ammo_med / _lrg, StickGrenadeAmmo 10 = grenades_ger_lrg). A hash no
+# .msh of the level matches names a mesh the disc does not carry (1_1: all four ammo names; 1_3: grenades_ger_sml):
+# that record keeps the stock box (FIDELITY: needs a reference still of what the original draws there).
+# kind -> (stock tik, its single bone, the bone frame measured in engine: probe 2026-11-24, every ammo box (0 90 90))
+PICK_STOCK = {"grenade": ("items/item_grenade_ammobox.tik", "grenades", (0.0, 90.0, 90.0)),
+              "pistol": ("items/item_pistol_ammobox.tik", "pistol ammo", (0.0, 90.0, 90.0)),
+              "rifle": ("items/item_rifle_ammobox.tik", "rifle ammo", (0.0, 90.0, 90.0)),
+              "smg": ("items/item_smg_ammobox.tik", "smg ammo", (0.0, 90.0, 90.0)),
+              "mg": ("items/item_mg_ammobox.tik", "mg ammo", (0.0, 90.0, 90.0)),
+              "h25": ("items/item_25_healthbox.tik", "Box01", (0.0, 90.0, 90.0)),
+              "h50": ("items/item_50_healthbox.tik", "Box01", (0.0, 90.0, 0.0))}
+
+
+def pickup_mesh(L, e):
+    """the .msh a StartPowerup record names, or None (not a powerup record / a mesh this level does not carry)"""
+    if "StartPowerup" not in e.get("strs", ()) or len(e.get("raw", b"")) < 76:
+        return None
+    import zlib
+    tab = getattr(L, "_pick_tab", None)
+    if tab is None:
+        tab = {zlib.crc32(n.rsplit(".", 1)[0].encode("latin-1")) & 0xffffffff: n
+               for n in L.files if n.lower().endswith(".msh")}
+        L._pick_tab = tab
+    return tab.get(struct.unpack_from("<I", e["raw"], 72)[0])
+
+
+def pickup_key(kind, msh):
+    """the fl_prop_tik key of one (stock kind, disc mesh) pickup model"""
+    return "pk_%s_%s" % (kind, msh.rsplit(".", 1)[0].lower())
+
+
+def _pickups(L, level, mohaa_base, files, lines, log):
+    """one model per (kind, mesh) the level's powerup records name (the kind from flpack's AMMO / HEALTH tables)"""
+    import flpack
+    want, drop = {}, {}
+    for e in L.entities():
+        msh = pickup_mesh(L, e)
+        cls = e["strs"][-1] if e.get("strs") else ""
+        if not msh:
+            continue
+        if cls in flpack.AMMO:
+            kind = flpack.AMMO[cls]
+        elif cls in flpack.HEALTH:
+            kind = "h50" if flpack.HEALTH[cls] >= 50 else "h25"
+        else:
+            continue
+        want[(kind, msh)] = want.get((kind, msh), 0) + 1
+    for (kind, msh), n in sorted(want.items()):
+        tik, bone, ang = PICK_STOCK[kind]
+        k = pickup_key(kind, msh)
+        _small(L, level, mohaa_base, files, lines, log, k, {"mesh": msh, "tik": tik, "bone": (bone, ang)})
+        dk = "health" if kind in ("h25", "h50") else kind
+        if dk == "health" and kind == "h50":
+            continue        # a soldier's dropped health is the small kind (25)
+        if n > drop.get(dk, ("", 0))[1]:
+            drop[dk] = (k, n)
+    for dk, (k, n) in sorted(drop.items()):
+        lines.append('\tlevel.fl_pk_drop["%s"] = "%s"' % (dk, k))
+
+
 def _stock(mohaa_base, tik):
     t = eaprops.effective_file(mohaa_base, "models/" + tik)
     if not t:
@@ -243,7 +308,13 @@ def _small(L, level, mohaa_base, files, lines, log, kind, spec):
     bone, ang = spec["bone"]
     fr = ((0.0, 0.0, 0.0), eaprops.axes(ang))
     ib = bn.index(bone)
-    ss = _surf_tris(ms, "fl%s" % kind, lambda k, j: (ib, fr, scale))
+    # a .skd surface name holds 31 characters: a long pickup key (pk_h25_medicinalcanteen_german) was cut there while
+    # the tik named it in full ('could not find surface', untextured) - long keys get a short hashed label
+    lab = "fl%s" % kind
+    if len(lab) > 26:
+        import zlib
+        lab = "flpk%08x" % (zlib.crc32(kind.encode()) & 0xffffffff)
+    ss = _surf_tris(ms, lab, lambda k, j: (ib, fr, scale))
     files["%s/%s.skd" % (mdir, kind)] = eaprops.write_skd("fl_" + kind, bb, len(bn), [s[:3] for s in ss])
     lo, hi, rad = _bounds(ss, scale)
     ch = eaprops.local_channels([bone], {bone: None}, {bone: fr}, scale)
