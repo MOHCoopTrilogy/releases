@@ -1598,7 +1598,7 @@ DEATH_DROP = {0x8efb8e12: "rifle",     # W14, ammo type 7: the player's M1 Garan
 # KAR98.msh (flprops.ai_kar98, "msh"). The Kar98 sniper and the grease gun have no Frontline mesh at all: stock
 AI_GUNS = {"1_1": {"bank": "11GunBnk.abk", "volume": 0.75, "min": 48, "max": 3024, "guns": {
     "mauser kar 98k": {"key": "kar98", "tik": "models/weapons/kar98.tik", "alias": "kar98_snd_fire", "body": [4],
-                       "msh": "KAR98.msh"},
+                       "msh": "KAR98.msh", "pick": "kar98_fl"},
     "walther p38": {"key": "p38", "tik": "models/weapons/p38.tik", "alias": "p38_snd_fire", "body": [2], "stub": "p38_fl"},
     "mp40": {"key": "mp40", "tik": "models/weapons/mp40.tik", "alias": "mp40_snd_fire", "body": [5], "tail": [24, 14, 14],
              "stub": "mp40_fl"},
@@ -1708,8 +1708,8 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         files[rel] = out.encode("latin-1")
         lines.append(f'\tlevel.fl_gun_tik["{name}"] = "{rel}"')
         lines.append(f'\tlevel.fl_gun_ai["{g["tik"]}"] = "{rel}"')
-        if g.get("stub"):
-            lines.append(f'\tlevel.fl_gun_pick["{rel}"] = "models/weapons/byo/{g["stub"]}.tik"')
+        if g.get("stub") or g.get("pick"):     # [standins] pick: the player gun a dead man drops (the Kar98: byo kar98_fl)
+            lines.append(f'\tlevel.fl_gun_pick["{rel}"] = "models/weapons/byo/{g.get("stub") or g["pick"]}.tik"')
         log("ai guns:", name, "->", rel, look, "fire lines", nsub, "body", g.get("body", []), "tail", g.get("tail", []))
     return ali
 

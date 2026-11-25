@@ -75,6 +75,11 @@ GUNS = {
                              name="Frag Grenade (Frontline)", roles={"weapon": "mag"}),
     "fl_stickgrenade": dict(base="steilhandgranate_start", stub="steilhandgranate_start_fl",
                             name="Stielhandgranate (Frontline)"),
+    # [standins 2026-11-24, user: "fit the dropped AI KAR98.msh as a player gun"] batch 6: Frontline has no first-person
+    # Kar98, so the player's Kar98 is the level's AI-held KAR98.msh (flguns MSH: 1_1 level.viv), the bolt handle split off
+    # onto the base bolt bone. It has no stripper clip: the base reload's clip surfaces stay EMPTY (empty_clip; the
+    # original never showed a Kar98 reload at all)
+    "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", empty_clip=True),
 }
 # disc sound per base alias slot (FL: the GunBnk stream index of level 7_1, identified by level presence + envelope).
 # Slots not listed keep the base sound. Server-side slots (pickup / ammo pickup / no-ammo) are always base.
@@ -96,6 +101,9 @@ SOUNDS = {
     "fl_g43": {"gewehr43_snd_fire": 9},          # the SP GewehrSniper row (the MP G43 row is 8)
     "fl_bazooka": {"bazooka_snd_fire": 22},
     "fl_panzer": {"panzerschreck_snd_fire": 23},
+    # the Kar98: the AI soldiers' Kar98 fire of 1_1 ("<level>:<stream>" = a stream of THAT level's GunBnk; flpack AI_GUNS 1_1
+    # kar98 body 4) - the disc has no player Kar98 clip
+    "fl_kar98": {"kar98_snd_fire": "1_1:4"},
 }
 # base wav each slot is loudness-matched to, and its soundparms (copied from the effective ubersound alias)
 BASE_SND = {
@@ -115,6 +123,7 @@ BASE_SND = {
     "gewehr43_snd_fire": ("sound/weapons/fire/gewehr43fire2.WAV", "1.52 0.2 1.0 0.05 480 8000 weapon"),
     "bazooka_snd_fire": ("sound/weapons/fire/BazookaFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "panzerschreck_snd_fire": ("sound/weapons/fire/PanzershrekFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
+    "kar98_snd_fire": ("sound/weapons/fire/Mauser98Fire1.wav", "1.22 0.1 0.8 0.1 480 8000 weapon"),
 }
 MAPS = 'always maps "m e t dm lib obj train c b"'
 
@@ -595,6 +604,12 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
     surfs = build_surfaces(base, disc, T, t, M, cfg.get("roles"), "disc", shift)
     for nm in cfg.get("keep_base", []):
         surfs.append(base_surface(base, nm))
+    if cfg.get("empty_clip"):      # the base anims' clip surfaces as empty surfaces (flprops.ai_msh_gun's recipe)
+        have = {s[0] for s in surfs}
+        z = (0.0, 0.0, 0.0)
+        for nm in sorted(set(n for n in CLIP_RX.findall(base["eff"]) if n.lower() != "all") - have):
+            surfs.append((nm, [(z, (0.0, 0.0, 1.0), (0.0, 0.0), [(base["roles"]["gun"], 1.0, z)])] * 3, [(0, 1, 2)],
+                          sorted(disc["tex"])[0]))
     if fr["kind"] == "scope" and fr.get("lens_r"):
         u = (Ff - Rf) / np.linalg.norm(Ff - Rf)
         # 0.08 u toward the eye: the disc oculars carry a PAINTED glass cap in the rear-face plane - the glass disc sits

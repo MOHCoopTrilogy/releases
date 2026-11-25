@@ -878,5 +878,24 @@
  "ea_grenade_stick": {
   "kind": "none",
   "note": "grenade: no sight row (hip only, as the base grenades)"
+ },
+ "fl_kar98": {
+  "front": {
+   "type": "tip",
+   "box": [
+    0,
+    0.015,
+    -0.012,
+    0.012,
+    0.0,
+    0.02
+   ]
+  },
+  "rear": {
+   "type": "level",
+   "a": 0.55
+  },
+  "zoomR": 0.012,
+  "note": "[standins 2026-11-24] the AI-held KAR98.msh of 1_1 (Frontline has no first-person Kar98): a low-poly mesh with no front post and no rear notch modelled - aim = the barrel top at the muzzle (its highest point), the rear on the same line over the receiver ring (level: the sight line is parallel to the mesh axis, every other point of the gun below it) (deviation: no sight blades to align)"
  }
 }
