@@ -79,7 +79,11 @@ GUNS = {
     # Kar98, so the player's Kar98 is the level's AI-held KAR98.msh (flguns MSH: 1_1 level.viv), the bolt handle split off
     # onto the base bolt bone. It has no stripper clip: the base reload's clip surfaces stay EMPTY (empty_clip; the
     # original never showed a Kar98 reload at all)
-    "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", empty_clip=True),
+    # [standins round 4, user: "scaled to fit as long as it doesn't look janky"] k 1.35 + shift -6.1: the AI mesh is real-size,
+    # the stock first-person rifles oversize (74.7 u vs 74.9 u, hands on wrist + fore-end); bolt_knob: the handle part
+    # onto the base bolt knob, leaned -30 deg so its root sits on the base bolt body (p2 run 1124_1919: the bolt hand closes on it)
+    "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", empty_clip=True, k=1.35, shift=-6.1,
+                     bolt_knob={"rot": -30.0}),
 }
 # disc sound per base alias slot (FL: the GunBnk stream index of level 7_1, identified by level presence + envelope).
 # Slots not listed keep the base sound. Server-side slots (pickup / ammo pickup / no-ammo) are always base.
@@ -471,7 +475,11 @@ def build_surfaces(base, disc, T, t, M, over, prefix, shift=None):
         roles = np.array([role_of(b, over) for b in p["bone"]])
         for role in ("gun", "bolt", "pump", "mag"):
             sel = roles == role
-            Vr = V + np.asarray(shift[role]) if shift and role in shift else V
+            Vr = V
+            if shift and role in shift:
+                sh = shift[role]
+                # a dict = a rigid move of that part about a pivot (bolt_knob: turn / scale about the knob, then move)
+                Vr = ((V - sh["p"]) @ sh["R"] + sh["p"] + sh["d"]) if isinstance(sh, dict) else V + np.asarray(sh)
             tri = p["T"][sel[p["T"]].all(1)]
             if not len(tri):
                 continue
@@ -509,6 +517,39 @@ def build_surfaces(base, disc, T, t, M, over, prefix, shift=None):
                     nm = "%s%d" % (prefix, len(out))
                 out.append((nm, verts, [tuple(map(int, x)) for x in lt], p["tex"]))
     return out
+
+
+def _knob(P, F, R, frac=0.6):
+    """the knob of a bolt handle: the bbox centre of the handle points farthest from the bore line F-R (top 1 - frac of
+    the distance range)"""
+    u = (F - R) / np.linalg.norm(F - R)
+    w = P - R
+    d = np.linalg.norm(w - np.outer(w @ u, u), axis=1)
+    q = P[d >= d.min() + frac * (d.max() - d.min())]
+    return (q.min(0) + q.max(0)) / 2
+
+
+def bolt_knob(base, disc, T, t, M, Ff, Rf, cfg, info):
+    """GUNS "bolt_knob" (the FL Kar98: the AI mesh's handle sits elsewhere than the base gun's): the disc bolt part moves
+    so its knob lands ON the base bolt knob at idle frame 0 - the base bolt / reload anims close the right hand there.
+    Options: "rot" degrees about the bore axis through the knob (the handle's lean), "scale" about the knob."""
+    o = cfg["bolt_knob"]
+    bb = base["roles"]["bolt"]
+    bp = []
+    for s, ss in zip(base["g"]["surfs"], base["skd"].surfaces):
+        sel = np.array([max(v[2], key=lambda x: x[1])[0] == bb for v in ss.verts])
+        if sel.any():
+            bp.append(np.asarray(s["P"])[sel])
+    row = base["row"]
+    kb = _knob(np.vstack(bp), np.asarray(row["F"], float), np.asarray(row["R"], float))
+    dv = [((p["V"] @ M.T) @ T + t)[np.array([role_of(b, cfg.get("roles")) == "bolt" for b in p["bone"]])]
+          for p in disc["parts"]]
+    kd = _knob(np.vstack([v for v in dv if len(v)]), Ff, Rf)
+    a = math.radians(o.get("rot", 0.0))
+    Rx = np.array([[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]]) * o.get("scale", 1.0)
+    info["bolt_knob"] = dict(base=np.round(kb, 2).tolist(), disc=np.round(kd, 2).tolist(), move=np.round(kb - kd, 2).tolist(),
+                             rot=o.get("rot", 0.0), scale=o.get("scale", 1.0))
+    return {"p": kd, "R": Rx, "d": kb - kd}
 
 
 def drop_parts(disc, fr, rules):
@@ -601,6 +642,8 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
         if len(mv):
             shift = {"mag": (bp.min(0) + bp.max(0)) / 2 - (mv.min(0) + mv.max(0)) / 2}
             info["snap_mag"] = np.round(shift["mag"], 2).tolist()
+    if cfg.get("bolt_knob") is not None and base["roles"]["bolt"] != base["roles"]["gun"]:
+        shift = dict(shift or {}, bolt=bolt_knob(base, disc, T, t, M, Ff, Rf, cfg, info))
     surfs = build_surfaces(base, disc, T, t, M, cfg.get("roles"), "disc", shift)
     for nm in cfg.get("keep_base", []):
         surfs.append(base_surface(base, nm))
