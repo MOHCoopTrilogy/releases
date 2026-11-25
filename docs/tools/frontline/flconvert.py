@@ -1231,6 +1231,18 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # original player-clip boundary from a wall, a fitted column, a headroom cap or our edge-of-world clip
     NOSHOT_ = flpack.spec(level).get("clip_noshot")
     NOSHOT_ = NOSHOT_ if NOSHOT_ == "all" else bool(NOSHOT_)
+    # [sogate 2026-11-24] fl_levels "clip_noshot_cols" (socoll, 79eef7e5): the fitted column boxes (flfit: Frontline's
+    # player-only wrap columns refitted) and the headroom caps (ours) are player + monster clip, so they stop players
+    # and AI but not bullets, as the original's wrap does (shotaudit 1_1: 10 brushes, 235 rays). Absent = solid
+    # (1_3 sets it too: anvil coll13 gate)
+    NOSHOT_COLS_ = 0x30000 if flpack.spec(level).get("clip_noshot_cols") else flbsp.CONTENTS_SOLID
+    # [anvil data13 gate] fl_levels "clip_noshot_floors": the floor-like wrap sheets too (the original's wrap is player-only
+    # everywhere: shotaudit found railing caps / pen-edge sheets among them). Absent = floors stay solid (1_1)
+    NOSHOT_FLOORS_ = bool(flpack.spec(level).get("clip_noshot_floors"))
+    # [anvil coll13 gate] fl_levels "clip_noshot_mats": [material, ...] - collision materials whose <lvl>_C.cdb record has
+    # flags bit 0 (accessor 0xa9a30: the non-solid / clip class; the engine's ray test at 0x95a5a..0x95a7c treats a hit on
+    # one as clear) become player + monster clip, so they stop players and AI but not bullets. Absent = none (1_1)
+    NOSHOT_MATS_ = set(int(m_) for m_ in (flpack.spec(level).get("clip_noshot_mats") or []))
     # [audio13 7b] "glass" (SURF_GLASS, surfaceflags.h): 1_3's window panes (material 12, ImpBnk surface 3), so a bullet
     # on them plays the disc's glass impact through snd_bh_glass (fl_levels "impacts"); 1_1 uses none
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
@@ -1261,9 +1273,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         _ours = (tag & 0x7FFFF000) == 0x7FFFF000 if NOSHOT_ == "all" else tag >= TAG_CLIFF
         # "all" leaves floor-like wrap sheets (|nz| > 0.7: 241 of 1359 on 1_3) solid, so traces, dropped items and grenades
         # still land on them; only walls / railings / slopes become bullet-through clips
-        if NOSHOT_ == "all" and floor and tag != TAG_CLIFF:
+        if NOSHOT_ == "all" and floor and tag != TAG_CLIFF and not NOSHOT_FLOORS_:
             _ours = True
         if NOSHOT_ and (tag == TAG_CLIFF or ((tag & 0x7FF) == WRAP_MAT and (tag & COLL_SPECIAL) and not _ours)):
+            return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
+        if NOSHOT_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in NOSHOT_MATS_:
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         return B.shader("textures/common/fl_coll_" + nm, flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, flbsp.CONTENTS_SOLID)
     # [anvil data13 hotfix] fl_levels "clip_cut": [[lo, hi], ...] map-unit boxes in which ALL collision is removed (floors
@@ -1273,6 +1287,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     CUT_ = [(tuple(lo_), tuple(hi_)) for lo_, hi_ in (flpack.spec(level).get("clip_cut") or [])]
     if CUT_:
         nw_, nt_, ncut_ = [], [], 0
+        cut_src_ = []
         for (a2, b2, c2), tg in zip(wound, wtags):
             lo_ = [min(a2[k], b2[k], c2[k]) for k in range(3)]
             hi_ = [max(a2[k], b2[k], c2[k]) for k in range(3)]
@@ -1281,6 +1296,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 nw_.append((a2, b2, c2)); nt_.append(tg)
                 continue
             ncut_ += 1
+            cut_src_.append(((a2, b2, c2), tg))
             polys_ = [[tuple(a2), tuple(b2), tuple(c2)]]
             for blo_, bhi_ in hit_:
                 polys_ = [q_ for p_ in polys_ for q_ in flclear.subtract_box(p_, blo_, bhi_)]
@@ -1295,9 +1311,55 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # (x0, z0) to (x1, z1) across y0..y1 (map units; solid, nodraw, tag "ramp"). 1_3: each fire-escape flight's steps
     # (cut by clip_cut) become one slope - the flights are stacked ~119u apart, and their saw-tooth step collision left
     # less than MOHAA's 94u stand box + its step lift (the engine sim stalled standing even with the capsule rule)
-    for x0_, y0_, z0_, x1_, y1_, z1_ in (flpack.spec(level).get("clip_ramps") or []):
-        wound += [((x0_, y0_, z0_), (x1_, y0_, z1_), (x1_, y1_, z1_)), ((x0_, y0_, z0_), (x1_, y1_, z1_), (x0_, y1_, z0_))]
-        wtags += [TAG_RAMP, TAG_RAMP]
+    ramp_one_ = []
+    for r6_ in (flpack.spec(level).get("clip_ramps") or []):
+        # [anvil coll13] an optional 7th element "y": the ramp rises along y (z0 at y0, z1 at y1) instead of x
+        x0_, y0_, z0_, x1_, y1_, z1_ = r6_[:6]
+        ry_ = "y" in r6_[6:]
+        # [anvil 2026-11-24] option "one": ONE convex brush (no internal diagonal seam for MOHAA's box to catch on)
+        one_ = "one" in r6_[6:]
+        # [anvil data13 gate] the ramp takes the flag word of the floor collision clip_cut removed under it (the most
+        # common upward-facing cut triangle in its xy box), so footsteps / impacts keep the original's surface (1_3:
+        # the fire-escape treads). TAG_RAMP only when nothing was cut there
+        rtag_ = TAG_RAMP
+        if CUT_:
+            from collections import Counter as _Ctr
+            cnt_ = _Ctr()
+            lx_, hx_, ly_, hy_ = min(x0_, x1_), max(x0_, x1_), min(y0_, y1_), max(y0_, y1_)
+            for (pa_, pb_, pc_), tg_ in cut_src_:
+                cx_ = (pa_[0] + pb_[0] + pc_[0]) / 3.0; cy_ = (pa_[1] + pb_[1] + pc_[1]) / 3.0
+                n_ = _cross3(pa_, pb_, pc_); l_ = math.sqrt(sum(x * x for x in n_)) or 1.0
+                if lx_ <= cx_ <= hx_ and ly_ <= cy_ <= hy_ and abs(n_[2]) / l_ > 0.7 and (tg_ & 0x7FFFF000) != 0x7FFFF000:
+                    cnt_[tg_] += 1
+            if cnt_:
+                rtag_ = cnt_.most_common(1)[0][0]
+        if ry_:
+            q4_ = [(x0_, y0_, z0_), (x1_, y0_, z0_), (x1_, y1_, z1_), (x0_, y1_, z1_)]
+        else:
+            q4_ = [(x0_, y0_, z0_), (x1_, y0_, z1_), (x1_, y1_, z1_), (x0_, y1_, z0_)]
+        if one_:
+            ramp_one_.append((q4_, rtag_))
+        else:
+            wound += [(q4_[0], q4_[1], q4_[2]), (q4_[0], q4_[2], q4_[3])]
+            wtags += [rtag_, rtag_]
+        stats.setdefault("clip_ramp_tags", []).append(hex(rtag_))
+    for q4_, rtag_ in ramp_one_:
+        # the quad's plane (z rises linearly along one axis, so the four corners are coplanar), upward normal; the brush
+        # straddles it +-2u like the prisms (top = ramp + 2)
+        u_ = [q4_[1][k] - q4_[0][k] for k in range(3)]
+        v_ = [q4_[3][k] - q4_[0][k] for k in range(3)]
+        n_ = _cross3((0.0, 0.0, 0.0), tuple(u_), tuple(v_))
+        ln_ = math.sqrt(sum(x * x for x in n_)) or 1.0
+        n_ = [x / ln_ for x in n_]
+        if n_[2] < 0:
+            n_ = [-x for x in n_]
+        d_ = sum(n_[k] * q4_[0][k] for k in range(3))
+        lo_ = [min(q[k] for q in q4_) for k in range(3)]
+        hi_ = [max(q[k] for q in q4_) for k in range(3)]
+        lo_[2] -= 2.0 / max(n_[2], 0.2)
+        hi_[2] += 2.0 / max(n_[2], 0.2)
+        B.add_brush_planes(clip_for(rtag_, True), [(tuple(n_), d_ + 2.0), (tuple(-x for x in n_), -(d_ - 2.0))], lo_, hi_)
+        nb += 1
     for (a2, b2, c2), tg in zip(wound, wtags):
         _fl = False
         if NOSHOT_ == "all":
@@ -1329,11 +1391,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     stats["water_volume_brushes"] = nwv
     for lo_, hi_ in caps:
         B.add_brush_planes(B.shader("textures/common/fl_coll_cap", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP,
-                                    flbsp.CONTENTS_SOLID), [], lo_, hi_)
+                                    NOSHOT_COLS_), [], lo_, hi_)
         nb += 1
     for lo_, hi_ in colboxes:
         B.add_brush_planes(B.shader("textures/common/fl_coll_column", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP,
-                                    flbsp.CONTENTS_SOLID), [], lo_, hi_)
+                                    NOSHOT_COLS_), [], lo_, hi_)
         nb += 1
     if os.environ.get("FL_DEBUGCOLL"):
         # QA aid (never shipped): draw every collision triangle, tinted by its Frontline material, so screenshots show
@@ -1534,7 +1596,17 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     cnodes_ = [] if os.environ.get("FL_NO_COVER") else flcover.nodes(L.cover, taken_, nav_)
     stats["cover_points"] = len(L.cover)
     stats["cover_nodes"] = len(cnodes_)
-    if len(kept) + len(cnodes_) > 4000:   # [anvil bug-11264] MAX_PATHNODES 4096 less headroom
+    # [soreach 2026-11-24] the disc's own navpoint links the engine would drop (over 384u, or ends the 64u merge moved):
+    # nodes along them, so a net the disc has as one stays one (flnavlink.py). fl_levels "nav_links" (1_1); counted in
+    # the map_time stamp below like the cover nodes
+    lnodes_ = []
+    if sp.get("nav_links") and not os.environ.get("FL_NO_NAVLINK"):
+        import flnavlink
+        bru_, grid_, lift_ = flcover.points.last
+        lnodes_ = flnavlink.edge_links([X(n_["pos"]) for n_ in L.navpoints()], L.nav_edges(),
+                                       nav_ + [(x_, y_, z_) for x_, y_, z_, c_ in cnodes_], bru_, grid_, lift_, log=print)
+    stats["navlink_nodes"] = len(lnodes_)
+    if len(kept) + len(cnodes_) + len(lnodes_) > 4000:   # [anvil bug-11264] MAX_PATHNODES 4096 less headroom
         print("WARNING: %d path + %d cover nodes - over the engine limit, raise nav_spacing" % (len(kept), len(cnodes_)))
     print("pathnodes %d + cover %d" % (len(kept), len(cnodes_)))
     # [flfix2] bug-10969: the engine keeps the AI path graph it builds for a map in <home>/maps/<map>.pth and reuses it
@@ -1552,6 +1624,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     for x_, y_, z_, c_ in cnodes_:
         B.entity([("classname", "info_pathnode"), ("origin", f"{x_} {y_} {z_ + 16:.0f}"),
                   ("angle", f"{c_['node_yaw']:.0f}"), ("spawnflags", str(c_["flags"]))])
+    for x_, y_, z_ in lnodes_:
+        B.entity([("classname", "info_pathnode"), ("origin", f"{x_} {y_} {z_ + 16:.0f}")])
 
     # spawn points on Frontline's own navpoints (they are known-walkable): the 8 nearest the player start
     # for the allies/coop start and the 8 nearest the far end for axis - one shared point jams 8 bodies
