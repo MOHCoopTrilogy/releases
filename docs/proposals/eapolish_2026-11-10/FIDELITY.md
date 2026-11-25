@@ -441,6 +441,6 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   over the package's own particles / sound (ea_grp_pkg: same group or within 512u, the package's PlaySound sample in the
   pak); the stock damage stays only where the package has no Explosion step (bridge). The ammo dump's package has no
   steps: stock blast kept. The railgun's firing report = RUS1_railGun_muzzle's own sound (63d0f1da), the stock
-  coop_arty_leadin_far only without it. coop_eaBoomDouble 1 = old. UNVERIFIED in game (compiles).
+  coop_arty_leadin_far only without it. coop_eaBoomDouble 1 = old. Round 3 (2026-11-24, s_show_sounds log): the BRIDGE verified - its package sound sd_79606a66 once, no stock blast / explode_building sound. Railgun, tower and ammo dump NOT verified: the test harness could not complete the hold-USE on their charges. Open: a charge's own ea_boom (ea_use_watch, stock fx_tank_explosion + explode_building_large) still plays before the package at the railgun / tower - check it doubles. Engine-only script guards (mod ef959e580) verified: 0 Script Errors, 0 "not properly loaded" on the live game.dll.
 - C81 mod soldiers (tower sniper, co-op officer, bodyguards, waves): GermanInfantryWinterizedA / GermanOfficerA. No sniper
   character on the disc (the sniper is winter infantry); the Nemesis commander is never cloned.
