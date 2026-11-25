@@ -768,7 +768,7 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     # into this pak only; the map script uses one once the user approved it (level.ea_prop_tik / ea_prop_own)
     import eaprops
     eaprops.build(L.stream, level, mohaa_base, files, lines, log=log)
-    _ai_guns(level, mohaa_base, files, lines, log)
+    _ai_guns(level, mohaa_base, files, lines, log, L)
     # [dbfix] which disc clip families this pak carries (eaanimconv: models/human/<level>/anim/<family>_*.skc), so the map
     # script only plays a family the player's own conversion has (an older BYO pak: retail anims, no unknown-animation stall)
     _fams = {"mmg": "mmg_", "mmgp": "mmgp_", "mmgc": "mmgc_", "death": "death_", "cv": "cv_", "turn": "turn_", "ag": "ag_"}   # mmgp_: the pole MG42's crew set (eaprops, 47216ebc); mmgc_: the crouched gunner behind a low pole gun (b2b4f179); [eatactic] cv_ / turn_: cover-point and turn clips (eaanimconv COVER / TURNS)
@@ -824,7 +824,32 @@ AI_GUNS = {"mp40": ("models/weapons/mp40.tik", "mp40_ea"), "ppsh": ("models/weap
 AI_GUN_LEVELS = ("1_11",)     # the converted missions that use them (the others' paks stay byte-identical)
 
 
-def _ai_guns(level, mohaa_base, files, lines, log=print):
+# [standins 2026-11-24, user "Original": the Germans' iron-sight Gewehr with the original's stats] the AI copy of a gun
+# takes the disc NPC weapon's decoded numbers (eadefs EnemyWeaponType; [PROV] field readings, EA_PROGRESS gap 4):
+# 50eb9816 = shot interval (s) -> firedelay, 32a20f02 = magazine -> clipsize (the AI reload count is the map script's
+# level.coop_discAiClip, anim/reload.scr). Damage stays the tik's: the shots-to-kill parity (ea_hpScale, C56) is built
+# on our 50 / 24 (eadefs NPC_AXIS), the disc's 30 would break it
+AI_GUN_DISC = {"g43irons": "NpcWpn_Gewehr"}
+
+
+def _ai_disc_stats(L, key):
+    """-> {"firedelay": s, "clipsize": n} of the disc NPC weapon behind AI copy `key`, {} when not decodable"""
+    if L is None or key not in AI_GUN_DISC:
+        return {}
+    import eadefs
+    try:
+        w = eadefs.read(L.stream)["EnemyWeaponType"].get(eadefs.crc(AI_GUN_DISC[key])) or {}
+    except Exception:
+        return {}
+    out = {}
+    if isinstance(w.get(0x50eb9816), float) and 0.05 <= w[0x50eb9816] <= 2.0:
+        out["firedelay"] = round(w[0x50eb9816], 3)
+    if isinstance(w.get(0x32a20f02), int) and 1 <= w[0x32a20f02] <= 100:
+        out["clipsize"] = w[0x32a20f02]
+    return out
+
+
+def _ai_guns(level, mohaa_base, files, lines, log=print, L=None):
     if not mohaa_base or level not in AI_GUN_LEVELS:
         return 0
     import eaprops
@@ -840,6 +865,15 @@ def _ai_guns(level, mohaa_base, files, lines, log=print):
         if out is None:
             log("eapack ai guns:", tik, "has no plain setup block; stock")
             continue
+        st = _ai_disc_stats(L, key)
+        for k_, v_ in st.items():     # every mode's line ("sp / dm / realism firedelay", plain "clipsize")
+            out = re.sub(r"(?mi)^([ \t]*(?:\w+[ \t]+)?%s[ \t]+)[\d.]+" % k_, lambda m, v_=v_: m.group(1) + str(v_), out)
+        if st.get("clipsize"):
+            nm = re.search(r'(?mi)^\s*name\s+"([^"]+)"', out)
+            for n_ in sorted({nm.group(1), nm.group(1).lower()} if nm else ()):     # string keys are case-sensitive
+                lines.append('\tlevel.coop_discAiClip["%s"] = %d' % (n_, st["clipsize"]))
+        if st:
+            log("eapack ai guns:", key, "the disc's", AI_GUN_DISC[key], st)
         rel = "models/weapons/coop_%s_%s.tik" % (pre, key)
         files[rel] = out.encode("latin-1")
         lines.append('\tlevel.ea_gun_tik["%s"] = "%s"' % (tik, rel))
