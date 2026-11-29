@@ -630,3 +630,57 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
     log("ai guns: %s -> %s/%s (%d surfaces, size disc %s / base %s)" % (msh, mdir, skd, len(surfs), info["size_disc"],
                                                                      info["size_base"]))
     return out
+
+
+# [standins r7 2026-11-29] the AI MUZZLE FLASH: the level's muzzleNPC.msh (every Frontline level.viv: a 4-quad star at the
+# muzzle + two crossed side cards 0.43 m forward, nose +y, textures 128x128 / 128x64 with alpha) on the stock flash's
+# skeleton (models/fx/muzflash/muzzleflash.skd: one bone Box01, its two crossed quads run along bone -y = forward, the same
+# convention as the shell, so the disc +y is turned 180 degrees about z). Vertices are written at the disc size in world
+# units AFTER the tik scale (0.52), so the AI copies spawn it at scale 1 (flpack MUZZLE_BLOCK). Shader as the stock
+# muzmodel: additive by the texture's alpha, alpha from the spawn (the fade).
+MUZ_NPC = "muzzleNPC.msh"
+MUZ_STOCK = "fx/muzflash.tik"
+
+
+def muzzle_npc(L, level, mohaa_base, files, log=print):
+    """-> the level's AI muzzle flash tik path, or None (stock flash: mesh or stock tik missing)"""
+    global eaprops
+    import eaprops as _ep
+    import hashlib
+    eaprops = _ep
+    if MUZ_NPC not in L.files:
+        log("flprops: %s not on this level; the AI keeps the stock flash" % MUZ_NPC)
+        return None
+    tik, bb, bn = _stock(mohaa_base, MUZ_STOCK)
+    if not tik or not bn or "Box01" not in bn:
+        log("flprops: stock %s not found; the AI keeps the stock flash" % MUZ_STOCK)
+        return None
+    scale = float(re.search(r"(?im)^\s*scale\s+([\d.]+)", tik).group(1))
+    k = SCALE / scale
+    tdir = "textures/fl_%s_props" % level
+    pre = "fl_%s_muz" % level
+    meshes, sh = [], []
+    for d in L.mesh(MUZ_NPC):
+        t = L.texture(d["tex"]) if d["tex"] else None
+        if not d["tris"] or not t or t.get("rgba") is None:
+            continue
+        key = hashlib.md5(bytes(t["rgba"])).hexdigest()[:8]
+        tp = "%s/%s.tga" % (tdir, key)
+        if tp not in files:
+            files[tp] = eaprops._tga(t)
+            sh.append("%s_%s\n{\n\tsort nearest\n\tcull none\n\t{\n\t\tmap %s\n\t\tblendFunc GL_SRC_ALPHA GL_ONE\n"
+                      "\t\talphaGen vertex\n\t}\n}\n" % (pre, key, tp))
+        meshes.append(([(-v[0] * k, -v[1] * k, v[2] * k) for v in d["verts"]], d["uvs"], list(d["tris"]), key))
+    if not meshes:
+        return None
+    ib, fr = bn.index("Box01"), ((0.0, 0.0, 0.0), eaprops.axes((0.0, 0.0, 0.0)))
+    ss = _surf_tris(meshes, "flmuz", lambda kk, j: (ib, fr, 1.0))
+    mdir = "models/fx/fl_%s" % level
+    files["%s/muzzle_npc.skd" % mdir] = eaprops.write_skd("fl_muzzle_npc", bb, len(bn), [s[:3] for s in ss])
+    _add_shaders(files, level, "\n".join(sh))
+    path = re.search(r"(?im)^\s*path\s+(\S+)", tik).group(1)
+    t = eaprops._retarget_tik(tik, mdir, "muzzle_npc.skd", _surf_lines(ss, pre), anim_path=path)
+    name = "models/fx/fl_%s_muzzle_npc.tik" % level
+    files[name] = t.encode("latin-1")
+    log("flprops: %s -> %s (%d surfaces)" % (MUZ_NPC, name, len(ss)))
+    return name

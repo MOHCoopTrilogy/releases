@@ -1645,7 +1645,12 @@ AI_GUNS = {"1_1": {"bank": "11GunBnk.abk", "volume": 0.75, "min": 48, "max": 302
     "springfield '03 sniper": {"key": "springfield", "tik": "models/weapons/springfield.tik", "stub": "springfield_fl"},
     "colt 45": {"key": "colt45", "tik": "models/weapons/colt45.tik", "stub": "colt45_fl"},
     "panzerschreck": {"key": "panzerschreck", "tik": "models/weapons/panzerschreck.tik", "stub": "panzerschreck_fl"},
-    "bazooka": {"key": "bazooka", "tik": "models/weapons/bazooka.tik", "stub": "bazooka_fl"}}}}
+    "bazooka": {"key": "bazooka", "tik": "models/weapons/bazooka.tik", "stub": "bazooka_fl", "proj": True}}}}
+# [standins r7 2026-11-29] "proj": the copy fires the mod's byo rocket stubs (gen_disc_stubs.PROJ: the stock shell's init on an
+# included setup, which the player's converted guns pak overrides with the disc's bazookashell.msh) - the stock shell when
+# the install's mod build has no stub
+PROJ_STUBS = (("models/projectiles/bazookashell.tik", "models/projectiles/byo/bazookashell_fl.tik"),
+              ("models/projectiles/bazookashell_dm.tik", "models/projectiles/byo/bazookashell_dm_fl.tik"))
 # [standins 2026-11-24, coordinator: Anchor & Anvil joins] 1_3: the same disc meshes (and the level's own KAR98.msh).
 # [standins r5 2026-11-29] its own 13GunBnk AI fire: module 1's body sample is BNK slot (ammo type - 1) on both levels
 # (r100 senders FINDINGS 1), so the 1_3 streams are the slots 1_1 uses, renumbered by 13GunBnk's live slots: KAR98 slot 9
@@ -1662,6 +1667,54 @@ AI_GUNS["1_3"]["guns"]["mp40"].update({"body": [5], "tail": [22, 12, 12]})
 # carry ammo type 27 (codedecode fl_weapbul_1_1.txt) -> BNK slot 26 -> 13GunBnk stream 8 (0.912 s; the same PCM as
 # 11GunBnk slot 26, stream 10 - the slot rule above). Replaces the stock turret's mg42_gun_snd_fire in that tik only
 AI_GUNS["1_3"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [8]}
+
+
+# [standins r7 2026-11-29] the AI copies flash with the level's own muzzleNPC.msh (flprops.muzzle_npc). Every live tagspawn
+# block of a stock gun that spawns the stock flash model (models/fx/muzflash.tik) or its flash sprite (muzsprite.spr) - the
+# kar98 / thompson / shotgun / colt45 have only the sprite - becomes ONE disc flash per shot: the first of a run of
+# consecutive flash blocks is retargeted (model, scale 1: the mesh is at the disc size, alpha 0.9), the rest and the live
+# corona_util glows are commented out. The tagdlight (the light) and the smoke / shell blocks stay.
+MUZ_NOTE = "muzzleNPC.msh"
+_FLASH_RX = re.compile(r"muzflash\.tik|muzsprite\.spr", re.I)
+
+
+def _disc_flash(t, model):
+    """-> (text, flashes retargeted, blocks commented)"""
+    lines = t.split("\n")
+    out, i, n_set, n_off, prev_flash = [], 0, 0, 0, False
+    while i < len(lines):
+        ln = lines[i]
+        code = ln.split("//")[0]
+        if re.match(r"\s*entry\s+tagspawn(linked)?\s+\S+\s*$", code) and i + 1 < len(lines) and \
+                lines[i + 1].split("//")[0].strip() == "(":
+            j = i + 1
+            while j < len(lines) and lines[j].split("//")[0].strip() != ")":
+                j += 1
+            block = lines[i:j + 1]
+            live = [b.split("//")[0] for b in block]
+            if any(_FLASH_RX.search(b) for b in live) or any("corona_util" in b for b in live):
+                if prev_flash or not any(_FLASH_RX.search(b) for b in live):
+                    out += ["//" + b for b in block]
+                    n_off += 1
+                else:
+                    for b in block:
+                        c = b.split("//")[0]
+                        if re.match(r"\s*model\s+\S+", c):
+                            b = re.sub(r"(\bmodel\s+)\S+", lambda m: m.group(1) + model, c.rstrip())
+                        elif re.match(r"\s*scale\s+[\d.]+\s*$", c):
+                            b = re.sub(r"(\bscale\s+)[\d.]+", r"\g<1>1.0", c.rstrip())
+                        elif re.match(r"\s*alpha\s+[\d.]+\s*$", c):
+                            b = re.sub(r"(\balpha\s+)[\d.]+", r"\g<1>0.9", c.rstrip())
+                        out.append(b)
+                    n_set += 1
+                prev_flash = True
+                i = j + 1
+                continue
+        if code.strip():
+            prev_flash = False
+        out.append(ln)
+        i += 1
+    return "\n".join(out), n_set, n_off
 
 
 def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L=None):
@@ -1701,6 +1754,13 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         return done[st]
 
     parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}' if spec.get("bank") else ""
+    flash = None
+    if L is not None:
+        try:
+            import flprops
+            flash = flprops.muzzle_npc(L, level, mohaa_base, files, log)
+        except Exception as e:      # never fails the conversion: the stock flash stays
+            log("ai guns: muzzle flash skipped (%s)" % e)
     for name, g in sorted(spec["guns"].items()):
         tik = eaprops.effective_file(mohaa_base, g["tik"])
         if not tik:
@@ -1729,6 +1789,19 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                     ali.append(f'aliascache {tail}{k} {rel} {parms} auto loaded maps "coop_fl"')
             else:
                 log("ai guns:", g["tik"], "has no", g["alias"], "line;", name, "keeps the stock fire")
+        if g.get("proj"):
+            for a, b in PROJ_STUBS:
+                if eaprops.effective_file(mohaa_base, b):
+                    t = _re.sub(r"(?i)(?<![\w/])%s(?!\w)" % _re.escape(a), b, t)
+                else:
+                    log("ai guns:", b, "not in this install;", name, "fires the stock rocket")
+        flashed = False
+        if flash:
+            t, nf, nc = _disc_flash(t, flash)
+            if nf or nc:
+                note += "; the flash is the level's " + MUZ_NOTE
+                flashed = True
+            log("ai guns:", name, "flash blocks", nf, "commented", nc)
         out, look = None, "stock mesh"
         if g.get("stub"):
             out = eaprops.ai_gun_copy(t, g["stub"], "GENERATED on this PC by the Frontline converter: an AI-only copy of "
@@ -1742,7 +1815,7 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                                   + g["tik"] + " on the level's own " + g["msh"] + "; " + note + "\nsetup", 1)
                 look = "level mesh " + g["msh"]
         if out is None:
-            if not nsub:
+            if not nsub and not flashed:
                 continue        # nothing of the disc's to carry: the stock gun as it is
             hd, nl_, rest = t.partition("\n")      # the TIKI header stays the first line
             out = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: an AI-only copy of " + g["tik"] +

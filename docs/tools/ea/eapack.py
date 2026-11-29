@@ -287,6 +287,28 @@ def ambience(L, level, db, X, vgm, files, lines, log=print):
     return n
 
 
+def _wav_mono(path):
+    """the wav at path as bytes, its channels averaged to one when it has more (16-bit PCM; other widths as they are)"""
+    import array
+    import io
+    import wave
+    with wave.open(path, "rb") as w:
+        ch, sw, rate, n = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
+        raw = w.readframes(n)
+    if ch == 1 or sw != 2:
+        with open(path, "rb") as f:
+            return f.read()
+    a = array.array("h", raw)
+    m = array.array("h", (sum(a[i:i + ch]) // ch for i in range(0, len(a) - ch + 1, ch)))
+    out = io.BytesIO()
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(m.tobytes())
+    return out.getvalue()
+
+
 def sounddefs(L, level, db, vgm, files, lines, log=print):
     """[0.7.32] the disc's own samples of the level's SoundDefTriggers (fire loops, barbed wire, the plunger; the PA
     points are voices()). SOUND/Audio.ubr holds per sound definition 12-word records
@@ -385,8 +407,10 @@ def sounddefs(L, level, db, vgm, files, lines, log=print):
                 log("eapack: sound definition sample not decoded", h, bank, idx)
                 continue
             rel = f"sound/ea/{level}/sd_{h}.wav"
-            with open(dst, "rb") as f:
-                files[rel] = f.read()
+            # [standins r7 2026-11-29] mono: the alias is `loaded` (3D) and the client refuses a stereo wav for that
+            # ("is a stereo wav file" / "Couldn't load sound" at map load - RUS_bird01 67e94f0d, RailGun_Exp 9356e118 are
+            # stereo in their banks, snd_mem_new.cpp S_LoadSound); the channels are averaged, as flaudio.wav_mono
+            files[rel] = _wav_mono(dst)
             os.remove(dst)
             alias = f"ea{level.replace('_', '')}_sd_{h}"
             ali.append(f'aliascache {alias} {rel} soundparms {vol:.2f} {vrnd:.2f} {pit:.3f} {prnd:.3f} {mind} {maxd} auto loaded maps "coop_ea"')

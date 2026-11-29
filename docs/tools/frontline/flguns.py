@@ -137,6 +137,79 @@ class DiscGuns:
         return {"parts": parts, "tex": texs}
 
 
+# ------------------------------------------------------------------ the rocket (standins r7 2026-11-29)
+# The disc's generic launcher projectile, bazookashell.msh (in every Frontline level.viv: 167 verts, 1.29 m with its tail rod,
+# nose +y, metres, z up). It goes onto the stock shell's skeleton (projectile_bazooka.skd: one bone, Box01; the stock mesh
+# lies along bone y with its NOSE at -y, so the disc's +y nose is turned 180 degrees about z), at the converted soldiers'
+# 52 u/m. Written as the setup the mod's shipped projectile stubs `$include` (gen_disc_stubs.PROJ): only this player's
+# client draws it, the stubs' init (speed, damage, trail, fly sound) and the stock shell's own idle clip stay.
+SHELL = {"key": "fl_bazooka", "level": "1_1", "msh": "bazookashell.msh", "stub": "bazookashell_fl",
+         "skd": "models/ammo/bazooka_shell/projectile_bazooka.skd", "bone": "Box01", "scale": 52.0}
+
+
+def shell_files(disc, vfs):
+    """-> {pak path: bytes} the disc rocket's setup / skd / textures / shader; {} when the install lacks the stub (an older
+    mod build) or the stock skeleton, or the level lacks the mesh"""
+    import hashlib
+    import flcore
+    import flprops
+    import eaprops
+    from PIL import Image
+    s = SHELL
+    setup = "models/projectiles/byo/setup/%s.txt" % s["stub"]
+    sk = vfs.read(s["skd"])
+    if vfs.read(setup) is None or sk is None:
+        return {}
+    bb, bn = eaprops.skd_bones(sk)
+    if s["bone"] not in bn:
+        return {}
+    L = flcore.Level(disc, s["level"])
+    if s["msh"] not in L.files:
+        return {}
+    k = s["scale"]
+    files, meshes, texs = {}, [], {}
+    tdir = "textures/byo_guns/%s" % s["stub"]        # flgunup upscales every textures/byo_guns/*/*.tga
+    for d in L.mesh(s["msh"]):
+        t = L.texture(d["tex"]) if d["tex"] else None
+        if not d["tris"] or not t or t.get("rgba") is None:
+            continue
+        rgba = bytes(t["rgba"])
+        key = hashlib.md5(rgba).hexdigest()[:8]
+        if key not in texs:
+            files["%s/%s.tga" % (tdir, key)] = _tga_rgba(t["w"], t["h"], rgba)
+            texs[key] = min(rgba[3::4]) < 250
+        meshes.append(([(-v[0] * k, -v[1] * k, v[2] * k) for v in d["verts"]], d["uvs"], list(d["tris"]), key))
+    if not meshes:
+        return {}
+    flprops.eaprops = eaprops
+    ib, fr = bn.index(s["bone"]), ((0.0, 0.0, 0.0), eaprops.axes((0.0, 0.0, 0.0)))
+    ss = flprops._surf_tris(meshes, "flshell", lambda kk, j: (ib, fr, 1.0))
+    mdir = "models/byo/%s" % s["stub"]
+    files["%s/%s.skd" % (mdir, s["stub"])] = eaprops.write_skd("byo_" + s["stub"], bb, len(bn), [x[:3] for x in ss])
+    sh = []
+    for key, cut in sorted(texs.items()):
+        sh.append("byo_%s_%s\n{\n\tcull none\n\t{\n\t\tmap %s/%s.tga\n%s\t\trgbGen lightingSpherical\n\t}\n}\n" % (
+            s["stub"], key, tdir, key, "\t\talphaFunc GE128\n\t\tdepthWrite\n" if cut else ""))
+    files["scripts/byo_guns_%s.shader" % s["stub"]] = "\n".join(sh).encode()
+    seen, sl = set(), []
+    for x in ss:
+        if x[0] not in seen:
+            seen.add(x[0])
+            sl.append("\tsurface %s shader byo_%s_%s" % (x[0], s["stub"], x[3]))
+    files[setup] = "\n".join(
+        ["// HZM coop discguns: CONVERTED on this PC from the player's own disc (never shipped): the disc's %s on the" % s["msh"],
+         "// stock shell skeleton. Overrides the shipped setup of the rocket stubs (gen_disc_stubs.PROJ).",
+         "setup", "{", "\tscale 1.0", "\tlod_scale 30", "\tpath %s" % mdir, "\tskelmodel %s.skd" % s["stub"]] + sl
+        + ["}", ""]).encode()
+    return files
+
+
+def _tga_rgba(w, h, rgba):
+    hdr = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8)
+    a = np.frombuffer(rgba, np.uint8).reshape(h, w, 4)
+    return hdr + a[::-1, :, [2, 1, 0, 3]].tobytes()
+
+
 # ------------------------------------------------------------------ the gun clips (private snd_from_disc.py)
 def decode_sounds(disc, streams, tmp, vgm, lv=LEVEL):
     """-> {stream: wav path} decoded from <lv>GunBnk.abk with the converter's vgmstream; {} without one"""
@@ -198,6 +271,13 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
                 rows.append(f.pop("_row").decode())
             files.update(f)
             report[k] = info
+        if SHELL["key"] in report:      # [standins r7] the converted bazooka fires the disc's own rocket
+            try:
+                sf = shell_files(disc, flgunvfs)
+            except Exception as e:      # never fails the conversion: the stub keeps the stock rocket
+                sf, report["_shell"] = {}, "skipped: %s" % e
+            files.update(sf)
+            report.setdefault("_shell", "%d files" % len(sf))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if not files:                       # nothing converted (a grenade-only key list still writes the marker)

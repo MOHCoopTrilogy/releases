@@ -469,3 +469,17 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   door_metal_open_move was a stand-in; coop_eaGateSound 1 = the old sound.
 - C86 Nebelwerfer rockets: no rocket mesh exists on the disc (every EA level stream searched: rockets only on 1_1 / 1_4 V-2
   parts, 1_21 / 1_24 T27 launcher). The six salvo rockets (C3, user-approved addition) stay the stock nebelwerferproj.
+- C87 sound-definition samples load (round 7, 2026-11-29, converter eapack.sounddefs): "Couldn't load sound:
+  sound/ea/1_11/sd_67e94f0d.wav / sd_9356e118.wav" at map load was not a mount-order, path-case or precache problem: both
+  samples (RUS_bird01, RUS1_RailGun_Exp_01's first layer) are STEREO in their banks, their aliases are `loaded` (3D), and
+  the client refuses a stereo wav for a non-streamed sound (snd_mem_new.cpp S_LoadSound: "is a stereo wav file"). Every
+  sound-definition wav is now written mono (channels averaged; mono ones byte-identical). Needs a re-conversion.
+- C88 layered sound events (round 7, finding, NOT built): an Audio.ubr event is a list of records, one per LAYER (field
+  'layer' 1..n, prob 100 = every layer plays), each with its own sample (bank + idx), volume, pitch range (4096 = 1.0),
+  start delay range (dmin / dmax) and falloff. Blasts carry 8 (comm tower 491bea62, ammo dump 1864351a) to 14 (railgun
+  9356e118) layers; eapack.sounddefs decodes layer 1 only (C84). MOHAA has no alias chain that plays several samples with
+  per-sample delays (a `random` alias group picks ONE member), so the only route is a pre-mix at conversion (decode every
+  layer, resample by its mid pitch, scale by its volume, offset by its delay, sum, mono). Not built: the delay UNIT is not
+  decoded (dmin 5..150; 10 ms units would put the railgun's debris tail at 0.65-0.85 s, ms units at 65-85 ms) and the
+  per-play pitch randomisation of each layer would freeze into one mix - both need an xemu reference recording of one blast
+  (ref_xemu) to settle before mixing. Pre-mix design + decoded layer tables: STANDINS.md round 7.

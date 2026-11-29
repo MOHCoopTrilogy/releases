@@ -62,7 +62,9 @@ STUBS = [
     ("springfield_fl", "springfield", "Springfield '03 Sniper (Frontline)", 4009),
     ("g43_fl", "g43", "G 43 (Frontline)", 4010),
     # Frontline batch 4: the launchers
-    ("bazooka_fl", "bazooka", "Bazooka (Frontline)", 4011),
+    # [standins r7 2026-11-29] its rocket is a byo projectile stub (PROJ): the disc's bazookashell.msh once the player's
+    # guns pak overrides the stub's setup, the stock shell otherwise
+    ("bazooka_fl", "bazooka", "Bazooka (Frontline)", 4011, {"proj": "fl"}),
     ("panzerschreck_fl", "panzerschreck", "Panzerschreck (Frontline)", 4012),
     # Frontline batch 5: the grenades (include-only base tiks, inlined)
     ("m2frag_grenade_sp_start_fl", "m2frag_grenade_sp_start", "Frag Grenade (Frontline)", 4013),
@@ -105,6 +107,16 @@ STUBS = [
     )
 ]
 HEADER = "// HZM coop discguns [gen_disc_stubs.py] - generated, do not edit. "
+
+# [standins r7 2026-11-29] the disc launchers' ROCKETS. A level pak cannot override a stock path, and the player's disc
+# bazooka fires the stock models/projectiles/bazookashell(_dm).tik from its shipped body. So the mod ships a projectile
+# STUB per stock shell: `$include` of a shipped SETUP (the stock shell's own setup block) + the stock shell's init and
+# animations. The player's converted guns pak overrides only the setup (flguns.shell_files: the disc's bazookashell.msh on
+# the stock skeleton), so a player without the disc keeps the stock rocket, and stats / trail / sound never drift. A STUBS
+# row's opt "proj": <game> points its body's projectile and cache lines at that game's stubs.
+# game -> [(stock shell tik, stub name)]; the first stub's name is the shared setup's name
+PROJ = {"fl": [("models/projectiles/bazookashell.tik", "bazookashell_fl"),
+               ("models/projectiles/bazookashell_dm.tik", "bazookashell_dm_fl")]}
 
 
 def _paks():
@@ -207,6 +219,11 @@ def make(stub, base, display, rank, opts=None):
                           lambda m: m.group(1) + v, body, count=1)
         if n != 1:
             raise SystemExit("%s: no '%s' line to set" % (base, k))
+    if opts.get("proj"):
+        for stock, pst in PROJ[opts["proj"]]:
+            body, n = re.subn(r"(?i)(?<![\w/])%s(?!\w)" % re.escape(stock), "models/projectiles/byo/%s.tik" % pst, body)
+            if not n:
+                raise SystemExit("%s: proj, but the body never names %s" % (base, stock))
     if opts.get("silenced"):
         fire = sorted(set(re.findall(r"(?mi)^[^/\n]*\bentry\s+sound\s+(\S+_snd_fire)\b", body)))
         if len(fire) != 1:
@@ -311,11 +328,42 @@ def outputs():
             + split_setup(st)[1] + "\n")
         bname = re.search(r'(?m)^\s*name\s+"([^"]*)"', split_setup(text)[2]).group(1)
         alias.append('alias models/weapons/byo/%s.tik models/weapons/%s.tik "%s" "%s"' % (stub, base, display, bname))
+    out.update(proj_outputs())
     out["coop_mod/loadoutdisc.scr"] = disc_table()
     out["scripts/hzm_adssights_stub.txt"] = (
         "// HZM coop discguns [gen_disc_stubs.py] - SHIPPED: each disc-gun stub is its base gun under another name, so it\n"
         "// aims with the base gun's sight row (cgame byo loader). A converted gun pak adds `sight` rows that win for its tikis.\n"
         + "\n".join(alias) + "\n")
+    return out
+
+
+def proj_outputs():
+    """[standins r7] PROJ: per game one shipped setup (the stock look) + one stub per stock shell"""
+    out = {}
+    for game, rows in sorted(PROJ.items()):
+        setup_name = rows[0][1]
+        first = None
+        for stock, pst in rows:
+            text, pak = effective(stock)
+            if text is None:
+                raise SystemExit("stock projectile not found: %s" % stock)
+            text = text.replace("\r\n", "\n")
+            pre, setup, post = split_setup(text)
+            path = re.search(r"(?mi)^\s*path\s+(\S+)", setup).group(1)
+            if re.search(r"(?mi)^\s*\$include", pre + post):
+                raise SystemExit("%s: $include lines - extend gen_disc_stubs before stubbing it" % stock)
+            if first is None:
+                first = setup
+                out["models/projectiles/byo/setup/%s.txt" % setup_name] = (
+                    HEADER + "Shipped SETUP of the %s disc rocket stubs: the stock look\n" % game
+                    + "// (effective copy of %s: %s). A converted disc guns pak overrides it with the disc mesh.\n"
+                    % (stock, pak) + setup + "\n")
+            elif setup != first:
+                raise SystemExit("%s: its setup differs from %s - give it its own setup" % (stock, rows[0][0]))
+            out["models/projectiles/byo/%s.tik" % pst] = (
+                "TIKI\n" + HEADER + "Shipped projectile STUB: %s (effective copy: %s) on an\n" % (stock, pak)
+                + "// included setup, which a converted disc guns pak overrides with the disc's own rocket mesh.\n"
+                + "$include models/projectiles/byo/setup/%s.txt\n$path %s\n" % (setup_name, path) + post)
     return out
 
 
