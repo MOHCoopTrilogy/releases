@@ -565,3 +565,43 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   original drop framed (ea_fight1: two kills, no drop seen before the slot ran out) -> the tall ammo can stays behind
   coop_eaDiscPickups 1; 0 = everything stock. Not converted: the floating icon cards (green cross). [PROV] the canteen's
   scale vs the original's (not measured side by side).
+- C96 no bazooka muzzle light (round 8b, user "yes to match", root c8b8e2bb): the disc's M1 Bazooka PlayerWeaponType has its
+  light field 46f0535d = 0 (every other player weapon, the Stick Grenade included, names Deagle_muzzle_light). fxmap
+  "dlightoff bazooka" first, ahead of every dlight line: the player's byo/bazooka_ea / _ea2 AND the soldiers'
+  coop_ea111_bazooka copy (which the generic coop_ea111_ NPC light line used to catch) [PROV for the AI: the disc's NPC
+  light is code-side, no record ties it to a weapon]. In game (standins8 client, stills\r8b_ea\t1): the drop counter
+  rises on each rocket, no light in the baz_fire / baz_after frames.
+- C97 the stick grenade's blast light (round 8b, root 7beb2ec5): reading taken = MATCH THE DISC - the disc has a grenade
+  light, Grenade_Stick_Light 255 240 230 (B 0 0 0), 0.01 s, 17 m (no record names it: code-side, as NPC_Muzzle_Light), so
+  "no grenade flash light (as disc)" keeps the disc's own short flash, not none. fxmap: fxlight grenexp_base / grenexp_snow /
+  grenexp_water 1.000 0.941 0.902 816 u 0.010 s, then fxlightoff grenexp_ (the surface effects' lights): one light per
+  blast (cg_parsemsg plays grenexp_base + a surface effect; on snow grenexp_snow alone, in water grenexp_water alone).
+  Deviations, for the user: (a) grenexp_base's / grenexp_snow's DELAYED light (+0.1 s, another frame) also takes the disc
+  values - two 0.01 s flashes 0.1 s apart; (b) the engine's own coop explosion light (CG_AddCoopDynamicLight, orange,
+  coop_explLight 420 u, 260 ms, every explosion) is not a tiki light: the fxmap cannot reach it, it still fires - needs an
+  engine directive (e.g. "explight off") if it should go; (c) a bazooka / tank blast on foliage / sand / carpet plays a
+  grenexp_* surface effect too, whose lights now drop (their own base light stays). In game: grenades went off
+  (EAPROJ grenade, RUS_grenade_02 package) - the fxlight swap itself NOT confirmed in the log (BYOFX lines are rate-limited
+  and the AI muzzle lights crowd them out).
+- C98 decal fields DECODED (round 8b, DEFAULT.XBE, root 58e87026): DecalType field handler 0xab800 writes a 0x34 record
+  (+0 Name, +4 texture, +8 height, +0xc width, +0x10 970fc046, +0x14 5b02bb49, +0x18 30b1419e, +0x1c 7ab84f80 int, +0x20
+  94c51280 int; defaults 1.0 except +0x18 = 0). Placement 0xaad50: size = width / height x random(+0x10, +0x14) (0xab07e)
+  -> 970fc046 / 5b02bb49 = random scale MIN / MAX; a spin random(-A, +A) (0xab013) -> 30b1419e = random spin in degrees
+  (wood 260, snow 205, stone / blood 180, metal 25, smudge 5); +0x1c / +0x20 = texture cells across / down (absent on
+  1_11). NO LIFE: a placed decal (0x44 bytes = 4 corners + 4 uvs + next) carries no time and is drawn at full alpha; the
+  manager keeps a pool of 100 (+0x120) and, when full, drops the oldest decal of the type holding the most (0xaa8b3). So no
+  life argument is written (MOHAA's bullet holes never fade either - same behaviour). Applied: each decal's size mult x
+  the mean of its random scale (wood / glass 0.600 -> 0.465, snow 1.800 -> 1.260, stone 0.960 -> 0.984, metal 0.549
+  unchanged, blood x1.025). Deviations: MOHAA's own +-20 % size jitter and 0-360 spin stand in for the disc's random
+  range / +-A spin; the pool rule (100, biggest type first) is the engine's mark pool instead.
+- C99 pre-mix loudness (round 8b, root e8473552; answers C94 (b)): a layered mix quieter in its first second than the
+  single sample the event played before the pre-mix (its lowest layer's record at that layer's volume) gets a make-up gain
+  (bisected, capped at 1.0 = the unscaled layer sum) through a peak limiter (eapack._sd_limit: soft knee 3 dB, infinite
+  ratio, 8 ms look-ahead, 40 ms hold, min-hold + moving average, ceiling 32000 = -0.2 dBFS; no clipping, no static
+  clip). A mix loud enough when scaled stays as before. First-second RMS, dBFS (old single sample / round 8 / now):
+  1864351a -4.3 / -11.8 / -7.7; 491bea62 -4.3 / -11.6 / -8.7; 79606a66 -4.3 / -14.1 / -8.1; a1b4a38a -6.3 / -10.4 / -6.7;
+  63d0f1da -8.0 / -10.9 / -8.0; 9356e118 -10.7 / -11.5 / -10.7; 7b553675 variants 2/4/5/6/8/9 lifted to their layer-1
+  level (the event -14.7 unchanged); 67e94f0d unchanged. The first three reach the unscaled sum and still sit 3.4-4.4 dB
+  under the old sample (#82 alone is a hot, near-full-scale clip; the disc plays its layers at their volumes) - louder
+  would mean louder than the disc's own sum. OK, or push past the sum? In game: the comm tower blast played
+  sd_a1b4a38a_3.wav (stills\r8b_ea\t2\blast_*.jpg, qconsole.log there).
