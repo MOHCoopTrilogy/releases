@@ -1651,6 +1651,10 @@ AI_GUNS["1_3"] = {"bank": "13GunBnk.abk", "volume": 0.75, "min": 48, "max": 3024
 AI_GUNS["1_3"]["guns"]["mauser kar 98k"]["body"] = [3]
 AI_GUNS["1_3"]["guns"]["walther p38"]["body"] = [2]
 AI_GUNS["1_3"]["guns"]["mp40"].update({"body": [5], "tail": [22, 12, 12]})
+# [standins round 6] the mounted MG42s' own fire (flprops._mg42's turret, props "mg42_mesh"): weapbul W26 / W27 MG42.MSH
+# carry ammo type 27 (codedecode fl_weapbul_1_1.txt) -> BNK slot 26 -> 13GunBnk stream 8 (0.912 s; the same PCM as
+# 11GunBnk slot 26, stream 10 - the slot rule above). Replaces the stock turret's mg42_gun_snd_fire in that tik only
+AI_GUNS["1_3"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [8]}
 
 
 def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L=None):
@@ -1749,6 +1753,18 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 pick = "models/weapons/byo/%s.tik" % pk
             lines.append(f'\tlevel.fl_gun_pick["{rel}"] = "{pick}"')
         log("ai guns:", name, "->", rel, look, "fire lines", nsub, "body", g.get("body", []), "tail", g.get("tail", []))
+    tg = spec.get("turret")
+    rel_t = f"models/statweapons/fl_{level}_mg42.tik"
+    if tg and rel_t in files:
+        body = [r for r in (sample(st) for st in tg["body"]) if r]
+        fire = f"{pre}_mg42_fire"
+        t, nsub = _re.subn(r"(?im)^([ \t]*entry[ \t]+(?:stopaliaschannel|sound)[ \t]+)" + _re.escape(tg["alias"]) +
+                           r"[ \t]*$", lambda m: m.group(1) + fire, files[rel_t].decode("latin-1"))
+        if body and nsub:
+            files[rel_t] = t.encode("latin-1")
+            for k, rel in enumerate(body, 1):
+                ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
+        log("ai guns: mounted MG42", rel_t, "fire lines", nsub, "body", tg["body"], "decoded", len(body))
     return ali
 
 def _actor_ai(e, side, n):
