@@ -308,7 +308,10 @@ def sounddefs(L, level, db, vgm, files, lines, log=print):
                     | set("%08x" % r.u(20) for r in db.of("Action_PlaySound")
                           if (r.s(16) or "").lower().replace("ru1s_", "rus1_") in
                           {(a.s(16) or "").replace("\\", "/").split("/")[-1].rsplit(".", 1)[0].lower().replace("ru1s_", "rus1_")
-                           for a in db.of("Action_CreateParticle")} and len(r.w) > 20 and r.u(20)))
+                           for a in db.of("Action_CreateParticle")} and len(r.w) > 20 and r.u(20))
+                    # [standins round 6] the demolition charges' own plant / tick / blast sounds (eavm level.ea_lo_snd)
+                    | set("%08x" % r.u(k) for r in db.of("DemoCharge") for k in (40, 41, 42)
+                          if len(r.w) > 42 and r.u(k)))
     if not hashes:
         return 0
     d = f"DATA/{level.split('_')[0]}/{level}/SOUND/"

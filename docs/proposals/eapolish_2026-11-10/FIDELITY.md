@@ -445,3 +445,27 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   Round 4 (2026-11-29, mod 95d1845cd): a DemoCharge has no blast of its own on the disc (railgun: the three charges count up, Counter 301 -> 8 s timer -> RUS1_RailGun_Exp_01; tower / ammo dump: their package at once). ea_use_watch skips the stock charge blast when a blast package lies within 768u (ea_chg_pkg) or something it set off blew up there. VERIFIED with a scripted hold-USE (standins_blast.scr, test-only objx2 patch; s_show_sounds): railgun 3 charges -> one package blast, sound sd_9356e118, wreck, "German Railgun Destroyed" (stills ea_blast6); tower -> sd_a1b4a38a once; ammo dump -> one stock blast (its package has no steps); bridge (round 3) sd_79606a66 once. Still ours: the placed charge ticks 5 s and vanishes (the original's placed charge stays until the blast).
 - C81 mod soldiers (tower sniper, co-op officer, bodyguards, waves): GermanInfantryWinterizedA / GermanOfficerA. No sniper
   character on the disc (the sniper is winter infantry); the Nemesis commander is never cloned.
+- C83 demolition kit (round 6, 2026-11-29): the level's own smart-object art (eaprops OBJECTS, level.ea_obj_tik) instead of the
+  stock pulse_explosive / explosive / detonator: a charge point shows explosives_csa_Art_1 (the charge's shape in the CSA
+  highlight texture B6TP) turned as its DemoCharge record; the planted charge is explosives_mesh_Art_0 (dynamite bundle and
+  detonator, texture afeq); the Nebelwerfer plunger is the smart object S_XS_THandlePlungerRUS01 at its own placement and yaw
+  (209), handle up in the highlight texture (S_XS_THandlePlungerRUSred_Art_1) until used, then its pushed state
+  (S_XS_THandlePlungerRUS_down_Art_0, textured XYhs) STAYS (it was removed). [PROV]: the highlight's run-time tint and pulse
+  are not decoded - drawn red ("...RUSred") and pulsing as the stock pulsating TNT (additive, wave sin 0.25 0.25 0 0.75); no
+  textured handle-up plunger or textured charge marker exists in the level, so the ghost IS the ready state. Seen:
+  stills H:/hzm_work/standins/stills/ea_kit6 (plunger before / after), ea_kit6b (marker and planted charge on the railgun).
+  An older pak: the stock models as before.
+- C84 charge sounds (round 6): each DemoCharge record names its own Audio.ubr events (eavm level.ea_lo_snd): word 40 the plant
+  (scr.abk #351, 2.96 s), 41 the fuse tick (#340, a 0.29 s one-shot), 42 a blast (comm tower 491bea62, ammo dump 1864351a,
+  scr.abk #82..85 + #146..148; the railgun's three have none). The stock plantbomb / bombtick are gone; the tick plays once a
+  second for the 5 s fuse [PROV: the original's cadence is not decoded]. The ammo dump's blast (its package has no steps, so
+  ea_pr_hit's ea_boom is the blast) now sounds the charge's own 1864351a instead of explode_building_large (log ea_kit6b:
+  EABOOM disc charge blast). The comm tower keeps its package sound (a1b4a38a) only - DEVIATION: the original may also sound
+  the charge's 491bea62 with it; not doubled (C82 rule). Only the event's FIRST record is decoded (layer 1 of 9 for the
+  blasts: one sample, not the original's layered mix) - the same limit as every package sound (eapack.sounddefs).
+- C85 graveyard gates (round 6): SILENT, as the original. Their smart-object state (SP_R1_*HandGate__open_state, on
+  "Activate") names no sound, and none of Audio.ubr's 344 events is referenced from the level for them (raw u32 scan of the
+  level stream: 46 referenced events, none a gate's; the gates' names, .sob paths and _open forms CRC-checked). The stock
+  door_metal_open_move was a stand-in; coop_eaGateSound 1 = the old sound.
+- C86 Nebelwerfer rockets: no rocket mesh exists on the disc (every EA level stream searched: rockets only on 1_1 / 1_4 V-2
+  parts, 1_21 / 1_24 T27 launcher). The six salvo rockets (C3, user-approved addition) stay the stock nebelwerferproj.

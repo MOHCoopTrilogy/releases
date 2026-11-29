@@ -453,7 +453,8 @@ def build(stream, level, mohaa_base, files, lines, log=print):
     if not mohaa_base:
         return 0
     made = 0
-    for nm, fn in (("Panzer", _build_panzer), ("MG42", _build_mg42), ("pickups", _build_pickups)):
+    for nm, fn in (("Panzer", _build_panzer), ("MG42", _build_mg42), ("pickups", _build_pickups),
+                   ("objects", _build_objects)):
         try:
             made += fn(stream, level, mohaa_base, files, lines, log)
         except Exception as e:      # never fail the conversion: that prop keeps the stock model
@@ -864,6 +865,104 @@ def _build_pickups(stream, level, mohaa_base, files, lines, log):
         files[name] = t.encode("latin-1")
         lines.append('\tlevel.ea_pk_tik["%s"] = "%s"' % (kind, name))
         log("eaprops: pickup %s -> %s (%s, %d surfaces, textures %s)" % (kind, name, part, len(surfs), keys))
+        done = 1
+    return done
+
+
+# [standins round 6, user: no stand-ins] the demolition kit on the level's own meshes (smart-object art, eadb records):
+#   charge_mark  explosives_csa_Art_1   where a charge goes (the stock pulsating TNT's job): the charge's shape in the
+#                                       CSA highlight texture (B6TP: grey, 59 % alpha)
+#   charge       explosives_mesh_Art_0  the planted charge (stock items/explosive.tik's job)
+#   plunger      S_XS_THandlePlungerRUSred_Art_1   the Nebelwerfer plunger, handle UP, in the same highlight texture:
+#                                       the smart object's ready state (stock miscobj/detonator.tik's job)
+#   plunger_down S_XS_THandlePlungerRUS_down_Art_0 the same plunger pushed (its own texture XYhs): the used state
+# The level has no other art for them (no textured handle-up plunger, no textured charge marker). The highlight is
+# drawn as the stock pulsating TNT is (additive, rgbGen wave sin 0.25 0.25 0 0.75) with the texture tinted red
+# ("...RUSred") [PROV: EA's run-time tint and pulse are not decoded]. The meshes keep the record's local axes (entity
+# angles = ( 0 <record yaw> 0 ): the level's world transform has no rotation) at the world scale, origin = the record's.
+OBJECTS = {"charge_mark": ("explosives_csa_Art_1", 1), "charge": ("explosives_mesh_Art_0", 0),
+           "plunger": ("S_XS_THandlePlungerRUSred_Art_1", 1), "plunger_down": ("S_XS_THandlePlungerRUS_down_Art_0", 0)}
+OBJECT_BONE_TIK = "items/item_25_healthbox.tik"     # only its one-bone skeleton block is borrowed (bone Box01)
+
+
+def _ghost(im):
+    """the CSA highlight texture tinted red and premultiplied by its alpha (drawn additively)"""
+    rgba = bytearray(im["rgba"])
+    for i in range(0, len(rgba), 4):
+        a = rgba[i + 3] / 255.0
+        g = (rgba[i] + rgba[i + 1] + rgba[i + 2]) / 3.0 * a
+        rgba[i], rgba[i + 1], rgba[i + 2], rgba[i + 3] = int(min(255, g * 1.5)), int(g * 0.25), int(g * 0.2), 255
+    return dict(im, rgba=bytes(rgba))
+
+
+def _build_objects(stream, level, mohaa_base, files, lines, log):
+    S = _sob_store(stream)
+    tt = effective_file(mohaa_base, "models/" + OBJECT_BONE_TIK)
+    if not tt:
+        log("eaprops: objects: stock %s missing" % OBJECT_BONE_TIK)
+        return 0
+    tt = tt.decode("latin-1")
+    path = re.search(r"(?im)^\s*path\s+(\S+)", tt).group(1)
+    skn = re.search(r"(?im)^\s*skelmodel\s+(\S+)", tt).group(1)
+    sk = effective_file(mohaa_base, path + "/" + skn)
+    bb, bn = skd_bones(sk) if sk else (None, None)
+    if not bn:
+        log("eaprops: objects: no bone block in %s" % skn)
+        return 0
+    bone = bn[0]
+    fr = ((0.0, 0.0, 0.0), axes((0.0, 0.0, 0.0)))
+    mdir = "models/miscobj/ea_%s" % level
+    sp = "scripts/ea_%s_props.shader" % level
+    done = 0
+    for kind, (part, ghost) in sorted(OBJECTS.items()):
+        ms = [m for m in (S.mesh(part) or []) if m["tris"]] if part in S.models else []
+        if not ms:
+            log("eaprops: object %s: no mesh %s" % (kind, part))
+            continue
+        pm = {"meshes": [(m["pos"], m["uv"], m["tris"], (m["tex"] or "").split("+")[0]) for m in ms], "skin": None}
+        surfs = surfaces_for(pm, range(len(ms)), lambda k, j, p: (p[0] * WORLD_SCALE, p[1] * WORLD_SCALE,
+                                                                  p[2] * WORLD_SCALE),
+                             lambda k, j: (0, fr, 1.0), "ob")
+        stem = "ob_%s" % kind
+        files["%s/%s.skd" % (mdir, stem)] = write_skd("ea_" + stem, bb, len(bn), [(x[0], x[1], x[2]) for x in surfs])
+        allv = [v[0] for x in surfs for v in x[1]]
+        lo = tuple(min(v[i] for v in allv) for i in range(3))
+        hi = tuple(max(v[i] for v in allv) for i in range(3))
+        ch = local_channels([bone], {bone: None}, {bone: fr}, 1.0)
+        files["%s/%s.skc" % (mdir, stem)] = write_skc(0.05, [bone + " pos", bone + " rot"], [ch], (lo, hi),
+                                                       math.sqrt(max(_dot(lo, lo), _dot(hi, hi))))
+        keys = sorted({x[3] for x in surfs if x[3]})
+        texs = _shapes(stream, set(keys))
+        pre = "ea_%s_ob%s" % (level, "g" if ghost else "")
+        shtxt, sl = [], []
+        for key in keys:
+            sname = "%s_%s" % (pre, _pk_name(key))
+            if key in texs and sname.encode() not in files.get(sp, b""):
+                tname = "textures/ea_%s_props/ob%s_%s.tga" % (level, "g" if ghost else "", _pk_name(key))
+                if ghost:
+                    files[tname] = _tga(_ghost(texs[key]))
+                    shtxt.append("%s\n{\n\tcull none\n\tsurfaceparm nolightmap\n\t{\n\t\tmap %s\n"
+                                 "\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen wave sin 0.25 0.25 0 0.75\n\t}\n}\n"
+                                 % (sname, tname))
+                else:
+                    files[tname] = _tga(texs[key])
+                    cut = min(texs[key]["rgba"][3::4]) < 250
+                    shtxt.append("%s\n{\n\tcull none\n\t{\n\t\tmap %s\n%s\t\trgbGen lightingSpherical\n\t}\n}\n" % (
+                        sname, tname, "\t\talphaFunc GE128\n" if cut else ""))
+        if shtxt:
+            files[sp] = files.get(sp, b"") + ("\n" + "\n".join(shtxt)).encode()
+        seen = set()
+        for x in surfs:
+            if x[0] not in seen and x[3] in texs:
+                seen.add(x[0])
+                sl.append("\tsurface %s shader %s_%s" % (x[0], pre, _pk_name(x[3])))
+        t = ("TIKI\n// GENERATED on this PC by the European Assault converter: the level's own %s\nsetup\n{\n"
+             "\tscale 1.0\n\tpath %s\n\tskelmodel %s.skd\n%s\n}\n\ninit\n{\n\tserver\n\t{\n\t\tclassname animate\n"
+             "\t}\n}\n\nanimations\n{\n\tidle %s.skc\n}\n" % (part, mdir, stem, "\n".join(sl), stem))
+        name = "models/miscobj/ea_%s_%s.tik" % (level, stem)
+        files[name] = t.encode("latin-1")
+        lines.append('\tlevel.ea_obj_tik["%s"] = "%s"' % (kind, name))
+        log("eaprops: object %s -> %s (%s, %d surfaces, textures %s)" % (kind, name, part, len(surfs), keys))
         done = 1
     return done
 

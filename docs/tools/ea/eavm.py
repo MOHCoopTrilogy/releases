@@ -620,6 +620,13 @@ def build(db, X, spot, ground, text, lines, log=print):
             # 0.7.6: where the original holds the charge / plunger (the record's own height, not the floor under
             # it): the marker the player looks for goes here
             L(f"\tlevel.ea_lo_opos[{n}] = {P(X(r.pos))}")
+        if r.cls == "DemoCharge" and len(r.w) > 42:
+            # [standins round 6] the charge's own sounds (Audio.ubr events, eapack.sounddefs decodes them): word 40 =
+            # the plant (scr.abk #351), 41 = the fuse tick (#340), 42 = its blast (only the comm-tower / ammo-dump
+            # charges have one: scr.abk #82-#85, #146-#148; the railgun's three count up to the gun's own blast package)
+            for k, nm in ((40, "plant"), (41, "tick"), (42, "blast")):
+                if r.u(k):
+                    L(f'\tlevel.ea_lo_snd["{n}_{nm}"] = "{r.u(k):08x}"')
         L(f"\tlevel.ea_lo_yaw[{n}] = {r.yaw:.0f}")
         if r.cls in TRIGGERS + ("DemoCharge", "SoundMusicTrigger"):
             k, rad, hx, hy, hz = shape(r, X)
