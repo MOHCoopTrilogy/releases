@@ -1,0 +1,158 @@
+{
+ "_doc": "fire-smooth round 6: the 1_11 GABLE (RoofFire_01 x3 on the rafters, ea_fx 8/9/10) from the xemu reference's own spot (corners_before eye 348 -1811 -467). EA = the converted EA system + disc texture in our engine; NEW = our beam fire (coop_fire_beam) under the RoofFire package names (test pak, gen_eafire_tiks.py --ea-ab). Private client only.",
+ "loadwait": 110,
+ "postload": 10,
+ "variants": {
+  "EA": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipBlend 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1"
+   ]
+  }
+ },
+ "pre": [
+  "set r_hzmSpriteSoftPer 1",
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set coop_eaCamNoTrig 1",
+  "set coop_eaCamNoWake 1"
+ ],
+ "playback": [
+  "set r_hzmSpriteSoftPer 1"
+ ],
+ "shots": [
+  {
+   "name": "y20",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 20,
+    "dist": 200,
+    "h": -30,
+    "look_h": 40,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 70"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y50",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 50,
+    "dist": 200,
+    "h": -30,
+    "look_h": 40,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 70"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y80",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 80,
+    "dist": 200,
+    "h": -30,
+    "look_h": 40,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 70"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y230",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 230,
+    "dist": 200,
+    "h": -30,
+    "look_h": 40,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 70"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y260",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 260,
+    "dist": 200,
+    "h": -30,
+    "look_h": 40,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 70"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  }
+ ]
+}

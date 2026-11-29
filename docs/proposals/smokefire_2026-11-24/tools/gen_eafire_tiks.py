@@ -33,6 +33,11 @@ BASE_EMIT = os.path.join(FX, "pak", "models", "emitters")
 FL = " ".join("textures/coop_fx/ea/flame%02d.tga" % i for i in range(0, 32, 2))
 FLW = " ".join("textures/coop_fx/ea/flamew%02d.tga" % i for i in range(0, 32, 2))
 FLT = " ".join("textures/coop_fx/ea/flamet%02d.tga" % i for i in range(0, 32, 2))
+# [round 6] NATIVE tall tongues (128x256 since round 10, spritescale 0.125 = EA's 16x32 world size; a real Mantaflow flame, mk_flametongue.py -> gen_eafire_tex.py tongue): EA's
+# beam / roof-edge fire draws its 16x32 cut of the flame sheet; ours is the same shape at 4x the resolution, every frame
+# drawn tall (never a stretched square). 32 frames = 1.07 s of the simulation at its own 30 fps, cross-faded into a loop
+FLN_N = 32
+FLN = " ".join("textures/coop_fx/ea/flamen%02d.tga" % i for i in range(FLN_N))
 
 
 def _sh(name, stage, blend, scale, soft, alt=False):
@@ -53,7 +58,7 @@ def shaders():
          "// [smoke&fire fire-smooth] the European Assault fire recipe on our own textures (gen_eafire_tex.py).\n"
          "// spritescale makes one scale unit the world size EA's own sprite had (flame 32 px, glow 32 px, puff 64 px).\n\n"]
     for sw, fps in sorted(USED_FPS):
-        frames, sc = {"": (FL, "0.5"), "w": (FLW, "0.5"), "t": (FLT, "1")}[sw]
+        frames, sc = {"": (FL, "0.5"), "w": (FLW, "0.5"), "t": (FLT, "1"), "n": (FLN, "0.125")}[sw]
         s.append(_sh("cfxe_flame%s%d" % (sw, fps), "animMap %d %s" % (fps, frames), "a", sc, 12))
     s.append(_sh("cfxe_glow_a", "clampmap textures/coop_fx/ea/glow.tga", "a", "1", 8))
     s.append(_sh("cfxe_glow_b", "clampmap textures/coop_fx/ea/glow.tga", "b", "1", 8))
@@ -69,7 +74,7 @@ def shaders():
 def model_for(b, alt_smoke=False):
     tex, shape, fps = b["tex"], b.get("force_shape") or b["shape"], None
     if tex == "285a1ff7":                                   # the flame sheet
-        sw = {"32x32": "", "32x16": "w", "64x32": "w", "16x32": "t", "32x64": "t"}.get(shape, "")
+        sw = {"32x32": "", "32x16": "w", "64x32": "w", "16x32": "t", "32x64": "t", "n": "n"}.get(shape, "")
         fps = int(round(float(b.get("fps", 30))))
         USED_FPS.add((sw, fps))
         return "cfxe_flame%s%d.spr" % (sw, fps)
@@ -227,7 +232,7 @@ def extra_blocks(src):
     return out
 
 
-def tik(dst, note, blocks, keep_from=None, light=None, skel="dummy3.skd", head=None):
+def tik(dst, note, blocks, keep_from=None, light=None, skel="dummy3.skd", head=None, out=None):
     parts = list(blocks)
     if keep_from:
         for txt, nm in extra_blocks(keep_from):
@@ -255,8 +260,9 @@ def tik(dst, note, blocks, keep_from=None, light=None, skel="dummy3.skd", head=N
         sv = re.search(r"server\s*\{.*?\n\t\}", head, re.S)
         if sv:
             txt = re.sub(r"server\s*\{.*?\n\t\}", lambda m: sv.group(0), txt, count=1, flags=re.S)
-    os.makedirs(os.path.join(OUT, "models", "emitters"), exist_ok=True)
-    open(os.path.join(OUT, "models", "emitters", dst), "w", encoding="utf-8", newline="\n").write(txt)
+    out = out or OUT
+    os.makedirs(os.path.join(out, "models", "emitters"), exist_ok=True)
+    open(os.path.join(out, "models", "emitters", dst), "w", encoding="utf-8", newline="\n").write(txt)
     print("gen_eafire_tiks:", dst, len(parts), "emitters")
 
 
@@ -313,6 +319,22 @@ def wreck(lo=False):
             block("tankfire", "e3", "sm", yup=True, rate=0.5 * r, spread=1.3),
             # the building-fire body (StrawRoofFireA flames) so a wreck burns like the roofs the user rates "top tier"
             block("strawrooffirea", "e2", "fl1", rate=0.35 * r, size=0.7, spread=0.35, lift=24)]
+
+
+def fire_beam(rate=1.0, size=1.0, length=1.0):
+    """[round 6] the BEAM / roof-edge fire = EA RUS1_RoofFire_01 (the burning gable of 1_11 the user rates "top tier"):
+    120 small tall tongues a second, 0.8 s each, born along an 80 u LINE on the entity's own up axis (offsetalongaxis z
+    -40..+40) and shrinking as they rise. Place it with the beam's angles (pitch / roll turn the line onto the beam; EA's
+    gable rafters are pitch -33); the tongues are camera-facing sprites, so they always stand upright.
+    length scales the line (and the rate with it, so the tongue density per unit of beam stays EA's)."""
+    b, nm = block("rooffire", "e0", "fl", rate=rate * length, size=size, shape="n")
+    # the emit line follows the ENTITY's angles (smokefire-eng cgame `convfx entityaxis`; without it a tagless
+    # emitter's offsetalongaxis is world-aligned and the line stands vertical whatever the beam's angles - eag3 probe)
+    b = b.replace("\t\t\tconvfx preroll", "\t\t\tconvfx entityaxis\n\t\t\tconvfx preroll")
+    if length != 1.0:
+        b = re.sub(r"(offsetalongaxis range \S+ \S+ range \S+ \S+ range )(\S+) (\S+)",
+                   lambda m: m.group(1) + "%.4g %.4g" % (float(m.group(2)) * length, float(m.group(3)) * length), b)
+    return [(b, nm)]
 
 
 # ------------------------------------------------------------------------------------------- every other mod fire / smoke
@@ -390,7 +412,21 @@ def body_fire(k=1.0, rate=0.8):     # k 1 = the small fire size: 18-44 u tongues
             block("strawrooffired", "e1", "sm", rate=0.08, size=0.5, spread=0.15)]
 
 
+def ea_ab(out, size=1.0, rate=1.0):
+    """TEST ONLY (never in pak_fire): our beam fire under the converted 1_11 RoofFire package names, so the A/B on
+    coop_ea_1_11 draws ours on the very gable the xemu reference shows (a later pak replaces the converted tik)"""
+    for k in (1, 2, 3):
+        tik("ea_1_11_rus1_rooffire_%02d_1.tik" % k, "A/B: coop_fire_beam under the EA RoofFire_%02d name" % k,
+            fire_beam(rate=rate, size=size), out=out)
+
+
 def main():
+    import sys
+    if "--ea-ab" in sys.argv:
+        i = sys.argv.index("--ea-ab")
+        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 4]])
+    tik("coop_fire_beam.tik", "beam / roof-edge fire = EA RoofFire_01 (a line of tall tongues; angles = the beam)",
+        fire_beam())
     tik("coop_fire_s.tik", "small fire = EA SmallFire_03", fire_s(), "coop_fire_s.tik")
     tik("coop_fire_m.tik", "medium fire = EA SmallFire_03 x1.6", fire_m(), "coop_fire_m.tik")
     tik("coop_fire_l.tik", "large fire = EA StrawRoofFireA (footprint x0.45)", fire_l(), "coop_fire_l.tik")

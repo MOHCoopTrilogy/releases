@@ -47,7 +47,9 @@ def log(*x):
 
 
 def main():
-    dem = sorted(glob.glob(os.path.join(MAINTT, "demos", "%s_%s.dm*" % (tag, variant))), key=os.path.getmtime)
+    # the demo itself is <name>.dm_<protocol>; <name>.dmi / .animtab are side files written after it (the newest
+    # file used to be taken, so the .dmi was the one kept)
+    dem = sorted(glob.glob(os.path.join(MAINTT, "demos", "%s_%s.dm_*" % (tag, variant))), key=os.path.getmtime)
     if not dem:
         sys.exit("no demo %s_%s in %s" % (tag, variant, os.path.join(MAINTT, "demos")))
     demo = os.path.basename(dem[-1])
@@ -64,7 +66,10 @@ def main():
     shutil.rmtree(os.path.join(MAINTT, "videos"), ignore_errors=True)
     sets = cfg.get("pre", []) + V.get("sets", []) + cfg.get("playback", [])
     L = ["set cg_draw2d 0", "set cg_drawviewmodel 0", "set ui_hud 0", "set cg_drawhud 0", "set cg_effectdetail 1",
-         "set ui_crosshair 0", "set cl_aviFrameRate %d" % FPS, "set cl_aviMotionJpeg 1"] + sets + [
+         "set ui_crosshair 0", "set cl_aviFrameRate %d" % FPS, "set cl_aviMotionJpeg 1",
+         # [round 10] keep the MJPEG AVI (cl_aviMp4 1 = the engine's own veryfast crf-20 H.264, which halved the fire's
+         # edge sharpness: crisp 0.38 live vs 0.20 in that MP4, bug-11690) at JPEG quality 98; encoded below at crf 12
+         "set cl_aviMp4 0", "set r_aviMotionJpegQuality 98"] + sets + [
         "demo %s" % name, "wait 200", "video %s" % name]
     boot = ["set in_joystick 0", "set in_gamepad 0", "set in_mouse 0", "set in_nograb 1", "set s_volume 0",
             "set s_musicvolume 0", "set s_ambientvolume 0", "set developer 1"]
@@ -86,7 +91,8 @@ def main():
         while time.time() - t0 < 60 + SECS * 12:
             if cl.proc.poll() is not None:
                 break
-            sz = sum(os.path.getsize(f) for f in glob.glob(os.path.join(vids, "*.avi"))) if os.path.isdir(vids) else 0
+            # (this engine build may write the capture as .mp4 instead of .avi - watch both)
+            sz = sum(os.path.getsize(f) for f in glob.glob(os.path.join(vids, "*.avi")) + glob.glob(os.path.join(vids, "*.mp4"))) if os.path.isdir(vids) else 0
             # the demo ended (the AVI stopped growing for 8 s after it started) -> done
             still = still + 1 if (sz == last and sz > 0) else 0
             last = sz
@@ -98,14 +104,15 @@ def main():
             cl.proc.kill()
         cl.close()
     os.makedirs(OUT, exist_ok=True)
-    for f in glob.glob(os.path.join(vids, "*.avi")):
-        dst = os.path.join(OUT, os.path.basename(f))
+    for f in glob.glob(os.path.join(vids, "*.avi")) + glob.glob(os.path.join(vids, "*.mp4")):
+        dst = os.path.join(OUT, os.path.basename(f)[:-4] + "_raw" + f[-4:])
         shutil.move(f, dst)
-        mp4 = dst[:-4] + ".mp4"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", dst, "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+        mp4 = dst[:-8] + ".mp4"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", dst, "-c:v", "libx264", "-preset", "slow", "-crf", "12",
                         "-pix_fmt", "yuv420p", "-r", str(FPS), "-threads", "2", mp4])
         log("video", mp4)
-    shutil.copy2(dem[-1], os.path.join(OUT, demo))
+    for f in glob.glob(os.path.join(MAINTT, "demos", name + ".*")):
+        shutil.copy2(f, os.path.join(OUT, os.path.basename(f)))
     lg = os.path.join(MAINTT, "qconsole.log")
     if os.path.exists(lg):
         shutil.copyfile(lg, os.path.join(OUT, "playback_qconsole.log"))

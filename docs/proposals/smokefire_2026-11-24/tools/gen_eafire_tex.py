@@ -76,8 +76,11 @@ def smooth(e0, e1, x):
 # alpha -> rgb, measured on EA's flame (rgb mean per alpha band): 0.05-0.3 black, 0.3-0.6 (0.32 0.13 0.03),
 # 0.6-0.9 (0.68 0.50 0.22), 0.9-1 (0.94 0.92 0.62)
 RAMP_A = np.array([0.0, 0.22, 0.45, 0.75, 0.95, 1.0])
-RAMP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.32, 0.13, 0.03], [0.68, 0.50, 0.22], [0.94, 0.92, 0.62],
-                   [1.0, 0.97, 0.75]])
+RAMP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.32, 0.11, 0.02], [0.70, 0.40, 0.12], [0.96, 0.72, 0.32],
+                   [1.0, 0.80, 0.44]])
+# [round 7] the measured texture ramp, drawn additively in game, read YELLOWER than the xemu building fire (bright pixels
+# R/G 1.16 vs 1.34, G/B 1.60 vs 1.83, fire_ab_stats.py on the 1_11 gable): the mid and dense bands moved to orange
+# (round 9, beam fire at EA size: still R/G 1.16, G/B 1.71 where the tongues overlap - dense end down again)
 
 
 def ramp(a):
@@ -226,8 +229,74 @@ def build(out):
     print("wrote", T)
 
 
+# ------------------------------------------------------------------------------------------- native tall tongues
+# [round 6] a REAL flame: mk_flametongue.py renders a Mantaflow flame tongue as an intensity sequence (ortho side view,
+# 1:2 frame). Here: loop it (the last M frames cross-faded into the first M), crop to the flame's own column, turn the
+# intensity into alpha with a curve fitted to EA's 16x32 flame statistics, colour it by the EA alpha -> colour ramp and
+# write TONGUE_PX frames, drawn at EA's world size by spritescale (16 / width).
+TONGUE_PX = (128, 256)    # [round 10] 8x EA's 16x32 (Blender --px 256): crisp at close range; spritescale 0.125
+TONGUE_FIT = dict(k=5.0, g=0.85, crop=0.75)    # alpha = 1 - exp(-k * I^g); crop = kept share of the frame width
+
+
+def tongue_frames(src, n=32, m=8, k=None, g=None, crop=None):
+    k = TONGUE_FIT["k"] if k is None else k
+    g = TONGUE_FIT["g"] if g is None else g
+    crop = TONGUE_FIT["crop"] if crop is None else crop
+    fs = sorted(f for f in os.listdir(src) if f.endswith(".png"))
+    seq = [np.asarray(Image.open(os.path.join(src, f)), np.float64) / 65535.0 for f in fs[:n + m]]
+    assert len(seq) == n + m, (src, len(seq))
+    loop = []
+    for i in range(n):
+        if i < m:
+            w = (i + 0.5) / m
+            loop.append(w * seq[i] + (1 - w) * seq[n + i])
+        else:
+            loop.append(seq[i])
+    A = np.stack(loop)
+    H, W = A.shape[1:]
+    cw = int(round(W * crop / 2)) * 2
+    x0 = (W - cw) // 2
+    A = A[:, :, x0:x0 + cw]
+    out = []
+    for f in A:
+        im = Image.fromarray(f.astype(np.float32), "F").resize(TONGUE_PX, Image.LANCZOS)
+        I = np.clip(np.asarray(im, np.float64), 0, None)
+        out.append(0.98 * (1.0 - np.exp(-k * I ** g)))
+    return np.stack(out)
+
+
+def tongue_build(srcs, out):
+    """srcs: one render folder (or several, comma separated: frames alternate between the tongues)"""
+    T = os.path.join(out, "textures", "coop_fx", "ea")
+    seqs = [tongue_frames(s_) for s_ in srcs.split(",")]
+    for i in range(seqs[0].shape[0]):
+        write_tga(os.path.join(T, "flamen%02d.tga" % i), rgba_flame(seqs[0][i]))
+    print("tongue: wrote", seqs[0].shape[0], "frames", TONGUE_PX, "to", T)
+
+
 def main():
     cmd = sys.argv[1]
+    if cmd == "tongue":
+        tongue_build(sys.argv[2], sys.argv[3])
+        return
+    if cmd == "tonguefit":
+        # fit k, g, crop to EA's 16x32 flame (a local .npy of the player's own converted frames, never shipped)
+        ea = np.load(sys.argv[3])
+        se = stats(ea)
+        show("EA 16x32", se)
+        best = None
+        for kk in (1.2, 1.8, 2.6, 3.6, 5.0):
+            for gg in (0.6, 0.85, 1.1, 1.4):
+                for cc in (0.4, 0.5, 0.62, 0.75):
+                    a = tongue_frames(sys.argv[2], k=kk, g=gg, crop=cc)
+                    so = stats(np.concatenate([np.zeros(a.shape + (3,)), a[..., None]], -1))
+                    e = (abs(so["cov"] - se["cov"]) * 4 + np.abs(np.array(so["a_pct"]) - se["a_pct"]).sum()
+                         + np.abs(so["cols"] - se["cols"]).sum() * 0.7 + np.abs(so["rows"] - se["rows"]).sum() * 0.5)
+                    if best is None or e < best[0]:
+                        best = (e, kk, gg, cc, so)
+        print("best k %.2f g %.2f crop %.2f err %.3f" % (best[1], best[2], best[3], best[0]))
+        show("ours", best[4])
+        return
     if cmd == "build":
         build(sys.argv[2])
     elif cmd == "compare":

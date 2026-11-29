@@ -712,6 +712,42 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
   (2) crisper, smaller tongues at distance (the tall cut stretches a 64 px frame - make native 32x64 frames);
   (3) re-check flicker amplitude; (4) the user's blind A/B. Burning man flames read faint at 280 u - review on
   burning.scr's own test (scene_burn_p1). The day test (it1) also showed additive fire washes out on bright maps.
+- **Rounds 6-10 (2026-11-24/29) - like-for-like on the REAL gable** (`coop_ea_1_11`, the xemu reference's own A-frame:
+  ea_fx 8/9/10 = RUS1_RoofFire_01 x3 on the rafters, pitch -33 / -35.5). Scenes `scene_eagable1..3.json` (camera yaw 75,
+  dist 200, h -10, fov 70: the A with the beam-end flame to its right, as in xemu); runner `ab_round.sh <tag> <scene>
+  <variants>` (one variant per launch: sf_run wipes the demos folder); numbers `fire_ab_stats.py` (tongue count / width /
+  gap / fill / crisp / brightness / R/G, G/B + the motion stats, sizes relative to the fire's height); media
+  `firesmooth/it6..it10_gable_xemu_vs_ours.mp4`, runs `eag1..eag7`, probes `eagp`, `eagp2`.
+  - **Root cause of "columns, not tongues on the beams" (bug-11686):** a tagless originemitter's offsetalongaxis /
+    randvelaxis IGNORE the entity's angles (identity tag_axis) - every converted EA fire's emit line stood world-vertical.
+    Engine fix `convfx entityaxis` (smokefire-eng **cf3ad30d**, cgame only, merges clean with volsmoke-eng). With it,
+    EA's own system draws on the rafters exactly as xemu does (eag4 EA vs EAX stills). **Converter hand-off:** eafx.py
+    should emit `convfx entityaxis` in every placed fire package; the 1_11 `fire_tune` (size 2.5x, colour 1.6, alpha 1.5)
+    was tuned against the vertical columns and needs re-checking after.
+  - **Built:** `coop_fire_beam.tik` = RoofFire_01 verbatim (120 tall tongues/s, 0.8 s, 80 u line on the entity's up axis,
+    entityaxis) on NATIVE tall frames `flamen00..31` (128x256): a real Mantaflow flame (`mk_flametongue.py`, Blender 5.1
+    GPL tool, output ours, no third-party art) looped + cut by `gen_eafire_tex.py tongue` (alpha curve fitted to EA's
+    16x32 sheet with `tonguefit`: coverage 0.208 vs 0.221, edge gradient 0.119 vs 0.120). Ramp moved to orange (all
+    fire frames). `gen_eafire_tiks.py --ea-ab <dir> [size rate]` writes the TEST-only override tiks (never in pak_fire).
+    Numbers added to `ea_1_11_fire_decoded.json`: rooffire, strawrooffirec (`ea_add_decoded.py`).
+  - **Round 10 numbers** (xemu / EA system+entityaxis in ours / OURS size 1.0): tongues per row 6.36 / 5.27 / 5.39;
+    tongue width 0.024 / 0.056 / 0.048; gap 0.047 / 0.122 / 0.106; fill 0.154 / 0.161 / 0.134; crisp 0.77 / 0.32 / 0.39;
+    core luma 159 / 147 / 140; R/G 1.34 / 1.12 / 1.19; G/B 1.83 / 1.48 / 1.88; flicker amp 0.066 / 0.055 / 0.052;
+    step 1.50 / 1.51 / 1.60; pops 0. Ours now tracks or beats EA's own system in our engine on every measure.
+  - **Honest status:** the structure is right (flames hug the rafters, separate tongues, EA's colour), NOT yet a mirror:
+    xemu's tongues are half as wide and twice as crisp, with finer fibrous detail, and a bit more orange. EA's own
+    system in our engine has the same gap, so it is partly rendering / framing (our A sits closer: 490 px vs 368 px
+    tall, so every sprite is magnified 1.3x; the xemu camera spot is not reproduced - see the probes). Video capture is
+    now MJPEG q98 -> crf 12 (cl_aviMp4 0; bug-11690), so the numbers are not codec-limited.
+  - **Next, in order:** (1) frame-match the camera (xemu A = 368 px; try dist ~260 on yaw 75 with an occluding wall in
+    front, or find the snapshot's position); (2) thinner, crisper tongues: crop the Blender frame narrower (TONGUE_FIT
+    crop 0.75 -> ~0.55), less source wobble, 2-3 tongue variants (mk_flametongue --var B/C) mixed per particle, and a
+    contrastier alpha knee; (3) R/G to 1.34 (ramp dense end G -10 %); (4) flicker amplitude +25 %; (5) then roll the
+    tall frames + entityaxis lines into fire_big / wreck / firespread (item 4 of the brief), the day washout (try a
+    premultiplied `GL_ONE GL_ONE_MINUS_SRC_ALPHA` flame on day maps), and the burning man (torso = a short vertical
+    `fire_beam` line). None of those is started.
+  - **Explosions agent:** interface unchanged (`block()` / `fire_big()` / `fire_s()`); new `fire_beam(rate, size,
+    length)`; shape `"n"` = the native tall frames at spritescale 0.125.
 - Not done: gfx_flip_gate.json (nothing built for the user's game); `pak_fire` is staged only (not in the mod pak,
   not deployed); OPEN.md not updated (over its ceiling; this section is the status).
 - **Phase 2 hand-off:** adopt the shared fire by calling `gen_eafire_tiks.block()` / `fire_big()` / `fire_s()` for

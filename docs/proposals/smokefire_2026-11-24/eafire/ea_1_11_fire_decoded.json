@@ -492,5 +492,62 @@
    "convfx preroll": "",
    "fps": 51.76
   }
+ },
+ "rooffire": {
+  "e0": {
+   "spawnrate": "120",
+   "tex": "285a1ff7",
+   "shape": "16x32",
+   "blend": "a",
+   "fps": 30.45,
+   "color": "0.8516 0.6133 0.3848",
+   "alpha": "0.6667",
+   "life": "0.809",
+   "scalemin": "0.8277",
+   "scalemax": "2.3853",
+   "scalerate": "-0.9104",
+   "offsetalongaxis": "range -5.28 10.2287 range -6.24 11.2677 range -40.672 79.6367",
+   "randvelaxis": "0 2.3153 range 0.96 12.5155",
+   "accel": "0 0 29.3665",
+   "angles": "0 0 range -28.5131 52.62",
+   "avelocity": "0 0 range -12.9601 25.6213",
+   "fadein": "0.594",
+   "fadedelay": "0.6947",
+   "fade": "",
+   "convfx color": "0.8438 0.6172 0 1 1 1",
+   "convfx colorend": "0.5625 0.2344 0.0547 1 0.6016 0.4844",
+   "convfx alpha": "0 1 1 0.7342 0.8587",
+   "convfx dist": "48 96 5568 5568.0051",
+   "convfx emit": "30 4",
+   "convfx preroll": ""
+  }
+ },
+ "strawrooffirec": {
+  "e0": {
+   "spawnrate": "30",
+   "tex": "285a1ff7",
+   "shape": "32x32",
+   "blend": "a",
+   "fps": 31.06,
+   "color": "0.8516 0.6133 0.3848",
+   "alpha": "0.6667",
+   "life": "0.529",
+   "scalemin": "0.4138",
+   "scalemax": "1.8709",
+   "scalerate": "-1.3106",
+   "offsetalongaxis": "range -4.32 8.16 range -29.6696 51.7223 0",
+   "randvelaxis": "0 range 0 16.1092 range 0 2.88",
+   "angles": "0 0 range -28.5131 52.62",
+   "avelocity": "0 0 range -12.9601 25.6213",
+   "fadein": "0.2753",
+   "fadedelay": "0.2753",
+   "fade": "",
+   "convfx color": "0.8438 0.6172 0 1 1 1",
+   "convfx colorend": "0.5625 0.2344 0.0547 1 0.6016 0.4844",
+   "convfx alpha": "0 1 1 0.5204 0.5204",
+   "convfx dist": "48 96 5568 5568.0051",
+   "convfx emit": "7.5 4",
+   "convfx preroll": ""
+  }
  }
 }

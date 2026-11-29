@@ -748,10 +748,10 @@ bursts at the world origin.
 **A `script_model` carrier renders a tik's `originemitter` blocks and NOTHING ELSE** (bug-2477).
 `sfx` blocks are recorded only while `LoadEffects` holds `m_pCurrentSfx`, and an `originspawn` in
 `init { client {} }` is visited once at registration with NO entity - so a one-shot burst on a carrier
-belongs in an animation's `enter` frame commands, as retail exp_flak_near does (bug-2507). An emitter
-follows the carrier's ANGLES only with `notagaxis`. Author counts for `cg_effectdetail 1.0`: the mod
-ships 1.0 against retail's 0.2, and `count`/`spawnrate` are multiplied by it, so x5-for-retail tiks
-are 5x too dense here (2477, 2507).
+belongs in an animation's `enter` frame commands, as retail exp_flak_near does (bug-2507). A tagless
+emitter's offsetalongaxis/randvelaxis IGNORE the carrier's angles (identity tag_axis; `notagaxis` no
+help): use `convfx entityaxis` (bug-11686). Counts scale by `cg_effectdetail` (mod 1.0, retail 0.2):
+x5-for-retail = 5x too dense (2477, 2507).
 
 **`playlocalsound <alias> 1` writes ONE FIELD, not a channel.** The loop branch of
 `Player::PlayLocalSound` sets `edict->s.loopSound` (`player.cpp:18183`), one int, so a second local loop on the same entity **silently overwrites the first**, and
