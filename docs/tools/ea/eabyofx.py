@@ -16,8 +16,12 @@ Decoded 2026-11-29 from the user's own Xbox USA disc (1_11; scratch H:\\hzm_work
       weapon names a flash mesh; muzzleNPC_Art_0's texture is fully transparent (16x16, alpha 0) and nothing on 1_11
       references it (FIDELITY C89).
   DecalType (chunk records, class CRC32 "DecalType", the eadefs layout): Name e9915eb8 (CRC32), width f54de50f / height
-      8c1a452f (m), texture d41b234d (a texture chunk id, eafx.parse). 30b1419e / 5b02bb49 / 970fc046 not read [PROV:
-      a count or life; a max / min random scale].
+      8c1a452f (m), texture d41b234d (a texture chunk id, eafx.parse). [r8b, DEFAULT.XBE: field handler 0xab800 -> struct
+      +0x10..+0x20, decal placement 0xaad50] 970fc046 / 5b02bb49 = the min / max of a random scale (0xab07e: size =
+      width / height x random(min, max)); 30b1419e = a random spin in degrees (0xab013: random(-A, +A)); 7ab84f80 /
+      94c51280 (absent here, default 1) = the texture's cells across / down (a random cell). NO life: a placed decal
+      (0x44 bytes: 4 corners + uvs + next) has no time and is drawn at full alpha until the pool of 100 (manager +0x120)
+      is full, when the oldest decal of the type with the most decals goes (0xaa8b3) - as MOHAA's never-fading holes.
   The .cdb type table (sec8; header word 7 = 12 entries of 16 bytes; flconvert's footstep surfaces come from it):
       +6 u16 engine surface, +8 the impact decal (a DecalType Name, 0 = none), +12 the impact particle (RUS_Wood01,
       RUS_Stone02, RUS_Spark02, RUS_Sand01, RUS_Concrete01, RUS_Snow01 by CRC32).
@@ -58,6 +62,7 @@ BLOOD = ("blood_splat", "blood_splat2")      # the bullet-hit blood marks (bh_hu
 GRENADE_FX = ("grenexp_base", "grenexp_snow", "grenexp_water")
 
 F_NAME, F_W, F_H, F_TEX = 0xe9915eb8, 0xf54de50f, 0x8c1a452f, 0xd41b234d
+F_SMIN, F_SMAX = 0x970fc046, 0x5b02bb49      # DecalType random scale min / max (0x30b1419e = random spin, degrees)
 F_PW_FLASH, F_PW_NAME, F_EW_PFX = 0xefdceefd, 0xe1b3ec4f, 0x458c50d3
 
 
@@ -437,7 +442,9 @@ def build(L, level, mohaa_base, files, lines, log=print, db=None):
     for ident, fs in records(st, "DecalType"):
         nm, tx = _get(fs, F_NAME), _get(fs, F_TEX)
         if nm and tx:
-            decals[_u32(nm)] = {"w": _f32(_get(fs, F_W) or b""), "tex": _u32(tx), "id": ident}
+            sc = [_f32(_get(fs, f) or b"") for f in (F_SMIN, F_SMAX)]
+            decals[_u32(nm)] = {"w": _f32(_get(fs, F_W) or b""), "tex": _u32(tx), "id": ident,
+                                "s": (sc[0] + sc[1]) / 2.0 if all(sc) else 1.0}     # the mean of the random scale
     table, area = _cdb_types(L)
     pick, used = {}, set()
     for k, (dc, _pc) in sorted(table.items()):
@@ -467,12 +474,13 @@ def build(L, level, mohaa_base, files, lines, log=print, db=None):
                         break
         return dd["sh"]
 
-    fx.append("// impact marks: the decal the disc's collision type table names for the surface (width m -> radius)")
+    fx.append("// impact marks: the decal the disc's collision type table names for the surface (width m x the mean of its")
+    fx.append("// random scale -> radius); no life: the disc's decals never fade (a pool of 100 recycles the oldest)")
     for surf, (dc, a, k) in sorted(pick.items()):
         sh = dshader(dc)
         if not sh:
             continue
-        mult = decals[dc]["w"] * U / 2.0 / STOCK_RADIUS.get(surf, 2.0)
+        mult = decals[dc]["w"] * decals[dc]["s"] * U / 2.0 / STOCK_RADIUS.get(surf, 2.0)
         fx.append("decal bhole_%s %s %.3f" % (surf, sh, mult))
         summary["decal"] += 1
     # the one DecalType no collision type names: read as the blood mark [PROV: by its look, dark red-brown, 8 cm]
@@ -481,7 +489,7 @@ def build(L, level, mohaa_base, files, lines, log=print, db=None):
         for b in BLOOD:
             r = _decal_radius(mohaa_base, b)
             if r:
-                fx.append("decal %s %s %.3f" % (b, decals[left[0]]["sh"], decals[left[0]]["w"] * U / 2.0 / r))
+                fx.append("decal %s %s %.3f" % (b, decals[left[0]]["sh"], decals[left[0]]["w"] * decals[left[0]]["s"] * U / 2.0 / r))
                 summary["decal"] += 1
     elif left:
         log("eabyofx: %d decal types no surface names; blood stays stock" % len(left))
