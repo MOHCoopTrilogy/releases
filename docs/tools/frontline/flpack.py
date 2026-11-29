@@ -402,8 +402,14 @@ def _particles(L, X, lines, pfx, log, files=None, level=""):
     """[flfix2 round 20] Frontline's placed particle systems (.bpd section-3 kind 9, flscene.particle) -> level vars for
     the mission script: where, which STOCK MOHAA emitter stands in for it (fl_levels.json "particles": type -> model,
     chosen by the decoded colour, motion and size), when it starts and how long it stays. Nothing of the disc's
-    sprites is carried; the type is ours, from the decoded numbers."""
+    sprites is carried; the type is ours, from the decoded numbers.
+    [standins r8aa] two opt-in keys (fl_levels.json "particles"): "type" {rec: type} replaces the decoded type for a
+    record the colour / motion rule reads wrongly; "disc" [type, ...] = the types that draw as the disc's own system
+    (flpfx.build's placed twin, models/emitters/fl_<level>_pd<rec>.tik, built earlier in the same pack) instead of a
+    stock / generated stand-in - a twin that emits longer than one burst stops after its own emit duration."""
     rows = []
+    tover = {str(k): v for k, v in pfx.get("type", {}).items()}
+    disc_types = set(pfx.get("disc", []))
     for e in L.entities():
         p = flscene.particle(e)
         if p is None:
@@ -417,6 +423,7 @@ def _particles(L, X, lines, pfx, log, files=None, level=""):
             typ = "pall"            # sinks as well as rises: a low, wide smoke that hangs
         else:
             typ = "smoke"           # rises steadily
+        typ = tover.get(str(e["i"]), typ)
         rows.append((e, p, typ))
     by_typ = {}
     for _e, p, typ in rows:
@@ -426,7 +433,9 @@ def _particles(L, X, lines, pfx, log, files=None, level=""):
     for e, p, typ in rows:
         rec = e["i"]
         model = pfx["models"].get(typ)
-        if not model:
+        twin = f"models/emitters/fl_{level}_pd{rec}.tik"
+        twin = twin if (typ in disc_types and files is not None and twin in files) else None
+        if not model and not twin:
             continue
         n += 1
         q = X(e["pos"])
@@ -444,7 +453,16 @@ def _particles(L, X, lines, pfx, log, files=None, level=""):
         lines.append(f'\tlevel.fl_pfx_rec[{n}] = {rec}')
         lines.append(f'\tlevel.fl_pfx_type[{n}] = "{typ}"')
         gen = pfx.get("generate")
-        if gen and files is not None and typ in gen.get("sprites", {}):
+        if twin:
+            # [standins r8aa] the disc's own sprite and numbers (flpfx); the stock stand-in stays listed if there is one.
+            # A twin emitting longer than one burst is an origin emitter: the map removes it after fl_pfx_life, so that
+            # is its emit duration (the particles already out live on; only parent-linked temp models die with it)
+            if model:
+                lines.append(f'\tlevel.fl_pfx_stock[{n}] = "{model}"')
+            model = twin
+            if p["dur"] > 0.4:
+                life = f'{p["dur"]:.2f}'
+        elif gen and files is not None and typ in gen.get("sprites", {}):
             # [flfix2 round 22] the system's own emitter, sized / timed from the decode; the stock one stays listed
             rel = f"models/emitters/fl_{level}_pfx{rec}.tik"
             files[rel] = pfx_tik(dict(p, size_raw=p["size_raw"], rec=rec), typ, X, gen).encode("latin-1")
