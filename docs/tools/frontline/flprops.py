@@ -639,28 +639,41 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
 # units AFTER the tik scale (0.52), so the AI copies spawn it at scale 1 (flpack MUZZLE_BLOCK). Shader as the stock
 # muzmodel: additive by the texture's alpha, alpha from the spawn (the fade).
 MUZ_NPC = "muzzleNPC.msh"
+MUZ_PLAYER = "muzzlePlayer.msh"
 MUZ_STOCK = "fx/muzflash.tik"
 
 
 def muzzle_npc(L, level, mohaa_base, files, log=print):
     """-> the level's AI muzzle flash tik path, or None (stock flash: mesh or stock tik missing)"""
+    return _muzzle(L, level, mohaa_base, files, log, MUZ_NPC, "npc", "flmuz", "the AI keeps the stock flash")
+
+
+# [standins r8 2026-11-29] the PLAYER's flash: muzzlePlayer.msh (every Frontline level: one 0.2 m quad facing down the
+# barrel, the disc +y), built exactly as the AI one (stock flash skeleton, same 180-degree turn, additive). Drawn only on
+# the first-person view gun through the per-map table byofx() writes (the client's cgame swaps the stock flash).
+def muzzle_player(L, level, mohaa_base, files, log=print):
+    """-> the level's player muzzle flash tik path, or None"""
+    return _muzzle(L, level, mohaa_base, files, log, MUZ_PLAYER, "player", "flmuzp", "the player keeps the stock flash")
+
+
+def _muzzle(L, level, mohaa_base, files, log, msh, kind, label, fallback):
     global eaprops
     import eaprops as _ep
     import hashlib
     eaprops = _ep
-    if MUZ_NPC not in L.files:
-        log("flprops: %s not on this level; the AI keeps the stock flash" % MUZ_NPC)
+    if msh not in L.files:
+        log("flprops: %s not on this level; %s" % (msh, fallback))
         return None
     tik, bb, bn = _stock(mohaa_base, MUZ_STOCK)
     if not tik or not bn or "Box01" not in bn:
-        log("flprops: stock %s not found; the AI keeps the stock flash" % MUZ_STOCK)
+        log("flprops: stock %s not found; %s" % (MUZ_STOCK, fallback))
         return None
     scale = float(re.search(r"(?im)^\s*scale\s+([\d.]+)", tik).group(1))
     k = SCALE / scale
     tdir = "textures/fl_%s_props" % level
     pre = "fl_%s_muz" % level
     meshes, sh = [], []
-    for d in L.mesh(MUZ_NPC):
+    for d in L.mesh(msh):
         t = L.texture(d["tex"]) if d["tex"] else None
         if not d["tris"] or not t or t.get("rgba") is None:
             continue
@@ -674,13 +687,198 @@ def muzzle_npc(L, level, mohaa_base, files, log=print):
     if not meshes:
         return None
     ib, fr = bn.index("Box01"), ((0.0, 0.0, 0.0), eaprops.axes((0.0, 0.0, 0.0)))
-    ss = _surf_tris(meshes, "flmuz", lambda kk, j: (ib, fr, 1.0))
+    ss = _surf_tris(meshes, label, lambda kk, j: (ib, fr, 1.0))
     mdir = "models/fx/fl_%s" % level
-    files["%s/muzzle_npc.skd" % mdir] = eaprops.write_skd("fl_muzzle_npc", bb, len(bn), [s[:3] for s in ss])
-    _add_shaders(files, level, "\n".join(sh))
+    files["%s/muzzle_%s.skd" % (mdir, kind)] = eaprops.write_skd("fl_muzzle_" + kind, bb, len(bn), [s[:3] for s in ss])
+    if sh:
+        _add_shaders(files, level, "\n".join(sh))
     path = re.search(r"(?im)^\s*path\s+(\S+)", tik).group(1)
-    t = eaprops._retarget_tik(tik, mdir, "muzzle_npc.skd", _surf_lines(ss, pre), anim_path=path)
-    name = "models/fx/fl_%s_muzzle_npc.tik" % level
+    t = eaprops._retarget_tik(tik, mdir, "muzzle_%s.skd" % kind, _surf_lines(ss, pre), anim_path=path)
+    name = "models/fx/fl_%s_muzzle_%s.tik" % (level, kind)
     files[name] = t.encode("latin-1")
-    log("flprops: %s -> %s (%d surfaces)" % (MUZ_NPC, name, len(ss)))
+    log("flprops: %s -> %s (%d surfaces)" % (msh, name, len(ss)))
+    return name
+
+
+# [standins r8 2026-11-29] THE PER-MAP EFFECT TABLE fx/byo/coop_fl_<l>.fxmap (read by the client's cgame, engine
+# standins8-eng cg_hzm_byofx.c; a client without that engine or without this conversion ignores it / never has it, so
+# every other map and every other player keeps the stock look - a level pak cannot override a stock name, TRAPS T6).
+#
+# Decoded from the user's own disc (standins r8):
+#  * Impact decals: levelfile.lfc carries a 13-entry table of 48-byte records {u32 -> name.xsh, 2, f 0.1, 2, f 0.1, 2,
+#    f a, 2, f b, 2, f c, pad} two words after its count word (1_3: the last pad word is not 0); the entry index is the IMPACT CLASS a collision material carries
+#    (<l>_C.cdb material record +2 s16, -1 = no decal: every dirt material and the glass panes). 1_1: metal 7 / 9 dent,
+#    8 Puncture; wood Splintered_hole; rock 0 Divot_A, 2 Divot_B, 10 SpiderWeb, 3 / 13 none; dirt none.
+#    [PROV] 0.1 / 0.1 = the decal's width / height in metres and a..b its random scale (5-16 cm holes); c (10 s, 180 s
+#    for Bullethole) = its life - not applied (the engine's marks keep their own fade).
+#    MOHAA picks a bullet hole by the hit brush's SURFACE (bhole_<surf>); the converted collision carries the disc's
+#    footstep family per material (fl_levels "footsteps"), so each family takes the decal of the material class that
+#    covers the most collision area (several disc decals share one family: FIDELITY S14).
+#  * The Panzerschreck rocket's light (bpd section 5 template a2401755: radius w11 hi / 16 = 10 m, 30 steps, playback
+#    byte 0x70 = 2 ping-pong, xBGR colours, f32 intensities) -> entlight on the rocket stub; the blast flash (template
+#    9bce1511, native user 0x970ce, 8.06 m, 15 steps once, white to orange) -> fxlight on the bazooka explosion effect.
+#    [PROV] the step time (1/30 s: the game's frame) and that 9bce1511 is the rocket's blast.
+# The flash lines: the player's own (first-person) view gun shows muzzlePlayer.msh; the same guns seen by the other
+# players show the soldiers' muzzleNPC.msh (the disc has no third-person player flash). One flash per shot as in
+# flpack._disc_flash; the stock corona_util glows are dropped. Guns = the disc guns pak bodies (models/weapons/byo/*_fl).
+DECAL_FAMILY = {"rock": "stone", "dirt": "dirt", "metal": "metal", "wood": "wood", "glass": "glass", "gravel": "gravel"}
+STOCK_HOLE_DIAMETER = {"metal": 3.5}           # CG_MakeBulletHole: radius 2 (metal 1.75), the mark spans 2 x radius
+ROCKET_STUB = "models/projectiles/byo/bazookashell_fl"
+LIGHT_ROCKET, LIGHT_BLAST = 0xa2401755, 0x9bce1511
+LIGHT_STEP_S = 1.0 / 30.0                      # [PROV]
+
+
+def _decal_table(L):
+    """-> [(name.xsh, w, h, a, b, c)] in impact-class order, or []"""
+    d = L.files.get("levelfile.lfc")
+    if not d:
+        return []
+
+    def name_at(o):
+        if not (0 <= o < len(d)):
+            return None
+        e = d.find(b"\0", o)
+        n = d[o:e].decode("latin-1", "replace") if e > o else ""
+        return n if n.lower().endswith(".xsh") and n.isprintable() else None
+    best = []
+    p = 0
+    while p + 48 <= len(d):
+        run, q = [], p
+        while q + 48 <= len(d):
+            w = struct.unpack_from("<12I", d, q)
+            n = name_at(w[0])
+            if not n or w[1] != 2 or w[3] != 2 or w[5] != 2 or w[7] != 2 or w[9] != 2:
+                break
+            f = struct.unpack_from("<12f", d, q)
+            run.append((n, f[2], f[4], f[6], f[8], f[10]))
+            q += 48
+        if len(run) > len(best) and struct.unpack_from("<I", d, p - 8)[0] == len(run) if p >= 8 else False:
+            best = run
+        p += 4
+    return best
+
+
+def _impact_classes(L, level):
+    cdb = L.files.get("%s_C.cdb" % level)
+    if not cdb or len(cdb) < 0x38:
+        return {}
+    n, off = struct.unpack_from("<I", cdb, 32)[0], struct.unpack_from("<I", cdb, 52)[0]
+    return {i: struct.unpack_from("<h", cdb, off + 12 * i + 2)[0] for i in range(n) if off + 12 * i + 12 <= len(cdb)}
+
+
+def _material_area(L):
+    import numpy as np
+    area = {}
+    for _name, verts, tris in L.collision():
+        V = np.array(verts, dtype=float)[:, :3] if len(verts) else None
+        for a, b, c, f in tris:
+            if (f & 0x7FFFF000) == 0x7FFFF000:
+                continue
+            m = f & 0x7FF
+            area[m] = area.get(m, 0.0) + 0.5 * float(np.linalg.norm(np.cross(V[b] - V[a], V[c] - V[a])))
+    return area
+
+
+def _light_template(L, h):
+    """bpd section 5 -> (radius m, mode, [(r, g, b)], [intensity]) of the template whose word 18 = h, or None"""
+    d = L._bpd()
+    off, cnt = L.bpd_sections()[5]
+    for i in range(cnt):
+        o = off + 124 * i
+        w = struct.unpack_from("<31I", d, o)
+        if w[18] != h:
+            continue
+        radius = (w[11] >> 16) / 16.0
+        mode, steps = d[o + 0x70], struct.unpack_from("<h", d, o + 0x72)[0]
+        cols = [((c & 255) / 255.0, ((c >> 8) & 255) / 255.0, ((c >> 16) & 255) / 255.0)
+                for c in struct.unpack_from("<%dI" % steps, d, w[29])]
+        ints = list(struct.unpack_from("<%df" % steps, d, w[30]))
+        return radius, mode, cols, ints
+    return None
+
+
+def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
+    """write fx/byo/coop_fl_<level>.fxmap (+ the player flash tik, the decal tgas / shaders) -> the path or None"""
+    global eaprops
+    import eaprops as _ep
+    import shpx
+    eaprops = _ep
+    lines = ["// GENERATED on this PC by the Frontline converter (flprops.byofx): the disc's own muzzle flash, lights and",
+             "// impact decals on coop_fl_%s, for the client's cgame (cg_hzm_byofx.c). Local only, like every disc file." % level]
+    player = muzzle_player(L, level, mohaa_base, files, log)
+    for stock in ("muzsprite.spr", "muzflash.tik"):
+        if player:
+            lines.append("flash %s %s 1 0.9 1p:_fl" % (stock, player))
+        if npc_flash:
+            lines.append("flash %s %s 1 0.9 3p:_fl" % (stock, npc_flash))
+    if player or npc_flash:
+        lines.append("flashoff corona_util _fl")
+
+    # decals
+    table = _decal_table(L)
+    cls = _impact_classes(L, level)
+    steps = (spec or {}).get("footsteps") or {}
+    if table and cls and steps:
+        area = _material_area(L)
+        vote = {}
+        for m, fam in steps.items():
+            m = int(m)
+            surf = DECAL_FAMILY.get(fam)
+            if surf is None or m not in cls:
+                continue
+            k = cls[m] if 0 <= cls[m] < len(table) else -1
+            vote.setdefault(surf, {}).setdefault(k, 0.0)
+            vote[surf][k] += area.get(m, 0.0)
+        tdir = "textures/fl_%s_decals" % level
+        sh = []
+        for surf in sorted(vote):
+            k = max(sorted(vote[surf]), key=lambda x: vote[surf][x])
+            if vote[surf][k] <= 0:
+                continue
+            if k < 0:
+                lines.append("decal bhole_%s -" % surf)
+                log("flprops: decals %s -> none (disc impact class -1)" % surf)
+                continue
+            n, w_, h_, a_, b_, _c = table[k]
+            base = re.sub(r"(?i)\.xsh$", "", n).lower()
+            sname = "fl_%s_dec_%s" % (level, base)
+            tp = "%s/%s.tga" % (tdir, base)
+            if tp not in files:
+                img = next(iter(shpx.decode(L.files[n])), None) if n in L.files else None
+                if not img or img.get("rgba") is None:
+                    log("flprops: decal %s not decodable; %s keeps the stock hole" % (n, surf))
+                    continue
+                files[tp] = eaprops._tga(img)
+                sh.append("%s\n{\n\tpolygonOffset\n\t{\n\t\tmap %s\n\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA\n"
+                          "\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n" % (sname, tp))
+            diam = max(w_, h_) * 0.5 * (a_ + b_) * SCALE
+            mult = diam / STOCK_HOLE_DIAMETER.get(surf, 4.0)
+            lines.append("decal bhole_%s %s %.3f" % (surf, sname, mult))
+            log("flprops: decals %s -> %s (class %d, %.1f u across)" % (surf, n, k, diam))
+        if sh:
+            _add_shaders(files, level, "\n".join(sh))
+    else:
+        log("flprops: no decal table / impact classes / footsteps on this level; the stock holes stay")
+
+    # lights
+    try:
+        rk = _light_template(L, LIGHT_ROCKET)
+        if rk and rk[3]:
+            rad, mode, cols, ints = rk
+            c = [sum(x[i] for x in cols) / len(cols) for i in range(3)]
+            lines.append("entlight %s %.3f %.3f %.3f %.0f %.4f %d %s" % (
+                ROCKET_STUB, c[0], c[1], c[2], rad * SCALE, LIGHT_STEP_S, mode, " ".join("%.3f" % x for x in ints)))
+        bl = _light_template(L, LIGHT_BLAST)
+        if bl and bl[2]:
+            rad, mode, cols, ints = bl
+            half = cols[:max(1, len(cols) // 2)]
+            c = [sum(x[i] for x in half) / len(half) for i in range(3)]
+            lines.append("fxlight bazookaexp_base %.3f %.3f %.3f %.0f %.3f" % (c[0], c[1], c[2], rad * SCALE,
+                                                                             len(cols) * LIGHT_STEP_S))
+    except Exception as e:      # never fails the conversion: the stock lights stay
+        log("flprops: light templates skipped (%s)" % e)
+
+    name = "fx/byo/coop_fl_%s.fxmap" % level
+    files[name] = ("\n".join(lines) + "\n").encode("latin-1")
+    log("flprops: %s (%d lines)" % (name, len(lines) - 2))
     return name

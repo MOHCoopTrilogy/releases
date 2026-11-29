@@ -1779,6 +1779,12 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
             flash = flprops.muzzle_npc(L, level, mohaa_base, files, log)
         except Exception as e:      # never fails the conversion: the stock flash stays
             log("ai guns: muzzle flash skipped (%s)" % e)
+        # [standins r8] the per-map effect table for the client's cgame: player flash, decals, rocket / blast lights
+        try:
+            import flprops
+            flprops.byofx(L, level, mohaa_base, files, flash, sys.modules[__name__].spec(level), log)  # "spec" is the guns dict here
+        except Exception as e:      # never fails the conversion: the stock look stays
+            log("byofx: skipped (%s)" % e)
     for name, g in sorted(spec["guns"].items()):
         tik = eaprops.effective_file(mohaa_base, g["tik"])
         if not tik:
