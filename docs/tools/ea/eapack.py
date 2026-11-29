@@ -323,9 +323,11 @@ def _sd_premix(layers, decode, log=print):
     layers: {layer: [record dicts: bank, idx, vmin, pmin, pmax, dmin, dmax, prob]} (several records in one layer = the
     engine's random pick: variant k takes the layer's record k mod n, so every sample is heard in some variant).
     Each layer: its sample at its Volume Min / 100, resampled for its mid pitch (Pitch Min..Max / 4096), placed at its
-    delay (_sd_delay_ms, earliest layer at 0). A layer below 50 % play chance is left out. The sum is scaled down only if
-    it would clip (peak to 0.977 FS). decode(bank, idx) -> (float array (n, ch), rate) or None.
-    Returns [(wav bytes, normalise factor)] or [] when a sample is missing."""
+    delay (_sd_delay_ms, earliest layer at 0). A layer below 50 % play chance is left out. Loudness [standins r8b]: the mix
+    is never quieter in its first second than the single sample this event played before the pre-mix (its lowest layer's
+    record at that layer's volume) and never louder than the unscaled layer sum; a mix raised so goes through _sd_limit
+    (soft-knee look-ahead gain reduction to 0.977 FS, no clipping); one loud enough scaled to 0.977 FS stays scaled. decode(bank, idx) -> (float array (n, ch), rate) or None.
+    Returns [(wav bytes, make-up gain before the limiter)] or [] when a sample is missing."""
     import io
     import wave
     import numpy as np
@@ -344,19 +346,65 @@ def _sd_premix(layers, decode, log=print):
                           (r["pmin"] + r["pmax"]) / 8192.0 if 1024 <= min(r["pmin"], r["pmax"]) else 1.0))
         m0 = min(p[2] for p in parts)
         parts = [(a, sr, ms - m0, v, p) for a, sr, ms, v, p in parts]
+        ref = parts[0][0].mean(1)[:parts[0][1]] * parts[0][3]     # the old single sample (lowest layer), first second
+        ref = float(np.sqrt((ref * ref).mean())) if len(ref) else 0.0
         parts.sort(key=lambda p: -p[1])        # the mix runs at the highest sample rate of its layers (bake: parts[0])
         a, sr = eaguns.bake(parts)
         a = a.mean(1)
         pk = float(np.abs(a).max()) or 1.0
         g = min(1.0, 32000.0 / pk)
+        rms = lambda x: float(np.sqrt((x[:sr] * x[:sr]).mean())) or 1e-9
+        head = a[:sr + sr // 10]               # the first second (+ the limiter's reach) is all the search measures
+        if g < 1.0 and rms(a * g) < ref:
+            lo, hi = g, 1.0                    # the make-up gain whose limited first second meets the old sample's RMS
+            if rms(_sd_limit(head * hi, sr)) <= ref:
+                lo = hi
+            for _i in range(24):
+                if hi - lo < 1e-4:
+                    break
+                mid = (lo + hi) / 2.0
+                lo, hi = (mid, hi) if rms(_sd_limit(head * mid, sr)) < ref else (lo, mid)
+            g = lo
+            a = _sd_limit(a * g, sr)
+        else:
+            a = a * g                          # loud enough scaled: as before (no limiter)
         b = io.BytesIO()
         with wave.open(b, "wb") as w:
             w.setnchannels(1)
             w.setsampwidth(2)
             w.setframerate(sr)
-            w.writeframes(np.clip(np.round(a * g), -32768, 32767).astype("<i2").tobytes())
+            w.writeframes(np.clip(np.round(a), -32768, 32767).astype("<i2").tobytes())
         out.append((b.getvalue(), g))
     return out
+
+
+def _sd_limit(a, sr, ceil=32000.0, knee_db=3.0, look_ms=8.0, hold_ms=40.0):
+    """[standins r8b] a peak limiter for a pre-mixed blast (offline, so the look-ahead costs no latency): the gain each
+    sample needs to stay under `ceil` (soft knee `knee_db`, infinite ratio above it) is held at its minimum from `look_ms`
+    before a peak to `hold_ms` after it, then smoothed by a `look_ms` moving average - the gain is already down when the
+    peak arrives and ramps back over look_ms after the hold. Leaves `a` untouched when no sample enters the knee."""
+    import numpy as np
+    x = np.abs(a)
+    if not len(x) or float(x.max()) <= ceil * 10 ** (-knee_db / 40.0):
+        return a
+    over = 20.0 * np.log10(np.maximum(x, 1e-9) / ceil)
+    h = knee_db / 2.0
+    gr = np.where(over <= -h, 0.0, np.where(over >= h, -over, -((over + h) ** 2) / (2.0 * knee_db)))
+    need = 10.0 ** (gr / 20.0)
+    la, ho = max(1, int(sr * look_ms / 1000.0)), max(1, int(sr * hold_ms / 1000.0))
+    n = len(need)
+    pad = np.concatenate([np.ones(ho), need, np.ones(la)])
+    span, cur = 1, pad.copy()                   # min over [i - ho, i + la] (sliding minimum by doubling spans)
+    total = ho + la + 1
+    while span * 2 <= total:
+        cur = np.minimum(cur[:-span], cur[span:])
+        span *= 2
+    g = np.minimum(cur[:n], cur[total - span:total - span + n])
+    c = np.concatenate([[0.0], np.cumsum(np.concatenate([np.full(la - 1, g[0]), g]))])    # g[0] holds the first la samples
+    g = (c[la:] - c[:-la])[:n] / la             # causal moving average over la samples (each one's window holds the peak)
+    y = a * g
+    m = float(np.abs(y).max())
+    return y * (ceil / m) if m > ceil else y    # the knee lets a peak sit up to knee/2 over: the last bit is a static trim
 
 
 def sounddefs(L, level, db, vgm, files, lines, log=print):
