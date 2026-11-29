@@ -45,6 +45,10 @@ ANIM_FPS = 15           # the 4 flash cells: the disc picks one per shot (code, 
 PLAYER_GUNS = {"PPSh": ("byo/ppsh_smg_ea",), "Gewehr": ("byo/g43_ea", "byo/coop_g43_irons_ea"), "MP40 SMG": ("byo/mp40_ea",)}
 # guns the level has a flash for by NAME only (no player weapon of that kind on the level) [PROV]
 PLAYER_BY_NAME = {"byo/kar98_ea": "Karabiner98MuzzleFlash", "byo/thompsonsmg_ea": "thompson_muzzle"}
+# [standins r8b] a disc PlayerWeaponType whose light field 46f0535d is 0 has NO muzzle light: the tiki-path substring of
+# every mod gun of that kind (the player's byo/bazooka_ea / _ea2 and the soldiers' coop_ea111_bazooka copy) -> fxmap
+# "dlightoff", written before every other dlight line (the client takes the first matching line)
+NO_LIGHT = {"M1 Bazooka": "bazooka"}
 # the stock impact marks per engine surface the converted collision carries (flconvert 0.7.40: .cdb type -> surfaceparm)
 CDB_SURF = {8: "snow", 11: "snow", 1: "wood", 5: "wood", 3: "stone", 7: "stone", 6: None, 4: "metal", 10: "metal",
             9: "glass"}     # 6 = sand: the engine draws no mark on sand, and the disc has no decal there either
@@ -321,6 +325,13 @@ def build(L, level, mohaa_base, files, lines, log=print, db=None):
         fr = _get(fs, F_PW_FLASH)
         lr = _get(fs, 0x46f0535d)
         pw[nm] = (parts.get(_u32(fr)) if fr else None, _u32(lr) if lr else 0)
+    for nm, sub in sorted(NO_LIGHT.items()):
+        if nm in pw and not pw[nm][1]:
+            fx.append("// %s: no DynamicLightTuning on the disc (PlayerWeaponType 46f0535d = 0): no muzzle light, player or AI" % nm)
+            fx.append("dlightoff %s" % sub)
+            summary["dlight"] += 1
+    if len(fx) > 4:
+        fx.append("")
     guns = []
     for nm, gl in sorted(PLAYER_GUNS.items()):
         part, light = pw.get(nm, (None, 0))
