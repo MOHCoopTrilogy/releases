@@ -109,16 +109,27 @@ def bsp_manifest(M):
     return [m for m in out if m["drawn_surfs"] > 0 or m.get("bad_model")]
 
 
+NOCLIP_LIM = 8192 - 512 - 16         # q_shared.h MAX_MAP_BOUNDS; bg_pmove.cpp PM_NoclipMove resets past - 512
+
+
 def vantage(M, lo, hi):
     """(eye, (pitch, yaw)) with a clear DRAWN line to the box centre, from outside the box; None if no spot works"""
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     c = (lo + hi) / 2
     r = max(24.0, float(np.linalg.norm(hi - lo)) / 2)
-    for dist in (r * 1.6 + 48, r * 2.5 + 96, r * 1.2 + 24):
+    # [sogate 2026-11-24] the camera flies in noclip, and bg_pmove's noclip move puts a player whose origin is
+    # >= MAX_MAP_BOUNDS - 512 (7680u) off the centre on any axis back at (0 0 0): every vantage past that (1_1's
+    # start crates and cigarette case, x 7850..8080) dumped the view from 0 0 82 = CAMERA_FAILED. Eyes stay inside
+    # NOCLIP_LIM; far boxes get longer distances (the drawn-line test below still has to pass)
+    far = bool(np.any(np.abs(hi) > NOCLIP_LIM - 48) or np.any(np.abs(lo) > NOCLIP_LIM - 48))
+    dists = (r * 1.6 + 48, r * 2.5 + 96, r * 1.2 + 24) + ((r * 4 + 256, r * 5 + 400, r * 6 + 600) if far else ())
+    for dist in dists:
         for el in (20.0, 5.0, 40.0, -10.0):
-            for az in range(0, 360, 45):
+            for az in range(0, 360, 45 if not far else 15):
                 a, e = math.radians(az), math.radians(el)
                 eye = c + dist * np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)])
+                if np.any(np.abs(eye) > NOCLIP_LIM - EYE):
+                    continue
                 # the eye must be in open air (player collision) and see the box
                 if M.trace(eye, eye + [0, 0, 0.01], (-4, -4, -4), (4, 4, 4))[4]:
                     continue
@@ -306,8 +317,11 @@ def setpieces(c, M, mapname, man, shots, dumps=14, ts=0.1, hold=75, since=0):
         p = at[k]
         eye = [p[0], p[1], p[2] + EYE + 48]
         mark = len(c.text())
-        step(c, ["timescale %g" % ts, "wait 300"])          # its own step: in the same cfg as the tele it was late
         km = kids_mid(k)
+        # [sogate 2026-11-24] a spot with child pieces runs 3x slower still: bomb A lived ~2 s of wall time at 0.1
+        # (FLSP start 3 -> end 3), one dump at most, and two of three runs never framed it (SP_NEVER_SEEN)
+        tsk = ts / 3 if km is not None else ts
+        step(c, ["timescale %g" % tsk, "wait 300"])          # its own step: in the same cfg as the tele it was late
         face = []
         if km is not None:
             d = km - np.array(eye)
@@ -318,7 +332,7 @@ def setpieces(c, M, mapname, man, shots, dumps=14, ts=0.1, hold=75, since=0):
             t0 = time.time()
             while time.time() - t0 < hold and not logged("start", k, mark):
                 time.sleep(0.5)
-            step(c, ["timescale %g" % ts])
+            step(c, ["timescale %g" % tsk])
         aim = None
         for i in range(dumps * 3):
             tag = "sp%s_%d" % (k, i)
@@ -488,6 +502,29 @@ def main():
                 if (e.get("pixels") or 0) >= 40:      # keep the pair of a suspect for the human
                     for q in (on, off):
                         os.remove(q)
+        # [sogate 2026-11-24] a suspect of the pixel pass is dumped once more from its vantage: the level fights on while
+        # the camera tours (1_1: crate 8 shot to pieces by the AI 8 min after pass 1 proved it drawn, so its pixel pair
+        # showed the debris = NO_PIXELS). Still submitted: the pixel pair is retaken. Gone from the scene since pass 1
+        # (the same entity number no longer submits this model): pass 1's proof stands, noted as pixels_note
+        for e in [e for e in test if (e.get("pixels") or 0) < 40]:
+            t = e["tag"] + "r"
+            rows = dump_at(c, t, e["vantage"], target=(np.array(e["lo"]) + np.array(e["hi"])) / 2)
+            if rows is None:
+                continue
+            if not any(r["ent"] == e["sub"]["ent"] and r["model"] == e["sub"]["model"] and r["surfs"] > 0 for r in rows):
+                e["pixels_note"] = "gone since pass 1 (destroyed / swapped in the run); pass 1 dump surfs=%d" % e["sub"]["surfs"]
+                continue
+            step(c, cam_lines(*e["vantage"]) + [
+                "set r_drawworld 0", "set r_hzmDrawOnly %d" % e["sub"]["ent"], "wait 300", "screenshot %s_on" % t,
+                "wait 300", "set r_hzmDrawOnly 4095", "wait 300", "screenshot %s_off" % t, "wait 300",
+                "set r_hzmDrawOnly -1", "set r_drawworld 1"])
+            on = shoot(c, t + "_on", shots, send=False)
+            off = shoot(c, t + "_off", shots, send=False)
+            if on and off:
+                try:
+                    e["pixels"] = changed(load_img(on), load_img(off))
+                except Exception as ex:  # noqa: BLE001
+                    e["img_err"] = str(ex)
         # ---- verdicts
         hidden = script_hidden(a.map)
         for e in man:
@@ -503,6 +540,8 @@ def main():
                                 "HIDDEN_BY_SCRIPT" if is_hidden(nm, hidden) else "NOT_SUBMITTED")
             elif e["sub"]["surfs"] == 0:
                 e["verdict"] = "CULLED"
+            elif (e.get("pixels") or 0) < 40 and e.get("pixels_note"):
+                e["verdict"] = "OK"                # proven drawn in pass 1; destroyed before the pixel pass (pixels_note)
             elif (e.get("pixels") or 0) < 40:
                 e["verdict"] = "NO_PIXELS" if e.get("pixels") is not None else "NO_SHOT"
             else:
