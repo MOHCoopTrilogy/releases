@@ -1,0 +1,211 @@
+{
+ "_doc": "Round 41 (scene 18): where the remaining softness comes from (user: ours looks blurred). The P2 replica (32x64) on the gable: Q0 as is; Q1 soft particles off (r_softParticles: the Xbox has none - every tongue fades within 24 u of the rafter behind it); Q2 + uncompressed textures (r_ext_compressed_textures 0: DXT5 on the flipbook alpha); Q3 + no MSAA; Q4 = Q2 + GL_NEAREST sampling. Raw MJPEG kept to separate the video encode. Q5 = Q2 + tone mapping off (r_toneMap 0: our additive flames are summed in linear HDR, then the filmic curve compresses the bright overlaps and lifts the dark gaps - the Xbox adds in display space); Q6 = Q2 + r_hdr 0 (8-bit display-space framebuffer, like the console); Q7 = Q2 + r_ppSharpen 0 (control).",
+ "loadwait": 110,
+ "postload": 10,
+ "variants": {
+  "Q0": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/rep32/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1"
+   ]
+  },
+  "Q1": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/rep32/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_softParticles 0"
+   ]
+  },
+  "Q2": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/rep32/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_softParticles 0",
+    "set r_ext_compressed_textures 0"
+   ]
+  },
+  "Q3": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/rep32/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_softParticles 0",
+    "set r_ext_compressed_textures 0",
+    "set r_msaa 0"
+   ]
+  },
+  "Q4": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/rep32/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_softParticles 0",
+    "set r_ext_compressed_textures 0",
+    "set r_texturemode GL_NEAREST"
+   ]
+  },
+  "Q5": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/rep32/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_softParticles 0",
+    "set r_ext_compressed_textures 0",
+    "set r_toneMap 0"
+   ]
+  },
+  "Q6": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/rep32/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_softParticles 0",
+    "set r_ext_compressed_textures 0",
+    "set r_hdr 0"
+   ]
+  },
+  "Q7": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/rep32/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_softParticles 0",
+    "set r_ext_compressed_textures 0",
+    "set r_ppSharpen 0"
+   ]
+  }
+ },
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set coop_eaCamNoTrig 1",
+  "set coop_eaCamNoWake 1"
+ ],
+ "playback": [],
+ "shots": [
+  {
+   "name": "gable",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 75,
+    "dist": 200,
+    "h": -10,
+    "look_h": 45,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 100"
+   ],
+   "fx": [],
+   "times": [
+    3000
+   ],
+   "settle": 2000,
+   "clear": 12000
+  }
+ ]
+}

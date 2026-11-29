@@ -83,10 +83,14 @@ def main():
     # previous run's value is what init sees) go on the command line too: a cfg `set` lands after the renderer started
     for s_ in sets:
         p_ = s_.split()
-        if len(p_) == 3 and p_[0] == "set" and p_[1] in ("r_hzmFireMask", "r_renderScale"):
+        if len(p_) == 3 and p_[0] == "set" and p_[1] in ("r_hzmFireMask", "r_renderScale", "r_ext_compressed_textures", "r_msaa", "r_picmip", "r_texturemode", "r_hdr", "r_toneMap", "r_ppSharpen", "r_softParticles"):
             args += ["+set", p_[1], p_[2]]
     if not any(s_.split()[1:2] == ["r_renderScale"] for s_ in sets):
         args += ["+set", "r_renderScale", "1"]   # [round 34] never inherit an archived scale (a perf run left 1.5)
+    for k_, d_ in (("r_msaa", "-1"), ("r_ext_compressed_textures", "1"), ("r_hdr", "1"), ("r_texturemode", "GL_LINEAR_MIPMAP_LINEAR"),
+                   ("r_toneMap", "1"), ("r_ppSharpen", "1"), ("r_softParticles", "1")):
+        if not any(s_.split()[1:2] == [k_] for s_ in sets):
+            args += ["+set", k_, d_]   # [round 41] the harness defaults; a variant that changed one must not leak it
     args += ["+exec", "sf_demo.cfg"]
     wd = hw.sdl_display_index(hw.test_display()) if hw.supports_window_cvars(CLIENT) else None
     args, late = hw.apply_policy(args, width=W, height=H, display=hw.test_display(), window_display=wd)

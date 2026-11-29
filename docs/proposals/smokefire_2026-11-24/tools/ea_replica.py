@@ -91,6 +91,10 @@ REP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.33, 0.16, 0.05], [0.69, 
                   [0.97, 0.96, 0.70]])
 
 
+# the shipped look (round 40, the xemu pass): generator parameter scales and the ramp's G / B scale (mid + dense bands)
+LOOK = dict(set={}, ramp=(1.0, 1.0))
+
+
 def rep_ramp(a):
     return np.stack([np.interp(a, REP_A, REP_C[:, i]) for i in range(3)], -1)
 
@@ -133,10 +137,36 @@ def main():
                 best, best_p = v, p
                 print("it %d err %.3f" % (it, v), flush=True)
         json.dump(dict(params=best_p, err=best, stats=ext_stats(ours(best_p))), open(sys.argv[3], "w"), indent=1)
+    elif cmd == "cuts":
+        # [round 41] pak_fire: the replica flipbook in all three of EA's cuts, at twice EA's pixels (spritescale 0.5 in
+        # gen_eafire_tiks keeps EA's world size): flamers (32x32 -> 64x64), flamerw (32x16 -> 64x32), flamert
+        # (16x32 -> 32x64). The look (LOOK below) = the xemu pass of round 40
+        prm = dict(json.load(open(sys.argv[2]))["params"])
+        out = sys.argv[3]
+        for k, v in LOOK["set"].items():
+            prm[k] *= v
+        REP_C[2:, 1] *= LOOK["ramp"][0]
+        REP_C[2:, 2] *= LOOK["ramp"][1]
+        T = os.path.join(out, "textures", "coop_fx", "ea")
+        for suf, (rw, rh) in (("s", (64, 64)), ("w", (64, 32)), ("t", (32, 64))):
+            for i, f in enumerate(ours(prm, rw, rh)):
+                g.write_tga(os.path.join(T, "flamer%s%02d.tga" % (suf, i)), f)
+        print("cuts: s / w / t x 16 frames ->", T)
     elif cmd == "build":
         prm = json.load(open(sys.argv[2]))["params"]
         out = sys.argv[3]
-        rw, rh = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (16, 32)
+        rw, rh = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 and not sys.argv[4].startswith("--") else (16, 32)
+        # [round 40] the xemu pass: --set key=x scales a fitted generator parameter (gain, sat, width ...);
+        # --ramp g b scales G / B of the mid and dense colour bands (alpha >= 0.45: xemu reads redder than EA's
+        # texture does in our engine, R/G 1.34 vs 1.20)
+        av = sys.argv
+        for i, x in enumerate(av):
+            if x == "--set":
+                k, v = av[i + 1].split("=")
+                prm[k] = prm[k] * float(v)
+            if x == "--ramp":
+                REP_C[2:, 1] *= float(av[i + 1])
+                REP_C[2:, 2] *= float(av[i + 2])
         A = ours(prm, rw, rh)
         T = os.path.join(out, "textures", "coop_fx", "ea")
         for i, f in enumerate(A):

@@ -1040,6 +1040,23 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
   and each system's own fps), replacing the tall-tongue NV / BEAM look in pak_fire; burning man and day darkening
   stay. Not adopted yet: pak_fire still carries round 27's look.
 
+- **Round 40 (eag35, it40) - replica xemu pass, first try (32x64):** ramp G x0.88 B x0.8 moved R/G only 1.17 -> 1.22
+  (xemu 1.34); denser cores (gain x1.25, sat x1.2) core 128 -> 135 but crisp 0.71 -> 0.62; narrower x0.85 crisp 0.65.
+  Colour does not follow the texture ramp far - see round 41-42.
+- **Rounds 41-42 (eag36, it41_pixels_xemu_vs_replica_2x.png) - where "ours looks blurred" comes from** (user on
+  it39). Each candidate A/B'd on the same demo, replica 32x64 (crisp, xemu 0.77): as is 0.691; raw MJPEG instead of
+  the mp4 0.693 (the encode is not it); soft particles off 0.692; + uncompressed textures 0.681; + no MSAA 0.689;
+  + GL_NEAREST 0.702; tone map off 0.666 (blown out: core 212, 5 % white); r_hdr 0 0.681; sharpen off 0.515 (the post
+  sharpen ADDS crispness). xemu is not a 2x upscale (no even/odd pixel pairing; ours has more high-frequency energy
+  overall). So no sampling / capture / blend / motion setting softens the flames. At 1:1 pixels the difference is
+  TONAL: xemu's flames have deep red-orange mid-tones and dark red structure between saturated yellow cores; ours
+  are a pale yellow, low-contrast fill. Our additive layers sum in linear HDR and the filmic tone curve compresses
+  the overlaps per channel - the dominant red first - toward pale yellow (R/G 1.17 vs 1.34) and lifts the gaps. Next:
+  a fire-only tone treatment through the fire mask (hue-preserving curve / display-space sum for masked pixels),
+  then the colour pass. Harness: variants leaked archived cvars again (r_msaa, r_toneMap): sf_demo_video now passes
+  the harness defaults for r_msaa / compression / r_hdr / texture mode / tone map / sharpen / soft particles unless
+  a variant sets them.
+
 ## 7. Texture sourcing and licences
 
 - **Default: our own renders.** Blender (GPL; outputs are ours) Mantaflow smoke/fire + Cycles volume, and the fx_1025
