@@ -330,6 +330,68 @@ function Get-BoundPort([string]$text) {
     if ($text -match 'NETPORT busy port=\d+|net_portStrict: UDP port \d+ is already in use') { $r.Busy = $true; $r.Port = 0 }
     $r
 }
+# bug-11697 (Grahn, v1.10.92: "every time I turn off the server and start it up again" the port was in use): who holds
+# a UDP port on this PC. Only the IPv4 sockets count - the server's strict bind is 0.0.0.0:<port>; its IPv6 socket is
+# best effort. Get-NetUDPEndpoint, else netstat -ano (a PC without the NetTCPIP module).
+function Get-PortHolders([int]$port) {
+    $ids = @()
+    try {
+        $ids = @(Get-NetUDPEndpoint -LocalPort $port -ErrorAction Stop | Where-Object { "$($_.LocalAddress)" -notmatch ':' } | ForEach-Object { [int]$_.OwningProcess })
+    } catch {
+        foreach ($l in @(netstat -ano -p UDP 2>$null)) { if ($l -match '^\s*UDP\s+[\d.]+:(\d+)\s+\S+\s+(\d+)\s*$' -and [int]$Matches[1] -eq $port) { $ids += [int]$Matches[2] } }
+    }
+    , @($ids | Sort-Object -Unique | ForEach-Object {
+        $c = Get-CimInstance Win32_Process -Filter "ProcessId=$_" -ErrorAction SilentlyContinue
+        [pscustomobject]@{ Pid = $_; Name = $(if ($c) { "$($c.Name)" } else { "pid $_" }); Path = "$($c.ExecutablePath)"; CommandLine = "$($c.CommandLine)" } })
+}
+# a dedicated server this profile started: this install's omohaaded.exe with the profile's config name on its command
+# line - safe to stop (a same-named profile of another install, a public server, is not ours)
+function Test-OwnServer($h, [string]$tag, $inst) { $h.Name -eq "omohaaded.exe" -and $h.Path -eq $inst.Ded -and $h.CommandLine -match [regex]::Escape("hzm_server_$tag.cfg") }
+# a process and everything it started, children first (Win32_Process parent links)
+function Stop-ProcessTree([int]$id, [int]$depth = 0) {
+    if ($id -le 0 -or $id -eq $PID -or $depth -gt 8) { return }
+    foreach ($k in @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" -ErrorAction SilentlyContinue)) { Stop-ProcessTree ([int]$k.ProcessId) ($depth + 1) }
+    Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+}
+# stop a running server for good: quit by rcon, kill the tree if it is still there after $graceMs, and return only once
+# the process has really exited - Stop-Process returns before Windows has torn the process down, and the supervisor
+# used to exit (releasing Start) while the dying server still held its port
+function Stop-ServerProcess($pr, [int]$port, [string]$rcon, [int]$graceMs = 6000) {
+    if (-not $pr) { return }
+    try { if ($pr.HasExited) { return } } catch { return }
+    if ($rcon) { [void](Invoke-Rcon $port $rcon "quit") }
+    if (-not $pr.WaitForExit($graceMs)) {
+        Stop-ProcessTree $pr.Id
+        [void]$pr.WaitForExit(15000)
+    }
+}
+# wait (up to $timeoutMs) until none of the port's holders is one $mine accepts (this profile's own servers, a pid that
+# was just stopped); returns those still there. Other programs are left to the engine's strict bind, which decides.
+function Wait-PortFree([int]$port, [int]$timeoutMs, [scriptblock]$mine) {
+    $until = (Get-Date).AddMilliseconds($timeoutMs)
+    while ($true) {
+        $h = @((Get-PortHolders $port) | Where-Object $mine)
+        if (-not $h.Count -or (Get-Date) -ge $until) { return , $h }
+        Start-Sleep -Milliseconds 500
+    }
+}
+# the Status note when the port is taken: name the program that really holds it
+function Get-PortBusyNote([int]$port, $holders) {
+    $h = @($holders) | Select-Object -First 1
+    if (-not $h) {
+        return "Windows refused UDP $port, but no program on this PC holds it - the port may sit in a range Windows reserves (Hyper-V, WSL or Docker: 'netsh int ipv4 show excludedportrange protocol=udp' lists them). Give this profile another port (Server tab); the server keeps trying meanwhile."
+    }
+    if (-not $h.Path -and $h.Name -match '^pid ') {
+        return "UDP $port is still held by a process that has just exited (pid $($h.Pid)) - Windows releases it in a moment and the server starts by itself."
+    }
+    $who = "$($h.Name) (pid $($h.Pid)$(if ($h.Path) { ", $($h.Path)" }))"
+    $what = switch -regex ($h.Name) {
+        '^openmohaa' { "the game, open on this PC - it took the port because it was started while the server was off. Close the game and the server starts by itself (start the server first, then the game), or give this profile another port (Server tab)." }
+        '^omohaaded' { "another dedicated server (another profile, or one started outside this app). Stop it and this one starts by itself, or give this profile another port (Server tab)." }
+        default { "Close it and the server starts by itself, or give this profile another port (Server tab)." }
+    }
+    "UDP $port is in use by $who - $what"
+}
 # the engine's tick-rate lines (sv_main.c SV_TpsLog_Frame, bug-11486)
 function Read-TpsLine([string]$ln) {
     if ($ln -match '\^~\^~\^ SVTPS target=([\d.]+) actual=([\d.]+) avg=([\d.]+) max=([\d.]+) gap=(\d+) late=(\d+) dropped=(\d+)') {
@@ -1007,16 +1069,18 @@ function Invoke-Supervisor([string]$name) {
     # bug-11499: a server left behind by a supervisor that was killed (Task Manager, a crash) still holds the port, and
     # the strict bind would then wait on "port busy" for ever. It is ours when its PID is in the old state file, it is
     # omohaaded.exe and its command line carries this profile's config name.
+    # bug-11697: also the last server pid (a stop clears serverPid) and ANY omohaaded.exe running this profile's config,
+    # wherever it came from; each is killed with its children and waited for, so its port is free before ours binds
     $old = Get-State $p
-    if ($old -and $old.serverPid) {
-        $orph = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$old.serverPid)" -ErrorAction SilentlyContinue
-        if ($orph -and $orph.Name -eq "omohaaded.exe" -and "$($orph.CommandLine)" -match [regex]::Escape("hzm_server_$tag.cfg")) {
-            SLog "stopping the server a previous supervisor left running (pid $($old.serverPid))"
-            Stop-Process -Id $old.serverPid -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Milliseconds 500
-        }
+    $orphans = @(Get-CimInstance Win32_Process -Filter "Name='omohaaded.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.ExecutablePath -eq $inst.Ded -and "$($_.CommandLine)" -match [regex]::Escape("hzm_server_$tag.cfg") })
+    foreach ($orph in $orphans) {
+        $why = if ($old -and @([int]$old.serverPid, [int]$old.lastServerPid) -contains [int]$orph.ProcessId) { "a previous supervisor left running" } else { "running this profile's config" }
+        SLog "stopping a server $why (pid $($orph.ProcessId))"
+        Stop-ProcessTree ([int]$orph.ProcessId)
+        try { [void](Get-Process -Id $orph.ProcessId -ErrorAction Stop).WaitForExit(15000) } catch {}
     }
-    $state = [ordered]@{ profile = $name; supervisorPid = $PID; serverPid = 0; state = "starting"; started = ""; restarts = 0; log = ""; map = ""; port = $p.port; boundPort = 0; portNote = ""; players = 0; playerList = @()
+    $state = [ordered]@{ profile = $name; supervisorPid = $PID; serverPid = 0; lastServerPid = 0; state = "starting"; started = ""; restarts = 0; log = ""; map = ""; port = $p.port; boundPort = 0; portNote = ""; players = 0; playerList = @()
         tps = 0.0; tpsTarget = 0.0; tpsAvgMs = 0.0; tpsMaxMs = 0.0; tpsDropped = 0; tpsHist = @(); behindMs = 0; behindTicks = 0
         behindAt = ""; lagLog = ""; appUpdated = ""; chat = @(); netIn = -1.0; netOut = -1.0
         supervisorStarted = (Get-Date).ToString("s") }
@@ -1029,6 +1093,8 @@ function Invoke-Supervisor([string]$name) {
     $portBusySince = $null
     $handedOver = $false          # this supervisor relaunched itself (new script): leave state and mutex to the new one
     $skipUpdate = [bool]$SkipUpdateOnce
+    $portRetry = $false           # waiting for a busy port: no update check on every 15 s retry
+    $lastBusyNote = ""
     $lastLagHook = [datetime]::MinValue
     try {
         while ($true) {
@@ -1038,7 +1104,7 @@ function Invoke-Supervisor([string]$name) {
             if (-not $sec.rcon) { $sec.rcon = New-RandomPassword; Save-Secrets $name $sec }
             Remove-OldLogs $p
             if ($skipUpdate) { $skipUpdate = $false; SLog "update already applied by the previous supervisor - starting on the new files" }
-            elseif ($p.updateOnStart -and (Test-Path -LiteralPath $inst.Updater)) {
+            elseif ($p.updateOnStart -and -not $portRetry -and (Test-Path -LiteralPath $inst.Updater)) {
                 $others = @(Get-CimInstance Win32_Process -Filter "Name='omohaaded.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -eq $inst.Ded })
                 if ($others.Count -eq 0) {
                     # the update runs BEFORE the server starts, so the server always boots on the files it brought. What
@@ -1061,6 +1127,15 @@ function Invoke-Supervisor([string]$name) {
                         break
                     }
                 } else { SLog "update check skipped: another server of this install is running (it holds the files open)" }
+            }
+            # bug-11697: this profile's own server still holding the port (one that has not finished dying, one the
+            # state file lost) is stopped with its tree and waited for BEFORE the strict bind; anyone else is left to
+            # the bind, and named in the note if it refuses
+            $own = { Test-OwnServer $_ $tag $inst }
+            foreach ($h in @((Get-PortHolders ([int]$p.port)) | Where-Object $own)) {
+                SLog "PORT: stopping this profile's old server, still holding UDP $($p.port) (pid $($h.Pid))"; Stop-ProcessTree $h.Pid
+                $left = Wait-PortFree ([int]$p.port) 15000 $own
+                if ($left.Count) { SLog "PORT: pid $($h.Pid) did not let go of the port within 15 s" }
             }
             $cfg = Write-ServerCfg $p $sec $cat $inst
             $log = Join-Path $logDir ("server_{0:yyyyMMdd_HHmmss}.log" -f (Get-Date))
@@ -1105,7 +1180,7 @@ function Invoke-Supervisor([string]$name) {
                                 if ($bp.Busy) {
                                     # strict bind failed: an engine without HZM_NO_DIALOGS support would sit on its error box
                                     SLog "PORT: UDP $($p.port) is busy - stopping this attempt"
-                                    if (-not $pr.WaitForExit(3000)) { Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue }
+                                    if (-not $pr.WaitForExit(3000)) { Stop-ProcessTree $pr.Id; [void]$pr.WaitForExit(15000) }
                                 }
                                 elseif ($bp.Port -and $bp.Port -ne $state.boundPort) {
                                     $sp = $bp.Port; $state.boundPort = $bp.Port
@@ -1207,16 +1282,14 @@ function Invoke-Supervisor([string]$name) {
                 }
                 if (Test-Path -LiteralPath $stopFile) {
                     $userStop = $true
-                    [void](Invoke-Rcon $sp $sec.rcon "quit")
-                    if (-not $pr.WaitForExit(6000)) { Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue }
+                    Stop-ServerProcess $pr $sp $sec.rcon
                     break
                 }
                 if (Test-Path -LiteralPath $cmdFile) {
                     $cmds = @(Get-Content -LiteralPath $cmdFile); Remove-Item -LiteralPath $cmdFile -Force -ErrorAction SilentlyContinue
                     if ($cmds -contains "restart") {
                         SLog "restart requested"
-                        [void](Invoke-Rcon $sp $sec.rcon "quit")
-                        if (-not $pr.WaitForExit(6000)) { Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue }
+                        Stop-ServerProcess $pr $sp $sec.rcon
                         $state.restarts++; break
                     }
                 }
@@ -1232,8 +1305,7 @@ function Invoke-Supervisor([string]$name) {
                         SLog "scheduled daily restart"
                         [void](Invoke-Rcon $sp $sec.rcon "say Scheduled restart in 60 seconds")
                         Start-Sleep -Seconds 60
-                        [void](Invoke-Rcon $sp $sec.rcon "quit")
-                        if (-not $pr.WaitForExit(6000)) { Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue }
+                        Stop-ServerProcess $pr $sp $sec.rcon
                         $state.restarts++; break
                     }
                 }
@@ -1277,19 +1349,30 @@ function Invoke-Supervisor([string]$name) {
             try { Sync-MatchDemos $p $inst } catch {}      # the map's demo was closed on exit
             $code = -1; try { $code = $pr.ExitCode } catch {}
             SLog "server exited (code $code)"
-            if ($userStop) { break }
+            $state.lastServerPid = $pr.Id
+            if ($booted) { $portRetry = $false }
+            if ($userStop) {
+                # bug-11697: Start comes back when this supervisor exits - only once the stopped server's port is free
+                $gone = $pr.Id
+                $left = Wait-PortFree ([int]$p.port) 10000 { $_.Pid -eq $gone -or (Test-OwnServer $_ $tag $inst) }
+                if ($left.Count) { SLog "PORT: UDP $($p.port) still held after the stop: $((@($left) | ForEach-Object { "$($_.Name) pid $($_.Pid)" }) -join ', ')" }
+                break
+            }
             # strict bind found the port taken (bug-11450): wait for it instead of crash-restarting or moving
             $whole = ""; foreach ($f in @($log, "$log.out")) { try { $whole += [IO.File]::ReadAllText($f, [Text.Encoding]::GetEncoding(28591)) } catch {} }
             if (-not $booted -and (Get-BoundPort $whole).Busy) {
                 $state.state = "port busy"; $state.serverPid = 0; $state.boundPort = 0
-                $state.portNote = "UDP $($p.port) is in use by another program - usually the game, open on this PC (its own network port is 12203 too). Close it and the server starts by itself, or give this profile another port (Server tab)."
-                Save-State
-                if (-not $portBusySince) { $portBusySince = Get-Date; SLog "PORT: $($state.portNote)" }
+                # bug-11697: name the program that really holds it (the old text guessed "usually the game")
+                $note = Get-PortBusyNote $p.port (Get-PortHolders ([int]$p.port))
+                if ($note -ne $lastBusyNote) { SLog "PORT: $note"; $lastBusyNote = $note }    # once per holder, not every retry
+                $state.portNote = $note; Save-State
+                $portRetry = $true
+                if (-not $portBusySince) { $portBusySince = Get-Date }
                 Remove-Item -LiteralPath $log, "$log.out" -Force -ErrorAction SilentlyContinue   # one log per retry is noise
                 for ($i = 0; $i -lt 15; $i++) { if (Test-Path -LiteralPath $stopFile) { break }; Start-Sleep -Seconds 1 }
                 continue
             }
-            if ($portBusySince) { SLog "PORT: $($p.port) is free again"; $portBusySince = $null }
+            if ($portBusySince) { SLog "PORT: $($p.port) is free again"; $portBusySince = $null; $lastBusyNote = "" }
             $crashed = ($code -ne 0)
             if ($p.hookDown) { [void](Send-Webhook $sec.webhook ("Server {0}: **{1}** (exit code {2})" -f $(if ($crashed) { "crashed" } else { "stopped" }), (Remove-ColorCodes $p.hostname), $code)) }
             if (-not $p.autoRestart) { break }
@@ -2399,7 +2482,7 @@ function Stop-Force($p) {
     foreach ($id in @($s.serverPid, $s.supervisorPid)) {
         if (-not $id) { continue }
         $pr = Get-Process -Id $id -ErrorAction SilentlyContinue
-        if ($pr -and $pr.ProcessName -match '^(omohaaded|powershell)$') { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+        if ($pr -and $pr.ProcessName -match '^(omohaaded|powershell)$') { Stop-ProcessTree ([int]$id) }     # bug-11697: the whole tree
     }
     Remove-Item -LiteralPath (Get-RunPath $p "stop") -Force -ErrorAction SilentlyContinue
 }
