@@ -555,3 +555,13 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   FalloffEnd of the layers (railgun 10..150 m, was layer 1's 50..60 m); (d) a layer below 50 % play chance would be left
   out (none on 1_11); (e) Audio.ubr "set" read as not an alternative here (layer numbers are unique across sets in
   these events). QA: H:\hzm_work\standins\stills\r8_snd\mix_<hash>.png (waveform + intended layer onsets).
+- C95 pickups vs the original (round 8b xemu, 2026-11-29; mod 6c190bc01): what coop_eaDiscPickups toggles = ea_pk_m,
+  used by the placed health powerups (eavm WeaponPowerup Medkit.xdd -> ea_pu_item "health") and the dead-man drops
+  (ea_drop: health / ammo per class): the converter's disc meshes (eaprops PICKUPS: XP_Canteen_Art_0 on
+  item_25_healthbox, ammo_box_Art_0 on item_<cls>_ammobox) instead of the stock boxes. xemu (ea_rus1_god, ea_pullpu.py
+  pulled WeaponPowerup16 Medkit.xdd 3 m ahead): the original's health powerup is a pale CANVAS-COVERED CANTEEN (flap +
+  strap) under a floating green cross icon (H:/hzm_work/standins/stills/xemu_8b/ea/pu16_c.jpg, pu16_c_zoom.jpg) = the
+  XP_Canteen mesh ours draws (stills/ea_pk2/pk_crop.jpg) -> health now on the disc canteen BY DEFAULT. Ammo: no
+  original drop framed (ea_fight1: two kills, no drop seen before the slot ran out) -> the tall ammo can stays behind
+  coop_eaDiscPickups 1; 0 = everything stock. Not converted: the floating icon cards (green cross). [PROV] the canteen's
+  scale vs the original's (not measured side by side).
