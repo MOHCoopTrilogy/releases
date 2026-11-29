@@ -747,7 +747,35 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
     premultiplied `GL_ONE GL_ONE_MINUS_SRC_ALPHA` flame on day maps), and the burning man (torso = a short vertical
     `fire_beam` line). None of those is started.
   - **Explosions agent:** interface unchanged (`block()` / `fire_big()` / `fire_s()`); new `fire_beam(rate, size,
-    length)`; shape `"n"` = the native tall frames at spritescale 0.125.
+    length, alpha, lump)`; shape `"n"` = the native tall frames at spritescale 0.125, three flipbooks per model line.
+- **Round 11 (2026-11-29) - BUILT, NOT YET CAPTURED** (commit e464f7a3; the screen queue was wedged, see below):
+  - Tongues: three Mantaflow sims (`tongue_test/r2/A`, `r3B/B`, `r3C/C`, Blender `--var A/B/C`, burn / vorticity
+    per the commit) -> `flamen*`, `flamenb*`, `flamenc*`, one picked per particle. Crop 1.0 (the WHOLE render width:
+    the flame then fills less of the sprite = a thinner tongue at the same sprite size - "narrow crop" means narrower
+    flame, i.e. a WIDER crop window), alpha k 6 / g 1.25 (harder knee), the lowest 12 % faded (the sim's round source
+    showed as a bright knob). Texture stats now cov 0.12-0.13 vs EA 0.22 (half the area per particle -> 1.6x rate).
+  - Ramp dense end G -10 % (R/G target 1.34). `fire_beam(lump=2)`: half the bursts, twice the particles each
+    (flicker +25 % target). `NATIVE_TONGUES` in gen_eafire_tiks.py: EVERY flame layer of every fire type uses the tall
+    tongues (same height; the old stretched "t" cut x2 size), 1.6x particles; `coop_burn_torso` gains a short
+    `fire_beam` line along the body (the faint burning man). Daytime washout: NOT done (idea: a premultiplied
+    `GL_ONE GL_ONE_MINUS_SRC_ALPHA` flame for day maps - needs a test on a bright map, it1's scene).
+  - Ready to run (needs the screen slot): `ab_round.sh eag8 scene_eagable4.json EAX04 EAX06 NH` (fov 100 = the A at
+    ~0.38 of the frame height like xemu; EAX04 / EAX06 = EA's converted RoofFire + entityaxis at 0.4x / 0.6x of the
+    current 2.5x fire_tune size, paks `H:/hzm_work/smokefire/paks/eax04|eax06`; NH = ours size 0.6 rate 1.6 lump 2,
+    pak `eaab_h`), then `SF_MAP=m6l2b ab_round.sh eaf8 scene_eafire8.json NEW` for every fire type (rebuild
+    `gen_fx_pak.py build --layer p1 --layer fire` first: the H: pak predates the NATIVE_TONGUES tiks). Stats boxes:
+    measure on the first frame of each clip (the A moves in the frame at fov 100).
+  - **EA converter 0.7.65** (eafx.emitter): `convfx entityaxis` on every emitter (env EA_FX_ENTAXIS=0 = old). Byte
+    check: EA has one converted level (1_11; hzmconv_ea LEVELS); Frontline calls eafx only for mist_key, so its output
+    is unchanged; on 1_11 the change is one line per emitter by construction. **Not re-converted into the live install**
+    on purpose: the live engine has no entityaxis (the line is a no-op there) and the 1_11 `fire_tune` (size 2.5,
+    colour 1.6, alpha 1.5 in ea_levels.json) must be re-tuned against the new axis first - EAX04 / EAX06 above decide
+    it (expected ~1.0-1.5x: with the lines on the rafters, 2.5x made 2x-too-wide tongues, 0.056 vs xemu 0.024). Ship
+    0.7.65 + the re-tuned size together with the smokefire-eng cgame, then re-convert G:\mohaa-gl2's BYO pak.
+  - **Blocker 2026-11-29 09:00-09:15:** the screen queue was wedged. `sogate2` (pid 17324, its acquire started 08:51,
+    while the test screen was disconnected) sat at the head and was never granted, and every other waiter's entry was
+    wiped from screen_queue.json within seconds (mine, standins) - none could get the slot. Its owner needs to restart
+    that acquire; never bypass screen_slot.
 - Not done: gfx_flip_gate.json (nothing built for the user's game); `pak_fire` is staged only (not in the mod pak,
   not deployed); OPEN.md not updated (over its ceiling; this section is the status).
 - **Phase 2 hand-off:** adopt the shared fire by calling `gen_eafire_tiks.block()` / `fire_big()` / `fire_s()` for
