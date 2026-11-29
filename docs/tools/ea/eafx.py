@@ -143,6 +143,37 @@ def _halo(txt, i, h):
     return t
 
 
+def fire_look(t, rate=1.0, vup=1.0, pulse=0.0, fin=1.0, lump=1.0):
+    """[0.7.66] engine-difference compensation for a converted flame system, so the ORIGINAL's look comes back in our
+    engine (FIDELITY: the target is the xemu footage). Measured on the 1_11 gable (smoke&fire PLAN 6c rounds 14-21):
+    our engine draws ~1/3 of the live tongue area from the same numbers (rate), its tongues peak only as they die
+    (fin = the fade-in share), they hug the rafter instead of rising off it (vup = world-up launch, smokefire-eng draws
+    the launch in world axes under `convfx entityaxis`) and the fire is steady where the original breathes at ~0.75 Hz
+    (pulse = smokefire-eng `convfx pulse`; an engine without it ignores the line). lump = fewer, bigger bursts."""
+    if rate != 1.0:
+        t = re.sub(r"spawnrate (\S+)", lambda m: "spawnrate " + _f(float(m.group(1)) * rate), t)
+    if lump != 1.0 or rate != 1.0:
+        t = re.sub(r"convfx emit (\S+) (\d+)", lambda m: "convfx emit %s %d" % (
+            _f(float(m.group(1)) * rate / lump), max(1, int(round(int(m.group(2)) * lump)))), t)
+    if vup != 1.0:
+        def fv(m):
+            lo, w = float(m.group(2)), float(m.group(3))
+            return m.group(1) + _rng(lo * vup, (lo + w) * vup)
+        t = re.sub(r"(randvelaxis \S+ (?:range \S+ \S+|\S+) )range (\S+) (\S+)", fv, t)
+    if fin != 1.0:
+        def fa(m):
+            p = [float(x) for x in m.group(1).split()]
+            p[3] *= fin
+            return "convfx alpha " + " ".join(_f(x) for x in p)
+        t = re.sub(r"convfx alpha ([-0-9. ]+)", fa, t)
+        t = re.sub(r"(\n\s*fadein )(\S+)", lambda m: m.group(1) + _f(float(m.group(2)) * fin), t)
+    if pulse > 0:
+        line = "\t\t\tconvfx pulse 0.75 %s\n" % _f(pulse)
+        # each emitter block ends "\t\t)": the pulse goes in as its last line
+        t = re.sub(r"(\n)(\t\t\)\n)", lambda m: m.group(1) + line + m.group(2), t)
+    return t
+
+
 def _fire_tune(level, low, dn):
     """(size, colour gain, alpha gain) for a flame system of a village fire package, from ea_levels.json "fire_tune"
     {"match": [package name parts], "system": part of the system name, "size", "gain", "alpha_gain"}; None otherwise.
@@ -163,7 +194,11 @@ def _fire_tune(level, low, dn):
     for k, m in (ft.get("per") or {}).items():
         if k in low:
             size *= float(m)
-    return (size, float(ft.get("gain", 1.0)), float(ft.get("alpha_gain", 1.0)))
+    # [0.7.66] engine-difference compensation (fire_look): rate / vup / pulse / fin / lump, 1 / 0 = none
+    look = {k: float(ft[k]) for k in ("rate", "vup", "pulse", "fin", "lump") if k in ft}
+    if not any(m in low for m in ft.get("look_match", ft.get("match", ()))):
+        look = {}       # only the packages the compensation was measured on (1_11: RoofFire_01..03, the gable)
+    return (size, float(ft.get("gain", 1.0)), float(ft.get("alpha_gain", 1.0)), look)
 
 
 class _Scaled:
@@ -605,6 +640,8 @@ def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600,
                 if ft_:
                     # a village fire's flame system matched to the original's roof fires (tall bright open flames)
                     txt, on, life, _live = emitter(d, i, X, sprites, rate_scale, ft_[1], (0.0, 0.0, 0.0), ft_[2], ft_[0])
+                    if txt is not None and ft_[3]:
+                        txt = fire_look(txt, **ft_[3])
                 else:
                     txt, on, life, _live = emitter(d, i, X, sprites, rate_scale, far_gain if "distant" in low else 1.0)
             if txt is None:

@@ -812,6 +812,40 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
   fill 0.076) - the converter would have to emit pulse / a world-up launch scale per package, i.e. a deviation from
   the original's numbers to match the original's LOOK in our engine; list it for the user before doing it
   (disc-missions-fidelity-first). Not changed yet; nothing deployed.
+- **Coordinator calls (2026-11-29):** step 6 = xemu's look IS fidelity: add the lift + pulse through the converter for
+  1_11, sized to xemu, FIDELITY entry "engine-difference compensation to reproduce the original's look", byte-check.
+  Crispness: a new texture with internal fibres, then width 0.024 / R/G 1.34; then adopt NV + tall frames into
+  pak_fire with step 4 (every type + burning man) and step 5 (day washout).
+- **Round 20 (eag17, it20) - bent fibres.** `gen_eafire_tex.fibre_field` + `TONGUE_FIBRE` (Fourier ridged noise,
+  anisotropic, streams up and loops in 32 frames, each row shifted to the tongue's own centre line so the fibres bend
+  with it - straight ones read as a barcode). Packs `paks/tall_fb2` (7 across) / `tall_fb3` (4 across). NB/NC/ND: energy
+  18.0-19.9 (18.8), core 138-144 (159), fill 0.18 - but crisp 0.37-0.42: unchanged.
+- **Round 21 (eag18, it21) - EA's own system with the compensation** (`eafx.fire_look(t, rate, vup, pulse, fin, lump)`,
+  converter 0.7.66 helper; test paks `paks/eay` = 1:1 size x3 rate vup 5 pulse 0.5 fin 0.5 lump 4, `eaz` = 1.3 size x2
+  rate): tongues 6.1 / 6.0 (xemu 6.4!), energy 15.5 / 17.2, flicker 0.052 / 0.056, core 136 / 141, fill 0.13 / 0.15 -
+  BUT EA's own disc texture is ALSO crisp 0.44 / 0.39 in our engine. So the crispness ceiling is in our RENDERING of
+  overlapping additive sprites, not (only) our texture. Suspects: the flipbook cross-fade (r_hzmFlipBlend averages two
+  frames = halves fine contrast) and per-sprite soft edges (r_hzmSpriteSoftPer). Round 22 (scene_eagable8.json)
+  A/Bs them. EA's own colour reads yellow in our engine (R/G 1.14, G/B 1.43 vs 1.34 / 1.83).
+- **Round 22 (eag19, it22):** r_hzmFlipBlend 0 and r_hzmSpriteSoftPer 0 change nothing (crisp 0.39-0.40).
+- **Round 23 (eag20, it23) - FOUND: the post-FX chain is the softener (bug-11705).** r_ppBloom 0 (default 1, intensity
+  1.3, threshold 0.6) and r_ppFXAA 0 (default 1): NV crisp 0.39 -> 0.60 (bloom off) -> **0.716** (both off), tongue
+  width 0.023 (xemu 0.024), gap 0.042 (0.047), fill 0.163 (0.154); EA's own system 0.88. The flames are the brightest
+  thing on screen, so bloom haloes every tongue, and FXAA smears the fine detail. Without bloom: core 115 (dimmer),
+  G/B 2.2, R/G 1.43 (bloom had been adding the white/blue), tongues per row 14 (too many visible separate licks - drop
+  the rate again). **Next (engine, renderergl2 on smokefire-eng, client-only):** keep additive fire sprites out of the
+  bloom extract and out of FXAA - e.g. draw the additive particle sort after the post-process pass (depth buffer kept),
+  or a mask: write sprite coverage to a stencil / alpha bit and let bloom and FXAA skip those pixels. Then re-tune NV
+  without the halo (rate down to ~6 tongues / row, colour back to R/G 1.34 G/B 1.83, brightness via the ramp). The
+  fibre texture (round 20) can be dropped if crisp holds after the fix.
+- **Step 6 DONE in the converter (0.7.66, not re-converted into the live install):** eafx.fire_look + ea_levels
+  fire_tune `look_match ["rus1_rooffire"]`, per rus1_rooffire 0.52 (size 1.3 of 1:1), rate 2, vup 5, pulse 0.5, fin 0.5,
+  lump 4 = round 21's EAZ. FIDELITY U11b ("engine-difference compensation to reproduce the original's look").
+  Byte check on the live 1_11 pak's 51 emitter tiks: 3 RoofFire tiks change, by spawnrate / randvelaxis z / fadein /
+  convfx alpha fin / convfx emit + one convfx pulse line; 48 untouched. A full disc re-conversion diff is still to run
+  (with the smokefire-eng cgame shipped together, then re-convert G:\mohaa-gl2's BYO pak).
+- **Still open from the coordinator's list:** adopt NV + tall frames into pak_fire + eaf8 all types + burning man
+  (step 4), day washout (step 5) - wait for the bloom / FXAA fix, which changes every fire's tuning.
 - **Round 11 (2026-11-29) - built** (commit e464f7a3; first held up by the wedged screen queue, see below):
   - Tongues: three Mantaflow sims (`tongue_test/r2/A`, `r3B/B`, `r3C/C`, Blender `--var A/B/C`, burn / vorticity
     per the commit) -> `flamen*`, `flamenb*`, `flamenc*`, one picked per particle. Crop 1.0 (the WHOLE render width:

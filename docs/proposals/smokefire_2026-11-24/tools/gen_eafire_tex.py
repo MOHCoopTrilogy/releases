@@ -240,6 +240,30 @@ TONGUE_PX = (128, 256)    # [round 10] 8x EA's 16x32 (Blender --px 256): crisp a
 TONGUE_FIT = dict(k=6.0, g=1.25, crop=1.0)    # alpha = 1 - exp(-k * I^g); crop = kept share of the frame width
 
 
+def fibre_field(shape, n, cyc_x=14.0, cyc_y=3.0, rise=1, seed=7):
+    """[round 20] periodic ridged noise for dark fibre lines inside a tongue (xemu's crispness is internal: bright cores
+    cut by dark streaks). Built in Fourier space, so it tiles; anisotropic (cyc_x cycles across the frame width, cyc_y up
+    its height: long vertical filaments); frame i is the field rolled up by rise * i / n of its height, so the loop of n
+    frames closes exactly and the fibres stream upward through the flame. Returns n arrays in 0..1 (1 = a fibre core)."""
+    H, W = shape
+    rng = np.random.default_rng(seed)
+    fy = np.fft.fftfreq(H)[:, None] * H
+    fx = np.fft.fftfreq(W)[None, :] * W
+    r = np.sqrt((fx / cyc_x) ** 2 + (fy / cyc_y) ** 2)
+    amp = np.exp(-((r - 1.0) ** 2) / 0.18) * (r > 0)
+    spec = amp * np.exp(2j * np.pi * rng.random((H, W)))
+    f = np.real(np.fft.ifft2(spec))
+    f /= np.abs(f).max() + 1e-9
+    ridge = 1.0 - np.abs(f)                      # thin bright ridges where the field crosses 0
+    out = []
+    for i in range(n):
+        out.append(np.roll(ridge, -int(round(rise * H * i / n)), axis=0))
+    return out
+
+
+TONGUE_FIBRE = None    # e.g. dict(depth=0.6, p=3.0, cyc_x=14, cyc_y=3, rise=1): set by a test build, None = off
+
+
 def tongue_frames(src, n=32, m=8, k=None, g=None, crop=None):
     k = TONGUE_FIT["k"] if k is None else k
     g = TONGUE_FIT["g"] if g is None else g
@@ -260,9 +284,29 @@ def tongue_frames(src, n=32, m=8, k=None, g=None, crop=None):
     x0 = (W - cw) // 2
     A = A[:, :, x0:x0 + cw]
     out = []
-    for f in A:
+    fib = None
+    if TONGUE_FIBRE:
+        fp = {k_: v_ for k_, v_ in TONGUE_FIBRE.items() if k_ not in ("depth", "p", "gain")}
+        fib = fibre_field((TONGUE_PX[1], TONGUE_PX[0]), len(A), **fp)
+    for fi, f in enumerate(A):
         im = Image.fromarray(f.astype(np.float32), "F").resize(TONGUE_PX, Image.LANCZOS)
         I = np.clip(np.asarray(im, np.float64), 0, None)
+        if fib is not None:
+            # dark fibre lines cut into the body; the gain keeps the mean intensity (coverage) where it was
+            d, p_ = TONGUE_FIBRE["depth"], TONGUE_FIBRE["p"]
+            F = fib[fi]
+            if TONGUE_FIBRE.get("bend", 1):
+                # the fibres follow the tongue's sway: each row of the field is shifted to the flame's own centre line
+                # there (a smoothed intensity centroid), so they bend with the flame instead of standing as bars
+                w = I.sum(1) + 1e-6
+                xc = (I * np.arange(I.shape[1])[None, :]).sum(1) / w
+                xc = np.where(w > 1e-3 * w.max(), xc, I.shape[1] / 2)
+                kern = np.ones(15) / 15
+                xc = np.convolve(np.pad(xc, 7, mode="edge"), kern, "valid")
+                sh = np.round(xc - I.shape[1] / 2).astype(int)
+                idx = (np.arange(I.shape[1])[None, :] - sh[:, None]) % I.shape[1]
+                F = np.take_along_axis(F, idx, 1)
+            I = I * (1.0 - d + d * F ** p_) * TONGUE_FIBRE.get("gain", 1.0)
         a = 0.98 * (1.0 - np.exp(-k * I ** g))
         # the sim's round fuel source reads as a bright knob at every tongue's foot: fade the lowest 12 % in
         v = 1.0 - (np.arange(a.shape[0]) + 0.5) / a.shape[0]
