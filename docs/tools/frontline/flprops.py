@@ -724,9 +724,8 @@ def _muzzle(L, level, mohaa_base, files, log, msh, kind, label, fallback):
 DECAL_FAMILY = {"rock": "stone", "dirt": "dirt", "metal": "metal", "wood": "wood", "glass": "glass", "gravel": "gravel"}
 STOCK_HOLE_DIAMETER = {"metal": 3.5}           # CG_MakeBulletHole: radius 2 (metal 1.75), the mark spans 2 x radius
 ROCKET_STUB = "models/projectiles/byo/bazookashell_fl"
-# [standins r8b, user "yes to match"] Frontline draws no blood on walls: the mod's / stock wall blood marks go (the death
-# pools on the floor stay); and no gun has a muzzle light (bpd section 5 holds no gun template)
-NO_BLOOD = ("blood_splat", "blood_splat2", "bloodsplat", "coop_bloodsplat", "coop_artery_splat")
+# [standins r8b, user "yes to match"] no gun has a muzzle light (bpd section 5 holds no gun template). Blood marks stay: the user
+# wants the mod's wall blood spatter on every map, Frontline included (decision held 2026-11-29)
 LIGHT_ROCKET, LIGHT_BLAST = 0xa2401755, 0x9bce1511
 LIGHT_STEP_S = 1.0 / 30.0                      # [PROV]
 
@@ -861,7 +860,6 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
             log("flprops: decals %s -> %s (class %d, %.1f u across)" % (surf, n, k, diam))
         if sh:
             _add_shaders(files, level, "\n".join(sh))
-        lines += ["decal %s -" % b for b in NO_BLOOD]
     else:
         log("flprops: no decal table / impact classes / footsteps on this level; the stock holes stay")
 
