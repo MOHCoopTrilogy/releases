@@ -27,6 +27,8 @@ W, H = (int(x) for x in res.split("x"))
 REP = int(a[a.index("--rep") + 1]) if "--rep" in a else 3
 CASES = [a[i + 1] for i, x in enumerate(a) if x == "--case"]
 EXTRA = [a[i + 1] for i, x in enumerate(a) if x == "--set"]
+if not any(s.split()[0] == "r_renderScale" for s in EXTRA):
+    EXTRA.append("r_renderScale 1")     # never inherit an archived scale from an earlier run
 cfg = json.load(open(scenefile))
 V = cfg["variants"][variant]
 GOG = r"G:\GOG\Medal of Honor - Allied Assault War Chest"
@@ -104,6 +106,18 @@ def one(name, case_sets):
 
 
 def main():
+    # [round 34] the client archives what a case sets (r_renderScale 1.5 stayed in omconfig.cfg and the next playbacks
+    # rendered at 1.5x without MSAA): keep the profile as it was before the timing runs
+    cfgp = os.path.join(MAINTT, "configs", "omconfig.cfg")
+    saved = open(cfgp, "rb").read() if os.path.exists(cfgp) else None
+    try:
+        run_all()
+    finally:
+        if saved is not None:
+            open(cfgp, "wb").write(saved)
+
+
+def run_all():
     setup()
     dem = sorted(glob.glob(os.path.join(MAINTT, "demos", "%s_%s.dm_*" % (tag, variant))), key=os.path.getmtime)
     if not dem:

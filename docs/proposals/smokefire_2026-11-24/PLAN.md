@@ -648,7 +648,7 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
   - Indoor plume: the indoor marker colour is `0.30 0.29 0.27` (outdoor stays `0.16`). fs26: a grey plume rises
     and leans up to the church roof, readable against it.
 
-## 6c. Fire-smooth: every fire on the European Assault recipe (2026-11-24) - layer `pak_fire`, engine `smokefire-eng` 2c865095
+## 6c. Fire-smooth: every fire on the European Assault recipe (2026-11-24) - layer `pak_fire`, engine `smokefire-eng` 2c865095 .. 898c3028
 
 User: our fire "resets and repeats ... every frame you can tell"; "the euro assault fire should be the standard for all
 fires"; "the fires on the buildings are top tier"; "if we cant use it exactly you need to perfect it".
@@ -922,8 +922,24 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
 - **Performance (perf_timedemo.py, timedemo uncapped, gable demo, MSAA 8x, 1920x1080 - the harness window cannot
   exceed the 1080p test screen):** the first design (mask = COLOR1 of the scene FBO, draw buffer switched per fire
   batch) cost 132 -> 72 fps on the close gable (another agent's client was running too): the three tongue flipbooks
-  alternate per particle, so nearly every particle is a batch and each glDrawBuffer re-validated the scene FBO. Fixed:
-  the mask is its own FBO sharing the scene depth (bind, draw, bind back); the scene FBO is no longer touched.
+  alternate per particle, so nearly every particle is a batch and each glDrawBuffer re-validated the scene FBO. A
+  separate mask FBO sharing the scene depth was WORSE (123 -> 43; at scale 1.5 115 -> 28): the shared multisample depth
+  loses its compression at every switch. **Final (smokefire-eng c5ec4d8d + 898c3028): MRT in the sprite pass** - the
+  sprite list turns on COLOR0 + COLOR1 once per view, generic_fp writes `out_Mask` = its colour x u_HzmParams.x (1 on a
+  fire-mask stage, 0 on other sprites), no extra draw: mask off / on 124 / 138 fps at 1080p MSAA 8x, 144 / 142 at
+  render scale 1.5 - no measurable cost (bug-11747). GLSL < 1.30 / GLES: mask off. The 3440x1440 number itself was not
+  measured (the harness window is clamped to the 1080p test screen; scale 1.5 = 4.7 MP stands in for 3440x1440's 5.0).
+- **Round 35 (eag31, it35_gable_xemu_vs_ours.mp4) - final state on the gable** (MRT mask, adopted pak_fire look):
+  (xemu / ours) tongues 6.4 / 13.2 (per aspect 9.2 / 11.5); width 0.024 / 0.025; gap 0.047 / 0.043; fill 0.154 /
+  0.184; crisp 0.77 / 0.667; core 159 / 121; R/G 1.34 / 1.33; G/B 1.83 / 1.90; energy 18.8 / 16.1; flicker 0.066 /
+  0.048; step 1.50 / 1.29; pops 0. Day (it34_day_final.mp4): orange, not washed out; night unchanged by the
+  darkening. **Not yet a mirror:** by eye ours is many thin separate strands where xemu shows fewer, coherent flame
+  bodies with bright cores (brightness -24 %). Next lever, untried: a clustered burst (cgame `convfx`: the particles of
+  one burst share a centre) so tongues gather into flames; then brightness. EA's own system through converter 0.7.67
+  (round 31 E3) is currently the closer of the two to xemu in structure.
+  **Trap 5:** perf_timedemo's case cvars are archived (r_renderScale 1.5 stayed in the profile; round 34's V1 / N
+  playbacks ran at 1.5x without MSAA, void) - perf_timedemo restores omconfig.cfg and forces r_renderScale 1 unless set,
+  sf_demo_video forces it too.
 - **Round 11 (2026-11-29) - built** (commit e464f7a3; first held up by the wedged screen queue, see below):
   - Tongues: three Mantaflow sims (`tongue_test/r2/A`, `r3B/B`, `r3C/C`, Blender `--var A/B/C`, burn / vorticity
     per the commit) -> `flamen*`, `flamenb*`, `flamenc*`, one picked per particle. Crop 1.0 (the WHOLE render width:

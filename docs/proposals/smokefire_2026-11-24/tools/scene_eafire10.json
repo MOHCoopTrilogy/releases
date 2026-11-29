@@ -1,5 +1,5 @@
 {
- "_doc": "Round 28 day (step 5): the same shots on m5l2b by day (it1's spot): D1 new + mask (recorded), D0 old pak mask off, D2 D1 + DARKEN. SF_MAP=m5l2b. Private client only. D3 (round 30): D1 with the ENGINE darkening (smokefire-eng tr_shade RB_HZM_FireDarkenStage, r_hzmFireDarken published by cgame: cg_hzmFireDarken -1 = on by day, off at night) - no shader change. D4 / D5 (round 31): D3 at darkening strength cg_hzmFireDarkenK 0.7 / 0.5.",
+ "_doc": "Round 28 day (step 5): the same shots on m5l2b by day (it1's spot): D1 new + mask (recorded), D0 old pak mask off, D2 D1 + DARKEN. SF_MAP=m5l2b. Private client only. D3 (round 30): D1 with the ENGINE darkening (smokefire-eng tr_shade RB_HZM_FireDarkenStage, r_hzmFireDarken published by cgame: cg_hzmFireDarken -1 = on by day, off at night) - no shader change. D4 / D5 (round 31): D3 at darkening strength cg_hzmFireDarkenK 0.7 / 0.5. D6 (round 34): D3 on the MRT mask build, darkening default 0.5.",
  "loadwait": 90,
  "postload": 8,
  "variants": {
@@ -104,6 +104,23 @@
     "set r_hzmFireMask 1",
     "set cg_hzmFireDarken -1",
     "set cg_hzmFireDarkenK 0.5"
+   ]
+  },
+  "D6": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipBlend 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmFireDarken -1"
    ]
   }
  },

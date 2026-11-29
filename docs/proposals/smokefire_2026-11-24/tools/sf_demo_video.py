@@ -83,8 +83,10 @@ def main():
     # previous run's value is what init sees) go on the command line too: a cfg `set` lands after the renderer started
     for s_ in sets:
         p_ = s_.split()
-        if len(p_) == 3 and p_[0] == "set" and p_[1] in ("r_hzmFireMask",):
+        if len(p_) == 3 and p_[0] == "set" and p_[1] in ("r_hzmFireMask", "r_renderScale"):
             args += ["+set", p_[1], p_[2]]
+    if not any(s_.split()[1:2] == ["r_renderScale"] for s_ in sets):
+        args += ["+set", "r_renderScale", "1"]   # [round 34] never inherit an archived scale (a perf run left 1.5)
     args += ["+exec", "sf_demo.cfg"]
     wd = hw.sdl_display_index(hw.test_display()) if hw.supports_window_cvars(CLIENT) else None
     args, late = hw.apply_policy(args, width=W, height=H, display=hw.test_display(), window_display=wd)
