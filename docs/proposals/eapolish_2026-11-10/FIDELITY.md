@@ -483,7 +483,7 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   layer, resample by its mid pitch, scale by its volume, offset by its delay, sum, mono). Not built: the delay UNIT is not
   decoded (dmin 5..150; 10 ms units would put the railgun's debris tail at 0.65-0.85 s, ms units at 65-85 ms) and the
   per-play pitch randomisation of each layer would freeze into one mix - both need an xemu reference recording of one blast
-  (ref_xemu) to settle before mixing. Pre-mix design + decoded layer tables: STANDINS.md round 7.
+  (ref_xemu) to settle before mixing. Pre-mix design + decoded layer tables: STANDINS.md round 7. BUILT in round 8: C94.
 - C89 soldiers' muzzle flash (round 8, 2026-11-29, converter eabyofx.py; needs a re-conversion): on the disc no NPC weapon
   names a flash mesh - EnemyWeaponType field 458c50d3 names two PARTICLE systems: rifles / SMGs MuzzlePuff (camera-facing,
   a 4-cell 256x64 sheet - the thompson_muzzle texture -, 0.26 m, 0.06 s, additive, tint 128 128 66 of 128) + MuzzlePuff02 (a
@@ -533,3 +533,25 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   radius. Unchanged (no DecalType for them on the disc): the mod's drip splats (coop_bloodsplat), arterial spray
   (coop_artery_splat) and the explosion scorch (blastmark / coop_scorch). Questions: is 9ddc3f55 blood; keep the mod's
   bigger gore marks instead; should explosions on this map leave no scorch, as the disc's DecalType list suggests?
+- C94 layered sound events PRE-MIXED (round 8, 2026-11-29, converter eapack._sd_premix, commit 752ae5d1; needs a
+  re-conversion): every sound definition with more than one layer number becomes ONE mono wav per variant: each layer's
+  sample at Volume Min / 100, resampled for the mid of Pitch Min..Max / 4096, placed at its delay, summed. 8 events on
+  1_11: railgun blast 9356e118 (14 layers, 4.47 s), comm tower 491bea62 (9, 5.43 s), ammo dump 1864351a (8, 4.61 s),
+  79606a66 (16, 5.90 s), 63d0f1da (13, 7.91 s), a1b4a38a (4 layers, random picks -> 3 variants alias / alias#2 / #3),
+  7b553675 (2 layers, 2 x 9 records -> 9 variants), RUS_bird01 67e94f0d (2). 14409778's 2nd layer is in no decodable
+  bank: stays layer 1 only. Single-layer events byte-identical.
+  DELAY UNIT [PROV]: rests on the gun-probe fit (eaguns, vprobe3, bug-11367): 0 -> 0 ms, d -> 85 + 11 d ms, earliest
+  layer moved to 0 (railgun: debris #83 / #275 / #276 at +800 / 910 / 1020 ms, #146-148 at +415 / 525 / 635, #86 +745).
+  NOT settled by a recording: xemu capture of the Nebelwerfer -> railgun blast (snapshot ea_nebel, SDL disk audio,
+  H:\hzm_work\standins\r8snd\cap.raw) caught the plunger (118.75 s), salvo launch (118.88 s) and blast onset
+  (119.87 s, 1.12 s after the press = timer 391), but the 14 layers sit under the railgun MG crews' fire and the APU's 3D
+  processing: per-layer pitch-swept xcorr 0.30-0.50 against 0.21-0.26 on a no-blast window, no clustering of the d = 0
+  layers at the onset; an envelope fit of 1 ms vs 10 ms units was degenerate. OPEN: a clean recording (crews dead /
+  invincible + silence, or the comm tower blast) to confirm the unit and the 85 ms start latency.
+  Deviations, for the user: (a) each layer's per-play pitch / volume randomisation is frozen at its mid value (alias pitch
+  1.0, no random) - every blast sounds identical; (b) the big blasts would clip summed, so they are scaled to 0.977 FS
+  (gain 0.17-0.26): first-second RMS falls 7-10 dB against the old single sample (1864351a / 491bea62 / 79606a66 /
+  a1b4a38a; 9356e118 -0.8 dB) - want a limiter / louder alias instead?; (c) falloff = smallest FalloffStart .. largest
+  FalloffEnd of the layers (railgun 10..150 m, was layer 1's 50..60 m); (d) a layer below 50 % play chance would be left
+  out (none on 1_11); (e) Audio.ubr "set" read as not an alternative here (layer numbers are unique across sets in
+  these events). QA: H:\hzm_work\standins\stills\r8_snd\mix_<hash>.png (waveform + intended layer onsets).
