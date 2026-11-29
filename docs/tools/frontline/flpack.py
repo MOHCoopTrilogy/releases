@@ -1185,6 +1185,13 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         import flcover
         lines.extend(flcover.data_lines(L.cover))
         log("cover points", len(L.cover), "as nodes", sum(c.get("node", 0) for c in L.cover))
+    # [sogate2 2026-11-29] fl_levels "nav_nets": the disc's navpoints with the id of the separate net each is on, and the
+    # net of each cover point (flnavlink.net_lines), so the map script keeps a man's goals on his own net as the original
+    # does (its soldiers walk only their own: a goal on another net was "Path not found" every frame). Absent = none (1_3)
+    if spec(level).get("nav_nets"):
+        import flnavlink
+        lines.extend(flnavlink.net_lines([X(n_["pos"]) for n_ in L.navpoints()], L.nav_edges(), grid,
+                                         getattr(L, "cover", None)))
 
     def _nearest_path(pos, skip=()):
         """the named path whose points pass closest to a record's position (Frontline units)"""

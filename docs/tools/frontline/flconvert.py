@@ -1600,11 +1600,24 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # nodes along them, so a net the disc has as one stays one (flnavlink.py). fl_levels "nav_links" (1_1); counted in
     # the map_time stamp below like the cover nodes
     lnodes_ = []
+    # [sogate2 2026-11-29] fl_levels "nav_settle": a navpoint node where the engine cannot stand an AI box (no floor under
+    # it - the engine drops it into the void - or its box starts in a brush) moves to the nearest spot within 64u that
+    # has both, else is left out (flnavlink.settle); the disc-link nodes try 8..48u to either side of a blocked spot.
+    # 1_1: 37 disc links joined two engine islands of the .pth, 14 of their ends in solid or over no floor
+    settled_ = None
+    if sp.get("nav_settle"):
+        import flnavlink
+        bru_, grid_, lift_ = flcover.points.last
+        settled_, mv_, dr_ = flnavlink.settle(nav_, bru_, flnavlink.Floor(grid_, bru_), lift_)
+        stats["nav_settle_moved"], stats["nav_settle_dropped"] = mv_, dr_
+        print("nav settle: %d nodes moved, %d dropped" % (mv_, dr_))
     if sp.get("nav_links") and not os.environ.get("FL_NO_NAVLINK"):
         import flnavlink
         bru_, grid_, lift_ = flcover.points.last
+        nav_l_ = nav_ if settled_ is None else [q for q in settled_ if q is not None]
         lnodes_ = flnavlink.edge_links([X(n_["pos"]) for n_ in L.navpoints()], L.nav_edges(),
-                                       nav_ + [(x_, y_, z_) for x_, y_, z_, c_ in cnodes_], bru_, grid_, lift_, log=print)
+                                       nav_l_ + [(x_, y_, z_) for x_, y_, z_, c_ in cnodes_], bru_, grid_, lift_, log=print,
+                                       detour=bool(sp.get("nav_settle")))
     stats["navlink_nodes"] = len(lnodes_)
     if len(kept) + len(cnodes_) + len(lnodes_) > 4000:   # [anvil bug-11264] MAX_PATHNODES 4096 less headroom
         print("WARNING: %d path + %d cover nodes - over the engine limit, raise nav_spacing" % (len(kept), len(cnodes_)))
@@ -1619,7 +1632,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     B.entity(ws)
     for kv in om_ents:
         B.entity(kv)
-    for p in kept:
+    for i_, p in enumerate(kept):
+        if settled_ is not None and settled_[i_] is not nav_[i_]:
+            if settled_[i_] is None:
+                continue
+            p = settled_[i_]
         B.entity([("classname", "info_pathnode"), ("origin", f"{p[0]:.0f} {p[1]:.0f} {p[2] + 16:.0f}")])
     for x_, y_, z_, c_ in cnodes_:
         B.entity([("classname", "info_pathnode"), ("origin", f"{x_} {y_} {z_ + 16:.0f}"),

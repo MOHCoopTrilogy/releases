@@ -91,9 +91,11 @@ def islands(nodes, bru, fl, lift, link=256.0):
     return [f(i) for i in range(len(nodes))]
 
 
-def edge_links(nav_pos, edges, nodes, bru, grid, lift, spacing=128.0, log=None):
+def edge_links(nav_pos, edges, nodes, bru, grid, lift, spacing=128.0, log=None, detour=False):
     """new node positions [(x, y, floor z)] along the disc links (`edges` [(i, j)] into `nav_pos` [(x, y, z)] map units)
-    whose ends land on different predicted islands of `nodes` [(x, y, floor z)] (the kept navpoints + cover nodes)"""
+    whose ends land on different predicted islands of `nodes` [(x, y, floor z)] (the kept navpoints + cover nodes).
+    detour: [sogate2] a spot on the link where a body does not fit (a post, a sheet edge, a column beside the line) is
+    tried 8..48u to either side of the line before it is given up"""
     fl = Floor(grid, bru)
     comp = islands(nodes, bru, fl, lift)
     cell = {}
@@ -127,6 +129,16 @@ def edge_links(nav_pos, edges, nodes, bru, grid, lift, spacing=128.0, log=None):
             x, y = pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t
             z0 = pa[2] + (pb[2] - pa[2]) * t
             z = fl.ground(x, y, z0 + lift, z0 - 64.0)
+            if detour and (z is None or (bru is not None and bru.box_hits((x - 15.5, y - 15.5, z + lift),
+                                                                          (x + 15.5, y + 15.5, z + 94.0)))):
+                nx_, ny_ = -(pb[1] - pa[1]) / max(L, 1e-6), (pb[0] - pa[0]) / max(L, 1e-6)
+                for off_ in (8, -8, 16, -16, 24, -24, 32, -32, 40, -40, 48, -48):
+                    x2, y2 = x + nx_ * off_, y + ny_ * off_
+                    z2 = fl.ground(x2, y2, z0 + lift, z0 - 64.0)
+                    if z2 is not None and not (bru is not None and bru.box_hits((x2 - 15.5, y2 - 15.5, z2 + lift),
+                                                                                (x2 + 15.5, y2 + 15.5, z2 + 94.0))):
+                        x, y, z = x2, y2, z2
+                        break
             if z is None:
                 continue
             if bru is not None and bru.box_hits((x - 15.5, y - 15.5, z + lift), (x + 15.5, y + 15.5, z + 94.0)):
@@ -140,4 +152,113 @@ def edge_links(nav_pos, edges, nodes, bru, grid, lift, spacing=128.0, log=None):
         after = islands(list(nodes) + out, bru, fl, lift)
         log("navlink: %d nodes, %d islands -> %d with %d nodes on %d split disc links"
             % (len(nodes), len(set(comp)), len(set(after)), len(out), split))
+    return out
+
+
+def settle(nodes, bru, fl, lift, max_r=64, step=8):
+    """[sogate2 2026-11-29] each node [(x, y, floor z)] where the engine can stand an AI box on it (navigate.cpp: the node
+    is dropped to the floor with MASK_PATHSOLID, then CheckMove walks a 31u x 94u box from there). A node with no floor
+    under it (the engine drops it 2000u into the void: a one-node island) or whose box from a step (18u) over the floor
+    up to 94u starts in a brush (it links to nothing) moves to the nearest spot within max_r that has both, ring by ring
+    (deterministic). None there: a node with no floor is dropped, one in a brush stays where it was.
+    Checked against the engine's own .pth of 1_1 (sogate2): 17 of the 18 nodes the engine left with no link or in the
+    void are caught; 72 linked ones are moved too (by the first ring that fits, mostly 8-16u).
+    Returns (nodes, moved, dropped), nodes aligned with the input (None = dropped); a node already good is returned
+    unchanged (the same tuple)"""
+    out, moved, dropped = [], 0, 0
+
+    def ok(x, y, z):
+        g = fl.ground(x, y, z + lift, z - 64.0)
+        if g is None:
+            return None
+        if bru is not None and bru.box_hits((x - 15.5, y - 15.5, g + 18.0), (x + 15.5, y + 15.5, g + 94.0)):
+            return None
+        return g
+    for p in nodes:
+        if ok(p[0], p[1], p[2]) is not None:
+            out.append(p)
+            continue
+        hit = None
+        for r in range(step, max_r + 1, step):
+            n = max(8, int(2 * math.pi * r / step))
+            for k in range(n):
+                a = 2 * math.pi * k / n
+                x, y = p[0] + r * math.cos(a), p[1] + r * math.sin(a)
+                g = ok(x, y, p[2])
+                if g is not None:
+                    hit = (round(x), round(y), round(g, 1))
+                    break
+            if hit:
+                break
+        if hit:
+            out.append(hit)
+            moved += 1
+        elif fl.ground(p[0], p[1], p[2] + lift, p[2] - 64.0) is not None:
+            out.append(p)
+        else:
+            out.append(None)
+            dropped += 1
+    return out, moved, dropped
+
+
+NET_CELL = 256.0
+
+
+def nets(n, edges):
+    """net id per navpoint: the components of the disc's links, numbered 1.. by size (largest first, ties by lowest
+    navpoint index) - the disc's separate nets (1_1: 9)"""
+    par = list(range(n))
+
+    def f(a):
+        while par[a] != a:
+            par[a] = par[par[a]]
+            a = par[a]
+        return a
+    for i, j in edges:
+        par[f(i)] = f(j)
+    root = [f(i) for i in range(n)]
+    size = {}
+    for i, r in enumerate(root):
+        size.setdefault(r, [0, i])[0] += 1
+    order = sorted(size, key=lambda r: (-size[r][0], size[r][1]))
+    rank = {r: k for k, r in enumerate(order, 1)}
+    return [rank[r] for r in root]
+
+
+def net_lines(nav_pos, edges, grid=None, cover=None):
+    """[sogate2 2026-11-29] level.fl_navc / fl_navcn / fl_navcc for the map script (fl_net): every navpoint with its net
+    id, bucketed by 256u cell (key "<cx>_<cy>", cx = int(x / 256) truncated toward zero, as the script's int() does), its
+    z on the floor under it when the collision has one. The original's soldiers walk only their own net (nav_edges); the
+    script keeps a man's goals on his net with it. cover: flcover points (dicts with k / pos) -> level.fl_cov_net[k], the
+    net of the navpoint nearest each (0 = none within 384u)."""
+    ids = nets(len(nav_pos), edges)
+    cells = {}
+    pts = []
+    for i, p in enumerate(nav_pos):
+        z = p[2]
+        if grid is not None:
+            g = grid.ground(p[0], p[1], p[2] + 64, p[2] - 128)
+            if g is not None:
+                z = g
+        pts.append((p[0], p[1], z, ids[i]))
+        cells.setdefault("%d_%d" % (int(p[0] / NET_CELL), int(p[1] / NET_CELL)), []).append(i)
+    out = []
+    for key in sorted(cells, key=lambda s: tuple(int(v) for v in s.split("_"))):
+        ks = cells[key]
+        for j, i in enumerate(ks, 1):
+            x, y, z, nid = pts[i]
+            out.append('\tlevel.fl_navc["%s"][%d] = ( %.0f %.0f %.0f )' % (key, j, x, y, z))
+            out.append('\tlevel.fl_navcn["%s"][%d] = %d' % (key, j, nid))
+        out.append('\tlevel.fl_navcc["%s"] = %d' % (key, len(ks)))
+    for c in cover or ():
+        cp = c["pos"]
+        best = None
+        for x, y, z, nid in pts:
+            if abs(z - cp[2]) > 96:
+                continue
+            d = (x - cp[0]) ** 2 + (y - cp[1]) ** 2
+            if d <= 384.0 ** 2 and (best is None or d < best[0]):
+                best = (d, nid)
+        out.append("\tlevel.fl_cov_net[%d] = %d" % (c["k"], 0 if best is None else best[1]))
+    out.append("\tlevel.fl_nav_nets = %d" % (max(ids) if ids else 0))
     return out
