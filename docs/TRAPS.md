@@ -749,7 +749,7 @@ bursts at the world origin.
 `init { client {} }` is visited once at registration with NO entity - so a one-shot burst on a carrier
 belongs in an animation's `enter` frame commands, as retail exp_flak_near does (bug-2507). A tagless
 emitter's offsetalongaxis/randvelaxis IGNORE the carrier's angles (identity tag_axis; `notagaxis` no
-help): use `convfx entityaxis` (bug-11686). Counts scale by `cg_effectdetail` (mod 1.0, retail 0.2):
+help): use `convfx entityaxis` (bug-11686) - it turns the emit box ONLY; launch, accel and sprites stay world / camera, as EA's tilted fires rise straight up (bug-11703). Counts scale by `cg_effectdetail` (mod 1.0, retail 0.2):
 x5-for-retail = 5x too dense (2477, 2507).
 
 **`playlocalsound <alias> 1` writes ONE FIELD, not a channel.** The loop branch of
