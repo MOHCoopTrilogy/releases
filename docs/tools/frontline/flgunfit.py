@@ -34,6 +34,10 @@ ROWS_JSON = os.path.join(HERE, "discguns_baserows.json")
 TRUE = 16.0 / 0.3048          # MOHAA units per metre (16 u / ft)
 
 # disc key -> base tik, stub name, display name, role overrides (disc bone prefix -> role)
+# [user 2026-11-29: "Stock"] False = the player never gets the Frontline Kar98 (fl_kar98): enemies keep KAR98.msh in third
+# person, a dead man drops the stock kar98. True = the fitted disc Kar98 (flguns batch 6, flpack pick kar98_fl)
+KAR98_PLAYER = False
+
 GUNS = {
     "fl_th":    dict(base="thompsonsmg", stub="thompsonsmg_fl", name="Thompson (Frontline)"),
     "fl_bar":   dict(base="bar", stub="bar_fl", name="BAR (Frontline)"),
@@ -82,6 +86,9 @@ GUNS = {
     # [standins round 4, user: "scaled to fit as long as it doesn't look janky"] k 1.35 + shift -6.1: the AI mesh is real-size,
     # the stock first-person rifles oversize (74.7 u vs 74.9 u, hands on wrist + fore-end); bolt_knob: the handle part
     # onto the base bolt knob, leaned -30 deg so its root sits on the base bolt body (p2 run 1124_1919: the bolt hand closes on it)
+    # [user 2026-11-29: "Stock"] the low-detail AI mesh is too blurry in first person: the player's Kar98 is the stock HD
+    # kar98 (KAR98_PLAYER False: flguns leaves fl_kar98 out of the guns pak, flpack's Kar98 pick is the stock kar98.tik).
+    # The fit below is kept for KAR98_PLAYER True
     "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", empty_clip=True, k=1.35, shift=-6.1,
                      bolt_knob={"rot": -30.0}),
 }

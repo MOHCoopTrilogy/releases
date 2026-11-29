@@ -30,6 +30,9 @@ KEYS = ["fl_th", "fl_bar", "fl_mp40", "fl_stg44", "fl_sg",                      
         "fl_bazooka", "fl_panzer",                                                  # batch 4: launchers
         "fl_markIIgrenade", "fl_stickgrenade",                                      # batch 5: grenades
         "fl_kar98"]                                                                 # batch 6: the AI-held Kar98 mesh
+import flgunfit as _fgf
+if not _fgf.KAR98_PLAYER:           # [user 2026-11-29: "Stock"] the player's Kar98 is the stock one: batch 6 is not built
+    KEYS.remove("fl_kar98")
 LEVEL = "7_1"                       # the level whose level.viv carries every Frontline first-person gun + GunBnk
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 DMF = {"th": "th_weapon.dmf", "bar": "bar_weapon.dmf", "mp40": "mp40_weapon.dmf", "stg44": "stg44_weapon.dmf",

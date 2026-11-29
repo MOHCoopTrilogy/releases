@@ -68,7 +68,9 @@ STUBS = [
     ("m2frag_grenade_sp_start_fl", "m2frag_grenade_sp_start", "Frag Grenade (Frontline)", 4013),
     ("steilhandgranate_start_fl", "steilhandgranate_start", "Stielhandgranate (Frontline)", 4014),
     # [standins 2026-11-24] Frontline batch 6: the Kar98 (the level's AI-held KAR98.msh fitted as a player gun, flguns MSH)
-    ("kar98_fl", "kar98", "Kar98k (Frontline)", 4015),
+    # [user 2026-11-29: "Stock"] off: no loadout row (flgunfit.KAR98_PLAYER False - the player's Kar98 stays stock); the stub
+    # files stay so the fit can be switched back on
+    ("kar98_fl", "kar98", "Kar98k (Frontline)", 4015, {"off": True}),
     # [coordinator 2026-11-16, 4b + decision 3] EA's Sten is the Mk II(S): its OWN weapon on the Sten rig. Its name does not
     # split to "Sten Mark II", so the base-name lookups (cgame CoopStripSkinSuffix, fgame CoopWeaponBaseName) reach the Sten
     # through its alias row below; its recoil / ROF / pattern rows are its own (coop_mod tables, stem sten_mk2s).
@@ -338,6 +340,8 @@ def disc_table():
     for row in STUBS:
         stub, base = row[:2]
         opts = row[4] if len(row) > 4 else {}
+        if opts.get("off"):
+            continue
         if opts.get("new"):
             # [discguns ship 2026-11-22] a NEW disc gun is a roster weapon (loadoutroster.scr) whose UNLOCK is the disc:
             # loadoutpick.scr loadout_isUnlocked grants it only to a player whose userinfo "byo" carries guns_<game>

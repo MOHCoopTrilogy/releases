@@ -1725,7 +1725,13 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         lines.append(f'\tlevel.fl_gun_tik["{name}"] = "{rel}"')
         lines.append(f'\tlevel.fl_gun_ai["{g["tik"]}"] = "{rel}"')
         if g.get("stub") or g.get("pick"):     # [standins] pick: the player gun a dead man drops (the Kar98: byo kar98_fl)
-            lines.append(f'\tlevel.fl_gun_pick["{rel}"] = "models/weapons/byo/{g.get("stub") or g["pick"]}.tik"')
+            pk = g.get("stub") or g["pick"]
+            import flgunfit
+            if pk == "kar98_fl" and not flgunfit.KAR98_PLAYER:
+                pick = g["tik"]     # [user 2026-11-29: "Stock"] a dead man's Kar98 is the stock HD kar98
+            else:
+                pick = "models/weapons/byo/%s.tik" % pk
+            lines.append(f'\tlevel.fl_gun_pick["{rel}"] = "{pick}"')
         log("ai guns:", name, "->", rel, look, "fire lines", nsub, "body", g.get("body", []), "tail", g.get("tail", []))
     return ali
 
