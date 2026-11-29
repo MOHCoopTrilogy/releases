@@ -2,42 +2,84 @@
 // [smoke&fire fire-smooth] the European Assault fire recipe on our own textures (gen_eafire_tex.py).
 // spritescale makes one scale unit the world size EA's own sprite had (flame 32 px, glow 32 px, puff 64 px).
 
-cfxe_flame4
+cfxe_flamen4
 {
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
-	spritescale 0.5
+	spritescale 0.125
 	{
-		animMap 4 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame30.tga
+		animMap 4 textures/coop_fx/ea/flamen00.tga textures/coop_fx/ea/flamen01.tga textures/coop_fx/ea/flamen02.tga textures/coop_fx/ea/flamen03.tga textures/coop_fx/ea/flamen04.tga textures/coop_fx/ea/flamen05.tga textures/coop_fx/ea/flamen06.tga textures/coop_fx/ea/flamen07.tga textures/coop_fx/ea/flamen08.tga textures/coop_fx/ea/flamen09.tga textures/coop_fx/ea/flamen10.tga textures/coop_fx/ea/flamen11.tga textures/coop_fx/ea/flamen12.tga textures/coop_fx/ea/flamen13.tga textures/coop_fx/ea/flamen14.tga textures/coop_fx/ea/flamen15.tga textures/coop_fx/ea/flamen16.tga textures/coop_fx/ea/flamen17.tga textures/coop_fx/ea/flamen18.tga textures/coop_fx/ea/flamen19.tga textures/coop_fx/ea/flamen20.tga textures/coop_fx/ea/flamen21.tga textures/coop_fx/ea/flamen22.tga textures/coop_fx/ea/flamen23.tga textures/coop_fx/ea/flamen24.tga textures/coop_fx/ea/flamen25.tga textures/coop_fx/ea/flamen26.tga textures/coop_fx/ea/flamen27.tga textures/coop_fx/ea/flamen28.tga textures/coop_fx/ea/flamen29.tga textures/coop_fx/ea/flamen30.tga textures/coop_fx/ea/flamen31.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex
 	}
 }
 
-cfxe_flame26
+cfxe_flamenb4
 {
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
-	spritescale 0.5
+	spritescale 0.125
 	{
-		animMap 26 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame30.tga
+		animMap 4 textures/coop_fx/ea/flamenb00.tga textures/coop_fx/ea/flamenb01.tga textures/coop_fx/ea/flamenb02.tga textures/coop_fx/ea/flamenb03.tga textures/coop_fx/ea/flamenb04.tga textures/coop_fx/ea/flamenb05.tga textures/coop_fx/ea/flamenb06.tga textures/coop_fx/ea/flamenb07.tga textures/coop_fx/ea/flamenb08.tga textures/coop_fx/ea/flamenb09.tga textures/coop_fx/ea/flamenb10.tga textures/coop_fx/ea/flamenb11.tga textures/coop_fx/ea/flamenb12.tga textures/coop_fx/ea/flamenb13.tga textures/coop_fx/ea/flamenb14.tga textures/coop_fx/ea/flamenb15.tga textures/coop_fx/ea/flamenb16.tga textures/coop_fx/ea/flamenb17.tga textures/coop_fx/ea/flamenb18.tga textures/coop_fx/ea/flamenb19.tga textures/coop_fx/ea/flamenb20.tga textures/coop_fx/ea/flamenb21.tga textures/coop_fx/ea/flamenb22.tga textures/coop_fx/ea/flamenb23.tga textures/coop_fx/ea/flamenb24.tga textures/coop_fx/ea/flamenb25.tga textures/coop_fx/ea/flamenb26.tga textures/coop_fx/ea/flamenb27.tga textures/coop_fx/ea/flamenb28.tga textures/coop_fx/ea/flamenb29.tga textures/coop_fx/ea/flamenb30.tga textures/coop_fx/ea/flamenb31.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex
 	}
 }
 
-cfxe_flame31
+cfxe_flamenc4
 {
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
-	spritescale 0.5
+	spritescale 0.125
 	{
-		animMap 31 textures/coop_fx/ea/flame00.tga textures/coop_fx/ea/flame02.tga textures/coop_fx/ea/flame04.tga textures/coop_fx/ea/flame06.tga textures/coop_fx/ea/flame08.tga textures/coop_fx/ea/flame10.tga textures/coop_fx/ea/flame12.tga textures/coop_fx/ea/flame14.tga textures/coop_fx/ea/flame16.tga textures/coop_fx/ea/flame18.tga textures/coop_fx/ea/flame20.tga textures/coop_fx/ea/flame22.tga textures/coop_fx/ea/flame24.tga textures/coop_fx/ea/flame26.tga textures/coop_fx/ea/flame28.tga textures/coop_fx/ea/flame30.tga
+		animMap 4 textures/coop_fx/ea/flamenc00.tga textures/coop_fx/ea/flamenc01.tga textures/coop_fx/ea/flamenc02.tga textures/coop_fx/ea/flamenc03.tga textures/coop_fx/ea/flamenc04.tga textures/coop_fx/ea/flamenc05.tga textures/coop_fx/ea/flamenc06.tga textures/coop_fx/ea/flamenc07.tga textures/coop_fx/ea/flamenc08.tga textures/coop_fx/ea/flamenc09.tga textures/coop_fx/ea/flamenc10.tga textures/coop_fx/ea/flamenc11.tga textures/coop_fx/ea/flamenc12.tga textures/coop_fx/ea/flamenc13.tga textures/coop_fx/ea/flamenc14.tga textures/coop_fx/ea/flamenc15.tga textures/coop_fx/ea/flamenc16.tga textures/coop_fx/ea/flamenc17.tga textures/coop_fx/ea/flamenc18.tga textures/coop_fx/ea/flamenc19.tga textures/coop_fx/ea/flamenc20.tga textures/coop_fx/ea/flamenc21.tga textures/coop_fx/ea/flamenc22.tga textures/coop_fx/ea/flamenc23.tga textures/coop_fx/ea/flamenc24.tga textures/coop_fx/ea/flamenc25.tga textures/coop_fx/ea/flamenc26.tga textures/coop_fx/ea/flamenc27.tga textures/coop_fx/ea/flamenc28.tga textures/coop_fx/ea/flamenc29.tga textures/coop_fx/ea/flamenc30.tga textures/coop_fx/ea/flamenc31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamen26
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 26 textures/coop_fx/ea/flamen00.tga textures/coop_fx/ea/flamen01.tga textures/coop_fx/ea/flamen02.tga textures/coop_fx/ea/flamen03.tga textures/coop_fx/ea/flamen04.tga textures/coop_fx/ea/flamen05.tga textures/coop_fx/ea/flamen06.tga textures/coop_fx/ea/flamen07.tga textures/coop_fx/ea/flamen08.tga textures/coop_fx/ea/flamen09.tga textures/coop_fx/ea/flamen10.tga textures/coop_fx/ea/flamen11.tga textures/coop_fx/ea/flamen12.tga textures/coop_fx/ea/flamen13.tga textures/coop_fx/ea/flamen14.tga textures/coop_fx/ea/flamen15.tga textures/coop_fx/ea/flamen16.tga textures/coop_fx/ea/flamen17.tga textures/coop_fx/ea/flamen18.tga textures/coop_fx/ea/flamen19.tga textures/coop_fx/ea/flamen20.tga textures/coop_fx/ea/flamen21.tga textures/coop_fx/ea/flamen22.tga textures/coop_fx/ea/flamen23.tga textures/coop_fx/ea/flamen24.tga textures/coop_fx/ea/flamen25.tga textures/coop_fx/ea/flamen26.tga textures/coop_fx/ea/flamen27.tga textures/coop_fx/ea/flamen28.tga textures/coop_fx/ea/flamen29.tga textures/coop_fx/ea/flamen30.tga textures/coop_fx/ea/flamen31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamenb26
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 26 textures/coop_fx/ea/flamenb00.tga textures/coop_fx/ea/flamenb01.tga textures/coop_fx/ea/flamenb02.tga textures/coop_fx/ea/flamenb03.tga textures/coop_fx/ea/flamenb04.tga textures/coop_fx/ea/flamenb05.tga textures/coop_fx/ea/flamenb06.tga textures/coop_fx/ea/flamenb07.tga textures/coop_fx/ea/flamenb08.tga textures/coop_fx/ea/flamenb09.tga textures/coop_fx/ea/flamenb10.tga textures/coop_fx/ea/flamenb11.tga textures/coop_fx/ea/flamenb12.tga textures/coop_fx/ea/flamenb13.tga textures/coop_fx/ea/flamenb14.tga textures/coop_fx/ea/flamenb15.tga textures/coop_fx/ea/flamenb16.tga textures/coop_fx/ea/flamenb17.tga textures/coop_fx/ea/flamenb18.tga textures/coop_fx/ea/flamenb19.tga textures/coop_fx/ea/flamenb20.tga textures/coop_fx/ea/flamenb21.tga textures/coop_fx/ea/flamenb22.tga textures/coop_fx/ea/flamenb23.tga textures/coop_fx/ea/flamenb24.tga textures/coop_fx/ea/flamenb25.tga textures/coop_fx/ea/flamenb26.tga textures/coop_fx/ea/flamenb27.tga textures/coop_fx/ea/flamenb28.tga textures/coop_fx/ea/flamenb29.tga textures/coop_fx/ea/flamenb30.tga textures/coop_fx/ea/flamenb31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamenc26
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 26 textures/coop_fx/ea/flamenc00.tga textures/coop_fx/ea/flamenc01.tga textures/coop_fx/ea/flamenc02.tga textures/coop_fx/ea/flamenc03.tga textures/coop_fx/ea/flamenc04.tga textures/coop_fx/ea/flamenc05.tga textures/coop_fx/ea/flamenc06.tga textures/coop_fx/ea/flamenc07.tga textures/coop_fx/ea/flamenc08.tga textures/coop_fx/ea/flamenc09.tga textures/coop_fx/ea/flamenc10.tga textures/coop_fx/ea/flamenc11.tga textures/coop_fx/ea/flamenc12.tga textures/coop_fx/ea/flamenc13.tga textures/coop_fx/ea/flamenc14.tga textures/coop_fx/ea/flamenc15.tga textures/coop_fx/ea/flamenc16.tga textures/coop_fx/ea/flamenc17.tga textures/coop_fx/ea/flamenc18.tga textures/coop_fx/ea/flamenc19.tga textures/coop_fx/ea/flamenc20.tga textures/coop_fx/ea/flamenc21.tga textures/coop_fx/ea/flamenc22.tga textures/coop_fx/ea/flamenc23.tga textures/coop_fx/ea/flamenc24.tga textures/coop_fx/ea/flamenc25.tga textures/coop_fx/ea/flamenc26.tga textures/coop_fx/ea/flamenc27.tga textures/coop_fx/ea/flamenc28.tga textures/coop_fx/ea/flamenc29.tga textures/coop_fx/ea/flamenc30.tga textures/coop_fx/ea/flamenc31.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex
@@ -58,28 +100,112 @@ cfxe_flamen30
 	}
 }
 
-cfxe_flamet31
+cfxe_flamenb30
 {
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
-	spritescale 1
+	spritescale 0.125
 	{
-		animMap 31 textures/coop_fx/ea/flamet00.tga textures/coop_fx/ea/flamet02.tga textures/coop_fx/ea/flamet04.tga textures/coop_fx/ea/flamet06.tga textures/coop_fx/ea/flamet08.tga textures/coop_fx/ea/flamet10.tga textures/coop_fx/ea/flamet12.tga textures/coop_fx/ea/flamet14.tga textures/coop_fx/ea/flamet16.tga textures/coop_fx/ea/flamet18.tga textures/coop_fx/ea/flamet20.tga textures/coop_fx/ea/flamet22.tga textures/coop_fx/ea/flamet24.tga textures/coop_fx/ea/flamet26.tga textures/coop_fx/ea/flamet28.tga textures/coop_fx/ea/flamet30.tga
+		animMap 30 textures/coop_fx/ea/flamenb00.tga textures/coop_fx/ea/flamenb01.tga textures/coop_fx/ea/flamenb02.tga textures/coop_fx/ea/flamenb03.tga textures/coop_fx/ea/flamenb04.tga textures/coop_fx/ea/flamenb05.tga textures/coop_fx/ea/flamenb06.tga textures/coop_fx/ea/flamenb07.tga textures/coop_fx/ea/flamenb08.tga textures/coop_fx/ea/flamenb09.tga textures/coop_fx/ea/flamenb10.tga textures/coop_fx/ea/flamenb11.tga textures/coop_fx/ea/flamenb12.tga textures/coop_fx/ea/flamenb13.tga textures/coop_fx/ea/flamenb14.tga textures/coop_fx/ea/flamenb15.tga textures/coop_fx/ea/flamenb16.tga textures/coop_fx/ea/flamenb17.tga textures/coop_fx/ea/flamenb18.tga textures/coop_fx/ea/flamenb19.tga textures/coop_fx/ea/flamenb20.tga textures/coop_fx/ea/flamenb21.tga textures/coop_fx/ea/flamenb22.tga textures/coop_fx/ea/flamenb23.tga textures/coop_fx/ea/flamenb24.tga textures/coop_fx/ea/flamenb25.tga textures/coop_fx/ea/flamenb26.tga textures/coop_fx/ea/flamenb27.tga textures/coop_fx/ea/flamenb28.tga textures/coop_fx/ea/flamenb29.tga textures/coop_fx/ea/flamenb30.tga textures/coop_fx/ea/flamenb31.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex
 	}
 }
 
-cfxe_flamew40
+cfxe_flamenc30
 {
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
-	spritescale 0.5
+	spritescale 0.125
 	{
-		animMap 40 textures/coop_fx/ea/flamew00.tga textures/coop_fx/ea/flamew02.tga textures/coop_fx/ea/flamew04.tga textures/coop_fx/ea/flamew06.tga textures/coop_fx/ea/flamew08.tga textures/coop_fx/ea/flamew10.tga textures/coop_fx/ea/flamew12.tga textures/coop_fx/ea/flamew14.tga textures/coop_fx/ea/flamew16.tga textures/coop_fx/ea/flamew18.tga textures/coop_fx/ea/flamew20.tga textures/coop_fx/ea/flamew22.tga textures/coop_fx/ea/flamew24.tga textures/coop_fx/ea/flamew26.tga textures/coop_fx/ea/flamew28.tga textures/coop_fx/ea/flamew30.tga
+		animMap 30 textures/coop_fx/ea/flamenc00.tga textures/coop_fx/ea/flamenc01.tga textures/coop_fx/ea/flamenc02.tga textures/coop_fx/ea/flamenc03.tga textures/coop_fx/ea/flamenc04.tga textures/coop_fx/ea/flamenc05.tga textures/coop_fx/ea/flamenc06.tga textures/coop_fx/ea/flamenc07.tga textures/coop_fx/ea/flamenc08.tga textures/coop_fx/ea/flamenc09.tga textures/coop_fx/ea/flamenc10.tga textures/coop_fx/ea/flamenc11.tga textures/coop_fx/ea/flamenc12.tga textures/coop_fx/ea/flamenc13.tga textures/coop_fx/ea/flamenc14.tga textures/coop_fx/ea/flamenc15.tga textures/coop_fx/ea/flamenc16.tga textures/coop_fx/ea/flamenc17.tga textures/coop_fx/ea/flamenc18.tga textures/coop_fx/ea/flamenc19.tga textures/coop_fx/ea/flamenc20.tga textures/coop_fx/ea/flamenc21.tga textures/coop_fx/ea/flamenc22.tga textures/coop_fx/ea/flamenc23.tga textures/coop_fx/ea/flamenc24.tga textures/coop_fx/ea/flamenc25.tga textures/coop_fx/ea/flamenc26.tga textures/coop_fx/ea/flamenc27.tga textures/coop_fx/ea/flamenc28.tga textures/coop_fx/ea/flamenc29.tga textures/coop_fx/ea/flamenc30.tga textures/coop_fx/ea/flamenc31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamen31
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 31 textures/coop_fx/ea/flamen00.tga textures/coop_fx/ea/flamen01.tga textures/coop_fx/ea/flamen02.tga textures/coop_fx/ea/flamen03.tga textures/coop_fx/ea/flamen04.tga textures/coop_fx/ea/flamen05.tga textures/coop_fx/ea/flamen06.tga textures/coop_fx/ea/flamen07.tga textures/coop_fx/ea/flamen08.tga textures/coop_fx/ea/flamen09.tga textures/coop_fx/ea/flamen10.tga textures/coop_fx/ea/flamen11.tga textures/coop_fx/ea/flamen12.tga textures/coop_fx/ea/flamen13.tga textures/coop_fx/ea/flamen14.tga textures/coop_fx/ea/flamen15.tga textures/coop_fx/ea/flamen16.tga textures/coop_fx/ea/flamen17.tga textures/coop_fx/ea/flamen18.tga textures/coop_fx/ea/flamen19.tga textures/coop_fx/ea/flamen20.tga textures/coop_fx/ea/flamen21.tga textures/coop_fx/ea/flamen22.tga textures/coop_fx/ea/flamen23.tga textures/coop_fx/ea/flamen24.tga textures/coop_fx/ea/flamen25.tga textures/coop_fx/ea/flamen26.tga textures/coop_fx/ea/flamen27.tga textures/coop_fx/ea/flamen28.tga textures/coop_fx/ea/flamen29.tga textures/coop_fx/ea/flamen30.tga textures/coop_fx/ea/flamen31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamenb31
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 31 textures/coop_fx/ea/flamenb00.tga textures/coop_fx/ea/flamenb01.tga textures/coop_fx/ea/flamenb02.tga textures/coop_fx/ea/flamenb03.tga textures/coop_fx/ea/flamenb04.tga textures/coop_fx/ea/flamenb05.tga textures/coop_fx/ea/flamenb06.tga textures/coop_fx/ea/flamenb07.tga textures/coop_fx/ea/flamenb08.tga textures/coop_fx/ea/flamenb09.tga textures/coop_fx/ea/flamenb10.tga textures/coop_fx/ea/flamenb11.tga textures/coop_fx/ea/flamenb12.tga textures/coop_fx/ea/flamenb13.tga textures/coop_fx/ea/flamenb14.tga textures/coop_fx/ea/flamenb15.tga textures/coop_fx/ea/flamenb16.tga textures/coop_fx/ea/flamenb17.tga textures/coop_fx/ea/flamenb18.tga textures/coop_fx/ea/flamenb19.tga textures/coop_fx/ea/flamenb20.tga textures/coop_fx/ea/flamenb21.tga textures/coop_fx/ea/flamenb22.tga textures/coop_fx/ea/flamenb23.tga textures/coop_fx/ea/flamenb24.tga textures/coop_fx/ea/flamenb25.tga textures/coop_fx/ea/flamenb26.tga textures/coop_fx/ea/flamenb27.tga textures/coop_fx/ea/flamenb28.tga textures/coop_fx/ea/flamenb29.tga textures/coop_fx/ea/flamenb30.tga textures/coop_fx/ea/flamenb31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamenc31
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 31 textures/coop_fx/ea/flamenc00.tga textures/coop_fx/ea/flamenc01.tga textures/coop_fx/ea/flamenc02.tga textures/coop_fx/ea/flamenc03.tga textures/coop_fx/ea/flamenc04.tga textures/coop_fx/ea/flamenc05.tga textures/coop_fx/ea/flamenc06.tga textures/coop_fx/ea/flamenc07.tga textures/coop_fx/ea/flamenc08.tga textures/coop_fx/ea/flamenc09.tga textures/coop_fx/ea/flamenc10.tga textures/coop_fx/ea/flamenc11.tga textures/coop_fx/ea/flamenc12.tga textures/coop_fx/ea/flamenc13.tga textures/coop_fx/ea/flamenc14.tga textures/coop_fx/ea/flamenc15.tga textures/coop_fx/ea/flamenc16.tga textures/coop_fx/ea/flamenc17.tga textures/coop_fx/ea/flamenc18.tga textures/coop_fx/ea/flamenc19.tga textures/coop_fx/ea/flamenc20.tga textures/coop_fx/ea/flamenc21.tga textures/coop_fx/ea/flamenc22.tga textures/coop_fx/ea/flamenc23.tga textures/coop_fx/ea/flamenc24.tga textures/coop_fx/ea/flamenc25.tga textures/coop_fx/ea/flamenc26.tga textures/coop_fx/ea/flamenc27.tga textures/coop_fx/ea/flamenc28.tga textures/coop_fx/ea/flamenc29.tga textures/coop_fx/ea/flamenc30.tga textures/coop_fx/ea/flamenc31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamen40
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 40 textures/coop_fx/ea/flamen00.tga textures/coop_fx/ea/flamen01.tga textures/coop_fx/ea/flamen02.tga textures/coop_fx/ea/flamen03.tga textures/coop_fx/ea/flamen04.tga textures/coop_fx/ea/flamen05.tga textures/coop_fx/ea/flamen06.tga textures/coop_fx/ea/flamen07.tga textures/coop_fx/ea/flamen08.tga textures/coop_fx/ea/flamen09.tga textures/coop_fx/ea/flamen10.tga textures/coop_fx/ea/flamen11.tga textures/coop_fx/ea/flamen12.tga textures/coop_fx/ea/flamen13.tga textures/coop_fx/ea/flamen14.tga textures/coop_fx/ea/flamen15.tga textures/coop_fx/ea/flamen16.tga textures/coop_fx/ea/flamen17.tga textures/coop_fx/ea/flamen18.tga textures/coop_fx/ea/flamen19.tga textures/coop_fx/ea/flamen20.tga textures/coop_fx/ea/flamen21.tga textures/coop_fx/ea/flamen22.tga textures/coop_fx/ea/flamen23.tga textures/coop_fx/ea/flamen24.tga textures/coop_fx/ea/flamen25.tga textures/coop_fx/ea/flamen26.tga textures/coop_fx/ea/flamen27.tga textures/coop_fx/ea/flamen28.tga textures/coop_fx/ea/flamen29.tga textures/coop_fx/ea/flamen30.tga textures/coop_fx/ea/flamen31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamenb40
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 40 textures/coop_fx/ea/flamenb00.tga textures/coop_fx/ea/flamenb01.tga textures/coop_fx/ea/flamenb02.tga textures/coop_fx/ea/flamenb03.tga textures/coop_fx/ea/flamenb04.tga textures/coop_fx/ea/flamenb05.tga textures/coop_fx/ea/flamenb06.tga textures/coop_fx/ea/flamenb07.tga textures/coop_fx/ea/flamenb08.tga textures/coop_fx/ea/flamenb09.tga textures/coop_fx/ea/flamenb10.tga textures/coop_fx/ea/flamenb11.tga textures/coop_fx/ea/flamenb12.tga textures/coop_fx/ea/flamenb13.tga textures/coop_fx/ea/flamenb14.tga textures/coop_fx/ea/flamenb15.tga textures/coop_fx/ea/flamenb16.tga textures/coop_fx/ea/flamenb17.tga textures/coop_fx/ea/flamenb18.tga textures/coop_fx/ea/flamenb19.tga textures/coop_fx/ea/flamenb20.tga textures/coop_fx/ea/flamenb21.tga textures/coop_fx/ea/flamenb22.tga textures/coop_fx/ea/flamenb23.tga textures/coop_fx/ea/flamenb24.tga textures/coop_fx/ea/flamenb25.tga textures/coop_fx/ea/flamenb26.tga textures/coop_fx/ea/flamenb27.tga textures/coop_fx/ea/flamenb28.tga textures/coop_fx/ea/flamenb29.tga textures/coop_fx/ea/flamenb30.tga textures/coop_fx/ea/flamenb31.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
+
+cfxe_flamenc40
+{
+	qer_hzmSoftEdge 12
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.125
+	{
+		animMap 40 textures/coop_fx/ea/flamenc00.tga textures/coop_fx/ea/flamenc01.tga textures/coop_fx/ea/flamenc02.tga textures/coop_fx/ea/flamenc03.tga textures/coop_fx/ea/flamenc04.tga textures/coop_fx/ea/flamenc05.tga textures/coop_fx/ea/flamenc06.tga textures/coop_fx/ea/flamenc07.tga textures/coop_fx/ea/flamenc08.tga textures/coop_fx/ea/flamenc09.tga textures/coop_fx/ea/flamenc10.tga textures/coop_fx/ea/flamenc11.tga textures/coop_fx/ea/flamenc12.tga textures/coop_fx/ea/flamenc13.tga textures/coop_fx/ea/flamenc14.tga textures/coop_fx/ea/flamenc15.tga textures/coop_fx/ea/flamenc16.tga textures/coop_fx/ea/flamenc17.tga textures/coop_fx/ea/flamenc18.tga textures/coop_fx/ea/flamenc19.tga textures/coop_fx/ea/flamenc20.tga textures/coop_fx/ea/flamenc21.tga textures/coop_fx/ea/flamenc22.tga textures/coop_fx/ea/flamenc23.tga textures/coop_fx/ea/flamenc24.tga textures/coop_fx/ea/flamenc25.tga textures/coop_fx/ea/flamenc26.tga textures/coop_fx/ea/flamenc27.tga textures/coop_fx/ea/flamenc28.tga textures/coop_fx/ea/flamenc29.tga textures/coop_fx/ea/flamenc30.tga textures/coop_fx/ea/flamenc31.tga
 		blendFunc GL_SRC_ALPHA GL_ONE
 		rgbGen vertex
 		alphaGen vertex

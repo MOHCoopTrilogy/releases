@@ -76,8 +76,9 @@ def smooth(e0, e1, x):
 # alpha -> rgb, measured on EA's flame (rgb mean per alpha band): 0.05-0.3 black, 0.3-0.6 (0.32 0.13 0.03),
 # 0.6-0.9 (0.68 0.50 0.22), 0.9-1 (0.94 0.92 0.62)
 RAMP_A = np.array([0.0, 0.22, 0.45, 0.75, 0.95, 1.0])
-RAMP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.32, 0.11, 0.02], [0.70, 0.40, 0.12], [0.96, 0.72, 0.32],
-                   [1.0, 0.80, 0.44]])
+RAMP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.32, 0.10, 0.02], [0.70, 0.37, 0.11], [0.96, 0.65, 0.29],
+                   [1.0, 0.72, 0.40]])
+# (round 11: in game R/G still 1.19 vs xemu 1.34 - green -10 % again)
 # [round 7] the measured texture ramp, drawn additively in game, read YELLOWER than the xemu building fire (bright pixels
 # R/G 1.16 vs 1.34, G/B 1.60 vs 1.83, fire_ab_stats.py on the 1_11 gable): the mid and dense bands moved to orange
 # (round 9, beam fire at EA size: still R/G 1.16, G/B 1.71 where the tongues overlap - dense end down again)
@@ -235,7 +236,7 @@ def build(out):
 # intensity into alpha with a curve fitted to EA's 16x32 flame statistics, colour it by the EA alpha -> colour ramp and
 # write TONGUE_PX frames, drawn at EA's world size by spritescale (16 / width).
 TONGUE_PX = (128, 256)    # [round 10] 8x EA's 16x32 (Blender --px 256): crisp at close range; spritescale 0.125
-TONGUE_FIT = dict(k=5.0, g=0.85, crop=0.75)    # alpha = 1 - exp(-k * I^g); crop = kept share of the frame width
+TONGUE_FIT = dict(k=6.0, g=1.25, crop=1.0)    # alpha = 1 - exp(-k * I^g); crop = kept share of the frame width
 
 
 def tongue_frames(src, n=32, m=8, k=None, g=None, crop=None):
@@ -261,17 +262,22 @@ def tongue_frames(src, n=32, m=8, k=None, g=None, crop=None):
     for f in A:
         im = Image.fromarray(f.astype(np.float32), "F").resize(TONGUE_PX, Image.LANCZOS)
         I = np.clip(np.asarray(im, np.float64), 0, None)
-        out.append(0.98 * (1.0 - np.exp(-k * I ** g)))
+        a = 0.98 * (1.0 - np.exp(-k * I ** g))
+        # the sim's round fuel source reads as a bright knob at every tongue's foot: fade the lowest 12 % in
+        v = 1.0 - (np.arange(a.shape[0]) + 0.5) / a.shape[0]
+        out.append(a * smooth(0.0, 0.12, v)[:, None])
     return np.stack(out)
 
 
 def tongue_build(srcs, out):
-    """srcs: one render folder (or several, comma separated: frames alternate between the tongues)"""
+    """srcs: one render folder, or several comma separated - one flipbook each (flamen / flamenb / flamenc ...), the
+    tiks pick one per particle at random, so no two neighbouring tongues share a shape"""
     T = os.path.join(out, "textures", "coop_fx", "ea")
-    seqs = [tongue_frames(s_) for s_ in srcs.split(",")]
-    for i in range(seqs[0].shape[0]):
-        write_tga(os.path.join(T, "flamen%02d.tga" % i), rgba_flame(seqs[0][i]))
-    print("tongue: wrote", seqs[0].shape[0], "frames", TONGUE_PX, "to", T)
+    for k, s_ in enumerate(srcs.split(",")):
+        seq = tongue_frames(s_)
+        for i in range(seq.shape[0]):
+            write_tga(os.path.join(T, "flamen%s%02d.tga" % ("" if k == 0 else "bcdef"[k - 1], i)), rgba_flame(seq[i]))
+        print("tongue: wrote", seq.shape[0], "frames", TONGUE_PX, "from", s_, "to", T)
 
 
 def main():

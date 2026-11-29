@@ -38,6 +38,9 @@ FLT = " ".join("textures/coop_fx/ea/flamet%02d.tga" % i for i in range(0, 32, 2)
 # drawn tall (never a stretched square). 32 frames = 1.07 s of the simulation at its own 30 fps, cross-faded into a loop
 FLN_N = 32
 FLN = " ".join("textures/coop_fx/ea/flamen%02d.tga" % i for i in range(FLN_N))
+# [round 11] three different simulated tongues (mk_flametongue --var A / B / C), one picked per particle
+TONGUE_VARS = ("", "b", "c")
+NATIVE_TONGUES = True    # block(): every flame layer on the native tall tongues (False = the round-5 sheet cuts)
 
 
 def _sh(name, stage, blend, scale, soft, alt=False):
@@ -58,7 +61,12 @@ def shaders():
          "// [smoke&fire fire-smooth] the European Assault fire recipe on our own textures (gen_eafire_tex.py).\n"
          "// spritescale makes one scale unit the world size EA's own sprite had (flame 32 px, glow 32 px, puff 64 px).\n\n"]
     for sw, fps in sorted(USED_FPS):
-        frames, sc = {"": (FL, "0.5"), "w": (FLW, "0.5"), "t": (FLT, "1"), "n": (FLN, "0.125")}[sw]
+        if sw == "n":
+            for v in TONGUE_VARS:
+                fr = " ".join("textures/coop_fx/ea/flamen%s%02d.tga" % (v, i) for i in range(FLN_N))
+                s.append(_sh("cfxe_flamen%s%d" % (v, fps), "animMap %d %s" % (fps, fr), "a", "0.125", 12))
+            continue
+        frames, sc = {"": (FL, "0.5"), "w": (FLW, "0.5"), "t": (FLT, "1")}[sw]
         s.append(_sh("cfxe_flame%s%d" % (sw, fps), "animMap %d %s" % (fps, frames), "a", sc, 12))
     s.append(_sh("cfxe_glow_a", "clampmap textures/coop_fx/ea/glow.tga", "a", "1", 8))
     s.append(_sh("cfxe_glow_b", "clampmap textures/coop_fx/ea/glow.tga", "b", "1", 8))
@@ -77,6 +85,8 @@ def model_for(b, alt_smoke=False):
         sw = {"32x32": "", "32x16": "w", "64x32": "w", "16x32": "t", "32x64": "t", "n": "n"}.get(shape, "")
         fps = int(round(float(b.get("fps", 30))))
         USED_FPS.add((sw, fps))
+        if sw == "n":
+            return " ".join("cfxe_flamen%s%d.spr" % (v, fps) for v in TONGUE_VARS)
         return "cfxe_flame%s%d.spr" % (sw, fps)
     if tex == "b21c49a2" or tex == "8f984f8e":              # radial glow (additive) / its blended twin
         return "cfxe_glow_%s.spr" % ("a" if b["blend"] == "a" else "b")
@@ -137,6 +147,15 @@ def _yup(text):
 def block(pkg, eid, name, rate=1.0, size=1.0, spread=1.0, vel=1.0, alpha=1.0, alt_smoke=False, fps=None, lift=0.0,
           yup=False, shape=None):
     b = dict(DEC[pkg][eid])
+    if NATIVE_TONGUES and b["tex"] == "285a1ff7" and shape != "n":
+        # [round 11] every flame layer of every fire type draws the native tall tongues (thin licks with gaps, the
+        # building-fire look) instead of the square / wide / stretched cuts of the procedural sheet. World size kept:
+        # the stretched tall cut "t" was 32x64 at scale 1, "n" is 16x32 -> x2; the square / wide cuts keep their
+        # height. The thin tongues cover about 0.55 of the old area, so 1.6x the particles (fill and brightness)
+        old = shape or b["shape"]
+        size *= 2.0 if old in ("16x32", "32x64") else 1.0
+        rate *= 1.6
+        shape = "n"
     if shape:
         b["force_shape"] = shape
     if fps:
@@ -321,16 +340,21 @@ def wreck(lo=False):
             block("strawrooffirea", "e2", "fl1", rate=0.35 * r, size=0.7, spread=0.35, lift=24)]
 
 
-def fire_beam(rate=1.0, size=1.0, length=1.0):
+def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0):
     """[round 6] the BEAM / roof-edge fire = EA RUS1_RoofFire_01 (the burning gable of 1_11 the user rates "top tier"):
     120 small tall tongues a second, 0.8 s each, born along an 80 u LINE on the entity's own up axis (offsetalongaxis z
     -40..+40) and shrinking as they rise. Place it with the beam's angles (pitch / roll turn the line onto the beam; EA's
     gable rafters are pitch -33); the tongues are camera-facing sprites, so they always stand upright.
     length scales the line (and the rate with it, so the tongue density per unit of beam stays EA's)."""
-    b, nm = block("rooffire", "e0", "fl", rate=rate * length, size=size, shape="n")
+    b, nm = block("rooffire", "e0", "fl", rate=rate * length, size=size, shape="n", alpha=alpha)
     # the emit line follows the ENTITY's angles (smokefire-eng cgame `convfx entityaxis`; without it a tagless
     # emitter's offsetalongaxis is world-aligned and the line stands vertical whatever the beam's angles - eag3 probe)
     b = b.replace("\t\t\tconvfx preroll", "\t\t\tconvfx entityaxis\n\t\t\tconvfx preroll")
+    if lump != 1.0:
+        # [round 11] lumpier emission = more flicker (xemu 0.066 vs ours 0.052): the same particles a second in fewer,
+        # bigger bursts (EA's own `emit 30 4` -> 30 / lump bursts of 4 * lump)
+        b = re.sub(r"convfx emit (\S+) (\d+)", lambda m: "convfx emit %.4g %d" % (
+            float(m.group(1)) / lump, int(round(int(m.group(2)) * lump))), b)
     if length != 1.0:
         b = re.sub(r"(offsetalongaxis range \S+ \S+ range \S+ \S+ range )(\S+) (\S+)",
                    lambda m: m.group(1) + "%.4g %.4g" % (float(m.group(2)) * length, float(m.group(3)) * length), b)
@@ -412,19 +436,19 @@ def body_fire(k=1.0, rate=0.8):     # k 1 = the small fire size: 18-44 u tongues
             block("strawrooffired", "e1", "sm", rate=0.08, size=0.5, spread=0.15)]
 
 
-def ea_ab(out, size=1.0, rate=1.0):
+def ea_ab(out, size=1.0, rate=1.0, alpha=1.0, lump=1.0):
     """TEST ONLY (never in pak_fire): our beam fire under the converted 1_11 RoofFire package names, so the A/B on
     coop_ea_1_11 draws ours on the very gable the xemu reference shows (a later pak replaces the converted tik)"""
     for k in (1, 2, 3):
         tik("ea_1_11_rus1_rooffire_%02d_1.tik" % k, "A/B: coop_fire_beam under the EA RoofFire_%02d name" % k,
-            fire_beam(rate=rate, size=size), out=out)
+            fire_beam(rate=rate, size=size, alpha=alpha, lump=lump), out=out)
 
 
 def main():
     import sys
     if "--ea-ab" in sys.argv:
         i = sys.argv.index("--ea-ab")
-        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 4]])
+        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 6]])
     tik("coop_fire_beam.tik", "beam / roof-edge fire = EA RoofFire_01 (a line of tall tongues; angles = the beam)",
         fire_beam())
     tik("coop_fire_s.tik", "small fire = EA SmallFire_03", fire_s(), "coop_fire_s.tik")
@@ -449,7 +473,7 @@ def main():
     # burning soldiers: the shared body fire (burning.scr spawns coop_burn_torso / coop_burn_limb). No light here: the
     # torso carries burn_p0_pak.py's own light; burn_p0_pak.py ships these two files when they exist (PLAN 6c hand-off)
     tik("coop_burn_torso.tik", "burning man, torso = shared EA fire at body size (light = burn_p0_pak.py's)",
-        body_fire() + [_wrap("lt", "\n\t\t\tfirelight 1.0 0.5 0.18 260 0.22\n\t\t\toffset 0 0 10")])
+        body_fire() + fire_beam(rate=0.45, size=0.8, length=0.6) + [_wrap("lt", "\n\t\t\tfirelight 1.0 0.5 0.18 260 0.22\n\t\t\toffset 0 0 10")])
     tik("coop_burn_limb.tik", "burning man, limb = shared EA fire, smaller", body_fire(k=0.6, rate=0.5)[:3])
     os.makedirs(os.path.join(OUT, "scripts"), exist_ok=True)
     open(os.path.join(OUT, "scripts", "coop_fx_eafire.shader"), "w", newline="\n").write(shaders())

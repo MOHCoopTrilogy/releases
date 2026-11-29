@@ -45,8 +45,8 @@ originemitter fb
 		)
 originemitter fl0
 		(
-			spawnrate 7.2
-			model cfxe_flame26.spr
+			spawnrate 11.52
+			model cfxe_flamen26.spr cfxe_flamenb26.spr cfxe_flamenc26.spr
 			color 0.8516 0.6133 0.3848
 			alpha 0.5833
 			life 0.529
@@ -64,7 +64,7 @@ originemitter fl0
 			convfx color 0.8438 0.6172 0 1 1 1
 			convfx colorend 0.5625 0.2344 0.0547 1 0.6016 0.4844
 			convfx alpha 0 0.75 1 0.2242 0.7987
-			convfx emit 3.6 2
+			convfx emit 5.76 2
 			convfx preroll
 		)
 originemitter gl
@@ -112,8 +112,8 @@ originemitter sm
 		)
 originemitter fl1
 		(
-			spawnrate 6.3
-			model cfxe_flame31.spr
+			spawnrate 10.08
+			model cfxe_flamen31.spr cfxe_flamenb31.spr cfxe_flamenc31.spr
 			color 0.8516 0.6133 0.3848
 			alpha 0.6667
 			life 1.529

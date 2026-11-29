@@ -506,6 +506,13 @@ def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0, off=(0.0, 0.0, 0.0), a
         A("\t\t\tconvfx emit %s %d" % (_f(emit[0]), emit[1]))
     if int(g("PreRoll", 0)) and not sys:
         A("\t\t\tconvfx preroll")
+    if os.environ.get("EA_FX_ENTAXIS") != "0":
+        # [0.7.65] the emit box and launch velocity turn with the PLACEMENT's angles, as the original's do: a tagless
+        # emitter ran offsetalongaxis / randvelaxis on an identity axis, so every package placed tilted drew world-
+        # aligned - the 1_11 gable's RoofFire lines stood as vertical columns instead of lying on the rafters
+        # (bug-11686). Needs the smokefire-eng cgame; an engine without it ignores the line (convfx sub-options are
+        # matched by name). The distant-pull `off` (a shift in the placement's axes) now lands in those axes too.
+        A("\t\t\tconvfx entityaxis")
     A("\t\t)")
     return "\n".join(L) + "\n", on, life, live
 

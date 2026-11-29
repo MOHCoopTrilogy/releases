@@ -14,7 +14,7 @@ s = [x for x in c["variants"][v]["sets"] if not x.startswith("record ")] + ["rec
 c["variants"][v]["sets"] = s
 json.dump(c, open(p, "w"), indent=1)
 PY
-  python sf_run.py "$tag" coop_ea_1_11 "$scene" "$v" 2>&1 | grep variant
+  python sf_run.py "$tag" "${SF_MAP:-coop_ea_1_11}" "$scene" "$v" 2>&1 | grep variant
   python sf_demo_video.py "$tag" "$scene" "$v" --secs 20 2>&1 | grep -E "video|rror"
   rm -f /h/hzm_work/smokefire/runs/$tag/$v/*_raw.*
 done

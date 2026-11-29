@@ -21,7 +21,7 @@ init
 originemitter fl
 		(
 			spawnrate 120
-			model cfxe_flamen30.spr
+			model cfxe_flamen30.spr cfxe_flamenb30.spr cfxe_flamenc30.spr
 			color 0.8516 0.6133 0.3848
 			alpha 0.6667
 			life 0.809

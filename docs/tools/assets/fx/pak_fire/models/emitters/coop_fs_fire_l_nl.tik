@@ -20,13 +20,13 @@ init
 	{
 originemitter fl0
 		(
-			spawnrate 22.5
-			model cfxe_flamet31.spr
+			spawnrate 36
+			model cfxe_flamen31.spr cfxe_flamenb31.spr cfxe_flamenc31.spr
 			color 0.8516 0.6133 0.3848
 			alpha 0.4667
 			life 1.529
-			scalemin 1.06
-			scalemax 2.708
+			scalemin 2.119
+			scalemax 5.416
 			scalerate -0.3147
 			offsetalongaxis range -26.13 45.01 range -11.57 30.32 range 40 12.32
 			randvelaxis range -62.62 68.76 range 0.48 10.38 range 10.34 33.27
