@@ -334,24 +334,42 @@ def _small(L, level, mohaa_base, files, lines, log, kind, spec):
 # point 0 = muzzle, 2 = ejection port) on the stock statweapons/mg42_gun.tik (TurretGun: seat, clips, cone unchanged).
 # Its pistol grip goes where the stock gunner's hands are (eaprops STOCK grip, the EA 'grip' recipe), on the centreline
 MG_MESH = "MG42GunTripod.msh"
+# [standins r5] 1_3 has no MG42GunTripod.msh: its mounted guns are mg42gun.msh (fl_levels props "mg42_mesh"), the same gun
+# (attach points match) moved by about (0, 0.49, 0.235) m and standing on its bipod. The grip window below is in
+# MG42GunTripod's frame: another mesh is shifted by its muzzle attach point minus this one's
+MG_REF_MUZZLE = (-0.003, -0.765, 0.069)
+MG_REF_EJECT = (-0.039, 0.058, 0.065)
 
 
 def _mg42(L, level, mohaa_base, files, lines, log):
-    if MG_MESH not in L.files:
-        log("flprops: %s not on this level; the nest guns keep the stock model" % MG_MESH)
+    import flpack as _fp
+    msh = (_fp.spec(level).get("props") or {}).get("mg42_mesh") or MG_MESH
+    if msh not in L.files:
+        log("flprops: %s not on this level; the nest guns keep the stock model" % msh)
         return
     tik, bb, bn = _stock(mohaa_base, "statweapons/mg42_gun.tik")
     if not tik or not bn:
         log("flprops: stock MG42 turret not found; the nest guns keep the stock model")
         return
     SG = eaprops.STOCK["statweapons/mg42_gun.tik"]
-    ap = attach_points(L.files.get(MG_MESH))
-    verts = [v for d in L.mesh(MG_MESH) for v in d["verts"]]
-    gv = [v for v in verts if 0.12 < v[1] < 0.27 and v[2] < 0.0]
+    ap = attach_points(L.files.get(msh))
+    verts = [v for d in L.mesh(msh) for v in d["verts"]]
+    if msh == MG_MESH:
+        gv = [v for v in verts if 0.12 < v[1] < 0.27 and v[2] < 0.0]
+    else:
+        sh = tuple(ap[0][k] - MG_REF_MUZZLE[k] for k in range(3)) if ap else (0.0, 0.0, 0.0)
+        # the pistol grip only (|x| < 6 cm keeps the spread bipod legs out of the window)
+        gv = [v for v in verts if 0.12 < v[1] - sh[1] < 0.27 and v[2] - sh[2] < 0.0 and abs(v[0] - sh[0]) < 0.06]
     if len(ap) < 3 or not gv:
         log("flprops: MG42 grip / attach points not found; the nest guns keep the stock model")
         return
-    grip = (sum(v[0] for v in gv) / len(gv), sum(v[1] for v in gv) / len(gv), min(v[2] for v in gv) / 2)
+    if msh == MG_MESH:
+        grip = (sum(v[0] for v in gv) / len(gv), sum(v[1] for v in gv) / len(gv), min(v[2] for v in gv) / 2)
+        ej = ap[2]
+    else:
+        grip = (sum(v[0] for v in gv) / len(gv), sum(v[1] for v in gv) / len(gv),
+                sh[2] + min(v[2] - sh[2] for v in gv) / 2)
+        ej = min(ap[1:], key=lambda a: sum((a[k] - MG_REF_EJECT[k] - sh[k]) ** 2 for k in range(3)))
     g = to_map_w(grip)
     off = (SG["grip"][0] - g[0], 0.0, SG["grip"][2] - g[2])
     mdir = "models/statweapons/fl_%s" % level
@@ -359,7 +377,7 @@ def _mg42(L, level, mohaa_base, files, lines, log):
     pre = "fl_%s_mg" % level
     texkey = {}
     ms = [([eaprops._add(p, off) for p in pos], uv, tris, sh) for pos, uv, tris, sh in
-          _mesh(L, MG_MESH, (0, 0, 0), texkey, files, tdir, xf=to_map_w, small=True)]
+          _mesh(L, msh, (0, 0, 0), texkey, files, tdir, xf=to_map_w, small=True)]
 
     def frame(b):
         p, a = SG["bones"][b]
@@ -369,7 +387,7 @@ def _mg42(L, level, mohaa_base, files, lines, log):
     files["%s/mg42.skd" % mdir] = eaprops.write_skd("fl_mg42", bb, len(bn), [s[:3] for s in ss])
     w = {b: frame(b) for b in SG["bones"]}
     w["tag_barrel"] = (eaprops._add(to_map_w(ap[0]), off), w["tag_barrel"][1])
-    w["tag_eject"] = (eaprops._add(to_map_w(ap[2]), off), w["tag_eject"][1])
+    w["tag_eject"] = (eaprops._add(to_map_w(ej), off), w["tag_eject"][1])
     par = {"origin": None, "tag_barrel": "origin", "MG42": "origin", "tag_eject": "origin"}
     names = list(SG["bones"])
     ch = eaprops.local_channels(names, par, w, SG["scale"])
@@ -385,7 +403,7 @@ def _mg42(L, level, mohaa_base, files, lines, log):
     lines.append('\tlevel.fl_prop_tik["mg42"] = "%s"' % name)
     lines.append('\tlevel.fl_prop_own["mg42"] = 1')
     log("flprops: %s -> %s (%d surfaces; grip %s -> offset %s; muzzle %s)" % (
-        MG_MESH, name, len(ss), tuple(round(v, 1) for v in g), tuple(round(v, 1) for v in off),
+        msh, name, len(ss), tuple(round(v, 1) for v in g), tuple(round(v, 1) for v in off),
         tuple(round(v, 1) for v in w["tag_barrel"][0])))
 
 

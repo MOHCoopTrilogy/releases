@@ -677,8 +677,17 @@ def _prop_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, psp, log):
                 log("prop sound", ps["name"], "record missing")
                 continue
             sets_ = [x & 0xFFFF for x in flscene.words(e)[13:] if x >> 16 == 11]
-            subs_ = [x & 0xFFFF for x in flscene.words(e)[13:] if x >> 16 == 12] if ps.get("sub_link") else []
-        row = flaudio.som_sound(som, sets_[0], ps["sound"], subs_[0] if subs_ else None) if sets_ else None
+            subs_ = [x & 0xFFFF for x in flscene.words(e)[13:] if x >> 16 == 12] \
+                if ps.get("sub_link") or ps.get("sub_default") else []
+        if ps.get("sub_default") and sets_:
+            # [standins r5] the row of the record's own category-12 sub, else the set's any-sub default row (sub 65535):
+            # 1_1 set 448 holds sub rows for the bombs / rockets (59) and only the default for their blast (61), which a
+            # plain sub_link lookup missed and the first-row lookup took from another record's sub (755) [PROV: the
+            # PLAYSOUND player's fallback order is read from the table, not traced]
+            row = (flaudio.som_sound(som, sets_[0], ps["sound"], subs_[0]) if subs_ else None) \
+                or flaudio.som_sound(som, sets_[0], ps["sound"], 65535)
+        else:
+            row = flaudio.som_sound(som, sets_[0], ps["sound"], subs_[0] if subs_ else None) if sets_ else None
         if not row:
             log("prop sound", ps["name"], "no row for set", sets_, "sound", ps["sound"])
             continue
@@ -1630,11 +1639,18 @@ AI_GUNS = {"1_1": {"bank": "11GunBnk.abk", "volume": 0.75, "min": 48, "max": 302
     "colt 45": {"key": "colt45", "tik": "models/weapons/colt45.tik", "stub": "colt45_fl"},
     "panzerschreck": {"key": "panzerschreck", "tik": "models/weapons/panzerschreck.tik", "stub": "panzerschreck_fl"},
     "bazooka": {"key": "bazooka", "tik": "models/weapons/bazooka.tik", "stub": "bazooka_fl"}}}}
-# [standins 2026-11-24, coordinator: Anchor & Anvil joins] 1_3: the same disc meshes (and the level's own KAR98.msh); its
-# GunBnk's AI fire streams are not mapped yet, so no "body": the byo setup's tiki-local clips give the disc gun's own fire,
-# the Kar98 keeps the stock fire
-AI_GUNS["1_3"] = {"bank": None, "guns": {k: {x: y for x, y in g.items() if x not in ("body", "tail")}
-                                         for k, g in AI_GUNS["1_1"]["guns"].items()}}
+# [standins 2026-11-24, coordinator: Anchor & Anvil joins] 1_3: the same disc meshes (and the level's own KAR98.msh).
+# [standins r5 2026-11-29] its own 13GunBnk AI fire: module 1's body sample is BNK slot (ammo type - 1) on both levels
+# (r100 senders FINDINGS 1), so the 1_3 streams are the slots 1_1 uses, renumbered by 13GunBnk's live slots: KAR98 slot 9
+# -> stream 3 (its own recording, not 1_1's), P38 slot 3 -> 2, MP40 slot 14 -> 5, tails 1_1 24 / 14 -> 22 / 12 (P38, MP40
+# and the tails are byte-identical PCM to 1_1's: the slot rule checks out). The M1 / Thompson slots are not live on 1_3
+# (no allies): those copies keep the byo setup's own fire
+AI_GUNS["1_3"] = {"bank": "13GunBnk.abk", "volume": 0.75, "min": 48, "max": 3024,
+                  "guns": {k: {x: y for x, y in g.items() if x not in ("body", "tail")}
+                           for k, g in AI_GUNS["1_1"]["guns"].items()}}
+AI_GUNS["1_3"]["guns"]["mauser kar 98k"]["body"] = [3]
+AI_GUNS["1_3"]["guns"]["walther p38"]["body"] = [2]
+AI_GUNS["1_3"]["guns"]["mp40"].update({"body": [5], "tail": [22, 12, 12]})
 
 
 def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L=None):
