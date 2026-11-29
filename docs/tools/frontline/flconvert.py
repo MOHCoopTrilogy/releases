@@ -1248,7 +1248,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
                         "glass": 0x400000}[v_]
               for k_, v_ in (flpack.spec(level).get("footsteps") or {}).items()}
-    def clip_for(tag, floor=False):
+    def clip_for(tag, floor=False, aipass=False):
         if tag == TAG_CLIFF:
             nm = "cliff"
         elif tag == TAG_RAMP:
@@ -1275,6 +1275,9 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         # still land on them; only walls / railings / slopes become bullet-through clips
         if NOSHOT_ == "all" and floor and tag != TAG_CLIFF and not NOSHOT_FLOORS_:
             _ours = True
+        if aipass:      # [sogate3] nav_ai_pass: player clip + weapon clip (bullets stop as before), not AI / path
+            return B.shader("textures/common/fl_coll_" + nm + "_aipass", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_,
+                            0x50000)
         if NOSHOT_ and (tag == TAG_CLIFF or ((tag & 0x7FF) == WRAP_MAT and (tag & COLL_SPECIAL) and not _ours)):
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         if NOSHOT_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in NOSHOT_MATS_:
@@ -1360,13 +1363,25 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         hi_[2] += 2.0 / max(n_[2], 0.2)
         B.add_brush_planes(clip_for(rtag_, True), [(tuple(n_), d_ + 2.0), (tuple(-x for x in n_), -(d_ - 2.0))], lo_, hi_)
         nb += 1
-    for (a2, b2, c2), tg in zip(wound, wtags):
+    # [sogate3 2026-11-29] fl_levels "nav_ai_pass": the wall triangles, fitted columns and headroom caps an AI box hits on
+    # one of the disc's own navpoint links (flnavlink.ai_pass) stop the player (and, the triangles, his bullets) but not
+    # the AI or the engine's path graph - the original's soldiers walk every link. Absent = unchanged (1_3, EA)
+    aip_t_, aip_b_ = set(), set()
+    if flpack.spec(level).get("nav_ai_pass") and not os.environ.get("FL_NO_AIPASS"):
+        import flnavlink
+        aip_t_, aip_b_, nl_ = flnavlink.ai_pass([X(n_["pos"]) for n_ in L.navpoints()], L.nav_edges(), wound,
+                                                list(caps) + list(colboxes))
+        stats["nav_ai_pass"] = {"links": nl_, "tris": len(aip_t_), "boxes": len(aip_b_)}
+        print("nav ai pass: %d links, %d wall tris, %d boxes" % (nl_, len(aip_t_), len(aip_b_)))
+
+    for i_w, ((a2, b2, c2), tg) in enumerate(zip(wound, wtags)):
         _fl = False
         if NOSHOT_ == "all":
             _n = _cross3(a2, b2, c2)
             _ln = math.sqrt(sum(x * x for x in _n)) or 1.0
             _fl = abs(_n[2]) / _ln > 0.7
-        if B.add_prism(clip_for(tg, _fl), a2, b2, c2, thickness=float(os.environ.get("FL_THICK", "4")), centered=True) is None:
+        sh_w = clip_for(tg, _fl, i_w in aip_t_)
+        if B.add_prism(sh_w, a2, b2, c2, thickness=float(os.environ.get("FL_THICK", "4")), centered=True) is None:
             rejected += 1
         else:
             nb += 1
@@ -1389,13 +1404,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             if B.add_prism(wsh, a3, b3, c3, thickness=157.0, centered=False) is not None:
                 nwv += 1
     stats["water_volume_brushes"] = nwv
-    for lo_, hi_ in caps:
-        B.add_brush_planes(B.shader("textures/common/fl_coll_cap", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP,
-                                    NOSHOT_COLS_), [], lo_, hi_)
-        nb += 1
-    for lo_, hi_ in colboxes:
-        B.add_brush_planes(B.shader("textures/common/fl_coll_column", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP,
-                                    NOSHOT_COLS_), [], lo_, hi_)
+    # [sogate3] a cap / column an AI box hits on a disc link (nav_ai_pass) is player clip only: bullets pass it as before
+    for k_b, (lo_, hi_) in enumerate(list(caps) + list(colboxes)):
+        nm_b = "cap" if k_b < len(caps) else "column"
+        if k_b in aip_b_:
+            B.add_brush_planes(B.shader("textures/common/fl_coll_" + nm_b + "_aipass", flbsp.SURF_NODRAW |
+                                        flbsp.SURF_NOLIGHTMAP, 0x10000), [], lo_, hi_)
+        else:
+            B.add_brush_planes(B.shader("textures/common/fl_coll_" + nm_b, flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP,
+                                        NOSHOT_COLS_), [], lo_, hi_)
         nb += 1
     if os.environ.get("FL_DEBUGCOLL"):
         # QA aid (never shipped): draw every collision triangle, tinted by its Frontline material, so screenshots show

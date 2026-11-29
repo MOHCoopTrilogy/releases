@@ -262,3 +262,69 @@ def net_lines(nav_pos, edges, grid=None, cover=None):
         out.append("\tlevel.fl_cov_net[%d] = %d" % (c["k"], 0 if best is None else best[1]))
     out.append("\tlevel.fl_nav_nets = %d" % (max(ids) if ids else 0))
     return out
+
+
+def ai_pass(nav_pos, edges, tris, boxes, step=8.0, half=17.5, lift=18.0, top=94.0, reach=384.0, slide=16.0):
+    """[sogate3 2026-11-29] the collision that stops an AI on one of the disc's own links (fl_levels "nav_ai_pass").
+    The original's soldiers walk every link (its body ~20u, its wrap player-only); MOHAA's 31u AI box hit a fitted wrap
+    column, a headroom cap or a wall triangle beside the link, and the engine's CheckMove (MASK_PATHSOLID) split the net
+    (1_1: 22 links across .pth islands - the rubble by -6150 2300, the column at x 98..332 y 1601..1771). The AI box is
+    swept along each link every `step` u, from `lift` (the engine's 18u step) to `top` over the floor; where it is stuck
+    (no clear spot within `slide` u to either side: a choke, not a wall it slides along) a WALL triangle
+    (|nz| < 0.7, never a floor) or a box it touches is returned, and the converter makes it player clip (+ weapon clip
+    for the triangles, which stop bullets today) - the player and his bullets are blocked as before, the AI and the
+    path graph pass, as on the disc. tris: [(a, b, c)]; boxes: [(lo, hi)]. -> (tri indices, box indices, links swept)"""
+    import flgeom
+    G = flgeom.TriGrid(tris)
+    walls = set()
+    for i, (a, b, c) in enumerate(tris):
+        u = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+        v = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
+        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        ln = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
+        if ln > 1e-9 and abs(n[2]) / ln < 0.7:
+            walls.add(i)
+    hz = (top - lift) / 2.0
+    got_t, got_b, n_links = set(), set(), 0
+    for i, j in edges:
+        p, q = nav_pos[i], nav_pos[j]
+        L = math.hypot(q[0] - p[0], q[1] - p[1])
+        if L > reach:
+            continue
+        zp = G.ground(p[0], p[1], p[2] + 32, p[2] - 96)
+        zq = G.ground(q[0], q[1], q[2] + 32, q[2] - 96)
+        if zp is None or zq is None:
+            continue
+        n_links += 1
+        ns = max(1, int(L // step))
+        sx, sy = -(q[1] - p[1]) / (L or 1.0), (q[0] - p[0]) / (L or 1.0)     # the link's side direction
+        for k in range(ns + 1):
+            f = k / ns
+            x, y = p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f
+            zl = zp + (zq - zp) * f
+            z = G.ground(x, y, zl + 24, zl - 48)
+            z = zl if z is None else z
+            # only a CHOKE: the engine's walk slides along a wall, so a box that clears within `slide` u to either side
+            # of the link passes there already and nothing is changed
+            hit = None
+            for off in [0.0] + [sg * o for o in range(4, int(slide) + 1, 4) for sg in (1.0, -1.0)]:
+                ht, hb = _ai_box(G, walls, boxes, x + sx * off, y + sy * off, z, half, lift, hz, top)
+                if not ht and not hb:
+                    hit = None
+                    break
+                if off == 0.0:
+                    hit = (ht, hb)
+            if hit:
+                got_t.update(hit[0])
+                got_b.update(hit[1])
+    return got_t, got_b, n_links
+
+
+def _ai_box(G, walls, boxes, x, y, z, half, lift, hz, top):
+    """the wall triangles and boxes an AI box at (x, y) over floor z touches (from `lift` to `top`)"""
+    import flgeom
+    c = (x, y, z + lift + hz)
+    ht = [t for t in G.near(x, y, half + 4) if t in walls and flgeom.tri_box(c, (half, half, hz), *G.tris[t])]
+    hb = [bi for bi, (lo, hi) in enumerate(boxes) if lo[0] <= x + half and hi[0] >= x - half and lo[1] <= y + half
+          and hi[1] >= y - half and lo[2] <= z + top and hi[2] >= z + lift]
+    return ht, hb
