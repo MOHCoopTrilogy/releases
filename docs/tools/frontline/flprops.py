@@ -724,6 +724,9 @@ def _muzzle(L, level, mohaa_base, files, log, msh, kind, label, fallback):
 DECAL_FAMILY = {"rock": "stone", "dirt": "dirt", "metal": "metal", "wood": "wood", "glass": "glass", "gravel": "gravel"}
 STOCK_HOLE_DIAMETER = {"metal": 3.5}           # CG_MakeBulletHole: radius 2 (metal 1.75), the mark spans 2 x radius
 ROCKET_STUB = "models/projectiles/byo/bazookashell_fl"
+# [standins r8b, user "yes to match"] Frontline draws no blood on walls: the mod's / stock wall blood marks go (the death
+# pools on the floor stay); and no gun has a muzzle light (bpd section 5 holds no gun template)
+NO_BLOOD = ("blood_splat", "blood_splat2", "bloodsplat", "coop_bloodsplat", "coop_artery_splat")
 LIGHT_ROCKET, LIGHT_BLAST = 0xa2401755, 0x9bce1511
 LIGHT_STEP_S = 1.0 / 30.0                      # [PROV]
 
@@ -813,6 +816,7 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
             lines.append("flash %s %s 1 0.9 3p:_fl" % (stock, npc_flash))
     if player or npc_flash:
         lines.append("flashoff corona_util _fl")
+    lines.append("dlightoff")
 
     # decals
     table = _decal_table(L)
@@ -839,7 +843,7 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
                 lines.append("decal bhole_%s -" % surf)
                 log("flprops: decals %s -> none (disc impact class -1)" % surf)
                 continue
-            n, w_, h_, a_, b_, _c = table[k]
+            n, w_, h_, a_, b_, life = table[k]
             base = re.sub(r"(?i)\.xsh$", "", n).lower()
             sname = "fl_%s_dec_%s" % (level, base)
             tp = "%s/%s.tga" % (tdir, base)
@@ -853,10 +857,11 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
                           "\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n" % (sname, tp))
             diam = max(w_, h_) * 0.5 * (a_ + b_) * SCALE
             mult = diam / STOCK_HOLE_DIAMETER.get(surf, 4.0)
-            lines.append("decal bhole_%s %s %.3f" % (surf, sname, mult))
+            lines.append("decal bhole_%s %s %.3f %g" % (surf, sname, mult, life))     # life: the disc decal's own [PROV]
             log("flprops: decals %s -> %s (class %d, %.1f u across)" % (surf, n, k, diam))
         if sh:
             _add_shaders(files, level, "\n".join(sh))
+        lines += ["decal %s -" % b for b in NO_BLOOD]
     else:
         log("flprops: no decal table / impact classes / footsteps on this level; the stock holes stay")
 
