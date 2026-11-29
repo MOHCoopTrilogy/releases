@@ -309,6 +309,56 @@ def _wav_mono(path):
     return out.getvalue()
 
 
+def _sd_delay_ms(dmin, dmax):
+    """[standins r8 sound] an Audio.ubr layer's Delay (mid of Min / Max) in ms, by the fit eaguns uses for the probed guns'
+    layer Delay field (vprobe3, bug-11367): 0 -> 0 ms, d -> 85 + 11 d ms. NOT measured on a blast: an xemu capture of the
+    1_11 railgun blast (9356e118) caught the blast onset but its layers could not be told apart (EA FIDELITY C94)"""
+    d = (dmin + dmax) / 2.0
+    return 0.0 if d <= 0 else 85.0 + 11.0 * d
+
+
+def _sd_premix(layers, decode, log=print):
+    """[standins r8 sound] a LAYERED sound event (Audio.ubr records with more than one layer number; every layer plays)
+    pre-mixed into mono 16-bit wavs, as eaguns bakes layered gun shots (MOHAA has no delayed multi-sample alias).
+    layers: {layer: [record dicts: bank, idx, vmin, pmin, pmax, dmin, dmax, prob]} (several records in one layer = the
+    engine's random pick: variant k takes the layer's record k mod n, so every sample is heard in some variant).
+    Each layer: its sample at its Volume Min / 100, resampled for its mid pitch (Pitch Min..Max / 4096), placed at its
+    delay (_sd_delay_ms, earliest layer at 0). A layer below 50 % play chance is left out. The sum is scaled down only if
+    it would clip (peak to 0.977 FS). decode(bank, idx) -> (float array (n, ch), rate) or None.
+    Returns [(wav bytes, normalise factor)] or [] when a sample is missing."""
+    import io
+    import wave
+    import numpy as np
+    import eaguns
+    keep = {k: v for k, v in layers.items() if v and v[0].get("prob", 100) >= 50}
+    nvar = max(len(v) for v in keep.values()) if keep else 0
+    out = []
+    for k in range(nvar):
+        parts = []
+        for ln in sorted(keep):
+            r = keep[ln][k % len(keep[ln])]
+            got = decode(r["bank"], r["idx"])
+            if got is None:
+                return []
+            parts.append((got[0], got[1], _sd_delay_ms(r["dmin"], r["dmax"]), r["vmin"] / 100.0,
+                          (r["pmin"] + r["pmax"]) / 8192.0 if 1024 <= min(r["pmin"], r["pmax"]) else 1.0))
+        m0 = min(p[2] for p in parts)
+        parts = [(a, sr, ms - m0, v, p) for a, sr, ms, v, p in parts]
+        parts.sort(key=lambda p: -p[1])        # the mix runs at the highest sample rate of its layers (bake: parts[0])
+        a, sr = eaguns.bake(parts)
+        a = a.mean(1)
+        pk = float(np.abs(a).max()) or 1.0
+        g = min(1.0, 32000.0 / pk)
+        b = io.BytesIO()
+        with wave.open(b, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(sr)
+            w.writeframes(np.clip(np.round(a * g), -32768, 32767).astype("<i2").tobytes())
+        out.append((b.getvalue(), g))
+    return out
+
+
 def sounddefs(L, level, db, vgm, files, lines, log=print):
     """[0.7.32] the disc's own samples of the level's SoundDefTriggers (fire loops, barbed wire, the plunger; the PA
     points are voices()). SOUND/Audio.ubr holds per sound definition 12-word records
@@ -366,12 +416,59 @@ def sounddefs(L, level, db, vgm, files, lines, log=print):
         if None in F.values():
             log("eapack: Audio.ubr field table lacks", [k for k, v in F.items() if v is None])
             return 0
-        byalias = {}
+        byalias, allrec = {}, {}
         for _r in range(_nr):
             rs = _base + _r * _st
             if rs + _st > len(ubr):
                 break
             byalias.setdefault(struct.unpack_from("<I", ubr, rs + F["Alias"])[0], rs)
+            allrec.setdefault(struct.unpack_from("<I", ubr, rs + F["Alias"])[0], []).append(rs)
+        # [standins r8 sound] layered events (EA FIDELITY C88 / C94): the layer number 0xc016bada, the play chance
+        # 0x32b69800 (eadiscsfx.FIELDS) and Delay Min / Max; without them every event stays single-sample
+        _lo, _po = _off.get(0xC016BADA, (None, None))[1], _off.get(0x32B69800, (None, None))[1]
+        _d0, _d1 = _fo("Delay Min"), _fo("Delay Max")
+        _bk_raw, _dec = {}, {}
+
+        def _decode(bank_type, sidx):
+            k = (bank_type, sidx)
+            if k not in _dec:
+                _dec[k] = None
+                bn = banks.get(bank_type)
+                if bn and bn not in _bk_raw:
+                    try:
+                        _bk_raw[bn] = os.path.join(tmp, "mix_" + bn)
+                        with open(_bk_raw[bn], "wb") as f_:
+                            f_.write(L.disc.read(d + bn))
+                    except Exception as e_:
+                        log("eapack: no bank", bn, e_)
+                        _bk_raw[bn] = None
+                if bn and _bk_raw.get(bn):
+                    dst_ = os.path.join(tmp, "mix_%d_%d.wav" % (bank_type, sidx))
+                    r2 = subprocess.run([vgm, "-s", str(sidx + 1), "-i", "-o", dst_, _bk_raw[bn]], stdout=subprocess.DEVNULL,
+                                        stderr=subprocess.DEVNULL,
+                                        creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
+                    if r2.returncode == 0 and os.path.exists(dst_):
+                        import eaguns
+                        _dec[k] = eaguns._wav_f(dst_)
+            return _dec[k]
+
+        def _layers_of(hv):
+            if None in (_lo, _po, _d0, _d1):
+                return {}
+            out = {}
+            for rs_ in allrec.get(hv, []):
+                bt = struct.unpack_from("<I", ubr, rs_ + F["Bank Type"])[0]
+                if bt not in banks:
+                    continue
+                out.setdefault(ubr[rs_ + _lo], []).append({
+                    "bank": bt, "idx": struct.unpack_from("<H", ubr, rs_ + F["Sample"])[0], "vmin": ubr[rs_ + F["Volume Min"]],
+                    "pmin": struct.unpack_from("<H", ubr, rs_ + F["Pitch Min"])[0],
+                    "pmax": struct.unpack_from("<H", ubr, rs_ + F["Pitch Max"])[0],
+                    "dmin": struct.unpack_from("<H", ubr, rs_ + _d0)[0], "dmax": struct.unpack_from("<H", ubr, rs_ + _d1)[0],
+                    "prob": ubr[rs_ + _po],
+                    "fstart": struct.unpack_from("<H", ubr, rs_ + F["FalloffStart"])[0],
+                    "fend": struct.unpack_from("<H", ubr, rs_ + F["FalloffEnd"])[0]})
+            return out
         for h in hashes:
             hv = int(h, 16)
             rs = byalias.get(hv)
@@ -391,6 +488,34 @@ def sounddefs(L, level, db, vgm, files, lines, log=print):
             prnd = max(0.0, (pmax - pmin) / 4096.0) if 1024 <= pmax <= 16384 else 0.0
             mind = max(16, int(fstart * 48))
             maxd = max(mind + 64, int(fend * 48))
+            lay = _layers_of(hv)
+            if len(lay) > 1:
+                # [standins r8 sound] a layered event: every layer pre-mixed into one mono wav per variant (EA FIDELITY
+                # C94). Volume and pitch are baked in (alias 1.0, no random: each layer's per-play randomisation is
+                # frozen at its mid value); falloff from the layers' extremes
+                mix = _sd_premix(lay, _decode, log)
+                if mix:
+                    # the mix reaches as far as its widest layer (largest FalloffEnd) and starts fading where its
+                    # earliest-fading layer does (smallest FalloffStart): one layer's 180 m full-volume radius must not
+                    # carry the whole mix at full volume that far
+                    allr = [r for v in lay.values() for r in v]
+                    mind = max(16, int(min(r["fstart"] for r in allr) * 48))
+                    maxd = max(mind + 64, int(max(r["fend"] for r in allr) * 48))
+                    alias = f"ea{level.replace('_', '')}_sd_{h}"
+                    lines.append(f'\tlevel.ea_sd_lp["{h}"] = {1 if loop else 0}')
+                    for k, (wb, g) in enumerate(mix):
+                        rel = f"sound/ea/{level}/sd_{h}.wav" if k == 0 else f"sound/ea/{level}/sd_{h}_{k + 1}.wav"
+                        files[rel] = wb
+                        an = alias if k == 0 else f"{alias}#{k + 1}"
+                        ali.append(f'aliascache {an} {rel} soundparms 1.00 0.00 1.000 0.000 {mind} {maxd} auto loaded maps "coop_ea"')
+                    lines.append(f'\tlevel.ea_sd_alias["{h}"] = "{alias}"')
+                    lines.append(f'\tlevel.ea_sd_src["{h}"] = "{bank} #{idx}"')
+                    n += 1
+                    log("eapack: sound definition", h, "= PRE-MIX of", len(lay), "layers",
+                        " ".join("L%d:%s" % (ln, "/".join("#%d" % r["idx"] for r in lay[ln])) for ln in sorted(lay)),
+                        "variants", len(mix), "gain", " ".join("%.3f" % g for _, g in mix), "dist", mind, maxd)
+                    continue
+                log("eapack: sound definition", h, "layered but a layer sample is missing: layer 1 only")
             lines.append(f'\tlevel.ea_sd_lp["{h}"] = {1 if loop else 0}')
             try:
                 raw = L.disc.read(d + bank)
