@@ -253,8 +253,7 @@ handed out the world slot.
 3. **Stale pointers that PASS a NULL guard** - bug-1054's `coop_trackTankTarget` had no `else` branch, so
    a freed player ref lingered and evaded `== NULL`.
 
-**⚠️ Guard with BOTH.** `NIL != NULL` and coop hits both; bug-1065 hardened `xp_award` with
-`== NULL || == NIL` because `level.coop_smoke_player` is only ever assigned, never initialised.
+**⚠️ Guard with BOTH** (`== NULL || == NIL`): coop hits both (bug-1065, a level var only ever assigned).
 
 **⭐ THE META-LESSON — SEQUENTIAL STORMS.** Fixing one class lets maps progress **further**, exposing the
 next: the array-cast fixes are what unlocked the none-cast storm. **A storm blocks map progression and
@@ -424,7 +423,9 @@ round the crosshair; `ihuddraw_color` ignored. `R_DrawTrianglePic` (exe+cgame to
 ## T9 - Same-frame spawn / model / solid race
 
 **Fixed.** Write-up: [archive/traps-t9-spawn-race.md](archive/traps-t9-spawn-race.md). A `spawn`, its `model`
-and `solid` cannot all land in one frame — step them. **And a `.tik` `model` swap RE-SOLIDIFIES:**
+and `solid` cannot all land in one frame — step them. **`safesolid` is no body check** (bug-11699, a sandbag built round a
+prone player): `Entity::SafeSolid` waits only when its trace's FIRST hit is a Sentient, and an overlapping solid
+neighbour (`script_object` = CONTENTS_BBOX, in the mask) answers first. Position-test the spot (`cover.scr::cover_body`). **And a `.tik` `model` swap RE-SOLIDIFIES:**
 `ScriptSlave::SetModelEvent` (`scriptslave.cpp:893`) sets SOLID_BBOX for any .tik, so `notsolid` must
 FOLLOW the swap (bug-2496, the Higgins hulls).
 
@@ -520,12 +521,10 @@ in a wait loop, `local.ok[n] = x` ninety lines later: `[]` on an int throws, the
 both reads come back none and both 044a voices went to NIL for four days while the label's own
 probe printed a healthy pick count. Grep a label for `local.X =` and `local.X[` before reusing a name.
 
-**And one level down again: two ENGINE EVENTS sharing a script command name** (bug-2064). `notarget` is
-declared twice as `EV_NORMAL` (`Entity::NoTarget` SETS, `Player::NoTargetCheat` XORs) and `ScriptMaster` keeps
-one name -> eventnum entry, last write wins (`scriptmaster.cpp:616`): which handler runs is a build detail, and
-the result looked intermittent (call parity). **Grep the engine for a second `Event` with the same command
-string; if there is one, make BOTH handlers agree for both call shapes.** The `Event` declaration is the
-contract, not the name (also `.gun` bug-2046, `enableEnemy` bug-2034). Full story: [archive](archive/traps-pruned-2026-09-28.md).
+**And two ENGINE EVENTS can share a script command name** (bug-2064): `notarget` is declared twice and
+`ScriptMaster` keeps the last (`scriptmaster.cpp:616`), so which handler runs is a build detail. Grep the engine for a
+second `Event` with the same string and make both handlers agree (also `.gun` bug-2046, `enableEnemy` bug-2034).
+Full story: [archive](archive/traps-pruned-2026-09-28.md).
 
 ---
 
@@ -561,7 +560,7 @@ bullets, crouch-only stairs, lost spawns: `byoaudit/absence_gate.py`.
 SERVER: `coop_tinnitusBaseVol 0`, `coop_tinnitusMuffle 0`, `coop_woundMuffleVol 0`; run `watch_audio=True`.
 **Cheats die three ways**: `ui_startdmmap` sets `cheats 0`; `map` does with `developer 0` (autoexec); EV_CHEAT
 (`testthread`) does unless the server has `thereisnomonkey 1`. A `map` restart for cheats lost the weather (bug-3174). **one frame = `wait 1; wait 1`** (bug-3314), **`cg_drawviewmodel 1` hides
-the arms**, **one frame keeps ONE `screenshot` name** (static fileName): own frame per shot (bug-3253); it reads a BACK BUFFER (lags at a load: use `capture_png`); rcon ~1/s max (bug-11404). A client is in `status` before its Player exists (`Could not find entity *0`). **A test client boots SPECTATING**; `join_team` alone leaves it out: send `primarydmweapon rifle` (smg is BANNED) then `+attackprimary`. spectator films fine (bug-4154 was a mirrored Y in the cine abs rig: negate pose y). Launch via `harness_window.py` (bug-3147). **A violation-planting self-test** writes only `zzselftest` names and
+the arms**, **one frame keeps ONE `screenshot` name** (static fileName): own frame per shot (bug-3253); it reads a BACK BUFFER (lags at a load: use `capture_png`); rcon ~1/s max (bug-11404). A client is in `status` before its Player exists (`Could not find entity *0`). **A test client boots SPECTATING**; `join_team` alone leaves it out: send `primarydmweapon rifle` (smg is BANNED) then `+attackprimary`. Launch via `harness_window.py` (bug-3147). **A violation-planting self-test** writes only `zzselftest` names and
 anchors in the checker's comment-stripped view (bug-2579).
 **`god` is a no-op - the cheat is `dog`** (`god` = a NULL forwarder; bare `god` in rkeep/vcl/lt_ab did
 nothing). Send `dog 1`/`notarget 1` and require `CHEAT: godmode ON`; add `g_ai 0`,

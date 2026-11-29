@@ -1,0 +1,283 @@
+// grahn_t.scr - bug-11695/11696 harness labels (private test client only, never shipped). Driven by grahn_run.py's cfg:
+// each label is started with `testthread global/grahn_t.scr <label>` and prints ^~^~^ GRT lines.
+
+// ---------- common ----------
+info local.tag:{
+	if( local.tag == NIL ){ local.tag = getcvar "grt_tag" }
+	local.p = $player[1]
+	if( local.p == NULL ){ println "^~^~^ GRT info no player"; end }
+	local.mx = local.p.getmaxs
+	local.aw = waitthread coop_mod/itemhandler.scr::returnActiveWeapon local.p
+	local.am = "none"
+	if( local.aw != NULL && local.aw != NIL ){ local.am = local.aw.model }
+	local.hb = waitthread coop_mod/itemhandler.scr::playerHasWeapon local.p "models/items/binoculars.tik"
+	if( local.hb == NIL ){ local.hb = "nil" }
+	local.db = local.p.flags["coop_dbno_active"]
+	if( local.db == NIL ){ local.db = 0 }
+	local.al = 0
+	if( isAlive local.p ){ local.al = 1 }
+	println( "^~^~^ GRT info " + local.tag + " alive=" + local.al + " hp=" + local.p.health + " maxsz=" + local.mx[2] + " dbno=" + local.db + " active=" + local.am + " hasBino=" + local.hb + " org=" + local.p.origin )
+}end
+
+// embedded = a solid BBOX (a sandbag box) overlaps the player's hull where he stands
+embedded:{
+	local.p = $player[1]
+	local.mn = local.p.getmins
+	local.mx = local.p.getmaxs
+	local.o = local.p.origin + ( 0 0 1 )
+	local.tr = traced local.o local.o $world.entnum local.mn local.mx 256
+	local.e = 0
+	if( local.tr["startSolid"] == 1 || local.tr["allSolid"] == 1 ){ local.e = 1 }
+}end local.e
+
+// ---------- bug-11695 sandbag ----------
+// the PRE-FIX placement, verbatim (9 boxes, safesolid), laid so box 5 sits on the player: what the friend did
+cov_old:{
+	local.p = $player[1]
+	waitthread cov_build local.p 0
+	wait 1.5
+	local.e = waitthread embedded
+	local.n = waitthread cov_solidcount
+	println( "^~^~^ GRT cov_old embedded=" + local.e + " solidboxes=" + local.n )
+	level.grt_mark = local.p.origin
+}end
+
+// the same bag forced solid round the player (a bag from before the fix / a respawn into one), then the NEW cover_unstick
+cov_force:{
+	local.p = $player[1]
+	waitthread cov_build local.p 1
+	wait 0.1
+	local.e0 = waitthread embedded
+	thread coop_mod/cover.scr::cover_unstick level.grt_slot
+	wait 0.6
+	local.e = waitthread embedded
+	local.n = waitthread cov_solidcount
+	println( "^~^~^ GRT cov_force embeddedBefore=" + local.e0 + " embeddedAfter=" + local.e + " solidboxes=" + local.n )
+	level.grt_mark = local.p.origin
+}end
+
+cov_build local.p local.force:{
+	local.yaw = local.p.viewangles[1]
+	local.ang = ( 0 0 0 )
+	local.ang[1] = local.yaw
+	local.f = angles_toforward local.ang
+	local.l = angles_toleft local.ang
+	local.hit = local.p.origin - ( local.f * 56 ) - ( local.l * 4 )
+	local.slot = level.coop_cover_count
+	if( local.slot == NIL ){ local.slot = 0 }
+	local.slot++
+	level.coop_cover_count = local.slot
+	level.grt_slot = local.slot
+	local.vis = spawn script_model
+	local.vis model "models/static/sandbag_small_semicircle.tik"
+	local.vis.origin = local.hit
+	local.vis.angles = local.ang
+	local.vis notsolid
+	local.ox[1] = 4
+	local.oy[1] = -76
+	local.ox[2] = 24
+	local.oy[2] = -70
+	local.ox[3] = 41
+	local.oy[3] = -53
+	local.ox[4] = 52
+	local.oy[4] = -27
+	local.ox[5] = 56
+	local.oy[5] = 4
+	local.ox[6] = 52
+	local.oy[6] = 35
+	local.ox[7] = 41
+	local.oy[7] = 61
+	local.ox[8] = 24
+	local.oy[8] = 78
+	local.ox[9] = 4
+	local.oy[9] = 84
+	local.b = 1
+	while( local.b <= 9 ){
+		local.wp = local.hit + ( local.f * local.ox[local.b] ) + ( local.l * local.oy[local.b] )
+		local.box = spawn script_object
+		local.box.origin = local.wp
+		local.box setsize ( -20 -20 0 ) ( 20 20 54 )
+		if( local.force == 1 ){ local.box solid }else{ local.box safesolid }
+		level.coop_cover_box[local.slot][local.b] = local.box
+		local.b++
+	}
+	level.coop_cover_boxcount[local.slot] = 9
+	level.coop_cover_visual[local.slot] = local.vis
+	level.coop_cover_owner_ent[local.slot] = local.p
+	println( "^~^~^ GRT cov_build slot=" + local.slot + " force=" + local.force + " at " + local.hit + " player " + local.p.origin )
+}end
+
+cov_solidcount:{
+	local.n = 0
+	local.s = level.grt_slot
+	local.b = 1
+	while( local.b <= 9 ){
+		local.bx = level.coop_cover_box[local.s][local.b]
+		if( local.bx != NULL && local.bx != NIL ){
+			local.o = local.bx.origin + ( 0 0 27 )
+			local.tr = traced local.o local.o $world.entnum ( -1 -1 -1 ) ( 1 1 1 ) 256
+			if( local.tr["startSolid"] == 1 || local.tr["allSolid"] == 1 ){ local.n++ }
+		}
+		local.b++
+	}
+}end local.n
+
+cov_clear:{
+	if( level.grt_slot != NIL ){ waitthread coop_mod/cover.scr::cover_remove $player[1] level.grt_slot }
+	println "^~^~^ GRT cov_clear"
+}end
+
+cov_moved local.tag:{
+	if( local.tag == NIL ){ local.tag = getcvar "grt_tag" }
+	local.p = $player[1]
+	local.d = local.p.origin - level.grt_mark
+	local.d[2] = 0
+	local.mx = local.p.getmaxs
+	local.dl = vector_length local.d
+	println( "^~^~^ GRT moved " + local.tag + " dist=" + local.dl + " maxsz=" + local.mx[2] )
+}end
+
+// the NEW cover_place with a friendly soldier standing on the spot box 5 would take: must be refused
+cov_actor:{
+	local.p = $player[1]
+	local.p.flags["coop_cover_placements"] = 2
+	local.ang = ( 0 0 0 )
+	local.ang[1] = local.p.viewangles[1]
+	local.f = angles_toforward local.ang
+	local.spot = local.p.origin + ( local.f * 156 )
+	level.grt_actor = spawn models/human/german_waffenss_shutze.tik
+	level.grt_actor.origin = local.spot
+	level.grt_actor.angles = ( 0 ( local.ang[1] + 180 ) 0 )
+	level.grt_actor.health = 100000
+	level.grt_actor nodamage
+	level.grt_actor ai_off
+	level.grt_actor notsolid
+	level.grt_actor solid
+	wait 1
+	local.va = local.p.viewangles
+	local.va[0] = 28.4
+	local.p.viewangles = local.va
+	wait 0.3
+	local.before = level.coop_cover_count
+	waitthread coop_mod/cover.scr::cover_place local.p
+	println( "^~^~^ GRT cov_actor placedSlotsBefore=" + local.before + " after=" + level.coop_cover_count + " left=" + local.p.flags["coop_cover_placements"] )
+}end
+
+cov_actor_gone:{
+	if( level.grt_actor != NULL ){ level.grt_actor delete }
+	local.p = $player[1]
+	local.va = local.p.viewangles
+	local.va[0] = 28.4
+	local.p.viewangles = local.va
+	wait 0.3
+	local.before = level.coop_cover_count
+	waitthread coop_mod/cover.scr::cover_place local.p
+	println( "^~^~^ GRT cov_clearspot placedSlotsBefore=" + local.before + " after=" + level.coop_cover_count + " left=" + local.p.flags["coop_cover_placements"] )
+}end
+
+// ---------- bug-11696 m5l3 artillery ----------
+arty_setup:{
+	level.flags[Artillary_Ready] = 1
+	level.lastshottime = 0
+	waitthread arty_place
+	println( "^~^~^ GRT arty_setup ready=" + level.flags[Artillary_Ready] )
+}end
+
+arty_place:{
+	local.p = $player[1]
+	local.t = $binomid
+	if( getcvar "grt_vant" == "right" ){ local.t = $binoright }
+	if( getcvar "grt_vant" == "left" ){ local.t = $binoleft }
+	local.mn = local.t.getmins
+	local.mx = local.t.getmaxs
+	local.c = local.t.origin + ( vector_scale ( local.mn + local.mx ) 0.5 )
+	if( level.grt_spot == NIL ){
+		local.g = trace ( local.c + ( 0 0 40 ) ) ( local.c - ( 0 0 400 ) ) 1
+		level.grt_spot = local.g + ( 0 0 2 )
+	}
+	local.p.origin = level.grt_spot
+	wait 0.3
+	local.tch = 0
+	if( local.p istouching local.t ){ local.tch = 1 }
+	println( "^~^~^ GRT arty_place " + local.t.targetname + " org=" + local.t.origin + " mins=" + local.t.getmins + " maxs=" + local.t.getmaxs + " player=" + local.p.origin + " touching=" + local.tch )
+}end
+
+// aim the player's eye at clicktarget number getcvar grt_i
+arty_aim:{
+	local.p = $player[1]
+	local.i = int( getcvar "grt_i" )
+	local.n = $clicktarget.size
+	if( local.i > local.n ){ local.i = local.n }
+	local.t = $clicktarget[local.i]
+	if( local.t == NULL ){ println( "^~^~^ GRT arty_aim none i=" + local.i ); end }
+	local.mn = local.t.getmins
+	local.mx = local.t.getmaxs
+	local.eye = local.p.origin + ( 0 0 82 )
+	local.best = NIL
+	for( local.fz = 0; local.fz <= 4 && local.best == NIL; local.fz++ ){
+		for( local.fx = 0; local.fx <= 4 && local.best == NIL; local.fx++ ){
+			for( local.fy = 0; local.fy <= 4 && local.best == NIL; local.fy++ ){
+				local.q = local.t.origin + local.mn
+				local.q[0] = local.q[0] + ( local.mx[0] - local.mn[0] ) * ( 0.1 + local.fx * 0.2 )
+				local.q[1] = local.q[1] + ( local.mx[1] - local.mn[1] ) * ( 0.1 + local.fy * 0.2 )
+				local.q[2] = local.q[2] + ( local.mx[2] - local.mn[2] ) * ( 0.1 + local.fz * 0.2 )
+				local.tr = traced local.eye local.q local.p.entnum ( 0 0 0 ) ( 0 0 0 ) 33569537
+				if( local.tr["entityNum"] == local.t.entnum ){ local.best = local.q }
+			}
+		}
+	}
+	local.c = local.t.origin
+	local.ok = 0
+	if( local.best != NIL ){ local.c = local.best; local.ok = 1 }
+	local.a = vector_toangles ( local.c - local.eye )
+	local.p.viewangles = local.a
+	level.grt_shot0 = level.lastshottime
+	println( "^~^~^ GRT arty_aim i=" + local.i + " of " + local.n + " set=" + local.t.set + " at " + local.c + " los=" + local.ok + " mins=" + local.mn + " maxs=" + local.mx )
+}end
+
+arty_check local.tag:{
+	if( local.tag == NIL ){ local.tag = getcvar "grt_tag" }
+	local.ok = 0
+	if( level.lastshottime != level.grt_shot0 ){ local.ok = 1 }
+	local.gi = getcvar "grt_i"
+	local.tch = 0
+	if( ( $player[1] istouching $binomid ) || ( $player[1] istouching $binoright ) || ( $player[1] istouching $binoleft ) ){ local.tch = 1 }
+	local.nt = $clicktarget.size
+	println( "^~^~^ GRT arty_check " + local.tag + " i=" + local.gi + " called=" + local.ok + " lastshot=" + level.lastshottime + " now=" + level.time + " touching=" + local.tch + " targetsLeft=" + local.nt + " ready=" + level.flags[Artillary_Ready] )
+	waitthread info local.tag
+}end
+
+arty_reset:{
+	level.lastshottime = 0
+	println "^~^~^ GRT arty_reset"
+}end
+
+down:{
+	thread coop_mod/dbno.scr::dbno_enter $player[1] "chest"
+	wait 2
+	waitthread info "downed"
+}end
+
+revive:{
+	waitthread coop_mod/dbno.scr::dbno_ai_revive $player[1]
+	wait 2.5
+	waitthread info "revived"
+}end
+
+die:{
+	waitthread coop_mod/dbno.scr::dbno_die $player[1]
+	println "^~^~^ GRT die"
+}end
+
+// a call from where the report's player stood (1181 1543 880, outside every vantage trigger)
+arty_off:{
+	local.p = $player[1]
+	local.p.origin = ( 1181 1543 880 )
+	level.grt_spotSave = level.grt_spot
+	println( "^~^~^ GRT arty_off player=" + local.p.origin )
+}end
+
+grant_officer:{
+	waitthread coop_mod/officer.scr::coop_binoc_grant $player[1]
+	println( "^~^~^ GRT grant_officer uses=" + level.coop_binoc_uses )
+}end
