@@ -1,0 +1,138 @@
+{
+ "_doc": "Round 29 (step 6 re-check, scene 13): EA's OWN converted RoofFire systems on the gable, playbacks of eag21_R1. E0 = converter 0.7.66's compensation (paks/eaz: 1.3x of 1:1 size, rate 2, vup 5, pulse 0.5, fin 0.5, lump 4) as it renders without the mask; E1 = the same + the 0.7.67 qer_hzmFireMask shader file (paks/eafm, private: derived from the player's converted pak, never shipped) with the mask on; E2 = 1:1 size x3 rate (paks/eay) + mask. E3 = converter 0.7.67's own output (the emitter tiks + fx shader of a full re-conversion from the disc image, H:/hzm_work/smokefire/conv0767, overlaid on the live pak; private) with the mask; E4 = the same with the mask off.",
+ "loadwait": 110,
+ "postload": 10,
+ "variants": {
+  "E0": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/eaz/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 0"
+   ]
+  },
+  "E1": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/eaz/zzzzzzzzzzzzzz_eaab.pk3",
+    "H:/hzm_work/smokefire/paks/eafm/zzzzzzzzzzzzzzz_eafm.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1"
+   ]
+  },
+  "E2": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/eay/zzzzzzzzzzzzzz_eaab.pk3",
+    "H:/hzm_work/smokefire/paks/eafm/zzzzzzzzzzzzzzz_eafm.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1"
+   ]
+  },
+  "E3": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/ea0767/zzzzzzzzzzzzzzz_ea0767.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1"
+   ]
+  },
+  "E4": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/ea0767/zzzzzzzzzzzzzzz_ea0767.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 0"
+   ]
+  }
+ },
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set coop_eaCamNoTrig 1",
+  "set coop_eaCamNoWake 1"
+ ],
+ "playback": [],
+ "shots": [
+  {
+   "name": "gable",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 75,
+    "dist": 200,
+    "h": -10,
+    "look_h": 45,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 100"
+   ],
+   "fx": [],
+   "times": [
+    3000
+   ],
+   "settle": 2000,
+   "clear": 12000
+  }
+ ]
+}

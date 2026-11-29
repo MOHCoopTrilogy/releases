@@ -33,14 +33,15 @@ originemitter fl1
 			accel 0 34.44 16.32
 			angles 0 0 range -28.5131 52.62
 			avelocity 0 0 range -12.9601 25.6213
-			fadein 0.1186
+			fadein 0.0593
 			fadedelay 0.4225
 			fade
 			convfx color 0.8438 0.6172 0 1 1 1
 			convfx colorend 0.5625 0.2344 0.0547 1 0.6016 0.4844
-			convfx alpha 0 0.7656 1 0.2242 0.7987
+			convfx alpha 0 0.7656 1 0.1121 0.7987
 			convfx emit 19.2 2
 			convfx preroll
+			convfx pulse 0.75 0.5
 		)
 originemitter fl0
 		(
@@ -57,13 +58,14 @@ originemitter fl0
 			accel -30.01 94 36.23
 			angles 0 0 range -13.3001 28.6786
 			avelocity 0 0 range -2.8648 5.7296
-			fadein 0.6446
+			fadein 0.3223
 			fade
 			convfx color 1 1 0.6484 1 1 1
 			convfx colorend 1 0.6406 0 1 0.7422 0.5625
-			convfx alpha 0.5469 1 0 1 1
+			convfx alpha 0.5469 1 0 0.5 1
 			convfx emit 8.96 2
 			convfx preroll
+			convfx pulse 0.75 0.5
 		)
 originemitter core
 		(
@@ -121,17 +123,18 @@ originemitter fl
 			scalemax 1.908
 			scalerate -0.9104
 			offsetalongaxis range -5.28 10.23 range -6.24 11.27 range -24.4 47.78
-			randvelaxis 0 2.315 range 0.96 12.52
+			randvelaxis 0 2.315 range 4.8 62.6
 			accel 0 0 29.37
 			angles 0 0 range -28.5131 52.62
 			avelocity 0 0 range -12.9601 25.6213
-			fadein 0.594
+			fadein 0.297
 			fadedelay 0.6947
 			fade
 			convfx color 0.8438 0.6172 0 1 1 1
 			convfx colorend 0.5625 0.2344 0.0547 1 0.6016 0.4844
-			convfx alpha 0 1 1 0.7342 0.8587
-			convfx emit 8.1 4
+			convfx alpha 0 1 1 0.3671 0.8587
+			convfx emit 2.025 16
+			convfx pulse 0.75 0.5
 			convfx entityaxis
 			convfx preroll
 		)

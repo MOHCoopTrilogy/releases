@@ -33,6 +33,11 @@ TICK = 30.0
 SIZE_K = float(__import__("os").environ.get("EA_FX_SIZEK", "2.0"))   # stored sizes are half extents
 BURST_ON = 0.25          # seconds the script keeps a one-burst part switched on
 BURST_MAX = 128
+# [0.7.67] the original's flame sheet and fire glow (the texture ids of every 1_11 fire system, smoke&fire PLAN 6c):
+# their additive sprite shaders carry qer_hzmFireMask, so the smokefire-eng renderer keeps them out of OUR bloom and
+# FXAA (the halo and smear that softened the original's crisp tongues, bug-11705). Engine-difference compensation, not
+# a change of the original's numbers; an engine without the mask skips qer* lines. EA_FX_FIREMASK=0 = old.
+FIRE_MASK_TEX = (0x285a1ff7, 0xb21c49a2)
 
 
 def _k(name):
@@ -401,8 +406,10 @@ class Sprites:
             # nofog: a distant system drawn the way the original draws its effects, in a pass with fog off. It is a STAGE
             # keyword in both MOHAA renderers (gl1 and gl2 ParseStage); at shader level gl2 rejects the whole shader
             # (unknown general shader parameter) and nothing of the system is drawn
-            self.order.append("%s\n{\n\tcull none\n\tnomipmaps\n\tspriteGen parallel_oriented\n\t{\n\t\t%s\n\t\t%s\n"
-                              "\t\trgbGen vertex\n\t\talphaGen vertex\n%s\t}\n}\n\n" % (name, stage, blend, "\t\tnofog\n" if nofog else ""))
+            fire = additive and cid in FIRE_MASK_TEX and os.environ.get("EA_FX_FIREMASK") != "0"
+            self.order.append("%s\n{\n%s\tcull none\n\tnomipmaps\n\tspriteGen parallel_oriented\n\t{\n\t\t%s\n\t\t%s\n"
+                              "\t\trgbGen vertex\n\t\talphaGen vertex\n%s\t}\n}\n\n" % (name, "\tqer_hzmFireMask\n" if fire else "",
+                                                                                stage, blend, "\t\tnofog\n" if nofog else ""))
         return self.shaders[key], tw
 
 

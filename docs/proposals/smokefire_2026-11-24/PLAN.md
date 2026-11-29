@@ -844,8 +844,86 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
   Byte check on the live 1_11 pak's 51 emitter tiks: 3 RoofFire tiks change, by spawnrate / randvelaxis z / fadein /
   convfx alpha fin / convfx emit + one convfx pulse line; 48 untouched. A full disc re-conversion diff is still to run
   (with the smokefire-eng cgame shipped together, then re-convert G:\mohaa-gl2's BYO pak).
-- **Still open from the coordinator's list:** adopt NV + tall frames into pak_fire + eaf8 all types + burning man
-  (step 4), day washout (step 5) - wait for the bloom / FXAA fix, which changes every fire's tuning.
+- **Round 24 (eag21, it24) - THE RENDERER FIX: fire mask** (smokefire-eng **1003f5cf**, renderer only, client-only, merges
+  clean with volsmoke-eng; bug-11726). A shader marked `qer_hzmFireMask` draws as before (sort, fog, tone curve, smoke in
+  front all unchanged) and each stage draws a second time into an R8 COLOR1 of the scene FBO (same samples + depth:
+  occlusion holds; MSAA resolved by blit at the post head). Bloom's bright pass weighs its input by 1 - mask x
+  `r_hzmFireMaskGain` 4; FXAA keeps the source pixel under the mask; `r_hzmFireGlow` (0) = optional fire-only glow,
+  `r_hzmFireGlowBlur 0` = tight. `r_hzmFireMask 1` (ARCHIVE, allocates at FBO_Init; legacy renderbuffer MSAA not covered).
+  Option (a) "draw fire after post" rejected: loses fog, exposure and the smoke-in-front order. **xemu halo check:** the
+  sky next to xemu's flames sits at the background level from ~0.08 fire heights out (only a faint warm rise closer):
+  no bloom-style halo, so the glow defaults off - EA's own radial glow sprite is the fire's glow. Same demo, three
+  playbacks: mask on + bloom/FXAA on crisp **0.696** / width 0.024 / gap 0.041; bloom + FXAA off 0.704 / 0.023; old
+  0.381 / 0.045. Away from the fire R1 = R0 within 0.02-0.5 / 255; a no-keyword playback with the mask on differs from
+  the mask-off one no more than two identical playbacks do (particle randomness, mean ~2 / 255). pak_fire's 15 flame +
+  2 glow shaders carry the keyword (`gen_eafire_tiks._sh(fire=True)`); smoke, muzzle flashes, explosions never do.
+- **Rounds 25-27 (eag22-24, it25-27) - NV re-tuned without the halo** (playbacks of the eag21 demo: particles are
+  client-side, a playback re-reads the paks; `H:\hzm_work\smokefire\playbacks.sh <demo> <tag> <scene> <V..>`).
+  Rate 3 -> 2 / 1.5: tongues per row stay 12-13 (xemu 6.4) - but that is mostly FRAMING: per unit of box aspect it is
+  11.5 vs xemu 9.2 (our box 1.15 wide : 1 high, xemu's 0.69). Colour via a tongue-only ramp (`TONGUE_RAMP` g / b / mid,
+  bands alpha >= 0.45). Alpha knee k 10 / 16 brightens (core 133-145) but softens (crisp 0.61 / 0.49) - rejected; the
+  tight own glow (0.3, no blur) gives core 130 at crisp 0.59 - rejected. **Adopted = V1** (size 0.7, rate 2, lump 4,
+  vup 5, pulse 0.5, fin 0.5, tall 1:3 frames, TONGUE_RAMP g 1.18 b 1.75 mid 1.35, k 6, no fibre): (xemu / V1) tongues
+  6.4 / 13.2 (per aspect 9.2 / 11.5); width 0.024 / 0.025; gap 0.047 / 0.043; fill 0.154 / 0.183; crisp 0.77 / 0.66;
+  core 159 / 120; R/G 1.34 / 1.33; G/B 1.83 / 1.90; energy 18.8 / 16.2; flicker 0.066 / 0.054; pops 0. Fibre texture
+  dropped (round 20's, never in pak_fire). **Still apart:** brightness (core 120 vs 159) and structure - by eye ours is
+  many separate thin strands, xemu's are fewer coherent flame bodies with crisp internal detail (a clustered burst
+  emitter, particles of one burst sharing a centre, is the untried lever: cgame `convfx` change).
+  Harness traps found: `r_hzmFireMask` is ARCHIVE, so a variant that sets 0 switched the next playback off (round 25
+  Q1, discarded) - every variant now sets it; a killed client leaves `maintt/*.pid` and the next launch waits on an
+  "Abnormal Exit" dialog (bug-11727; playbacks.sh / perf_timedemo.py delete it).
+- **Step 4 adopted into pak_fire (staged, not in the mod tree):** `gen_eafire_tex.TONGUE_PX (128, 384)` +
+  `TONGUE_RAMP` (pak_fire flamen / flamenb / flamenc rebuilt: ours, Mantaflow); `gen_eafire_tiks.BEAM` (coop_fire_beam
+  = V1), `NATIVE_LOOK` fin 0.5 + pulse 0.5 on every converted native flame layer of every fire type (fire_s/m/l,
+  wreck(_lo), the 8 firespread copies, the 10 map fires), the burning man's torso line with BEAM's lump / vup / pulse /
+  fin. `DARKEN` (a shader-side under-stage, superseded by the engine darkening below) stays False. Test pak rebuilt:
+  `gen_fx_pak.py build --layer p1 --layer fire` (the pre-adoption pak kept as `paks/p1_fire_pre27`).
+- **Round 28 (eaf9 night m6l2b / eaf10 day m5l2b; media it28_alltypes_night.mp4, it28_alltypes_day.mp4) - every
+  fire type after the adoption.** Night: tall, crisp, separate tongues on every type (fire_l / m, wreck, map
+  campfire, firespread, burning man); the burning man's torso still reads faint at that distance. Day: with the
+  mask the flames read pale cream (the washout). A shader-side darkening under-stage (`DARKEN`) fixed day but at
+  night turned the dense cores a dirty brown -> it cannot be on everywhere.
+- **Step 5 = engine darkening, day only** (smokefire-eng **460095f5**): before each additive stage of a fire-mask
+  shader the renderer draws the same geometry with `GL_ZERO GL_ONE_MINUS_SRC_ALPHA` at alpha x `r_hzmFireDarken`
+  (soft-faded, unfogged, not in the mask); cgame publishes it from the headlight manager's day / night test
+  (`cg_hzmFireDarken -1` auto, `cg_hzmFireDarkenK` 0.5 by day, 0 at night; 0 / 1 force). Round 30 (it30_alltypes_day.mp4,
+  strength 1): saturated orange by day, a little rusty. (Round 30's "night auto-off is byte-identical" was a stale copy
+  - see harness trap 4 - re-checked in round 33.)
+  Known limit: the darkening is unfogged (gl1's rule for that blend), so a distant day fire deep in fog keeps a
+  faint dark core.
+- **Step 6 re-check (converter 0.7.67, eafx.FIRE_MASK_TEX):** the 1_11 flame-sheet (285a1ff7) and fire-glow
+  (b21c49a2) additive shaders carry `qer_hzmFireMask` (FIDELITY: engine-difference compensation, the original's numbers
+  unchanged; `EA_FX_FIREMASK=0` = old). **Full re-conversion from the disc image** (hzmconv add --level 1_11
+  --no-upscale --no-guns -> `H:\hzm_work\smokefire\conv0767\home`, NOT installed) against the same run with
+  EA_FX_FIREMASK=0 (`home_nomask`): 948 members each, 947 byte-identical, the only change is 11 `qer_hzmFireMask`
+  lines in scripts/ea_1_11_fx.shader. The 0.7.66 RoofFire compensation is in the output (spawnrate 240, emit 15 16,
+  pulse 0.75 0.5, fin 0.5). Against the LIVE pak (an older conversion with other agents' features) the diff is not a
+  fire check (302 / 130 members only on one side: jaw clips, byofx). Round 21's measure of EA's own system (crisp
+  0.39-0.44) was the bloom: with the mask, 1:1 size x3 rate (eay) reads crisp 0.777, width 0.023 (round 29 E2).
+  Round 29's E1 (eaz + mask) ran with the mask unallocated and is void (see the trap below); rerun in round 31.
+  **Round 31 (eag25, it29_gable_xemu_vs_ours.mp4) - converter 0.7.67's OWN output** (the re-conversion's 52 emitter
+  tiks + fx shader overlaid on the live pak, private) with the mask (E3) / without (E4): (xemu / E3 / E4) tongues 6.4 /
+  9.9 / 6.1 (per aspect 9.2 / 8.3 / 5.1); width 0.024 / 0.029 / 0.058; gap 0.047 / 0.061 / 0.099; fill 0.154 / 0.153 /
+  0.184; crisp 0.77 / 0.665 / 0.352; core 159 / 126 / 141; R/G 1.34 / 1.21 / 1.13; G/B 1.83 / 1.63 / 1.42; flicker
+  0.066 / 0.054 / 0.056. Verdict: with the mask, EA's own system on its own texture is the closest thing to xemu we
+  have drawn (structure and density match; colour still yellow, brightness short); **the 0.7.66 compensation (size
+  1.3 of 1:1, rate 2, vup 5, pulse 0.5, fin 0.5, lump 4) stays - no re-tune**: 1:1 x3 rate (E2) is crisper (0.777) but
+  thinner (fill 0.131). Not installed (G:\mohaa-gl2's BYO pak is still the older conversion; ship 0.7.67 together with
+  the smokefire-eng renderer + cgame, then re-convert).
+- **Day darkening strength (round 31, it31_day_darken_strength.mp4):** 0.5 reads orange and clean, 0.7 and 1.0 rusty
+  -> `cg_hzmFireDarkenK` default 0.5.
+- **Harness trap 3 (bug-11727):** `r_hzmFireMask` is read at FBO_Init and ARCHIVE, so a variant's cfg `set` arrives after
+  the renderer started: a run after a mask-0 run had no mask at all (round 25 Q1, 26 N1, 28 A2 / D2, 29 E1 void; the
+  tell is a missing `^~^~^ FIREMASK on` line). sf_demo_video.py now passes it on the command line.
+  **Trap 4:** restoring a source demo with `cp runs/<tag>/<V>/<name>.*` also copies that run's .mp4 into demos/, and
+  sf_demo_video copies demos/<name>.* into the run folder AFTER encoding - the fresh video was overwritten by the
+  source's (round 30 A3 = A1, round 33's first V1 = R1, md5-identical). playbacks.sh copies only .dm_17 / .dmi /
+  .animtab now. **Check a playback's mp4 md5 against its source before trusting "identical".**
+- **Performance (perf_timedemo.py, timedemo uncapped, gable demo, MSAA 8x, 1920x1080 - the harness window cannot
+  exceed the 1080p test screen):** the first design (mask = COLOR1 of the scene FBO, draw buffer switched per fire
+  batch) cost 132 -> 72 fps on the close gable (another agent's client was running too): the three tongue flipbooks
+  alternate per particle, so nearly every particle is a batch and each glDrawBuffer re-validated the scene FBO. Fixed:
+  the mask is its own FBO sharing the scene depth (bind, draw, bind back); the scene FBO is no longer touched.
 - **Round 11 (2026-11-29) - built** (commit e464f7a3; first held up by the wedged screen queue, see below):
   - Tongues: three Mantaflow sims (`tongue_test/r2/A`, `r3B/B`, `r3C/C`, Blender `--var A/B/C`, burn / vorticity
     per the commit) -> `flamen*`, `flamenb*`, `flamenc*`, one picked per particle. Crop 1.0 (the WHOLE render width:

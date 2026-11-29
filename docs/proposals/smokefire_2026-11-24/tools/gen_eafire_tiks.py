@@ -41,12 +41,34 @@ FLN = " ".join("textures/coop_fx/ea/flamen%02d.tga" % i for i in range(FLN_N))
 # [round 11] three different simulated tongues (mk_flametongue --var A / B / C), one picked per particle
 TONGUE_VARS = ("", "b", "c")
 NATIVE_TONGUES = True    # block(): every flame layer on the native tall tongues (False = the round-5 sheet cuts)
+# [round 27 adoption] the gable's look on every converted NATIVE flame layer of every fire type: EA's fade-in share
+# halved (the tongue peaks mid-life, not as it dies: brighter) and the slow 0.75 Hz breathing (smokefire-eng
+# `convfx pulse`). fire_beam takes its own values (BEAM). {} = the round-11 layers unchanged.
+NATIVE_LOOK = dict(fin=0.5, pulse=0.5)
+# [round 27 adoption] coop_fire_beam = rounds 25-27's NV re-tune under the smokefire-eng fire mask (no bloom halo):
+# size 0.7, rate 2 (round 18's 3 drew ~14 separate licks a row once the halo stopped merging them), bursts x4,
+# world-up launch x5, breathing 0.5, fade-in share 0.5. eag24 V1 on the 1_11 gable: crisp 0.66, tongue width 0.025
+# (xemu 0.024), R/G 1.33, G/B 1.90 (1.34 / 1.83); core luma 120 vs 159 still open
+BEAM = dict(size=0.7, rate=2.0, lump=4.0, vup=5.0, pulse=0.5, fin=0.5)
 
 
-def _sh(name, stage, blend, scale, soft, alt=False):
-    return ("%s\n{\n%s\tqer_hzmSoftEdge %d\n\tcull none\n\tspriteGen parallel_oriented\n\tspritescale %s\n\t{\n\t\t%s\n"
+# [round 24] qer_hzmFireMask (smokefire-eng renderer, r_hzmFireMask): every flame and glow sprite is drawn into the fire
+# mask, which keeps it out of the bloom (the halo that softened every tongue) and out of FXAA (bug-11705). Smoke never is.
+# [round 26] DARKEN: the daytime washout (an additive flame over a bright wall / sky adds up to a pale white, it1) - a
+# flame shader first darkens what is behind it by its own alpha (stage blend GL_ZERO GL_ONE_MINUS_SRC_ALPHA,
+# soft-particle faded by smokefire-eng), then adds its light. On a night map the background is near black, so the
+# darkening changes little there. All-or-nothing: no stage keyword scales an alpha. False = the additive flame alone.
+DARKEN = False
+
+
+def _sh(name, stage, blend, scale, soft, alt=False, fire=False):
+    under = ""
+    if fire and blend == "a" and DARKEN and "glow" not in name:   # flames only: a darkened glow disc reads as a stain
+        # alphaGen vertex carries the particle's fade (life curve), the texture alpha the tongue's shape
+        under = "\t{\n\t\t%s\n\t\tblendFunc GL_ZERO GL_ONE_MINUS_SRC_ALPHA\n\t\trgbGen identity\n\t\talphaGen vertex\n\t}\n" % stage
+    return ("%s\n{\n%s%s\tqer_hzmSoftEdge %d\n\tcull none\n\tspriteGen parallel_oriented\n\tspritescale %s\n%s\t{\n\t\t%s\n"
             "\t\t%s\n\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n\n"
-            % (name, "\tqer_hzmVolSmokeAlt\n" if alt else "", soft, scale, stage,
+            % (name, "\tqer_hzmVolSmokeAlt\n" if alt else "", "\tqer_hzmFireMask\n" if fire else "", soft, scale, under, stage,
                "blendFunc GL_SRC_ALPHA GL_ONE" if blend == "a" else "blendFunc blend"))
 
 
@@ -64,12 +86,12 @@ def shaders():
         if sw == "n":
             for v in TONGUE_VARS:
                 fr = " ".join("textures/coop_fx/ea/flamen%s%02d.tga" % (v, i) for i in range(FLN_N))
-                s.append(_sh("cfxe_flamen%s%d" % (v, fps), "animMap %d %s" % (fps, fr), "a", "0.125", 12))
+                s.append(_sh("cfxe_flamen%s%d" % (v, fps), "animMap %d %s" % (fps, fr), "a", "0.125", 12, fire=True))
             continue
         frames, sc = {"": (FL, "0.5"), "w": (FLW, "0.5"), "t": (FLT, "1")}[sw]
-        s.append(_sh("cfxe_flame%s%d" % (sw, fps), "animMap %d %s" % (fps, frames), "a", sc, 12))
-    s.append(_sh("cfxe_glow_a", "clampmap textures/coop_fx/ea/glow.tga", "a", "1", 8))
-    s.append(_sh("cfxe_glow_b", "clampmap textures/coop_fx/ea/glow.tga", "b", "1", 8))
+        s.append(_sh("cfxe_flame%s%d" % (sw, fps), "animMap %d %s" % (fps, frames), "a", sc, 12, fire=True))
+    s.append(_sh("cfxe_glow_a", "clampmap textures/coop_fx/ea/glow.tga", "a", "1", 8, fire=True))
+    s.append(_sh("cfxe_glow_b", "clampmap textures/coop_fx/ea/glow.tga", "b", "1", 8, fire=True))
     for k in "abc":
         s.append(_sh("cfxe_puff_%s" % k, "clampmap textures/coop_fx/ea/puff_%s.tga" % k, "b", "1", 40))
         s.append(_sh("cfxe_puff_%s_alt" % k, "clampmap textures/coop_fx/ea/puff_%s.tga" % k, "b", "1", 40, alt=True))
@@ -156,6 +178,9 @@ def block(pkg, eid, name, rate=1.0, size=1.0, spread=1.0, vel=1.0, alpha=1.0, al
         size *= 2.0 if old in ("16x32", "32x64") else 1.0
         rate *= 1.6
         shape = "n"
+        looked = True
+    else:
+        looked = False
     if shape:
         b["force_shape"] = shape
     if fps:
@@ -194,8 +219,23 @@ def block(pkg, eid, name, rate=1.0, size=1.0, spread=1.0, vel=1.0, alpha=1.0, al
             A("\t\t\tmodel %s" % model_for(b, alt_smoke))
             continue
         A("\t\t\t%s%s" % (k, (" " + v) if v else ""))
+    if looked and NATIVE_LOOK.get("pulse", 0.0) > 0:
+        A("\t\t\tconvfx pulse 0.75 %.3g" % NATIVE_LOOK["pulse"])
     A("\t\t)")
-    return "\n".join(L) + "\n", name
+    t = "\n".join(L) + "\n"
+    if looked and NATIVE_LOOK.get("fin", 1.0) != 1.0:
+        t = _fin(t, NATIVE_LOOK["fin"])
+    return t, name
+
+
+def _fin(b, fin):
+    """[round 17] EA's fade-in share (convfx alpha p[3] and the stock fadein line) x fin"""
+    def _fa(m):
+        p = [float(x) for x in m.group(1).split()]
+        p[3] *= fin
+        return "convfx alpha " + " ".join("%.4g" % x for x in p)
+    b = re.sub(r"convfx alpha ([-0-9. ]+)", _fa, b)
+    return re.sub(r"(\n\s*fadein )(\S+)", lambda m: m.group(1) + "%.4g" % (float(m.group(2)) * fin), b)
 
 
 TIK = """TIKI
@@ -367,12 +407,7 @@ def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0, shrink=1.0, v
     if fin != 1.0:
         # [round 17] EA's fade-in runs over 73 % of the 0.8 s life, so a tongue is brightest only as it dies; in our engine
         # the gable read dim (core luma 106 vs xemu 159): fin scales the fade-in share (the stock fadein line with it)
-        def _fa(m):
-            p = [float(x) for x in m.group(1).split()]
-            p[3] *= fin
-            return "convfx alpha " + " ".join("%.4g" % x for x in p)
-        b = re.sub(r"convfx alpha ([-0-9. ]+)", _fa, b)
-        b = re.sub(r"(\n\s*fadein )(\S+)", lambda m: m.group(1) + "%.4g" % (float(m.group(2)) * fin), b)
+        b = _fin(b, fin)
     if pulse > 0:
         # [round 17] the slow breathing of xemu's gable (flicker 0.75 Hz, amplitude 0.066; ours 0.03): smokefire-eng
         # `convfx pulse <hz> <depth>` lets each burst's size follow a smooth noise (an engine without it ignores the line)
@@ -472,7 +507,7 @@ def main():
         i = sys.argv.index("--ea-ab")
         ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 10]])
     tik("coop_fire_beam.tik", "beam / roof-edge fire = EA RoofFire_01 (a line of tall tongues; angles = the beam)",
-        fire_beam())
+        fire_beam(**BEAM))
     tik("coop_fire_s.tik", "small fire = EA SmallFire_03", fire_s(), "coop_fire_s.tik")
     tik("coop_fire_m.tik", "medium fire = EA SmallFire_03 x1.6", fire_m(), "coop_fire_m.tik")
     tik("coop_fire_l.tik", "large fire = EA StrawRoofFireA (footprint x0.45)", fire_l(), "coop_fire_l.tik")
@@ -495,7 +530,8 @@ def main():
     # burning soldiers: the shared body fire (burning.scr spawns coop_burn_torso / coop_burn_limb). No light here: the
     # torso carries burn_p0_pak.py's own light; burn_p0_pak.py ships these two files when they exist (PLAN 6c hand-off)
     tik("coop_burn_torso.tik", "burning man, torso = shared EA fire at body size (light = burn_p0_pak.py's)",
-        body_fire() + fire_beam(rate=0.45, size=0.8, length=0.6) + [_wrap("lt", "\n\t\t\tfirelight 1.0 0.5 0.18 260 0.22\n\t\t\toffset 0 0 10")])
+        body_fire() + fire_beam(rate=0.45, size=0.8, length=0.6, lump=BEAM["lump"], vup=BEAM["vup"],
+                                         pulse=BEAM["pulse"], fin=BEAM["fin"]) + [_wrap("lt", "\n\t\t\tfirelight 1.0 0.5 0.18 260 0.22\n\t\t\toffset 0 0 10")])
     tik("coop_burn_limb.tik", "burning man, limb = shared EA fire, smaller", body_fire(k=0.6, rate=0.5)[:3])
     os.makedirs(os.path.join(OUT, "scripts"), exist_ok=True)
     open(os.path.join(OUT, "scripts", "coop_fx_eafire.shader"), "w", newline="\n").write(shaders())

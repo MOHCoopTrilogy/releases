@@ -236,7 +236,14 @@ def build(out):
 # 1:2 frame). Here: loop it (the last M frames cross-faded into the first M), crop to the flame's own column, turn the
 # intensity into alpha with a curve fitted to EA's 16x32 flame statistics, colour it by the EA alpha -> colour ramp and
 # write TONGUE_PX frames, drawn at EA's world size by spritescale (16 / width).
-TONGUE_PX = (128, 256)    # [round 10] 8x EA's 16x32 (Blender --px 256): crisp at close range; spritescale 0.125
+TONGUE_PX = (128, 384)    # [round 10] 8x EA's 16x32 (Blender --px 256): crisp at close range; spritescale 0.125
+                          # [round 27 adoption] 1:3 - the same renders 1.5x taller (rounds 14-18: xemu's tongues stand
+                          # off the beam; every NATIVE_TONGUES fire type draws 1.5x taller with it)
+# [round 27] the tongue frames' own colour (the flame sheet keeps RAMP_C): with the smokefire-eng fire mask the bloom no
+# longer adds white / blue to the flames, so they read red and dim (R/G 1.44, G/B 2.29 vs xemu 1.34 / 1.83). G and B of
+# the mid and dense bands (alpha >= 0.45) x g / b, then the mid bands (0.45 / 0.75) x mid, capped at 1. Fitted on the
+# 1_11 gable (eag24 V1: R/G 1.33, G/B 1.90, crisp 0.66, core 120 vs xemu 159 - the brightness gap is still open)
+TONGUE_RAMP = dict(g=1.18, b=1.75, mid=1.35)
 TONGUE_FIT = dict(k=6.0, g=1.25, crop=1.0)    # alpha = 1 - exp(-k * I^g); crop = kept share of the frame width
 
 
@@ -314,20 +321,44 @@ def tongue_frames(src, n=32, m=8, k=None, g=None, crop=None):
     return np.stack(out)
 
 
+def tongue_ramp():
+    c = RAMP_C.copy()
+    c[2:, 1] = np.minimum(c[2:, 1] * TONGUE_RAMP["g"], 1.0)
+    c[2:, 2] = np.minimum(c[2:, 2] * TONGUE_RAMP["b"], 1.0)
+    c[2:4] = np.minimum(c[2:4] * TONGUE_RAMP["mid"], 1.0)
+    return c
+
+
 def tongue_build(srcs, out):
     """srcs: one render folder, or several comma separated - one flipbook each (flamen / flamenb / flamenc ...), the
     tiks pick one per particle at random, so no two neighbouring tongues share a shape"""
     T = os.path.join(out, "textures", "coop_fx", "ea")
+    tc = tongue_ramp()
     for k, s_ in enumerate(srcs.split(",")):
         seq = tongue_frames(s_)
         for i in range(seq.shape[0]):
-            write_tga(os.path.join(T, "flamen%s%02d.tga" % ("" if k == 0 else "bcdef"[k - 1], i)), rgba_flame(seq[i]))
+            a = seq[i]
+            rgb = np.stack([np.interp(a, RAMP_A, tc[:, j]) for j in range(3)], -1)
+            write_tga(os.path.join(T, "flamen%s%02d.tga" % ("" if k == 0 else "bcdef"[k - 1], i)),
+                      np.concatenate([rgb, a[..., None]], -1))
         print("tongue: wrote", seq.shape[0], "frames", TONGUE_PX, "from", s_, "to", T)
 
 
 def main():
     cmd = sys.argv[1]
     if cmd == "tongue":
+        # [round 25] optional test knobs: tongue <srcs> <out> [height px] [G x] [B x] [k] [mid x] - TONGUE_RAMP g / b,
+        # TONGUE_FIT k (the alpha knee: higher = denser, brighter, softer tongues), TONGUE_RAMP mid; omitted = shipped.
+        # NB the round 25-27 test packs were built when these knobs multiplied the OLD defaults (ramp 1 / 1 / 1)
+        if len(sys.argv) > 7:
+            TONGUE_FIT["k"] = float(sys.argv[7])
+        if len(sys.argv) > 8:
+            TONGUE_RAMP["mid"] = float(sys.argv[8])
+        if len(sys.argv) > 4:
+            global TONGUE_PX
+            TONGUE_PX = (TONGUE_PX[0], int(sys.argv[4]))
+        if len(sys.argv) > 6:
+            TONGUE_RAMP["g"], TONGUE_RAMP["b"] = float(sys.argv[5]), float(sys.argv[6])
         tongue_build(sys.argv[2], sys.argv[3])
         return
     if cmd == "tonguefit":

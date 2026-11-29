@@ -333,10 +333,11 @@ unconditional; both ship in the code pak): a default flipped for players flips e
 harness that reads a marker passes `+set` for it (applied after both cfgs). `probe.scr` long claimed otherwise.
 
 
-**An archived cvar is a latch** (bug-1427 x2, bug-2840). `seta` re-fires from `omconfig.cfg` every load
-(`coop_buildmap` broke e3l4 twice; `r_novis 1` = a `0xC00000FF` startup crash), external edits lose (rewritten
-at shutdown), and it FREEZES a tuning default (`bot_aimFloor "0.6"`). Consume mode-flips one-shot at map init;
-never archive a diagnostic; new tuning knobs get flags `0` so default changes ship.
+**An archived cvar is a latch** (bug-1427 x2, 2840, 11727). `seta` re-fires from `omconfig.cfg` every load
+(`coop_buildmap` broke e3l4 twice; `r_novis 1` = a startup crash; one harness playback's `r_hzmFireMask 0` turned
+the next run's mask off), and it FREEZES a tuning default. Consume mode-flips one-shot at map init; never archive a
+diagnostic; tuning knobs get flags `0`; harness variants set every archived switch. A killed client leaves
+`maintt/*.pid`: the next launch waits on an 'Abnormal Exit' dialog - delete it per launch.
 
 **⭐ Script `getcvar` CREATES the cvar EMPTY, permanently defeating the engine's own default**
 (bug-1669). `ScriptThread::Getcvar` is `gi.Cvar_Get(name, "", 0)` (`fgame/scriptthread.cpp:2628`): a
@@ -829,10 +830,8 @@ A view-model PREFIX spans meshes (kar98: G98, Arisaka): gate per-mesh art on sig
 <a name="procedural"></a>
 ## Procedural view/weapon motion
 
-Six rules, [`archive/traps-view-motion.md`](archive/traps-view-motion.md): integrate oscillator phase, never
-`time*frequency`; ease an amplitude, not a periodic state; cap in world units; a scaled shared budget makes
-controls non-linear; never low-pass the pose-to-camera term (bug-3207). Read before touching view motion.
-View-model previews: include the drawn bone controllers, the gun's hand surface, the engine weapon fov (bug-3334).
+Six rules + view-model preview checks in [`archive/traps-view-motion.md`](archive/traps-view-motion.md)
+(bug-3207, bug-3334). Read before touching view motion.
 
 ## Coop systems that touch EVERY actor will find the scripted ones
 

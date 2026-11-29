@@ -4,6 +4,7 @@
 
 cfxe_flamen4
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -18,6 +19,7 @@ cfxe_flamen4
 
 cfxe_flamenb4
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -32,6 +34,7 @@ cfxe_flamenb4
 
 cfxe_flamenc4
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -46,6 +49,7 @@ cfxe_flamenc4
 
 cfxe_flamen26
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -60,6 +64,7 @@ cfxe_flamen26
 
 cfxe_flamenb26
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -74,6 +79,7 @@ cfxe_flamenb26
 
 cfxe_flamenc26
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -88,6 +94,7 @@ cfxe_flamenc26
 
 cfxe_flamen30
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -102,6 +109,7 @@ cfxe_flamen30
 
 cfxe_flamenb30
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -116,6 +124,7 @@ cfxe_flamenb30
 
 cfxe_flamenc30
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -130,6 +139,7 @@ cfxe_flamenc30
 
 cfxe_flamen31
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -144,6 +154,7 @@ cfxe_flamen31
 
 cfxe_flamenb31
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -158,6 +169,7 @@ cfxe_flamenb31
 
 cfxe_flamenc31
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -172,6 +184,7 @@ cfxe_flamenc31
 
 cfxe_flamen40
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -186,6 +199,7 @@ cfxe_flamen40
 
 cfxe_flamenb40
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -200,6 +214,7 @@ cfxe_flamenb40
 
 cfxe_flamenc40
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 12
 	cull none
 	spriteGen parallel_oriented
@@ -214,6 +229,7 @@ cfxe_flamenc40
 
 cfxe_glow_a
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 8
 	cull none
 	spriteGen parallel_oriented
@@ -228,6 +244,7 @@ cfxe_glow_a
 
 cfxe_glow_b
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 8
 	cull none
 	spriteGen parallel_oriented

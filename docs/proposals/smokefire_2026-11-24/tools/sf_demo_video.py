@@ -78,7 +78,14 @@ def main():
             "+set", "r_customwidth", str(W), "+set", "r_customheight", str(H), "+set", "r_fullscreen", "0",
             "+set", "cl_memorial", "0", "+set", "logfile", "2", "+set", "com_maxfps", "60", "+set", "in_gamepad", "0",
             "+set", "in_joystick", "0", "+set", "in_mouse", "0", "+set", "in_nograb", "1", "+set", "s_volume", "0",
-            "+set", "s_musicvolume", "0", "+exec", "sf_demo.cfg"]
+            "+set", "s_musicvolume", "0"]
+    # [round 29] cvars the renderer reads at init (r_hzmFireMask allocates its mask at FBO_Init; it is ARCHIVE, so the
+    # previous run's value is what init sees) go on the command line too: a cfg `set` lands after the renderer started
+    for s_ in sets:
+        p_ = s_.split()
+        if len(p_) == 3 and p_[0] == "set" and p_[1] in ("r_hzmFireMask",):
+            args += ["+set", p_[1], p_[2]]
+    args += ["+exec", "sf_demo.cfg"]
     wd = hw.sdl_display_index(hw.test_display()) if hw.supports_window_cvars(CLIENT) else None
     args, late = hw.apply_policy(args, width=W, height=H, display=hw.test_display(), window_display=wd)
     open(os.path.join(MAINTT, "sf_demo.cfg"), "w", newline="\n").write("\n".join(late + boot + L) + "\n")

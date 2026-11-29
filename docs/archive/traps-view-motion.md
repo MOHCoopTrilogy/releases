@@ -66,3 +66,10 @@ docs/proposals/pistol_ads_recoil_2026-09-29)
 **Related, same family:** the reverted ragdoll torso-twist limit (bug-1981) pumped rotational energy
 because a correction moved `pt` without `ptPrev` - in Verlet, velocity IS `pt - ptPrev`. Same underlying
 error: mutating state another integrator owns.
+
+## Summary moved from TRAPS.md (2026-11-29, budget)
+
+Six rules, [`archive/traps-view-motion.md`](archive/traps-view-motion.md): integrate oscillator phase, never
+`time*frequency`; ease an amplitude, not a periodic state; cap in world units; a scaled shared budget makes
+controls non-linear; never low-pass the pose-to-camera term (bug-3207). Read before touching view motion.
+View-model previews: include the drawn bone controllers, the gun's hand surface, the engine weapon fov (bug-3334).
