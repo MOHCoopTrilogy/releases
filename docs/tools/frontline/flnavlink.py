@@ -155,7 +155,7 @@ def edge_links(nav_pos, edges, nodes, bru, grid, lift, spacing=128.0, log=None, 
     return out
 
 
-def settle(nodes, bru, fl, lift, max_r=64, step=8):
+def settle(nodes, bru, fl, lift, max_r=64, step=8, keep=()):
     """[sogate2 2026-11-29] each node [(x, y, floor z)] where the engine can stand an AI box on it (navigate.cpp: the node
     is dropped to the floor with MASK_PATHSOLID, then CheckMove walks a 31u x 94u box from there). A node with no floor
     under it (the engine drops it 2000u into the void: a one-node island) or whose box from a step (18u) over the floor
@@ -163,12 +163,15 @@ def settle(nodes, bru, fl, lift, max_r=64, step=8):
     (deterministic). None there: a node with no floor is dropped, one in a brush stays where it was.
     Checked against the engine's own .pth of 1_1 (sogate2): 17 of the 18 nodes the engine left with no link or in the
     void are caught; 72 linked ones are moved too (by the first ring that fits, mostly 8-16u).
+    keep: [(x, y), ...] reviewed spots (fl_levels "nav_settle_keep"): a node within 16u of one that HAS a floor stays
+    where it is (sogate3 gate: each such move put a path point onto rubble / under a ledge, where the shot and step audits
+    found collision the player sees no reason for; node 995 by -5463 5664, kept, joins its 6 links).
     Returns (nodes, moved, dropped), nodes aligned with the input (None = dropped); a node already good is returned
     unchanged (the same tuple)"""
     out, moved, dropped = [], 0, 0
 
-    def ok(x, y, z):
-        g = fl.ground(x, y, z + lift, z - 64.0)
+    def ok(x, y, z, up=None):
+        g = fl.ground(x, y, z + (lift if up is None else up), z - 64.0)
         if g is None:
             return None
         if bru is not None and bru.box_hits((x - 15.5, y - 15.5, g + 18.0), (x + 15.5, y + 15.5, g + 94.0)):
@@ -178,13 +181,19 @@ def settle(nodes, bru, fl, lift, max_r=64, step=8):
         if ok(p[0], p[1], p[2]) is not None:
             out.append(p)
             continue
+        if any(math.hypot(p[0] - k[0], p[1] - k[1]) <= 16.0 for k in keep) \
+                and fl.ground(p[0], p[1], p[2] + lift, p[2] - 64.0) is not None:
+            out.append(p)
+            continue
         hit = None
         for r in range(step, max_r + 1, step):
             n = max(8, int(2 * math.pi * r / step))
             for k in range(n):
                 a = 2 * math.pi * k / n
                 x, y = p[0] + r * math.cos(a), p[1] + r * math.sin(a)
-                g = ok(x, y, p[2])
+                # [sogate3 gate] a moved node keeps to its floor: at most a step (18u) above it - up to `lift` (38u) put
+                # one on a ledge 37u up at 865 821 (shot audit: a path point the player cannot stand on)
+                g = ok(x, y, p[2], 18.0)
                 if g is not None:
                     hit = (round(x), round(y), round(g, 1))
                     break

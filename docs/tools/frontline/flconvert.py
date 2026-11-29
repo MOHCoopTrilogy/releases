@@ -1630,7 +1630,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     if sp.get("nav_settle"):
         import flnavlink
         bru_, grid_, lift_ = flcover.points.last
-        settled_, mv_, dr_ = flnavlink.settle(nav_, bru_, flnavlink.Floor(grid_, bru_), lift_)
+        settled_, mv_, dr_ = flnavlink.settle(nav_, bru_, flnavlink.Floor(grid_, bru_), lift_,
+                                              keep=[tuple(k_[:2]) for k_ in sp.get("nav_settle_keep", [])])
         stats["nav_settle_moved"], stats["nav_settle_dropped"] = mv_, dr_
         print("nav settle: %d nodes moved, %d dropped" % (mv_, dr_))
     if sp.get("nav_links") and not os.environ.get("FL_NO_NAVLINK"):
