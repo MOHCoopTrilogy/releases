@@ -69,9 +69,10 @@ def templates(L):
     return out
 
 
-def write_sprites(L, files, level, log=print):
+def write_sprites(L, files, level, log=print, glow=()):
     """the 78 particle sprites of .bpd section 2 -> textures/fl/<level>/pfx/p<offset>.tga + one sprite shader each
-    (alpha-blended and additive versions); returns {offset: (shader base name, width)}"""
+    (alpha-blended and additive versions; a "_glow" version, additive by the sprite's alpha, for the offsets in glow);
+    returns {offset: (shader base name, width)}"""
     d = L._bpd()
     o2, n2 = L.bpd_sections()[2]
     import flchar
@@ -85,7 +86,8 @@ def write_sprites(L, files, level, log=print):
         rel = "textures/fl/%s/pfx/p%d.tga" % (level, off)
         files[rel] = flchar.tga(im["w"], im["h"], im["rgba"])
         base = "fl%s_pfx%d" % (level.replace("_", ""), off)
-        for suf, bf in (("", "blend"), ("_add", "add")):
+        bfs = (("", "blend"), ("_add", "add")) + ((("_glow", "GL_SRC_ALPHA GL_ONE"),) if off in glow else ())
+        for suf, bf in bfs:
             sh.append("%s%s\n{\n\tcull none\n\tspriteGen parallel_oriented\n\t{\n\t\tmap %s\n\t\tblendfunc %s\n"
                       "\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n\n" % (base, suf, rel, bf))
         out[off] = (base, im["w"])
@@ -117,7 +119,15 @@ READING = {"col": "avg255", "alp": "trans", "rate": "scaled", "size": 2.0}
 # hotfix s_rel/mine_sheet.jpg). Their alpha bytes are 0..8; read as opacity (0x80 = 1.0) they are near invisible,
 # which is what the frames show. The shrapnel specks (alpha 107 / 172) keep the default reading.
 TEMPLATE_READING = {"ExpSmDirt_Fire1": {"alp": "opac128"}, "ExpSmDirt_Smoke1": {"alp": "opac128"}}
-BURST_MAX_S = 0.4      # a system that emits for at most this long is one burst (anim enter originspawn), not an emitter
+# [standins r8c] per placed-record exceptions, (level, record) -> readings, each with its evidence. Anchor & Anvil
+# glows 672-679 (one white 32 px glow sprite, no motion, 60 / s x 0.24 s = ~14 sprites on top of each other): at the
+# emulator's frames (FIDELITY S17, stills xemu_8b glow678_e / glow672_b_zoom) each is a small white-hot core fading out
+# into a soft halo; alpha-blended at full opacity the ~14 stacked sprites saturate into one flat grey disc with a hard
+# rim (r8_aa r1677_00). "glow" = drawn additive by the sprite's own alpha (GL_SRC_ALPHA GL_ONE, the _glow shader) at a
+# low opacity per sprite, so the stack adds up to a saturated core where all of them cover and falls off where only
+# the larger ones do. Size unchanged (S17: within ~20 %).
+PLACED_READING = {("1_3", r): {"blend": "glow", "alpha": 0.08} for r in range(672, 680)}
+BURST_MAX_S = 0.4     # a system that emits for at most this long is one burst (anim enter originspawn), not an emitter
 
 
 def look(f, opt=None):
@@ -161,7 +171,9 @@ def emitter_tik(f, spr, X, note="", opt=None):
     "start" turns on and "stop" turns off (the map stops it after the system's emit duration, 0 = never)"""
     s, m = X.s, (-1.0 if X.m < 0 else 1.0)
     shader, px = spr
-    if f["blend"] == 1:
+    if (opt or {}).get("blend") == "glow":
+        shader += "_glow"
+    elif f["blend"] == 1:
         shader += "_add"
     life = f["life"] if f["life"] > 0 else 1.0
     k = dict(READING, **(opt or {}))["size"]
@@ -170,6 +182,8 @@ def emitter_tik(f, spr, X, note="", opt=None):
     a0, a1 = sum(s0) / 2.0, sum(s1) / 2.0
     srate = (a1 / a0 - 1.0) / life if a0 > 0 else 0.0
     rgb, alpha, fd, rate = look(f, opt)
+    if "alpha" in (opt or {}):
+        alpha = opt["alpha"]
     rate = max(0.1, rate)
     burst = 0 < f["dur"] <= BURST_MAX_S
 
@@ -216,7 +230,12 @@ def build(L, X, files, level, spec, lines, log=print):
     creates -> models/emitters/fl_<level>_pt_<hash>.tik, and per class level.fl_bt_*[class][k] (tik, offset in map
     units along the object's own axes, emit duration, particle life). The placed kind-9 records get a disc-sprite
     twin too: level.fl_pfx_disc[rec] (the mission picks it with coop_flDiscFx 1)."""
-    spr = write_sprites(L, files, level, log)
+    glow = set()
+    for e in L.entities():
+        if ((level, e["i"]) in PLACED_READING and len(e["raw"]) >= 240
+                and struct.unpack_from("<I", e["raw"], 12)[0] == 9):
+            glow.add(fields(e["raw"][:240])["sprite"])
+    spr = write_sprites(L, files, level, log, glow)
     if not spr:
         return
     tpl = templates(L)
@@ -261,7 +280,8 @@ def build(L, X, files, level, spec, lines, log=print):
         if f["sprite"] not in spr:
             continue
         rel = "models/emitters/fl_%s_pd%d.tik" % (level, e["i"])
-        files[rel] = emitter_tik(f, spr[f["sprite"]], X, "placed record %d" % e["i"]).encode("latin-1")
+        files[rel] = emitter_tik(f, spr[f["sprite"]], X, "placed record %d" % e["i"],
+                                 PLACED_READING.get((level, e["i"]))).encode("latin-1")
         lines.append('\tlevel.fl_pfx_disc[%d] = "%s"' % (e["i"], rel))
         n += 1
     log("flpfx: %d by-type templates for %d classes, %d placed systems on their own sprites"
