@@ -1275,9 +1275,14 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         # still land on them; only walls / railings / slopes become bullet-through clips
         if NOSHOT_ == "all" and floor and tag != TAG_CLIFF and not NOSHOT_FLOORS_:
             _ours = True
-        if aipass:      # [sogate3] nav_ai_pass: player clip + weapon clip (bullets stop as before), not AI / path
-            return B.shader("textures/common/fl_coll_" + nm + "_aipass", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_,
-                            0x50000)
+        if aipass:
+            # [sogate3] nav_ai_pass: never AI / path solid. A bullet-through clip (wrap sheet, edge wall, noshot material)
+            # stays bullet-through (player clip only); a solid one keeps stopping bullets (player clip + weapon clip)
+            ns_ = bool(NOSHOT_ and (tag == TAG_CLIFF or ((tag & 0x7FF) == WRAP_MAT and (tag & COLL_SPECIAL) and not _ours))) \
+                or bool(NOSHOT_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME)
+                        and (tag & 0x7FF) in NOSHOT_MATS_)
+            return B.shader("textures/common/fl_coll_" + nm + ("_clip_aipass" if ns_ else "_aipass"),
+                            flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x10000 if ns_ else 0x50000)
         if NOSHOT_ and (tag == TAG_CLIFF or ((tag & 0x7FF) == WRAP_MAT and (tag & COLL_SPECIAL) and not _ours)):
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         if NOSHOT_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in NOSHOT_MATS_:
