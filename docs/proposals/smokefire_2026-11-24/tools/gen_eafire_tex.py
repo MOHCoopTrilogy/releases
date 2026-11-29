@@ -76,9 +76,10 @@ def smooth(e0, e1, x):
 # alpha -> rgb, measured on EA's flame (rgb mean per alpha band): 0.05-0.3 black, 0.3-0.6 (0.32 0.13 0.03),
 # 0.6-0.9 (0.68 0.50 0.22), 0.9-1 (0.94 0.92 0.62)
 RAMP_A = np.array([0.0, 0.22, 0.45, 0.75, 0.95, 1.0])
-RAMP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.32, 0.10, 0.02], [0.70, 0.37, 0.11], [0.96, 0.65, 0.29],
-                   [1.0, 0.72, 0.40]])
-# (round 11: in game R/G still 1.19 vs xemu 1.34 - green -10 % again)
+RAMP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.32, 0.11, 0.02], [0.70, 0.40, 0.12], [0.96, 0.72, 0.32],
+                   [1.0, 0.80, 0.44]])
+# (round 11 tried green -10 % more: with the thin native tongues the fire is less dense, less overlap, and R/G went to
+# 1.63 vs xemu 1.34 - too red. Back to the round-10 ramp; density, not the ramp, sets the yellow now)
 # [round 7] the measured texture ramp, drawn additively in game, read YELLOWER than the xemu building fire (bright pixels
 # R/G 1.16 vs 1.34, G/B 1.60 vs 1.83, fire_ab_stats.py on the 1_11 gable): the mid and dense bands moved to orange
 # (round 9, beam fire at EA size: still R/G 1.16, G/B 1.71 where the tongues overlap - dense end down again)

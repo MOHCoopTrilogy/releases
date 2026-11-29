@@ -748,7 +748,32 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
     `fire_beam` line). None of those is started.
   - **Explosions agent:** interface unchanged (`block()` / `fire_big()` / `fire_s()`); new `fire_beam(rate, size,
     length, alpha, lump)`; shape `"n"` = the native tall frames at spritescale 0.125, three flipbooks per model line.
-- **Round 11 (2026-11-29) - BUILT, NOT YET CAPTURED** (commit e464f7a3; the screen queue was wedged, see below):
+- **Rounds 11-12 RESULTS (2026-11-29, runs eag8 / eag9 / eaf8, media it11_*):** fov 100 frames the A at ~0.39 of the
+  height like xemu (box 480,220,1000,560 at 1280x720). Ours NH (size 0.6, rate 1.6, lump 2): tongue width 0.022
+  (xemu 0.024) and crisp 0.71 (0.77) - both on target - but fill 0.055 vs 0.154, energy 1/3, R/G 1.63 (too red).
+  EA's own system at its 1:1 size (EAX04, fire_tune 1.0) shows the SAME pattern: width 0.025, crisp 0.68, fill 0.049
+  - so the 2.5x converter size made the fire wide to make up for missing density, and the original has ~3x more
+  thin tongues alive than our engine draws from the same numbers. A gentler shrink (scalerate x0.4: EAX04S / NI) fills
+  more but widens the tongues back (0.044-0.046) - rejected. Round 13 tests x3 particles at 1:1 size (EAX04R, NJ).
+  Ramp: round 11's extra -10 % green reverted (too red once the fire got thinner). All-types stills on m6l2b
+  (it11_all_types_stills.jpg): every type now draws tall separate tongues; the ground fires and the burning man read
+  sparse / dim for the same density reason.
+- **Round 13 (eag10, it13_gable_xemu_vs_ours.mp4) - best so far.** Ours NJ = fire_beam(size 0.6, rate 4.8, lump 2)
+  (xemu / EA 1:1 size x3 rate + entityaxis / NJ): tongues 6.36 / 4.53 / 6.10; width 0.024 / 0.044 / 0.030; gap 0.047 /
+  0.156 / 0.098; fill 0.154 / 0.108 / 0.088; crisp 0.77 / 0.45 / 0.57; core 159 / 120 / 119; R/G 1.34 / 1.21 / 1.33;
+  G/B 1.83 / 1.60 / 2.10; energy 18.8 / 8.4 / 8.9; flicker 0.066 / 0.043 / 0.036; step 1.50 / 1.39 / 1.44; pops 0.
+  Seen by eye: the right character (bright separate tongues on the rafters, EA's colour) but the original's tongues
+  stand TALLER off the beam (about a third of the rafter length) - ours hug it. That one difference explains the
+  2x gap, the low fill / energy and the missing rise (xemu 0.053 heights/s, ours 0).
+  **Next:** (1) lift the tongues off the beam: a world-up launch velocity on fire_beam (`randvel 0 0 range ...`; the
+  EA velocity and accel now run along the rafter / world as converted) and/or a taller 1:3 tongue frame; target rise
+  0.05 h/s, gap 0.05, fill 0.15; (2) flicker 0.036 -> 0.066 (bursts: lump 4); (3) G/B 2.1 -> 1.83 (dense end +blue);
+  (4) then re-run eaf8 (all types) and the burning man; daytime washout still open.
+  **Converter re-tune (1_11 fire_tune):** NOT changed yet in ea_levels.json. Measured: 2.5x size = tongues 2x too wide;
+  1.0x size = right width but 1/3 the fill; 1.0x size + 3x rate (EAX04R) = the closest of EA's own system so far but
+  still short of xemu's height. Candidate when the engine ships: size 1.0, a new per-package rate x3, and the same
+  upward lift once item (1) finds it - decide on a capture of EA's own system with those numbers.
+- **Round 11 (2026-11-29) - built** (commit e464f7a3; first held up by the wedged screen queue, see below):
   - Tongues: three Mantaflow sims (`tongue_test/r2/A`, `r3B/B`, `r3C/C`, Blender `--var A/B/C`, burn / vorticity
     per the commit) -> `flamen*`, `flamenb*`, `flamenc*`, one picked per particle. Crop 1.0 (the WHOLE render width:
     the flame then fills less of the sprite = a thinner tongue at the same sprite size - "narrow crop" means narrower

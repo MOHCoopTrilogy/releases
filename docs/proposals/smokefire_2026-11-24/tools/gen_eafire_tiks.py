@@ -340,7 +340,7 @@ def wreck(lo=False):
             block("strawrooffirea", "e2", "fl1", rate=0.35 * r, size=0.7, spread=0.35, lift=24)]
 
 
-def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0):
+def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0, shrink=1.0):
     """[round 6] the BEAM / roof-edge fire = EA RUS1_RoofFire_01 (the burning gable of 1_11 the user rates "top tier"):
     120 small tall tongues a second, 0.8 s each, born along an 80 u LINE on the entity's own up axis (offsetalongaxis z
     -40..+40) and shrinking as they rise. Place it with the beam's angles (pitch / roll turn the line onto the beam; EA's
@@ -350,6 +350,10 @@ def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0):
     # the emit line follows the ENTITY's angles (smokefire-eng cgame `convfx entityaxis`; without it a tagless
     # emitter's offsetalongaxis is world-aligned and the line stands vertical whatever the beam's angles - eag3 probe)
     b = b.replace("\t\t\tconvfx preroll", "\t\t\tconvfx entityaxis\n\t\t\tconvfx preroll")
+    if shrink != 1.0:
+        # [round 12] EA's flames at 1:1 width filled 1/3 of xemu's area in our engine (eag8 EAX04 fill 0.049 vs 0.154):
+        # suspect the end-scale reading (scalerate -0.91/s takes a tongue to 27 % in its 0.8 s life) - test a gentler one
+        b = re.sub(r"scalerate (\S+)", lambda m: "scalerate %.4g" % (float(m.group(1)) * shrink), b)
     if lump != 1.0:
         # [round 11] lumpier emission = more flicker (xemu 0.066 vs ours 0.052): the same particles a second in fewer,
         # bigger bursts (EA's own `emit 30 4` -> 30 / lump bursts of 4 * lump)
@@ -436,19 +440,19 @@ def body_fire(k=1.0, rate=0.8):     # k 1 = the small fire size: 18-44 u tongues
             block("strawrooffired", "e1", "sm", rate=0.08, size=0.5, spread=0.15)]
 
 
-def ea_ab(out, size=1.0, rate=1.0, alpha=1.0, lump=1.0):
+def ea_ab(out, size=1.0, rate=1.0, alpha=1.0, lump=1.0, shrink=1.0):
     """TEST ONLY (never in pak_fire): our beam fire under the converted 1_11 RoofFire package names, so the A/B on
     coop_ea_1_11 draws ours on the very gable the xemu reference shows (a later pak replaces the converted tik)"""
     for k in (1, 2, 3):
         tik("ea_1_11_rus1_rooffire_%02d_1.tik" % k, "A/B: coop_fire_beam under the EA RoofFire_%02d name" % k,
-            fire_beam(rate=rate, size=size, alpha=alpha, lump=lump), out=out)
+            fire_beam(rate=rate, size=size, alpha=alpha, lump=lump, shrink=shrink), out=out)
 
 
 def main():
     import sys
     if "--ea-ab" in sys.argv:
         i = sys.argv.index("--ea-ab")
-        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 6]])
+        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 7]])
     tik("coop_fire_beam.tik", "beam / roof-edge fire = EA RoofFire_01 (a line of tall tongues; angles = the beam)",
         fire_beam())
     tik("coop_fire_s.tik", "small fire = EA SmallFire_03", fire_s(), "coop_fire_s.tik")
