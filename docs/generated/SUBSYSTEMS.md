@@ -8,8 +8,8 @@
 # Coop subsystem inventory (generated)
 | metric | value |
 |---|---:|
-| `coop_mod/*.scr` files | 271 |
-| total lines in `coop_mod/` | 166,887 |
+| `coop_mod/*.scr` files | 277 |
+| total lines in `coop_mod/` | 168,669 |
 | top-level `maps/*.scr` | 127 |
 | of those, coop-integrated (call `coop_mod/main.scr::main`) | 68 |
 
@@ -34,66 +34,67 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | 14 | 159 | `exec` | `coop_mod/loadout.scr` |
 | 15 | 162 | `thread` | `coop_mod/itemhandler.scr::disableAllWeaponsOnMenu` |
 | 16 | 163 | `thread` | `coop_launcherRespawnSweep` |
-| 17 | 164 | `thread` | `coop_mod/atsupply.scr::init` |
-| 18 | 169 | `thread` | `coop_mod/carry.scr::carry_init` |
-| 19 | 170 | `thread` | `coop_mod/alarm.scr::alarm_init` |
-| 20 | 171 | `thread` | `coop_mod/objx.scr::objx_init` |
-| 21 | 172 | `thread` | `coop_mod/holdout.scr::holdout_init` |
-| 22 | 176 | `thread` | `coop_mod/wallgun.scr::wall_init` |
-| 23 | 177 | `thread` | `coop_mod/props.scr::prop_init` |
-| 24 | 184 | `thread` | `coop_mod/events.scr::initialiseEvents` |
-| 25 | 192 | `thread` | `coop_mod/fogmode.scr::coop_fog_boot` |
-| 26 | 196 | `thread` | `coop_mod/mapgrade.scr::coop_mapgrade_boot` |
-| 27 | 197 | `thread` | `coop_mod/probe.scr::boot` |
-| 28 | 199 | `thread` | `coop_mod/medkit.scr::coop_scan_health_entities` |
-| 29 | 200 | `thread` | `coop_mod/medkit.scr::healthItemSweep` |
-| 30 | 201 | `thread` | `coop_mod/officer.scr::coop_officer_init` |
-| 31 | 202 | `thread` | `coop_mod/director.scr::director_main` |
-| 32 | 203 | `thread` | `coop_mod/weather.scr::coop_weather_init` |
-| 33 | 204 | `thread` | `coop_mod/ambience.scr::coop_ambience_init` |
-| 34 | 205 | `thread` | `coop_mod/flchatter.scr::flchatter_init` |
-| 35 | 206 | `thread` | `coop_mod/aivoice.scr::aivoice_init` |
-| 36 | 207 | `thread` | `coop_mod/flmusic.scr::coop_flmusic_filler` |
-| 37 | 215 | `thread` | `coop_mod/objective_drop.scr::coop_objective_drop_init` |
-| 38 | 219 | `thread` | `coop_mod/helmtest.scr::main` |
-| 39 | 225 | `thread` | `coop_mod/maptest.scr::coop_maptest_tick` |
-| 40 | 229 | `thread` | `coop_mod/maptest.scr::coop_maptest_tick` |
-| 41 | 232 | `thread` | `coop_mod/maptest_phase2.scr::coop_maptest_phase2_tick` |
-| 42 | 237 | `thread` | `coop_mod/maptest_m5l3.scr::coop_maptest_m5l3_walk` |
-| 43 | 242 | `thread` | `coop_mod/maptest_vehicle.scr::coop_maptest_vehicle_tick` |
-| 44 | 246 | `thread` | `coop_mod/tracescan.scr::scan` |
-| 45 | 252 | `thread` | `coop_mod/coop_selftest.scr::weaptest_run` |
-| 46 | 255 | `thread` | `coop_mod/coop_selftest.scr::dbnotest_run` |
-| 47 | 258 | `thread` | `coop_mod/coop_selftest.scr::dbnoteam_run` |
-| 48 | 261 | `thread` | `coop_mod/coop_selftest.scr::xptest_run` |
-| 49 | 264 | `thread` | `coop_mod/coop_selftest.scr::scaletest_run` |
-| 50 | 274 | `thread` | `coop_mod/coop_selftest.scr::st_autodeploy_run` |
-| 51 | 279 | `thread` | `coop_mod/coop_selftest.scr::st_flanktest_run` |
-| 52 | 282 | `thread` | `coop_mod/coop_selftest_scaling.scr::st_scaling_run` |
-| 53 | 285 | `thread` | `coop_mod/coop_selftest_engine.scr::st_engine_run` |
-| 54 | 288 | `thread` | `coop_mod/coop_selftest_vehicles.scr::st_vehicles_run` |
-| 55 | 291 | `thread` | `coop_mod/coop_selftest_objectives.scr::st_objectives_run` |
-| 56 | 294 | `thread` | `coop_mod/coop_selftest_triggers.scr::st_triggers_run` |
-| 57 | 297 | `thread` | `coop_mod/coop_selftest_officer.scr::st_officer_run` |
-| 58 | 300 | `thread` | `coop_mod/coop_selftest_keyitems.scr::st_keyitems_run` |
-| 59 | 303 | `thread` | `coop_mod/coop_selftest_dbno.scr::st_dbno_run` |
-| 60 | 306 | `thread` | `coop_mod/coop_selftest_xp.scr::st_xp_run` |
-| 61 | 309 | `thread` | `coop_mod/coop_selftest_hardcore.scr::st_hc_run` |
-| 62 | 312 | `thread` | `coop_mod/coop_selftest_weapons.scr::st_weapons_run` |
-| 63 | 315 | `thread` | `coop_mod/coop_selftest.scr::wintest_run` |
-| 64 | 318 | `thread` | `coop_mod/coop_selftest_officer.scr::st_officer_run` |
-| 65 | 324 | `thread` | `coop_mod/coop_selftest_engine.scr::st_engine_run` |
-| 66 | 331 | `thread` | `coop_mod/coop_selftest_objectives.scr::st_objectives_run` |
-| 67 | 335 | `thread` | `coop_mod/voidguard.scr::main` |
-| 68 | 344 | `thread` | `coop_mod/aimaneuver.scr::main` |
-| 69 | 354 | `thread` | `coop_mod/aibehav.scr::main` |
-| 70 | 359 | `thread` | `coop_mod/aicombat.scr::main` |
-| 71 | 365 | `thread` | `coop_mod/sndcache.scr::main` |
-| 72 | 368 | `thread` | `coop_mod/devprobe.scr::main` |
-| 73 | 370 | `thread` | `coop_mod/devprobe.scr::stuckWatch` |
-| 74 | 377 | `thread` | `coop_mod/main.scr::lobbyAlwaysRedirect` |
-| 75 | 379 | `thread` | `coop_mod/chrono.scr::chronoMapStart` |
-| 76 | 385 | `thread` | `coop_mod/eventsystem.scr::doEvent` |
+| 17 | 164 | `thread` | `coop_mod/burning.scr::init` |
+| 18 | 165 | `thread` | `coop_mod/atsupply.scr::init` |
+| 19 | 170 | `thread` | `coop_mod/carry.scr::carry_init` |
+| 20 | 171 | `thread` | `coop_mod/alarm.scr::alarm_init` |
+| 21 | 172 | `thread` | `coop_mod/objx.scr::objx_init` |
+| 22 | 173 | `thread` | `coop_mod/holdout.scr::holdout_init` |
+| 23 | 177 | `thread` | `coop_mod/wallgun.scr::wall_init` |
+| 24 | 178 | `thread` | `coop_mod/props.scr::prop_init` |
+| 25 | 185 | `thread` | `coop_mod/events.scr::initialiseEvents` |
+| 26 | 193 | `thread` | `coop_mod/fogmode.scr::coop_fog_boot` |
+| 27 | 197 | `thread` | `coop_mod/mapgrade.scr::coop_mapgrade_boot` |
+| 28 | 198 | `thread` | `coop_mod/probe.scr::boot` |
+| 29 | 200 | `thread` | `coop_mod/medkit.scr::coop_scan_health_entities` |
+| 30 | 201 | `thread` | `coop_mod/medkit.scr::healthItemSweep` |
+| 31 | 202 | `thread` | `coop_mod/officer.scr::coop_officer_init` |
+| 32 | 203 | `thread` | `coop_mod/director.scr::director_main` |
+| 33 | 204 | `thread` | `coop_mod/weather.scr::coop_weather_init` |
+| 34 | 205 | `thread` | `coop_mod/ambience.scr::coop_ambience_init` |
+| 35 | 206 | `thread` | `coop_mod/flchatter.scr::flchatter_init` |
+| 36 | 207 | `thread` | `coop_mod/aivoice.scr::aivoice_init` |
+| 37 | 208 | `thread` | `coop_mod/flmusic.scr::coop_flmusic_filler` |
+| 38 | 216 | `thread` | `coop_mod/objective_drop.scr::coop_objective_drop_init` |
+| 39 | 220 | `thread` | `coop_mod/helmtest.scr::main` |
+| 40 | 226 | `thread` | `coop_mod/maptest.scr::coop_maptest_tick` |
+| 41 | 230 | `thread` | `coop_mod/maptest.scr::coop_maptest_tick` |
+| 42 | 233 | `thread` | `coop_mod/maptest_phase2.scr::coop_maptest_phase2_tick` |
+| 43 | 238 | `thread` | `coop_mod/maptest_m5l3.scr::coop_maptest_m5l3_walk` |
+| 44 | 243 | `thread` | `coop_mod/maptest_vehicle.scr::coop_maptest_vehicle_tick` |
+| 45 | 247 | `thread` | `coop_mod/tracescan.scr::scan` |
+| 46 | 253 | `thread` | `coop_mod/coop_selftest.scr::weaptest_run` |
+| 47 | 256 | `thread` | `coop_mod/coop_selftest.scr::dbnotest_run` |
+| 48 | 259 | `thread` | `coop_mod/coop_selftest.scr::dbnoteam_run` |
+| 49 | 262 | `thread` | `coop_mod/coop_selftest.scr::xptest_run` |
+| 50 | 265 | `thread` | `coop_mod/coop_selftest.scr::scaletest_run` |
+| 51 | 275 | `thread` | `coop_mod/coop_selftest.scr::st_autodeploy_run` |
+| 52 | 280 | `thread` | `coop_mod/coop_selftest.scr::st_flanktest_run` |
+| 53 | 283 | `thread` | `coop_mod/coop_selftest_scaling.scr::st_scaling_run` |
+| 54 | 286 | `thread` | `coop_mod/coop_selftest_engine.scr::st_engine_run` |
+| 55 | 289 | `thread` | `coop_mod/coop_selftest_vehicles.scr::st_vehicles_run` |
+| 56 | 292 | `thread` | `coop_mod/coop_selftest_objectives.scr::st_objectives_run` |
+| 57 | 295 | `thread` | `coop_mod/coop_selftest_triggers.scr::st_triggers_run` |
+| 58 | 298 | `thread` | `coop_mod/coop_selftest_officer.scr::st_officer_run` |
+| 59 | 301 | `thread` | `coop_mod/coop_selftest_keyitems.scr::st_keyitems_run` |
+| 60 | 304 | `thread` | `coop_mod/coop_selftest_dbno.scr::st_dbno_run` |
+| 61 | 307 | `thread` | `coop_mod/coop_selftest_xp.scr::st_xp_run` |
+| 62 | 310 | `thread` | `coop_mod/coop_selftest_hardcore.scr::st_hc_run` |
+| 63 | 313 | `thread` | `coop_mod/coop_selftest_weapons.scr::st_weapons_run` |
+| 64 | 316 | `thread` | `coop_mod/coop_selftest.scr::wintest_run` |
+| 65 | 319 | `thread` | `coop_mod/coop_selftest_officer.scr::st_officer_run` |
+| 66 | 325 | `thread` | `coop_mod/coop_selftest_engine.scr::st_engine_run` |
+| 67 | 332 | `thread` | `coop_mod/coop_selftest_objectives.scr::st_objectives_run` |
+| 68 | 336 | `thread` | `coop_mod/voidguard.scr::main` |
+| 69 | 345 | `thread` | `coop_mod/aimaneuver.scr::main` |
+| 70 | 355 | `thread` | `coop_mod/aibehav.scr::main` |
+| 71 | 360 | `thread` | `coop_mod/aicombat.scr::main` |
+| 72 | 366 | `thread` | `coop_mod/sndcache.scr::main` |
+| 73 | 369 | `thread` | `coop_mod/devprobe.scr::main` |
+| 74 | 371 | `thread` | `coop_mod/devprobe.scr::stuckWatch` |
+| 75 | 378 | `thread` | `coop_mod/main.scr::lobbyAlwaysRedirect` |
+| 76 | 380 | `thread` | `coop_mod/chrono.scr::chronoMapStart` |
+| 77 | 386 | `thread` | `coop_mod/eventsystem.scr::doEvent` |
 
 ## `coop_mod/` scripts
 | file | lines | labels | summary |
@@ -105,7 +106,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `aiaudit.scr` | 77 | 2 | HZM coop - AI AUDIT (dev only, cvar coop_aiaudit 1). Logs every audited actor's state every 2 s as one |
 | `aibehav.scr` | 242 | 2 | aibehav.scr - HZM coop ENEMY-BEHAVIOR TRACKER (2026-07-23) |
 | `aicombat.scr` | 119 | 1 | aicombat.scr - HZM coop AUTOMATED COMBAT DRIVER (2026-07-23) |
-| `aihandler.scr` | 2,232 | 26 | [200] Smithy - this script is called every time an actor enters the world by exec it on their tiki (via share… |
+| `aihandler.scr` | 2,234 | 26 | [200] Smithy - this script is called every time an actor enters the world by exec it on their tiki (via share… |
 | `aimaneuver.scr` | 293 | 1 | aimaneuver.scr - HZM coop COMBAT MANEUVER layer (2026-07-23) |
 | `aircraft.scr` | 1,567 | 4 | coop_mod/aircraft.scr |
 | `aircraft_envelope.scr` | 603 | 0 | GENERATED by docs/tools/gen_aircraft_envelope.py from the retail BSPs + docs/tools/fog_profiles.tsv. |
@@ -113,7 +114,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `aivoice.scr` | 527 | 4 | HZM coop - SITUATIONAL AI VOICE (user report 2026-07-28: "make the dialogue more logical, |
 | `alarm.scr` | 610 | 9 | alarm.scr - HZM coop ALARM STATE (2026-10-15, docs/proposals/alarm_counterattack_2026-10-15) |
 | `alarmpoints.scr` | 358 | 9 | alarmpoints.scr - GENERATED by docs/tools/gen_alarm_points.py from docs/tools/alarm_points.json. Do not edit… |
-| `alarmsnipers.scr` | 491 | 5 | alarmsnipers.scr - ALARM SNIPERS (2026-10-18, docs/proposals/alarm_snipers_2026-10-18) |
+| `alarmsnipers.scr` | 492 | 5 | alarmsnipers.scr - ALARM SNIPERS (2026-10-18, docs/proposals/alarm_snipers_2026-10-18) |
 | `alarmsnipers_spots.scr` | 197 | 8 | alarmsnipers_spots.scr - GENERATED by docs/tools/gen_sniper_spots.py from docs/tools/sniper_spots.json. Do no… |
 | `alarmveh.scr` | 1,044 | 2 | coop_mod/alarmveh.scr - ALARM VEHICLE ARRIVAL (docs/proposals/alarm_halftrack_2026-10-18/FEASIBILITY.md) |
 | `alarmveh_routes.scr` | 133 | 5 | alarmveh_routes.scr - GENERATED by docs/tools/gen_alarm_vehicle_routes.py from docs/tools/alarm_vehicle_route… |
@@ -126,7 +127,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `barricade_data.scr` | 363 | 1 | barricade_data.scr - GENERATED by docs/tools/gen_barricade.py from each map's own collision. Do not hand-edit: |
 | `bests.scr` | 209 | 2 | BESTS.SCR - PERSONAL BESTS (v1.10.73; the MP room's NOTICES board, 4th notice; ui/coop_pb.urc). |
 | `bests_table.scr` | 114 | 1 | bests_table.scr - GENERATED by docs/proposals/leaderboard_2026-11-10/gen_bests.py. DO NOT EDIT. |
-| `blastreact.scr` | 246 | 3 | [user 2026-10-26] BLAST REACTION FOR LIVE AI (axis and allies). |
+| `blastreact.scr` | 247 | 3 | [user 2026-10-26] BLAST REACTION FOR LIVE AI (axis and allies). |
 | `blueprint.scr` | 566 | 1 | HZM coop - BLUEPRINT / PLAYER STRUCTURES (build-mode extension) |
 | `bt_playerTank.scr` | 36 | 0 | chrissstrahl - Exit Tank Script for BT-Coop |
 | `buildmode.scr` | 1,103 | 4 | HZM Coop - BUILD MODE (dev tool). Full docs: _research/build_mode.md |
@@ -134,6 +135,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `buildmode_catalog.scr` | 2,296 | 1 | HZM Coop - BUILD MODE model catalog (DATA ONLY). Generated from main/mainta/maintt Pak*.pk3 |
 | `buildmode_sounds.scr` | 369 | 5 | HZM Coop - BUILD MODE : placeable SOUND EMITTERS (catalog + SOUND-mode control bus). |
 | `bunker.scr` | 948 | 2 | HZM coop - COMPOSED STRUCTURES v2 (build-mode geometry construction kit) |
+| `burning.scr` | 540 | 8 | coop_mod/burning.scr |
 | `bust.scr` | 1,589 | 6 | HZM COOP - PHASE C: THE BUST LOOP (m2l2a stealth) |
 | `butler.scr` | 498 | 12 | created by chrissstrahl on 2019.09.12 |
 | `byo_campaign.scr` | 109 | 0 | GENERATED by docs/proposals/sp3camp_2026-11-08/make_ng3campaigns.py from missions.json - do not hand-edit. |
@@ -141,7 +143,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `cannonThink.scr` | 147 | 1 | This kind of function is used over and over again, so have it isolated for erference that it can be reused |
 | `carrier.scr` | 20 | 0 | carrier.scr - [bug-3360/bug-3416] the ONLY place the engine command coop_carrier is written. |
 | `carry.scr` | 235 | 7 | carry.scr - a LOST defend zone makes the NEXT mission's reinforcements heavier (2026-10-18, alarmplace-next) |
-| `challenges.scr` | 4,465 | 28 | [user, earlier ask, found by the audit sweep 2026-09-02] challenge targets capped at 750. |
+| `challenges.scr` | 4,469 | 28 | [user, earlier ask, found by the audit sweep 2026-09-02] challenge targets capped at 750. |
 | `chrono.scr` | 260 | 5 | HZM Coop - CHRONOLOGICAL CAMPAIGN [chrono 2026-11-08] |
 | `collectible.scr` | 427 | 1 | HZM coop - HIDDEN BLUEPRINT COLLECTIBLES |
 | `coop_counter.scr` | 1,103 | 13 | coop_counter.scr - HZM coop FINAL COUNTER-ATTACK (2026-10-15, docs/proposals/alarm_counterattack_2026-10-15) |
@@ -164,7 +166,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `corpsebudget.scr` | 153 | 1 | [2026-10-11, bug-3483] HZM coop - BODY AND GORE BUDGET. Opt-in per map (the two Omaha maps thread it); every |
 | `cosorder.scr` | 68 | 0 | GENERATED by docs/tools/gen_armory_cos.py - DO NOT EDIT BY HAND |
 | `cosring_gen.scr` | 213 | 1 | GENERATED by docs/tools/gen_armory_cos.py - DO NOT EDIT BY HAND |
-| `cover.scr` | 365 | 0 | [user 2026-08-11] NO DEPLOYABLES WHILE DISGUISED. Building a sandbag nest or dropping an |
+| `cover.scr` | 500 | 1 | [user 2026-08-11] NO DEPLOYABLES WHILE DISGUISED. Building a sandbag nest or dropping an |
 | `covwalk.scr` | 282 | 1 | COVERAGE WALK - trilogy sweep layer 3. [user 2026-08-05] |
 | `custom_items.scr` | 37 | 0 | [200] Smithy - used for spawning any script built custom items we want |
 | `cutscene.scr` | 167 | 2 | HZM coop - SHARED CUTSCENE LOCK (bug-4094) |
@@ -181,12 +183,16 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `devprobe.scr` | 147 | 2 | DEV PROBE - "who is that actor, right now?" |
 | `director.scr` | 228 | 2 | [user 2026-07-17] REACTIVE DIFFICULTY DIRECTOR - Phase 1 (plan: _research/director_dda_plan.md). |
 | `discallies.scr` | 34 | 1 | HZM coop - allied soldier balance for the converted disc missions (Frontline / Rising Sun / European Assault). |
-| `discbot.scr` | 1,383 | 12 | HZM coop - discbot: DEV-ONLY playthrough bot for the bring-your-own-disc missions |
+| `discbot.scr` | 1,404 | 12 | HZM coop - discbot: DEV-ONLY playthrough bot for the bring-your-own-disc missions |
 | `disccheckpoint.scr` | 717 | 7 | HZM coop - DISC CHECKPOINTS: solid, safe respawn points that follow the mission for the bring-your-own-disc |
-| `discscale.scr` | 740 | 9 | HZM coop - player-count enemy scaling for the converted disc missions (Sealed Orders coop_fl_1_1, Their |
+| `discnav.scr` | 43 | 0 | discnav.scr - [sogate2 2026-11-29] the own-disc missions' navpoint nets (converter flnavlink.net_lines, fl_le… |
+| `discscale.scr` | 744 | 9 | HZM coop - player-count enemy scaling for the converted disc missions (Sealed Orders coop_fl_1_1, Their |
 | `duststorm.scr` | 855 | 9 | HZM coop - DUST STORM ROLL-IN [user 2026-09-26, bug-2963] |
 | `e1l4alarm.scr` | 76 | 4 | coop_mod/e1l4alarm.scr |
 | `eadawn.scr` | 272 | 5 | HZM coop - NIGHT TO DAWN for the converted European Assault night level Their Dying Breath (coop_ea_1_11). |
+| `eataceng.scr` | 13 | 0 | eataceng.scr - [eatactic 2026-11-24] eatactic.scr's calls into the game.dll command only the eatactic engine… |
+| `eataceng2.scr` | 30 | 0 | eataceng2.scr - [eatactic round 2, 2026-11-24] the calls into the game.dll commands only the second eatactic… |
+| `eatactic.scr` | 461 | 7 | eatactic.scr - [eatactic 2026-11-24] the Dying Breath (EA disc 1_11) soldiers fight the way the original's own |
 | `emotes.scr` | 290 | 0 | emotes.scr - the Tab wheel's EMOTES page, server side (v1.10.62/63) |
 | `emotes_gen.scr` | 284 | 1 | GENERATED by docs/tools/gen_emotes.py BEGIN - DO NOT EDIT BY HAND |
 | `emotes_seek.scr` | 18 | 1 | emotes_seek.scr - the one call that needs the emotes-seek game.dll (v1.10.63) |
@@ -207,7 +213,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `flchatter.scr` | 337 | 5 | HZM coop - FRONTLINE BATTLE CHATTER (user-approved VO expansion, 2026-07-13). |
 | `flmusic.scr` | 457 | 13 | [311] HZM coop - FRONTLINE SCORE LAYER (Phase 1: stingers + war-ambience beds). |
 | `fogmode.scr` | 486 | 11 | HZM coop - FOG / DARKNESS MODE [user 08-02] |
-| `fxwreck.scr` | 110 | 1 | coop_mod/fxwreck.scr |
+| `fxwreck.scr` | 115 | 1 | coop_mod/fxwreck.scr |
 | `gen_sr_stamp.scr` | 5 | 1 | GENERATED by docs/tools/gen_service_record.py - deployed-truth stamp. DO NOT EDIT. |
 | `gloves.scr` | 206 | 1 | HZM coop - ARMORY GLOVES [user 2026-08-23, bug-2080] |
 | `gurgle.scr` | 140 | 0 | HZM coop - subtle WET BLEED-OUT GURGLE near a fresh corpse. |
@@ -218,7 +224,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `holdout.scr` | 762 | 16 | HOLDOUT - checkpoint wave-defence gametype [user 2026-08-04] |
 | `hudresend.scr` | 105 | 0 | hudresend.scr - make a one-shot ihuddraw teardown STICK on a remote client |
 | `indoor_maps.scr` | 16 | 0 | GENERATED by docs/tools/gen_indoor_maps.py from the retail BSPs + officer_positions.scr. |
-| `itemhandler.scr` | 4,173 | 37 | [200] Smithy - this script is called every time an item enters the world by exec it on their tiki |
+| `itemhandler.scr` | 4,195 | 37 | [200] Smithy - this script is called every time an item enters the world by exec it on their tiki |
 | `joincard.scr` | 159 | 1 | joincard.scr - JOIN CARD [user 2026-11-08, v1.10.64] |
 | `joincard_table.scr` | 537 | 1 | joincard_table.scr - GENERATED by docs/tools/gen_joincard.py from docs/tools/joincard_titles.tsv. DO NOT EDIT. |
 | `keyitems.scr` | 168 | 1 | [306] HZM coop - KEY MISSION ITEMS can never be permanently lost |
@@ -236,9 +242,9 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `lobbybrief.scr` | 472 | 0 | GENERATED by docs/tools/gen_lobby_briefs.py - do not edit by hand. [lobbyall 2026-10-19] |
 | `lobbyui.scr` | 311 | 3 | [304] CLICKABLE LOBBY UI - a mouse cursor + button framework for the live |
 | `loot.scr` | 162 | 1 | loot.scr - HZM coop USE-TO-LOOT, the loot table [user 2026-10-05] |
-| `m3l3_nebel.scr` | 652 | 8 | coop_mod/m3l3_nebel.scr - M3L3 NEBELWERFER FIGHT, HARDER BUT FAIR (user 2026-10-19: "the MGs don't seem to wo… |
+| `m3l3_nebel.scr` | 653 | 8 | coop_mod/m3l3_nebel.scr - M3L3 NEBELWERFER FIGHT, HARDER BUT FAIR (user 2026-10-19: "the MGs don't seem to wo… |
 | `m4l3_precache.scr` | 157 | 0 |  |
-| `main.scr` | 2,504 | 25 | VERSION 1.0 started by chrissstrahl on 2018.06.28 |
+| `main.scr` | 2,511 | 25 | VERSION 1.0 started by chrissstrahl on 2018.06.28 |
 | `mapgrade.scr` | 60 | 2 | HZM coop - PER-MAP COLOUR GRADE (server side). |
 | `maplist.scr` | 119 | 2 | [201] Smithy - used to populate the coop_mapsList array to check for next/previous map (and any other future… |
 | `maptest.scr` | 268 | 2 | HZM Coop - Map Rotation Auto-Tester |
@@ -322,12 +328,12 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `objx2.scr` | 601 | 0 | objx2.scr - HZM coop EXTRA MISSION OBJECTIVES, part 2 (objectives2-next, 2026-10-20; docs/proposals/objective… |
 | `objx_m2l2c.scr` | 2,147 | 25 | objx_m2l2c.scr - m2l2c "Cover Blown" FINALE objectives (user 2026-10-25, branch m2l2c-objectives) |
 | `objx_points.scr` | 10 | 0 | objx_points.scr - GENERATED by docs/tools/gen_objx.py from docs/tools/objx_points.json. Do not edit by hand. |
-| `officer.scr` | 6,511 | 30 | Officer Boss + Radio Station |
+| `officer.scr` | 6,568 | 30 | Officer Boss + Radio Station |
 | `officer_positions.scr` | 677 | 1 | coop_officer_positions.scr |
 | `painbreath.scr` | 81 | 0 | HZM coop - WOUNDED BREATHING. |
 | `panzerfaust.scr` | 19 | 0 | [newguns 2026-11-09] The Panzerfaust 60 is single-shot and disposable (docs/proposals/newguns_2026-11-09). |
-| `paradrop.scr` | 1,165 | 2 | Allied Paradrop System |
-| `parasquad.scr` | 3,196 | 1 | parasquad.scr - HZM coop PARATROOPER SQUAD BRAIN (2026-10-04) |
+| `paradrop.scr` | 1,175 | 2 | Allied Paradrop System |
+| `parasquad.scr` | 3,201 | 1 | parasquad.scr - HZM coop PARATROOPER SQUAD BRAIN (2026-10-04) |
 | `parasquad_gun.scr` | 44 | 0 | parasquad_gun.scr - the paratroopers' .30 cal: the TurretGun keys that exist only in game.dll 1.10.22 and |
 | `player.scr` | 2,042 | 6 | started by chrissstrahl on 2020.10.16 ([202]) |
 | `precache.scr` | 202 | 0 |  |
@@ -346,7 +352,8 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `spawnlocations.scr` | 3,736 | 198 | [200] chrissstrahl - fixed using unfiltred mapname (using now level.coop_mapname) |
 | `spcampaign.scr` | 61 | 1 | HZM Coop - SINGLE-PLAYER CAMPAIGN PROGRESS [sp3camp 2026-11-08, bug-10616] |
 | `spcampaign_table.scr` | 21 | 0 | GENERATED by docs/proposals/sp3camp_2026-11-08/make_ng3campaigns.py from missions.json - do not hand-edit. |
-| `squadcmd.scr` | 1,857 | 11 | squadcmd.scr - HZM coop SQUAD COMMANDS (user-approved 2026-11-15, "All") |
+| `sqeng.scr` | 36 | 1 | sqeng.scr - the squad commands' calls into game.dll commands that only the sqcover-eng build has |
+| `squadcmd.scr` | 2,239 | 11 | squadcmd.scr - HZM coop SQUAD COMMANDS (user-approved 2026-11-15, "All") |
 | `stormlight.scr` | 456 | 10 | HZM coop - STORM DARKNESS [user 2026-09-28] (docs/proposals/storm_darkness_2026-09-28/plan.md section 1) |
 | `stow_m2l2a.scr` | 281 | 7 | stow_m2l2a.scr - HZM coop, m2l2a (U-boat pens) [user 2026-10-28] |
 | `strings.scr` | 1,301 | 6 | [200] Smithy - this is taken from xnull. Not mine, but is used by many. Will be useful to us. |
@@ -367,7 +374,7 @@ Extracted from the source in order. Every one of these runs **synchronously in a
 | `weather.scr` | 641 | 11 | HZM coop - WEATHER (v2): coop now drives the NATIVE SP trilogy weather system (global/weather.scr) so |
 | `wounded.scr` | 610 | 2 | [user 2026-07-17] WOUNDED GERMAN LIMP-AWAY. |
 | `wxextreme.scr` | 772 | 9 | HZM coop - BLIZZARD / TORRENTIAL DOWNPOUR: the extreme weather tier [user 2026-10-12] |
-| `xp.scr` | 2,556 | 15 | [302] HZM XP SYSTEM - Phase 1 (tracking + persistence + end-of-map debrief + own-rank HUD) |
+| `xp.scr` | 2,558 | 15 | [302] HZM XP SYSTEM - Phase 1 (tracking + persistence + end-of-map debrief + own-rank HUD) |
 | `zonefx.scr` | 213 | 3 | HZM coop - AREA ZONES (server side): per-player bloom and sound mix by the area a player stands in. |
 
 ## Coop-integrated map scripts

@@ -10,10 +10,10 @@ This file replaces `.wolf/anatomy.md`. The difference that matters: anatomy.md w
 
 | metric | value |
 |---|---:|
-| files in the workspace | 1,134,897 |
-| bytes | 120.7 GB |
-| files in project scope (indexed per-file) | 115,043 |
-| source files (per-file rows with line counts) | 26,367 |
+| files in the workspace | 1,135,780 |
+| bytes | 120.8 GB |
+| files in project scope (indexed per-file) | 115,926 |
+| source files (per-file rows with line counts) | 26,476 |
 
 Skipped directories (never descended, anywhere): `.claude`, `.cmake`, `.git`, `.idea`, `.vs`, `.wolf`, `CMakeFiles`, `__pycache__`, `build_out`, `dist`, `node_modules`, `obj`.
 
@@ -24,8 +24,8 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 
 | area | files | size | indexed per-file | what it is |
 |---|---:|---:|---|---|
-| `docs` | 73,676 | 42277.3 MB | **yes** | this documentation set (authored + generated) |
-| `hzm-mohaa-coop-mod` | 27,045 | 15475.2 MB | **yes** | **the mod** - scripts, cfg, ui, tiks, assets |
+| `docs` | 74,495 | 42329.3 MB | **yes** | this documentation set (authored + generated) |
+| `hzm-mohaa-coop-mod` | 27,096 | 15475.0 MB | **yes** | **the mod** - scripts, cfg, ui, tiks, assets |
 | `hzm-mod-attic` | 17,780 | 502.1 MB | no - reference | scratch working copy of the mod (per-feature worktree) |
 | `hzm-mod-benchfix` | 17,754 | 423.0 MB | no - reference | scratch working copy of the mod (per-feature worktree) |
 | `hzm-mod-engrave` | 15,476 | 420.2 MB | no - reference | scratch working copy of the mod (per-feature worktree) |
@@ -183,14 +183,14 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `openmohaa-hzm-hudfeed` | 2,613 | 60.5 MB | no - reference | scratch working copy of the engine (per-feature worktree); the bare openmohaa-hzm stays indexed |
 | `openmohaa-hzm-gore` | 2,577 | 60.7 MB | no - reference | scratch working copy of the engine (per-feature worktree); the bare openmohaa-hzm stays indexed |
 | `.harness_queue` | 2,009 | 0.2 MB | **yes** |  |
-| `symbols` | 1,325 | 5908.1 MB | **yes** |  |
+| `symbols` | 1,337 | 5969.0 MB | **yes** |  |
 | `moh-modelviewer` | 1,270 | 565.8 MB | no - reference | Node model preview tool (rarely touched) |
 | `original-scripts` | 915 | 1173.7 MB | no - reference | vanilla MOHAA script/asset extraction (reference) |
 | `scratchpad` | 346 | 67.4 MB | **yes** |  |
 | `player1_home` | 291 | 2.1 MB | no - reference | test client profile dir |
 | `_hd_sky` | 237 | 1512.5 MB | **yes** |  |
 | `_research` | 175 | 143.6 MB | **yes** | regression rig, audits, plans - `_research/regression/` is the one working automated verification system |
-| `manifests` | 170 | 3.2 MB | **yes** | release manifests consumed by the auto-updater |
+| `manifests` | 171 | 3.2 MB | **yes** | release manifests consumed by the auto-updater |
 | `<root>` | 151 | 161.9 MB | **yes** | release pipeline: `build.ps1`, `publish_release.ps1`, pk3 build artifacts |
 | `_gl2test_home` | 149 | 26.4 MB | **yes** |  |
 | `_hd_m3l1a` | 145 | 305.8 MB | **yes** |  |
@@ -203,7 +203,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `server_home_ttnav_sliv2` | 93 | 152.1 MB | no - reference | soak / A-B harness server homepath |
 | `map_entities` | 92 | 10.2 MB | **yes** | per-map entity dumps |
 | `_menu_pilot` | 81 | 90.7 MB | no - reference | Photoshop menu round-trip staging |
-| `public_servers` | 77 | 13.6 MB | **yes** |  |
+| `public_servers` | 77 | 19.0 MB | **yes** |  |
 | `wepcap_home` | 74 | 162.9 MB | no - reference | weapon-capture profile dir |
 | `server_home` | 63 | 14.8 MB | **yes** |  |
 | `_tools` | 61 | 153.0 MB | no - reference | downloaded third-party binaries |
@@ -1627,30 +1627,30 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 ## Extension census (whole workspace)
 | ext | files |
 |---|---:|
-| `.cfg` | 462,384 |
-| `.tik` | 112,394 |
+| `.cfg` | 462,385 |
+| `.tik` | 112,450 |
 | `.pre_upscale_nobuild` | 86,388 |
 | `.h` | 83,725 |
 | `.c` | 64,742 |
-| `.scr` | 63,017 |
-| `.jpg` | 61,349 |
+| `.scr` | 63,029 |
+| `.jpg` | 61,359 |
 | `.cpp` | 41,195 |
-| `.txt` | 17,361 |
-| `.md` | 13,287 |
-| `.urc` | 12,902 |
+| `.txt` | 17,401 |
+| `.md` | 13,288 |
+| `.urc` | 12,903 |
 | `.obj` | 11,402 |
-| `.tga` | 10,647 |
-| `.shader` | 8,206 |
-| `.png` | 5,396 |
+| `.tga` | 10,844 |
+| `.shader` | 8,211 |
+| `.png` | 5,836 |
 | `.glsl` | 5,066 |
 | `.wav` | 4,782 |
-| `.py` | 4,693 |
+| `.py` | 4,721 |
 | `.dat` | 4,547 |
 | `(none)` | 4,096 |
 | `.log` | 3,888 |
 | `.skc` | 3,425 |
 | `.tlog` | 3,270 |
-| `.json` | 2,496 |
+| `.json` | 2,569 |
 | `.vcxproj` | 2,452 |
 | `.filters` | 2,452 |
 | `.lod` | 2,208 |
@@ -1661,7 +1661,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `.skd` | 1,370 |
 | `.dds` | 1,161 |
 | `.slg` | 1,104 |
-| `.pdb` | 1,055 |
+| `.pdb` | 1,061 |
 | `.in` | 946 |
 | `.rc` | 946 |
 | `.js` | 941 |
@@ -2469,6 +2469,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/proposals/demo_editor_2026-11-01/field_manual/media` | 13 | 9.58 MB | .jpg×10, .gif×3 |
 | `docs/proposals/demofix_2026-11-04/tools` | 1 | 0.02 MB | .py×1 |
 | `docs/proposals/discguns_2026-11-16` | 2 | 0.01 MB | .py×1, .patch×1 |
+| `docs/proposals/discguns_thpeep_2026-11-24` | 12 | 4.33 MB | .jpg×10, .png×2 |
 | `docs/proposals/drivers_rifle_2026-09-27` | 1 | 0.01 MB | .md×1 |
 | `docs/proposals/drowning_2026-09-06` | 1 | 0.03 MB | .md×1 |
 | `docs/proposals/duststorm_2026-09-26` | 2 | 0.02 MB | .md×2 |
@@ -2480,7 +2481,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/proposals/duststorm_2026-09-28/sim` | 6 | 0.02 MB | .py×4, .json×1, .txt×1 |
 | `docs/proposals/duststorm_2026-09-28/staged` | 7 | 0.12 MB | .scr×3, .shader×2, .tik×2 |
 | `docs/proposals/duststorm_2026-09-28/staged/textures/coop_dust` | 30 | 1.97 MB | .tga×30 |
-| `docs/proposals/eapolish_2026-11-10` | 2 | 0.12 MB | .md×2 |
+| `docs/proposals/eapolish_2026-11-10` | 2 | 0.13 MB | .md×2 |
 | `docs/proposals/emotes_2026-11-03` | 4 | 0.93 MB | .jpg×3, .png×1 |
 | `docs/proposals/emotes_2026-11-03/over/coop_mod` | 1 | 0.00 MB | .scr×1 |
 | `docs/proposals/emotes_2026-11-03/tools` | 1 | 0.02 MB | .py×1 |
@@ -3715,14 +3716,20 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/proposals/smoke_consume_2026-10-18/tools/runs/sm_old1` | 2 | 0.42 MB | .json×1, .log×1 |
 | `docs/proposals/smoke_consume_2026-10-18/tools/runs/sm_old2` | 2 | 0.41 MB | .json×1, .log×1 |
 | `docs/proposals/smoke_consume_2026-10-18/tools/runs/sm_s1` | 2 | 0.42 MB | .json×1, .log×1 |
-| `docs/proposals/smokefire_2026-11-24` | 4 | 0.37 MB | .md×3, .json×1 |
-| `docs/proposals/smokefire_2026-11-24/test` | 1 | 0.00 MB | .cfg×1 |
-| `docs/proposals/smokefire_2026-11-24/test/global` | 1 | 0.00 MB | .scr×1 |
-| `docs/proposals/smokefire_2026-11-24/tools` | 26 | 0.11 MB | .json×17, .py×9 |
+| `docs/proposals/smokefire_2026-11-24` | 5 | 0.49 MB | .md×4, .json×1 |
+| `docs/proposals/smokefire_2026-11-24/burning/tools` | 5 | 0.02 MB | .json×3, .py×2 |
+| `docs/proposals/smokefire_2026-11-24/eafire` | 1 | 0.02 MB | .json×1 |
+| `docs/proposals/smokefire_2026-11-24/proto/coop_mod` | 2 | 0.03 MB | .scr×2 |
+| `docs/proposals/smokefire_2026-11-24/test` | 2 | 0.00 MB | .cfg×2 |
+| `docs/proposals/smokefire_2026-11-24/test/global` | 2 | 0.00 MB | .scr×2 |
+| `docs/proposals/smokefire_2026-11-24/tools` | 99 | 0.39 MB | .json×73, .py×25, .sh×1 |
 | `docs/proposals/smokefire_2026-11-24/volsmoke` | 1 | 0.00 MB | .patch×1 |
-| `docs/proposals/smokefire_2026-11-24/volsmoke/pak_src/models/emitters` | 4 | 0.01 MB | .tik×4 |
+| `docs/proposals/smokefire_2026-11-24/volsmoke/pak_fire/models/emitters` | 1 | 0.00 MB | .tik×1 |
+| `docs/proposals/smokefire_2026-11-24/volsmoke/pak_fire/scripts` | 1 | 0.00 MB | .shader×1 |
+| `docs/proposals/smokefire_2026-11-24/volsmoke/pak_m18fix/models/fx` | 1 | 0.00 MB | .txt×1 |
+| `docs/proposals/smokefire_2026-11-24/volsmoke/pak_src/models/emitters` | 6 | 0.01 MB | .tik×6 |
 | `docs/proposals/smokefire_2026-11-24/volsmoke/pak_src/scripts` | 1 | 0.00 MB | .shader×1 |
-| `docs/proposals/smokefire_2026-11-24/volsmoke/tools` | 24 | 0.05 MB | .json×19, .py×2, .sh×2, .scr×1 |
+| `docs/proposals/smokefire_2026-11-24/volsmoke/tools` | 39 | 0.07 MB | .json×28, .sh×7, .py×3, .scr×1 |
 | `docs/proposals/snowfx_2026-11-04` | 4 | 0.26 MB | .jpg×4 |
 | `docs/proposals/snowfx_2026-11-04/billow` | 9 | 0.92 MB | .jpg×9 |
 | `docs/proposals/sp3camp_2026-11-08` | 8 | 0.12 MB | .py×7, .json×1 |
@@ -3828,7 +3835,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/public/fixes` | 11 | 1.53 MB | .md×11 |
 | `docs/reference` | 4 | 0.07 MB | .md×3, .txt×1 |
 | `docs/screenshots` | 110 | 111.39 MB | .jpg×79, .gif×31 |
-| `docs/tools` | 307 | 6.99 MB | .py×236, .json×25, .tsv×25, .txt×11 |
+| `docs/tools` | 309 | 7.01 MB | .py×238, .json×25, .tsv×25, .txt×11 |
 | `docs/tools/assets` | 4 | 0.10 MB | .urc×1, .json×1, .txt×1, .png×1 |
 | `docs/tools/assets/finish_src` | 8 | 2.79 MB | .png×4, .npy×3, .json×1 |
 | `docs/tools/assets/fixes` | 1 | 0.10 MB | .json×1 |
@@ -3916,9 +3923,17 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/tools/assets/fx/pak/models/emitters` | 39 | 0.06 MB | .tik×39 |
 | `docs/tools/assets/fx/pak/models/fx` | 26 | 0.05 MB | .tik×26 |
 | `docs/tools/assets/fx/pak/scripts` | 1 | 0.01 MB | .shader×1 |
+| `docs/tools/assets/fx/pak_fire/models/emitters` | 32 | 0.10 MB | .tik×32 |
+| `docs/tools/assets/fx/pak_fire/scripts` | 1 | 0.02 MB | .shader×1 |
+| `docs/tools/assets/fx/pak_fire/textures/coop_fx/ea` | 197 | 13.71 MB | .tga×197 |
+| `docs/tools/assets/fx/pak_p1/models/emitters` | 11 | 0.02 MB | .tik×11 |
 | `docs/tools/assets/fx/pak_p1/models/fx` | 3 | 0.01 MB | .txt×3 |
-| `docs/tools/assets/fx/pak_p1/scripts` | 5 | 0.01 MB | .shader×4, .txt×1 |
-| `docs/tools/assets/fx/pak_p1/textures/coop_fx/fx` | 84 | 18.10 MB | .png×80, .tga×4 |
+| `docs/tools/assets/fx/pak_p1/scripts` | 6 | 0.02 MB | .shader×5, .txt×1 |
+| `docs/tools/assets/fx/pak_p1/textures/coop_fx/fx` | 132 | 26.88 MB | .png×128, .tga×4 |
+| `docs/tools/assets/fx/pak_p2/models/emitters` | 1 | 0.00 MB | .tik×1 |
+| `docs/tools/assets/fx/pak_p2/models/fx/coop2` | 8 | 0.02 MB | .tik×8 |
+| `docs/tools/assets/fx/pak_p2/scripts` | 2 | 0.02 MB | .shader×2 |
+| `docs/tools/assets/fx/pak_p2/textures/coop_fx/fx2` | 390 | 23.92 MB | .png×390 |
 | `docs/tools/assets/loadart` | 7 | 3.48 MB | .jpg×7 |
 | `docs/tools/assets/tileart` | 272 | 20.05 MB | .jpg×272 |
 | `docs/tools/assets/weapon_detail_src` | 9 | 10.53 MB | .jpg×8, .json×1 |
@@ -3979,12 +3994,12 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/tools/assets/wpnfix/textures/models/weapons/coop_bren` | 2 | 0.85 MB | .jpg×2 |
 | `docs/tools/assets/wpnfix/textures/models/weapons/coop_fg42hd` | 1 | 0.56 MB | .jpg×1 |
 | `docs/tools/assets/wpnfix/textures/models/weapons/coop_panzerfaust` | 1 | 0.86 MB | .jpg×1 |
-| `docs/tools/byoaudit` | 9 | 0.09 MB | .py×8, .md×1 |
-| `docs/tools/ea` | 84 | 1.08 MB | .py×74, .json×9, .md×1 |
+| `docs/tools/byoaudit` | 18 | 0.52 MB | .py×14, .json×3, .md×1 |
+| `docs/tools/ea` | 84 | 1.11 MB | .py×74, .json×9, .md×1 |
 | `docs/tools/ea/hd` | 10 | 4.04 MB | .jpg×9, .txt×1 |
 | `docs/tools/engrave` | 11 | 0.10 MB | .py×11 |
 | `docs/tools/engrave/qa` | 7 | 0.04 MB | .py×4, .json×3 |
-| `docs/tools/frontline` | 62 | 1.00 MB | .py×52, .json×7, .sh×1, .txt×1 |
+| `docs/tools/frontline` | 63 | 1.07 MB | .py×53, .json×7, .sh×1, .txt×1 |
 | `docs/tools/frontline/hd` | 16 | 10.46 MB | .jpg×14, .txt×1, .json×1 |
 | `docs/tools/harness_cbt` | 1 | 0.00 MB | .c×1 |
 | `docs/tools/hzm_lodfog_selftest` | 3 | 0.01 MB | .bat×1, .c×1, .py×1 |
@@ -4261,7 +4276,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-eng-snipers2/misc/cmake` | 1 | 0.01 MB | .cmake×1 |
 | `hzm-eng-snipers2/misc/linux` | 4 | 0.00 MB | .in×3, .xml×1 |
 | `hzm-eng-snipers2/misc/setup/windows/app` | 4 | 0.01 MB | .wxs×2, .wixproj×1, .wxl×1 |
-| `hzm-mohaa-coop-mod` | 73 | 9771.73 MB | .pk3×34, .txt×12, .jpg×10, .cfg×5 |
+| `hzm-mohaa-coop-mod` | 74 | 9771.37 MB | .pk3×35, .txt×12, .jpg×10, .cfg×5 |
 | `hzm-mohaa-coop-mod/__MACOSX/models` | 1 | 0.00 MB | .ds_store×1 |
 | `hzm-mohaa-coop-mod/__MACOSX/models/player` | 1 | 0.00 MB | .ds_store×1 |
 | `hzm-mohaa-coop-mod/__MACOSX/scripts` | 1 | 0.00 MB | .ds_store×1 |
@@ -4311,9 +4326,9 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/_terrain_pack/textures/mohtest` | 4 | 6.29 MB | .dds×4 |
 | `hzm-mohaa-coop-mod/_terrain_pack/textures/wilderness` | 13 | 24.29 MB | .dds×13 |
 | `hzm-mohaa-coop-mod/alienx` | 3 | 0.08 MB | .scr×3 |
-| `hzm-mohaa-coop-mod/anim` | 25 | 0.19 MB | .scr×25 |
+| `hzm-mohaa-coop-mod/anim` | 27 | 0.21 MB | .scr×27 |
 | `hzm-mohaa-coop-mod/cmpatch` | 6 | 0.01 MB | .txt×6 |
-| `hzm-mohaa-coop-mod/coop_mod` | 277 | 8.69 MB | .scr×269, .st×3, .txt×3, .cfg×2 |
+| `hzm-mohaa-coop-mod/coop_mod` | 283 | 8.77 MB | .scr×275, .st×3, .txt×3, .cfg×2 |
 | `hzm-mohaa-coop-mod/coop_mod/alias` | 2 | 0.03 MB | .cfg×1, .scr×1 |
 | `hzm-mohaa-coop-mod/coop_mod/bp` | 5 | 0.03 MB | .dat×5 |
 | `hzm-mohaa-coop-mod/coop_mod/cache` | 1 | 0.00 MB | .scr×1 |
@@ -4335,7 +4350,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/htr` | 12 | 0.10 MB | .scr×12 |
 | `hzm-mohaa-coop-mod/hzm_preload` | 1 | 0.00 MB | .txt×1 |
 | `hzm-mohaa-coop-mod/maintt` | 1 | 0.00 MB | .cfg×1 |
-| `hzm-mohaa-coop-mod/maps` | 138 | 100.18 MB | .scr×127, .bsp×9, .pth×2 |
+| `hzm-mohaa-coop-mod/maps` | 138 | 100.22 MB | .scr×127, .bsp×9, .pth×2 |
 | `hzm-mohaa-coop-mod/maps/briefing` | 14 | 0.09 MB | .scr×14 |
 | `hzm-mohaa-coop-mod/maps/cov` | 220 | 0.97 MB | .scr×220 |
 | `hzm-mohaa-coop-mod/maps/dm` | 9 | 0.01 MB | .scr×9 |
@@ -4474,8 +4489,9 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/models/weapons/30calportable` | 3 | 0.16 MB | .skd×2, .skc×1 |
 | `hzm-mohaa-coop-mod/models/weapons/KAR98` | 3 | 0.18 MB | .skd×2, .skc×1 |
 | `hzm-mohaa-coop-mod/models/weapons/Thompson` | 2 | 0.17 MB | .skd×1, .skc×1 |
-| `hzm-mohaa-coop-mod/models/weapons/byo` | 37 | 0.02 MB | .tik×37 |
-| `hzm-mohaa-coop-mod/models/weapons/byo/body` | 37 | 0.43 MB | .txt×37 |
+| `hzm-mohaa-coop-mod/models/weapons/byo` | 38 | 0.02 MB | .tik×38 |
+| `hzm-mohaa-coop-mod/models/weapons/byo/body` | 38 | 0.44 MB | .txt×38 |
+| `hzm-mohaa-coop-mod/models/weapons/byo/setup` | 38 | 0.02 MB | .txt×38 |
 | `hzm-mohaa-coop-mod/models/weapons/carbine` | 2 | 0.02 MB | .skc×2 |
 | `hzm-mohaa-coop-mod/models/weapons/coop_bar1918` | 5 | 0.38 MB | .skc×3, .skd×2 |
 | `hzm-mohaa-coop-mod/models/weapons/coop_c96` | 3 | 0.21 MB | .skc×2, .skd×1 |
@@ -4875,8 +4891,8 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/textures/sprites` | 5 | 0.14 MB | .tga×5 |
 | `hzm-mohaa-coop-mod/textures/wilderness` | 2 | 3.72 MB | .jpg×2 |
 | `hzm-mohaa-coop-mod/ubermode` | 6 | 0.15 MB | .scr×6 |
-| `hzm-mohaa-coop-mod/ubersound` | 27 | 7.23 MB | .scr×27 |
-| `hzm-mohaa-coop-mod/ui` | 300 | 3.78 MB | .urc×225, .cfg×59, .inc×8, .txt×5 |
+| `hzm-mohaa-coop-mod/ubersound` | 28 | 7.23 MB | .scr×28 |
+| `hzm-mohaa-coop-mod/ui` | 301 | 3.79 MB | .urc×226, .cfg×59, .inc×8, .txt×5 |
 | `hzm-mohaa-coop-mod/ui/coop_fov` | 33 | 0.01 MB | .cfg×31, .bat×2 |
 | `hzm-mohaa-coop-mod/ui/coop_menumusic` | 25 | 0.01 MB | .cfg×25 |
 | `hzm-mohaa-coop-mod/ui/coop_mp_record` | 79 | 0.01 MB | .cfg×79 |
@@ -4894,7 +4910,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/ui/loadout/skin` | 136 | 0.17 MB | .cfg×136 |
 | `hzm-mohaa-coop-mod/ui/proto` | 11 | 0.14 MB | .urc×6, .cfg×3, .inc×2 |
 | `hzm-mohaa-coop-mod/ui/wpnview` | 1,667 | 3.67 MB | .cfg×1667 |
-| `manifests` | 170 | 3.18 MB | .json×170 |
+| `manifests` | 171 | 3.21 MB | .json×171 |
 | `map_entities` | 92 | 10.22 MB | .txt×88, .md×4 |
 | `mohaa-coop-dev_soak` | 25 | 30.64 MB | .log×24, .json×1 |
 | `mohaa-coop-dev_soak_val` | 1 | 0.40 MB | .log×1 |
@@ -5337,17 +5353,17 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `public_servers/_superseded_lobby_patch/srv1` | 1 | 0.06 MB | .scr×1 |
 | `public_servers/_superseded_lobby_patch/srv1_hudtest` | 1 | 0.06 MB | .scr×1 |
 | `public_servers/_superseded_lobby_patch/srv2` | 1 | 0.06 MB | .scr×1 |
-| `public_servers/srv1/maintt` | 4 | 4.06 MB | .log×2, .pid×1, .cfg×1 |
+| `public_servers/srv1/maintt` | 4 | 5.82 MB | .log×2, .pid×1, .cfg×1 |
 | `public_servers/srv1/maintt/coop_freeze` | 3 | 0.01 MB | .txt×3 |
 | `public_servers/srv1/maintt/coop_mod/save` | 20 | 0.01 MB | .dat×20 |
 | `public_servers/srv1/maintt/maps` | 4 | 0.58 MB | .pth×2, .scr×2 |
 | `public_servers/srv1/maintt/maps/e3l4` | 1 | 0.02 MB | .scr×1 |
-| `public_servers/srv2/maintt` | 4 | 4.07 MB | .log×2, .pid×1, .cfg×1 |
+| `public_servers/srv2/maintt` | 4 | 5.84 MB | .log×2, .pid×1, .cfg×1 |
 | `public_servers/srv2/maintt/coop_freeze` | 3 | 0.01 MB | .txt×3 |
 | `public_servers/srv2/maintt/coop_mod/save` | 11 | 0.01 MB | .dat×11 |
 | `public_servers/srv2/maintt/maps` | 3 | 0.26 MB | .scr×2, .pth×1 |
 | `public_servers/srv2/maintt/maps/e3l4` | 1 | 0.02 MB | .scr×1 |
-| `public_servers/srv3/maintt` | 5 | 4.07 MB | .log×2, .pid×1, .cfg×1, .trilogy_bak×1 |
+| `public_servers/srv3/maintt` | 5 | 5.84 MB | .log×2, .pid×1, .cfg×1, .trilogy_bak×1 |
 | `public_servers/srv3/maintt/coop_freeze` | 2 | 0.01 MB | .txt×2 |
 | `public_servers/srv3/maintt/maps` | 3 | 0.31 MB | .scr×2, .pth×1 |
 | `public_servers/srv3/maintt/maps/e3l4` | 1 | 0.02 MB | .scr×1 |
@@ -5518,6 +5534,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `symbols/1.10.9` | 12 | 50.66 MB | .map×6, .pdb×6 |
 | `symbols/1.10.90` | 12 | 60.91 MB | .map×6, .pdb×6 |
 | `symbols/1.10.91` | 12 | 60.93 MB | .map×6, .pdb×6 |
+| `symbols/1.10.92` | 12 | 60.93 MB | .map×6, .pdb×6 |
 | `symbols/1.7.2` | 2 | 8.45 MB | .pdb×2 |
 | `symbols/1.7.3` | 2 | 8.45 MB | .pdb×2 |
 | `symbols/1.7.4` | 12 | 48.59 MB | .map×6, .pdb×6 |
@@ -5552,7 +5569,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 |---|---:|---:|---|
 | `ai_ab_test.ps1` | 78 | 3.9 KB | ai_ab_test.ps1 - controlled A/B for the dynamic-AI layer. |
 | `autotest_rcon.py` | 79 | 2.7 KB | !/usr/bin/env python3 |
-| `build.ps1` | 738 | 58.6 KB | (every player re-downloads it). Same as $env:HZM_ALLOW_TEX_PAK_CHANGE = '1', which also works through |
+| `build.ps1` | 757 | 60.6 KB | (every player re-downloads it). Same as $env:HZM_ALLOW_TEX_PAK_CHANGE = '1', which also works through |
 | `flconvert.py` | 0 | 0.0 KB |  |
 | `launch_2player_m2l2a.ps1` | 216 | 11.1 KB | MOH Coop Trilogy - 2-player STEALTH test launcher (m2l2a) |
 | `launch_2player_test.ps1` | 78 | 3.7 KB | MOH Coop Trilogy - 2-player local test launcher |
@@ -5561,7 +5578,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `maptest_monitor.ps1` | 22 | 0.9 KB |  |
 | `maptest_watchdog.ps1` | 323 | 12.7 KB | Launches the game via launch_openmohaa_breakthrough.exe. |
 | `new_generic_human_extracted.tik` | 2,241 | 73.9 KB |  |
-| `publish_release.ps1` | 629 | 42.0 KB | Design: _research/auto_update.md section 6. |
+| `publish_release.ps1` | 643 | 43.2 KB | Design: _research/auto_update.md section 6. |
 | `resume_publish.ps1` | 157 | 8.5 KB | MOH Coop Trilogy - resume an interrupted publish (draft release with partial assets) |
 | `spawn_clicker.ps1` | 163 | 7.1 KB | Watches qconsole.log for ^~^~^ MAPTEST_LOADED, then left-clicks the center of |
 | `spawn_clicker_2player.ps1` | 283 | 11.6 KB | spawn_clicker_2player.ps1 |
@@ -10652,56 +10669,109 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `sm_sess.py` | 162 | 5.5 KB |  |
 | `smlib.py` | 40 | 2.0 KB | test-only: server_rules.cfg zeroes the latched bot cap on every coop start; let ONE engine bot join as a seco… |
 
-### `docs/proposals/smokefire_2026-11-24/test/` — 1 source files
+### `docs/proposals/smokefire_2026-11-24/burning/tools/` — 2 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
+| `burn_p0_pak.py` | 350 | 12.4 KB |  |
+| `burn_p1_testpak.py` | 50 | 2.1 KB |  |
+
+### `docs/proposals/smokefire_2026-11-24/proto/coop_mod/` — 2 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `firespread.scr` | 654 | 26.7 KB | coop_mod/firespread.scr |
+| `wind.scr` | 53 | 2.1 KB | coop_mod/wind.scr |
+
+### `docs/proposals/smokefire_2026-11-24/test/` — 2 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `fxab_p2.cfg` | 22 | 1.6 KB | Smoke & fire Phase 2 - 5-minute test (TEST KIT ONLY - never shipped). PLAN.md Phase 2 design P2-F. |
 | `fxab_tour.cfg` | 16 | 1.2 KB | Smoke & fire Phase 0 - 5-minute test (TEST KIT ONLY - never shipped). |
 
-### `docs/proposals/smokefire_2026-11-24/test/global/` — 1 source files
+### `docs/proposals/smokefire_2026-11-24/test/global/` — 2 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
+| `fxab_p2.scr` | 34 | 1.7 KB | Smoke & fire Phase 2 A/B tour (TEST KIT ONLY - never shipped). Started by F9 (fxab_p2.cfg). |
 | `fxab_tour.scr` | 57 | 2.2 KB | Smoke & fire A/B tour (TEST KIT ONLY - never shipped). Spawns each Phase 0 effect 420 units in front of the |
 
-### `docs/proposals/smokefire_2026-11-24/tools/` — 9 source files
+### `docs/proposals/smokefire_2026-11-24/tools/` — 26 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
+| `ab_round.sh` | 20 | 0.9 KB | !/bin/bash |
+| `ea_add_decoded.py` | 55 | 2.3 KB |  |
 | `fb_to_layer.py` | 37 | 2.8 KB |  |
+| `fire_ab_stats.py` | 115 | 5.0 KB |  |
+| `fire_motion_stats.py` | 106 | 4.8 KB |  |
 | `flipbook.py` | 114 | 6.5 KB |  |
+| `fs_fuelscan.py` | 97 | 4.6 KB |  |
+| `fs_roofscan.py` | 101 | 4.1 KB |  |
+| `fs_testpak.py` | 41 | 2.4 KB | the COMMITTED file: the working tree carries other sessions' in-flight hooks (fs5: an uncommitted |
+| `gen_eafire_tex.py` | 334 | 16.9 KB |  |
+| `gen_eafire_tiks.py` | 487 | 25.9 KB |  |
+| `gen_fs_fire.py` | 79 | 4.6 KB | variant -> flame alpha x, flame scale x, flame spawnrate x, light radius by stage |
+| `gen_p2_tex.py` | 93 | 3.6 KB |  |
+| `gen_p2_tiks.py` | 262 | 14.7 KB | class table. sizes in tik `scale` units (fireball card 256 u at scale 1; flash 256 u; ring 256 u; dust / soot… |
 | `gen_remap.py` | 43 | 3.2 KB | new shader: (frames set, world size u, play fps, replaces) |
 | `gen_scorch.py` | 83 | 4.0 KB |  |
-| `gen_smokegren.py` | 162 | 6.9 KB |  |
-| `mk_smoke.py` | 280 | 14.4 KB |  |
+| `gen_smokegren.py` | 176 | 8.5 KB |  |
+| `mk_flametongue.py` | 165 | 7.2 KB |  |
+| `mk_smoke.py` | 296 | 15.9 KB |  |
+| `p2_fireball.py` | 128 | 7.4 KB |  |
+| `p2_testpak.py` | 163 | 8.8 KB |  |
 | `sf_compare.py` | 83 | 4.0 KB |  |
-| `sf_queue.py` | 84 | 4.2 KB |  |
-| `sf_run.py` | 276 | 14.0 KB |  |
+| `sf_demo_video.py` | 122 | 6.6 KB |  |
+| `sf_queue.py` | 86 | 4.3 KB |  |
+| `sf_run.py` | 410 | 20.9 KB |  |
+| `sf_sbs.py` | 61 | 2.7 KB |  |
 
-### `docs/proposals/smokefire_2026-11-24/volsmoke/pak_src/models/emitters/` — 4 source files
+### `docs/proposals/smokefire_2026-11-24/volsmoke/pak_fire/models/emitters/` — 1 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `coop_fs_smoke.tik` | 41 | 0.7 KB |  |
+
+### `docs/proposals/smokefire_2026-11-24/volsmoke/pak_fire/scripts/` — 1 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `zz_volsmoke_firesmoke.shader` | 13 | 0.5 KB |  |
+
+### `docs/proposals/smokefire_2026-11-24/volsmoke/pak_src/models/emitters/` — 6 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
 | `hzm_volbank.tik` | 53 | 0.6 KB |  |
 | `hzm_volfire.tik` | 127 | 2.2 KB |  |
 | `hzm_volm18.tik` | 40 | 0.6 KB |  |
+| `hzm_volm18r.tik` | 40 | 0.6 KB |  |
+| `hzm_volnebel.tik` | 40 | 0.6 KB |  |
 | `hzm_volwreck.tik` | 118 | 1.9 KB |  |
 
 ### `docs/proposals/smokefire_2026-11-24/volsmoke/pak_src/scripts/` — 1 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
-| `hzm_volsmoke_test.shader` | 65 | 2.1 KB |  |
+| `hzm_volsmoke_test.shader` | 79 | 2.6 KB |  |
 
-### `docs/proposals/smokefire_2026-11-24/volsmoke/tools/` — 5 source files
+### `docs/proposals/smokefire_2026-11-24/volsmoke/tools/` — 11 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
-| `vs_cam.scr` | 47 | 2.1 KB | vs_run.py test overlay (private client only) - camera + emitter spawner driven by cvars (from sf_run.py's ove… |
+| `vs_cam.scr` | 49 | 2.2 KB | vs_run.py test overlay (private client only) - camera + emitter spawner driven by cvars (from sf_run.py's ove… |
 | `vs_compose.py` | 84 | 3.5 KB |  |
-| `vs_run.py` | 211 | 10.1 KB |  |
+| `vs_compose2.py` | 64 | 2.2 KB |  |
+| `vs_run.py` | 212 | 10.2 KB |  |
 | `vs_slot.sh` | 30 | 1.5 KB | !/bin/sh |
 | `vs_slot2.sh` | 30 | 1.5 KB | !/bin/sh |
+| `vs_slot3.sh` | 30 | 1.5 KB | !/bin/sh |
+| `vs_slot4.sh` | 30 | 1.5 KB | !/bin/sh |
+| `vs_slot5.sh` | 30 | 1.5 KB | !/bin/sh |
+| `vs_slot6.sh` | 30 | 1.5 KB | !/bin/sh |
+| `vs_slot7.sh` | 30 | 1.5 KB | !/bin/sh |
 
 ### `docs/proposals/sp3camp_2026-11-08/` — 7 source files
 
@@ -11077,7 +11147,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `contact.py` | 27 | 1.5 KB |  |
 | `wpnview_run.py` | 300 | 14.6 KB | [2026-11-08] the user: test on the 34" ULTRAWIDE (3440x1440). Picked by RESOLUTION, never by name or the prim… |
 
-### `docs/tools/` — 241 source files
+### `docs/tools/` — 243 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -11141,7 +11211,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `fix_dds_shadowing.py` | 189 | 7.2 KB | coding: utf-8 |
 | `fix_skin_case.py` | 69 | 3.6 KB |  |
 | `fix_vo_pools.py` | 440 | 20.4 KB | !/usr/bin/env python |
-| `fx_coverage.py` | 365 | 18.8 KB | !/usr/bin/env python3 |
+| `fx_coverage.py` | 392 | 20.9 KB | !/usr/bin/env python3 |
 | `gen_admin_menu.py` | 96 | 4.3 KB | !/usr/bin/env python3 |
 | `gen_aircraft_envelope.py` | 101 | 4.3 KB | !/usr/bin/env python3 |
 | `gen_alarm_points.py` | 178 | 6.9 KB | !/usr/bin/env python |
@@ -11161,6 +11231,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `gen_boreshade.py` | 169 | 7.2 KB | coding: utf-8 |
 | `gen_bot_flanks.py` | 80 | 3.6 KB | !/usr/bin/env python3 |
 | `gen_breakfoam.py` | 279 | 11.9 KB | coding: utf-8 |
+| `gen_burn_pak.py` | 326 | 13.2 KB |  |
+| `gen_burn_screams.py` | 139 | 6.6 KB |  |
 | `gen_caustic.py` | 31 | 1.8 KB | coding: utf-8 |
 | `gen_chatter_pools.py` | 198 | 10.3 KB | !/usr/bin/env python |
 | `gen_clip_art.py` | 116 | 5.7 KB |  |
@@ -11178,7 +11250,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `gen_cybersnd_maps.py` | 118 | 5.0 KB | !/usr/bin/env python3 |
 | `gen_daily_orders.py` | 546 | 39.1 KB | gen_daily_orders.py - HZM Daily Orders (v1.10.63, user 2026-11-03 "Build daily as approved"). |
 | `gen_debrief2.py` | 967 | 46.6 KB | !/usr/bin/env python3 |
-| `gen_disc_stubs.py` | 376 | 20.0 KB |  |
+| `gen_disc_stubs.py` | 388 | 21.0 KB |  |
 | `gen_east_lift.py` | 157 | 7.2 KB | !/usr/bin/env python3 |
 | `gen_emote_icons.py` | 324 | 11.0 KB | !/usr/bin/env python |
 | `gen_emotes.py` | 400 | 20.1 KB | !/usr/bin/env python |
@@ -11189,7 +11261,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `gen_flvo_pools.py` | 146 | 7.2 KB | !/usr/bin/env python |
 | `gen_fog_profiles.py` | 140 | 5.0 KB | !/usr/bin/env python3 |
 | `gen_fueltank_clip.py` | 208 | 9.8 KB |  |
-| `gen_fx_pak.py` | 286 | 15.1 KB | !/usr/bin/env python3 |
+| `gen_fx_pak.py` | 285 | 14.9 KB | !/usr/bin/env python3 |
 | `gen_glove_ui.py` | 182 | 7.3 KB | !/usr/bin/env python3 |
 | `gen_glove_views.py` | 192 | 7.0 KB | !/usr/bin/env python3 |
 | `gen_gloves.py` | 235 | 10.5 KB | !/usr/bin/env python3 |
@@ -11264,7 +11336,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `gfx_live_audit.py` | 1,066 | 50.8 KB | !/usr/bin/env python |
 | `glsl_glslang.py` | 96 | 4.4 KB | !/usr/bin/env python |
 | `glsl_variant_lint.py` | 1,224 | 60.9 KB | !/usr/bin/env python |
-| `harness_guard.py` | 429 | 33.6 KB | !/usr/bin/env python3 |
+| `harness_guard.py` | 436 | 33.9 KB | !/usr/bin/env python3 |
 | `harness_turn.py` | 94 | 3.5 KB |  |
 | `harness_window.py` | 1,166 | 57.3 KB | !/usr/bin/env python3 |
 | `heat_compare.py` | 111 | 4.6 KB | !/usr/bin/env python3 |
@@ -11947,14 +12019,100 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 |---|---:|---:|---|
 | `coop_fx.shader` | 106 | 8.5 KB |  |
 
-### `docs/tools/assets/fx/pak_p1/scripts/` — 4 source files
+### `docs/tools/assets/fx/pak_fire/models/emitters/` — 32 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `coop_burn_limb.tik` | 113 | 2.3 KB |  |
+| `coop_burn_torso.tik` | 173 | 3.9 KB |  |
+| `coop_fire_beam.tik` | 66 | 1.2 KB |  |
+| `coop_fire_l.tik` | 177 | 4.0 KB |  |
+| `coop_fire_m.tik` | 174 | 3.7 KB |  |
+| `coop_fire_s.tik` | 174 | 3.7 KB |  |
+| `coop_fs_fire_l.tik` | 177 | 4.0 KB |  |
+| `coop_fs_fire_l_in.tik` | 177 | 4.0 KB |  |
+| `coop_fs_fire_l_in_nl.tik` | 170 | 3.8 KB |  |
+| `coop_fs_fire_l_nl.tik` | 170 | 3.8 KB |  |
+| `coop_fs_fire_m.tik` | 174 | 3.8 KB |  |
+| `coop_fs_fire_m_in.tik` | 174 | 3.8 KB |  |
+| `coop_fs_fire_m_in_nl.tik` | 167 | 3.6 KB |  |
+| `coop_fs_fire_m_nl.tik` | 167 | 3.6 KB |  |
+| `coop_wreck.tik` | 195 | 4.3 KB |  |
+| `coop_wreck_lo.tik` | 188 | 4.2 KB |  |
+| `fancyfire.tik` | 171 | 3.6 KB |  |
+| `fire.tik` | 170 | 3.6 KB |  |
+| `fireandsmoke.tik` | 172 | 3.7 KB |  |
+| `firefill.tik` | 171 | 3.6 KB |  |
+| `firegood.tik` | 171 | 3.6 KB |  |
+| `firesmoke.tik` | 62 | 1.1 KB |  |
+| `inferno.tik` | 147 | 3.1 KB |  |
+| `norbigstacksmoke.tik` | 63 | 1.1 KB |  |
+| `residual_fire.tik` | 171 | 3.7 KB |  |
+| `t2l4_fire.tik` | 171 | 3.7 KB |  |
+| `tehao_Fire.tik` | 172 | 3.7 KB |  |
+| `tehao_cheapFire.tik` | 170 | 3.6 KB |  |
+| `tehao_fireSmoke.tik` | 62 | 1.1 KB |  |
+| `tehao_fireSmoke_long.tik` | 62 | 1.1 KB |  |
+| `tehao_fireSmoke_superlong.tik` | 62 | 1.1 KB |  |
+| `tehao_thickSmoke.tik` | 62 | 1.1 KB |  |
+
+### `docs/tools/assets/fx/pak_fire/scripts/` — 1 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `coop_fx_eafire.shader` | 357 | 20.7 KB |  |
+
+### `docs/tools/assets/fx/pak_p1/models/emitters/` — 11 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `coop_fs_fire_l.tik` | 107 | 1.9 KB |  |
+| `coop_fs_fire_l_in.tik` | 107 | 1.9 KB |  |
+| `coop_fs_fire_l_in_nl.tik` | 100 | 1.8 KB |  |
+| `coop_fs_fire_l_nl.tik` | 100 | 1.8 KB |  |
+| `coop_fs_fire_m.tik` | 107 | 1.9 KB |  |
+| `coop_fs_fire_m_in.tik` | 107 | 1.9 KB |  |
+| `coop_fs_fire_m_in_nl.tik` | 100 | 1.7 KB |  |
+| `coop_fs_fire_m_nl.tik` | 100 | 1.7 KB |  |
+| `coop_fs_smoke.tik` | 41 | 0.7 KB |  |
+| `coop_fs_smoke_in.tik` | 43 | 1.0 KB |  |
+| `coop_fs_smoke_m.tik` | 43 | 0.9 KB |  |
+
+### `docs/tools/assets/fx/pak_p1/scripts/` — 5 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
 | `coop_fx_p1.shader` | 46 | 0.7 KB |  |
-| `coop_fx_p1_flip.shader` | 29 | 3.0 KB |  |
-| `coop_fx_p1_grenades.shader` | 41 | 2.3 KB |  |
+| `coop_fx_p1_fire.shader` | 43 | 1.9 KB |  |
+| `coop_fx_p1_flip.shader` | 43 | 4.7 KB |  |
+| `coop_fx_p1_grenades.shader` | 41 | 2.2 KB |  |
 | `coop_fx_p1_remap.shader` | 72 | 5.8 KB |  |
+
+### `docs/tools/assets/fx/pak_p2/models/emitters/` — 1 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `coop2_wreck.tik` | 151 | 2.5 KB |  |
+
+### `docs/tools/assets/fx/pak_p2/models/fx/coop2/` — 8 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `bazookaexp_base.tik` | 172 | 2.9 KB |  |
+| `blast_air.tik` | 115 | 1.8 KB |  |
+| `cookoff.tik` | 123 | 2.0 KB |  |
+| `grenexp_base.tik` | 172 | 2.9 KB |  |
+| `grenexp_snow.tik` | 172 | 2.9 KB |  |
+| `heavyshellexp_base.tik` | 189 | 3.2 KB |  |
+| `tankexp_base.tik` | 189 | 3.2 KB |  |
+| `vehdeath.tik` | 277 | 4.8 KB |  |
+
+### `docs/tools/assets/fx/pak_p2/scripts/` — 2 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `coop_fx_p2.shader` | 74 | 2.5 KB |  |
+| `coop_fx_p2_flip.shader` | 197 | 14.4 KB |  |
 
 ### `docs/tools/assets/wpnfix/models/projectiles/` — 2 source files
 
@@ -12231,16 +12389,22 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_newguns.shader` | 43 | 1.5 KB |  |
 | `coop_wpnfix.shader` | 23 | 0.9 KB |  |
 
-### `docs/tools/byoaudit/` — 8 source files
+### `docs/tools/byoaudit/` — 14 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
+| `absence_gate.py` | 396 | 21.5 KB | !/usr/bin/env python3 |
 | `aiaudit.py` | 148 | 7.5 KB | !/usr/bin/env python3 |
 | `byoclient.py` | 262 | 12.2 KB | !/usr/bin/env python3 |
+| `drawaudit.py` | 607 | 32.3 KB | !/usr/bin/env python3 |
 | `geoaudit.py` | 423 | 20.9 KB | !/usr/bin/env python3 |
-| `mapgeo.py` | 401 | 17.0 KB | !/usr/bin/env python3 |
+| `mapgeo.py` | 439 | 19.2 KB | !/usr/bin/env python3 |
 | `perchcheck.py` | 197 | 9.2 KB | !/usr/bin/env python3 |
 | `progwalk.py` | 223 | 10.6 KB | !/usr/bin/env python3 |
+| `shotaudit.py` | 251 | 11.4 KB | !/usr/bin/env python3 |
+| `spawnaudit.py` | 178 | 9.5 KB | !/usr/bin/env python3 |
+| `stepaudit.py` | 268 | 11.3 KB | !/usr/bin/env python3 |
+| `stepsim.py` | 212 | 7.2 KB |  |
 | `visaudit.py` | 133 | 5.6 KB | !/usr/bin/env python3 |
 | `walkshots.py` | 113 | 5.3 KB | !/usr/bin/env python3 |
 
@@ -12260,7 +12424,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `ea_wait_done.py` | 13 | 0.7 KB | !/usr/bin/env python3 |
 | `ea_xsh2png.py` | 32 | 1.4 KB | !/usr/bin/env python3 |
 | `eaanim.py` | 184 | 8.5 KB | !/usr/bin/env python3 |
-| `eaanimconv.py` | 527 | 32.5 KB | !/usr/bin/env python3 |
+| `eaanimconv.py` | 646 | 40.4 KB | !/usr/bin/env python3 |
 | `eacdb.py` | 48 | 1.8 KB | !/usr/bin/env python3 |
 | `eachar.py` | 961 | 50.8 KB | !/usr/bin/env python3 |
 | `eacharup.py` | 131 | 5.9 KB | !/usr/bin/env python3 |
@@ -12273,29 +12437,29 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `eaelf.py` | 88 | 3.4 KB | !/usr/bin/env python3 |
 | `eaents.py` | 97 | 4.0 KB | !/usr/bin/env python3 |
 | `eafidelity.py` | 136 | 7.3 KB | !/usr/bin/env python3 |
-| `eafx.py` | 630 | 30.7 KB |  |
+| `eafx.py` | 637 | 31.4 KB |  |
 | `eaguns.py` | 672 | 43.1 KB |  |
 | `eairrad.py` | 89 | 4.1 KB | !/usr/bin/env python3 |
 | `eamovies.py` | 86 | 4.4 KB | !/usr/bin/env python3 |
 | `eamusic.py` | 115 | 5.0 KB | !/usr/bin/env python3 |
 | `eanav.py` | 573 | 27.1 KB | !/usr/bin/env python3 |
-| `eapack.py` | 802 | 42.6 KB | !/usr/bin/env python3 |
-| `eaprops.py` | 788 | 38.9 KB | !/usr/bin/env python3 |
+| `eapack.py` | 883 | 47.7 KB | !/usr/bin/env python3 |
+| `eaprops.py` | 918 | 46.8 KB | !/usr/bin/env python3 |
 | `eapropsup.py` | 153 | 6.8 KB | !/usr/bin/env python3 |
 | `eartc.py` | 99 | 4.6 KB | !/usr/bin/env python3 |
-| `easettle.py` | 328 | 13.1 KB | !/usr/bin/env python3 |
+| `easettle.py` | 336 | 13.4 KB | !/usr/bin/env python3 |
 | `easkin.py` | 134 | 7.4 KB | !/usr/bin/env python3 |
 | `easky.py` | 606 | 33.0 KB |  |
 | `easob.py` | 292 | 14.5 KB | !/usr/bin/env python3 |
 | `eastrings.py` | 43 | 1.5 KB | !/usr/bin/env python3 |
-| `eavm.py` | 1,046 | 53.5 KB | !/usr/bin/env python3 |
+| `eavm.py` | 1,049 | 53.7 KB | !/usr/bin/env python3 |
 | `eavoice.py` | 56 | 2.1 KB | !/usr/bin/env python3 |
 | `eazones.py` | 223 | 11.3 KB | !/usr/bin/env python3 |
 | `fl_gates.py` | 136 | 5.0 KB | !/usr/bin/env python3 |
 | `flaudio.py` | 96 | 3.6 KB | !/usr/bin/env python3 |
 | `flbsp.py` | 538 | 28.5 KB | !/usr/bin/env python3 |
 | `flcliff.py` | 97 | 4.5 KB | !/usr/bin/env python3 |
-| `flconvert.py` | 2,632 | 171.6 KB | !/usr/bin/env python3 |
+| `flconvert.py` | 2,659 | 174.9 KB | !/usr/bin/env python3 |
 | `flcoop2.py` | 190 | 9.7 KB | !/usr/bin/env python3 |
 | `flcore.py` | 190 | 8.2 KB | !/usr/bin/env python3 |
 | `flgeom.py` | 117 | 4.7 KB | !/usr/bin/env python3 |
@@ -12348,7 +12512,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `click_run.py` | 217 | 11.4 KB |  |
 | `list_unanchored.py` | 32 | 1.3 KB |  |
 
-### `docs/tools/frontline/` — 53 source files
+### `docs/tools/frontline/` — 54 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -12358,26 +12522,26 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `fl_gates.py` | 136 | 5.0 KB | !/usr/bin/env python3 |
 | `flanim.py` | 182 | 10.3 KB | !/usr/bin/env python3 |
 | `flanimconv.py` | 278 | 15.0 KB | !/usr/bin/env python3 |
-| `flaudio.py` | 524 | 24.0 KB | !/usr/bin/env python3 |
+| `flaudio.py` | 585 | 27.5 KB | !/usr/bin/env python3 |
 | `flbsp.py` | 464 | 23.2 KB | !/usr/bin/env python3 |
-| `flchar.py` | 830 | 41.5 KB | !/usr/bin/env python3 |
+| `flchar.py` | 835 | 42.0 KB | !/usr/bin/env python3 |
 | `flcharup.py` | 149 | 7.5 KB | !/usr/bin/env python3 |
 | `flclear.py` | 585 | 29.4 KB | !/usr/bin/env python3 |
 | `flcliff.py` | 145 | 7.0 KB | !/usr/bin/env python3 |
-| `flconvert.py` | 1,640 | 100.2 KB | !/usr/bin/env python3 |
+| `flconvert.py` | 1,731 | 106.3 KB | !/usr/bin/env python3 |
 | `flcoop2.py` | 131 | 6.7 KB | !/usr/bin/env python3 |
-| `flcore.py` | 255 | 11.9 KB | !/usr/bin/env python3 |
+| `flcore.py` | 271 | 12.7 KB | !/usr/bin/env python3 |
 | `flcover.py` | 231 | 12.2 KB | !/usr/bin/env python3 |
 | `flfidelity.py` | 98 | 4.6 KB | !/usr/bin/env python3 |
 | `flfit.py` | 95 | 4.6 KB | !/usr/bin/env python3 |
 | `flgeom.py` | 117 | 4.7 KB | !/usr/bin/env python3 |
 | `flgif.py` | 89 | 4.8 KB | !/usr/bin/env python3 |
 | `flglass.py` | 287 | 14.3 KB | !/usr/bin/env python3 |
-| `flgunfit.py` | 669 | 35.9 KB |  |
+| `flgunfit.py` | 745 | 41.3 KB |  |
 | `flgungeo.py` | 171 | 7.5 KB |  |
 | `flgunrows.py` | 39 | 1.7 KB |  |
-| `flguns.py` | 197 | 9.1 KB |  |
-| `flgunsight.py` | 248 | 11.2 KB |  |
+| `flguns.py` | 239 | 11.7 KB |  |
+| `flgunsight.py` | 404 | 19.7 KB |  |
 | `flgunskc14.py` | 264 | 8.5 KB |  |
 | `flgunskd.py` | 234 | 9.3 KB | SKD reading |
 | `flgunup.py` | 133 | 7.6 KB | texture (lower-case file name) -> [(x0, y0, x1, y1)] fractions: stamped legends, selector markings |
@@ -12385,10 +12549,11 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `flharness.py` | 290 | 13.7 KB | !/usr/bin/env python3 |
 | `flhd.py` | 219 | 10.9 KB | !/usr/bin/env python3 |
 | `flmovies.py` | 93 | 4.7 KB | !/usr/bin/env python3 |
-| `flpack.py` | 1,606 | 91.7 KB | !/usr/bin/env python3 |
+| `flnavlink.py` | 264 | 12.1 KB | !/usr/bin/env python3 |
+| `flpack.py` | 1,784 | 101.8 KB | !/usr/bin/env python3 |
 | `flpfx.py` | 268 | 14.9 KB | !/usr/bin/env python3 |
 | `flpit.py` | 164 | 7.9 KB |  |
-| `flprops.py` | 483 | 25.6 KB | !/usr/bin/env python3 |
+| `flprops.py` | 614 | 33.3 KB | !/usr/bin/env python3 |
 | `flpropsup.py` | 128 | 6.3 KB | !/usr/bin/env python3 |
 | `flroutes.py` | 237 | 11.9 KB | !/usr/bin/env python3 |
 | `flscene.py` | 297 | 16.4 KB | !/usr/bin/env python3 |
@@ -15712,7 +15877,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 |---|---:|---:|---|
 | `autoexec.cfg` | 1,972 | 149.4 KB | HZM Extended Coop Mod |
 | `coop.cfg` | 3 | 0.1 KB | DEVELOPER CONFIG FILE |
-| `coop_defaults.cfg` | 841 | 59.5 KB | HZM Coop - CURATED OPTION DEFAULTS (GENERATED: scratchpad/split_options_persist.py) |
+| `coop_defaults.cfg` | 855 | 60.6 KB | HZM Coop - CURATED OPTION DEFAULTS (GENERATED: scratchpad/split_options_persist.py) |
 | `net_cl.cfg` | 18 | 1.2 KB | HZM Coop recommended CLIENT settings. |
 | `net_sv.cfg` | 21 | 1.2 KB | HZM Coop recommended SERVER settings. |
 
@@ -15789,14 +15954,14 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `basebuild.scr` | 1,964 | 68.5 KB | Notes: The base build script will work on any map, and will need player input... |
 | `hud.scr` | 82 | 3.6 KB |  |
 
-### `hzm-mohaa-coop-mod/anim/` — 25 source files
+### `hzm-mohaa-coop-mod/anim/` — 27 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
 | `aim.scr` | 177 | 4.3 KB | Aim script - causes the character to aim its current weapon. Right now it requires |
-| `attack.scr` | 2,094 | 59.4 KB | Attack |
-| `cornerleft.scr` | 292 | 9.8 KB | CornerLeft.scr |
-| `cornerright.scr` | 295 | 9.9 KB | Cornerright.scr |
+| `attack.scr` | 2,096 | 59.6 KB | Attack |
+| `cornerleft.scr` | 295 | 10.1 KB | CornerLeft.scr |
+| `cornerright.scr` | 298 | 10.2 KB | Cornerright.scr |
 | `disguise_accept.scr` | 71 | 3.0 KB | disguise_accept.scr |
 | `disguise_deny.scr` | 81 | 3.5 KB | disguise_deny.scr |
 | `disguise_enemy.scr` | 59 | 2.6 KB | disguise_enemy.scr |
@@ -15806,20 +15971,22 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `disguise_wait.scr` | 53 | 2.0 KB | disguise_wait.scr |
 | `dog_attack.scr` | 34 | 1.2 KB | Dog Attack |
 | `dog_killed.scr` | 28 | 0.9 KB | println "killed.scr" |
+| `ea_cover.scr` | 194 | 8.6 KB | ea_cover.scr - [eatactic 2026-11-24] the Dying Breath (EA disc 1_11) cover point, on the original's own clips. |
 | `grenademartyr.scr` | 31 | 0.9 KB | Grenade martyr |
+| `idle.scr` | 72 | 2.2 KB | HZM coop [sqcover 2026-11-24] extracted from main/Pak0.pk3 to add one branch: a squadmate holding a low-cover… |
 | `killed.scr` | 583 | 13.4 KB | println "killed.scr" |
 | `mg42_idle.scr` | 80 | 3.5 KB | [dbfix 2026-11-15] a Their Dying Breath gunner in the disc's own model plays the disc's own MG crew animations |
 | `mg42_shoot.scr` | 32 | 1.3 KB | [dbfix 2026-11-15] a Their Dying Breath gunner in the disc's own model: the disc's fire beat of the aim cell… |
 | `motionblend.scr` | 254 | 7.0 KB | [HZM 2026-11-17] a dog never takes the human blend: runto_inopen / runto_casual send a dog (type_idle dog_idl… |
-| `overattack.scr` | 168 | 5.6 KB | HZM coop [2026-07-23]: extracted from main/Pak0.pk3 to add NULL-self guards. The over-cover attack loop |
+| `overattack.scr` | 171 | 6.1 KB | HZM coop [2026-07-23]: extracted from main/Pak0.pk3 to add NULL-self guards. The over-cover attack loop |
 | `pain.scr` | 529 | 11.6 KB | PainStand |
-| `reload.scr` | 518 | 17.5 KB | Reload.scr |
+| `reload.scr` | 531 | 18.2 KB | Reload.scr |
 | `runto_casual.scr` | 100 | 2.7 KB | HZM coop [2026-08-06] extracted from maintt/pak1.pk3 (bug-1490), same fix as anim/runto_inopen.scr: |
 | `runto_inopen.scr` | 122 | 3.9 KB | HZM coop [2026-08-06] extracted from maintt/pak1.pk3 (bug-1490) to add a dog branch. Retail's own |
-| `shoot.scr` | 270 | 7.2 KB | Shoot |
+| `shoot.scr` | 277 | 7.6 KB | Shoot |
 | `stand.scr` | 441 | 10.6 KB | HZM coop [2026-11-23] extracted from maintt/pak1.pk3 (bug-11461) to add a dog branch, as runto_inopen.scr (bu… |
 
-### `hzm-mohaa-coop-mod/coop_mod/` — 274 source files
+### `hzm-mohaa-coop-mod/coop_mod/` — 280 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -15830,7 +15997,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `aiaudit.scr` | 77 | 3.4 KB | HZM coop - AI AUDIT (dev only, cvar coop_aiaudit 1). Logs every audited actor's state every 2 s as one |
 | `aibehav.scr` | 242 | 11.7 KB | aibehav.scr - HZM coop ENEMY-BEHAVIOR TRACKER (2026-07-23) |
 | `aicombat.scr` | 119 | 5.0 KB | aicombat.scr - HZM coop AUTOMATED COMBAT DRIVER (2026-07-23) |
-| `aihandler.scr` | 2,232 | 127.3 KB | [200] Smithy - this script is called every time an actor enters the world by exec it on their tiki (via share… |
+| `aihandler.scr` | 2,234 | 127.4 KB | [200] Smithy - this script is called every time an actor enters the world by exec it on their tiki (via share… |
 | `aimaneuver.scr` | 293 | 16.8 KB | aimaneuver.scr - HZM coop COMBAT MANEUVER layer (2026-07-23) |
 | `aircraft.scr` | 1,567 | 65.1 KB | coop_mod/aircraft.scr |
 | `aircraft_envelope.scr` | 603 | 13.2 KB | GENERATED by docs/tools/gen_aircraft_envelope.py from the retail BSPs + docs/tools/fog_profiles.tsv. |
@@ -15838,7 +16005,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `aivoice.scr` | 527 | 25.8 KB | HZM coop - SITUATIONAL AI VOICE (user report 2026-07-28: "make the dialogue more logical, |
 | `alarm.scr` | 610 | 25.1 KB | alarm.scr - HZM coop ALARM STATE (2026-10-15, docs/proposals/alarm_counterattack_2026-10-15) |
 | `alarmpoints.scr` | 358 | 10.7 KB | alarmpoints.scr - GENERATED by docs/tools/gen_alarm_points.py from docs/tools/alarm_points.json. Do not edit… |
-| `alarmsnipers.scr` | 491 | 21.9 KB | alarmsnipers.scr - ALARM SNIPERS (2026-10-18, docs/proposals/alarm_snipers_2026-10-18) |
+| `alarmsnipers.scr` | 492 | 22.0 KB | alarmsnipers.scr - ALARM SNIPERS (2026-10-18, docs/proposals/alarm_snipers_2026-10-18) |
 | `alarmsnipers_spots.scr` | 197 | 5.9 KB | alarmsnipers_spots.scr - GENERATED by docs/tools/gen_sniper_spots.py from docs/tools/sniper_spots.json. Do no… |
 | `alarmveh.scr` | 1,044 | 43.7 KB | coop_mod/alarmveh.scr - ALARM VEHICLE ARRIVAL (docs/proposals/alarm_halftrack_2026-10-18/FEASIBILITY.md) |
 | `alarmveh_routes.scr` | 133 | 4.7 KB | alarmveh_routes.scr - GENERATED by docs/tools/gen_alarm_vehicle_routes.py from docs/tools/alarm_vehicle_route… |
@@ -15850,7 +16017,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `barricade_data.scr` | 363 | 14.9 KB | barricade_data.scr - GENERATED by docs/tools/gen_barricade.py from each map's own collision. Do not hand-edit: |
 | `bests.scr` | 209 | 8.8 KB | BESTS.SCR - PERSONAL BESTS (v1.10.73; the MP room's NOTICES board, 4th notice; ui/coop_pb.urc). |
 | `bests_table.scr` | 114 | 3.7 KB | bests_table.scr - GENERATED by docs/proposals/leaderboard_2026-11-10/gen_bests.py. DO NOT EDIT. |
-| `blastreact.scr` | 246 | 11.4 KB | [user 2026-10-26] BLAST REACTION FOR LIVE AI (axis and allies). |
+| `blastreact.scr` | 247 | 11.5 KB | [user 2026-10-26] BLAST REACTION FOR LIVE AI (axis and allies). |
 | `blueprint.scr` | 566 | 22.9 KB | HZM coop - BLUEPRINT / PLAYER STRUCTURES (build-mode extension) |
 | `bt_playerTank.scr` | 36 | 1.6 KB | chrissstrahl - Exit Tank Script for BT-Coop |
 | `buildmode.scr` | 1,103 | 63.0 KB | HZM Coop - BUILD MODE (dev tool). Full docs: _research/build_mode.md |
@@ -15858,13 +16025,14 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `buildmode_catalog.scr` | 2,296 | 155.8 KB | HZM Coop - BUILD MODE model catalog (DATA ONLY). Generated from main/mainta/maintt Pak*.pk3 |
 | `buildmode_sounds.scr` | 369 | 18.5 KB | HZM Coop - BUILD MODE : placeable SOUND EMITTERS (catalog + SOUND-mode control bus). |
 | `bunker.scr` | 948 | 46.1 KB | HZM coop - COMPOSED STRUCTURES v2 (build-mode geometry construction kit) |
+| `burning.scr` | 540 | 21.3 KB | coop_mod/burning.scr |
 | `bust.scr` | 1,589 | 88.4 KB | HZM COOP - PHASE C: THE BUST LOOP (m2l2a stealth) |
 | `butler.scr` | 498 | 18.9 KB | created by chrissstrahl on 2019.09.12 |
 | `byo_campaign.scr` | 109 | 4.3 KB | GENERATED by docs/proposals/sp3camp_2026-11-08/make_ng3campaigns.py from missions.json - do not hand-edit. |
 | `cannonThink.scr` | 147 | 4.8 KB | This kind of function is used over and over again, so have it isolated for erference that it can be reused |
 | `carrier.scr` | 20 | 1.5 KB | carrier.scr - [bug-3360/bug-3416] the ONLY place the engine command coop_carrier is written. |
 | `carry.scr` | 235 | 10.9 KB | carry.scr - a LOST defend zone makes the NEXT mission's reinforcements heavier (2026-10-18, alarmplace-next) |
-| `challenges.scr` | 4,465 | 277.9 KB | [user, earlier ask, found by the audit sweep 2026-09-02] challenge targets capped at 750. |
+| `challenges.scr` | 4,469 | 278.2 KB | [user, earlier ask, found by the audit sweep 2026-09-02] challenge targets capped at 750. |
 | `chrono.scr` | 260 | 13.8 KB | HZM Coop - CHRONOLOGICAL CAMPAIGN [chrono 2026-11-08] |
 | `collectible.scr` | 427 | 21.7 KB | HZM coop - HIDDEN BLUEPRINT COLLECTIBLES |
 | `coop_counter.scr` | 1,103 | 51.2 KB | coop_counter.scr - HZM coop FINAL COUNTER-ATTACK (2026-10-15, docs/proposals/alarm_counterattack_2026-10-15) |
@@ -15887,7 +16055,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `corpsebudget.scr` | 153 | 6.2 KB | [2026-10-11, bug-3483] HZM coop - BODY AND GORE BUDGET. Opt-in per map (the two Omaha maps thread it); every |
 | `cosorder.scr` | 68 | 3.0 KB | GENERATED by docs/tools/gen_armory_cos.py - DO NOT EDIT BY HAND |
 | `cosring_gen.scr` | 213 | 7.8 KB | GENERATED by docs/tools/gen_armory_cos.py - DO NOT EDIT BY HAND |
-| `cover.scr` | 365 | 16.6 KB | [user 2026-08-11] NO DEPLOYABLES WHILE DISGUISED. Building a sandbag nest or dropping an |
+| `cover.scr` | 500 | 22.0 KB | [user 2026-08-11] NO DEPLOYABLES WHILE DISGUISED. Building a sandbag nest or dropping an |
 | `covwalk.scr` | 282 | 14.5 KB | COVERAGE WALK - trilogy sweep layer 3. [user 2026-08-05] |
 | `custom_items.scr` | 37 | 1.6 KB | [200] Smithy - used for spawning any script built custom items we want |
 | `cutscene.scr` | 167 | 7.6 KB | HZM coop - SHARED CUTSCENE LOCK (bug-4094) |
@@ -15904,12 +16072,16 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `devprobe.scr` | 147 | 7.1 KB | DEV PROBE - "who is that actor, right now?" |
 | `director.scr` | 228 | 10.6 KB | [user 2026-07-17] REACTIVE DIFFICULTY DIRECTOR - Phase 1 (plan: _research/director_dda_plan.md). |
 | `discallies.scr` | 34 | 2.1 KB | HZM coop - allied soldier balance for the converted disc missions (Frontline / Rising Sun / European Assault). |
-| `discbot.scr` | 1,383 | 58.0 KB | HZM coop - discbot: DEV-ONLY playthrough bot for the bring-your-own-disc missions |
+| `discbot.scr` | 1,404 | 58.2 KB | HZM coop - discbot: DEV-ONLY playthrough bot for the bring-your-own-disc missions |
 | `disccheckpoint.scr` | 717 | 28.6 KB | HZM coop - DISC CHECKPOINTS: solid, safe respawn points that follow the mission for the bring-your-own-disc |
-| `discscale.scr` | 740 | 30.1 KB | HZM coop - player-count enemy scaling for the converted disc missions (Sealed Orders coop_fl_1_1, Their |
+| `discnav.scr` | 43 | 1.9 KB | discnav.scr - [sogate2 2026-11-29] the own-disc missions' navpoint nets (converter flnavlink.net_lines, fl_le… |
+| `discscale.scr` | 744 | 30.4 KB | HZM coop - player-count enemy scaling for the converted disc missions (Sealed Orders coop_fl_1_1, Their |
 | `duststorm.scr` | 855 | 41.9 KB | HZM coop - DUST STORM ROLL-IN [user 2026-09-26, bug-2963] |
 | `e1l4alarm.scr` | 76 | 3.3 KB | coop_mod/e1l4alarm.scr |
 | `eadawn.scr` | 272 | 12.2 KB | HZM coop - NIGHT TO DAWN for the converted European Assault night level Their Dying Breath (coop_ea_1_11). |
+| `eataceng.scr` | 13 | 0.8 KB | eataceng.scr - [eatactic 2026-11-24] eatactic.scr's calls into the game.dll command only the eatactic engine… |
+| `eataceng2.scr` | 30 | 1.4 KB | eataceng2.scr - [eatactic round 2, 2026-11-24] the calls into the game.dll commands only the second eatactic… |
+| `eatactic.scr` | 461 | 21.7 KB | eatactic.scr - [eatactic 2026-11-24] the Dying Breath (EA disc 1_11) soldiers fight the way the original's own |
 | `emotes.scr` | 290 | 13.9 KB | emotes.scr - the Tab wheel's EMOTES page, server side (v1.10.62/63) |
 | `emotes_gen.scr` | 284 | 10.9 KB | GENERATED by docs/tools/gen_emotes.py BEGIN - DO NOT EDIT BY HAND |
 | `emotes_seek.scr` | 18 | 0.9 KB | emotes_seek.scr - the one call that needs the emotes-seek game.dll (v1.10.63) |
@@ -15930,7 +16102,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `flchatter.scr` | 337 | 16.2 KB | HZM coop - FRONTLINE BATTLE CHATTER (user-approved VO expansion, 2026-07-13). |
 | `flmusic.scr` | 457 | 21.8 KB | [311] HZM coop - FRONTLINE SCORE LAYER (Phase 1: stingers + war-ambience beds). |
 | `fogmode.scr` | 486 | 24.7 KB | HZM coop - FOG / DARKNESS MODE [user 08-02] |
-| `fxwreck.scr` | 110 | 4.0 KB | coop_mod/fxwreck.scr |
+| `fxwreck.scr` | 115 | 4.6 KB | coop_mod/fxwreck.scr |
 | `gen_sr_stamp.scr` | 5 | 0.2 KB | GENERATED by docs/tools/gen_service_record.py - deployed-truth stamp. DO NOT EDIT. |
 | `gloves.scr` | 206 | 10.7 KB | HZM coop - ARMORY GLOVES [user 2026-08-23, bug-2080] |
 | `gurgle.scr` | 140 | 7.1 KB | HZM coop - subtle WET BLEED-OUT GURGLE near a fresh corpse. |
@@ -15941,7 +16113,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `holdout.scr` | 762 | 32.3 KB | HOLDOUT - checkpoint wave-defence gametype [user 2026-08-04] |
 | `hudresend.scr` | 105 | 4.9 KB | hudresend.scr - make a one-shot ihuddraw teardown STICK on a remote client |
 | `indoor_maps.scr` | 16 | 0.7 KB | GENERATED by docs/tools/gen_indoor_maps.py from the retail BSPs + officer_positions.scr. |
-| `itemhandler.scr` | 4,173 | 223.0 KB | [200] Smithy - this script is called every time an item enters the world by exec it on their tiki |
+| `itemhandler.scr` | 4,195 | 224.0 KB | [200] Smithy - this script is called every time an item enters the world by exec it on their tiki |
 | `joincard.scr` | 159 | 7.6 KB | joincard.scr - JOIN CARD [user 2026-11-08, v1.10.64] |
 | `joincard_table.scr` | 537 | 28.1 KB | joincard_table.scr - GENERATED by docs/tools/gen_joincard.py from docs/tools/joincard_titles.tsv. DO NOT EDIT. |
 | `keyitems.scr` | 168 | 9.2 KB | [306] HZM coop - KEY MISSION ITEMS can never be permanently lost |
@@ -15959,9 +16131,9 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `lobbybrief.scr` | 472 | 17.5 KB | GENERATED by docs/tools/gen_lobby_briefs.py - do not edit by hand. [lobbyall 2026-10-19] |
 | `lobbyui.scr` | 311 | 13.5 KB | [304] CLICKABLE LOBBY UI - a mouse cursor + button framework for the live |
 | `loot.scr` | 162 | 7.5 KB | loot.scr - HZM coop USE-TO-LOOT, the loot table [user 2026-10-05] |
-| `m3l3_nebel.scr` | 652 | 26.3 KB | coop_mod/m3l3_nebel.scr - M3L3 NEBELWERFER FIGHT, HARDER BUT FAIR (user 2026-10-19: "the MGs don't seem to wo… |
+| `m3l3_nebel.scr` | 653 | 26.4 KB | coop_mod/m3l3_nebel.scr - M3L3 NEBELWERFER FIGHT, HARDER BUT FAIR (user 2026-10-19: "the MGs don't seem to wo… |
 | `m4l3_precache.scr` | 157 | 6.0 KB |  |
-| `main.scr` | 2,504 | 128.5 KB | VERSION 1.0 started by chrissstrahl on 2018.06.28 |
+| `main.scr` | 2,511 | 126.9 KB | VERSION 1.0 started by chrissstrahl on 2018.06.28 |
 | `mapgrade.scr` | 60 | 3.2 KB | HZM coop - PER-MAP COLOUR GRADE (server side). |
 | `maplist.scr` | 119 | 3.9 KB | [201] Smithy - used to populate the coop_mapsList array to check for next/previous map (and any other future… |
 | `maptest.scr` | 268 | 11.8 KB | HZM Coop - Map Rotation Auto-Tester |
@@ -16045,12 +16217,12 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `objx2.scr` | 601 | 26.4 KB | objx2.scr - HZM coop EXTRA MISSION OBJECTIVES, part 2 (objectives2-next, 2026-10-20; docs/proposals/objective… |
 | `objx_m2l2c.scr` | 2,147 | 97.1 KB | objx_m2l2c.scr - m2l2c "Cover Blown" FINALE objectives (user 2026-10-25, branch m2l2c-objectives) |
 | `objx_points.scr` | 10 | 0.5 KB | objx_points.scr - GENERATED by docs/tools/gen_objx.py from docs/tools/objx_points.json. Do not edit by hand. |
-| `officer.scr` | 6,511 | 318.3 KB | Officer Boss + Radio Station |
+| `officer.scr` | 6,568 | 321.5 KB | Officer Boss + Radio Station |
 | `officer_positions.scr` | 677 | 38.2 KB | coop_officer_positions.scr |
 | `painbreath.scr` | 81 | 4.0 KB | HZM coop - WOUNDED BREATHING. |
 | `panzerfaust.scr` | 19 | 1.4 KB | [newguns 2026-11-09] The Panzerfaust 60 is single-shot and disposable (docs/proposals/newguns_2026-11-09). |
-| `paradrop.scr` | 1,165 | 54.6 KB | Allied Paradrop System |
-| `parasquad.scr` | 3,196 | 137.6 KB | parasquad.scr - HZM coop PARATROOPER SQUAD BRAIN (2026-10-04) |
+| `paradrop.scr` | 1,175 | 55.2 KB | Allied Paradrop System |
+| `parasquad.scr` | 3,201 | 138.0 KB | parasquad.scr - HZM coop PARATROOPER SQUAD BRAIN (2026-10-04) |
 | `parasquad_gun.scr` | 44 | 1.9 KB | parasquad_gun.scr - the paratroopers' .30 cal: the TurretGun keys that exist only in game.dll 1.10.22 and |
 | `player.scr` | 2,042 | 111.0 KB | started by chrissstrahl on 2020.10.16 ([202]) |
 | `player.st` | 18 | 0.4 KB |  |
@@ -16073,7 +16245,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `spawnlocations.scr` | 3,736 | 176.5 KB | [200] chrissstrahl - fixed using unfiltred mapname (using now level.coop_mapname) |
 | `spcampaign.scr` | 61 | 3.7 KB | HZM Coop - SINGLE-PLAYER CAMPAIGN PROGRESS [sp3camp 2026-11-08, bug-10616] |
 | `spcampaign_table.scr` | 21 | 1.3 KB | GENERATED by docs/proposals/sp3camp_2026-11-08/make_ng3campaigns.py from missions.json - do not hand-edit. |
-| `squadcmd.scr` | 1,857 | 81.0 KB | squadcmd.scr - HZM coop SQUAD COMMANDS (user-approved 2026-11-15, "All") |
+| `sqeng.scr` | 36 | 1.7 KB | sqeng.scr - the squad commands' calls into game.dll commands that only the sqcover-eng build has |
+| `squadcmd.scr` | 2,239 | 99.1 KB | squadcmd.scr - HZM coop SQUAD COMMANDS (user-approved 2026-11-15, "All") |
 | `start_server.cfg` | 64 | 4.7 KB | used cfg to start server, executed from within game menu coop_start.urc |
 | `stormlight.scr` | 456 | 17.9 KB | HZM coop - STORM DARKNESS [user 2026-09-28] (docs/proposals/storm_darkness_2026-09-28/plan.md section 1) |
 | `stow_m2l2a.scr` | 281 | 12.4 KB | stow_m2l2a.scr - HZM coop, m2l2a (U-boat pens) [user 2026-10-28] |
@@ -16095,7 +16268,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `weather.scr` | 641 | 37.2 KB | HZM coop - WEATHER (v2): coop now drives the NATIVE SP trilogy weather system (global/weather.scr) so |
 | `wounded.scr` | 610 | 33.2 KB | [user 2026-07-17] WOUNDED GERMAN LIMP-AWAY. |
 | `wxextreme.scr` | 772 | 38.0 KB | HZM coop - BLIZZARD / TORRENTIAL DOWNPOUR: the extreme weather tier [user 2026-10-12] |
-| `xp.scr` | 2,556 | 128.4 KB | [302] HZM XP SYSTEM - Phase 1 (tracking + persistence + end-of-map debrief + own-rank HUD) |
+| `xp.scr` | 2,558 | 128.6 KB | [302] HZM XP SYSTEM - Phase 1 (tracking + persistence + end-of-map debrief + own-rank HUD) |
 | `zonefx.scr` | 213 | 8.7 KB | HZM coop - AREA ZONES (server side): per-player bloom and sound mix by the area a player stands in. |
 
 ### `hzm-mohaa-coop-mod/coop_mod/alias/` — 2 source files
@@ -16316,7 +16489,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `obj.scr` | 19 | 1.3 KB | HZM coop - override of the base-game global/obj.scr. |
 | `objectives.scr` | 778 | 30.6 KB | add / modify an objective in the list |
 | `old_friendly.scr` | 2,552 | 75.6 KB | [202] chrissstrahl |
-| `pain.scr` | 68 | 4.1 KB | [200] Smithy - modified original file. Engine calls this every time an actor feels pain |
+| `pain.scr` | 71 | 4.3 KB | [200] Smithy - modified original file. Engine calls this every time an actor feels pain |
 | `parade.scr` | 1,050 | 32.9 KB | Parades: |
 | `reanimator.scr` | 523 | 15.0 KB | chrissstrahl - modified for coop again in version 2.00 added NULL and NIL check for cloneing |
 | `runto.scr` | 2 | 0.1 KB |  |
@@ -16329,7 +16502,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `stickybomb.scr` | 178 | 5.5 KB | [user 08-02] SHIPPED BY THE COOP MOD ON PURPOSE - do not delete. |
 | `turret.scr` | 780 | 21.8 KB | [204] chrissstrahl |
 | `vehicles_thinkers.scr` | 1,986 | 64.5 KB | chrissstrahl - this shitt is here to correct the false offset that is happening in mp after first use or if n… |
-| `weapon.scr` | 393 | 11.3 KB | [200] Smithy - this script is called by the engine whenever a weapon is given to an actor |
+| `weapon.scr` | 401 | 12.0 KB | [200] Smithy - this script is called by the engine whenever a weapon is given to an actor |
 | `weather.scr` | 701 | 20.4 KB | local.weatherroof local.weatherwindow local.weatherin local.weatherout local.weatherflash local.weathertreewi… |
 | `welder.scr` | 110 | 2.5 KB |  |
 | `wrenching.scr` | 117 | 3.1 KB | chrissstrahl - make sure they don't get stuck in a loop |
@@ -16374,11 +16547,11 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `co_lobby6.scr` | 64 | 2.7 KB | LEVEL: co_lobby6.bsp (a copy of m2l1.bsp, axis AI stripped - same geometry as co_lobby5) |
 | `co_lobby7.scr` | 54 | 2.6 KB | LEVEL: co_lobby7.bsp (a copy of m2l2c.bsp) |
 | `co_lobby8.scr` | 246 | 9.3 KB | LEVEL: co_lobby8.bsp (a copy of e1l4.bsp - Breakthrough "Bizerte Harbor") |
-| `coop_ea_1_11.scr` | 7,717 | 372.3 KB | HZM coop - European Assault: "coop_ea_1_11" THEIR DYING BREATH (MOH European Assault RUS1, Gorodishche near |
+| `coop_ea_1_11.scr` | 7,957 | 385.5 KB | HZM coop - European Assault: "coop_ea_1_11" THEIR DYING BREATH (MOH European Assault RUS1, Gorodishche near |
 | `coop_ea_1_11_head.scr` | 14 | 0.7 KB | [2026-11-17] the per-actor head-look reach (game.dll event headlooklimit <yaw> <notorso>, engine dbhead-eng)… |
 | `coop_ea_1_11_seat.scr` | 15 | 0.8 KB | [dbfix 2026-11-15] the per-actor turret seat (game.dll event turretseat <back> <down>, engine 9f5b0846) kept… |
-| `coop_fl_1_1.scr` | 7,699 | 367.6 KB | HZM coop - Frontline pilot: "coop_fl_1_1" (MOH Frontline level 1_1, St. Mathieu, 17 Aug 1944). |
-| `coop_fl_1_3.scr` | 4,044 | 182.9 KB | HZM coop - Frontline: "coop_fl_1_3" ANCHOR & ANVIL (MOH Frontline level 1_3, Lorient, 18 Aug 1944, 0500 hrs). |
+| `coop_fl_1_1.scr` | 8,057 | 387.2 KB | HZM coop - Frontline pilot: "coop_fl_1_1" (MOH Frontline level 1_1, St. Mathieu, 17 Aug 1944). |
+| `coop_fl_1_3.scr` | 4,129 | 188.7 KB | HZM coop - Frontline: "coop_fl_1_3" ANCHOR & ANVIL (MOH Frontline level 1_3, Lorient, 18 Aug 1944, 0500 hrs). |
 | `e1l1.scr` | 755 | 23.9 KB | This stuff in hacks.scr now |
 | `e1l1_precache.scr` | 95 | 4.0 KB | Stripped 92 global-duplicate cache lines (2026-06-23) |
 | `e1l2.scr` | 401 | 16.2 KB | chrissstrahl - relevant stuff |
@@ -16446,7 +16619,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `m5l2a_precache.scr` | 117 | 3.9 KB | once the game starts |
 | `m5l2b.scr` | 749 | 31.0 KB | TANK DRIVE 2 |
 | `m5l2b_precache.scr` | 124 | 4.1 KB | once the game starts |
-| `m5l3.scr` | 2,190 | 61.3 KB | Mackey was here, and even made the bsp for this level, wow! |
+| `m5l3.scr` | 2,223 | 63.1 KB | Mackey was here, and even made the bsp for this level, wow! |
 | `m5l3_precache.scr` | 124 | 4.3 KB |  |
 | `m6l1a.scr` | 188 | 7.9 KB | SNOWY FOREST |
 | `m6l1a_precache.scr` | 98 | 3.4 KB |  |
@@ -18956,7 +19129,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `welrod_chrome.tik` | 254 | 7.5 KB |  |
 | `welrod_gold.tik` | 254 | 7.5 KB |  |
 
-### `hzm-mohaa-coop-mod/models/weapons/byo/` — 37 source files
+### `hzm-mohaa-coop-mod/models/weapons/byo/` — 38 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -18974,6 +19147,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `g43_fl.tik` | 17 | 0.6 KB |  |
 | `garand_scoped_ea.tik` | 18 | 0.7 KB |  |
 | `kar98_ea.tik` | 16 | 0.5 KB |  |
+| `kar98_fl.tik` | 16 | 0.5 KB |  |
 | `m1_garand_ea.tik` | 18 | 0.6 KB |  |
 | `m1_garand_fl.tik` | 18 | 0.6 KB |  |
 | `m2frag_grenade_sp_start_ea.tik` | 12 | 0.5 KB |  |
@@ -19146,7 +19320,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `messagetrig_print.scr` | 70 | 1.9 KB | displays text in the center of the screen |
 | `victory_podium.scr` | 583 | 22.5 KB | This script spawns 3 crates for creating a 1st, 2nd, 3rd place podium for those with the highest kills in the… |
 
-### `hzm-mohaa-coop-mod/ubersound/` — 27 source files
+### `hzm-mohaa-coop-mod/ubersound/` — 28 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -19155,6 +19329,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_atrain.scr` | 25 | 2.9 KB | HZM coop [advtrain 2026-11-10] ADVANCED TRAINING (m4l0, coop_advTraining 1): the radio instructor of the basi… |
 | `coop_audio.scr` | 695 | 68.1 KB | HZM coop - AUDIO ENHANCEMENT SUITE aliases (any ubersound/*.scr is auto-registered). |
 | `coop_buildsounds.scr` | 68 | 7.0 KB | HZM coop - BUILD MODE placeable SOUND EMITTERS catalog aliases. |
+| `coop_burn.scr` | 12 | 1.5 KB | HZM coop - burning soldiers' screams (coop_mod/burning.scr plays snd_coop_burn_scream; random member by prefi… |
 | `coop_chatter.scr` | 792 | 100.8 KB | GENERATED by docs/tools/gen_chatter_pools.py - DO NOT EDIT. |
 | `coop_deathvox.scr` | 512 | 66.5 KB | HZM coop - 'Death Sounds Reborn' varied death voices (converted .ogg -> .wav, 22050 mono). |
 | `coop_eadisc.scr` | 4 | 0.4 KB | HZM coop - provisional stand-ins for disc-mission sounds whose own samples are not converted yet |
@@ -19171,14 +19346,14 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_pain.scr` | 97 | 10.0 KB | HZM coop [user 2026-08-21] PLAYER PAIN + DEATH VOICE - the whole pool, on every map. |
 | `coop_paintiers.scr` | 50 | 5.9 KB | HZM coop - SEVERITY-TIERED PLAYER PAIN. GENERATED by docs/tools/gen_pain_tiers.py. |
 | `coop_pickup.scr` | 59 | 8.5 KB | GENERATED by docs/proposals/normguns_2026-11-03/gen_coop_pickup.py - every weapon pickup alias a weapon .tik… |
-| `coop_squadvox.scr` | 61 | 11.3 KB | HZM coop - squad command voice lines (coop_mod/squadcmd.scr::sqVoice). Stock trilogy takes only, by path: |
+| `coop_squadvox.scr` | 66 | 12.5 KB | HZM coop - squad command voice lines (coop_mod/squadcmd.scr::sqVoice). Stock trilogy takes only, by path: |
 | `coop_taunt.scr` | 56 | 8.7 KB | GENERATED by docs/tools/gen_flvo_pools.py from docs/tools/vo_curation.tsv - DO NOT EDIT. |
 | `coop_vehsounds.scr` | 50 | 6.2 KB | HZM coop - halftrack (sdkfz) engine sounds on the maps the vanilla aliases skip. [v1.10.61] user 2026-11-02: |
 | `coop_wounded.scr` | 17 | 1.3 KB | HZM coop - WOUNDED BREATHING aliases (coop_mod/wounded.scr). |
 | `uberdialog.scr` | 42,284 | 6036.6 KB | UBERDIALOG |
 | `ubersound.scr` | 5,722 | 621.5 KB | start chrissstrahl - fix sound issue |
 
-### `hzm-mohaa-coop-mod/ui/` — 286 source files
+### `hzm-mohaa-coop-mod/ui/` — 287 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -19238,6 +19413,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coopMomMenuExample.urc` | 276 | 5.4 KB |  |
 | `coop_armory_snd.cfg` | 5 | 0.4 KB | HZM coop [armory change sound 2026-11-22]: played by every Armory CHANGE (equip, finish, disc variant, MP wea… |
 | `coop_byodisc.urc` | 415 | 8.2 KB |  |
+| `coop_byojoin.urc` | 202 | 4.3 KB |  |
 | `coop_chronoresume.urc` | 175 | 3.8 KB |  |
 | `coop_controls.urc` | 335 | 6.7 KB |  |
 | `coop_custom.urc` | 1,117 | 18.9 KB |  |

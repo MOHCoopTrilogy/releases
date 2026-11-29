@@ -13,19 +13,19 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `main` |
-| HEAD | `42dc83ee 2026-11-24 hzmconv 1.10.92.1 (v1.10.92 hotfix)` |
-| commits | 1,701 |
+| HEAD | `39f76b79 2026-11-29 servergui: Stop waits for the server to exit and its port to free; port-busy note names the real holder; orphans found by port + config; Force stop kills the tree (bug-11697)` |
+| commits | 1,780 |
 | remotes | origin https://github.com/MOHCoopTrilogy/releases.git |
-| **uncommitted** | **5207 modified, 2226 untracked** |
-| unstaged diff | 5207 files changed, 20427 insertions(+), 1492558 deletions(-) |
+| **uncommitted** | **5214 modified, 2228 untracked** |
+| unstaged diff | 5214 files changed, 20703 insertions(+), 1492584 deletions(-) |
 
-> Working tree is dirty. Everything in those 7433 files exists only here - a `git checkout` destroys it with no restore point.
+> Working tree is dirty. Everything in those 7442 files exists only here - a `git checkout` destroys it with no restore point.
 
 <details><summary>commits per month (all history)</summary>
 
 | month | commits |
 |---|---:|
-| 2026-11 | 949 |
+| 2026-11 | 1028 |
 | 2026-10 | 421 |
 | 2026-09 | 120 |
 | 2026-08 | 157 |
@@ -33,10 +33,89 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1701)
+### Commits since 2026-01-01 (1780)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `39f76b79` | 2026-11-29 | joncurry94-tech | servergui: Stop waits for the server to exit and its port to free; port-busy note names the real holder; orphans found by port +… |
+| `1c21a4bf` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 11-13: gable A/B at xemu framing (fov 100), denser thin tongues (round 13 best: width 0.030, 6.1 tongues/row, R… |
+| `eb0c3f0f` | 2026-11-29 | joncurry94-tech | standins: Dying Breath pickups on the level's own meshes, built but OFF by default - eaprops PICKUPS / _build_pickups: health (me… |
+| `a6ec4e5d` | 2026-11-29 | joncurry94-tech | smoke&fire PLAN 6c: round 11 hand-off (built, capture blocked by the wedged screen queue), EA converter 0.7.65 notes |
+| `e464f7a3` | 2026-11-29 | joncurry94-tech | smoke&fire round 11 (staged): 3 simulated tongues, every fire type on the native tall tongues, burning-man torso line; EA convert… |
+| `f86cc1ec` | 2026-11-29 | joncurry94-tech | FIDELITY: Sealed Orders / Anchor & Anvil Kar98 = user-approved exception ("Stock": the player's Kar98 is the stock HD kar98, enem… |
+| `f0de0704` | 2026-11-29 | joncurry94-tech | standins: the player's Kar98 is the stock HD kar98 (user: "Stock") - a dead disc German's Kar98 drops the stock kar98.tik; enemie… |
+| `8daf9c97` | 2026-11-29 | joncurry94-tech | drawaudit (sogate framing, 2026-11-24): eyes inside the noclip bound, slower set pieces with child pieces, re-dump pixel suspects |
+| `fc99469b` | 2026-11-29 | joncurry94-tech | FIDELITY: standins round 4 - Sealed Orders S1d Kar98 at stock size with the per-part bolt fit (shipped, 95f73bc3); Dying Breath C… |
+| `378fdd87` | 2026-11-29 | joncurry94-tech | smoke&fire fire-smooth rounds 6-10: beam fire (EA RoofFire_01) on native tall Mantaflow tongues, like-for-like A/B on the real 1_… |
+| `95f73bc3` | 2026-11-24 | joncurry94-tech | standins: Frontline Kar98 player gun at the stock rifle's size with its bolt handle on the stock bolt knob (user: "scaled to fit… |
+| `df0795c0` | 2026-11-24 | joncurry94-tech | Merge flfix2 into main: Anchor & Anvil 1_3 converter work (22 disc characters, roof-bridge slopes, bullet-through clip materials)… |
+| `61693bd4` | 2026-11-24 | joncurry94-tech | FIDELITY: standins round 3 - Frontline S3 pickups on the records' own meshes (Sealed Orders' 50 health = FieldSurgeonPack, Anchor… |
+| `aea45da7` | 2026-11-24 | joncurry94-tech | standins: disc pickups - each StartPowerup record's own mesh (record byte 72 = crc32 of the mesh name; 1_1 Health50 = FieldSurgeo… |
+| `c850e175` | 2026-11-24 | joncurry94-tech | FIDELITY: standins round 2 - Dying Breath C80a iron-sight Gewehr with the disc's shot interval / magazine (damage kept for C56),… |
+| `6320634d` | 2026-11-24 | joncurry94-tech | standins: Frontline Kar98 as a player gun (user: fit the dropped AI KAR98.msh) - flguns MSH loader (1_1 level.viv KAR98.msh, bolt… |
+| `498fccf4` | 2026-11-24 | joncurry94-tech | standins: Dying Breath Germans carry the original's iron-sight Gewehr (user: "Original") - eavm NpcWpn_Gewehr -> "G 43 Irons" (wa… |
+| `ad20c712` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 2: fireball variants fb1/fb2/bb1/bb2 (mk_smoke --jit), gain 2.2, random variant per card (staged) |
+| `41b9a59f` | 2026-11-24 | joncurry94-tech | standins: Anchor & Anvil AI guns (AI_GUNS 1_3: disc meshes + the level's KAR98.msh, no GunBnk mapping yet -> the disc guns' own c… |
+| `aa72ab51` | 2026-11-24 | joncurry94-tech | smoke&fire fire-smooth round 5: 16-frame flame loop at EA's rate (cross-faded), campfire anim clips, sizes; PLAN 6c status + next… |
+| `b8e0eb0c` | 2026-11-24 | joncurry94-tech | standins: disc missions' AI-held guns on the disc meshes (AI-only stock-tik copies $including models/weapons/byo/setup/<stub>.txt… |
+| `96f63feb` | 2026-11-24 | joncurry94-tech | Anchor & Anvil (FL 1_3): the disc's own 22 characters, roof-bridge slopes, bullet-through clip materials |
+| `6d0a2d60` | 2026-11-24 | joncurry94-tech | smoke&fire fire-smooth rounds 3-6: crisper tall building-fire tongues, no white core, SmallFire unswapped, flame loop scroll no l… |
+| `5cf7daaf` | 2026-11-24 | joncurry94-tech | absence gate: shot waivers keyed by brush box; Anchor & Anvil (coop_fl_1_3) waivers |
+| `ac587c73` | 2026-11-24 | joncurry94-tech | absence gate: shot waivers may be keyed by brush bounds ("box x0 y0 z0 x1 y1 z1", 2u) - brush indices shift every rebuild (coll13) |
+| `bf245506` | 2026-11-24 | joncurry94-tech | smoke&fire fire-smooth (PLAN 6c): every mod fire on the European Assault recipe, layer pak_fire (staged, not in the mod pak) |
+| `4701b2d5` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 2 round 2 (staged, partial): disc clip off, heavy shell card x1.33, random fireball variant per card, player-POV… |
+| `bf084bba` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 2 round 1d-1f (staged): swappable fire layers (EA fire drop-in), fireball soot after the core, spaced hull flame… |
+| `e7051938` | 2026-11-24 | joncurry94-tech | Merge main into flfix2 (footsteps 4a682b83, alias bridges 63152571, discguns, EA converter) before the anvil 1_3 commit |
+| `d4efa30b` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 2 round 1 (staged): HLL blast set, vehicle deaths, burning-wreck columns, blast shake A/B kit |
+| `1e787c30` | 2026-11-24 | joncurry94-tech | flconvert (sogate): fl_levels "clip_noshot_cols" takes effect - the fitted wrap columns and headroom caps are player + monster cl… |
+| `ab417519` | 2026-11-24 | joncurry94-tech | absence gate 1_11 round 4: on-route / off-route rule applied (149 evidence waivers, rule in the waiver header), FIDELITY C71 fixe… |
+| `335eb9c9` | 2026-11-24 | joncurry94-tech | EA converter 0.7.64: the -5056 980 carve cuts the leaning pole itself (steep, \|nz\| < 0.2) in feet+76..+101 |
+| `20aa7b7d` | 2026-11-24 | joncurry94-tech | absence waivers (sodraw): coop_fl_1_1 bombs A / B (fl_om_sp3 / sp4) NO_VANTAGE in the entity pass - set pieces hidden at load, pr… |
+| `e5422add` | 2026-11-24 | joncurry94-tech | drawaudit: a full run reloads the level before the set-piece phase (the camera tour had already played the rockets, the flyby and… |
+| `68ad79b8` | 2026-11-24 | joncurry94-tech | EA converter 0.7.64: the -5056 980 plank carve cuts only feet+76..+101 (the original's body passes under it where it stands 77u u… |
+| `8e3ab41a` | 2026-11-24 | joncurry94-tech | EA converter: the original's Agony clips (eaanimconv AGONY: falls, AGONY_IDLE pair, hit react, get-up; EA_AGONY=0 = old output; e… |
+| `ac18da4c` | 2026-11-24 | joncurry94-tech | smoke&fire 6b round 6: roof test steps through nodraw layers (verified m3l3 / m5l2b open, m4l3 paperclip ceiling, church), fs_roo… |
+| `ef0f16aa` | 2026-11-24 | joncurry94-tech | EA converter 0.7.64: headroom carves where the original's player walked under the XD_108 sand rubble edges, the leaning beam at -… |
+| `5bf669b6` | 2026-11-24 | joncurry94-tech | build.ps1: the FL journal hold-Use add-on joins the hand-placed add-ons every deploy removes from the live home |
+| `927e138e` | 2026-11-24 | joncurry94-tech | smoke&fire 6b round 5: indoor fire spacing (200-300 u throw, no live fire within 200 u, <= 4 under a roof), roof test = non-sky w… |
+| `f431eec6` | 2026-11-24 | joncurry94-tech | EA converter 0.7.63 (C71): fallen XD_108 corner pieces settle through the .cdb sand rubble (their collision proxy on the disc) an… |
+| `c300bcc3` | 2026-11-24 | joncurry94-tech | smoke&fire 6b round 4: firelight radius/colour fixed (arg 4 is the radius), indoor flame copies, <= 2 lit fires indoors, burning… |
+| `7f97494b` | 2026-11-24 | joncurry94-tech | drawaudit set pieces (sodraw): slowed game time, follow any unseen piece, pre-aim at child pieces, hold for held starts |
+| `4e14f069` | 2026-11-24 | joncurry94-tech | EA converter: the original's cover-point and turn clips (eaanimconv COVER / TURNS, unturned turns; EA_COVER=0 = old output); FIDE… |
+| `c62ce777` | 2026-11-24 | joncurry94-tech | smoke&fire 6b round 3: burning.scr hand-off (German AI damage only off at coop_burnOn 2), medium stage Alt puff + small plume, ta… |
+| `5cbef802` | 2026-11-24 | joncurry94-tech | absence gate waivers: Sealed Orders (coop_fl_1_1) shot + step, each checked against the disc (socoll) |
+| `86446fce` | 2026-11-24 | joncurry94-tech | EA converter 0.7.62 + absence gate: 1u smart-object slabs, ea_sobD hidden in mapgeo, 1_11 evidence waivers |
+| `5fe37c5f` | 2026-11-24 | joncurry94-tech | smoke&fire 6b round 2 on volsmoke-eng 7883211a: kind-3 fire smoke + Alt-marked large-fire puff, indoor long-life plume, per-map c… |
+| `6cd22668` | 2026-11-24 | joncurry94-tech | build.ps1: every deploy removes the hand-placed burning add-on from the live home (it shadows the code pk3's scripts) |
+| `f537c515` | 2026-11-24 | joncurry94-tech | FIDELITY C70: squad cover + attack orders (decoded tactic list, undecoded Send rig choice, the attack order as a user-requested a… |
+| `63152571` | 2026-11-24 | joncurry94-tech | Frontline converter: one alias bridge per mission, every mission alias scoped to its own map |
+| `bbeb9716` | 2026-11-24 | joncurry94-tech | shotaudit: a stop fails only when it is more than 4u off the drawn surface in 3D (the documented rule; coordinator 2026-11-24) |
+| `78510090` | 2026-11-24 | joncurry94-tech | EA converter 0.7.61: .cdb collision slabs 1u about the original's surface (were 4u, 2u proud); 1_11 spawn waivers (disc turn-offs… |
+| `aeb84dbe` | 2026-11-24 | joncurry94-tech | Burning soldiers Phase 1: content pak + scream generators, build/release wiring, server labels, test kit, results |
+| `194f7251` | 2026-11-24 | joncurry94-tech | servergui: own-disc boards greyed with Convert my disc (bug-11616) |
+| `0db8314d` | 2026-11-24 | joncurry94-tech | discguns: FL Thompson peep gameplay-sized (35% of the plate width, centre 0.0066 L under the top) + annulus triangulation by near… |
+| `4a682b83` | 2026-11-24 | joncurry94-tech | Frontline converter: the disc's own footsteps, landings and kit rattle (MovBnk) on Sealed Orders and Anchor & Anvil |
+| `31b9dbb1` | 2026-11-24 | joncurry94-tech | burning Phase 0: anim check, gl2 char still, man-sized body flames (test kit only, nothing shipped) |
+| `79eef7e5` | 2026-11-24 | joncurry94-tech | Sealed Orders collision (fl_levels 1_1, socoll): the start area bounded by the original's own sheets, no slabs on bush / hedge /… |
+| `5f674cde` | 2026-11-24 | joncurry94-tech | discguns: FL Thompson peep cut into the mesh (punch "mesh": round 2.6 mm aperture through both plate faces + wall, aim through it… |
+| `7a513876` | 2026-11-24 | joncurry94-tech | smoke&fire 6b living fire prototype (staged, not in the mod tree): firespread.scr via traced surface bits, test pak builder, fuel… |
+| `caff6513` | 2026-11-24 | joncurry94-tech | smoke&fire BURNING plan: set enemies on fire (ignition, visuals, panic, gore, players, MP), vetted |
+| `82d6fbd7` | 2026-11-24 | joncurry94-tech | OPEN: absence gate first run on v1.10.92 fails all three disc missions |
+| `45a8931d` | 2026-11-24 | joncurry94-tech | absence gate: set-piece phase (the jeep class), script-hidden objects, LATE spawns fail, first stamp (v1.10.92: FAIL) |
+| `e73381bb` | 2026-11-24 | joncurry94-tech | smoke&fire PLAN 6b: living fire & smoke design, vetted (traced not a new command, badplace without team, polling damage, Omaha/MP… |
+| `90f6879b` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 1: M18 fallback thinner/rising, Nebel/RDG-1 bank density 0.015 (edge crispness is the renderer's erosion, not de… |
+| `337d244d` | 2026-11-24 | joncurry94-tech | flnavlink (soreach): the disc's navpoint links decoded; pathnodes along the links the engine drops (1_1 nav_links: the 409u lane… |
+| `92ac584f` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 1: Nebel/RDG-1 banks back to 0.02 (soft wispy rim); stronger sprite fallback (denser, larger, longer-lived; the… |
+| `591e8f3e` | 2026-11-24 | joncurry94-tech | Absence gate for the own-disc missions: draw, shot, step, spawn audits + reference stills, publish gate |
+| `50859cb8` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 1: grenade includes regenerated with the multi-line marker (bug-11595); capture scene for the fixed banks |
+| `85f41407` | 2026-11-24 | joncurry94-tech | gen_smokegren: marker originspawn one parameter per line (bug-11595, volsmoke agent's fix; reviewed) |
+| `82120721` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 1: M18 on the volumetric rising bank (kind 2, 260/900/0.02/40/6); thin column marker dropped; Nebel/RDG-1 stay f… |
+| `8d315ed5` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 1: own 512 px dust flipbook (cfx2_dust, 48 frames) |
+| `e3e20df0` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 1: M18 tall signal plume (volumetric column marker over the bank), first-person harness shots, muzzle + plume +… |
+| `a7fc3b20` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 0 into the mod: gen_fx_pak writes the mod-tree zzzzzzzzzzzzz_coop_fx.pk3 (STAGE=None), build.ps1 checks it, gren… |
+| `b90df72f` | 2026-11-24 | joncurry94-tech | v1.10.92 shipped: README What's new, converter ship record 1.10.92.1 |
+| `763d4ccf` | 2026-11-24 | joncurry94-tech | manifest 1.10.92 |
+| `03483378` | 2026-11-24 | joncurry94-tech | v1.10.92 prep: labels for the new Sealed Orders settings, regenerated docs |
 | `42dc83ee` | 2026-11-24 | joncurry94-tech | hzmconv 1.10.92.1 (v1.10.92 hotfix) |
 | `cfc0cc23` | 2026-11-24 | joncurry94-tech | Merge branch 'flfix2' |
 | `409b44b4` | 2026-11-24 | joncurry94-tech | smoke&fire Phase 1: grenade banks on the volumetric one-marker interface (originspawn count 1, build-up 8 s), denser/taller banks… |
@@ -1744,16 +1823,19 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `hotfix-1.10.53` |
-| HEAD | `60501772c 2026-11-24 v1.10.92 version + What's New card (Anchor and Anvil fixes)` |
-| commits | 3,161 |
+| HEAD | `0153663dd 2026-11-29 coop: player-0 forced reconnect off (checkClientZero): a remote client refuses the stuffed disconnect/reconnect, so on a dedicated server the countdown could only nag (bug-11698)` |
+| commits | 3,188 |
 | remotes | org https://github.com/MOHCoopTrilogy/hzm-mohaa-coop-mod.git, origin https://github.com/HaZardModding/hzm-mohaa-coop-mod |
-| **uncommitted** | **0 modified, 0 untracked** |
+| **uncommitted** | **5 modified, 1 untracked** |
+| unstaged diff | 5 files changed, 222 insertions(+), 6 deletions(-) |
+
+> Working tree is dirty. Everything in those 6 files exists only here - a `git checkout` destroys it with no restore point.
 
 <details><summary>commits per month (all history)</summary>
 
 | month | commits |
 |---|---:|
-| 2026-11 | 727 |
+| 2026-11 | 754 |
 | 2026-10 | 727 |
 | 2026-09 | 116 |
 | 2026-08 | 198 |
@@ -1796,10 +1878,37 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1812)
+### Commits since 2026-01-01 (1839)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `0153663dd` | 2026-11-29 | joncurry94 | coop: player-0 forced reconnect off (checkClientZero): a remote client refuses the stuffed disconnect/reconnect, so on a dedicate… |
+| `e420de993` | 2026-11-29 | joncurry94 | Dying Breath: medkits, the dead's health and ammo drops can use the converter's disc pickup models (level.ea_pk_tik via ea_pk_m)… |
+| `282d0f128` | 2026-11-29 | joncurry94 | loadoutdisc (gen_disc_stubs): no Frontline Kar98 loadout row - the player's Kar98 stays the stock HD kar98 (user: "Stock") |
+| `95d1845cd` | 2026-11-29 | joncurry94 | Dying Breath: a demolition charge no longer plays its own stock blast where a disc package blows the target (user: "suppress the… |
+| `74b783c01` | 2026-11-24 | joncurry94 | Disc missions without stand-ins: pickups on the disc's own meshes (level.fl_ammo_pk / fl_health_pk from the converter, the 1_1 de… |
+| `ef959e580` | 2026-11-24 | joncurry94 | squadcmd / eatactic: every call into the engine-only sqeng.scr / eataceng.scr is guarded at the call site - on an older game.dll… |
+| `d6342baad` | 2026-11-24 | joncurry94 | byo stubs: Kar98k (Frontline) kar98_fl (gen_disc_stubs: stub, body/kar98.txt, setup stub, alias row, loadout fid 60) - the conver… |
+| `0bad6e197` | 2026-11-24 | joncurry94 | discbot (harness) + anim/attack.scr: Sealed Orders objective-8 crate flake, and the NULL-enemy cansee Script Error |
+| `e766a2a1b` | 2026-11-24 | joncurry94 | Dying Breath: no doubled blast where the disc's package plays it - a destroyed prop (railgun, comm tower, bridge) whose group or… |
+| `006762edc` | 2026-11-24 | joncurry94 | anim/reload.scr: 'g 43 irons' cases (clip 10, m1garand reload, corner reload) + a disc mission's AI magazine override level.coop_… |
+| `7a9e2f72d` | 2026-11-24 | joncurry94 | Snipers count by flag, not model: every sniper spawner sets flags["coop_sniper"] (officer waves, alarm snipers, m3l3 nebel, FL br… |
+| `97602fc54` | 2026-11-24 | joncurry94 | squadcmd / eatactic: detect the sqcover game.dll inline - calling sqeng.scr::init on an older game.dll hit the uncompilable file… |
+| `384affb98` | 2026-11-24 | joncurry94 | Anchor & Anvil without stand-ins: every gun on coop_fl_1_3 is the disc's (fl_disc_guns, level.fl_gun_ai from the converter) and a… |
+| `0ffc24d89` | 2026-11-24 | joncurry94 | Disc missions without stand-ins (1/n): every gun the mod gives on Sealed Orders / Dying Breath is the disc's (global/weapon.scr l… |
+| `1a641d2fc` | 2026-11-24 | joncurry94 | coop_fl_1_3: truck plant triggers no longer block players; group 65557 starts on entering the Health50 radius; load spawns logged… |
+| `62ea23d9c` | 2026-11-24 | joncurry94 | Dying Breath AI round 2 (eatactic): no two men in one spot (spawn ring free-spot, squad goals 40u apart, unstack), the original's… |
+| `01624b045` | 2026-11-24 | joncurry94 | Frontline intro journal: tap Use = next page, HOLD Use 0.5 s = close; Fire no longer closes it (user 2026-11-24) |
+| `51fe5a88e` | 2026-11-24 | joncurry94 | Dying Breath AI: the original's CoverPoint / FixedFire stand-in for the disc soldiers (eatactic, user 2026-11-24) |
+| `be8edbb2d` | 2026-11-24 | joncurry94 | Sealed Orders spawn timing (sodraw): a man whose disc spot is in a player's view comes at once from the nearest unseen spot |
+| `cf67e2cd5` | 2026-11-24 | joncurry94 | Burning soldiers ON by default (coop_burn 2, and 2 when unset) - user 2026-11-24 |
+| `dcdb1aa1a` | 2026-11-24 | joncurry94 | squad commands: real cover on a move order + the ATTACK order (user 2026-11-24) |
+| `ef183be9c` | 2026-11-24 | joncurry94 | coop_ea_1_11: self-test walk skips the squad-filtered church gag triggers; the church squad goes on to its _02 after holding its… |
+| `e880cd8ef` | 2026-11-24 | joncurry94 | XP: a burn kill (MOD_ON_FIRE 23) never earns Long Shot; it stays a normal kill for the igniter (bug-11620) |
+| `a38ec5be8` | 2026-11-24 | joncurry94 | Burning soldiers (Phase 1, default off): enemies caught by fire panic, run, burn to death or roll and get up |
+| `4aab2caf2` | 2026-11-24 | joncurry94 | ui: coop_byojoin - OWN DISC NEEDED box for a join refused over an own-disc mission (bug-11617) |
+| `5da34740c` | 2026-11-24 | joncurry94 | Sealed Orders patrol reach: named-path points off the walker's floor traced down, the bridge-hold push goal on the deck and never… |
+| `aa09153e5` | 2026-11-24 | joncurry94 | fxwreck: full wrecks stay in every snapshot (svflags +broadcast) |
 | `60501772c` | 2026-11-24 | joncurry94 | v1.10.92 version + What's New card (Anchor and Anvil fixes) |
 | `1092fd136` | 2026-11-24 | joncurry94 | Sealed Orders spawn audit: the disc's spawner rules - held starts deferred, clean-up only of men made, counted spawners, death am… |
 | `09819f110` | 2026-11-24 | joncurry94 | HOTFIX v1.10.91 anim/stand.scr: officer attack dogs no longer fall into the human idle (unarmed_stand_nervous_b Script Error on c… |

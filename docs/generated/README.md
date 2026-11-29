@@ -53,9 +53,9 @@ The authored files carry judgement, so they cannot be generated - but they can s
 | `docs/DECISIONS.md` | 45 KB | 45 KB | ok |
 | `docs/ENGINE.md` | 40 KB | 40 KB | ok |
 | `docs/FEATURES.md` | 90 KB | 90 KB | ok |
-| `docs/HISTORY.md` | 28 KB | 30 KB | ok |
-| `docs/OPEN.md` | 49 KB | 50 KB | ok |
-| `docs/SOURCE_OF_TRUTH.md` | 33 KB | 40 KB | ok |
+| `docs/HISTORY.md` | 29 KB | 30 KB | ok |
+| `docs/OPEN.md` | 50 KB | 50 KB | ok |
+| `docs/SOURCE_OF_TRUTH.md` | 34 KB | 40 KB | ok |
 | `docs/TRAPS.md` | 70 KB | 70 KB | ok |
 
-Input fingerprint of this generation: `d173d078594d5dc03c7b3a116fc89c6aaacfa5a6af4b3431ba5c194d156d9147`
+Input fingerprint of this generation: `18b52c32c421c8dba8f49f1a257a1c5319522523629be0f6119ba376d2a04e1f`
