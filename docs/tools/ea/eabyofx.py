@@ -54,6 +54,8 @@ CDB_SURF = {8: "snow", 11: "snow", 1: "wood", 5: "wood", 3: "stone", 7: "stone",
             9: "glass"}     # 6 = sand: the engine draws no mark on sand, and the disc has no decal there either
 STOCK_RADIUS = {"metal": 1.75}  # CG_MakeBulletHole: 2 units, metal 2 - 0.25
 BLOOD = ("blood_splat", "blood_splat2")      # the bullet-hit blood marks (bh_human_uniform_*.tik decalshader)
+# the grenade blast effects that carry the blast's one light (cg_specialfx: SFX_EXP_GREN_BASE / _SNOW / _PUDDLE)
+GRENADE_FX = ("grenexp_base", "grenexp_snow", "grenexp_water")
 
 F_NAME, F_W, F_H, F_TEX = 0xe9915eb8, 0xf54de50f, 0x8c1a452f, 0xd41b234d
 F_PW_FLASH, F_PW_NAME, F_EW_PFX = 0xefdceefd, 0xe1b3ec4f, 0x458c50d3
@@ -415,6 +417,19 @@ def build(L, level, mohaa_base, files, lines, log=print, db=None):
         for g in ("coop_ea%s_" % level.replace("_", ""), "ea_%s_mg42" % level):
             fx.append("dlight %.3f %.3f %.3f %.0f %.3f %s" % (nl["a"] + (nl["radius_m"] * U, nl["life"], g)))
             summary["dlight"] += 1
+        fx.append("")
+    # [standins r8b, user "as disc"] the stick grenade's blast light: Grenade_Stick_Light (named by no record - the game
+    # code's, as NPC_Muzzle_Light). The client plays grenexp_base + a surface effect per blast (cg_parsemsg
+    # CG_MakeExplosionEffect; on snow grenexp_snow alone, in water grenexp_water alone): the one effect that always plays
+    # takes the disc light, every other grenexp_* light is dropped - one light per blast, as the disc
+    gl = lt.get("Grenade_Stick_Light")
+    if gl:
+        fx.append("// the stick grenade's blast: Grenade_Stick_Light (colour A; B %.3f %.3f %.3f not used), %.0f m, %.3f s"
+                  % (gl["b"] + (gl["radius_m"], gl["life"])))
+        for t in GRENADE_FX:
+            fx.append("fxlight %s %.3f %.3f %.3f %.0f %.3f" % ((t,) + gl["a"] + (gl["radius_m"] * U, gl["life"])))
+            summary["dlight"] += 1
+        fx.append("fxlightoff grenexp_")
         fx.append("")
 
     # ---- impact decals: the .cdb type table names each collision type's decal ----
