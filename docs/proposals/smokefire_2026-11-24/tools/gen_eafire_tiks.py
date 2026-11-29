@@ -45,7 +45,7 @@ NATIVE_TONGUES = True    # block(): every flame layer on the native tall tongues
 # (32x32 / 32x16 / 16x32) and fps and draws OUR replica flipbook for that cut (ea_replica.py cuts: flamer{s,w,t}NN,
 # twice EA's pixels, spritescale 0.5 = EA's world size, nomipmaps like EA); no size / rate / look changes. Wins over
 # NATIVE_TONGUES.
-REPLICA = True
+REPLICA = False   # [round 42] staged: flip to True with the replica cuts built into pak_fire (ea_replica.py cuts)
 # [round 27 adoption] the gable's look on every converted NATIVE flame layer of every fire type: EA's fade-in share
 # halved (the tongue peaks mid-life, not as it dies: brighter) and the slow 0.75 Hz breathing (smokefire-eng
 # `convfx pulse`). fire_beam takes its own values (BEAM). {} = the round-11 layers unchanged.
