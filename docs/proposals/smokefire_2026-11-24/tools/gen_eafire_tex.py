@@ -244,6 +244,9 @@ TONGUE_PX = (128, 384)    # [round 10] 8x EA's 16x32 (Blender --px 256): crisp a
 # the mid and dense bands (alpha >= 0.45) x g / b, then the mid bands (0.45 / 0.75) x mid, capped at 1. Fitted on the
 # 1_11 gable (eag24 V1: R/G 1.33, G/B 1.90, crisp 0.66, core 120 vs xemu 159 - the brightness gap is still open)
 TONGUE_RAMP = dict(g=1.18, b=1.75, mid=1.35)
+# [round 36] a brighter CORE per tongue without a softer edge: the dense part of the alpha (a 0.45 .. 0.85 and up) is
+# pushed toward 0.98 by this share, the thin edge alpha is untouched (raising k thickened the edges: crisp 0.67 -> 0.61)
+TONGUE_CORE = 0.0
 TONGUE_FIT = dict(k=6.0, g=1.25, crop=1.0)    # alpha = 1 - exp(-k * I^g); crop = kept share of the frame width
 
 
@@ -315,6 +318,8 @@ def tongue_frames(src, n=32, m=8, k=None, g=None, crop=None):
                 F = np.take_along_axis(F, idx, 1)
             I = I * (1.0 - d + d * F ** p_) * TONGUE_FIBRE.get("gain", 1.0)
         a = 0.98 * (1.0 - np.exp(-k * I ** g))
+        if TONGUE_CORE > 0:
+            a = a + TONGUE_CORE * smooth(0.45, 0.85, a) * (0.98 - a)
         # the sim's round fuel source reads as a bright knob at every tongue's foot: fade the lowest 12 % in
         v = 1.0 - (np.arange(a.shape[0]) + 0.5) / a.shape[0]
         out.append(a * smooth(0.0, 0.12, v)[:, None])
@@ -354,6 +359,9 @@ def main():
             TONGUE_FIT["k"] = float(sys.argv[7])
         if len(sys.argv) > 8:
             TONGUE_RAMP["mid"] = float(sys.argv[8])
+        if len(sys.argv) > 9:
+            global TONGUE_CORE
+            TONGUE_CORE = float(sys.argv[9])
         if len(sys.argv) > 4:
             global TONGUE_PX
             TONGUE_PX = (TONGUE_PX[0], int(sys.argv[4]))

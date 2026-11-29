@@ -973,6 +973,73 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
 - **Phase 2 hand-off:** adopt the shared fire by calling `gen_eafire_tiks.block()` / `fire_big()` / `fire_s()` for
   afterburn instead of cfx_flame blocks; the cross-fade already applies to your flipbooks (A/B with r_hzmFlipBlend 0).
 
+- **Rounds 36-38 (eag32 / eag33, it36 / it38) - clustered bursts** (smokefire-eng **3bc3d9f9**, cgame `convfx cluster <frac>`:
+  a burst's particles share one centre in the emit box). The flames gather into bodies (tongues per box aspect 11.5 ->
+  7.0-9.7, xemu 9.2; energy up to 18-19) but every variant lost crispness (0.67 -> 0.41-0.55): overlapping tongues
+  inside a body sum smooth. A brighter per-tongue core (`gen_eafire_tex TONGUE_CORE`, the dense alpha pushed to 0.98,
+  edges untouched) adds 5-7 core luma and whitens the colour. Superseded by the replica below; the cgame feature stays
+  (off unless a tik asks for it).
+- **Round 37 (burn36, still runs/burn36/T1/burn36_T1_01_torso_6000.jpg) - burning man's torso:** `TORSO` in
+  gen_eafire_tiks (body flames k 1.5 / rate 1.75, beam line rate 1.2 / size 1.1 / cluster 0.3) reads as a burning body
+  at 280 u; the old torso was a thin faint wisp. Adopted into pak_fire's coop_burn_torso.tik.
+- **CLEAN-ROOM REPLICA (user 2026-11-29: "deconstruct how the fire is made in EA and replicate it as your own"; no
+  disc-owner option - nothing of EA's ships).**
+  **Spec - EA 1_11's fire systems as the converter decodes them** (eafire/ea_1_11_fire_decoded.json; sizes are EA
+  half extents x the converter's SIZE_K; emit = `convfx emit <bursts/s> <particles/burst>`; alpha = a0 a1 aend, fade-in
+  and fade-out shares of life; colour = low / high rgb at birth -> at death, vertex colour x texture):
+
+| package | sys | texture / cut / fps | blend | rate/s (emit) | life s | size min-max x scalerate | emit box (x / y / z, u) | launch (x / y / z) | accel | roll, spin | fade in / delay | colour start -> end | alpha a0 a1 aend fin fout |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| smallfire_03 | e0 | flame sheet 32x16 39.85 | add | 20 (10 2) | 0.6446 | 0.5509-1.2519 x -1.201 | -4.6488 5.3061 -3.0166 3.9638 0 | -36.9167 6.8969 -1.0165 7.4963 -11.695 15.582 | -30.0141 93.9969 36.2296 | -13.3001 28.6786, -2.8648 5.7296 | 0.6446 /  | 1 1 0.6484 1 1 1 -> 1 0.6406 0 1 0.7422 0.5625 | 0.5469 1 0 1 1 |
+| smallfire_03 | e1 | glow 32x32  | alpha | 10 () | 1.1 | 0.3069-0.6069 x -0.6734 | -11.1853 22.6315 -11.2584 22.7294 0 1.44 | -14.88 4.32 -0.96 4.8 -12.0113 3.2433 | -3.36 -4.335 35.9021 | , -7.4485 15.3251 |  / 0 | 1 1 1 1 1 1 -> 1 1 1 1 1 1 | 1 1 1 0 0 |
+| smallfire_03 | e2 | fireball? 32x16  | add | 0.3409 () | 3.2405 | 11.883-29.2 x -0.3086 | -3.9433 0 13.4593 | -3.3516 2.88 0.4549 0.7598 -0.4159 | 0 0 -0.5306 | ,  | 0.9721 / 2.2683 | 1 0.9141 0 1 0.9141 0.2109 -> 0 0 0 0 0 0 | 0.1562 0.1562 0.1016 0.3 0.7 |
+| smallfire_03 | e3 | flame sheet 32x32 3.73 | add | 30 (15 2) | 0.529 | 0.5417-1.3843 x -1.0926 | -7.8852 15.8381 -7.8908 15.7985 -2.4 25.28 | -22.62 43.6139 0.48 39.5444 35.996 14.3247 | 0 34.4432 16.32 | -28.5131 52.62, -12.9601 25.6213 | 0.1186 / 0.4225 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 0.7656 1 0.2242 0.7987 |
+| strawrooffirea | e0 | smoke puff 64x64  | alpha | 20 (10 2) | 10.7047 | 0.2637-0.4285 x 0.3256 | -81.4258 76.1458 -62.5297 67.3297 0 3.36 | -2.88 4.32 18.1026 13.4927 2.8913 10.56 | 0.48 -0.48 2.88 | -53.0087 94.8893, -6.0891 12.295 | 4.7902 / 7.0164 | 0.0781 0.0781 0.0938 0.0859 0.0781 0.0938 -> 0.0938 0.0938 0.0938 0.1094 0.1094 0.1094 | 0.4688 1 0.3047 0.4475 0.6554 |
+| strawrooffirea | e1 | smoke puff 64x64  | alpha | 22.5 (7.5 3) | 5.3524 | 0.2353-0.6097 x 0.4359 | -12.2353 22.4791 -12.3294 22.4094 0 14.2155 | -22.6183 21.4023 11.7986 17.2028 9.0597 10.425 | 1.44 1.6527 4.3539 | -13.7487 29.5586, -6.2823 12.2568 | 0.534 / 3.8505 | 0.4141 0.3125 0.2188 0.5312 0.4297 0.3125 -> 0 0 0 0.1094 0.0938 0.1094 | 0.3125 0.7734 0 0.0998 0.7194 |
+| strawrooffirea | e2 | flame sheet 32x32 30.97 | add | 30 () | 1.529 | 1.4717-3.761 x -0.3147 | -30.7406 52.9505 -13.6132 35.6659 0 14.4885 | -62.6201 68.7622 0.48 10.3792 10.3376 33.2668 | 0 4.766 10.56 | -28.5131 52.62, -12.9601 25.6213 | 0.3428 / 1.2213 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 1 1 0.2242 0.7987 |
+| strawrooffirea | e3 | glow 32x32  | add | 30 () | 2.323 | 0.2855-0.7473 x -0.2555 | -26.9006 51.9905 -28.4724 60.8216 0 14.4885 | -62.6201 68.7622 6.24 7.4992 10.3376 35.6668 | 0 6.206 10.56 | -28.5131 52.62, -12.9601 25.6213 | 0.5208 / 1.8555 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 0.75 1 0.2242 0.7987 |
+| strawrooffired | e0 | smoke puff 64x64  | alpha | 20 (10 2) | 10.7047 | 0.2637-0.4285 x 0.3256 | 0 -55.7044 55.7044 0 3.36 | 1.44 19.68 2.88 12.48 2.8913 10.56 | 1.44 0 2.88 | -53.0087 94.8893, -6.0891 12.295 | 4.7902 / 7.0164 | 0.0781 0.0781 0.0938 0.0859 0.0781 0.0938 -> 0.0938 0.0938 0.0938 0.1094 0.1094 0.1094 | 0.4688 1 0.3047 0.4475 0.6554 |
+| strawrooffired | e1 | smoke puff 64x64  | alpha | 22.5 (7.5 3) | 5.3524 | 0.2353-0.6097 x 0.4359 | -12.2353 22.4791 -12.3294 22.4094 0 14.2155 | 6.5129 28.4518 -5.4984 17.5059 14.9515 | 1.44 0 4.3539 | -13.7487 29.5586, -6.2823 12.2568 | 0.534 / 3.8505 | 0.4141 0.3125 0.2188 0.5312 0.4297 0.3125 -> 0 0 0 0.1094 0.0938 0.1094 | 0.3125 0.7734 0 0.0998 0.7194 |
+| strawrooffired | e2 | flame sheet 32x32 44.85 | add | 60 (30 2) | 1.529 | 3.6793-9.4024 x -0.3147 | 2.88 -13.0259 13.0259 -47.8042 98.2155 | -62.6201 68.7622 0.48 10.3792 10.3376 33.2668 | 0 4.766 10.56 | -28.5131 52.62, -12.9601 25.6213 | 1.1698 / 1.2213 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 1 1 0.7651 0.7987 |
+| strawrooffired | e3 | glow 32x32  | add | 30 () | 2.7995 | 0.2855-0.7473 x -0.2121 | -14.7312 39.8211 -28.4724 47.2141 0 14.4885 | 0 20.3313 4.32 21.4192 10.3376 30.8668 | 0 -3.4372 10.56 | -28.5131 52.62, -12.9601 25.6213 | 0.6276 / 2.2361 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 0.75 1 0.2242 0.7987 |
+| tankfire | e0 | ember? 64x64  | add | 15 (5 3) | 0.8823 | 0.1475-0.4313 x -0.4647 | -4.151 7.2508 -5.3099 11.9574 -24.5515 36.9713 | -29.8597 45.6621 -7.5464 46.4828 1.92 41.8691 | -15.3016 29.8447 13.321 | -98.1038 192.3504, -15.7619 31.3565 | 0.1263 / 0.6968 | 1 0.9219 0.8516 1 1 0.9062 -> 0 0 0 0.9531 0.8281 0.6953 | 0.25 0.9531 0 0.1432 0.7898 |
+| tankfire | e1 | flame sheet 32x32 25.73 | add | 12 (6 2) | 0.529 | 0.573-1.4644 x -1.0941 | -1.8051 9.2781 -3.84 9.3477 -6.2851 6.2851 | -27.518 46.1119 0.48 40.7623 35.516 11.9247 | 0 50.846 10.56 | -28.5131 52.62, -12.9601 25.6213 | 0.1186 / 0.4225 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 0.75 1 0.2242 0.7987 |
+| tankfire | e2 | glow 16x32  | add | 1.1111 () | 3.2641 | 9.8146-15.9457 x  | -3.9433 0 -2.88 5.8831 | -0.4851 4.2921 -3.1416 6.2764 -1.44 3.8758 |  | , -0.9953 1.5683 | 0.7962 / 2.2848 | 1 0.6562 0.6562 1 1 0.7109 -> 0 0 0 0 0 0 | 0.0391 0.1953 0 0.2439 0.7 |
+| tankfire | e3 | wisp 64x32  | alpha | 8.5714 (4.2857 2) | 2.0238 | 0.6136-1.4408 x 0.3669 | -0.8871 9.5999 0 29.2778 22.4301 22.7683 | 1.408 4.32 3.9172 37.9218 5.0075 24.4048 | 0 0 0.48 | -55.5387 113.677,  | 0.3303 / 0.3882 | 0.4141 0.3125 0.2188 0.5312 0.4297 0.3125 -> 0 0 0 0.1094 0.0938 0.1094 | 0.3125 0.7734 0 0.1632 0.1918 |
+| tankfire | e4 | smoke puff 64x64  | alpha | 8.5714 (4.2857 2) | 7.3521 | 0.4319-1.0142 x 0.2808 | -0.8871 9.5999 0 29.2778 22.4301 22.7683 | 1.408 4.32 3.9172 37.9218 5.0075 24.4048 | 0 0 0.48 | -93.4572 187.1376, -6.1497 11.3063 | 0.6951 / 5.7817 | 0.1016 0.1016 0.1016 0.1562 0.1562 0.1562 -> 0 0 0 0.0859 0.0859 0.0859 | 0.2578 1 0 0.0945 0.7864 |
+| medfire | e0 | glow 32x32  | alpha | 30 (15 2) | 1.7062 | 0.0694-0.6069 x -0.4341 | -8.8098 22.4508 -11.04 18.0235 0 45.5472 | -5.76 16.32 -0.96 4.8 -41.2454 78.8485 | 2.4 -4.335 37.7276 | , -7.4485 15.3251 | 0.3422 / 1.516 | 1 0.9453 0.9453 1 0.9453 0.9453 -> 1 0.8906 0.8906 1 1 1 | 0.4688 0.4688 0.4688 0.2005 0.8885 |
+| medfire | e1 | flame sheet 32x32 51.76 | add | 6 () | 1.8787 | 0.4655-2.1 x  | -7.2 14.88 1.92 4.8 -5.28 | 0 5.5529 0.48 13.056 0 0.48 | 0 0.48 18.0292 | -28.5131 52.62, -0.573 0.573 | 0.917 / 0.917 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 0.75 1 0.4881 0.4881 |
+| rooffire | e0 | flame sheet 16x32 30.45 | add | 120 (30 4) | 0.809 | 0.8277-2.3853 x -0.9104 | -5.28 10.2287 -6.24 11.2677 -40.672 79.6367 | 0 2.3153 0.96 12.5155 | 0 0 29.3665 | -28.5131 52.62, -12.9601 25.6213 | 0.594 / 0.6947 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 1 1 0.7342 0.8587 |
+| strawrooffirec | e0 | flame sheet 32x32 31.06 | add | 30 (7.5 4) | 0.529 | 0.4138-1.8709 x -1.3106 | -4.32 8.16 -29.6696 51.7223 0 | 0 0 16.1092 0 2.88 |  | -28.5131 52.62, -12.9601 25.6213 | 0.2753 / 0.2753 | 0.8438 0.6172 0 1 1 1 -> 0.5625 0.2344 0.0547 1 0.6016 0.4844 | 0 1 1 0.5204 0.5204 |
+
+  Layering: a roof / gable fire (RUS1_RoofFire_01, the xemu gable = 3 packages on the rafters, pitch -33 / -35.5) is ONE
+  additive flame system on the 16x32 cut of the flame sheet (16 frames at 30.45 fps, `nomipmaps`): 120 tongues/s in
+  bursts of 4, 0.81 s life, size 0.83-2.39 shrinking at -0.91/s, born on an 80 u line on the package's z, launched
+  1-13 u/s world-up and accelerated 29 u/s2, rolled -28..+24 deg and spun -13..+13 deg/s, faded in over 73 % of life,
+  colour 0.84 0.62 0 -> 0.56 0.23 0.05 over a white-yellow texture core. No glow and no smoke of its own: the
+  StrawRoofFire packages add the slow alpha-blended smoke columns (puff 64x64, 5-11 s) and SmallFire the glow and
+  ground fireball. The flame sheet's own numbers (measured locally, fireref/ea_flame16x32_stats.json): coverage 0.221,
+  alpha 10/50/90 % 0.14 / 0.57 / 0.93, edge gradient 0.120, 1.3 tongues per row, frame-to-frame change 0.086, rise
+  0.88 px/frame (of 32), colour by alpha band (0.33 0.16 0.05) / (0.69 0.52 0.25) / (0.93 0.92 0.63).
+  **Rebuild:** `tools/ea_replica.py` - `measure` (numbers of EA's 16x32 cut, on the player's machine only), `fit` (random
+  search of OUR procedural generator gen_eafire_tex.flame_frames against those numbers: err 0.67; cov 0.220, alpha
+  0.12 / 0.57 / 0.89, gradient 0.108, rise 0.875, frame change 0.080), `build` (16 frames `flamer00..15`, 16x32 or
+  32x64, EA's measured colour ramp, shader `cfxe_flamer` = EA's: nomipmaps, animMap 30.45, additive, vertex colour /
+  alpha, + qer_hzmFireMask). The emitter = converter 0.7.67's RoofFire tik with only the model swapped. Nothing is
+  traced or resampled from EA's pixels; the frames are noise.
+  **Round 39 (eag34, it39_gable_replica.mp4):** (xemu / EA system + EA texture E3 / replica 16x32 P1 / replica 32x64 P2)
+  tongues 6.4 / 9.9 / 9.7 / 11.3; width 0.024 / 0.029 / 0.031 / 0.026; gap 0.047 / 0.061 / 0.063 / 0.054; fill 0.154 /
+  0.153 / 0.156 / 0.157; crisp 0.77 / 0.665 / 0.614 / 0.698; core 159 / 126 / 126 / 131; R/G 1.34 / 1.21 / 1.20 / 1.17;
+  G/B 1.83 / 1.63 / 1.64 / 1.56; energy 18.8 / 14.4 / 14.3 / 15.1; flicker 0.066 / 0.054 / 0.055 / 0.041. **The
+  replica reproduces EA's own system in our engine** (P1 within noise of E3 on every measure; P2 crisper and a little
+  brighter). By eye: coherent flame bodies on the rafters like E3, not our earlier strands. Left to xemu (the same gap
+  EA's own system has here): colour (ours more yellow: R/G 1.2 vs 1.34), core brightness (126-131 vs 159), and
+  xemu's tongues still a touch narrower.
+  **Next:** (1) the xemu pass on the replica only (the ramp toward xemu's red, P2 resolution, brightness); (2) roll the
+  replica out to every fire type (each package's decoded system with our flipbook - the shape cuts 32x32 / 32x16 / 16x32
+  and each system's own fps), replacing the tall-tongue NV / BEAM look in pak_fire; burning man and day darkening
+  stay. Not adopted yet: pak_fire still carries round 27's look.
+
 ## 7. Texture sourcing and licences
 
 - **Default: our own renders.** Blender (GPL; outputs are ours) Mantaflow smoke/fire + Cycles volume, and the fx_1025

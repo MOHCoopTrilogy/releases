@@ -1,0 +1,86 @@
+{
+ "_doc": "Round 36 burning-man torso (m6l2b night plaza, the eafire9 camera): coop_burn_torso as adopted (left), torso b (body x1.3 / rate x1.75, beam x2 / size 0.95 / cluster 0.3, middle), torso c (body x1.5 / rate x2.2, beam x2.6 / size 1.1 / cluster 0.3, right), each at chest height (+40 u). Private client.",
+ "loadwait": 90,
+ "postload": 8,
+ "pre": [
+  "set r_hzmSpriteSoftPer 1",
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "playback": [
+  "set r_hzmSpriteSoftPer 1"
+ ],
+ "variants": {
+  "T1": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/torso36/zzzzzzzzzzzzzzz_torso.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipBlend 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFireMask 1",
+    "record burn36_T1"
+   ]
+  }
+ },
+ "shots": [
+  {
+   "name": "torso",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 280,
+    "h": 45,
+    "look_h": 55
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_burn_torso.tik",
+     "kind": "em",
+     "d": [
+      -90,
+      0,
+      40
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_burn_torso_b.tik",
+     "kind": "em",
+     "d": [
+      0,
+      0,
+      40
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_burn_torso_c.tik",
+     "kind": "em",
+     "d": [
+      90,
+      0,
+      40
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1200,
+   "clear": 2500
+  }
+ ]
+}

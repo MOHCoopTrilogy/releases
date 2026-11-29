@@ -380,7 +380,7 @@ def wreck(lo=False):
             block("strawrooffirea", "e2", "fl1", rate=0.35 * r, size=0.7, spread=0.35, lift=24)]
 
 
-def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0, shrink=1.0, vup=1.0, pulse=0.0, fin=1.0):
+def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0, shrink=1.0, vup=1.0, pulse=0.0, fin=1.0, cluster=0.0):
     """[round 6] the BEAM / roof-edge fire = EA RUS1_RoofFire_01 (the burning gable of 1_11 the user rates "top tier"):
     120 small tall tongues a second, 0.8 s each, born along an 80 u LINE on the entity's own up axis (offsetalongaxis z
     -40..+40) and shrinking as they rise. Place it with the beam's angles (pitch / roll turn the line onto the beam; EA's
@@ -412,6 +412,11 @@ def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0, shrink=1.0, v
         # [round 17] the slow breathing of xemu's gable (flicker 0.75 Hz, amplitude 0.066; ours 0.03): smokefire-eng
         # `convfx pulse <hz> <depth>` lets each burst's size follow a smooth noise (an engine without it ignores the line)
         b = b.replace("\t\t\tconvfx entityaxis", "\t\t\tconvfx pulse 0.75 %.3g\n\t\t\tconvfx entityaxis" % pulse)
+    if cluster > 0:
+        # [round 36] smokefire-eng cgame `convfx cluster <frac>`: one burst's particles share a centre on the line and
+        # spread <frac> of it around that - a burst is one flame body, not lump x separate strands (xemu: fewer,
+        # solid flames). An engine without it ignores the line
+        b = b.replace("\t\t\tconvfx entityaxis", "\t\t\tconvfx cluster %.3g\n\t\t\tconvfx entityaxis" % cluster)
     if length != 1.0:
         b = re.sub(r"(offsetalongaxis range \S+ \S+ range \S+ \S+ range )(\S+) (\S+)",
                    lambda m: m.group(1) + "%.4g %.4g" % (float(m.group(2)) * length, float(m.group(3)) * length), b)
@@ -493,19 +498,34 @@ def body_fire(k=1.0, rate=0.8):     # k 1 = the small fire size: 18-44 u tongues
             block("strawrooffired", "e1", "sm", rate=0.08, size=0.5, spread=0.15)]
 
 
-def ea_ab(out, size=1.0, rate=1.0, alpha=1.0, lump=1.0, shrink=1.0, vup=1.0, pulse=0.0, fin=1.0):
+# [round 36] the burning man's torso read faint at 280 u (rounds 11 / 28): TORSO sets its body flames (body_fire k /
+# rate) and its short vertical beam line (rate / size / cluster); the beam keeps BEAM's lump / vup / pulse / fin
+# round 37 (burn36, m6l2b night, still burn36_T1_01_torso_6000.jpg): "c" adopted - reads as a burning body at 280 u
+TORSO = dict(k=1.5, rate=1.75, beam_rate=1.2, beam_size=1.1, cluster=0.3)
+
+
+def torso(**kw):
+    t = dict(TORSO, **kw)
+    return (body_fire(k=t["k"], rate=t["rate"])
+            + fire_beam(rate=t["beam_rate"], size=t["beam_size"], length=0.6, lump=BEAM["lump"], vup=BEAM["vup"],
+                        pulse=BEAM["pulse"], fin=BEAM["fin"], cluster=t["cluster"])
+            + [_wrap("lt", "\n\t\t\tfirelight 1.0 0.5 0.18 260 0.22\n\t\t\toffset 0 0 10")])
+
+
+def ea_ab(out, size=1.0, rate=1.0, alpha=1.0, lump=1.0, shrink=1.0, vup=1.0, pulse=0.0, fin=1.0, cluster=0.0):
     """TEST ONLY (never in pak_fire): our beam fire under the converted 1_11 RoofFire package names, so the A/B on
     coop_ea_1_11 draws ours on the very gable the xemu reference shows (a later pak replaces the converted tik)"""
     for k in (1, 2, 3):
         tik("ea_1_11_rus1_rooffire_%02d_1.tik" % k, "A/B: coop_fire_beam under the EA RoofFire_%02d name" % k,
-            fire_beam(rate=rate, size=size, alpha=alpha, lump=lump, shrink=shrink, vup=vup, pulse=pulse, fin=fin), out=out)
+            fire_beam(rate=rate, size=size, alpha=alpha, lump=lump, shrink=shrink, vup=vup, pulse=pulse, fin=fin,
+                      cluster=cluster), out=out)
 
 
 def main():
     import sys
     if "--ea-ab" in sys.argv:
         i = sys.argv.index("--ea-ab")
-        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 10]])
+        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 11]])
     tik("coop_fire_beam.tik", "beam / roof-edge fire = EA RoofFire_01 (a line of tall tongues; angles = the beam)",
         fire_beam(**BEAM))
     tik("coop_fire_s.tik", "small fire = EA SmallFire_03", fire_s(), "coop_fire_s.tik")
@@ -529,9 +549,7 @@ def main():
     smoke_tiks()
     # burning soldiers: the shared body fire (burning.scr spawns coop_burn_torso / coop_burn_limb). No light here: the
     # torso carries burn_p0_pak.py's own light; burn_p0_pak.py ships these two files when they exist (PLAN 6c hand-off)
-    tik("coop_burn_torso.tik", "burning man, torso = shared EA fire at body size (light = burn_p0_pak.py's)",
-        body_fire() + fire_beam(rate=0.45, size=0.8, length=0.6, lump=BEAM["lump"], vup=BEAM["vup"],
-                                         pulse=BEAM["pulse"], fin=BEAM["fin"]) + [_wrap("lt", "\n\t\t\tfirelight 1.0 0.5 0.18 260 0.22\n\t\t\toffset 0 0 10")])
+    tik("coop_burn_torso.tik", "burning man, torso = shared EA fire at body size (light = burn_p0_pak.py's)", torso())
     tik("coop_burn_limb.tik", "burning man, limb = shared EA fire, smaller", body_fire(k=0.6, rate=0.5)[:3])
     os.makedirs(os.path.join(OUT, "scripts"), exist_ok=True)
     open(os.path.join(OUT, "scripts", "coop_fx_eafire.shader"), "w", newline="\n").write(shaders())
