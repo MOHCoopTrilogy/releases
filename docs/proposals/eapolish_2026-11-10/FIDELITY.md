@@ -483,3 +483,52 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   decoded (dmin 5..150; 10 ms units would put the railgun's debris tail at 0.65-0.85 s, ms units at 65-85 ms) and the
   per-play pitch randomisation of each layer would freeze into one mix - both need an xemu reference recording of one blast
   (ref_xemu) to settle before mixing. Pre-mix design + decoded layer tables: STANDINS.md round 7.
+- C89 soldiers' muzzle flash (round 8, 2026-11-29, converter eabyofx.py; needs a re-conversion): on the disc no NPC weapon
+  names a flash mesh - EnemyWeaponType field 458c50d3 names two PARTICLE systems: rifles / SMGs MuzzlePuff (camera-facing,
+  a 4-cell 256x64 sheet - the thompson_muzzle texture -, 0.26 m, 0.06 s, additive, tint 128 128 66 of 128) + MuzzlePuff02 (a
+  flame tongue stretched along the shot - negative width -, 0.276 m long, 0.06-0.16 m high); the MG42 crew MG42MuzzlePuff
+  (0.42 x 0.34 m) + MG42MuzzlePuff02 (0.72 x 0.46 m, tint 242 113 86), 0.104 s. muzzleNPC_Art_0 (transparent 16x16 texture)
+  is named by nothing on 1_11: not used. BUILT: in every AI gun copy and both mounted MG42 tiks the first flash block of a
+  shot becomes the disc sprite + the tongue (two crossed quads on the stock flash skeleton, muzzle end = the texture's
+  bright end); the other stock flash blocks and the corona glows are commented. Works on any engine. Deviations [PROV], for
+  the user: (a) the disc picks one of the 4 cells per shot (rule not decoded) - ours cycles them at 15 fps, so the cell
+  depends on the moment of the shot; (b) the tongue is two crossed cards at the mean height 0.112 m (the disc: one card
+  turned to the camera about the shot axis, random 0.06-0.16 m); (c) the MG42 sprite is square (disc 0.42 x 0.34);
+  (d) a PLAYER on a mounted MG42 shows the crew's flash: one tik serves both, so the disc's player MG42MuzzleFlash quad
+  (0.42 m) is not used - OK?
+- C90 player guns' muzzle flash (round 8, needs the standins8-eng client + re-conversion): PlayerWeaponType field efdceefd
+  names the weapon's flash quad (Gewehr = Karabiner98MuzzleFlash 0.45 m, PPSh = PPSHMuzzleFlash 0.35 m, MP40 =
+  MP40MuzzleFlash 0.35 m; one cell of a 4-cell sheet). fx/byo/coop_ea_1_11.fxmap swaps the shared bodies' flash blocks on
+  this map only (byo/g43_ea and byo/coop_g43_irons_ea, byo/ppsh_smg_ea, byo/mp40_ea; one disc flash per shot, coronas
+  off). Deviations [PROV]: (a) drawn as a camera-facing sprite (the disc's quad faces down the barrel: the same in first
+  person, but other players would see it edge-on); (b) cells cycled as C89a; (c) the engine swaps model / scale / alpha
+  only - the body block's own scalerate / life / velocity / fade still shape it; (d) BY NAME only, no such player weapon
+  on 1_11: byo/kar98_ea = Karabiner98MuzzleFlash, byo/thompsonsmg_ea = thompson_muzzle; (e) every other EA gun (M1, BAR,
+  shotgun, Colt, Mosin, Nagant, Enfield, MP44, Sten, Bergmann, bazooka) keeps the stock flash - no disc data on this level;
+  (f) the disc's gun smoke (players dEagle_muzzleSmoke01, soldiers none beyond MuzzlePuff) is not ported - the stock
+  vsssource smoke stays. OK?
+- C91 muzzle lights (round 8; DynamicLightTuning words 15-24: colour A w15-17, colour B w18-20, w21 0, time w22, radius
+  w23 m): Deagle_muzzle_light 200 160 100 / 150 110 50, 0.03 s, 4 m (named by every player weapon but the M1 bazooka);
+  NPC_Muzzle_Light 100 80 50 / 75 50 25, 0.03 s, 3 m; Grenade_Stick_Light 255 240 230 / 0 0 0, 0.01 s, 17 m. Applied
+  (fxmap dlight): player guns with a disc flash 0.784 0.627 0.392, 192 u, 0.03 s; AI copies + mounted MG42s 0.392 0.314
+  0.196, 144 u, 0.03 s (radius x 48 = eaprops.WORLD_SCALE). [PROV] colour /255 as the AnimLightDef precedent (eavm
+  ea_dl_rgb) and colour A only - the engine light has one colour, B (the fade target?) is unused. NOT applied: the M1
+  bazooka has NO light on the disc, ours keeps the stock tagdlight (the fxmap cannot switch a light off); the grenade light
+  - the explosion light is the engine's own (CG_AddCoopDynamicLight 1.0 0.65 0.30), the converter does not control it.
+  Both need an engine directive - want them?
+- C92 bullet-hole decals (round 8): the .cdb's collision type table (12 x 16 bytes; +6 engine surface, +8 the decal's Name
+  CRC, +12 the impact particle) names a DecalType per collision type: 1 / 5 / 9 wood (fb4dbc78, 0.05 m, splintered hole),
+  3 stone (fd984b45, 0.3 m faint smudge), 4 metal (4271f0a2, 0.04 m), 7 concrete (bb665507, 0.08 m), 8 / 11 snow
+  (43dccaf7, 0.15 m bluish splash), 10 metal (db78a118, 0.04 m grey dent), 6 sand and 2 none: no decal. fxmap decal lines
+  (radius = width / 2 x 48 against the engine's 2 u, metal 1.75 u): bhole_snow x1.8, bhole_wood x0.6, bhole_stone x0.96,
+  bhole_metal x0.549, bhole_glass x0.6. Deviations, for the user: (a) MOHAA has ONE rock surface for types 3 and 7 - it
+  draws type 7's decal (4,464 m2 against 2,926 m2): the 0.3 m stone smudge is not shown; (b) metal shows type 4's hole,
+  type 10's grey dent (4 m2) is not shown; (c) type 9 (glass by the footstep table) carries the WOOD decal on the disc -
+  kept; (d) type 2 (29 m2) and any surface without a surfaceparm draw MOHAA's stone mark = bb665507 where the disc draws
+  none; (e) blend: alpha blend for all [PROV]; fields 30b1419e (5-260) / 5b02bb49 (0.8-1.2) / 970fc046 (0.6-0.85) not read
+  [PROV: a count or life; a max / min random scale] - the engine's own +-20 % size jitter stays.
+- C93 blood decal [PROV]: the one DecalType no collision type names, 9ddc3f55 (0.08 m, dark red-brown, ragged), read as the
+  blood mark: blood_splat x0.105 / blood_splat2 x0.274 - the bullet-hit blood marks shrink from 15-22 u to the disc's 1.9 u
+  radius. Unchanged (no DecalType for them on the disc): the mod's drip splats (coop_bloodsplat), arterial spray
+  (coop_artery_splat) and the explosion scorch (blastmark / coop_scorch). Questions: is 9ddc3f55 blood; keep the mod's
+  bigger gore marks instead; should explosions on this map leave no scorch, as the disc's DecalType list suggests?

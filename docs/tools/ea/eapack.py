@@ -796,6 +796,10 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     import eaprops
     eaprops.build(L.stream, level, mohaa_base, files, lines, log=log)
     _ai_guns(level, mohaa_base, files, lines, log, L)
+    # [standins r8 2026-11-29] the disc's own muzzle flashes (the AI copies above, the mounted MG42s, the player guns),
+    # muzzle lights and impact decals: eabyofx.py, fx/byo/coop_ea_<level>.fxmap for the client (1_11 only)
+    import eabyofx
+    eabyofx.build(L, level, mohaa_base, files, lines, log=log, db=db)
     # [dbfix] which disc clip families this pak carries (eaanimconv: models/human/<level>/anim/<family>_*.skc), so the map
     # script only plays a family the player's own conversion has (an older BYO pak: retail anims, no unknown-animation stall)
     _fams = {"mmg": "mmg_", "mmgp": "mmgp_", "mmgc": "mmgc_", "death": "death_", "cv": "cv_", "turn": "turn_", "ag": "ag_"}   # mmgp_: the pole MG42's crew set (eaprops, 47216ebc); mmgc_: the crouched gunner behind a low pole gun (b2b4f179); [eatactic] cv_ / turn_: cover-point and turn clips (eaanimconv COVER / TURNS)
