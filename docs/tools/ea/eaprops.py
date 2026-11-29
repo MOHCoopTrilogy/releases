@@ -453,7 +453,7 @@ def build(stream, level, mohaa_base, files, lines, log=print):
     if not mohaa_base:
         return 0
     made = 0
-    for nm, fn in (("Panzer", _build_panzer), ("MG42", _build_mg42)):
+    for nm, fn in (("Panzer", _build_panzer), ("MG42", _build_mg42), ("pickups", _build_pickups)):
         try:
             made += fn(stream, level, mohaa_base, files, lines, log)
         except Exception as e:      # never fail the conversion: that prop keeps the stock model
@@ -785,6 +785,86 @@ def _build_mg42(stream, level, mohaa_base, files, lines, log):
         zlo = min(p[2] for pos, uv, tris, sh in pole for p in pos)
         zhi = max(p[2] for pos, uv, tris, sh in pole for p in pos)
         lines.append('\tlevel.ea_poleH = %.1f' % ((zhi - zlo + 0.02) * MG42["scale"]))
+    return done
+
+
+# [standins round 4, user: no stand-ins] the pickups on the level's own meshes, on the stock item entity (its bone, its
+# pickup code): the medkits and the dropped health (StaticObjectType 15e448f4, 25) = XP_Canteen, the ammo pouches the dead
+# drop (9fb1a2c1 / ff4f7b1f / a45c12d7, one shared mesh) = ammo_box. [PROV] by elimination: the types' mesh field is not
+# decoded (d21e3d30 / 415d9568 match no name), and these are the level's only pickup meshes besides the floating icon
+# cards (XP_Medkit_cross / XP_CanteenCross_icon / XP_AmmoClip_icon: camera-facing sprites over the pickup, NOT converted).
+# Stock bone frames as measured for the Frontline pickups (every item_*_ammobox / item_25_healthbox bone (0 90 90)).
+PICKUPS = {"health": ("XP_Canteen_Art_0", "items/item_25_healthbox.tik", "Box01"),
+           "smg": ("ammo_box_Art_0", "items/item_smg_ammobox.tik", "smg ammo"),
+           "rifle": ("ammo_box_Art_0", "items/item_rifle_ammobox.tik", "rifle ammo"),
+           "mg": ("ammo_box_Art_0", "items/item_mg_ammobox.tik", "mg ammo"),
+           "pistol": ("ammo_box_Art_0", "items/item_pistol_ammobox.tik", "pistol ammo"),}   # heavy: the stock heavy box is a bazooka shell (no pouch bone) - stays stock
+
+
+def _pk_name(key):
+    return re.sub(r"[^a-z0-9_]", "_", key.lower())
+
+
+def _build_pickups(stream, level, mohaa_base, files, lines, log):
+    S = _sob_store(stream)
+    done = 0
+    for kind, (part, tik, bone) in sorted(PICKUPS.items()):
+        ms = [m for m in (S.mesh(part) or []) if m["tris"]] if part in S.models else []
+        tt = effective_file(mohaa_base, "models/" + tik)
+        if not ms or not tt:
+            log("eaprops: pickup %s: %s" % (kind, ("no mesh " + part) if not ms else ("stock %s missing" % tik)))
+            continue
+        tt = tt.decode("latin-1")
+        path = re.search(r"(?im)^\s*path\s+(\S+)", tt).group(1)
+        skn = re.search(r"(?im)^\s*skelmodel\s+(\S+)", tt).group(1)
+        sk = effective_file(mohaa_base, path + "/" + skn)
+        bb, bn = skd_bones(sk) if sk else (None, None)
+        if not bn or bone not in bn:
+            log("eaprops: pickup %s: stock bone %s not found" % (kind, bone))
+            continue
+        scale = float(re.search(r"(?im)^\s*scale\s+([\d.]+)", tt).group(1))
+        zlo = min(v[2] for m in ms for v in m["pos"])
+        fr = ((0.0, 0.0, 0.0), axes((0.0, 90.0, 90.0)))
+        ib = bn.index(bone)
+        pm = {"meshes": [(m["pos"], m["uv"], m["tris"], (m["tex"] or "").split("+")[0]) for m in ms], "skin": None}
+        surfs = surfaces_for(pm, range(len(ms)), lambda k, j, p: to_map((p[0], p[1], p[2] - zlo)),
+                             lambda k, j: (ib, fr, scale), "pk")
+        mdir = "models/items/ea_%s" % level
+        stem = "pk_%s" % kind
+        files["%s/%s.skd" % (mdir, stem)] = write_skd("ea_" + stem, bb, len(bn), [(x[0], x[1], x[2]) for x in surfs])
+        allv = [v[0] for x in surfs for v in x[1]]
+        lo = tuple(min(v[i] for v in allv) / scale for i in range(3))
+        hi = tuple(max(v[i] for v in allv) / scale for i in range(3))
+        ch = local_channels([bone], {bone: None}, {bone: fr}, scale)
+        files["%s/%s.skc" % (mdir, stem)] = write_skc(0.05, [bone + " pos", bone + " rot"], [ch], (lo, hi),
+                                                       math.sqrt(max(_dot(lo, lo), _dot(hi, hi))))
+        keys = sorted({x[3] for x in surfs if x[3]})
+        texs = _shapes(stream, set(keys))
+        sp = "scripts/ea_%s_props.shader" % level
+        pre = "ea_%s_pk" % level
+        shtxt, sl = [], []
+        for key in keys:
+            sname = "%s_%s" % (pre, _pk_name(key))
+            if key in texs and sname.encode() not in files.get(sp, b""):
+                tname = "textures/ea_%s_props/pk_%s.tga" % (level, _pk_name(key))
+                files[tname] = _tga(texs[key])
+                cut = min(texs[key]["rgba"][3::4]) < 250
+                shtxt.append("%s\n{\n\tcull none\n\t{\n\t\tmap %s\n%s\t\trgbGen lightingSpherical\n\t}\n}\n" % (
+                    sname, tname, "\t\talphaFunc GE128\n" if cut else ""))
+        if shtxt:
+            files[sp] = files.get(sp, b"") + ("\n" + "\n".join(shtxt)).encode()
+        seen = set()
+        for x in surfs:
+            if x[0] not in seen and x[3] in texs:
+                seen.add(x[0])
+                sl.append("\tsurface %s shader %s_%s" % (x[0], pre, _pk_name(x[3])))
+        t = _retarget_tik(tt, mdir, "%s.skd" % stem, sl)
+        t = re.sub(r"(?im)^(\s*idle\s+)\S+\.skc", lambda mm: mm.group(1) + "%s.skc" % stem, t)
+        name = "models/items/ea_%s_%s.tik" % (level, stem)
+        files[name] = t.encode("latin-1")
+        lines.append('\tlevel.ea_pk_tik["%s"] = "%s"' % (kind, name))
+        log("eaprops: pickup %s -> %s (%s, %d surfaces, textures %s)" % (kind, name, part, len(surfs), keys))
+        done = 1
     return done
 
 
