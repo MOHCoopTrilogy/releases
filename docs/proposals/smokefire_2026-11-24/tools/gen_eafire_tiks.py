@@ -340,7 +340,7 @@ def wreck(lo=False):
             block("strawrooffirea", "e2", "fl1", rate=0.35 * r, size=0.7, spread=0.35, lift=24)]
 
 
-def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0, shrink=1.0):
+def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0, shrink=1.0, vup=1.0, pulse=0.0, fin=1.0):
     """[round 6] the BEAM / roof-edge fire = EA RUS1_RoofFire_01 (the burning gable of 1_11 the user rates "top tier"):
     120 small tall tongues a second, 0.8 s each, born along an 80 u LINE on the entity's own up axis (offsetalongaxis z
     -40..+40) and shrinking as they rise. Place it with the beam's angles (pitch / roll turn the line onto the beam; EA's
@@ -359,6 +359,24 @@ def fire_beam(rate=1.0, size=1.0, length=1.0, alpha=1.0, lump=1.0, shrink=1.0):
         # bigger bursts (EA's own `emit 30 4` -> 30 / lump bursts of 4 * lump)
         b = re.sub(r"convfx emit (\S+) (\d+)", lambda m: "convfx emit %.4g %d" % (
             float(m.group(1)) / lump, int(round(int(m.group(2)) * lump))), b)
+    if vup != 1.0:
+        # [round 14] the launch along z (EA's own 1..13 u/s): with smokefire-eng's entityaxis the launch is WORLD-up (only
+        # the emit box turns with the beam), so this lifts the tongues off the rafter as xemu's stand off it
+        b = re.sub(r"(randvelaxis \S+ \S+ range )(\S+) (\S+)",
+                   lambda m: m.group(1) + "%.4g %.4g" % (float(m.group(2)) * vup, float(m.group(3)) * vup), b)
+    if fin != 1.0:
+        # [round 17] EA's fade-in runs over 73 % of the 0.8 s life, so a tongue is brightest only as it dies; in our engine
+        # the gable read dim (core luma 106 vs xemu 159): fin scales the fade-in share (the stock fadein line with it)
+        def _fa(m):
+            p = [float(x) for x in m.group(1).split()]
+            p[3] *= fin
+            return "convfx alpha " + " ".join("%.4g" % x for x in p)
+        b = re.sub(r"convfx alpha ([-0-9. ]+)", _fa, b)
+        b = re.sub(r"(\n\s*fadein )(\S+)", lambda m: m.group(1) + "%.4g" % (float(m.group(2)) * fin), b)
+    if pulse > 0:
+        # [round 17] the slow breathing of xemu's gable (flicker 0.75 Hz, amplitude 0.066; ours 0.03): smokefire-eng
+        # `convfx pulse <hz> <depth>` lets each burst's size follow a smooth noise (an engine without it ignores the line)
+        b = b.replace("\t\t\tconvfx entityaxis", "\t\t\tconvfx pulse 0.75 %.3g\n\t\t\tconvfx entityaxis" % pulse)
     if length != 1.0:
         b = re.sub(r"(offsetalongaxis range \S+ \S+ range \S+ \S+ range )(\S+) (\S+)",
                    lambda m: m.group(1) + "%.4g %.4g" % (float(m.group(2)) * length, float(m.group(3)) * length), b)
@@ -440,19 +458,19 @@ def body_fire(k=1.0, rate=0.8):     # k 1 = the small fire size: 18-44 u tongues
             block("strawrooffired", "e1", "sm", rate=0.08, size=0.5, spread=0.15)]
 
 
-def ea_ab(out, size=1.0, rate=1.0, alpha=1.0, lump=1.0, shrink=1.0):
+def ea_ab(out, size=1.0, rate=1.0, alpha=1.0, lump=1.0, shrink=1.0, vup=1.0, pulse=0.0, fin=1.0):
     """TEST ONLY (never in pak_fire): our beam fire under the converted 1_11 RoofFire package names, so the A/B on
     coop_ea_1_11 draws ours on the very gable the xemu reference shows (a later pak replaces the converted tik)"""
     for k in (1, 2, 3):
         tik("ea_1_11_rus1_rooffire_%02d_1.tik" % k, "A/B: coop_fire_beam under the EA RoofFire_%02d name" % k,
-            fire_beam(rate=rate, size=size, alpha=alpha, lump=lump, shrink=shrink), out=out)
+            fire_beam(rate=rate, size=size, alpha=alpha, lump=lump, shrink=shrink, vup=vup, pulse=pulse, fin=fin), out=out)
 
 
 def main():
     import sys
     if "--ea-ab" in sys.argv:
         i = sys.argv.index("--ea-ab")
-        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 7]])
+        ea_ab(sys.argv[i + 1], *[float(x) for x in sys.argv[i + 2:i + 10]])
     tik("coop_fire_beam.tik", "beam / roof-edge fire = EA RoofFire_01 (a line of tall tongues; angles = the beam)",
         fire_beam())
     tik("coop_fire_s.tik", "small fire = EA SmallFire_03", fire_s(), "coop_fire_s.tik")

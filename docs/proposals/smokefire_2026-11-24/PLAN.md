@@ -773,6 +773,45 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
   1.0x size = right width but 1/3 the fill; 1.0x size + 3x rate (EAX04R) = the closest of EA's own system so far but
   still short of xemu's height. Candidate when the engine ships: size 1.0, a new per-package rate x3, and the same
   upward lift once item (1) finds it - decide on a capture of EA's own system with those numbers.
+- **Rounds 14-16 (2026-11-29, runs eag11-13, media it14..it16_gable_xemu_vs_ours.mp4, stats runs/<tag>/ab_stats.json;
+  runner `H:\hzm_work\smokefire\round1N.sh`, stats + sbs `H:\hzm_work\smokefire\stats_round.sh <tag> <itN> "V:label"..`,
+  scene `scene_eagable7.json`).** Engine smokefire-eng **c981fcaf**: `convfx entityaxis` turns the EMIT BOX only; a
+  tagless entityaxis emitter's randvelaxis is world-axis (accel always was; sprites are camera-facing with a screen roll,
+  never the entity's), `cg_hzmEntAxisVel 1` = old (bug-11703). Read of EA: RoofFire_01's line, launch and accel are all on
+  the package z, and xemu's tongues rise vertically off the rafter, so EA's velocity / accel are world-space. Alone it
+  moves little (EA launch 1-13 u/s; NJ gap 0.098 -> 0.093). fire_beam gained `vup` (world-up launch x), `pulse`, `fin`
+  (`--ea-ab <dir> size rate alpha lump shrink vup pulse fin`). Tall 1:3 tongue frames = the same Mantaflow renders
+  stretched 1.5x vertically (`gen_eafire_tex.TONGUE_PX=(128,384)`, test pak `paks/tall15`, not yet in pak_fire).
+  Best so far **NR** = size 0.5, rate 6, lump 4, vup 7, tall frames: (xemu / NR) tongues 6.4 / 11.2; width 0.024 /
+  0.024; gap 0.047 / 0.053; fill 0.154 / 0.135; crisp 0.77 / 0.655; core 159 / 106; R/G 1.34 / 1.46; G/B 1.83 / 1.73;
+  energy 18.8 / 12.5; flicker 0.066 / 0.036. Still apart: brightness (core, energy), flicker. EA's own system with the
+  box-only fix (eag11 EAX04R): gap 0.119, fill 0.076 - EA's 1:1 numbers need the same lift in the converter re-tune.
+  Framing caveat: xemu's A reads narrow (aspect 0.69 vs ours 1.3); its eye (348 -1811 -467) is inside our roof (probe
+  y20 occluded), so the camera stays yaw 75.
+- **Rounds 17-18 (eag14 / eag15, it17 / it18).** Engine smokefire-eng **9604fbc1** `convfx pulse <hz> <depth>`: each burst's
+  size follows a smooth two-sine noise (fire_beam `pulse`); 0.75 0.5 puts the flicker at xemu's 0.75 Hz, 0.057-0.072.
+  `fin 0.5` (EA's fade-in share halved: the tongue peaks mid-life, not as it dies) brings brightness up (core 106 ->
+  125-139). Round 17 (size 0.5, rate 6-7) hit G/B 1.833 and fill 0.17 but READ AS HAIR by eye: ~10 thin streaks per row
+  vs xemu's 6 coherent flames. Round 18 = fewer, bigger tongues: **NV** size 0.7 rate 3 lump 4 vup 5 pulse 0.5 fin 0.5,
+  tall frames / **NX** size 0.9 rate 2.4 vup 4: tongues 8.6 / 8.3 (6.4), fill 0.17 / 0.19 (0.15), core 134 / 139 (159),
+  energy 17.5 / 18.4 (18.8), flicker 0.057 / 0.062 (0.066), R/G 1.25 / 1.21 (1.34), G/B 1.89 / 1.86 (1.83) - a fire
+  mass like xemu's at last; still SOFT: crisp 0.40 / 0.36 (0.77), width 0.042-0.046 (0.024). Round 19 tests harder
+  alpha knees on the tall frames (tex packs `paks/tall_c1` k 6 g 2.0, `tall_c2` k 12 g 2.4; halved mean alpha, so the
+  rate goes up).
+- **Round 19 (eag16, it19) - the alpha knee is NOT the crispness lever.** NY / NZ / NA (NV / NX at a higher rate on the
+  hard-knee frames): crisp 0.54 / 0.43 / 0.63 only as the tongues thin back to hair (NA fill 0.11, core 96, R/G 1.64).
+  xemu's crispness is INTERNAL structure - bright cores cut by dark fibre lines inside each flame - which one wispy
+  Mantaflow filament per sprite cannot give at any alpha curve. **Best balanced = NV (round 18).**
+  **Next, in order:** (1) a new flame texture with internal fibre detail at NV's coverage: a Mantaflow sheet / several
+  interleaved tongues per frame (mk_flametongue: wider source, higher vorticity, 2-3 tongues), or detail noise cut into
+  the dense band, fitted to xemu crops' gradient statistics - target crisp >= 0.7 at fill 0.15-0.17; (2) adopt NV into
+  pak_fire: fire_beam defaults (size 0.7, rate 3, lump 4, vup 5, pulse 0.5, fin 0.5) + the tall frames (TONGUE_PX
+  128x384) - NOTE every NATIVE_TONGUES fire type then draws 1.5x taller, so re-run eaf8 (all types) + the burning man
+  together with it; (3) R/G 1.25 -> 1.34 (dense end G +5 %); (4) daytime washout (premultiplied flame, it1 scene);
+  (5) the 1_11 `fire_tune` in ea_levels.json: EA's own system needs the same lift (eag11 EAX04R box-only: gap 0.119,
+  fill 0.076) - the converter would have to emit pulse / a world-up launch scale per package, i.e. a deviation from
+  the original's numbers to match the original's LOOK in our engine; list it for the user before doing it
+  (disc-missions-fidelity-first). Not changed yet; nothing deployed.
 - **Round 11 (2026-11-29) - built** (commit e464f7a3; first held up by the wedged screen queue, see below):
   - Tongues: three Mantaflow sims (`tongue_test/r2/A`, `r3B/B`, `r3C/C`, Blender `--var A/B/C`, burn / vorticity
     per the commit) -> `flamen*`, `flamenb*`, `flamenc*`, one picked per particle. Crop 1.0 (the WHOLE render width:
