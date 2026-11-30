@@ -192,13 +192,13 @@ def convert_clip(bank, clip, skel, bones, fps=30.0, root_motion=True, yaw=0.0, f
     return mohskel.write_skc(1.0 / fps, chans, frames), frames
 
 
-def convert_loco(bank, clip, skel, bones, target_speed, fps=30.0, tik_scale=0.52):
+def convert_loco(bank, clip, skel, bones, target_speed, fps=30.0, tik_scale=0.52, yaw=0.0):
     """a locomotion LOOP for the actor: the clip's travel over one cycle comes out of the body channels (Bip01 pos and
     the model-space foot IK targets) and goes into the frame deltas, as the stock walk/run files carry it, so the
     engine moves the actor. The cycle is time-scaled so the actor keeps MOHAA's own speed (target_speed, world u/s,
     read from the stock clip the alias replaces): the feet stay planted, the cadence changes instead.
     Returns (skc bytes, info {ea_speed, target, rate})"""
-    _, frames = convert_clip(bank, clip, skel, bones, fps=fps, root_motion=True)
+    _, frames = convert_clip(bank, clip, skel, bones, fps=fps, root_motion=True, yaw=yaw)
     if len(frames) < 3:
         return None, None
     p0, p1 = frames[0]["Bip01 pos"], frames[-1]["Bip01 pos"]
@@ -359,9 +359,42 @@ STATIC_MORE = {
 # coming down past the shoulder: H:/hzm_work/animgaps/tools/ea_release.py), so the grenade leaves the hand there
 STATIC_EVENTS = {a: "\t{\n\t\tserver\n\t\t{\n\t\t\t1\tfire_grenade\n\t\t}\n\t}" for a in ("grenade_throw", "grenade_toss")}
 # EA_LOCO_SPEED=disc: the walk / run cycles keep the original's own speed (run 275 u/s, walk 176 u/s) instead of being
-# time-scaled to MOHAA's (rifle run 195 u/s = the legs at 0.71x: the cadence looks slow). Default "stock" = the
-# 0.7.33 behaviour. A user decision: the original's speed changes how fast the disc crews move.
-LOCO_SPEED = os.environ.get("EA_LOCO_SPEED", "stock")
+# time-scaled to MOHAA's (rifle run 195 u/s = the legs at 0.71x: the cadence looks slow). [animgaps-2 2026-11-30] the
+# coordinator's decision under the user's rule (disc missions match the original): "disc" is the default; the men cover
+# ground ~1.4x faster than stock MOHAA soldiers (FIDELITY C74). EA_LOCO_SPEED=stock = the 0.7.33..0.7.64 output.
+LOCO_SPEED = os.environ.get("EA_LOCO_SPEED", "disc")
+# [animgaps-2 2026-11-30] running while aiming off the travel line (graph abebe588 RUN_AIM_LEFT 96323bfc / RUN_AIM_RIGHT
+# 1e099808): the legs run straight ahead, the chest and gun turn to the side. Measured on the converted clips (the
+# hands' direction about the chest, H:/hzm_work/animgaps/tools/ea_aimdir.py): RUN_AIM_FORWARD d5cb8d5e -23 deg (the gun
+# sits right of the chest line), AIM_LEFT +63, AIM_RIGHT -121: the gun 86 deg left / 98 deg right of the travel line -
+# the original's answer to MOHAA's strafes. Each is written turned so its gun points where AIM_FORWARD's does (the
+# actor's forward) and its legs run off to the side: ea_<group>_aimrun_left = travel LEFT of the facing (= the
+# original's RUN_AIM_RIGHT, turned +98), _right = travel right (RUN_AIM_LEFT, turned -86). anim/motionblend.scr blends
+# one of them against <group>_run_forward by the travel angle instead of MOHAA's strafe (flag ea_aim, level.ea_anim
+# "aimrun"). WALK_AIM_LEFT / RIGHT (74aabae6 / fc911912) have no MOHAA caller (walking never goes through the blend).
+AIMRUN = {"left": "1e099808", "right": "96323bfc"}
+AIMRUN_REF = "d5cb8d5e"         # RUN_AIM_FORWARD: the gun direction the turned clips are matched to
+AIMRUN_GROUPS = ("mp40", "thompson", "rifle")
+# [animgaps-2 2026-11-30] grenade reactions (graph cf90d793): the original's kick and throw-back are chains of short
+# states, each clip starting with its pelvis back on the root (root motion = the pelvis travel; the heading carries on
+# from clip to clip: 111 -> 132 -> 142 -> 111 deg). Written as ONE clip per reaction with the travel in the frame
+# deltas (the engine moves the actor by them in ANIM_MODE_NORMAL, actor.cpp 4142), for anim/grenadekick.scr /
+# grenadereturn.scr (flag ea_gr, level.ea_anim "gr"):
+#   kick  = grenade_enter_alert_a_TO_grenade_reaction_kick ea2b2638 (a step left, 0.23 s) + GRENADE_REACTION_KICK
+#           69b58f4a (wind-up, 0.13 s) + GRENADE_REACTION_KICK_RELEASE 1ec60389 (1.87 s: the right ankle is fastest,
+#           12.1 m/s, at its frame 1 = the kick) -> detachgrenade there (H:/hzm_work/animgaps/tools/ea_limbs.py)
+#   throw = grenade_enter_alert_a_TO_grenade_reaction_throw ef17cf05 (lunge and stoop, turning 96 deg, 0.43 s) +
+#           GRENADE_REACTION_THROW f66ddad1 (pick-up and wind-up, 0.43 s; the pelvis lowest at its frame 0) +
+#           GRENADE_REACTION_THROW_RELEASE 5bbae521 (1.07 s; the LEFT wrist 11.6-12 m/s from THROW frame 13 to RELEASE
+#           frame 1 = the throw) -> attachgrenade at THROW 0, detachgrenade at RELEASE 1
+# GRENADE_ENTER_ALERT_A / GRENADE_EXIT_ALERT_A are single-pose states (0.02 / 0.07 s); the run-entry variants
+# (GRENADE_ENTER_RUN_A, 820006e7, d2d95e36) are left out: the engine stops the man 16u from the grenade before the
+# reaction (actor_grenade.cpp Grenade_Acquire), so the alert entry is the one that applies.
+# {alias: ([clips in order], {event: (clip index, frame in that clip)})}
+GRENADE_REACT = {
+    "gr_kick": (["ea2b2638", "69b58f4a", "1ec60389"], {"detachgrenade": (2, 1)}),
+    "gr_throw": (["ef17cf05", "f66ddad1", "5bbae521"], {"attachgrenade": (1, 0), "detachgrenade": (2, 1)}),
+}
 HITS = {
     "stand_hit_head": "579d6c72", "stand_hit_larm": "140c7011", "stand_hit_rarm": "33bfbb81",
     "stand_hit_leg": "140c7011", "stand_hit_lowertorso": "b5072b4f", "stand_hit_back": "513dbf63",
@@ -524,6 +557,51 @@ def _stock_speed(skc):
     return math.hypot(tx, ty) * 0.52 / (nf * ft) if nf and ft else 0.0
 
 
+def convert_chain(bank, hashes, skel, bones, fps=30.0):
+    """one clip from a chain of the original's states (GRENADE_REACT): each clip's pelvis travel over the ground goes
+    into the frame deltas (the pelvis and the feet stay over the root in x / y), the last frame of every clip but the
+    final one is dropped (the next clip starts on that pose). Returns (skc bytes, [first frame index of each clip])"""
+    out, travel, starts = [], [], []
+    for n, hx in enumerate(hashes):
+        _, frs = convert_clip(bank, bank.clip(int(hx, 16)), skel, bones, fps=fps, root_motion=True)
+        if n < len(hashes) - 1 and len(frs) > 1:
+            frs = frs[:-1]
+        starts.append(len(out))
+        x0, y0 = frs[0]["Bip01 pos"][0], frs[0]["Bip01 pos"][1]
+        for ch in frs:
+            dx, dy = ch["Bip01 pos"][0] - x0, ch["Bip01 pos"][1] - y0
+            travel.append((n, dx, dy))
+            c2 = dict(ch)
+            for name, v in ch.items():
+                if name == "Bip01 pos" or name.endswith(" Foot pos"):
+                    c2[name] = (v[0] - dx, v[1] - dy, v[2], v[3])
+            out.append(c2)
+    # frame k's delta = the travel from frame k to k + 1 (convert_loco's layout); none across a clip boundary (the next
+    # clip starts where the last one stopped)
+    deltas = []
+    for k in range(len(travel)):
+        if k + 1 < len(travel) and travel[k + 1][0] == travel[k][0]:
+            deltas.append((travel[k + 1][1] - travel[k][1], travel[k + 1][2] - travel[k][2], 0.0))
+        else:
+            deltas.append((0.0, 0.0, 0.0))
+    chans = list(out[0].keys())
+    order = [b[0] for b in bones]
+    chans.sort(key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
+    return mohskel.write_skc(1.0 / fps, chans, out, deltas=deltas), starts
+
+
+def hands_dir(bank, skel, bones, h, yaw=0.0):
+    """mean direction (deg, model space, + = left) of the midpoint of the hands about the chest over a converted clip"""
+    _, frs = convert_clip(bank, bank.clip(h), skel, bones, yaw=yaw)
+    a = []
+    for fr in frs[:-1]:
+        T = mohskel.fk(bones, fr)
+        r, l = T["Bip01 R Hand"][3], T["Bip01 L Hand"][3]
+        p = T["Bip01 Spine2"][3] if "Bip01 Spine2" in T else T["Bip01 Pelvis"][3]
+        a.append(math.atan2((r[1] + l[1]) / 2 - p[1], (r[0] + l[0]) / 2 - p[0]))
+    return math.degrees(math.atan2(sum(math.sin(x) for x in a), sum(math.cos(x) for x in a))) if a else 0.0
+
+
 def build(stream, level, skd_bytes, files, log=print, stock=None):
     """write the clip sets as models/human/ea_<level>/anim/*.skc; returns the tik 'animations' block text"""
     import struct
@@ -595,6 +673,26 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 rows.append("%s\t\tanim/%s.skc%s" % (alias, fn, ("\t" + flags) if flags else ""))
                 log("eaanimconv: %s <- %s: original %.0f u/s, MOHAA %.0f u/s, played at %.2fx" % (
                     alias, hx, info["ea_speed"], info["target"], 1.0 / info["rate"]))
+        # [animgaps-2] the original's run-while-aiming-aside clips (AIMRUN), turned so the gun points ahead; the same
+        # speed rule as <group>_run_forward (they blend against it). EA_AIMRUN=0: none
+        if os.environ.get("EA_AIMRUN", "1") == "1" and int(AIMRUN_REF, 16) in bank.clips:
+            ref = hands_dir(bank, skel, bones, int(AIMRUN_REF, 16))
+            for side, hx in AIMRUN.items():
+                h = int(hx, 16)
+                if h not in bank.clips:
+                    continue
+                yaw = ref - hands_dir(bank, skel, bones, h)
+                for grp in AIMRUN_GROUPS:
+                    path, _ = _stock_alias(stock, "%s_run_forward" % grp)
+                    sb = stock("models/human/animation/" + path) if path else None
+                    tgt = (_stock_speed(sb) if sb else 0.0) if LOCO_SPEED != "disc" else 0.0
+                    skc, info = convert_loco(bank, bank.clip(h), skel, bones, tgt, yaw=yaw)
+                    if not skc:
+                        continue
+                    fn = "aimrun_%s_%s" % (grp, side)
+                    files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+                    rows.append("ea_%s_aimrun_%s\t\tanim/%s.skc\tautosteps_run" % (grp, side, fn))
+                log("eaanimconv: aimrun_%s <- %s turned %+.0f deg (gun ahead, legs %+.0f deg off)" % (side, hx, yaw, yaw))
         for alias, (hx, loop) in list(STATIC.items()) + (list(STATIC_MORE.items()) if os.environ.get("EA_MORE", "1") == "1" else []):
             path, flags = _stock_alias(stock, alias)
             if not path or "random" in flags.lower() or int(hx, 16) not in bank.clips:
@@ -625,6 +723,16 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
     for kind, hs in DEATHS.items():
         for n, hx in enumerate(hs.split()):
             put("death_%s_%d" % (kind, n + 1), int(hx, 16), False)
+    # [animgaps-2] the original's grenade kick / throw-back (GRENADE_REACT), one chained clip each. EA_GR=0: none
+    if os.environ.get("EA_GR", "1") == "1":
+        for alias, (hs, evs) in GRENADE_REACT.items():
+            if any(int(hx, 16) not in bank.clips for hx in hs):
+                continue
+            skc, starts = convert_chain(bank, hs, skel, bones)
+            ev = sorted((starts[ci] + fr, cmd) for cmd, (ci, fr) in evs.items())
+            blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d\t%s\n" % (k, c) for k, c in ev) + "\t\t}\n\t}"
+            files["models/human/ea_%s/anim/%s.skc" % (level, alias)] = skc
+            rows.append("ea_%s\t\tanim/%s.skc%s" % (alias, alias, blk))
     # [eatactic] cover-point and turn clips (EA_COVER=0: none, the 0.7.62 output)
     if os.environ.get("EA_COVER", "1") == "1":
         done = {}
