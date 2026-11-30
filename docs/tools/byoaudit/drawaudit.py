@@ -19,6 +19,9 @@ VERDICTS per entity, from a camera put where the DRAWN world gives a clear line 
                   the converters' destroyed / broken variants - sobD_, *x<n> - are reported as HIDDEN_VARIANT)
   CULLED          submitted, but it added no draw surface (culled or dropped in the renderer: invisible)
   NO_PIXELS       draw surfaces added, but nothing changes on screen (all-transparent / behind the near plane)
+CAMERA: noclip inside the 7680u noclip bound; a box past it is seen from where a player stands (walk mode, noclip off).
+CUE PASS (refspots.json "cues"): on a fresh level the mission's own cues are played in order (camera onto each trigger,
+its log line awaited) and what was not yet proven drawn is dumped again - a cue-created piece is proven, not waived.
 Writes <outdir>/drawaudit.json, drawaudit.tsv, fails_sheet.jpg (a still of every non-OK entity, world on) and, unless
 --no-stills, refstills/ + refstills_sheet.jpg (our view at each fixed spot, the emulator reference beside it where
 refspots.json names one).
@@ -105,15 +108,55 @@ def bsp_manifest(M):
         lo = np.array(mm[0:3]) + org
         hi = np.array(mm[3:6]) + org
         out.append({"bsp_ent": idx, "model": e["model"], "name": e.get("targetname", ""), "drawn_surfs": drawn,
-                    "lo": lo.round(1).tolist(), "hi": hi.round(1).tolist()})
+                    "lo": lo.round(1).tolist(), "hi": hi.round(1).tolist(), "org": org})
     return [m for m in out if m["drawn_surfs"] > 0 or m.get("bad_model")]
 
 
 NOCLIP_LIM = 8192 - 512 - 16         # q_shared.h MAX_MAP_BOUNDS; bg_pmove.cpp PM_NoclipMove resets past - 512
 
 
+def _thin_ok(lo, hi, d):
+    """[sogate4 2026-11-29] a flat box (a window pane: one extent < 2u) is not looked at edge-on - 1_3's pane *174 got
+    a vantage in its own plane (eye y = the pane's y) and showed 10 pixels = NO_PIXELS"""
+    ext = np.asarray(hi, float) - np.asarray(lo, float)
+    n = float(np.linalg.norm(d)) or 1.0
+    return all(ext[k] >= 2.0 or abs(d[k]) / n > 0.3 for k in range(3))
+
+
+def walk_vantage(M, lo, hi):
+    """[sogate4 2026-11-29] a box past the noclip bound seen from where a player STANDS: the camera walks (noclip off:
+    bg_pmove resets only a NOCLIP origin past 7680u), feet on the player's floor, eye at EYE. 1_3's far dock (x 7700..
+    9075: barrels, crates, the alarm, the garage panes; truck 3's charge is an objective there) had NO_VANTAGE with
+    the eye held inside the bound. (eye, (pitch, yaw), True) or None"""
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    c = (lo + hi) / 2
+    r = max(24.0, float(np.linalg.norm(hi - lo)) / 2)
+    for dist in (r * 1.6 + 48, r * 2.5 + 96, r * 4 + 160, r * 6 + 320):
+        for az in range(0, 360, 15):
+            a = math.radians(az)
+            x, y = c[0] + dist * math.cos(a), c[1] + dist * math.sin(a)
+            for ztop in (lo[2] + 96, c[2] + 200):
+                z, _n, _b = M.ground(x, y, ztop, lo[2] - 320)
+                if z is None:
+                    continue
+                eye = np.array([x, y, z + EYE])
+                if M.trace(eye, eye + [0, 0, 0.01], (-4, -4, -4), (4, 4, 4))[4]:
+                    continue
+                d = c - eye
+                if not _thin_ok(lo, hi, d):
+                    continue
+                L = float(np.linalg.norm(d))
+                f = M.render_ray(eye, c)
+                if f < 1.0 and f * L < L - r * 0.9:
+                    continue
+                yaw = math.degrees(math.atan2(d[1], d[0]))
+                pitch = -math.degrees(math.atan2(d[2], math.hypot(d[0], d[1])))
+                return eye, (pitch, yaw), True
+    return None
+
+
 def vantage(M, lo, hi):
-    """(eye, (pitch, yaw)) with a clear DRAWN line to the box centre, from outside the box; None if no spot works"""
+    """(eye, (pitch, yaw), walk) with a clear DRAWN line to the box centre, from outside the box; None if no spot works"""
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     c = (lo + hi) / 2
     r = max(24.0, float(np.linalg.norm(hi - lo)) / 2)
@@ -122,6 +165,10 @@ def vantage(M, lo, hi):
     # start crates and cigarette case, x 7850..8080) dumped the view from 0 0 82 = CAMERA_FAILED. Eyes stay inside
     # NOCLIP_LIM; far boxes get longer distances (the drawn-line test below still has to pass)
     far = bool(np.any(np.abs(hi) > NOCLIP_LIM - 48) or np.any(np.abs(lo) > NOCLIP_LIM - 48))
+    if far:
+        w = walk_vantage(M, lo, hi)
+        if w is not None:
+            return w
     dists = (r * 1.6 + 48, r * 2.5 + 96, r * 1.2 + 24) + ((r * 4 + 256, r * 5 + 400, r * 6 + 600) if far else ())
     for dist in dists:
         for el in (20.0, 5.0, 40.0, -10.0):
@@ -133,6 +180,8 @@ def vantage(M, lo, hi):
                 # the eye must be in open air (player collision) and see the box
                 if M.trace(eye, eye + [0, 0, 0.01], (-4, -4, -4), (4, 4, 4))[4]:
                     continue
+                if not _thin_ok(lo, hi, c - eye):
+                    continue
                 L = float(np.linalg.norm(c - eye))
                 f = M.render_ray(eye, c)
                 if f < 1.0 and f * L < L - r * 0.9:
@@ -140,8 +189,158 @@ def vantage(M, lo, hi):
                 d = c - eye
                 yaw = math.degrees(math.atan2(d[1], d[0]))
                 pitch = -math.degrees(math.atan2(d[2], math.hypot(d[0], d[1])))
-                return eye, (pitch, yaw)
+                return eye, (pitch, yaw), False
     return None
+
+
+def set_noclip(c, on):
+    """[sogate4] noclip is a TOGGLE (and a resent exec runs twice): toggle until the LAST printed state is the one wanted"""
+    if getattr(c, "_noclip", None) == on:
+        return
+    for _ in range(4):
+        t = c.text()
+        now = t.rfind("noclip ON") > t.rfind("noclip OFF")
+        if now == on:
+            c._noclip = on
+            return
+        step(c, ["noclip", "wait 300"])
+        time.sleep(1.5)
+    raise RuntimeError("noclip never went %s" % ("ON" if on else "OFF"))
+
+
+def cam(c, v):
+    """cam_lines for a stored vantage [eye, angles(, walk)], the camera's noclip state set to match first"""
+    set_noclip(c, not (len(v) > 2 and v[2]))
+    return cam_lines(v[0], v[1])
+
+
+def sp_live_boxes(M, mapname, man):
+    """[sogate4 2026-11-29] a set piece's inline model is built at the map origin and the script puts it at
+    fl_sp_base + its motion's first key (fl_hoist13 / fl_ramp13_setup / fl_uboat13): the box from the BSP alone is where
+    it never is (1_3's two crane hoists, *187 / *188, were looked for at 0 0 473 = NO_PIXELS). Moves each set piece's
+    lo / hi there (rotation ignored: the camera aims at the centre, the radius covers the swing)"""
+    t = (M.read("maps/%s_data.scr" % mapname) or b"").decode("latin-1")
+    om = dict(re.findall(r'level\.fl_sp_om\[(\d+)\] = "(\w+)"', t))
+    mot = dict(re.findall(r'level\.fl_sp_motion\[(\d+)\] = "(\w+)"', t))
+    base = {k: np.array([float(v) for v in xyz]) for k, *xyz in
+            re.findall(r"level\.fl_sp_base\[(\d+)\] = \( (\S+) (\S+) (\S+) \)", t)}
+    key1 = {nm: np.array([float(v) for v in xyz]) for nm, *xyz in
+            re.findall(r'level\.fl_mot\["(\w+)"\]\[1\] = \( (\S+) (\S+) (\S+) \)', t)}
+    by_name = {e.get("name"): e for e in man if e.get("model")}
+    for k, nm in om.items():
+        e = by_name.get(nm)
+        if e is None or k not in base or mot.get(k) not in key1:
+            continue
+        off = base[k] + key1[mot[k]] - np.asarray(e.get("org", [0.0, 0.0, 0.0]), float)
+        e["lo"] = (np.asarray(e["lo"], float) + off).round(1).tolist()
+        e["hi"] = (np.asarray(e["hi"], float) + off).round(1).tolist()
+        e["sp_live_box"] = True
+
+
+def pixel_pair(c, e, t, shots):
+    """the entity alone vs nothing, from its vantage: changed pixels (None = no screenshot pair)"""
+    step(c, cam(c, e["vantage"]) + [
+        "set r_drawworld 0", "set r_hzmDrawOnly %d" % e["sub"]["ent"], "wait 300", "screenshot %s_on" % t,
+        "wait 300", "set r_hzmDrawOnly 4095", "wait 300", "screenshot %s_off" % t, "wait 300",
+        "set r_hzmDrawOnly -1", "set r_drawworld 1"])
+    on = shoot(c, t + "_on", shots, send=False)
+    off = shoot(c, t + "_off", shots, send=False)
+    if not (on and off):
+        return None
+    try:
+        px = changed(load_img(on), load_img(off))
+    except Exception:  # noqa: BLE001
+        return None
+    if px >= 40:
+        for q in (on, off):
+            os.remove(q)
+    return px
+
+
+def _vrow(w):
+    return w and [np.round(w[0], 1).tolist(), [round(w[1][0], 1), round(w[1][1], 1)], bool(w[2])]
+
+
+def cue_pass(c, M, mapname, man, sp_items, shots):
+    """[sogate4 2026-11-29] the mission's own cues, played in order on a fresh level (refspots.json "<map>": "cues"):
+    what the original creates only at a cue (1_3: trucks 1-3, the crane crates and the walkway at trigger 17 = rec 55;
+    truck 4 at rec 499 after the roster; the sinking U-boat) is hidden at load, so the load-time passes can only call it
+    NOT_SUBMITTED - and the 11-24 gate waived those as "hidden until its cue by design" without ever seeing them drawn.
+    Each cue: optional pre-aim at a set piece ("aim"), a camera tele onto its trigger ("tele"; "walk": past the noclip
+    bound), cvars ("set"), then its own log line ("until"); then every entity / set piece not yet proven drawn is
+    dumped from its vantage again (entities: the pixel pair too). Proven here: OK / SP_OK with "cue" = the cue's name"""
+    cues = json.load(open(os.path.join(HERE, "refspots.json"))).get(mapname, {}).get("cues") or []
+    if not cues:
+        return []
+    pend = [e for e in man if e.get("vantage") and e.get("model") and e.get("verdict") in (
+        "NOT_SUBMITTED", "HIDDEN_BY_SCRIPT", "NO_PIXELS", "CULLED", "CAMERA_FAILED")]
+    spn = {r["name"] for r in sp_items}
+    pend = [e for e in pend if e.get("name") not in spn]      # a set piece is judged below, once
+    by_model = {e["model"]: e for e in man if e.get("model")}
+    sp_pend = []
+    for r in sp_items:
+        e = by_model.get(r["model"])
+        if r["verdict"] != "SP_OK" and e is not None:
+            v = e.get("vantage") or _vrow(vantage(M, e["lo"], e["hi"]))
+            if v:
+                sp_pend.append((r, e, v))
+    log = []
+    n = 0
+    for cue in cues:
+        mark = len(c.text())
+        rec = {"name": cue["name"], "fired": False}
+        for r, e, v in sp_pend:
+            if cue.get("aim") and r["name"] == cue["aim"]:
+                step(c, cam(c, v))
+        if cue.get("tele"):
+            x, y, z = cue["tele"]
+            set_noclip(c, not cue.get("walk"))
+            step(c, ["tele %.0f %.0f %.0f" % (x, y, z), "wait 300"])
+        for cv, val in cue.get("set", []):
+            step(c, ["set %s %s" % (cv, val)])
+        if c.wait(cue["until"], cue.get("timeout", 40), mark):
+            rec["fired"] = True
+        if cue.get("timescale"):
+            step(c, ["timescale %g" % cue["timescale"]])
+        time.sleep(cue.get("settle", 2))
+        for k_try in range(cue.get("tries", 1)):
+            for r, e, v in sp_pend:
+                if r["verdict"] == "SP_OK":
+                    continue
+                n += 1
+                rows = dump_at(c, "cq%d" % n, v, target=(np.array(e["lo"]) + np.array(e["hi"])) / 2) or []
+                hit = [w for w in rows if w["model"] == r["model"]]
+                r["dumps"] += len(hit)
+                if hit:
+                    r["max_surfs"] = max([r["max_surfs"]] + [w["surfs"] for w in hit])
+                    r["orgs"] = (r["orgs"] + [w["org"] for w in hit])[:5]
+                if r["max_surfs"] > 0:
+                    r["verdict"], r["cue"] = "SP_OK", cue["name"]
+                    step(c, ["screenshot spc_%s" % r["k"]])
+                    shoot(c, "spc_%s" % r["k"], shots, send=False)
+            if all(r["verdict"] == "SP_OK" for r, _e, _v in sp_pend):
+                break
+        if cue.get("timescale"):
+            step(c, ["timescale 1"])
+        for e in pend:
+            if e.get("verdict") == "OK":
+                continue
+            n += 1
+            t = "cq%d" % n
+            rows = dump_at(c, t, e["vantage"], target=(np.array(e["lo"]) + np.array(e["hi"])) / 2) or []
+            cand = [w for w in rows if w["model"] == e["model"]]
+            hit = max(cand, key=lambda w: w["surfs"]) if cand else None
+            if hit is None or hit["surfs"] == 0:
+                continue
+            e["sub"] = hit
+            px = pixel_pair(c, e, t, shots)
+            if px is not None and px >= 40:
+                e["verdict_before_cue"], e["verdict"], e["pixels"], e["cue"] = e["verdict"], "OK", px, cue["name"]
+        rec["proven"] = [e["name"] for e in pend if e.get("cue") == cue["name"]] + \
+                        [r["name"] for r, _e, _v in sp_pend if r.get("cue") == cue["name"]]
+        log.append(rec)
+        print("cue %s: fired=%s proven %s" % (cue["name"], rec["fired"], rec["proven"]), flush=True)
+    return log
 
 
 # ------------------------------------------------------------------ images
@@ -230,7 +429,7 @@ def dump_at(c, tag, vantage, tries=3, target=None):
     """camera to the vantage, then r_hzmdrawdump until this tag's dump shows, taken from this camera (its view
     origin within 48u, and - with a renderer that prints fwd= - looking within ~25 deg of the target)"""
     eye = np.array(vantage[0])
-    lines = cam_lines(*vantage) + ["r_hzmdrawdump " + tag]
+    lines = cam(c, vantage) + ["r_hzmdrawdump " + tag]
     for _ in range(tries):
         start = max(0, len(c.text()) - 10)
         step(c, lines)          # ONE rcon per try (rcon is ~1/s: bug-11404)
@@ -311,6 +510,7 @@ def setpieces(c, M, mapname, man, shots, dumps=14, ts=0.1, hold=75, since=0):
     def logged(what, k, since):
         return re.search(r"\^~\^~\^ FLSP %s %s " % (what, k), c.text()[since:]) is not None
 
+    set_noclip(c, True)
     for k in sorted(at, key=int):
         if logged("end", k, since):
             continue                       # played already (a child of an earlier spot, or started by the walk)
@@ -371,6 +571,14 @@ def setpieces(c, M, mapname, man, shots, dumps=14, ts=0.1, hold=75, since=0):
             time.sleep(0.3)
         step(c, ["timescale 1", "screenshot spk_%s" % k])
         shoot(c, "spk_%s" % k, shots, send=False)
+    # [sogate4 2026-11-29] a piece with no start spot (1_3 has none: its hoists run from the load, the walkway and the
+    # U-boat come with cues) is not toured above: the entity pass (its live box) or the cue pass proves it drawn
+    by_name = {e.get("name"): e for e in man}
+    for r in seen.values():
+        e = by_name.get(r["name"]) or {}
+        if r["k"] not in at and r["max_surfs"] == 0 and e.get("verdict") == "OK":
+            r["max_surfs"], r["dumps"] = (e.get("sub") or {}).get("surfs", 0), 1
+            r["note"] = "no start spot: drawn from the load (entity pass, %s px)" % e.get("pixels")
     out = []
     for m, r in seen.items():
         r["verdict"] = ("SP_OK" if r["max_surfs"] > 0 else "SP_SUBMITTED_NOT_DRAWN" if r["dumps"] else "SP_NEVER_SEEN")
@@ -395,6 +603,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--no-stills", action="store_true")
     ap.add_argument("--no-setpieces", action="store_true")
+    ap.add_argument("--no-cues", action="store_true", help="skip the cue pass (refspots.json cues)")
     ap.add_argument("--only-setpieces", action="store_true", help="skip the entity passes and stills (set pieces only)")
     ap.add_argument("--w", type=int, default=640)
     ap.add_argument("--h", type=int, default=360)
@@ -409,6 +618,7 @@ def main():
     pk3 = os.path.join(a.folder, "home", "maintt", "zzzz_%s.pk3" % a.map)
     M = mapgeo.MapGeo.load(pk3, a.map)
     man = bsp_manifest(M)
+    sp_live_boxes(M, a.map, man)
     if a.limit:
         man = man[:a.limit]
     t0 = time.time()
@@ -444,6 +654,7 @@ def main():
                     if c.text().rfind("noclip ON") > c.text().rfind("noclip OFF"):
                         break
             time.sleep(2)
+            c._noclip = None          # [sogate4] cam() re-reads the state from the log
 
         ready()
         log0 = c.text()
@@ -461,8 +672,9 @@ def main():
             if v is None:
                 e["vantage"] = None
                 continue
-            e["vantage"] = [np.round(v[0], 1).tolist(), [round(v[1][0], 1), round(v[1][1], 1)]]
+            e["vantage"] = [np.round(v[0], 1).tolist(), [round(v[1][0], 1), round(v[1][1], 1)], bool(v[2])]
         todo = [] if a.only_setpieces else [e for e in man if e.get("vantage")]
+        todo.sort(key=lambda e: bool(e["vantage"][2]))      # [sogate4] the walk-mode (far) vantages last: one toggle
         # ONE entity per step, synchronised on the log: a cfg's `wait` is frame-counted, and a background client
         # does not render every frame, so a batched cfg let several dumps arm before one view was drawn (the first
         # 1_3 run lost 207 of 377 tags). Each dump is checked to come from THIS camera (its view= origin).
@@ -487,7 +699,7 @@ def main():
         test = [e for e in todo if e.get("sub") and e["sub"]["surfs"] > 0]
         for e in test:
             t = e["tag"]
-            step(c, cam_lines(*e["vantage"]) + [
+            step(c, cam(c, e["vantage"]) + [
                 "set r_drawworld 0", "set r_hzmDrawOnly %d" % e["sub"]["ent"], "wait 300", "screenshot %s_on" % t,
                 "wait 300", "set r_hzmDrawOnly 4095", "wait 300", "screenshot %s_off" % t, "wait 300",
                 "set r_hzmDrawOnly -1", "set r_drawworld 1"])
@@ -514,7 +726,7 @@ def main():
             if not any(r["ent"] == e["sub"]["ent"] and r["model"] == e["sub"]["model"] and r["surfs"] > 0 for r in rows):
                 e["pixels_note"] = "gone since pass 1 (destroyed / swapped in the run); pass 1 dump surfs=%d" % e["sub"]["surfs"]
                 continue
-            step(c, cam_lines(*e["vantage"]) + [
+            step(c, cam(c, e["vantage"]) + [
                 "set r_drawworld 0", "set r_hzmDrawOnly %d" % e["sub"]["ent"], "wait 300", "screenshot %s_on" % t,
                 "wait 300", "set r_hzmDrawOnly 4095", "wait 300", "screenshot %s_off" % t, "wait 300",
                 "set r_hzmDrawOnly -1", "set r_drawworld 1"])
@@ -552,7 +764,7 @@ def main():
         for e in fails[:120]:
             pth = None
             if e.get("vantage"):
-                step(c, cam_lines(*e["vantage"]) + ["wait 300", "screenshot f_%s" % e.get("tag", "x")])
+                step(c, cam(c, e["vantage"]) + ["wait 300", "screenshot f_%s" % e.get("tag", "x")])
                 pth = shoot(c, "f_%s" % e.get("tag", "x"), shots, send=False)
             items.append(("%s %s %s" % (e["verdict"], e.get("model", e.get("char", "")), e.get("name", "")), pth, None))
         sheet(items, os.path.join(out, "fails_sheet.jpg"), title="%s draw audit: %d not OK" % (a.map, len(fails)))
@@ -564,6 +776,7 @@ def main():
             os.makedirs(rdir, exist_ok=True)
             refs = json.load(open(os.path.join(HERE, "refspots.json"))).get(a.map, {}).get("refs", {})
             for k, sp in enumerate(rs):
+                set_noclip(c, True)
                 step(c, cam_lines(sp["eye"], sp["angles"]) + ["wait 1500", "screenshot rs_%02d" % k])
                 pth = shoot(c, "rs_%02d" % k, rdir, send=False)
                 ref_items.append(("%02d %s" % (k, sp["name"]), pth, refs.get(sp["name"])))
@@ -585,12 +798,19 @@ def main():
                 c.rcon("map " + a.map)
                 ready(since)
             sp_items = setpieces(c, M, a.map, man, shots, since=since)
+        cue_log = []
+        if not a.no_cues and json.load(open(os.path.join(HERE, "refspots.json"))).get(a.map, {}).get("cues"):
+            # a fresh level: the tours above may have walked into a cue's trigger already
+            since = len(c.text())
+            c.rcon("map " + a.map)
+            ready(since)
+            cue_log = cue_pass(c, M, a.map, man, sp_items, shots)
         c.keep_log(os.path.join(out, "client_qconsole.log"))
     from collections import Counter
     cnt = Counter(e["verdict"] for e in man)
     res = {"map": a.map, "pk3": pk3, "entities": len(man), "verdicts": dict(cnt),
            "fails": sum(v for k, v in cnt.items() if k not in ("OK", "HIDDEN_VARIANT")), "secs": round(time.time() - t0),
-           "items": man, "setpieces": sp_items,
+           "items": man, "setpieces": sp_items, "cues": cue_log,
            "setpiece_verdicts": dict(Counter(r["verdict"] for r in sp_items))}
     json.dump(res, open(os.path.join(out, "drawaudit.json"), "w"), indent=1, default=str)
     with open(os.path.join(out, "drawaudit.tsv"), "w") as f:

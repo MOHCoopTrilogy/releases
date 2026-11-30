@@ -1248,7 +1248,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
                         "glass": 0x400000}[v_]
               for k_, v_ in (flpack.spec(level).get("footsteps") or {}).items()}
-    def clip_for(tag, floor=False, aipass=False):
+    def clip_for(tag, floor=False, aipass=False, noshot=False, wclip=False):
         if tag == TAG_CLIFF:
             nm = "cliff"
         elif tag == TAG_RAMP:
@@ -1275,6 +1275,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         # still land on them; only walls / railings / slopes become bullet-through clips
         if NOSHOT_ == "all" and floor and tag != TAG_CLIFF and not NOSHOT_FLOORS_:
             _ours = True
+        # [sogate4 2026-11-29] a clip_ramps "noshot" ramp: player + monster clip (bullet-through), and the floor collision
+        # clip_cut removed under it comes back as weapon clip only (wclip), so a bullet stops on the original's own treads
+        if noshot:
+            return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
+        if wclip:
+            return B.shader("textures/common/fl_coll_" + nm + "_wclip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x40000)
         if aipass:
             # [sogate3] nav_ai_pass: never AI / path solid. A bullet-through clip (wrap sheet, edge wall, noshot material)
             # stays bullet-through (player clip only); a solid one keeps stopping bullets (player clip + weapon clip)
@@ -1326,6 +1332,9 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         ry_ = "y" in r6_[6:]
         # [anvil 2026-11-24] option "one": ONE convex brush (no internal diagonal seam for MOHAA's box to catch on)
         one_ = "one" in r6_[6:]
+        # [sogate4 2026-11-29] option "noshot" (with "one"): the ramp is bullet-through where it floats over a lower drawn
+        # roof (1_3 2136..2182: up to 21u over it, shotaudit clip_top); the cut treads under it stop the bullets instead
+        ns_r_ = "noshot" in r6_[6:]
         # [anvil data13 gate] the ramp takes the flag word of the floor collision clip_cut removed under it (the most
         # common upward-facing cut triangle in its xy box), so footsteps / impacts keep the original's surface (1_3:
         # the fire-escape treads). TAG_RAMP only when nothing was cut there
@@ -1346,12 +1355,24 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         else:
             q4_ = [(x0_, y0_, z0_), (x1_, y0_, z1_), (x1_, y1_, z1_), (x0_, y1_, z0_)]
         if one_:
-            ramp_one_.append((q4_, rtag_))
+            ramp_one_.append((q4_, rtag_, ns_r_))
+            if ns_r_:
+                lx_, hx_, ly_, hy_ = min(x0_, x1_), max(x0_, x1_), min(y0_, y1_), max(y0_, y1_)
+                for (pa_, pb_, pc_), tg_ in (cut_src_ if CUT_ else []):
+                    cx_ = (pa_[0] + pb_[0] + pc_[0]) / 3.0; cy_ = (pa_[1] + pb_[1] + pc_[1]) / 3.0
+                    # only what the original's ray test stops on: not its player-only wrap (wrap material + special
+                    # bit), not a bullet-through material (clip_noshot_mats), not a volume
+                    if lx_ <= cx_ <= hx_ and ly_ <= cy_ <= hy_ and (tg_ & 0x7FFFF000) != 0x7FFFF000 and not (
+                            (tg_ & 0x7FF) == WRAP_MAT and (tg_ & COLL_SPECIAL)) and not (tg_ & COLL_VOLUME) \
+                            and (tg_ & 0x7FF) not in NOSHOT_MATS_:
+                        if B.add_prism(clip_for(tg_, wclip=True), pa_, pb_, pc_, thickness=4.0, centered=True) is not None:
+                            nb += 1
+                            stats["ramp_wclip_tris"] = stats.get("ramp_wclip_tris", 0) + 1
         else:
             wound += [(q4_[0], q4_[1], q4_[2]), (q4_[0], q4_[2], q4_[3])]
             wtags += [rtag_, rtag_]
         stats.setdefault("clip_ramp_tags", []).append(hex(rtag_))
-    for q4_, rtag_ in ramp_one_:
+    for q4_, rtag_, ns_r_ in ramp_one_:
         # the quad's plane (z rises linearly along one axis, so the four corners are coplanar), upward normal; the brush
         # straddles it +-2u like the prisms (top = ramp + 2)
         u_ = [q4_[1][k] - q4_[0][k] for k in range(3)]
@@ -1366,7 +1387,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         hi_ = [max(q[k] for q in q4_) for k in range(3)]
         lo_[2] -= 2.0 / max(n_[2], 0.2)
         hi_[2] += 2.0 / max(n_[2], 0.2)
-        B.add_brush_planes(clip_for(rtag_, True), [(tuple(n_), d_ + 2.0), (tuple(-x for x in n_), -(d_ - 2.0))], lo_, hi_)
+        B.add_brush_planes(clip_for(rtag_, True, noshot=ns_r_), [(tuple(n_), d_ + 2.0), (tuple(-x for x in n_), -(d_ - 2.0))], lo_, hi_)
         nb += 1
     # [sogate3 2026-11-29] fl_levels "nav_ai_pass": the wall triangles, fitted columns and headroom caps an AI box hits on
     # one of the disc's own navpoint links (flnavlink.ai_pass) stop the player (and, the triangles, his bullets) but not
