@@ -1569,10 +1569,23 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 clone_.append({"tex": m["tex"], "tris": sel_, "uvs": m["uvs"], "cols": m["cols"],
                                "verts": [(p_[0] - cx_, p_[1] - cy_, p_[2] - cz_) for p_ in Pw_], "local": True})
         print("coop crates: template %d triangles from %d world meshes" % (sum(len(c["tris"]) for c in clone_), len(clone_)))
+    # [trigrec5 2026-11-30] optional "hand_stacked" look (default OFF = the perfect row the user approved): each crate
+    # gets a small seeded offset and yaw so a stack reads as piled by hand. fl_levels coop_crates "hand_stacked":
+    # {"xy": max offset u, "yaw": max degrees, "seed": n}; FL_CRATE_HANDSTACK=1 forces it on (stills), =0 off
+    hs_ = cc_.get("hand_stacked") or {}
+    if os.environ.get("FL_CRATE_HANDSTACK") == "1" and not hs_:
+        hs_ = {"xy": 4, "yaw": 7, "seed": 1}
+    elif os.environ.get("FL_CRATE_HANDSTACK") == "0":
+        hs_ = {}
+    rng_ = __import__("random").Random(int(hs_.get("seed", 1)))
     for j_, st_ in enumerate(cc_.get("stacks", []), 1):
         for h_ in range(int(cc_.get("high", 1))):
-            om_specs.append(("coopcrt%d_%d" % (j_, h_ + 1), {"mesh": cc_.get("mesh", "clone"), "solid": 1, "map_yaw": float(st_[2]),
-                             "clone": clone_, "map_pos": (float(st_[0]), float(st_[1]), float(cc_["z"]) + h_ * float(cc_.get("step", 57)))}, None))
+            dx_ = dy_ = dyaw_ = 0.0
+            if hs_:
+                dx_, dy_ = (rng_.uniform(-1.0, 1.0) * float(hs_.get("xy", 4)) for _ in range(2))
+                dyaw_ = rng_.uniform(-1.0, 1.0) * float(hs_.get("yaw", 7))
+            om_specs.append(("coopcrt%d_%d" % (j_, h_ + 1), {"mesh": cc_.get("mesh", "clone"), "solid": 1, "map_yaw": float(st_[2]) + dyaw_,
+                             "clone": clone_, "map_pos": (float(st_[0]) + dx_, float(st_[1]) + dy_, float(cc_["z"]) + h_ * float(cc_.get("step", 57)))}, None))
         coop_boxes_.append((float(st_[0]), float(st_[1])))
     nom = 0
     MESH_LIGHT_ = float(flpack.spec(level).get("mesh_light", 2.0))
