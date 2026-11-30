@@ -357,13 +357,35 @@ function Stop-ProcessTree([int]$id, [int]$depth = 0) {
 # the process has really exited - Stop-Process returns before Windows has torn the process down, and the supervisor
 # used to exit (releasing Start) while the dying server still held its port
 function Stop-ServerProcess($pr, [int]$port, [string]$rcon, [int]$graceMs = 6000) {
-    if (-not $pr) { return }
-    try { if ($pr.HasExited) { return } } catch { return }
+    # returns $true when the server had to be ended by force (it did not quit within $graceMs)
+    if (-not $pr) { return $false }
+    try { if ($pr.HasExited) { return $false } } catch { return $false }
     if ($rcon) { [void](Invoke-Rcon $port $rcon "quit") }
     if (-not $pr.WaitForExit($graceMs)) {
         Stop-ProcessTree $pr.Id
         [void]$pr.WaitForExit(15000)
+        return $true
     }
+    $false
+}
+# bug-11790 (Grahn, v1.10.92: the server "did not close until I restarted the server pc"): every omohaaded.exe of this
+# install running this profile's config, whoever started it - a server whose supervisor is gone is invisible to the
+# mutex test, so Stop said "Not running" while it kept the port
+function Get-OwnServers([string]$tag, $inst) {
+    @(Get-CimInstance Win32_Process -Filter "Name='omohaaded.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.ExecutablePath -eq $inst.Ded -and "$($_.CommandLine)" -match [regex]::Escape("hzm_server_$tag.cfg") })
+}
+# end those servers for good: rcon quit, then the tree after $graceMs; returns one line per server for the user
+function Stop-OwnServers($p, $inst, [string]$rcon, [int]$graceMs = 6000) {
+    $done = @()
+    foreach ($o in (Get-OwnServers (Get-ProfileTag $p) $inst)) {
+        $pr = Get-Process -Id ([int]$o.ProcessId) -ErrorAction SilentlyContinue
+        if (-not $pr) { continue }
+        $forced = Stop-ServerProcess $pr ([int]$p.port) $rcon $graceMs
+        $done += "pid $($o.ProcessId)$(if ($forced) { ' (did not quit - ended by force)' })"
+        Write-Log "leftover server of '$($p.name)' ended: pid $($o.ProcessId) forced=$forced"
+    }
+    , $done
 }
 # wait (up to $timeoutMs) until none of the port's holders is one $mine accepts (this profile's own servers, a pid that
 # was just stopped); returns those still there. Other programs are left to the engine's strict bind, which decides.
@@ -672,6 +694,39 @@ function Get-ByoMaps($inst) {
 # ======================================================================================================================
 # PC specs
 # ======================================================================================================================
+# bug-11790: a kill-on-close job for the supervisor's server. If the supervisor ends in any way at all (an error,
+# Task Manager, a logoff), Windows ends its server with it, so no server outlives its supervisor holding the port.
+if (-not ("HzmJob" -as [type])) {
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class HzmJob {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr CreateJobObject(IntPtr a, string name);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool SetInformationJobObject(IntPtr job, int cls, IntPtr info, uint len);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool AssignProcessToJobObject(IntPtr job, IntPtr proc);
+    static IntPtr s_job = IntPtr.Zero;
+    // JOBOBJECT_EXTENDED_LIMIT_INFORMATION (x64: 144 bytes); LimitFlags sits at offset 16
+    public static bool KillWithMe(IntPtr proc) {
+        if (s_job == IntPtr.Zero) {
+            IntPtr j = CreateJobObject(IntPtr.Zero, null);
+            if (j == IntPtr.Zero) return false;
+            int size = IntPtr.Size == 8 ? 144 : 112;
+            IntPtr info = Marshal.AllocHGlobal(size);
+            try {
+                for (int i = 0; i < size; i++) Marshal.WriteByte(info, i, 0);
+                Marshal.WriteInt32(info, 16, 0x2000);   // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+                if (!SetInformationJobObject(j, 9, info, (uint)size)) return false;
+            } finally { Marshal.FreeHGlobal(info); }
+            s_job = j;
+        }
+        return AssignProcessToJobObject(s_job, proc);
+    }
+}
+"@
+}
 if (-not ("HzmCpu" -as [type])) {
 Add-Type -TypeDefinition @"
 using System;
@@ -1080,7 +1135,7 @@ function Invoke-Supervisor([string]$name) {
         Stop-ProcessTree ([int]$orph.ProcessId)
         try { [void](Get-Process -Id $orph.ProcessId -ErrorAction Stop).WaitForExit(15000) } catch {}
     }
-    $state = [ordered]@{ profile = $name; supervisorPid = $PID; serverPid = 0; lastServerPid = 0; state = "starting"; started = ""; restarts = 0; log = ""; map = ""; port = $p.port; boundPort = 0; portNote = ""; players = 0; playerList = @()
+    $state = [ordered]@{ profile = $name; supervisorPid = $PID; serverPid = 0; lastServerPid = 0; state = "starting"; started = ""; restarts = 0; log = ""; map = ""; port = $p.port; boundPort = 0; portNote = ""; stopNote = ""; players = 0; playerList = @()
         tps = 0.0; tpsTarget = 0.0; tpsAvgMs = 0.0; tpsMaxMs = 0.0; tpsDropped = 0; tpsHist = @(); behindMs = 0; behindTicks = 0
         behindAt = ""; lagLog = ""; appUpdated = ""; chat = @(); netIn = -1.0; netOut = -1.0
         supervisorStarted = (Get-Date).ToString("s") }
@@ -1096,6 +1151,8 @@ function Invoke-Supervisor([string]$name) {
     $portRetry = $false           # waiting for a busy port: no update check on every 15 s retry
     $lastBusyNote = ""
     $lastLagHook = [datetime]::MinValue
+    $lastPollErr = ""
+    $pr = $null
     try {
         while ($true) {
             if (Test-Path -LiteralPath $stopFile) { $userStop = $true; break }
@@ -1150,6 +1207,7 @@ function Invoke-Supervisor([string]$name) {
             Start-Sleep -Milliseconds 800
             try { $pr.PriorityClass = $p.priority } catch { SLog "priority: $_" }
             try { [void][HzmCpu]::NoThrottle($pr.Handle) } catch {}
+            try { if (-not [HzmJob]::KillWithMe($pr.Handle)) { SLog "job: the server is not tied to this supervisor (assign failed)" } } catch { SLog "job: $_" }
             if (@($p.affinity).Count) {
                 $mask = [int64]0; foreach ($t in $p.affinity) { if ($t -lt 63) { $mask = $mask -bor ([int64]1 -shl $t) } }
                 try { $pr.ProcessorAffinity = [IntPtr]$mask } catch { SLog "affinity: $_" }
@@ -1166,6 +1224,10 @@ function Invoke-Supervisor([string]$name) {
             if ($p.motdRepeatMin -gt 0) { $nextMotd = (Get-Date).AddMinutes([int]$p.motdRepeatMin) }
             while (-not $pr.HasExited) {
                 Start-Sleep -Milliseconds 1000
+                # bug-11790: one bad poll must never end the supervisor. Inside the outer try any error here used to
+                # unwind to the finally, which marked the profile stopped and exited - leaving the server running,
+                # unwatched, on its port (Grahn's server: rcon polling stopped at 18:42, the server ran on until a reboot)
+                try {
                 # --- the console log: "Server: <map>" starts a map LOAD. The server answers no packet until the load is
                 # done. A load started by an rcon command prints into the rcon REPLY, not the console (the engine redirects
                 # output while rcon runs), so the map itself is read from getstatus below, never from this line alone.
@@ -1282,14 +1344,17 @@ function Invoke-Supervisor([string]$name) {
                 }
                 if (Test-Path -LiteralPath $stopFile) {
                     $userStop = $true
-                    Stop-ServerProcess $pr $sp $sec.rcon
+                    if (Stop-ServerProcess $pr $sp $sec.rcon) {
+                        $state.stopNote = "The server did not quit within 6 seconds and was ended by force (pid $($pr.Id)). Its port is free."
+                        SLog "STOP: $($state.stopNote)"
+                    }
                     break
                 }
                 if (Test-Path -LiteralPath $cmdFile) {
                     $cmds = @(Get-Content -LiteralPath $cmdFile); Remove-Item -LiteralPath $cmdFile -Force -ErrorAction SilentlyContinue
                     if ($cmds -contains "restart") {
                         SLog "restart requested"
-                        Stop-ServerProcess $pr $sp $sec.rcon
+                        [void](Stop-ServerProcess $pr $sp $sec.rcon)
                         $state.restarts++; break
                     }
                 }
@@ -1305,7 +1370,7 @@ function Invoke-Supervisor([string]$name) {
                         SLog "scheduled daily restart"
                         [void](Invoke-Rcon $sp $sec.rcon "say Scheduled restart in 60 seconds")
                         Start-Sleep -Seconds 60
-                        Stop-ServerProcess $pr $sp $sec.rcon
+                        [void](Stop-ServerProcess $pr $sp $sec.rcon)
                         $state.restarts++; break
                     }
                 }
@@ -1344,6 +1409,10 @@ function Invoke-Supervisor([string]$name) {
                     $nextMotd = (Get-Date).AddMinutes([int]$p.motdRepeatMin)
                     if ($known.Count) { [void](Invoke-Rcon $sp $sec.rcon ("say {0}" -f (Get-CleanValue $p.motd))) }
                 }
+                } catch {
+                    $polErr = "$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
+                    if ($polErr -ne $lastPollErr) { SLog "supervisor: poll error, carrying on: $polErr"; $lastPollErr = $polErr }
+                }
             }
             Remove-Item -LiteralPath $cfg -Force -ErrorAction SilentlyContinue
             try { Sync-MatchDemos $p $inst } catch {}      # the map's demo was closed on exit
@@ -1379,9 +1448,18 @@ function Invoke-Supervisor([string]$name) {
             $state.state = "restarting"; $state.restarts++; Save-State
             for ($i = 0; $i -lt 10; $i++) { if (Test-Path -LiteralPath $stopFile) { break }; Start-Sleep -Seconds 1 }
         }
+    } catch {
+        SLog "supervisor: stopped by an error: $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))"
     } finally {
         if ($handedOver) { SLog "supervisor exit (handed over to the updated app)" }
         else {
+            # bug-11790: whatever ends this supervisor, its server ends with it (the job does this too if we are killed)
+            $alive = $false; try { $alive = $pr -and -not $pr.HasExited } catch {}
+            if ($alive) {
+                SLog "supervisor ending with its server still up (pid $($pr.Id)) - stopping it so the port is free"
+                $sp2 = if ($state.boundPort) { [int]$state.boundPort } else { [int]$p.port }
+                if (Stop-ServerProcess $pr $sp2 $sec.rcon) { $state.stopNote = "The server did not quit and was ended by force (pid $($pr.Id)). Its port is free." }
+            }
             if ($userStop -and $p.hookDown) { [void](Send-Webhook $sec.webhook ("Server stopped: **{0}**" -f (Remove-ColorCodes $p.hostname))) }
             $state.state = "stopped"; $state.serverPid = 0; $state.players = 0; $state.playerList = @(); Save-State
             Remove-Item -LiteralPath $stopFile -Force -ErrorAction SilentlyContinue
@@ -2444,6 +2522,17 @@ function Start-Current {
     if (-not (Test-Path -LiteralPath $script:Inst.Ded)) { Tell "omohaaded.exe was not found in $($script:Inst.Root). Run the MOH Coop Trilogy shortcut once so the updater brings it."; return }
     if ($p.missionMode -eq "rotation" -and -not @($p.rotation).Count) { Tell "The rotation is empty: add missions on the Missions tab."; return }
     if (Test-Running $p) { Set-Status "Already running"; return }
+    # bug-11790: a server of this profile from an earlier run, with no supervisor, still holding the port: say so
+    # and offer to end it, instead of starting into "port in use"
+    $left = @(Get-OwnServers (Get-ProfileTag $p) $script:Inst)
+    if ($left.Count) {
+        $since = ""; try { $since = " (running since $(([datetime]$left[0].CreationDate).ToString('HH:mm')))" } catch {}
+        if (-not (Ask "A server of '$($p.name)' from an earlier start is still running$since, pid $($left[0].ProcessId), and holds port $($p.port).`n`nEnd it and start the new one?")) {
+            Set-Status "Not started: the earlier server of '$($p.name)' is still running (Stop ends it)"; return
+        }
+        $gone = Stop-OwnServers $p $script:Inst $script:Sec.rcon
+        Set-Status "Ended the earlier server: $($gone -join ', ')"
+    }
     [void](Start-Supervisor $p)
     Set-Status "Starting '$($p.name)' on port $($p.port)..."
     $ui.tabs.SelectedIndex = 5
@@ -2461,7 +2550,12 @@ function Stop-Current {
         $script:StopAsked = Get-Date
         Set-Status "Stopping '$($p.name)'..."
         Update-RunButtons
-    } else { Set-Status "Not running" }
+    } else {
+        # bug-11790: no supervisor, but a server of this profile may still be up (its supervisor died) - end it
+        $gone = Stop-OwnServers $p $script:Inst $script:Sec.rcon
+        if ($gone.Count) { Set-Status "Ended a server of '$($p.name)' left running from earlier: $($gone -join ', '). Port $($p.port) is free." }
+        else { Set-Status "Not running" }
+    }
 }
 # Start / Stop / Force stop follow the supervisor itself (its mutex), on every tab, every 2 s (bug-11499: the buttons
 # were only refreshed while the Status tab was showing, so a Stop from the Server tab left Start greyed out for good)
@@ -2473,7 +2567,20 @@ function Update-RunButtons {
     foreach ($b in @($ui.btnStart, $ui.btnStart2)) { $b.IsEnabled = -not $running }
     foreach ($b in @($ui.btnStop, $ui.btnStop2)) { $b.IsEnabled = $running -and -not $stopping -or $p.mode -eq "listen" }
     $ui.btnForceStop.Visibility = if ($stopping -and ((Get-Date) - $script:StopAsked).TotalSeconds -gt 20) { "Visible" } else { "Collapsed" }
-    if (-not $running -and $script:StopAsked) { $script:StopAsked = $null; Set-Status "Stopped '$($p.name)'" }
+    # bug-11790: a supervisor that does not answer a Stop (it stops its server within ~25 s: 6 s grace, 15 s kill wait)
+    # is hung. Do not leave the port to it: after 40 s end it and its server by force, and say so
+    if ($stopping -and ((Get-Date) - $script:StopAsked).TotalSeconds -gt 40) {
+        Write-Log "stop: '$($p.name)' did not stop within 40 s - force stop"
+        Stop-Force $p
+        $script:StopAsked = $null
+        Set-Status "'$($p.name)' did not respond to Stop within 40 seconds, so its server was ended by force. Port $($p.port) is free."
+        return
+    }
+    if (-not $running -and $script:StopAsked) {
+        $script:StopAsked = $null
+        $sn = $null; try { $sn = (Get-State $p).stopNote } catch {}
+        Set-Status $(if ($sn) { "Stopped '$($p.name)'. $sn" } else { "Stopped '$($p.name)'" })
+    }
     if ($stopping) { $ui.txtRunState.Text = "Stopping... ($([int]((Get-Date) - $script:StopAsked).TotalSeconds) s)" }
 }
 function Stop-Force($p) {
@@ -2484,6 +2591,8 @@ function Stop-Force($p) {
         $pr = Get-Process -Id $id -ErrorAction SilentlyContinue
         if ($pr -and $pr.ProcessName -match '^(omohaaded|powershell)$') { Stop-ProcessTree ([int]$id) }     # bug-11697: the whole tree
     }
+    # bug-11790: and any server of this profile the state file no longer names (its supervisor died)
+    foreach ($o in (Get-OwnServers (Get-ProfileTag $p) $script:Inst)) { Stop-ProcessTree ([int]$o.ProcessId) }
     Remove-Item -LiteralPath (Get-RunPath $p "stop") -Force -ErrorAction SilentlyContinue
 }
 
@@ -2935,7 +3044,24 @@ $ui.btnLagLog.Add_Click({
     else { Set-Status "No lag log yet: the first line is written 10 s after the server starts" }
 })
 $timer.Start()
-$win.Add_Closing({ $timer.Stop() })
+$win.Add_Closing({
+    $timer.Stop()
+    # bug-11790: closing the window leaves a dedicated server running in the background (by design: the supervisor
+    # outlives the window). Ask, so nobody closes the app believing the server and its port went with it.
+    if ($Snapshot) { return }
+    $up = @(Get-ProfileNames | ForEach-Object { try { Read-Profile $_ } catch {} } | Where-Object { $_ -and $_.mode -ne "listen" -and (Test-Running $_) })
+    if (-not $up.Count) { return }
+    $names = ($up | ForEach-Object { "'$($_.name)'" }) -join ", "
+    if (-not (Ask "$names $(if ($up.Count -gt 1) { 'are' } else { 'is' }) still running.`n`nStop the server too?`n`nYes stops it and frees its port. No keeps it running in the background - open this window again to stop it.")) { return }
+    foreach ($q in $up) { Stop-Supervisor $q }
+    # the supervisors quit the servers (6 s grace, then by force); give them up to 30 s, then end what is left
+    $until = (Get-Date).AddSeconds(30)
+    while ((Get-Date) -lt $until -and @($up | Where-Object { Test-Running $_ }).Count) { Start-Sleep -Milliseconds 500 }
+    foreach ($q in $up) {
+        if (Test-Running $q) { Write-Log "close: '$($q.name)' did not stop within 30 s - force stop"; Stop-Force $q }
+        foreach ($o in (Get-OwnServers (Get-ProfileTag $q) $script:Inst)) { Stop-ProcessTree ([int]$o.ProcessId) }
+    }
+})
 
 if ($Snapshot) {
     # QA: render every tab without the window ever being activated, then report text that does not fit
