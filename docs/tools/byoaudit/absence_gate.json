@@ -1,10 +1,10 @@
 {
  "_doc": "written by docs/tools/byoaudit/absence_gate.py run; read by 'check' (publish_release.ps1). Counts only.",
- "converter_digest": "0e8ae65867e68b220ac06976794df5253057ae9baf701a47f6a036bf8aa3601a",
+ "converter_digest": "32e18ca1eb08733597db637304a60969007589b20c54fec2cfd283b6013565bb",
  "converter_version": "1.10.92.1",
- "paks": "H:/hzm_work/decodeaudit/fl/r103/full/paks",
- "paks_id": "8ee2fc5a9443fdca",
- "date": "2026-11-29T18:50:36",
+ "paks": "H:/hzm_work/decodeaudit/fl/r104/paks",
+ "paks_id": "7adfcf8c8e219651",
+ "date": "2026-11-29T22:38:15",
  "report": "H:\\hzm_work\\absence\\runs\\1.10.92.1\\ABSENCE_REPORT.md",
  "maps": {
   "coop_fl_1_1": {
@@ -15,11 +15,11 @@
    "pass": true
   },
   "coop_fl_1_3": {
-   "draw": 27,
-   "shot": 1,
+   "draw": 0,
+   "shot": 0,
    "step": 0,
    "spawn": 0,
-   "pass": false
+   "pass": true
   },
   "coop_ea_1_11": {
    "draw": 0,
@@ -29,5 +29,5 @@
    "pass": true
   }
  },
- "pass": false
+ "pass": true
 }
