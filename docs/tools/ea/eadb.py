@@ -24,9 +24,12 @@ MSG = {zlib.crc32(s.encode()) & 0xffffffff: s for s in (
     "Activate", "Deactivate", "ObjectiveSucceeded", "Play", "Charge_Set", "CSA_DemoCharge")}
 # 0.7.22: further message ids named by their CRC32 (found by a dictionary search over the level file's words): they
 # are emitted under these names (was h<crc>) and recognised as messages, but MSG above stays the set the converter
-# acts on. Still unnamed: h7cbb21c1 (always sent with Disable) and hbd5a5da6 (sent with Vanish).
+# acts on. Still unnamed: hbd5a5da6 (sent with Vanish). [trigrec6] h7cbb21c1 = crc32("DisablePermanently") (always sent
+# with Disable): the XBE state tables send every receiver class to its final state on it (Complete /
+# PermanentlyDeactivatedState / Disabled / Terminal / InactiveState; the spawner with WaitingToRespawn: Terminal, where
+# no Activate leads out) - FIDELITY C84
 NAMES = {zlib.crc32(s.encode()) & 0xffffffff: s for s in (
-    "Disable", "Vanish", "ObjectiveAdd", "IncrementCounter", "StartTimer")}
+    "Disable", "Vanish", "ObjectiveAdd", "IncrementCounter", "StartTimer", "DisablePermanently")}
 
 # class -> field index (from the record start, in u32s) of the group the object belongs to; checked on 1_11
 MEMBER = {"SquadDefinition": 20, "NPCSpawnPoint": 72, "SmartObject": 19, "TreadedVehicle": 32,
