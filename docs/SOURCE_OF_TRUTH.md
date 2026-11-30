@@ -166,7 +166,9 @@ python docs\tools\byoaudit\absence_gate.py run --paks H:\hzm_work\rel<NN>\verify
 ```
 
 It runs draw (live client: every placed entity proven drawn and on screen), shot (bullets over every clip sheet
-and low obstacle, offline), step (every stair/door/opening walked standing by the engine-faithful sim, offline),
+and low obstacle, offline), dshot (`drawnshot.py`, 2026-11-30: bullets at and over every low DRAWN object pass or
+stop as the disc's own bullet rule says - only cdb materials with flags bit 0 and volumes let a shot through;
+Frontline only, reads the disc image locally), step (every stair/door/opening walked standing by the engine-faithful sim, offline),
 spawn (every record the original spawns, against a dedicated route walk) and the reference-stills contact sheet,
 writes `ABSENCE_REPORT.md` under `H:\hzm_work\absence\runs\<converter version>\` (local only: disc content) and
 stamps `docs/tools/byoaudit/absence_gate.json`. `publish_release.ps1` runs `absence_gate.py check` and **refuses**
