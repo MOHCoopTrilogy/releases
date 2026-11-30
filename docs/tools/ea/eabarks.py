@@ -38,7 +38,12 @@ SURF = ["", "_Snow"]      # the snow village; the _WoodSolid takes need a floor-
 # C81): case 24 = 888c6f7a, sent by the HUD hit indicator 0x16823a on each RISING edge of its flash (alpha byte over
 # the threshold +0x95; the xemu run ea14 saw it every 1.33-1.52 s while the player took fire). Its 4 records are
 # LAYERS played together (two samples, each twice: 100 % falloff 90 and 65 % falloff 0) -> one pre-mixed take.
-PLAYER_LAYERED = {"PLEV24_HitFlash": 0x888c6f7a}
+PLAYER_LAYERED = {"PLEV24_HitFlash": 0x888c6f7a,
+                  # [sndround8c] case 21 = c010d445 "Document Found": sent by 0x119700 (use of an interactable of type
+                  # 0xd) and by the player's pick-up animation event 0x1191d6 (case 5 of 0x1188a0), both next to the HUD
+                  # line 'Document Found' (0x319340, crc aa63a1f7) and stat 13 += 1 (0x77fe0) - the OSS document pick-up
+                  # (1_11: the Nemesis's dossier). Layers: L4 #29 (100) + str.ast #308 (80, 30 ms later; 4.1 s stereo)
+                  "PLEV21_DocumentFound": 0xc010d445}
 BANKFILE = {0x40000000: "scr.abk", 1: "L1.abk", 2: "L2.abk", 4: "L3.abk", 8: "L4.abk", 16: "L5.abk", 32: "L6.abk"}
 # [sndround8b] the ONE voice switch of AIDialogue (DEFAULT.XBE 0x2d969): VoiceType crc -> name-table index. It has nine
 # cases; RU_PARF (6241d598) has none, so a soldier with that VoiceType bails out ("AID: No VoiceType specified for this
@@ -241,23 +246,30 @@ def build(L, level, vgm, files, lines, log=print, db=None):
                 continue
             import array
             mix, rate, done_ = None, None, set()
+            # [sndround8c] layers at different rates (PLEV21: a 22 kHz bank sample + a 48 kHz stream) are resampled to
+            # the highest rate (linear) instead of dropped, and each starts at its Delay Min (ms)
+            got_ = []
             for r in sorted(recs, key=lambda r: -r["vmax"]):
                 if (r["bank"], r["idx"]) in done_:
                     continue
                 done_.add((r["bank"], r["idx"]))
                 t = take(r)
-                if not t or not t[0]:
-                    continue
-                pcm = array.array("h", t[0])
-                if rate is None:
-                    rate, mix = t[1], [0] * len(pcm)
-                if t[1] != rate:
-                    continue
-                if len(pcm) > len(mix):
-                    mix += [0] * (len(pcm) - len(mix))
+                if t and t[0]:
+                    got_.append((array.array("h", t[0]), t[1], r))
+            if got_:
+                rate = max(g[1] for g in got_)
+                mix = []
+            for pcm, sr_, r in got_:
+                if sr_ != rate and len(pcm) > 1:
+                    n_ = int(len(pcm) * rate / sr_)
+                    pcm = [pcm[min(len(pcm) - 1, int(j * sr_ / rate))] * (1 - (j * sr_ / rate) % 1) +
+                           pcm[min(len(pcm) - 1, int(j * sr_ / rate) + 1)] * ((j * sr_ / rate) % 1) for j in range(n_)]
+                at = int(r.get("dmin", 0) * rate / 1000)
+                if at + len(pcm) > len(mix):
+                    mix += [0] * (at + len(pcm) - len(mix))
                 v = r["vmax"] / 100.0
                 for k_, x in enumerate(pcm):
-                    mix[k_] += x * v
+                    mix[at + k_] += x * v
             if not mix:
                 continue
             pk = max(1.0, max(abs(x) for x in mix) / 29000.0)

@@ -359,6 +359,7 @@ def build(db, X, spot, ground, text, lines, log=print):
     # decoded). A PA announcement plays from these, not on every player. Word 23 = 1 reads as starts-on.
     n = 0
     pa_events = []
+    ga_snd = []         # [sndround8c] gag PlaySound steps that name a sound event, not a speech cue (eapack.sounddefs)
     for r in db.of("SoundDefTrigger"):
         if "GERMANPA" not in r.name.upper():
             continue
@@ -754,6 +755,12 @@ def build(db, X, spot, ground, text, lines, log=print):
                     L(f"\tlevel.ea_ga_say[{key}] = {S(s)}")
                     if g.endswith("_PA") and "_GENPC" in s:
                         L(f"\tlevel.ea_pa_cue[{S(s)}] = 1")
+                elif len(a.w) > 20 and a.u(20):
+                    # [sndround8c] no speech cue: word 20 is the sound event itself (1_11 MD_Explosion_0: 9adc450a, the
+                    # str.ast blast the gag "Explosion" plays before its message) -> level.ea_ga_snd, decoded by
+                    # eapack.sounddefs as a sound definition (level.ea_sd_alias)
+                    L(f'\tlevel.ea_ga_snd[{key}] = "%08x"' % a.u(20))
+                    ga_snd.append("%08x" % a.u(20))
             elif act == "Fade":
                 L(f"\tlevel.ea_ga_time[{key}] = {a.u(17) or 0}")
             elif act == "GoToScriptedGag":
@@ -1057,5 +1064,5 @@ def build(db, X, spot, ground, text, lines, log=print):
             L(f"\tlevel.ea_player_yaw = {(r.yaw + 90) % 360:.0f}")
         kit = [ITEMS.get(base(t).lower()) for _k, t in r.strings() if "Powerups" in t]
         L(f'\tlevel.ea_kit = "{" ".join(k for k in kit if k)}"')
-    return {"pa_events": pa_events, "music_events": sorted(music_events), "spawn_points": sum(1 for x in lines if "ea_sp_team" in x), "logic": sum(1 for x in lines if "ea_lo_cls" in x),
+    return {"pa_events": pa_events, "ga_snd": sorted(set(ga_snd)), "music_events": sorted(music_events), "spawn_points": sum(1 for x in lines if "ea_sp_team" in x), "logic": sum(1 for x in lines if "ea_lo_cls" in x),
             "gags": ng, "said": len(said)}

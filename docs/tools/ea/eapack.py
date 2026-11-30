@@ -200,27 +200,59 @@ def voices(L, level, text, vgm, files, lines, log=print, extra=()):
         v0, v1 = r["vmin"] / 100.0, r["vmax"] / 100.0
         p0, p1 = (r["pmin"] or 4096) / 4096.0, (r["pmax"] or 4096) / 4096.0
         return "%.2f %.2f %.3f %.3f" % (v0, max(0.0, v1 - v0), p0, max(0.0, p1 - p0))
+    # [sndround8c] an event with two str.ast records in one layer is the engine's random pick between two TAKES of the
+    # line (1_11: the woman's three scene lines str 174/175, 154/155, 186/187 and SoundDialogueTrigger04's 59/60 - each a
+    # second recording of the same words): every take is converted, the alias's 2nd take is '<alias>#2' (the engine's
+    # prefix pool picks one per play, as the original's 0x1b1840 does). EA_VOICE_TAKES=0 = the one take as before
+    _mem = eavoice.ast_members(ast)
+    _takes = os.environ.get("EA_VOICE_TAKES", "1") != "0"
+
+    def _other_takes(key, schl):
+        if not _takes:
+            return []
+        ev = int(key[1:], 16) if key.startswith("#") else zlib.crc32(key.encode()) & 0xffffffff
+        rs = [r for r in _uev.get(ev, []) if r.get("bank") == 0x80000000]
+        if len({r.get("layer") for r in rs}) > 1:
+            return []
+        out = []
+        for ix in sorted({r["idx"] for r in rs}):
+            if ix < len(_mem):
+                off_, sz_, _n = _mem[ix]
+                b_ = ast[off_:off_ + sz_]
+                if sz_ > 0 and b_[:4] == b"SCHl" and b_ != schl and b_ not in out:
+                    out.append(b_)
+        return out
     tmp = tempfile.mkdtemp(prefix="eavoice_")
     ali, n = [], 0
     try:
         for i, (key, schl) in enumerate(sorted(got.items()), 1):
-            src = os.path.join(tmp, "v.hab")
-            dst = os.path.join(tmp, "v.wav")
-            with open(src, "wb") as f:
-                f.write(schl)
-            r = subprocess.run([vgm, "-o", dst, src], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                               creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
-            if r.returncode != 0 or not os.path.exists(dst):
-                continue
-            rel = f"sound/ea/{level}/v{i:03d}.wav"
-            with open(dst, "rb") as f:
-                files[rel] = f.read()
-            with wave.open(dst) as w:
-                secs = w.getnframes() / float(w.getframerate())
-            os.remove(dst)
+            secs = 0.0
             alias = f"ea{level.replace('_', '')}_v{i:03d}"
-            ali.append(f'aliascache {alias} {rel} soundparms {_mix(key)} 800 6000 dialog streamed maps "coop_ea"')
+            for t, sb in enumerate([schl] + _other_takes(key, schl), 1):
+                src = os.path.join(tmp, "v.hab")
+                dst = os.path.join(tmp, "v.wav")
+                with open(src, "wb") as f:
+                    f.write(sb)
+                r = subprocess.run([vgm, "-o", dst, src], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
+                if r.returncode != 0 or not os.path.exists(dst):
+                    if t == 1:
+                        break
+                    continue
+                rel = f"sound/ea/{level}/v{i:03d}.wav" if t == 1 else f"sound/ea/{level}/v{i:03d}_{t}.wav"
+                with open(dst, "rb") as f:
+                    files[rel] = f.read()
+                with wave.open(dst) as w:
+                    secs = max(secs, w.getnframes() / float(w.getframerate()))
+                os.remove(dst)
+                an = alias if t == 1 else f"{alias}#{t}"
+                ali.append(f'aliascache {an} {rel} soundparms {_mix(key)} 800 6000 dialog streamed maps "coop_ea"')
+                if t > 1:
+                    log("eapack: voice", key, "take", t, "->", rel)
+            if not secs:
+                continue
             lines.append(f"\tlevel.ea_voice[{scr_str(key)}] = \"{alias}\"")
+            # the longest take: a scene's wait and the subtitle never cut either take short
             lines.append(f"\tlevel.ea_voice_len[{scr_str(key)}] = {secs:.2f}")
             n += 1
     finally:
@@ -451,7 +483,7 @@ def _sd_limit(a, sr, ceil=32000.0, knee_db=3.0, look_ms=8.0, hold_ms=40.0):
     return y * (ceil / m) if m > ceil else y    # the knee lets a peak sit up to knee/2 over: the last bit is a static trim
 
 
-def sounddefs(L, level, db, vgm, files, lines, log=print):
+def sounddefs(L, level, db, vgm, files, lines, log=print, extra=()):
     """[0.7.32] the disc's own samples of the level's SoundDefTriggers (fire loops, barbed wire, the plunger; the PA
     points are voices()). SOUND/Audio.ubr holds per sound definition 12-word records
         u32 INDEX, u32 BANK, u32 hash, u32 class, u32 hash, u32 0xff..0200, u32 packed, u32, u32, u32 c, u32, u32
@@ -475,7 +507,9 @@ def sounddefs(L, level, db, vgm, files, lines, log=print):
                            for a in db.of("Action_CreateParticle")} and len(r.w) > 20 and r.u(20))
                     # [standins round 6] the demolition charges' own plant / tick / blast sounds (eavm level.ea_lo_snd)
                     | set("%08x" % r.u(k) for r in db.of("DemoCharge") for k in (40, 41, 42)
-                          if len(r.w) > 42 and r.u(k)))
+                          if len(r.w) > 42 and r.u(k))
+                    # [sndround8c] the gags' PlaySound steps that name a sound event, not a speech cue (eavm ga_snd)
+                    | set(extra))
     if not hashes:
         return 0
     d = f"DATA/{level.split('_')[0]}/{level}/SOUND/"
@@ -485,6 +519,28 @@ def sounddefs(L, level, db, vgm, files, lines, log=print):
         log("eapack: no Audio.ubr for the sound definitions", e)
         return 0
     banks = {0x40000000: "scr.abk", 1: "L1.abk", 2: "L2.abk", 4: "L3.abk", 8: "L4.abk", 16: "L5.abk", 32: "L6.abk"}
+    # [sndround8c] bank type 0x80000000 = a str.ast stream (SCHl member INDEX), e.g. the Nebelwerfer launch's 2nd layer
+    # (14409778: scr.abk #80 + str.ast #31, MD_RUS1_nebel_01_2) and the gag Explosion's blast (9adc450a: str.ast #228)
+    _ast_mem = None
+    if os.environ.get("EA_SD_STREAMS", "1") != "0":
+        banks[0x80000000] = "str.ast"
+
+    def _src_of(bn, sidx, path):
+        """a decodable file for vgmstream: (path, args). str.ast -> its SCHl member alone (no subsong)"""
+        nonlocal _ast_mem
+        if bn != "str.ast":
+            return path, ["-s", str(sidx + 1), "-i"]
+        import eavoice
+        raw_ = L.disc.read(d + "str.ast")
+        if _ast_mem is None:
+            _ast_mem = eavoice.ast_members(raw_)
+        if sidx >= len(_ast_mem):
+            return None, None
+        off_, sz_, _n = _ast_mem[sidx]
+        p_ = os.path.join(tmp, "ast_%d.hab" % sidx)
+        with open(p_, "wb") as f_:
+            f_.write(raw_[off_:off_ + sz_])
+        return p_, []
     tmp = tempfile.mkdtemp(prefix="easd_")
     ali, n = [], 0
     try:
@@ -529,14 +585,18 @@ def sounddefs(L, level, db, vgm, files, lines, log=print):
                 if bn and bn not in _bk_raw:
                     try:
                         _bk_raw[bn] = os.path.join(tmp, "mix_" + bn)
-                        with open(_bk_raw[bn], "wb") as f_:
-                            f_.write(L.disc.read(d + bn))
+                        if bn != "str.ast":
+                            with open(_bk_raw[bn], "wb") as f_:
+                                f_.write(L.disc.read(d + bn))
                     except Exception as e_:
                         log("eapack: no bank", bn, e_)
                         _bk_raw[bn] = None
                 if bn and _bk_raw.get(bn):
                     dst_ = os.path.join(tmp, "mix_%d_%d.wav" % (bank_type, sidx))
-                    r2 = subprocess.run([vgm, "-s", str(sidx + 1), "-i", "-o", dst_, _bk_raw[bn]], stdout=subprocess.DEVNULL,
+                    sp_, sa_ = _src_of(bn, sidx, _bk_raw[bn])
+                    if sp_ is None:
+                        return None
+                    r2 = subprocess.run([vgm] + sa_ + ["-o", dst_, sp_], stdout=subprocess.DEVNULL,
                                         stderr=subprocess.DEVNULL,
                                         creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
                     if r2.returncode == 0 and os.path.exists(dst_):
@@ -609,15 +669,21 @@ def sounddefs(L, level, db, vgm, files, lines, log=print):
                     continue
                 log("eapack: sound definition", h, "layered but a layer sample is missing: layer 1 only")
             lines.append(f'\tlevel.ea_sd_lp["{h}"] = {1 if loop else 0}')
+            src, dst = os.path.join(tmp, "b.abk"), os.path.join(tmp, "s.wav")
             try:
-                raw = L.disc.read(d + bank)
+                if bank == "str.ast":
+                    src, sargs = _src_of(bank, idx, None)
+                    if src is None:
+                        raise ValueError("str.ast member %d missing" % idx)
+                else:
+                    sargs = ["-s", str(idx + 1), "-i"]
+                    raw = L.disc.read(d + bank)
+                    with open(src, "wb") as f:
+                        f.write(raw)
             except Exception as e:
                 log("eapack: no bank", bank, e)
                 continue
-            src, dst = os.path.join(tmp, "b.abk"), os.path.join(tmp, "s.wav")
-            with open(src, "wb") as f:
-                f.write(raw)
-            r_ = subprocess.run([vgm, "-s", str(idx + 1), "-i", "-o", dst, src], stdout=subprocess.DEVNULL,
+            r_ = subprocess.run([vgm] + sargs + ["-o", dst, src], stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL,
                                 creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
             if r_.returncode != 0 or not os.path.exists(dst):
@@ -933,7 +999,7 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
         nvoice = voices(L, level, text, vgm, files, lines, log, list(vm.get("pa_events", ())) + list(spec.get("engine_voices", [])))
     vm["voices"] = nvoice
     vm["ambience"] = ambience(L, level, db, X, vgm, files, lines, log) if vgm else 0
-    vm["sounddefs"] = sounddefs(L, level, db, vgm, files, lines, log) if vgm else 0
+    vm["sounddefs"] = sounddefs(L, level, db, vgm, files, lines, log, extra=vm.get("ga_snd", ())) if vgm else 0
     # [sndround8] the AI's own speech barks and grunt / death banks, by the XBE's "<voice>_<code>" names (eabarks.py,
     # exact-audit gaps 1 / 3; the map hands them to coop_mod/aivoice.scr situations, FIDELITY C89)
     import eabarks
