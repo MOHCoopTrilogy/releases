@@ -1083,7 +1083,10 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
   speck on the lower frame), not the glass. PORTED (mod maps/coop_fl_1_1.scr + coop_fl_1_3.scr fl_pane_watch): bullet /
   fast_bullet / shotgun dropped from the panes' immune list - the pane is a clay pigeon, the stock bullet trace
   (MASK_SHOT_TRIG) meets its box, damages it (one frame per hit, as the disc) and carries on through CONTENTS_CLAYPIDGEON;
-  a fully broken pane goes notsolid (the 0x6fb92 clean pass). DEVIATIONS kept: (a) our intact-pane hit shows MOHAA's
+  a fully broken pane goes notsolid (the 0x6fb92 clean pass). NOT WORKING IN GAME YET (bug-11851): the pane is a
+  brushless inline model, so no trace meets it; a 2u clay-pigeon glass slab per pane (parked patch
+  H:/hzm_work/decodeaudit/shotdrawn3/flglass_pane_slab.patch) still gave no FLPANE step for 3 rounds - DEVIATION open:
+  bullets do not break our panes. DEVIATIONS kept once it works: (a) our intact-pane hit shows MOHAA's
   default impact on a clay-pigeon box, not the disc's surface-3 glass impact; (b) AI rounds break panes too - as on the
   disc (the handler serves every shot).
 - K2 rails, railings, posts, cards behind the original's wrap: the drawn-geometry collision flsheets builds there stops
