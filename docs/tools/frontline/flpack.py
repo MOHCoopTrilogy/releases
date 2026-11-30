@@ -1996,4 +1996,12 @@ def _actor_ai(e, side, n):
     for m, (ro, fo) in (("idle", (0x7e, 0x76)), ("curious", (0x86, 0x7b)), ("alert", (0x88, 0x7c))):
         out.append('\tlevel.fl_%s_sight[%d]["%s"] = %.1f' % (side, n, m, s16(ro) / 16.0))
         out.append('\tlevel.fl_%s_fov[%d]["%s"] = %d' % (side, n, m, r[fo]))
+    # [trigrec 2026-11-30] hearing factor per mood = attrs 37 / 48 / 49 (s16 at 0x82 / 0x8c / 0x8e, x 1/16), set by the
+    # Roamer's bi_14 (native 0x1da70 -> listener +0x258). A noise (0x29ae0: type 0x33 = event 51 / 0x34 = event 52,
+    # loudness clamped 0..6) is heard iff dist < factor * loudness (0x123e0), metres. Loudness: a gunshot = the weapon's
+    # f4 (0x99005 [[wpn]+0x4c]), a bullet impact 0.6, a hit soldier 0.6, CREATEEXPLOSION 6 * a2, a player step
+    # 2 (v / 0.0918)^2 (0x5df73). xemu 2026-11-30 (trig/xemu2): Colt 3.0, impact 0.6, a running step 2.0
+    if len(r) >= 0x90:
+        for m, ho in (("idle", 0x82), ("curious", 0x8c), ("alert", 0x8e)):
+            out.append('\tlevel.fl_%s_hear[%d]["%s"] = %.1f' % (side, n, m, s16(ho) / 16.0))
     return out
