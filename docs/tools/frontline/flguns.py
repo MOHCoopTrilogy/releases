@@ -415,6 +415,9 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
                 d = guns.load(k[3:])
                 fr = flgunsight.solve_key(k, d, specs[k])
                 f, info = flgunfit.write_gun(k, d, fr, snd, opts.get("rows"))
+                if k == "fl_silpis":     # [S27] the disc's own fire: the slide cycles by itself (flgunfp.py)
+                    import flgunfp
+                    f, info = flgunfp.patch(k, f, info, guns, flgunvfs)
             except flgunfit.MissingBase as e:
                 progress(step="guns", gun=k, skipped="not in this mod build: %s" % e)
                 continue
