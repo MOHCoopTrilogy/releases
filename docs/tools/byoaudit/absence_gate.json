@@ -1,32 +1,32 @@
 {
  "_doc": "written by docs/tools/byoaudit/absence_gate.py run; read by 'check' (publish_release.ps1). Counts only.",
- "converter_digest": "0cc17bf5bec04d2cceb8d72c049c9393c4b92344ebe94b2115833c2a0c635a42",
+ "converter_digest": "0e8ae65867e68b220ac06976794df5253057ae9baf701a47f6a036bf8aa3601a",
  "converter_version": "1.10.92.1",
- "paks": "H:\\hzm_work\\rel1092\\verify\\paks",
- "paks_id": "c83520faf1dc3a68",
- "date": "2026-11-24T11:16:02",
- "report": "H:/hzm_work/absence/out\\ABSENCE_REPORT.md",
+ "paks": "H:/hzm_work/decodeaudit/fl/r103/full/paks",
+ "paks_id": "8ee2fc5a9443fdca",
+ "date": "2026-11-29T18:50:36",
+ "report": "H:\\hzm_work\\absence\\runs\\1.10.92.1\\ABSENCE_REPORT.md",
  "maps": {
   "coop_fl_1_1": {
-   "draw": 15,
-   "shot": 343,
-   "step": 57,
-   "spawn": 3,
-   "pass": false
+   "draw": 0,
+   "shot": 0,
+   "step": 0,
+   "spawn": 0,
+   "pass": true
   },
   "coop_fl_1_3": {
-   "draw": 62,
-   "shot": 246,
-   "step": 48,
-   "spawn": 7,
+   "draw": 27,
+   "shot": 1,
+   "step": 0,
+   "spawn": 0,
    "pass": false
   },
   "coop_ea_1_11": {
    "draw": 0,
-   "shot": 777,
-   "step": 185,
-   "spawn": 1,
-   "pass": false
+   "shot": 0,
+   "step": 0,
+   "spawn": 0,
+   "pass": true
   }
  },
  "pass": false
