@@ -133,6 +133,11 @@ LOCO = (2249, 14210, 2241, 14174, 2242, 14175, 2240, 14176, 2243, 14177, 2244, 1
 # [animgaps-6] the standing idle of an unalerted man (b1 states 2-8: 14323 x random 5..20, then 5 % 14320 -> 14322 x
 # 2..10 -> 14302, 15 % 14326, 30 % 14321; anim/fl_walk.scr::idle). Written as fl_w<id> with zero deltas, no loop flag
 IDLE = (14323, 14320, 14322, 14302, 14326, 14321)
+# [animgaps-7 2026-11-30] weapon handling clips of SoldierA_Roamer (the 0xc806 GunBnk foley marks them; FIDELITY AN4),
+# written like IDLE (in place, no loop): the long-gun reload stand / crouch / prone 14002 / 14009 / 14013 (c806 14 15
+# 18..), the pistol reload 2202 / 2204 / 2206 (c806 38-40), the second long-gun family reload 14032 / 14034 / 14145
+# (c806 41-43), the bolt-gun shot + rechamber stand / crouch / prone 14003 / 14011 / 14017 (c805, c806 14 15 16)
+HANDLING = (14002, 14009, 14013, 2202, 2204, 2206, 14032, 14034, 14145, 14003, 14011, 14017)
 
 
 def convert_loco(emt, ci, skl, B, bones):
@@ -159,6 +164,66 @@ def convert_loco(emt, ci, skl, B, bones):
                    if c.rsplit(" ", 1)[0] in [b[0] for b in bones] else 999)
     skc = mohskel.write_skc(ft, chans, out, flags=0x20, deltas=[(tr[0] / n, tr[1] / n, 0.0)] * n)
     return skc, {"n": n, "ft": ft, "travel": math.hypot(*tr), "speed": math.hypot(*tr) / (n * ft)}
+
+
+def convert_motion(emt, ci, skl, B, bones):
+    """[animgaps-7] (.skc bytes, info) of one disc clip that plays ONCE and moves the man (a walk / run start or stop,
+    a death): the root's ground travel at each pose leaves Bip01 pos and the model-space foot targets and goes into
+    that frame's delta (frame 0: none), so the engine carries the entity exactly as the disc carries the man. Not
+    looping"""
+    skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True)
+    n = len(frames)
+    if n < 2:
+        return None, None
+    p0 = frames[0]["Bip01 pos"]
+    out, deltas, prev = [], [], (0.0, 0.0)
+    for ch in frames:
+        r = (ch["Bip01 pos"][0] - p0[0], ch["Bip01 pos"][1] - p0[1])
+        c2 = dict(ch)
+        for name, v in ch.items():
+            if name == "Bip01 pos" or name.endswith(" Foot pos"):
+                c2[name] = (v[0] - r[0], v[1] - r[1], v[2], v[3])
+        out.append(c2)
+        deltas.append((r[0] - prev[0], r[1] - prev[1], 0.0))
+        prev = r
+    info = emt.clip_info(ci)
+    ft = info["frame_time"] / flanim.TICKS_PER_SECOND
+    chans = sorted(out[0], key=lambda c: [b[0] for b in bones].index(c.rsplit(" ", 1)[0])
+                   if c.rsplit(" ", 1)[0] in [b[0] for b in bones] else 999)
+    skc = mohskel.write_skc(ft, chans, out, flags=0, deltas=deltas)
+    return skc, {"n": n, "ft": ft, "travel": math.hypot(*prev), "secs": (n - 1) * ft}
+
+
+# [animgaps-7 2026-11-30] the walk-set starts and stops (FIDELITY AN1 c): L03f2 m15 778 / 781 -> 782 / 785 (2248 /
+# 14209 walk start), 779 / 780 -> 783 / 784 (2168 / 14127 run start); m18 797 / 800 (2165 / 14211 walk stop), 798 /
+# 799 (2169 / 14126 run stop). Written as one-shot motion clips fl_w<id> (convert_motion); MOVE_INFO[level][id] =
+# (travel in model units, seconds) for flchar (level.fl_wmove, anim/fl_walk.scr's stop distance)
+STARTSTOP = (2248, 14209, 2168, 14127, 2165, 14211, 2169, 14126)
+MOVE_INFO = {}
+# [animgaps-7] the disc deaths: anim 8301 (class 1200), every variant, as one-shot motion clips fl_d<clip>;
+# DEATH_DONE[level] = [(alias, params ptr, W0 zone mask, W2, W3 pose-state mask, W4 force mask, W5 damage-type mask,
+# W8 weight, kind 0 death / 1 hit reaction fl_h<clip>)]
+# from the variant's 9-word params (selector XBE 0x34140; FIDELITY AN3) for flchar (level.fl_dth_*)
+DEATH_IDS = (8301, 8300)    # 8300 = the hit reactions: only those that end in the pose they start in (hit_ok)
+DEATH_DONE = {}
+
+
+def hit_ok(emt, ci, prm):
+    """[animgaps-7] an 8300 hit reaction a co-op man can play from anim/pain.scr: his pose state is one we have (mask 0
+    or stand 1 / crouch 4 / prone 8), a bullet takes it (W5 0 or bit 6), and it ends at the height it starts (a
+    reaction that falls is the disc's knock-down chain, not a flinch)"""
+    W = struct.unpack_from("<9I", emt.d, prm + 4)
+    if not ((W[2] == 0 and W[3] == 0) or (W[2] & (2 | 16 | 256))):
+        return False
+    if W[5] and not (W[5] & 0x40):
+        return False
+    fr = emt.frames(ci)
+    return bool(fr) and abs(fr[-1][1]["z"] - fr[0][1]["z"]) < 0.12
+
+
+def death_params(emt, prm):
+    W = struct.unpack_from("<9I", emt.d, prm + 4)
+    return W[0], W[2], W[3], W[4], W[5], W[8]
 
 
 def loco_events(emt, ci, n):
@@ -339,7 +404,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
     import os
     if os.environ.get("FL_LOCO", "1") == "1":
         done = LOCO_DONE.setdefault(level, set())
-        for aid in LOCO + IDLE:
+        for aid in LOCO + IDLE + HANDLING:
             a = emt.anims.get(aid)
             if not a:
                 continue
@@ -348,7 +413,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
             if path not in files:
                 try:
-                    if aid in IDLE:
+                    if aid in IDLE or aid in HANDLING:
                         skc, fr_ = convert_clip(emt, ci, skl, B, bones, keep_root=True)
                         info = {"n": len(fr_)}
                     else:
@@ -360,6 +425,13 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                     continue
                 files[path] = skc
                 LOCO_EV[(level, label, aid)] = loco_events(emt, ci, info["n"])
+                if aid in HANDLING:     # [animgaps-7] the clip's own GunBnk foley (0xc806 n), as the SCENES rows
+                    for kind_, v_, t_ in emt.events(ci):
+                        if kind_ == "op" and v_[0] in (0xc806, 0xc80f) and not isinstance(v_[1], tuple):
+                            c_ = snd_cmd(level, v_[0], v_[1], foley)
+                            if c_:
+                                fr = min(info["n"] - 1, int(round(t_ / emt.clip_info(ci)["frame_time"])))
+                                LOCO_EV[(level, label, aid)].append("\t\t\t%d %s" % (fr, c_))
             cmds = LOCO_EV.get((level, label, aid), [])
             if cmds:
                 rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (
@@ -367,6 +439,61 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             else:
                 rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
             done.add(aid)
+        # [animgaps-7] walk / run starts and stops: one-shot motion clips (FIDELITY AN1 c)
+        mv = MOVE_INFO.setdefault(level, {})
+        for aid in STARTSTOP:
+            a = emt.anims.get(aid)
+            if not a:
+                continue
+            alias = "fl_w%d" % aid
+            path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+            if path not in files:
+                try:
+                    skc, info = convert_motion(emt, a["variants"][0][0], skl, B, bones)
+                except Exception as e:
+                    log("flanimconv: %s skipped (%s)" % (alias, e))
+                    continue
+                if not skc:
+                    continue
+                files[path] = skc
+                mv[aid] = (info["travel"], info["secs"])
+                LOCO_EV[(level, label, aid)] = loco_events(emt, a["variants"][0][0], info["n"])
+            cmds = LOCO_EV.get((level, label, aid), [])
+            if cmds:
+                rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (
+                    alias, label, alias, "\n".join(cmds)))
+            else:
+                rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+            done.add(aid)
+    # [animgaps-7] the disc deaths (8301 variants) as fl_d<clip> (FIDELITY AN3); FL_DEATH=0: none
+    if os.environ.get("FL_DEATH", "1") == "1":
+        dd = DEATH_DONE.setdefault(level, [])
+        have = {(r[0], r[1]) for r in dd}
+        for aid in DEATH_IDS:
+            a = emt.anims.get(aid)
+            if not a:
+                continue
+            kind = 1 if aid == 8300 else 0
+            for ci, _w, prm in a["variants"]:
+                if kind == 1 and not hit_ok(emt, ci, prm):
+                    continue
+                alias = ("fl_h%d" if kind else "fl_d%d") % ci
+                path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+                if path not in files:
+                    try:
+                        skc, _info = convert_motion(emt, ci, skl, B, bones)
+                    except Exception as e:
+                        log("flanimconv: %s skipped (%s)" % (alias, e))
+                        continue
+                    if not skc:
+                        continue
+                    files[path] = skc
+                    rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+                elif ("%s\t\tanim/%s/%s.skc" % (alias, label, alias)) not in rows:
+                    rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+                if (alias, prm) not in have:
+                    dd.append((alias, prm) + death_params(emt, prm) + (kind,))
+                    have.add((alias, prm))
     if not rows:
         return ""
     log("flanimconv: %s: %d clips -> models/human/fl_%s/anim/%s" % (label, len(rows), level, label))

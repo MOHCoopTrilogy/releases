@@ -816,6 +816,12 @@ def build(L, level, mohaa_base, files, log=print):
                     if "\tfl_w" in ablk:    # [animgaps-6] his tik (and its fade twin) has the walk-set loops fl_w<id>
                         for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
                             lines.append('\tlevel.fl_walk_tik["%s"] = 1' % tp_)
+                    if "\tfl_h" in ablk:    # [animgaps-7] his tik has the disc hit reactions fl_h<clip> (anim/pain.scr)
+                        for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
+                            lines.append('\tlevel.fl_hit_tik["%s"] = 1' % tp_)
+                    if "\tfl_d" in ablk:    # [animgaps-7] his tik has the disc deaths fl_d<clip> (anim/fl_death.scr)
+                        for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
+                            lines.append('\tlevel.fl_dth_tik["%s"] = 1' % tp_)
         except Exception as e_:         # never fail the conversion: the man keeps the stock clips
             log("flchar: %s animations skipped (%s)" % (h, e_))
         tikp = "models/human/fl_%s_%s.tik" % (level, label)
@@ -838,6 +844,25 @@ def build(L, level, mohaa_base, files, log=print):
         import flanimconv
         for aid in sorted(flanimconv.LOCO_DONE.get(level, ())):
             lines.append("\tlevel.fl_walk_ok[%d] = 1" % aid)
+        # [animgaps-7] start / stop clip travel (model units) and length: anim/fl_walk.scr's stop distance
+        for aid, (tr_, secs_) in sorted(flanimconv.MOVE_INFO.get(level, {}).items()):
+            lines.append("\tlevel.fl_wmove_d[%d] = %.1f" % (aid, tr_ * 0.52))    # x the tik scale 0.52 = world units
+            lines.append("\tlevel.fl_wmove_t[%d] = %.3f" % (aid, secs_))
+        # [animgaps-7] the 8301 death variants and their selector masks (XBE 0x34140; anim/fl_death.scr)
+        dd_ = flanimconv.DEATH_DONE.get(level, [])
+        for i_, (al_, _prm, w0_, w2_, w3_, w4_, w5_, w8_, k_) in enumerate(dd_, 1):
+            lines.append('\tlevel.fl_dth_a[%d] = "%s"' % (i_, al_))
+            lines.append("\tlevel.fl_dth_z[%d] = %d" % (i_, w0_))
+            lines.append("\tlevel.fl_dth_s0[%d] = %d" % (i_, w2_ & 0x7fffffff))
+            lines.append("\tlevel.fl_dth_s0h[%d] = %d" % (i_, (w2_ >> 31) & 1))
+            lines.append("\tlevel.fl_dth_s1[%d] = %d" % (i_, w3_ & 0x7fffffff))
+            lines.append("\tlevel.fl_dth_s1h[%d] = %d" % (i_, (w3_ >> 31) & 1))
+            lines.append("\tlevel.fl_dth_f[%d] = %d" % (i_, w4_))
+            lines.append("\tlevel.fl_dth_t[%d] = %d" % (i_, w5_ & 0x7fffffff))
+            lines.append("\tlevel.fl_dth_w[%d] = %d" % (i_, w8_))
+            lines.append("\tlevel.fl_dth_k[%d] = %d" % (i_, k_))    # 0 death, 1 hit reaction
+        if dd_:
+            lines.append("\tlevel.fl_dth_n = %d" % len(dd_))
     except Exception:
         pass
     lines.append("\tlevel.fl_chr_n = %d" % made)
