@@ -94,6 +94,9 @@ GUNS = {
 }
 # disc sound per base alias slot (FL: the GunBnk stream index of level 7_1, identified by level presence + envelope).
 # Slots not listed keep the base sound. Server-side slots (pickup / ammo pickup / no-ammo) are always base.
+# [snd round 3, 2026-11-30] flguns.stage_sounds REPLACES the handling slots at conversion time from the gun clips' own
+# c806 opcodes (reload stages, bolt, pump, ping): the shotgun pump is stream 57 there (c806 7 of its fire clip), not 34
+# (a run-1 slot no player clip names); 97 / 95 become their 3- / 2-take pools. The rows below stay as the fallback.
 SOUNDS = {
     "fl_th": {"thompson_snd_fire": 16},
     "fl_bar": {"bar_snd_fire": 19},
@@ -135,6 +138,31 @@ BASE_SND = {
     "bazooka_snd_fire": ("sound/weapons/fire/BazookaFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "panzerschreck_snd_fire": ("sound/weapons/fire/PanzershrekFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "kar98_snd_fire": ("sound/weapons/fire/Mauser98Fire1.wav", "1.22 0.1 0.8 0.1 480 8000 weapon"),
+    # [snd round 3] the handling slots flguns.STAGE_SLOTS fills from the disc (EA's eaguns.BASE_SND rows where it has them)
+    "thompson_snd_reload": ("sound/weapons/foley/ThompsonReload1a.wav", "0.9 0.2 0.95 0.1 160 1000 item"),
+    "coop_thompson_snd_reload_loaded": ("sound/weapons/foley/coop_thompson_snd_reload_loaded.wav", "1.5 0.0 1.0 0.05 160 1000 item"),
+    "mp40_snd_reload": ("sound/weapons/foley/MP40Reload1a.wav", "1.5 0.0 1.0 0.05 160 1000 item"),
+    "coop_mp40_snd_reload_loaded": ("sound/weapons/foley/coop_mp40_snd_reload_loaded.wav", "1.5 0.0 1.0 0.05 160 1000 item"),
+    "mp44_snd_reload": ("sound/weapons/foley/MP44Reload1.wav", "0.9 0.2 1.0 0.05 160 1000 item"),
+    "mp44_snd_reload_loaded": ("sound/weapons/foley/coop_mp44_reload_loaded.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
+    "bar_snd_reload": ("sound/weapons/foley/BARReload1.wav", "0.9 0.2 1.0 0.05 160 1000 auto"),
+    "bar_snd_reload_loaded": ("sound/weapons/foley/coop_bar_reload_loaded.wav", "0.9 0.2 1.0 0.0 160 1000 auto"),
+    "gewehr43_snd_reload": ("sound/weapons/foley/wpn_G43_reload.wav", "1.0 0.2 0.95 0.1 160 1000 item"),
+    "coop_gewehr43_snd_reload_loaded": ("sound/weapons/foley/coop_gewehr43_snd_reload_loaded.wav", "1.5 0.0 1.0 0.05 160 1000 item"),
+    "m1_snd_reload": ("sound/weapons/foley/m1_reload.wav", "0.9 0.2 0.95 0.1 160 1000 item"),
+    "colt45_snd_reload": ("sound/weapons/foley/Colt45Reload1b.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
+    "colt45_snd_reload_loaded": ("sound/weapons/foley/coop_colt45_reload_loaded.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
+    "P38_snd_reload": ("sound/weapons/foley/P38Reload1.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
+    "P38_snd_reload_loaded": ("sound/weapons/foley/coop_p38_reload_loaded.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
+    "silencer_snd_reload": ("sound/weapons/foley/SilencerReload1.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
+    "springfield_snd_bolt": ("sound/weapons/foley/Spring_Bolt.wav", "0.9 0.01 0.95 0.1 160 1000 item"),
+    "springfield_snd_reload_start": ("sound/weapons/foley/SpringfieldReloadStart1.wav", "1.3 0.2 1.0 0.0 160 1000 item"),
+    "springfield_snd_reload_single": ("sound/weapons/foley/SpringfieldReloadFill1.wav", "1.3 0.2 0.92 0.15 160 1000 auto"),
+    "springfield_snd_reload_end": ("sound/weapons/foley/SpringfieldReloadEnd1.wav", "0.9 0.2 0.95 0.1 160 1000 item"),
+    "shotgun_snd_reload_start": ("sound/weapons/foley/ShotgunReloadStart1.wav", "1.2 0.01 0.95 0.1 160 1000 item"),
+    "shotgun_snd_reload_end": ("sound/weapons/foley/ShotgunReloadEnd1.wav", "1.5 0.0 0.95 0.1 160 1000 item"),
+    "bazooka_snd_reload": ("sound/weapons/foley/BazookaReload1.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
+    "panzerschreck_snd_reload": ("sound/weapons/foley/PanzerReload1.wav", "0.9 0.2 1.0 0.05 160 1000 item"),
 }
 MAPS = 'always maps "m e t dm lib obj train c b"'
 

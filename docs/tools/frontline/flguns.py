@@ -232,6 +232,149 @@ def decode_sounds(disc, streams, tmp, vgm, lv=LEVEL):
     return out
 
 
+# ------------------------------------------------------------------ the guns' animation sounds (snd round 3, 2026-11-30)
+# The first-person clips of emt_7_1.emt carry the handling sounds as c806 n opcodes: anim 8002 = reload, 8004 = fire,
+# 8011 = the last shot; each anim has one variant per gun, keyed by param 820 (the values below). c806 n = GunBnk module 6
+# event n + 0x65: its selector table sends events 102 / 106 / 119 (n 1 / 5 / 18) to a random range of the small pool set
+# (M1 ping 2, shotgun shell 3, Springfield round 3), every other n to the big set's entry n - 1. Proof, across all 26
+# Frontline levels: each level's GunBnk keeps exactly the entries of the player guns that level has (Sealed Orders: Colt
+# 35-37, M1 2, Springfield 14-17; 3_1: MP40 8-10, G43 22-24, Hi-Standard 32-34; 4_2: P38 29-31, StG 26-28 ...), which is
+# also how each param value was tied to its gun (2026-11-30, buglog).
+STAGE_ANIMS = {"reload": 8002, "fire": 8004, "fire_last": 8011}
+STAGE_P = {804: "fl_m1", 388: "fl_sg", 796: "fl_th", 756: "fl_mp40", 764: "fl_spring", 1152: "fl_bar", 728: "fl_g43",
+           32: "fl_bazooka", 40: "fl_stg44", 1160: "fl_p38", 812: "fl_silpis", 48: "fl_colt", 788: "fl_panzer"}
+# base alias -> (anim, the c806 events it takes (None = all), "keep" = the disc's timing from the anim start, else the
+# first event at 0 - the stock anim plays that alias at its own entry). A mag gun's one disc reload serves both the
+# stock empty and loaded reloads (Frontline has one reload clip per gun).
+_RL = ("reload", None, "keep")
+STAGE_SLOTS = {
+    "fl_th": {"thompson_snd_reload": _RL, "coop_thompson_snd_reload_loaded": _RL},
+    "fl_mp40": {"mp40_snd_reload": _RL, "coop_mp40_snd_reload_loaded": _RL},
+    "fl_stg44": {"mp44_snd_reload": _RL, "mp44_snd_reload_loaded": _RL},
+    "fl_bar": {"bar_snd_reload": _RL, "bar_snd_reload_loaded": _RL},
+    "fl_g43": {"gewehr43_snd_reload": _RL, "coop_gewehr43_snd_reload_loaded": _RL},
+    "fl_m1": {"m1_snd_reload": _RL, "snd_ping": ("fire_last", [1], "keep")},
+    "fl_colt": {"colt45_snd_reload": _RL, "colt45_snd_reload_loaded": _RL},
+    "fl_p38": {"P38_snd_reload": _RL, "P38_snd_reload_loaded": _RL},
+    "fl_silpis": {"silencer_snd_reload": _RL},
+    "fl_sg": {"shotgun_snd_reload_start": ("reload", [4], ""), "shotgun_snd_reload_single": ("reload", [5], ""),
+              "shotgun_snd_reload_end": ("reload", [6], ""), "shotgun_snd_rechamber": ("fire", [7], "keep")},
+    "fl_spring": {"springfield_snd_bolt": ("fire", None, ""), "springfield_snd_reload_start": ("reload", [14, 15], ""),
+                  "springfield_snd_reload_single": ("reload", [18], ""), "springfield_snd_reload_end": ("reload", [16, 17], "")},
+    "fl_bazooka": {"bazooka_snd_reload": _RL},
+    "fl_panzer": {"panzerschreck_snd_reload": _RL},
+}
+
+
+def stage_slots(abk):
+    """GunBnk (7_1) module 6 -> fn(n) = [BNK slot, ...] the c806 n opcode picks from (one slot, or a random range)"""
+    import flaudio
+    g = flaudio.aems_graph(abk, 6)
+    sets = sorted((k for k, v in g.items() if v["type"] == (4, 11)), key=lambda k: -len(flaudio.aems_set_slots(abk, g[k])))
+    if len(sets) < 2:
+        return lambda n: []
+    main, pool = (flaudio.aems_set_slots(abk, g[k]) for k in sets[:2])
+    sw = next((k for k, v in g.items() if v["type"] == (9, 5)), None)
+    outs = lambda v: v["out"][0] if v["out"] else []
+    rng = {p: (v["inl"][0], v["inl"][1]) for v in g.values() if v["type"] == (8, 1) for p, nd in outs(v) if nd == sw}
+    sel = next((k for k, v in g.items() if v["type"] == (30, 1) and any(nd == sw for _p, nd in outs(v))), None)
+    tab = flaudio.aems_table(abk, g[sel]) if sel else {}
+
+    def slots(n):
+        port = tab.get(n + 0x65)
+        if port in rng:
+            return pool[rng[port][0]:rng[port][1] + 1]
+        return [main[n - 1]] if 0 < n <= len(main) else []
+    return slots
+
+
+def stage_sounds(disc, lv=LEVEL):
+    """-> {key: {alias: ref or [ref, ...]}}, ref = "<lv>|<stream>@<ms>+..." (baked by bake_stage); a list = random variants"""
+    import flcore
+    import flaudio
+    import flanim
+    d = flcore.level_dir(lv)
+    abk = disc.read(d + lv.replace("_", "") + "GunBnk.abk")
+    emt = flanim.Emt(disc.viv_members(d + "level.viv")["emt_%s.emt" % lv])
+    slots, live = stage_slots(abk), flaudio.bnk_live_streams(abk)
+    ev = {}
+    for anim, aid in STAGE_ANIMS.items():
+        for ci, _w, p in emt.anims.get(aid, {}).get("variants", []):
+            if p in STAGE_P:
+                ev[(STAGE_P[p], anim)] = [(v[1], t) for k, v, t in emt.events(ci) if k == "op" and v[0] == 0xc806]
+    out = {}
+    for key, rows in STAGE_SLOTS.items():
+        for alias, (anim, want, timing) in rows.items():
+            es = [(n, t) for n, t in ev.get((key, anim), []) if want is None or n in want]
+            pools = {n for n, _t in es if len(slots(n)) > 1}
+            if not es or len(pools) > 1:
+                continue
+            if pools and len({n for n, _t in es}) == 1:
+                es = es[:1]                      # the round / shell pool: one take per play (the anim repeats the alias)
+            t0 = 0 if timing == "keep" else es[0][1]
+            npool = max([len(slots(n)) for n in pools] or [1])
+            refs = []
+            for k in range(npool):
+                parts = []
+                for n, t in es:
+                    sl = slots(n)
+                    s = live.get(sl[k] if len(sl) > 1 else sl[0]) if sl else None
+                    if s is None:
+                        parts = None
+                        break
+                    parts.append("%d@%d" % (s, round((t - t0) * 1000.0 / flanim.TICKS_PER_SECOND)))
+                if parts:
+                    refs.append("%s|%s" % (lv, "+".join(parts)))
+            if refs:
+                out.setdefault(key, {})[alias] = refs[0] if len(refs) == 1 else refs
+    return out
+
+
+def bake_stage(disc, refs, tmp, vgm):
+    """{"<lv>|<stream>@<ms>+..."} -> {ref: wav path}: the streams decoded (decode_sounds) and laid at their offsets, mono"""
+    import wave
+    want = {}
+    for r in refs:
+        lv, body = r.split("|")
+        want.setdefault(lv, set()).update(int(x.split("@")[0]) for x in body.split("+"))
+    dec = {lv: decode_sounds(disc, sorted(ss), tmp, vgm, lv) for lv, ss in want.items()}
+    out = {}
+    for i, r in enumerate(sorted(refs)):
+        lv, body = r.split("|")
+        parts = []
+        for tok in body.split("+"):
+            s, ms = (int(x) for x in tok.split("@"))
+            if s not in dec[lv]:
+                parts = None
+                break
+            w = wave.open(dec[lv][s])
+            ch, sw, sr, nf = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
+            a = np.frombuffer(w.readframes(nf), "<i2" if sw == 2 else np.uint8).astype(np.float64)
+            w.close()
+            a = ((a - 128) * 256 if sw == 1 else a).reshape(-1, ch).mean(1)
+            parts.append((a, sr, ms))
+        if not parts:
+            continue
+        sr = max(p[1] for p in parts)            # the bank mixes 22 / 44 kHz takes: all at the highest rate
+        rs = []
+        for a, r_, ms in parts:
+            if r_ != sr:
+                a = np.interp(np.arange(int(len(a) * sr / r_)) * (r_ / sr), np.arange(len(a)), a)
+            rs.append((a, int(round(ms * sr / 1000.0))))
+        mix = np.zeros(max(len(a) + o for a, o in rs))
+        for a, o in rs:
+            mix[o:o + len(a)] += a
+        dst = os.path.join(tmp, "stage_%d.wav" % i)
+        w = wave.open(dst, "wb")
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(np.clip(mix, -32768, 32767).astype("<i2").tobytes())
+        w.close()
+        out[r] = dst
+    return out
+
+
 # ------------------------------------------------------------------ the stage
 def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     """-> ({pak path: bytes}, {key: fit info}) - everything the guns pak holds, nothing written yet"""
@@ -248,14 +391,22 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     files, rows, report = {}, [], {}
     try:
         keys = opts.get("keys", KEYS)
-        refs = {i for k in keys for i in flgunfit.SOUNDS.get(k, {}).values()}
+        # [snd round 3] the disc's own handling sounds (reload stages, bolt, pump, ping) over the stock slots
+        try:
+            for k, slots_ in stage_sounds(disc).items():
+                flgunfit.SOUNDS.setdefault(k, {}).update(slots_)
+        except Exception as e:          # never fails the conversion: those slots keep the base sounds
+            progress(step="guns_sounds", skipped="stage sounds: %s" % e)
+        refs = {r for k in keys for i in flgunfit.SOUNDS.get(k, {}).values() for r in (i if isinstance(i, list) else [i])}
         streams = sorted(i for i in refs if isinstance(i, int))
         snd = decode_sounds(disc, streams, tmp, opts.get("vgm"))
         # [standins] "<level>:<stream>" = a stream of another level's GunBnk (the Kar98: 1_1's AI fire)
-        for lv in sorted({r.split(":")[0] for r in refs if isinstance(r, str)}):
-            got = decode_sounds(disc, sorted(int(r.split(":")[1]) for r in refs if isinstance(r, str) and r.startswith(lv + ":")),
+        cross = {r for r in refs if isinstance(r, str) and ":" in r}
+        for lv in sorted({r.split(":")[0] for r in cross}):
+            got = decode_sounds(disc, sorted(int(r.split(":")[1]) for r in cross if r.startswith(lv + ":")),
                                 tmp, opts.get("vgm"), lv)
             snd.update({"%s:%d" % (lv, s): p for s, p in got.items()})
+        snd.update(bake_stage(disc, {r for r in refs if isinstance(r, str) and "|" in r}, tmp, opts.get("vgm")))
         if streams and not snd:
             progress(step="guns_sounds", skipped="no vgmstream: the base sounds stay")
         for k in keys:
