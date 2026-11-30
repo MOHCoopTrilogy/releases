@@ -10,6 +10,8 @@
 // Burning soldiers (coop_mod/burning.scr, BURNING.md): its burn_poll READS this file's registry (level.coop_fsN /
 // coop_fsState / coop_fsStage / coop_fsOrg - keep those names) and ignites enemies standing in m / l fires. While it runs
 // a man burns (flags coop_burning), fs_damage leaves him to it; anyone it refuses keeps taking fire damage here.
+//   coop_fireSpreadMapFires 0 = map-placed fires are not spread sources (default: they are)
+//   coop_fireChar 0 = no charring; coop_fireCharMax char lights alive at once (6) - see fs_char
 //   coop_fireIgnite 1 + coop_fireIgniteX/Y/Z   dev only (coop_dev 1 or cheats): ignite there; the cvar resets to 0
 // Material: the existing `traced` command (world solid, mask 1) returns the hit surface's surfaceFlags - the BSP's own
 // surfaceparm. Flammable = grass / foliage (class 1) and wood / paper / carpet (class 2); untyped (0) = not. A per-map
@@ -30,6 +32,8 @@ init:{
 	level.coop_fsSweep = 0
 	level.coop_fsTotal = 0
 	level.coop_fsLit = 0
+	level.coop_fsCorpseNext = 0
+	level.coop_fsCharSeq = 0
 	level.coop_fsWind = level.coop_windYaw	// coop_mod/wind.scr ran a frame after map start; NIL = calm
 	local.why = waitthread fs_blocked
 	level.coop_fsBlocked = local.why
@@ -38,6 +42,7 @@ init:{
 		end
 	}
 	waitthread fs_map
+	waitthread fs_mapSources
 	thread fs_manager
 	thread fs_damage
 }end
@@ -230,6 +235,7 @@ fs_add local.org local.cls local.par local.src:{
 	level.coop_fsSmoke[local.i] = NULL
 	level.coop_fsSmokeM[local.i] = NULL
 	level.coop_fsBad[local.i] = 0
+	level.coop_fsGrew[local.i] = 0
 	level.coop_fsState[local.i] = 1
 	// indoors (fs_roofed): smaller, fainter flames, a short light, the long-life plume (fs14 church)
 	level.coop_fsIn[local.i] = waitthread fs_roofed local.org
@@ -294,8 +300,10 @@ fs_setStage local.i local.st:{
 		level.coop_fsState[local.i] = 0
 		level.coop_fsLive--
 		println( "^~^~^ FIRESPREAD out " + local.i )
+		waitthread fs_char local.i
 		end
 	}
+	if( local.st == "m" || local.st == "l" ){ level.coop_fsGrew[local.i] = 1 }
 	// at most 3 fires carry a firelight, 2 if this one is indoors (fs15: a street of lit fires overexposed the walls;
 	// fs14: a church drowned in light); the rest use the generated unlit copies (tools/gen_fs_fire.py *_nl). Indoor
 	// fires use the *_in copies. Stage changes re-decide, so the light follows the live fires
@@ -470,8 +478,11 @@ fs_damage:{
 	while( 1 ){
 		wait 0.5
 		if( level.coop_fsLive < 1 ){ continue }
-		if( ( waitthread fs_mode ) != 2 ){ continue }
+		local.mode = waitthread fs_mode
+		if( local.mode < 1 ){ continue }
 		waitthread fs_sweepActors
+		waitthread fs_corpses
+		if( local.mode != 2 ){ continue }
 		for( local.i = 1; local.i <= level.coop_fsN; local.i++ ){
 			if( level.coop_fsState[local.i] != 1 || level.coop_fsSrc[local.i] == 1 ){ continue }
 			local.st = level.coop_fsStage[local.i]
@@ -521,6 +532,120 @@ fs_damage:{
 		}
 	}
 }end
+
+// [6c stage 4] CHARRING: a fire that burned out leaves burnt ground (one decal drop, coop_fs_char: the smokefire-eng
+// cgame keeps it coop_charTime 300 s, at most coop_charMax 24) and, if it grew to m / l, a CHAR LIGHT (coop_fs_charlt:
+// a negative dynamic light that soot-darkens ground, walls, crates, hay, wrecks and bodies near it). Char lights are
+// a ring of coop_fireCharMax (default 0 = off until the engine clamps it; see fs_char): the oldest goes when a new one comes. coop_fireChar 0 = none.
+fs_char local.i:{
+	if( getcvar( "coop_fireChar" ) == "0" ){ end }
+	local.o = level.coop_fsOrg[local.i]
+	local.tk = "models/emitters/coop_fs_char.tik"
+	if( level.coop_fsCls[local.i] == 1 || level.coop_fsGrew[local.i] != 1 ){ local.tk = "models/emitters/coop_fs_char_s.tik" }
+	local.d = spawn local.tk
+	if( local.d != NULL && local.d != NIL ){
+		local.d.origin = local.o + ( 0 0 8 )
+		local.d notsolid
+		local.d anim start
+		thread fs_rmLater local.d 3
+	}
+	if( level.coop_fsGrew[local.i] != 1 ){ end }
+	// OFF by default (round 55): a NEGATIVE gl2 dlight darkens, but turned a pine trunk white and drew a rainbow streak
+	// on another (negative light through the tone pass) - needs an engine char-light type clamped at zero light first
+	local.max = 0
+	if( getcvar( "coop_fireCharMax" ) != "" ){ local.max = int( getcvar( "coop_fireCharMax" ) ) }
+	if( local.max < 1 ){ end }
+	if( level.coop_fsCharSeq == NIL ){ level.coop_fsCharSeq = 0 }
+	local.k = ( level.coop_fsCharSeq % local.max ) + 1
+	level.coop_fsCharSeq++
+	local.old = level.coop_fsCharE[local.k]
+	if( local.old != NULL && local.old != NIL ){ local.old remove }
+	local.c = spawn "models/emitters/coop_fs_charlt.tik"
+	if( local.c == NULL || local.c == NIL ){ end }
+	local.c.origin = local.o + ( 0 0 8 )
+	local.c notsolid
+	local.c anim start
+	level.coop_fsCharE[local.k] = local.c
+	println( "^~^~^ FIRESPREAD char " + local.i + " slot " + local.k + " at " + local.o )
+}end
+
+fs_rmLater local.e local.t:{
+	wait local.t
+	if( local.e != NULL && local.e != NIL ){ local.e remove }
+}end
+
+// [6c stage 4] bodies lying in a grown fire catch it: burning.scr's own corpse path (flames on the body, char skin,
+// smoulder; its caps coop_burnCorpseMax and gore gates). Needs coop_burn 1 or 2 (level.coop_burnOn); mode 1 and 2.
+fs_corpses:{
+	if( level.coop_burnOn == NIL || level.coop_burnOn < 1 ){ end }
+	if( level.time < level.coop_fsCorpseNext ){ end }
+	level.coop_fsCorpseNext = level.time + 1
+	for( local.i = 1; local.i <= level.coop_fsN; local.i++ ){
+		if( level.coop_fsState[local.i] != 1 || level.coop_fsSrc[local.i] == 1 ){ continue }
+		local.st = level.coop_fsStage[local.i]
+		if( local.st != "m" && local.st != "l" ){ continue }
+		local.r = 72
+		if( local.st == "l" ){ local.r = 110 }
+		for( local.j = 1; local.j <= level.coop_fsActN; local.j++ ){
+			local.a = level.coop_fsAct[local.j]
+			if( local.a == NULL || local.a == NIL ){ continue }
+			if( local.a.health > 0 ){ continue }
+			if( local.a.flags["coop_burnt"] == 1 ){ continue }
+			local.in = waitthread fs_in level.coop_fsOrg[local.i] local.r local.a.origin
+			if( local.in != 1 ){ continue }
+			println( "^~^~^ FIRESPREAD corpse " + local.a.entnum + " in " + local.i )
+			thread coop_mod/burning.scr::burn_corpse local.a
+		}
+	}
+}end
+
+// [6b] map-placed fires are spread SOURCES (they never burn out themselves): one entity walk at start, matched on the
+// model path the BSP gave (fire_inventory_full.json lists every map-placed fire tik; both path spellings seen there).
+// coop_fireSpreadMapFires 0 = none.
+fs_mapSources:{
+	if( getcvar( "coop_fireSpreadMapFires" ) == "0" ){ end }
+	local.max = int( getcvar( "maxentities" ) )
+	if( local.max <= 0 ){ local.max = 1024 }
+	local.n = 0
+	for( local.k = 0; local.k < local.max; local.k++ ){
+		local.e = getentbyentnum local.k
+		if( local.e == NULL || local.e == NIL ){ continue }
+		local.f = waitthread fs_isFireModel local.e.model
+		if( local.f != 1 ){ continue }
+		local.n++
+		println( "^~^~^ FIRESPREAD mapsource " + local.e.model + " at " + local.e.origin )
+		waitthread source local.e.origin 2
+	}
+	println( "^~^~^ FIRESPREAD mapsources " + local.n )
+}end
+
+fs_isFireModel local.m:{
+	if( local.m == NIL ){ end 0 }
+	switch( local.m ){
+		case "models/emitters/fire.tik":
+		case "models/emitters//fire.tik":
+		case "models/emitters/firegood.tik":
+		case "models/emitters//firegood.tik":
+		case "models/emitters/inferno.tik":
+		case "models/emitters/t2l4_fire.tik":
+		case "models/emitters/tehao_fire.tik":
+		case "models/emitters/tehao_Fire.tik":
+		case "models/emitters/tehao_cheapfire.tik":
+		case "models/emitters/tehao_cheapFire.tik":
+		case "models/fx/sustainedfire.tik":
+		case "models/fx/sustainedFire.tik":
+		case "models/fx/t2l4_fire.tik":
+		case "models/miscobj/cube_campfire.tik":
+		case "models/miscobj/cube_CampFire.tik":
+		case "models/animate/fire.tik":
+		case "models/animate//fire.tik":
+		case "models/animate//inferno.tik":
+		case "models/animate//adam-firefill.tik":
+			end 1
+		default:
+			end 0
+	}
+}end 0
 
 fs_in local.o local.r local.p:{
 	local.dz = local.p[2] - local.o[2]

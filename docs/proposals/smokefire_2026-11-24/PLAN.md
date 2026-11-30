@@ -1086,6 +1086,54 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
   small -> big, 6b's gates), then charring (world decals, object char variants, burn_char on corpses in a spread
   fire; all char art procedural). Not started beyond the inventory.
 
+- **Rounds 45-49 (eag39-eag42, 2026-11-29) - colour and tone: the shoulder was the milk (bug in buglog, smokefire-eng
+  06847710).** New tool `fire_tone_stats.py` (per luma band: share, rgb, R/G, G/B, saturation; the ring at 2-32 px from
+  the fire mask; far background). At matched scale the ring and background already match xemu (ring 40 / 39, far 16 /
+  21): the "lifted background" of round 43 was the old metric, not the picture. What differed was the TOP: xemu has
+  30 % of its fire pixels above luma 160 with red clipped at ~249; ours had 9 % and red never above ~190. Both gl2 tone
+  paths run the flames through a per-channel shoulder (the grade path clamps to 1 x exposure 0.89 -> ACES = at most
+  0.78 of display), so red compressed first toward pale yellow. **`r_hzmFireTone 2` (new default):** masked fire pixels
+  are shown as the console showed them - the raw additive sum clamped per channel at `r_hzmFireToneGain` (1.35), no
+  curve, no auto exposure - weighted by the FIRE'S SHARE of the pixel (mask red / scene red), so a faint fringe over a
+  bright day sky keeps the scene curve (no light ring). Mode 1 / 0 kept. r_globalFog 0 changes nothing (W3): fog is
+  not the dimmer. Colour: EA's per-particle range high end `1 1 1` made many near-white particles; `REPLICA_COL`
+  (gen_eafire_tiks, flame-sheet layers only, low ends kept) = convfx color high `1 0.7 0.5`, colorend high `1 0.5 0.2`.
+  **W1 (engine defaults + that colour) vs xemu:** bright 216 / 219, core 164 / 159, energy 18.4 / 18.8, flicker
+  0.060 / 0.066, crisp 0.728 / 0.77, tongue width 0.023 / 0.024, fill 0.145 / 0.154, G/B 1.91 / 1.83, R/G 1.25 / 1.34;
+  pops 0. Still apart: R/G (the mid band 120-160 is 1.36 vs 1.48: the console's red clips at the same place, ours
+  carries a little more green), the low band (40-80: 31 % of our fire pixels vs 20 % - more faint fill between the
+  bodies; structure, not tone), and the camera (our A sits 1.2x wider; xemu's eye is inside our roof).
+  **Round 49 (eag42) - R/G pass, ADOPTED X1:** colour high `1 0.62 0.48` (G at EA's low end: no green spread), colorend high `1 0.5 0.2`: (xemu / X1) bright 219 / 214, core 159 / 162, crisp 0.77 / 0.753, tongue width 0.024 / 0.022, fill 0.154 / 0.144, energy 18.8 / 18.0, R/G 1.34 / 1.28, G/B 1.83 / 1.90, flicker 0.066 / 0.049, step 1.50 / 1.53, pops 0. X2 (1 0.66 0.5) within noise of X1. By eye at 1:1 pixels (it49_pixels): the same orange bodies with yellow cores and dark-red structure; what is left is structure (xemu's fewer, clustered bodies vs our longer sheet along each rafter - the framing exaggerates it) and a little flicker amplitude.
+  Media: `firesmooth/it47_pair_xemu_K2_W1.png` (matched fire height), `it47_pixels_xemu_W1_2x.png` (nearest 2x),
+  `it49_gable_xemu_vs_replica.mp4` (xemu | round 44 | now, 9 s, 60 fps), `it49_pair_xemu_K2_X1.png`, `it49_pixels_xemu_X1_2x.png`.
+- **Game-wide roll-out (stage 2, round 48) - staged in pak_fire, not deployed.** `tools/fire_inventory_full.py` ->
+  `eafire/fire_inventory_full.json` sweeps every retail + mod pak tik, every BSP entity lump (map-placed fires), the
+  mod's scripts / tiks and lists the converter paths: 120 fire-named tiks, **46 on the replica, 74 excluded with a
+  reason** (explosions / blasts = the Phase 2 agent's, candles / lanterns / torches, smoke-only, burnt props, sparks,
+  build-mode lights, unused). `REPLICA = True`; `ea_replica.py cuts` (LOOK cut 0.12) into pak_fire; the old NV tongue
+  textures stay unreferenced. New in gen_eafire_tiks: `map_fires_fx` (models/fx/sustainedFire + t2l4_fire, the same
+  fx_1025 template), `stock_fires` (cube_CampFire e2l1, CG4Aglider_Bombed_fire e2l1, adam-firefill / animate inferno(_nosmoke)
+  m6l3c-e, firescreen, the m2l3 finale hole fires coop_fin_fire_s/m/big): the flame + base-glow blocks are replaced IN
+  PLACE by the EA system under the stock emitter's own kind / tag / name (one system per tik or tag), embers / smoke /
+  everything else stock; `mesh_fires` (models/animate/fire.tik, the retail three-plane mesh, -> fire_big 0.9 on a dummy,
+  emitters on its idle). The finale tiks are loose in the mod tree: pinned as shadows in fx_pak_manifest.json. Omaha is
+  untouched (no Omaha fire tik is in the set). Clips: `firesmooth/it48_alltypes_night.mp4` (m6l2b),
+  `it48_alltypes_day.mp4` (m5l2b): 90 s each, 9 shots: small + medium, large + wreck, beam + spread large, map fire + tehao, inferno + t2l4, sustainedFire + cube_CampFire, the mesh fire + adam-firefill, firescreen + finale hole fire, the e2l1 glider (eaf11 / eaf12, round 51 playbacks at SF_AVIQ 85). QA: every type draws the replica (orange bodies, dark-red structure, no white blob); by day orange with the darkening, not cream. Known: the glider's flames sit inside its fuselage from this camera (barely seen); smoke of one shot drifts into the next (3 s clear); the night camera has the lamp post in the middle (same spot as rounds 9-28 for comparability).
+  **Converters:** EA 1_11 keeps converter 0.7.67 (FIRE_MASK_TEX + the U11b compensation); the replica never replaces
+  disc pixels in the player's pak. Frontline: its additive fire sprites carry no `qer_hzmFireMask` yet - recipe:
+  flpfx.write_sprites emits a `_fire` variant (additive + the keyword) for offsets used by templates matching /fire/i and
+  not /exp/i, emitter_tik picks it; FIDELITY entry as engine-difference compensation; re-convert + byte check. NOT done.
+- **Living fire + charring (stages 3-4, round 50).** firespread.scr (still staged in proto/, NOT in the mod tree: its
+  look needs the unshipped smokefire-eng renderer / cgame and the staged pak_fire / pak_p1 layers - shipping it alone
+  would spawn tiks the shipped pak does not have) gained: `fs_mapSources` (map-placed fires are spread sources,
+  matched on the BSP model path; coop_fireSpreadMapFires 0 = off), `fs_char` (a burnt-out fire drops one coop_char decal;
+  one that grew to m / l also leaves a CHAR LIGHT, coop_fs_charlt.tik = a NEGATIVE dynamic light that soot-darkens every
+  surface near it - ground, walls, crates, hay, wrecks, bodies; ring of coop_fireCharMax 6), `fs_corpses` (a body
+  lying in an m / l fire gets burning.scr::burn_corpse: flames, the char skin, the smoulder; needs coop_burn >= 1; runs
+  in modes 1 and 2). The actor sweep now runs in mode 1 too. Decal art `tools/gen_char.py` (procedural: charcoal core,
+  ash drifts, singed ring, lobed outline; QA sheet `H:/hzm_work/smokefire/char/char_sheet.jpg`). cgame (smokefire-eng
+  44db90dc): coop_char* marks pick a variant, rotate, live coop_charTime 300 s, cap coop_charMax 24. **Round 50-53 results** (merged build sfvs_build = volsmoke-eng + smokefire-eng 44db90dc, scratch merge clean): fs29 m5l2b street (stills `runs/fs29/SC`, sheet `media/firesmooth/it50_spread_street_sheet.jpg`): one ignition grows s -> m -> l on the replica look, spreads to 8 fires in ~35 s, all out by ~105 s; 8 `FIRESPREAD char` lines, the ring reused slots 1-2; no script error; the wall beside the burnt patches reads darker after (diff of t 0 vs 105 s). fs30 / fs32 m3l3 church: the lit German burns (burning.scr mode 2, replica torso) and dies; burning.scr already chars him, so fs_corpses correctly skips him - **the fs_corpses path itself (a body killed otherwise, lying in a spread fire) is NOT yet exercised in a capture.** coop_burn 1 in a variant's sets did not stick (BURN on mode 2: the cfg default execs later). Charring before / after on one camera (m6l2b bench): `it52_char_before_burning_after.jpg` (char light -0.32 / 170 u: bench -15 % luma, snow -3 % - too weak at night) -> round 53 at -0.55 / 200 u, camera on the spot: round 53 (-0.55 / 200 u) darkened the spot 10 %, round 55 (-0.9 / 210 u, `it55_char_before_burning_after.jpg`) 15 % - **but REJECTED: the negative light turned a pine trunk WHITE and drew a red-yellow rainbow streak on another** (negative lighting through the tone pass). fs_char now spawns no char light by default (coop_fireCharMax 0); it needs an engine char-light type whose darkening is clamped at zero light. **The burnt-ground decal does not show yet** (rounds 53-55): the carrier particle's alpha 0.01 made a 1 % mark (fixed to alpha 1, scale 0.01, bug log) and it still did not appear on the m6l2b snow - next: check whether the drop reaches CG_ImpactMarkSimple / which terrain surface it hits (a decal that drops on terrain under snow may need r_marksOnTriangleMeshes like bug-11761), and test on BSP ground first. **Stage 4 status: corpse char works through burning.scr (its own burn_char on a man burnt in the fire); ground char and prop char are NOT working yet.** Next for props: decals on world surfaces only reach brushes; crates / hay / wrecks that are static models need the engine char light done right (clamped).
+
 ## 7. Texture sourcing and licences
 
 - **Default: our own renders.** Blender (GPL; outputs are ours) Mantaflow smoke/fire + Cycles volume, and the fx_1025

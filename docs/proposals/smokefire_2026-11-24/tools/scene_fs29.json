@@ -1,0 +1,65 @@
+{
+ "_doc": "Round 50 (stages 3+4) m5l2b street hay, day: living fire on the REPLICA look (merged volsmoke + smokefire-eng 0684771+char marks), grows s -> m -> l, spreads, burns out; then CHARRING (burnt-ground decals coop_char*, char lights). Player parked by the camera. Burst stills every 5 s for 100 s (before / after on one camera) + a recorded demo.",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "SC": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3",
+    "H:/hzm_work/burning/paks/zzzzzzzzzzzzzzzz_burn_p0.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmFireDarken -1",
+    "set coop_fireSpreadMax 8",
+    "set coop_fireSpreadTotal 14",
+    "set coop_fireSpread 1"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "street",
+   "at": [
+    -3950,
+    -470,
+    -47
+   ],
+   "cam": {
+    "yaw": 9,
+    "dist": 332,
+    "h": 87,
+    "look_h": 10,
+    "abs": true,
+    "tele": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 3",
+    "set coop_fireIgniteX -3950",
+    "set coop_fireIgniteY -470",
+    "set coop_fireIgniteZ -7",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 5000,
+    "n": 21
+   },
+   "settle": 3000,
+   "clear": 4000
+  }
+ ]
+}

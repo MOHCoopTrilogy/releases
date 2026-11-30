@@ -1,0 +1,109 @@
+{
+ "_doc": "Round 52 (stage 4) m6l2b plaza night: charring before / after on one camera - a medium fire by the bench (burning), then what fire spread leaves when it burns out: the burnt-ground decal (coop_fs_char) + the char light (coop_fs_charlt, negative dlight). burn_0200 = before, burn_6000 = burning, charred_3000 = after.",
+ "loadwait": 100,
+ "postload": 8,
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set r_hzmSpriteSoftPer 1"
+ ],
+ "variants": {
+  "CH": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3",
+    "H:/hzm_work/burning/paks/zzzzzzzzzzzzzzzz_burn_p0.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmFireDarken -1"
+   ]
+  }
+ },
+ "shots": [
+  {
+   "name": "burn",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 300,
+    "h": 45,
+    "look_h": 30
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_fire_m.tik",
+     "kind": "em",
+     "d": [
+      -150,
+      -170,
+      0
+     ],
+     "life": 10
+    }
+   ],
+   "times": [
+    200,
+    6000
+   ],
+   "settle": 1500,
+   "clear": 4000
+  },
+  {
+   "name": "charred",
+   "at": [
+    1430,
+    -4300,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 300,
+    "h": 45,
+    "look_h": 30
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_fs_char.tik",
+     "kind": "em",
+     "d": [
+      -150,
+      -170,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/emitters/coop_fs_charlt.tik",
+     "kind": "em",
+     "d": [
+      -150,
+      -170,
+      0
+     ],
+     "life": 0
+    }
+   ],
+   "times": [
+    300,
+    3000
+   ],
+   "settle": 1500,
+   "clear": 1000
+  }
+ ]
+}

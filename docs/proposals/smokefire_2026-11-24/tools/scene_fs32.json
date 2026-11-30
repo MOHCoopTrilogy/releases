@@ -1,0 +1,69 @@
+{
+ "_doc": "Round 52 (stage 4) m3l3: the CORPSE path of firespread (fs_corpses). The fire is lit at the nearest German INCLUDING a manned gunner (coop_fireIgniteAIskip 0): burning.scr refuses a gunner (fs22), so the spread fire's own damage (mode 2) kills him, and the body lying in the fire must then catch via fs_corpses -> burning.scr::burn_corpse (FIRESPREAD corpse / BURN corpse lines).",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "CG": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3",
+    "H:/hzm_work/burning/paks/zzzzzzzzzzzzzzzz_burn_p0.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmFireDarken -1",
+    "set coop_fireSpreadMax 8",
+    "set coop_fireSpreadTotal 14",
+    "set coop_fireSpread 2",
+    "set coop_burn 1"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "corpse",
+   "at": [
+    1800,
+    -2420,
+    -280
+   ],
+   "cam": {
+    "yaw": 45,
+    "dist": 420,
+    "h": 150,
+    "look_h": 40,
+    "abs": true,
+    "auto": true,
+    "tele": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteAIskip 0",
+    "set coop_fireIgniteAI 1",
+    "set coop_fireIgniteZone 3",
+    "set coop_fireIgniteX 1800",
+    "set coop_fireIgniteY -2420",
+    "set coop_fireIgniteZ -240",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 4000,
+    "n": 22
+   },
+   "settle": 2000,
+   "clear": 3000
+  }
+ ]
+}
