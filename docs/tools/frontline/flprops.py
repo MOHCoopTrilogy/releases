@@ -838,15 +838,16 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
         for surf in sorted(vote):
             k = max(sorted(vote[surf]), key=lambda x: vote[surf][x])
             if vote[surf][k] > 0:
-                jobs.append((surf, k))
-        # [bullet collision round 5, FIDELITY K4] fl_levels "shot_mark_surface" {material: surface}: a shot-mark material
-        # whose own impact class lost its family's vote (1_3 m5: class 10 Bullethole under rock's Divot_A) has its own
-        # surface on the collision (flconvert), and that surface's hole is the material's own disc decal
-        for m, ms in sorted(((spec or {}).get("shot_mark_surface") or {}).items()):
-            m = int(m)
-            if m in cls and ms not in vote:
-                jobs.append((ms, cls[m] if 0 <= cls[m] < len(table) else -1))
-        for surf, k in jobs:
+                jobs.append((surf, k, None))
+        # [collide6 2026-11-30, FIDELITY K4, coordinator decision 1] fl_levels "shot_mark_decal" [material, ...]: a
+        # shot-mark material whose own impact class lost its family's vote (1_3 m5: class 10 Bullethole under rock's
+        # Divot_A) keeps its family's surface (the impact puff and sound) and gets the disc's own decal by the SHADER its
+        # mark brushes carry (flconvert: textures/common/fl_coll_m<m>[s]_mark): a byofx "markshader" line, which the
+        # cgame (collide-eng CG_HzmByoSetHitShader) applies to a bullet hole whose trace hit that shader
+        for m in sorted(int(x) for x in ((spec or {}).get("shot_mark_decal") or [])):
+            if m in cls and 0 <= cls[m] < len(table):
+                jobs.append((None, cls[m], ["textures/common/fl_coll_m%d%s_mark" % (m, s_) for s_ in ("", "s")]))
+        for surf, k, hits in jobs:
             if k < 0:
                 lines.append("decal bhole_%s -" % surf)
                 log("flprops: decals %s -> none (disc impact class -1)" % surf)
@@ -864,6 +865,12 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
                 sh.append("%s\n{\n\tpolygonOffset\n\t{\n\t\tmap %s\n\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA\n"
                           "\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n" % (sname, tp))
             diam = max(w_, h_) * 0.5 * (a_ + b_) * SCALE
+            if hits:
+                # the cgame's bullet hole is 4u across (fRadius 2) before the mult, as the stock stone hole
+                for h_ in hits:
+                    lines.append("markshader %s %s %.3f %g" % (h_, sname, diam / 4.0, life))
+                log("flprops: decals %s -> %s (class %d, %.1f u across, by hit shader)" % (hits[0], n, k, diam))
+                continue
             mult = diam / STOCK_HOLE_DIAMETER.get(surf, 4.0)
             lines.append("decal bhole_%s %s %.3f %g" % (surf, sname, mult, life))     # life: the disc decal's own [PROV]
             log("flprops: decals %s -> %s (class %d, %.1f u across)" % (surf, n, k, diam))

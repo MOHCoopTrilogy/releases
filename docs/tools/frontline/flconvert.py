@@ -62,13 +62,6 @@ WATER_TILE = float(os.environ.get("FL_WATER_TILE", "512"))
 CONTENTS_WATER = 0x20
 CONTENTS_TRANSLUCENT = 0x20000000   # engine surfaceflags.h
 SURF_PUDDLE = 0x200000             # engine surfaceflags.h: puddle impact effects / sounds
-# engine surfaceflags.h surface types a shot-mark material may take (fl_levels "shot_mark_surface", FIDELITY K4)
-MARK_SURF_TYPES_BY_NAME = {"carpet": 0x8000000, "paper": 0x2000, "mud": 0x100000, "grass": 0x80000, "snow": 0x4000000,
-                           "rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
-                           "glass": 0x400000}
-MARK_SURF_TYPES = 0
-for _v in MARK_SURF_TYPES_BY_NAME.values():
-    MARK_SURF_TYPES |= _v
 TAG_RIVERBED = 0x7FFFF005    # [flpolish] the bed under the canal's water volume (a player who falls in lands and drowns)
 TAG_DRAWN = 0x7FFFF004       # [flpolish] collision on drawn geometry that a dropped player-clip sheet stood in front of
 TAG_DRAWN_NOSHOT = 0x7FFFF007  # [shotdrawn] TAG_DRAWN collision where the disc has no bullet-solid triangle (shot_rule)
@@ -1334,13 +1327,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             return B.shader("textures/common/fl_coll_drawn_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         if SHOT_MARK_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in SHOT_MARK_ \
                 and (tag & 0x7FF) != WRAP_MAT:
-            # [bullet collision round 5, FIDELITY K4] fl_levels "shot_mark_surface" {material: surface}: the cgame picks
-            # the hole by SURFACE (bhole_<surface>) and the fxmap remaps one decal per surface, so a mark material whose
-            # own impact class is not the one its footstep family elected (1_3 m5: class 10 Bullethole, rock -> Divot_A)
-            # takes a surface no family uses; flprops.byofx gives that surface the material's own decal
-            ms_ = (flpack.spec(level).get("shot_mark_surface") or {}).get(str(tag & 0x7FF))
-            if ms_:
-                sf_ = (sf_ & ~MARK_SURF_TYPES) | MARK_SURF_TYPES_BY_NAME[ms_]
+            # [collide6, FIDELITY K4] the shader name fl_coll_m<m>[s]_mark is the key of flprops' byofx "markshader"
+            # line (fl_levels "shot_mark_decal"): the material's own disc decal; its surface stays its family's
             return B.shader("textures/common/fl_coll_" + nm + "_mark",
                             flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | 0x40000000 | sf_, 0x30000 | 0x100000)
         if SHOTRULE_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in SHOT_BIT0_                 and (tag & 0x7FF) != WRAP_MAT:
