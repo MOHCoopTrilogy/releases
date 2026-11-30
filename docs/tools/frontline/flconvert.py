@@ -64,6 +64,7 @@ CONTENTS_TRANSLUCENT = 0x20000000   # engine surfaceflags.h
 SURF_PUDDLE = 0x200000             # engine surfaceflags.h: puddle impact effects / sounds
 TAG_RIVERBED = 0x7FFFF005    # [flpolish] the bed under the canal's water volume (a player who falls in lands and drowns)
 TAG_DRAWN = 0x7FFFF004       # [flpolish] collision on drawn geometry that a dropped player-clip sheet stood in front of
+TAG_DRAWN_NOSHOT = 0x7FFFF007  # [shotdrawn] TAG_DRAWN collision where the disc has no bullet-solid triangle (shot_rule)
 TAG_DRAWN_SOFT = 0x7FFFF006  # [flfix2] the same on a see-through card (fl_levels "seethru_nocoll"): removed after the edge pass
 
 
@@ -990,6 +991,22 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             wtags.append(f)
             idmap[wound[-1]] = (name, ti_)
     stats["coll_volumes_dropped"] = volumes
+    # [shotdrawn 2026-11-30] fl_levels "shot_rule": "disc" - bullets pass / stop exactly where the disc's do. The disc
+    # rule (XBE world-hit handler 0x6f6e0, docs/tools/byoaudit/drawnshot.py): a shot stops on every collision triangle
+    # EXCEPT those whose material record (<l>_C.cdb, 12 bytes) has flags bit 0 (accessor 0xa9a30: the wrap, the window
+    # panes, a few special sheets) and the volumes; drawn geometry has no collision of its own on the disc. Absent =
+    # unchanged (EA; a level not yet audited by drawnshot)
+    SHOTRULE_ = flpack.spec(level).get("shot_rule") == "disc" and not os.environ.get("FL_NO_SHOTRULE")   # env: dev baseline only
+    SHOT_BIT0_ = set()
+    shot_src_ = []
+    if SHOTRULE_:
+        cdb_ = L.files.get(f"{level}_C.cdb") or b""
+        if len(cdb_) >= 0x38:
+            nm_, om_ = struct.unpack_from("<I", cdb_, 32)[0], struct.unpack_from("<I", cdb_, 52)[0]
+            SHOT_BIT0_ = {i_ for i_ in range(nm_) if om_ + 12 * i_ < len(cdb_) and cdb_[om_ + 12 * i_] & 1}
+        shot_src_ = [(t_, f_) for t_, f_ in zip(wound, wtags)
+                     if not (f_ & COLL_VOLUME) and (f_ & 0x7FF) not in SHOT_BIT0_]
+        stats["shot_rule"] = {"bit0_materials": sorted(SHOT_BIT0_), "disc_shot_tris": len(shot_src_)}
     wound += riverbed
     wtags += [TAG_RIVERBED] * len(riverbed)
     stats["riverbed_tris"] = len(riverbed)
@@ -1253,7 +1270,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             nm = "cliff"
         elif tag == TAG_RAMP:
             nm = "ramp"
-        elif tag == TAG_DRAWN:
+        elif tag in (TAG_DRAWN, TAG_DRAWN_NOSHOT):
             nm = "drawn"
         elif tag == TAG_RIVERBED:
             nm = "riverbed"
@@ -1286,10 +1303,18 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             # stays bullet-through (player clip only); a solid one keeps stopping bullets (player clip + weapon clip)
             ns_ = bool(NOSHOT_ and (tag == TAG_CLIFF or ((tag & 0x7FF) == WRAP_MAT and (tag & COLL_SPECIAL) and not _ours))) \
                 or bool(NOSHOT_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME)
-                        and (tag & 0x7FF) in NOSHOT_MATS_)
+                        and (tag & 0x7FF) in NOSHOT_MATS_)                 or bool(SHOTRULE_ and (tag == TAG_DRAWN_NOSHOT or ((tag & 0x7FFFF000) != 0x7FFFF000 and not (
+                    tag & COLL_VOLUME) and (tag & 0x7FF) in SHOT_BIT0_ and (tag & 0x7FF) != WRAP_MAT)))
             return B.shader("textures/common/fl_coll_" + nm + ("_clip_aipass" if ns_ else "_aipass"),
                             flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x10000 if ns_ else 0x50000)
         if NOSHOT_ and (tag == TAG_CLIFF or ((tag & 0x7FF) == WRAP_MAT and (tag & COLL_SPECIAL) and not _ours)):
+            return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
+        # [shotdrawn] shot_rule "disc": every bit-0 material is bullet-through (1_3 adds the window panes m12: the disc's
+        # shot passes an intact pane, FIDELITY C79), and drawn-geometry collision (flsheets) where the disc has no
+        # bullet-solid triangle (railings, rails, cards behind a dropped wrap sheet) stops players and AI only
+        if SHOTRULE_ and tag == TAG_DRAWN_NOSHOT:
+            return B.shader("textures/common/fl_coll_drawn_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
+        if SHOTRULE_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in SHOT_BIT0_                 and (tag & 0x7FF) != WRAP_MAT:
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         if NOSHOT_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in NOSHOT_MATS_:
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
@@ -1400,6 +1425,25 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         stats["nav_ai_pass"] = {"links": nl_, "tris": len(aip_t_), "boxes": len(aip_b_)}
         print("nav ai pass: %d links, %d wall tris, %d boxes" % (nl_, len(aip_t_), len(aip_b_)))
 
+    if SHOTRULE_ and shot_src_:
+        import flshot
+        wtags, nd_ = flshot.drawn_noshot(wound, wtags, [t_ for t_, _f in shot_src_], TAG_DRAWN, TAG_DRAWN_NOSHOT)
+        # covered only by what still stops a bullet in ours (a wrap sheet / edge clip / noshot material over the cut
+        # place does not count)
+        def _stops(i_, t_, f_):
+            _fl = False
+            if NOSHOT_ == "all":
+                _n = _cross3(*t_)
+                _fl = abs(_n[2]) / (math.sqrt(sum(x * x for x in _n)) or 1.0) > 0.7
+            return B.shaders[clip_for(f_, _fl, i_ in aip_t_)][2] & (flbsp.CONTENTS_SOLID | 0x40000)
+        lost_ = flshot.lost(shot_src_, [t_ for i_, (t_, f_) in enumerate(zip(wound, wtags)) if _stops(i_, t_, f_)])
+        nw_ = 0
+        for (pa_, pb_, pc_), tg_ in lost_:
+            if B.add_prism(clip_for(tg_, wclip=True), pa_, pb_, pc_, thickness=4.0, centered=True) is not None:
+                nb += 1
+                nw_ += 1
+        stats["shot_rule"].update({"drawn_noshot_tris": nd_, "cut_rewclip_tris": nw_})
+        print("shot rule: %d drawn tris bullet-through, %d cut disc tris back as weapon clip" % (nd_, nw_))
     for i_w, ((a2, b2, c2), tg) in enumerate(zip(wound, wtags)):
         _fl = False
         if NOSHOT_ == "all":
