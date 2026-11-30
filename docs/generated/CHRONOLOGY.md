@@ -13,19 +13,19 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `main` |
-| HEAD | `39f76b79 2026-11-29 servergui: Stop waits for the server to exit and its port to free; port-busy note names the real holder; orphans found by port + config; Force stop kills the tree (bug-11697)` |
-| commits | 1,780 |
+| HEAD | `26e59e90 2026-11-30 absence gate stamp 1.10.93.1: all three disc missions PASS on the release converter; v1.10.93 notes: charring line` |
+| commits | 1,829 |
 | remotes | origin https://github.com/MOHCoopTrilogy/releases.git |
-| **uncommitted** | **5214 modified, 2228 untracked** |
-| unstaged diff | 5214 files changed, 20703 insertions(+), 1492584 deletions(-) |
+| **uncommitted** | **5208 modified, 2228 untracked** |
+| unstaged diff | 5208 files changed, 20385 insertions(+), 1492414 deletions(-) |
 
-> Working tree is dirty. Everything in those 7442 files exists only here - a `git checkout` destroys it with no restore point.
+> Working tree is dirty. Everything in those 7436 files exists only here - a `git checkout` destroys it with no restore point.
 
 <details><summary>commits per month (all history)</summary>
 
 | month | commits |
 |---|---:|
-| 2026-11 | 1028 |
+| 2026-11 | 1077 |
 | 2026-10 | 421 |
 | 2026-09 | 120 |
 | 2026-08 | 157 |
@@ -33,10 +33,59 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1780)
+### Commits since 2026-01-01 (1829)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `26e59e90` | 2026-11-30 | joncurry94-tech | absence gate stamp 1.10.93.1: all three disc missions PASS on the release converter; v1.10.93 notes: charring line |
+| `b83da72d` | 2026-11-29 | joncurry94-tech | v1.10.93 prep: coop_fx pak ships layers p1 + fire (SHIP_LAYERS; p2 stays staged), release notes |
+| `018e5098` | 2026-11-29 | joncurry94-tech | hzmconv 1.10.93.1 (v1.10.93: fire mask, Anchor & Anvil gate fixes, EA 0.7.67) |
+| `0bb6ae35` | 2026-11-29 | joncurry94-tech | docs: absence gate passes all three disc missions (sogate4, stamp de50f0ce) - OPEN + HISTORY |
+| `de50f0ce` | 2026-11-29 | joncurry94-tech | absence gate stamp (sogate4): root e83523d8 conversions (all three missions) - Sealed Orders PASS, Anchor & Anvil PASS, Dying Bre… |
+| `ec096c90` | 2026-11-29 | joncurry94-tech | smoke&fire PLAN 6c: rounds 61-69 (structure proven = camera, tone gain 1.15, object char v2, scorch false alarm, corpse captured)… |
+| `7e8ea9d6` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 61-69: xemu-viewpoint scenes, object char v2 tuning (char light 0.55 / 200 u), corpse catch radius + dev kill t… |
+| `f595f927` | 2026-11-29 | joncurry94-tech | smoke&fire 6b/6c rounds 56-60: spread hugs the fuel, firebreaks by shader name, char decal drop + engine char pass |
+| `e83523d8` | 2026-11-29 | joncurry94-tech | Anchor & Anvil absence gate (sogate4): noshot roof ramp, drawaudit walk camera + cue pass |
+| `60140218` | 2026-11-29 | joncurry94-tech | Frontline converter: fire systems through the smokefire fire mask (FIDELITY S19, FL_FX_FIREMASK=0 = old) |
+| `123dff0c` | 2026-11-29 | joncurry94-tech | smoke&fire 6b/6c stages 3-4: living fire on the replica look, charring (staged), PLAN 6c rounds 45-55 |
+| `307c8e0a` | 2026-11-29 | joncurry94-tech | smoke&fire 6c rounds 45-49: replica colour pick + game-wide roll-out staged in pak_fire (REPLICA on) |
+| `54cd0ed2` | 2026-11-29 | joncurry94-tech | absence gate stamp (sogate3): root c8b8e2bb conversions (all three missions) - Sealed Orders PASS, Dying Breath PASS, Anchor & An… |
+| `88a30ec2` | 2026-11-29 | joncurry94-tech | EA FIDELITY C97 (b) applied: coop_explLight skipped where the fxmap sets explosion lights; the grenade fxlight now reaches the ex… |
+| `02dc83af` | 2026-11-29 | joncurry94-tech | FL FIDELITY S16 / S17 round 8c: A&A glows applied (additive by the sprite alpha), bazooka blast fxlight now reaches the special e… |
+| `ec2d189c` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 43-44: fire tone (hue kept under the mask), haze + speckle traced, replica fringe cut (crisp 0.737, width 0.024… |
+| `80937811` | 2026-11-29 | joncurry94-tech | smoke&fire: REPLICA staged off until the replica cuts are in pak_fire |
+| `a2b5b2e1` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 40-42: replica xemu pass 1, softness hunt (tonal, not sampling), replica roll-out mode staged (REPLICA, not yet… |
+| `691b9444` | 2026-11-29 | joncurry94-tech | Anchor & Anvil glows 672-679: additive by the sprite's alpha at 0.08 per sprite (the _glow shader), so the ~14 stacked sprites re… |
+| `7868b69d` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 36-39: clustered bursts, burning-man torso, the clean-room EA fire replica (PLAN 6c spec + ea_replica.py) |
+| `e4edf8e2` | 2026-11-29 | joncurry94-tech | EA FIDELITY C96-C99 (round 8b): bazooka has no muzzle light, stick-grenade blast light matched to the disc, DecalType fields deco… |
+| `fddceb12` | 2026-11-29 | joncurry94-tech | standins r8b: keep blood marks on Frontline maps (user: the mod's wall blood spatter shows on every map) - the fxmap no longer dr… |
+| `c7a20f0d` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 32-35: fire mask by MRT (no frame cost), final gable / day state, harness traps 4-5 (PLAN 6c) |
+| `754bf73f` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 24-31: fire mask (bloom / FXAA keep off the flames), NV re-tune, tall frames + look adopted into pak_fire, day… |
+| `6ae05e86` | 2026-11-29 | joncurry94-tech | FIDELITY: round 8b xemu verdicts - FL S17 (A&A glows: small point lights, size kept, look open), S18 (truck fire 108/s, applied),… |
+| `11a73428` | 2026-11-29 | joncurry94-tech | Anchor & Anvil truck fire 780: spawn rate 108/s (the disc's flpfx reading), not the 4.2/s fallback - the xemu reference shows a d… |
+| `58e87026` | 2026-11-29 | joncurry94-tech | standins r8b EA: DecalType fields decoded from DEFAULT.XBE - 970fc046 / 5b02bb49 = random scale min / max (now folded into the fx… |
+| `7beb2ec5` | 2026-11-29 | joncurry94-tech | standins r8b EA: the stick grenade's blast light as the disc - Grenade_Stick_Light (255 240 230, 17 m, 0.01 s) via fxmap fxlight… |
+| `c8b8e2bb` | 2026-11-29 | joncurry94-tech | standins r8b EA: no bazooka muzzle light - the disc's M1 Bazooka PlayerWeaponType names no DynamicLightTuning (46f0535d = 0): fxm… |
+| `e8473552` | 2026-11-29 | joncurry94-tech | standins r8b sound: a layered blast pre-mix quieter than its old single sample is raised to that sample's first-second RMS (cappe… |
+| `c84e6c28` | 2026-11-29 | joncurry94-tech | flnavlink.settle (sogate3 gate): reviewed nodes stay put, a moved node rises at most a step (fl_levels 1_1 nav_settle_keep) |
+| `f54efc4e` | 2026-11-29 | joncurry94-tech | standins r8b: Frontline fxmap matches the disc - no gun muzzle light (dlightoff), no wall blood marks, each bullet-hole decal fad… |
+| `03592cad` | 2026-11-29 | joncurry94-tech | standins r8: Frontline per-map disc effects for the standins8-eng client - flprops.byofx writes fx/byo/coop_fl_<l>.fxmap (player… |
+| `40d28f6d` | 2026-11-29 | joncurry94-tech | EA FIDELITY C94: layered sound events pre-mixed; delay unit rests on the gun-probe fit (xemu blast capture inconclusive) |
+| `752ae5d1` | 2026-11-29 | joncurry94-tech | standins r8 sound: Dying Breath layered sound events pre-mixed (eapack._sd_premix) |
+| `2e9aa826` | 2026-11-29 | joncurry94-tech | flconvert (sogate3): an ai-pass wrap sheet / edge wall / noshot material stays bullet-through (player clip only) |
+| `958e6438` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 20-23 + EA converter 0.7.66: 1_11 gable fire compensation; bloom + FXAA found as the softener |
+| `0a42998b` | 2026-11-29 | joncurry94-tech | flnavlink.ai_pass / flconvert (sogate3): Sealed Orders' AI walks the disc's own links through our collision (fl_levels 1_1 nav_ai… |
+| `9676242c` | 2026-11-29 | joncurry94-tech | standins r8 EA: Dying Breath shows the disc's own muzzle flashes, muzzle lights and impact decals (eabyofx.py, called from eapack… |
+| `bbe35da3` | 2026-11-29 | joncurry94-tech | standins r8aa: Anchor & Anvil particles on the disc's own systems where not fire / smoke - flpack._particles opt-in "type" / "dis… |
+| `71c60b96` | 2026-11-29 | joncurry94-tech | standins r7: Sealed Orders bazooka fires the disc's own bazookashell (gen_disc_stubs PROJ projectile stubs, flguns.shell_files in… |
+| `9404fb5d` | 2026-11-29 | joncurry94-tech | TRAPS: convfx entityaxis turns the emit box only (bug-11703) |
+| `a8ec9081` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 14-19: entityaxis = emit box only (world-up launch), convfx pulse, fewer bigger lifted tongues |
+| `77ba0b61` | 2026-11-29 | joncurry94-tech | flnavlink / flconvert / flpack (sogate2): Sealed Orders keeps the disc's nav nets apart and settles pathnodes the engine cannot u… |
+| `d790c734` | 2026-11-29 | joncurry94-tech | standins r6: Anchor & Anvil mounted MG42s fire on the disc's own MG42 sample (flpack AI_GUNS 1_3 turret: ammo type 27 -> 13GunBnk… |
+| `7c91cade` | 2026-11-29 | joncurry94-tech | standins r6: Dying Breath demolition kit and charge sounds from the disc - eaprops OBJECTS (charge marker / planted charge / plun… |
+| `d64d1009` | 2026-11-29 | joncurry94-tech | standins r5: disc sounds, clipboard and Anchor & Anvil MG42 / AI fire instead of stock stand-ins (converter + FIDELITY) |
+| `d54995c3` | 2026-11-29 | joncurry94-tech | Grahn v1.10.92 reports (sandbag, m5l3 artillery, hidden HUD): TRAPS T9 safesolid entry + test harness |
+| `aca2855f` | 2026-11-29 | joncurry94-tech | docgen: rebuild after the server app port fix (bug-11697) |
 | `39f76b79` | 2026-11-29 | joncurry94-tech | servergui: Stop waits for the server to exit and its port to free; port-busy note names the real holder; orphans found by port +… |
 | `1c21a4bf` | 2026-11-29 | joncurry94-tech | smoke&fire rounds 11-13: gable A/B at xemu framing (fov 100), denser thin tongues (round 13 best: width 0.030, 6.1 tongues/row, R… |
 | `eb0c3f0f` | 2026-11-29 | joncurry94-tech | standins: Dying Breath pickups on the level's own meshes, built but OFF by default - eaprops PICKUPS / _build_pickups: health (me… |
@@ -1823,19 +1872,19 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `hotfix-1.10.53` |
-| HEAD | `0153663dd 2026-11-29 coop: player-0 forced reconnect off (checkClientZero): a remote client refuses the stuffed disconnect/reconnect, so on a dedicated server the countdown could only nag (bug-11698)` |
-| commits | 3,188 |
+| HEAD | `11e1497ba 2026-11-29 squadcmd: a dev command before the squad roster exists no longer logs Script Errors (level.coop_sqN NIL)` |
+| commits | 3,208 |
 | remotes | org https://github.com/MOHCoopTrilogy/hzm-mohaa-coop-mod.git, origin https://github.com/HaZardModding/hzm-mohaa-coop-mod |
-| **uncommitted** | **5 modified, 1 untracked** |
-| unstaged diff | 5 files changed, 222 insertions(+), 6 deletions(-) |
+| **uncommitted** | **436 modified, 0 untracked** |
+| unstaged diff | 436 files changed, 200 insertions(+), 27522 deletions(-) |
 
-> Working tree is dirty. Everything in those 6 files exists only here - a `git checkout` destroys it with no restore point.
+> Working tree is dirty. Everything in those 436 files exists only here - a `git checkout` destroys it with no restore point.
 
 <details><summary>commits per month (all history)</summary>
 
 | month | commits |
 |---|---:|
-| 2026-11 | 754 |
+| 2026-11 | 774 |
 | 2026-10 | 727 |
 | 2026-09 | 116 |
 | 2026-08 | 198 |
@@ -1878,10 +1927,30 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1839)
+### Commits since 2026-01-01 (1859)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `11e1497ba` | 2026-11-29 | joncurry94 | squadcmd: a dev command before the squad roster exists no longer logs Script Errors (level.coop_sqN NIL) |
+| `65e37a58b` | 2026-11-29 | joncurry94 | v1.10.93 version + What's New card (smoke and fire, wall blood, burning, squad attack) |
+| `ee0056f92` | 2026-11-29 | joncurry94 | wall blood QA rev 4b: single multiply stage (the additive second stage drew white-framed quads in renderer_opengl2) |
+| `c860aaf2f` | 2026-11-29 | joncurry94 | wall blood QA rev 4b: back to the single multiply stage - the additive second stage collapsed in renderer_opengl2 into white-fram… |
+| `8f0949428` | 2026-11-29 | joncurry94 | wall blood QA rev 4: a second, additive deep-red stage by opacity so cores on dark walls read very dark red, not ink |
+| `6fb9918e7` | 2026-11-29 | joncurry94 | wall blood QA rev 3: multiply stain again with redder transmission (core 0.22/0.032/0.016) - rev 2's lit alpha blend glowed on th… |
+| `72d7f6f2b` | 2026-11-29 | joncurry94 | wall blood QA rev 2: alpha-blended crimson lit by the light grid (rgbGen vertex) - the multiply stain read as ink and doubled int… |
+| `06744441d` | 2026-11-29 | joncurry94 | wall blood: 16 shaders (4 per spread), multiply stain blend (GL_DST_COLOR GL_ONE_MINUS_SRC_ALPHA on premultiplied art) so the wal… |
+| `49a2aa2a9` | 2026-11-29 | joncurry94 | wall blood: rgbGen vertex - the mark takes the light at the wall (CG_ImpactMark dolighting) instead of drawing its baked colour a… |
+| `8726ca8ec` | 2026-11-29 | joncurry94 | wall blood: autoexec note - on every map, Frontline / EA disc maps included (user 2026-11-29) |
+| `9f0a33db8` | 2026-11-29 | joncurry94 | wall blood: autoexec seeds for coop_wallBlood / Dist / Size / Chance / Interval / Max / Time |
+| `bfffbc838` | 2026-11-29 | joncurry94 | wall blood: coop_wallblood.shader (generated by docs/proposals/wallblood_2026-11-29/tools/gen_wallblood.py; textures/coop_fx/coop… |
+| `6c190bc01` | 2026-11-29 | joncurry94 | Dying Breath: health pickups on the disc canteen by default (xemu reference: the original's health powerup is the canvas-covered… |
+| `8db04f0a8` | 2026-11-29 | joncurry94 | Sealed Orders: a wave man whose target is on another of the disc's nav nets holds where he is (sogate3) |
+| `c3b326daf` | 2026-11-29 | joncurry94 | standins r8aa: Anchor & Anvil crate break plays the disc's own particles - fl_crate (BreakingWoodBoxSwap: Crate_explode + ExpSmDi… |
+| `92ec91b04` | 2026-11-29 | joncurry94 | Disc missions without stand-ins (round 7): the Frontline bazooka's rocket goes through shipped projectile stubs (models/projectil… |
+| `75378de93` | 2026-11-29 | joncurry94 | Sealed Orders: men keep to the disc's own nav nets (sogate2) - 'Path not found' 528 -> 415 in a 30 min discbot run |
+| `8772b6a81` | 2026-11-29 | joncurry94 | Disc missions without stand-ins (round 6): Dying Breath's demolition kit is the level's own - the charge points show the charge's… |
+| `b14e49de2` | 2026-11-29 | joncurry94 | Disc missions without stand-ins (round 5): Sealed Orders plays each record's own sounds (rocket launch, bomb whistle, blasts, min… |
+| `fc2206e51` | 2026-11-29 | joncurry94 | Sandbags never trap a player; m5l3 artillery calls say why they fail (Grahn v1.10.92 reports) |
 | `0153663dd` | 2026-11-29 | joncurry94 | coop: player-0 forced reconnect off (checkClientZero): a remote client refuses the stuffed disconnect/reconnect, so on a dedicate… |
 | `e420de993` | 2026-11-29 | joncurry94 | Dying Breath: medkits, the dead's health and ammo drops can use the converter's disc pickup models (level.ea_pk_tik via ea_pk_m)… |
 | `282d0f128` | 2026-11-29 | joncurry94 | loadoutdisc (gen_disc_stubs): no Frontline Kar98 loadout row - the player's Kar98 stays the stock HD kar98 (user: "Stock") |
