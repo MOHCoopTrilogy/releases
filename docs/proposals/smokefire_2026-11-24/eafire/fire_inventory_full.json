@@ -1,0 +1,1663 @@
+{
+ "rows": {
+  "models/animate/adam-firefill.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "m6l3c",
+    "m6l3e"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/m6l3c_precache.scr",
+    "maps/m6l3e_precache.scr"
+   ],
+   "n_scripts": 3
+  },
+  "models/animate/adam-hallfire2.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [],
+   "maps": [
+    "m6l3c",
+    "m6l3e"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/subsink.scr",
+    "maps/m2l2b.scr",
+    "maps/m2l2b_precache.scr",
+    "maps/m6l3c_precache.scr",
+    "maps/m6l3d.scr",
+    "maps/m6l3e_precache.scr"
+   ],
+   "n_scripts": 7
+  },
+  "models/animate/fire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "m5l1a",
+    "m6l3c",
+    "m6l3e"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/m5l1a_precache.scr",
+    "maps/m6l3c_precache.scr",
+    "maps/m6l3e_precache.scr"
+   ],
+   "n_scripts": 4
+  },
+  "models/animate/inferno.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "m6l3c"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/m6l3c_precache.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/animate/inferno_nosmoke.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "m6l3c"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/subsink.scr",
+    "maps/m2l2b_precache.scr",
+    "maps/m6l3c_precache.scr"
+   ],
+   "n_scripts": 4
+  },
+  "models/animate/vehicle_dtruck_burnt.tik": {
+   "status": "excluded",
+   "why": "burnt prop, no fire",
+   "paks": [],
+   "maps": [
+    "t3l1",
+    "t3l1_sml",
+    "t3l2",
+    "t3l2_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/t3l1_precache.scr",
+    "maps/t3l2_precache.scr"
+   ],
+   "n_scripts": 3
+  },
+  "models/coop_build/light_fire.tik": {
+   "status": "excluded",
+   "why": "build-mode light, no flame sprite",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/coop_build/light_fire_bright.tik": {
+   "status": "excluded",
+   "why": "build-mode light, no flame sprite",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/blowtorch_cutter.tik": {
+   "status": "excluded",
+   "why": "small light flame, not a fire (kept stock)",
+   "paks": [
+    "main/Pak0.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/candle_standing_fire.tik": {
+   "status": "excluded",
+   "why": "small light flame, not a fire (kept stock)",
+   "paks": [
+    "maintt/pak1.pk3"
+   ],
+   "maps": [
+    "e3l4",
+    "e3l4_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e3l4_precache.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/emitters/cinematics_firetrail.tik": {
+   "status": "excluded",
+   "why": "sparks / trail, no flame sprite",
+   "paks": [
+    "maintt/pak1.pk3"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop2_wreck.tik": {
+   "status": "excluded",
+   "why": "Phase 2 explosions agent's layer (pak_p2): hand-off - adopt gen_eafire_tiks.fire_big()",
+   "paks": [
+    "assets/fx/pak_p2"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_burn_limb.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/burning.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop_burn_smoulder.tik": {
+   "status": "excluded",
+   "why": "burning.scr smoulder: embers + smoke, no flame layer",
+   "paks": [],
+   "maps": [],
+   "scripts": [
+    "coop_mod/burning.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop_burn_torso.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/burning.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop_fin_fire_big.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/finale_m2l3_cine.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop_fin_fire_m.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/finale_m2l3_cine.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop_fin_fire_s.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/finale_m2l3_cine.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop_fire_beam.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fire_l.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "maps/coop_ea_1_11.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop_fire_m.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "maps/coop_ea_1_11.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/coop_fire_s.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/finale_m2l3_cine.scr",
+    "maps/coop_ea_1_11.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/emitters/coop_fs_char.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_char_s.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_fire_l.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire",
+    "assets/fx/pak_p1"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_fire_l_in.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire",
+    "assets/fx/pak_p1"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_fire_l_in_nl.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire",
+    "assets/fx/pak_p1"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_fire_l_nl.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire",
+    "assets/fx/pak_p1"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_fire_m.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire",
+    "assets/fx/pak_p1"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_fire_m_in.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire",
+    "assets/fx/pak_p1"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_fire_m_in_nl.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire",
+    "assets/fx/pak_p1"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_fs_fire_m_nl.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire",
+    "assets/fx/pak_p1"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_planesmoke_trail.tik": {
+   "status": "excluded",
+   "why": "smoke only (pak_fire smoke_tiks where listed)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_wreck.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_wreck_lo.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/coop_wreck_pops.tik": {
+   "status": "excluded",
+   "why": "fireball pops on a wreck: one-shot bursts (Phase 2 afterburn)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/electrical_fire.tik": {
+   "status": "excluded",
+   "why": "sparks / trail, no flame sprite",
+   "paks": [
+    "main/Pak0.pk3"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/finale_m2l3_cine.scr",
+    "maps/e2l1.scr",
+    "maps/m6l2a.scr",
+    "maps/m6l2a_precache.scr"
+   ],
+   "n_scripts": 5
+  },
+  "models/emitters/explosion_bombdirt.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/explosion_bombmetalwall.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/explosion_bombwall.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/explosion_bridge.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/explosion_mine.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/explosion_tank.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/explosion_tank2.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/explosion_tank_sideplume.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "mainta/pak1.pk3",
+    "maintt/pak1.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/fancyfire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/fire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "e3l3",
+    "e3l3_sml",
+    "e3l4",
+    "e3l4_sml",
+    "m4l3",
+    "m5l1a",
+    "m6l2a",
+    "t2l1",
+    "t2l1_sml",
+    "t3l1",
+    "t3l1_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/m4l3_precache.scr",
+    "maps/co_lobby5.scr",
+    "maps/e1l4_precache.scr",
+    "maps/e2l2_precache.scr",
+    "maps/e3l1_precache.scr",
+    "maps/e3l3_precache.scr",
+    "maps/e3l4_precache.scr",
+    "maps/m4l3_precache.scr",
+    "maps/m5l1a_precache.scr",
+    "maps/m6l2a_precache.scr",
+    "maps/t2l1_precache.scr"
+   ],
+   "n_scripts": 15
+  },
+  "models/emitters/fireandsmoke.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/finale_m2l3_cine.scr",
+    "maps/coop_fl_1_1.scr",
+    "maps/coop_fl_1_3.scr",
+    "maps/e1l1/explosion.scr",
+    "maps/e1l1_precache.scr",
+    "maps/e1l3/JailBreak.scr",
+    "maps/e2l2/guardPost.scr",
+    "maps/e2l2_precache.scr",
+    "maps/e3l2_precache.scr",
+    "maps/m1l1_precache.scr",
+    "maps/m2l2b_precache.scr"
+   ],
+   "n_scripts": 16
+  },
+  "models/emitters/fireball_matrix.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "main/Pak0.pk3"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/subsink.scr",
+    "maps/m2l2b_precache.scr"
+   ],
+   "n_scripts": 3
+  },
+  "models/emitters/firefill.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e2l1.scr",
+    "maps/m2l2b_precache.scr",
+    "ubermode/cybersnd.scr"
+   ],
+   "n_scripts": 4
+  },
+  "models/emitters/fireflies.tik": {
+   "status": "excluded",
+   "why": "not fire",
+   "paks": [
+    "main/Pak0.pk3"
+   ],
+   "maps": [
+    "m4l2"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/m4l2_precache.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/emitters/firegood.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "m4l2",
+    "mp_castello_obj"
+   ],
+   "scripts": [
+    "coop_mod/aircraft.scr",
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/finale_m2l3_cine.scr",
+    "coop_mod/finale_m2l3_wx.scr",
+    "coop_mod/objx.scr",
+    "coop_mod/objx2.scr",
+    "coop_mod/objx_m2l2c.scr",
+    "coop_mod/officer.scr",
+    "coop_mod/precache.scr",
+    "coop_mod/reinf.scr",
+    "maps/e2l1.scr",
+    "maps/m1l3b.scr"
+   ],
+   "n_scripts": 16
+  },
+  "models/emitters/firescreen.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/firesmoke.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/m4l3_precache.scr",
+    "maps/coop_ea_1_11.scr",
+    "maps/e1l4_precache.scr",
+    "maps/e2l2/truck_damage.scr",
+    "maps/e2l2_precache.scr",
+    "maps/e3l1_precache.scr",
+    "maps/m1l3a_precache.scr",
+    "maps/m1l3b_precache.scr",
+    "maps/m3l1a/coopified.scr",
+    "maps/m4l3_precache.scr",
+    "maps/m6l2a.scr"
+   ],
+   "n_scripts": 15
+  },
+  "models/emitters/gren_exp.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/inferno.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "t3l2",
+    "t3l2_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e2l1.scr",
+    "maps/t3l2_precache.scr"
+   ],
+   "n_scripts": 3
+  },
+  "models/emitters/lanternflame.tik": {
+   "status": "excluded",
+   "why": "small light flame, not a fire (kept stock)",
+   "paks": [
+    "main/Pak0.pk3"
+   ],
+   "maps": [
+    "mp_castello_obj"
+   ],
+   "scripts": [
+    "alienx/basebuild.scr",
+    "coop_mod/buildmode_catalog.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/emitters/mortar_concrete.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/mortar_dirt.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/mortar_higgins.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/mortar_snow.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/mortar_tree.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/norbigstacksmoke.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/residual_fire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/emitters/rocketgood.tik": {
+   "status": "excluded",
+   "why": "rocket trail",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/t2l4_fire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "mainta/pak1.pk3",
+    "maintt/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "e3l4",
+    "e3l4_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e2l1.scr",
+    "maps/e3l4_precache.scr"
+   ],
+   "n_scripts": 3
+  },
+  "models/emitters/tehao_bridgeexplosion.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/tehao_candleholder_withfire.tik": {
+   "status": "excluded",
+   "why": "small light flame, not a fire (kept stock)",
+   "paks": [
+    "maintt/pak1.pk3"
+   ],
+   "maps": [
+    "MP_MonteBattaglia_TOW",
+    "e1l3",
+    "e1l3_sml",
+    "e3l4",
+    "e3l4_sml",
+    "mp_bizertefort_obj",
+    "mp_bologna_obj",
+    "mp_montecassino_tow"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e1l3_precache.scr",
+    "maps/e1l3_precache__original.scr",
+    "maps/e3l4_precache.scr"
+   ],
+   "n_scripts": 4
+  },
+  "models/emitters/tehao_cheapfire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "e1l1",
+    "e1l1_sml",
+    "e3l2",
+    "e3l2_sml",
+    "e3l4",
+    "e3l4_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e1l1_precache.scr",
+    "maps/e1l4_precache.scr",
+    "maps/e3l2_precache.scr",
+    "maps/e3l4_precache.scr"
+   ],
+   "n_scripts": 5
+  },
+  "models/emitters/tehao_explosionwall.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/tehao_fire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "co_lobby8",
+    "e1l4",
+    "e1l4_sml",
+    "e3l1",
+    "e3l1_sml",
+    "e3l2",
+    "e3l2_sml",
+    "e3l4",
+    "e3l4_sml",
+    "mp_anzio_lib"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e1l4_precache.scr",
+    "maps/e3l1_precache.scr",
+    "maps/e3l2_precache.scr",
+    "maps/e3l4_precache.scr",
+    "maps/m3l1a/coopified.scr"
+   ],
+   "n_scripts": 6
+  },
+  "models/emitters/tehao_firesmoke.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "e3l1",
+    "e3l1_sml",
+    "e3l2",
+    "e3l2_sml",
+    "e3l4",
+    "e3l4_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e2l1.scr",
+    "maps/e3l1_precache.scr",
+    "maps/e3l2_precache.scr",
+    "maps/e3l4_precache.scr",
+    "maps/m3l1a/coopified.scr"
+   ],
+   "n_scripts": 6
+  },
+  "models/emitters/tehao_firesmoke_collide.tik": {
+   "status": "excluded",
+   "why": "smoke only (pak_fire smoke_tiks where listed)",
+   "paks": [
+    "maintt/pak1.pk3"
+   ],
+   "maps": [
+    "e3l1",
+    "e3l1_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e3l1_precache.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/emitters/tehao_firesmoke_long.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "e3l1",
+    "e3l1_sml",
+    "e3l2",
+    "e3l2_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/coop_fl_1_1.scr",
+    "maps/e2l2_precache.scr",
+    "maps/e3l1_precache.scr",
+    "maps/e3l2_precache.scr",
+    "maps/m3l1a/coopified.scr"
+   ],
+   "n_scripts": 6
+  },
+  "models/emitters/tehao_firesmoke_superlong.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "e3l2",
+    "e3l2_sml"
+   ],
+   "scripts": [
+    "coop_mod/aircraft.scr",
+    "coop_mod/buildmode_catalog.scr",
+    "coop_mod/precache.scr",
+    "maps/e1l2_precache.scr",
+    "maps/e3l2_precache.scr",
+    "maps/m3l1a/coopified.scr"
+   ],
+   "n_scripts": 6
+  },
+  "models/emitters/tehao_tankcrashwall.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/pak1.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/emitters/tehao_thicksmoke.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "assets/fx/pak_fire"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/bazookaexp_base.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/c47_collision_fire.tik": {
+   "status": "excluded",
+   "why": "C-47 crash: one-shot originspawn bursts (explosion)",
+   "paks": [],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "gags/T1L1_PlaneRide.scr",
+    "maps/t1l1_precache.scr"
+   ],
+   "n_scripts": 3
+  },
+  "models/fx/c47_collision_firespare.tik": {
+   "status": "excluded",
+   "why": "C-47 crash: one-shot originspawn bursts (explosion)",
+   "paks": [
+    "mainta/pak1.pk3"
+   ],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/fx/coop_blast_air.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/coop_blast_l.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/coop_blast_m.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/coop_blast_s.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/coop_blast_xl.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/demodamage_flak88.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "mainta/pak1.pk3",
+    "maintt/pak1.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_dynamic1.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_dynamic2.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_flak88.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_flak_far.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_flak_near.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_general.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_tank_gen.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_treeexplode.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "mainta/pak1.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/exp_truck.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/fx_bike_explosion.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/fx_explosion.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/fx_flak88_explosion.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/fx_flying_stuka_explosion.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "main/Pak0.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/fx_stuka_explosion.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/fx_tank_explosion.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/fx_truck_explosion.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/grenexp_base.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/grenexp_fireball.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_hd_fx.pk3",
+    "maintt/zzzzzzzz_hd_fxfix.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/hallfire2.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr"
+   ],
+   "n_scripts": 1
+  },
+  "models/fx/heavyshellexp_base.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/lanternflame.tik": {
+   "status": "excluded",
+   "why": "small light flame, not a fire (kept stock)",
+   "paks": [],
+   "maps": [
+    "MP_Ardennes_TOW",
+    "MP_Malta_DM",
+    "mp_anzio_lib",
+    "mp_ardennes_tow",
+    "mp_malta_dm",
+    "t2l1",
+    "t2l1_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e1l4_precache.scr",
+    "maps/e3l1_precache.scr",
+    "maps/m1l1_precache.scr",
+    "maps/t2l1_precache.scr"
+   ],
+   "n_scripts": 5
+  },
+  "models/fx/maingrenade.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "mainta/pak1.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/shelldamage_tank.tik": {
+   "status": "excluded",
+   "why": "shell-hit damage burst (explosion)",
+   "paks": [
+    "mainta/pak1.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/sustainedfire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "mainta/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "t1l3",
+    "t1l3_sml",
+    "t3l1",
+    "t3l1_sml",
+    "t3l2",
+    "t3l2_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/t1l3_precache.scr",
+    "maps/t2l4_precache.scr",
+    "maps/t3l1_precache.scr",
+    "maps/t3l2_precache.scr"
+   ],
+   "n_scripts": 5
+  },
+  "models/fx/t2l4_fire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "mainta/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "t2l4",
+    "t2l4_sml"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/t2l4_precache.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/fx/tankexp_base.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tey.pk3",
+    "assets/fx/pak"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/fx/wall_exploder.tik": {
+   "status": "excluded",
+   "why": "explosion / blast (Phase 2 explosions agent)",
+   "paks": [
+    "main/Pak0.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/miscobj/cube_campfire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/pak1.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "E2L1_sml",
+    "e2l1"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e2l1_precache.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/miscobj/sc_p_campfire.tik": {
+   "status": "excluded",
+   "why": "build-mode catalog name, in no pak",
+   "paks": [],
+   "maps": [],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/co_lobby5.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/miscobj/welding_torch.tik": {
+   "status": "excluded",
+   "why": "small light flame, not a fire (kept stock)",
+   "paks": [
+    "main/Pak0.pk3",
+    "maintt/pak1.pk3",
+    "maintt/zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/static/fire.tik": {
+   "status": "excluded",
+   "why": "the retail fire mesh as a static: placed by no map and no script",
+   "paks": [
+    "main/Pak0.pk3"
+   ],
+   "maps": [],
+   "scripts": [],
+   "n_scripts": 0
+  },
+  "models/vehicles/cg4aglider_bombed_fire.tik": {
+   "status": "replica",
+   "why": "",
+   "paks": [
+    "maintt/pak1.pk3",
+    "assets/fx/pak_fire"
+   ],
+   "maps": [
+    "E2L1_sml",
+    "e2l1"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e2l1_precache.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/vehicles/cg4aglider_bombed_fire_wing.tik": {
+   "status": "excluded",
+   "why": "glider wing wreck mesh, no flame emitter (its fire is the _fire tik)",
+   "paks": [],
+   "maps": [
+    "E2L1_sml",
+    "e2l1"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/e2l1_precache.scr"
+   ],
+   "n_scripts": 2
+  },
+  "models/vehicles/vehicle_car_burnt-notstatic.tik": {
+   "status": "excluded",
+   "why": "burnt prop, no fire",
+   "paks": [],
+   "maps": [
+    "m5l1a"
+   ],
+   "scripts": [
+    "coop_mod/buildmode_catalog.scr",
+    "maps/m5l1a_precache.scr"
+   ],
+   "n_scripts": 2
+  }
+ },
+ "converters": {
+  "ea_1_11_packages": [
+   "medfire",
+   "rooffire",
+   "smallfire_03",
+   "strawrooffirea",
+   "strawrooffirec",
+   "strawrooffired",
+   "tankfire"
+  ],
+  "ea_path": "docs/tools/ea/eafx.py (FIRE_MASK_TEX: flame sheet + glow get qer_hzmFireMask; fire_look compensation for rus1_rooffire; the disc's own flame pixels stay - the replica never replaces disc art in the player's pak)",
+  "frontline_path": "docs/tools/frontline/flpfx.py (disc sprites + decoded numbers per system; additive fire templates such as ExpSmDirt_Fire1 - mask keyword status in the json 'frontline_mask')"
+ },
+ "counts": {
+  "replica": 46,
+  "excluded": 74
+ }
+}

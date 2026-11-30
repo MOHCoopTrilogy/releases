@@ -1,0 +1,125 @@
+{
+ "_doc": "Round 46 (scene 22): fire tone 2 at a higher display gain + the colour at death. U0 = T2 (colour high 1 0.7 0.5) gain 1.25; U1 + colorend high 1 0.5 0.2 gain 1.25; U2 = U1 gain 1.5; U3 colour high 1 0.65 0.4 + colorend high 1 0.5 0.2 gain 1.25.",
+ "loadwait": 110,
+ "postload": 10,
+ "variants": {
+  "U0": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repT2/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_hzmFireTone 2",
+    "set r_hzmFireToneGain 1.25"
+   ]
+  },
+  "U1": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repU1/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_hzmFireTone 2",
+    "set r_hzmFireToneGain 1.25"
+   ]
+  },
+  "U2": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repU1/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_hzmFireTone 2",
+    "set r_hzmFireToneGain 1.5"
+   ]
+  },
+  "U3": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repU3/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_hzmFireTone 2",
+    "set r_hzmFireToneGain 1.25"
+   ]
+  }
+ },
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set coop_eaCamNoTrig 1",
+  "set coop_eaCamNoWake 1"
+ ],
+ "playback": [],
+ "shots": [
+  {
+   "name": "gable",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 75,
+    "dist": 200,
+    "h": -10,
+    "look_h": 45,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 100"
+   ],
+   "fx": [],
+   "times": [
+    3000
+   ],
+   "settle": 2000,
+   "clear": 12000
+  }
+ ]
+}

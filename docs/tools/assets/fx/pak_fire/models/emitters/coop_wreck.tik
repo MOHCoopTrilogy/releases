@@ -45,8 +45,8 @@ originemitter fb
 		)
 originemitter fl0
 		(
-			spawnrate 19.2
-			model cfxe_flamen26.spr cfxe_flamenb26.spr cfxe_flamenc26.spr
+			spawnrate 12
+			model cfxe_flamerrs25_73.spr
 			color 0.8516 0.6133 0.3848
 			alpha 0.5833
 			life 0.529
@@ -58,15 +58,14 @@ originemitter fl0
 			accel 0 10.56 50.85
 			angles 0 0 range -28.5131 52.62
 			avelocity 0 0 range -12.9601 25.6213
-			fadein 0.0593
+			fadein 0.1186
 			fadedelay 0.4225
 			fade
-			convfx color 0.8438 0.6172 0 1 1 1
-			convfx colorend 0.5625 0.2344 0.0547 1 0.6016 0.4844
-			convfx alpha 0 0.75 1 0.1121 0.7987
-			convfx emit 9.6 2
+			convfx color 0.8438 0.6172 0 1 0.62 0.48
+			convfx colorend 0.5625 0.2344 0.0547 1 0.5 0.2
+			convfx alpha 0 0.75 1 0.2242 0.7987
+			convfx emit 6 2
 			convfx preroll
-			convfx pulse 0.75 0.5
 		)
 originemitter gl
 		(
@@ -113,8 +112,8 @@ originemitter sm
 		)
 originemitter fl1
 		(
-			spawnrate 16.8
-			model cfxe_flamen31.spr cfxe_flamenb31.spr cfxe_flamenc31.spr
+			spawnrate 10.5
+			model cfxe_flamerrs30_97.spr
 			color 0.8516 0.6133 0.3848
 			alpha 0.6667
 			life 1.529
@@ -126,14 +125,13 @@ originemitter fl1
 			accel 0 4.766 10.56
 			angles 0 0 range -28.5131 52.62
 			avelocity 0 0 range -12.9601 25.6213
-			fadein 0.1714
+			fadein 0.3428
 			fadedelay 1.2213
 			fade
-			convfx color 0.8438 0.6172 0 1 1 1
-			convfx colorend 0.5625 0.2344 0.0547 1 0.6016 0.4844
-			convfx alpha 0 1 1 0.1121 0.7987
+			convfx color 0.8438 0.6172 0 1 0.62 0.48
+			convfx colorend 0.5625 0.2344 0.0547 1 0.5 0.2
+			convfx alpha 0 1 1 0.2242 0.7987
 			convfx preroll
-			convfx pulse 0.75 0.5
 		)
 originemitter lt
 		(

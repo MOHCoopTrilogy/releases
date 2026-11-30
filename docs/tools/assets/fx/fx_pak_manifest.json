@@ -14,5 +14,17 @@
   "scripts/coop_fx.shader": {
     "from": "mod tree hotfix-1.10.53 06bbddab4 + PLAN D6 (additive stages fade + take tik colour)",
     "shadow_md5": "d4f556a03bc779c24968239264c6b441"
+  },
+  "models/emitters/coop_fin_fire_big.tik": {
+    "from": "mod tree (the m2l3 finale hole fire; smoke&fire replica roll-out overrides it in pak_fire)",
+    "shadow_md5": "8798f5b1fdd0355e4d42c862e4a55d5e"
+  },
+  "models/emitters/coop_fin_fire_m.tik": {
+    "from": "mod tree (the m2l3 finale hole fire; smoke&fire replica roll-out overrides it in pak_fire)",
+    "shadow_md5": "fcca9f57838bef89292b39a144fc1b1e"
+  },
+  "models/emitters/coop_fin_fire_s.tik": {
+    "from": "mod tree (the m2l3 finale hole fire; smoke&fire replica roll-out overrides it in pak_fire)",
+    "shadow_md5": "81f6c1de9dbe2e8d7075668318858953"
   }
 }

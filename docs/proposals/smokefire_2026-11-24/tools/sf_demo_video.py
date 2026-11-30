@@ -69,7 +69,7 @@ def main():
          "set ui_crosshair 0", "set cl_aviFrameRate %d" % FPS, "set cl_aviMotionJpeg 1",
          # [round 10] keep the MJPEG AVI (cl_aviMp4 1 = the engine's own veryfast crf-20 H.264, which halved the fire's
          # edge sharpness: crisp 0.38 live vs 0.20 in that MP4, bug-11690) at JPEG quality 98; encoded below at crf 12
-         "set cl_aviMp4 0", "set r_aviMotionJpegQuality 98"] + sets + [
+         "set cl_aviMp4 0", "set r_aviMotionJpegQuality %s" % os.environ.get("SF_AVIQ", "98")] + sets + [
         "demo %s" % name, "wait 200", "video %s" % name]
     boot = ["set in_joystick 0", "set in_gamepad 0", "set in_mouse 0", "set in_nograb 1", "set s_volume 0",
             "set s_musicvolume 0", "set s_ambientvolume 0", "set developer 1"]

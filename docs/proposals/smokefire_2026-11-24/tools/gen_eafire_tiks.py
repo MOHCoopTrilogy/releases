@@ -45,7 +45,9 @@ NATIVE_TONGUES = True    # block(): every flame layer on the native tall tongues
 # (32x32 / 32x16 / 16x32) and fps and draws OUR replica flipbook for that cut (ea_replica.py cuts: flamer{s,w,t}NN,
 # twice EA's pixels, spritescale 0.5 = EA's world size, nomipmaps like EA); no size / rate / look changes. Wins over
 # NATIVE_TONGUES.
-REPLICA = False   # [round 42] staged: flip to True with the replica cuts built into pak_fire (ea_replica.py cuts)
+# [round 45-46] REPLICA_COL = (high end of convfx color, of convfx colorend) for the flame-sheet layers; None = EA's own
+REPLICA_COL = ("1 0.62 0.48", "1 0.5 0.2")   # round 49 X1: G at EA's low end (no green spread) - R/G 1.28, G/B 1.90, crisp 0.75
+REPLICA = True    # [round 45] ON: the replica cuts are in pak_fire (ea_replica.py cuts, LOOK cut 0.12); REPLICA_COL = round 46
 # [round 27 adoption] the gable's look on every converted NATIVE flame layer of every fire type: EA's fade-in share
 # halved (the tongue peaks mid-life, not as it dies: brighter) and the slow 0.75 Hz breathing (smokefire-eng
 # `convfx pulse`). fire_beam takes its own values (BEAM). {} = the round-11 layers unchanged.
@@ -236,6 +238,11 @@ def block(pkg, eid, name, rate=1.0, size=1.0, spread=1.0, vel=1.0, alpha=1.0, al
             v = "%.4g %s" % (float(p[0]) * rate, p[1])
         elif k == "convfx dist":
             continue                                     # EA's 1-2 m near fade / far clip: our fires keep MOHAA's culling
+        elif k in ("convfx color", "convfx colorend") and REPLICA and b["tex"] == "285a1ff7" and REPLICA_COL:
+            # [round 45-46] the xemu colour pass: the HIGH end of EA's per-particle colour range (1 1 1 at birth made
+            # many near-white particles; 1 0.60 0.48 at death read blue-grey on the dim edges) - low ends kept
+            hi = REPLICA_COL[0 if k == "convfx color" else 1]
+            v = " ".join(v.split()[:3]) + " " + hi
         if k == "spawnrate":
             A("\t\t\tspawnrate %s" % v)
             A("\t\t\tmodel %s" % model_for(b, alt_smoke))
@@ -313,7 +320,22 @@ def extra_blocks(src):
     return out
 
 
-def tik(dst, note, blocks, keep_from=None, light=None, skel="dummy3.skd", head=None, out=None):
+def _write(path, txt):
+    """[round 45] write with retries: on this machine an open-for-write in pak_fire intermittently fails with EINVAL
+    (Errno 22) while another process scans the folder; a short retry always got through"""
+    import time
+    for k in range(20):
+        try:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(txt)
+            return
+        except OSError:
+            if k == 19:
+                raise
+            time.sleep(0.25)
+
+
+def tik(dst, note, blocks, keep_from=None, light=None, skel="dummy3.skd", head=None, out=None, sub="emitters"):
     parts = list(blocks)
     if keep_from:
         for txt, nm in extra_blocks(keep_from):
@@ -342,8 +364,8 @@ def tik(dst, note, blocks, keep_from=None, light=None, skel="dummy3.skd", head=N
         if sv:
             txt = re.sub(r"server\s*\{.*?\n\t\}", lambda m: sv.group(0), txt, count=1, flags=re.S)
     out = out or OUT
-    os.makedirs(os.path.join(out, "models", "emitters"), exist_ok=True)
-    open(os.path.join(out, "models", "emitters", dst), "w", encoding="utf-8", newline="\n").write(txt)
+    os.makedirs(os.path.join(out, "models", sub), exist_ok=True)
+    _write(os.path.join(out, "models", sub, dst), txt)
     print("gen_eafire_tiks:", dst, len(parts), "emitters")
 
 
@@ -504,6 +526,172 @@ def map_fires():
             skel=skel, head=s)
 
 
+# [round 45] the game-wide roll-out (PLAN 6c, eafire/fire_inventory_full.json): the mod's fx/ copies of the same
+# fx_1025 template (sustainedFire, t2l4_fire under models/fx - the map fires above are models/emitters only)
+MAP_FIRES_FX = ("sustainedFire", "t2l4_fire")
+
+
+def map_fires_fx():
+    global BASE_EMIT
+    keep_base = BASE_EMIT
+    BASE_EMIT = os.path.join(FX, "pak", "models", "fx")
+    try:
+        for src in MAP_FIRES_FX:
+            s, bl = blocks_of(src)
+            S = _num(dict(bl)["flame"], "scale", 1.0)
+            fire = fire_big(f=S / 2.05, smoke=False) if S >= 1.6 else fire_s(k=2.1 * S / 1.15)[:4]
+            keep = [_wrap(nm, body) if nm in ("lt", "hz") else smoke_block(nm, body) for nm, body in bl
+                    if nm in ("lt", "hz") or "cfx_puff" in body]
+            tik(src + ".tik", "fx fire %s (flame scale %.2f) on the shared EA fire system" % (src, S), fire + keep, None,
+                skel=re.search(r"skelmodel (\S+)", s).group(1), head=s, sub="fx")
+    finally:
+        BASE_EMIT = keep_base
+
+
+# [round 45] STOCK fires (retail Pak0 / pak1, never overridden by the mod before): the flame emitters of each tik are
+# replaced IN PLACE by the shared EA system (same emitter kind, tag and name, so the tik's own animations still switch
+# them on) and its flat base-glow blob (bridgeCharge) goes with them - EA's own glow / core layers replace it. Embers,
+# smoke and everything else stay the stock blocks. Kind "s" = fire_s(k) flame layers (fl0 / fl1 / core / gl), "big" =
+# fire_big(f) without its smoke. k / f sized from the stock flame's world height (image px x scale) against fire_s's
+# 18-44 u tongues; checked by eye in the all-types clips (round 47+).
+GOG = r"G:/GOG/Medal of Honor - Allied Assault War Chest"
+MOD = os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "hzm-mohaa-coop-mod"))
+STOCK_FIRES = [
+    # (tik path, pak, kind, size) - map users in fire_inventory_full.json
+    ("models/miscobj/cube_CampFire.tik", "maintt/pak1.pk3", "s", 1.0),            # e2l1 camp fire (flames 38-64 u x 0.52)
+    ("models/vehicles/CG4Aglider_Bombed_fire.tik", "maintt/pak1.pk3", "big", 0.55),  # e2l1 crashed glider
+    ("models/animate/adam-firefill.tik", "main/Pak0.pk3", "s", 1.6),              # m6l3c / e fill fires
+    ("models/animate/inferno.tik", "main/Pak0.pk3", "s", 1.2),                    # m6l3c
+    ("models/animate/inferno_nosmoke.tik", "main/Pak0.pk3", "s", 1.2),            # m6l3c
+    ("models/emitters/firescreen.tik", "main/Pak0.pk3", "s", 1.4),                # a screen of fire (fire_ring)
+    # the m2l3 Norway finale's hole fires (finale_m2l3_cine.scr cin_fx; loose in the mod tree = pinned shadows in
+    # docs/tools/assets/fx/fx_pak_manifest.json - the coop_fx pak copy wins)
+    ("models/emitters/coop_fin_fire_big.tik", "mod:", "big", 1.0),
+    ("models/emitters/coop_fin_fire_m.tik", "mod:", "big", 0.7),
+    ("models/emitters/coop_fin_fire_s.tik", "mod:", "s", 2.0),
+    # C47_Collision_fireSpare: one-shot originspawn bursts of the crash (an explosion, Phase 2's), not a sustained fire
+]
+STOCK_FLAME = re.compile(r"\bmodel\s+(cfx_fin_flame\w*|campfire_0\d|senn_fire1|sharpflame|fire_ring2?|c47skytrain_fiery|c47_fire2smoke\w*|"
+                         r"grenadefire)\.spr", re.I)
+STOCK_BASEGLOW = re.compile(r"\bmodel\s+bridgecharge\.spr", re.I)
+
+
+def _emitter_spans(t):
+    """(start, end, kind, args) of every tagemitter / originemitter block of a tik's text; // comments ignored"""
+    out = []
+    for m in re.finditer(r"(?im)^[ \t]*(tagemitter|originemitter)[ \t]+([^\n(]*)", t):
+        i = t.find("(", m.end())
+        if i < 0:
+            continue
+        depth, j = 0, i
+        while j < len(t):
+            c = t[j]
+            if c == "/" and t[j:j + 2] == "//":
+                j = t.find("\n", j)
+                if j < 0:
+                    break
+                continue
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        args = re.sub(r"//.*", "", m.group(2)).split()
+        out.append((m.start(), j + 1, m.group(1).lower(), args))
+    return out
+
+
+def stock_fires():
+    import zipfile
+    for path, pak, kind, size in STOCK_FIRES:
+        if pak == "mod:":
+            t = open(os.path.join(MOD, *path.split("/")), encoding="latin-1").read().replace("\r\n", "\n")
+        else:
+            t = zipfile.ZipFile(os.path.join(GOG, pak)).read(path).decode("latin-1").replace("\r\n", "\n")
+        new = fire_s(k=size)[:4] if kind == "s" else fire_big(f=size, smoke=False)
+        done, parts, last = set(), [], 0
+        for a, b, k, args in _emitter_spans(t):
+            body = t[a:b]
+            if not (STOCK_FLAME.search(body) or STOCK_BASEGLOW.search(body)):
+                continue
+            parts.append(t[last:a])
+            last = b
+            # ONE EA system per tik (per tag of a tagemitter), at its first flame block: the glider names its base, two
+            # flame layers separately (fireBase / Flame01 / Flame03) and one system per name tripled the fire
+            key = (k, args[0] if k == "tagemitter" and args else "")
+            if key in done:
+                continue
+            done.add(key)
+            hdr = "%s %s" % (k, " ".join(args))
+            for txt, _nm in new:
+                parts.append(re.sub(r"^originemitter \S+", hdr, txt, count=1) + "\n\t\t")
+        parts.append(t[last:])
+        out = ("// GENERATED by docs/proposals/smokefire_2026-11-24/tools/gen_eafire_tiks.py stock_fires - do not edit.\n"
+               "// [smoke&fire replica roll-out] %s: its flame layers on the shared EA fire system (%s %.2f), rest stock\n"
+               % (path, kind, size)) + "".join(parts)
+        caches = sorted({m.group(1) for m in re.finditer(r"\bmodel\s+(cfxe_\S+\.spr)", out)})
+        out = re.sub(r"(\n[ \t]*client[ \t]*\n[ \t]*\{)", lambda m: m.group(1) + "".join(
+            "\n\t\tcache %s" % c for c in caches), out, count=1)
+        if not done:
+            raise SystemExit("stock_fires: no flame emitter replaced in " + path)
+        dst = os.path.join(OUT, *path.split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        _write(dst, out)
+        print("gen_eafire_tiks: stock", path, len(done), "emitter group(s) on EA", kind, size)
+
+
+# [round 45] the retail MESH fire (models/animate/fire.tik: fire.skd = three crossed animated planes, ~144 u wide x
+# 128 u tall; m5l1a, m6l3c / e "Fire needed for end of Schmertzen") becomes the shared EA large fire on a dummy, with
+# the emitters switched on by its own idle animation (an animate entity never plays `start`)
+MESH_FIRES = [("models/animate/fire.tik", "big", 0.9)]
+MESH_TIK = """TIKI
+// GENERATED by docs/proposals/smokefire_2026-11-24/tools/gen_eafire_tiks.py mesh_fires - do not edit.
+// [smoke&fire replica roll-out] %s: the retail fire mesh replaced by the shared EA fire system (%s %.2f)
+setup
+{
+	scale 1
+	path models/fx/dummy
+	skelmodel dummy3.skd
+}
+
+init
+{
+	server
+	{
+		classname animate
+		notsolid
+		rendereffects +dontdraw
+	}
+	client
+	{
+%s	}
+}
+
+animations
+{
+	idle dummy3.skc
+	{
+		client
+		{
+%s		}
+	}
+}
+"""
+
+
+def mesh_fires():
+    for path, kind, size in MESH_FIRES:
+        bl = fire_s(k=size)[:4] if kind == "s" else fire_big(f=size)
+        body = "".join(t for t, _n in bl)
+        on = "".join("\t\t\tentry emitteron %s\n" % n for _t, n in bl)
+        dst = os.path.join(OUT, *path.split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        _write(dst, MESH_TIK % (path, kind, size, body, on))
+        print("gen_eafire_tiks: mesh", path, len(bl), "emitters")
+
+
 def smoke_tiks():
     for src in SMOKE_ONLY:
         s, bl = blocks_of(src)
@@ -568,13 +756,57 @@ def main():
             hz = [(t, n) for t, n in extra_blocks(src) if n == "hz"]          # unlit keeps the haze spot
             tik("coop_fs_fire_%s%s_nl.tik" % (stage, suf), "firespread %s%s UNLIT" % (stage, suf), bl + hz, None)
     map_fires()
+    map_fires_fx()
+    stock_fires()
+    mesh_fires()
     smoke_tiks()
     # burning soldiers: the shared body fire (burning.scr spawns coop_burn_torso / coop_burn_limb). No light here: the
     # torso carries burn_p0_pak.py's own light; burn_p0_pak.py ships these two files when they exist (PLAN 6c hand-off)
     tik("coop_burn_torso.tik", "burning man, torso = shared EA fire at body size (light = burn_p0_pak.py's)", torso())
     tik("coop_burn_limb.tik", "burning man, limb = shared EA fire, smaller", body_fire(k=0.6, rate=0.5)[:3])
     os.makedirs(os.path.join(OUT, "scripts"), exist_ok=True)
-    open(os.path.join(OUT, "scripts", "coop_fx_eafire.shader"), "w", newline="\n").write(shaders())
+    _write(os.path.join(OUT, "scripts", "coop_fx_eafire.shader"), shaders())
+    char_assets()
+
+
+# [6c stage 4] CHARRING: what a fire leaves behind. coop_fs_char.tik drops ONE burnt-ground decal (coop_char: the
+# smokefire-eng cgame picks one of gen_char.py's four variants, rotates / sizes it, keeps it coop_charTime 300 s, at
+# most coop_charMax 24); coop_fs_charlt.tik is a CHAR LIGHT - a dynamic light of NEGATIVE colour (gl2 lights add
+# albedo x colour x falloff, so it subtracts): every surface within its radius - ground, walls, crates, hay, a wreck,
+# a corpse - reads soot-darkened toward the burnt spot. firespread.scr spawns both when a fire burns out.
+CHAR_DECAL = ("TIKI\n// GENERATED by docs/proposals/smokefire_2026-11-24/tools/gen_eafire_tiks.py char_assets - do not edit.\n"
+              "// [smoke&fire 6c stage 4] burnt ground: one decal drop (coop_char*, %d u)\nsetup\n{\n\tscale 1.0\n"
+              "\tpath models/fx/dummy\n\tskelmodel dummy3.skd\n}\n\ninit\n{\n\tserver\n\t{\n\t\tclassname effectentity\n"
+              "\t\tnotsolid\n\t\trendereffects +dontdraw\n\t}\n}\n\nanimations\n{\n\tidle dummy3.skc\n\tstart dummy3.skc\n\t{\n"
+              "\t\tclient\n\t\t{\n\t\t\tenter originspawn\n\t\t\t(\n\t\t\t\tmodel cfxe_glow_a.spr\n\t\t\t\tcount 1\n"
+              "\t\t\t\toffset 0 0 24\n\t\t\t\tvelocity 0 0 -600\n\t\t\t\tlife 0.4\n\t\t\t\talpha 0.01\n\t\t\t\tcollision\n"
+              "\t\t\t\tbouncedecal 1 0\n\t\t\t\tdecalshader coop_char\n\t\t\t\tdecalradius %d\n\t\t\t\tdietouch\n\t\t\t)\n"
+              "\t\t}\n\t}\n}\n")
+CHAR_LIGHT = dict(rgb=(-0.32, -0.30, -0.27), radius=170)
+
+
+def char_assets():
+    import subprocess
+    import sys
+    tex = os.path.join(OUT, "textures", "coop_fx", "fire")
+    subprocess.run([sys.executable, os.path.join(HERE, "gen_char.py"), tex, "--px", "512", "--n", "4"], check=True)
+    sheet = os.path.join(tex, "char_sheet.jpg")
+    if os.path.isfile(sheet):
+        os.remove(sheet)                                  # QA sheet: not shipped
+    sh = ["// GENERATED by docs/proposals/smokefire_2026-11-24/tools/gen_eafire_tiks.py char_assets - do not edit.\n"
+          "// [smoke&fire 6c stage 4] burnt-ground decals (gen_char.py, our own procedural art); same blend as coop_scorch.\n"
+          "// coop_char = the name a tik drops (smokefire-eng cgame swaps in a random coop_char_a..d).\n\n"]
+    for nm, t in [("coop_char", "a")] + [("coop_char_%s" % k, k) for k in "abcd"]:
+        sh.append("%s\n{\n\tpolygonOffset\n\t{\n\t\tmap textures/coop_fx/fire/char_%s.tga\n\t\tblendFunc blend\n"
+                  "\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n\n" % (nm, t))
+    _write(os.path.join(OUT, "scripts", "coop_fx_char.shader"), "".join(sh))
+    os.makedirs(os.path.join(OUT, "models", "emitters"), exist_ok=True)
+    for suf, r in (("", 110), ("_s", 70)):
+        _write(os.path.join(OUT, "models", "emitters", "coop_fs_char%s.tik" % suf), CHAR_DECAL % (r, r))
+    c = CHAR_LIGHT
+    tik("coop_fs_charlt.tik", "char light: a NEGATIVE dynamic light soot-darkens everything near a burnt-out fire",
+        [_wrap("cl", "\n\t\t\tdlight %.2f %.2f %.2f %d\n\t\t\toffset 0 0 24" % (c["rgb"] + (c["radius"],)))])
+    print("gen_eafire_tiks: char assets (4 decals, coop_fs_char / _s, coop_fs_charlt)")
 
 
 if __name__ == "__main__":

@@ -92,7 +92,7 @@ REP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.33, 0.16, 0.05], [0.69, 
 
 
 # the shipped look (round 40, the xemu pass): generator parameter scales and the ramp's G / B scale (mid + dense bands)
-LOOK = dict(set={}, ramp=(1.0, 1.0))
+LOOK = dict(set={}, ramp=(1.0, 1.0), cut=0.12)   # [round 45] cut 0.12 = K2 (crisp 0.737, tongue width 0.024 = xemu)
 CUT = 0.0   # [round 44] alpha below CUT is dropped and the rest re-spread (build / cuts: --cut x, LOOK cut)
 
 
@@ -119,6 +119,7 @@ SPACE = dict(width=(0.35, 0.8), taper=(0.2, 0.8), warp=(0.3, 1.1), gain=(0.4, 1.
 
 
 def main():
+    global CUT
     cmd = sys.argv[1]
     if cmd == "measure":
         s = ext_stats(load_ea(sys.argv[2]))
@@ -148,6 +149,7 @@ def main():
         out = sys.argv[3]
         for k, v in LOOK["set"].items():
             prm[k] *= v
+        CUT = LOOK.get("cut", 0.0)
         REP_C[2:, 1] *= LOOK["ramp"][0]
         REP_C[2:, 2] *= LOOK["ramp"][1]
         T = os.path.join(out, "textures", "coop_fx", "ea")
@@ -168,7 +170,6 @@ def main():
                 k, v = av[i + 1].split("=")
                 prm[k] = prm[k] * float(v)
             if x == "--cut":
-                global CUT
                 CUT = float(av[i + 1])
             if x == "--ramp":
                 REP_C[2:, 1] *= float(av[i + 1])

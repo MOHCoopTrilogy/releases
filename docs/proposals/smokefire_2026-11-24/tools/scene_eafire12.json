@@ -1,0 +1,395 @@
+{
+ "_doc": "Round 48 day (m5l2b, SF_MAP=m5l2b): the same shots by day (cg_hzmFireDarken auto).",
+ "loadwait": 100,
+ "postload": 8,
+ "pre": [
+  "set r_hzmSpriteSoftPer 1",
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "playback": [
+  "set r_hzmSpriteSoftPer 1"
+ ],
+ "shots": [
+  {
+   "name": "small_medium",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 45,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_fire_s.tik",
+     "kind": "em",
+     "d": [
+      -80,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_fire_m.tik",
+     "kind": "em",
+     "d": [
+      80,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  },
+  {
+   "name": "large_wreck",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 45,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_fire_l.tik",
+     "kind": "em",
+     "d": [
+      -80,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_wreck.tik",
+     "kind": "em",
+     "d": [
+      80,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  },
+  {
+   "name": "beam_spread_l",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 45,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_fire_beam.tik",
+     "kind": "em",
+     "d": [
+      -80,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_fs_fire_l.tik",
+     "kind": "em",
+     "d": [
+      80,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  },
+  {
+   "name": "map_fire_tehao",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 45,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/emitters/fire.tik",
+     "kind": "em",
+     "d": [
+      -80,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/tehao_Fire.tik",
+     "kind": "em",
+     "d": [
+      80,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  },
+  {
+   "name": "inferno_t2l4",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 45,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/emitters/inferno.tik",
+     "kind": "em",
+     "d": [
+      -80,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/t2l4_fire.tik",
+     "kind": "em",
+     "d": [
+      80,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  },
+  {
+   "name": "sustained_campfire",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 45,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/fx/sustainedFire.tik",
+     "kind": "em",
+     "d": [
+      -80,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/miscobj/cube_CampFire.tik",
+     "kind": "anim",
+     "d": [
+      80,
+      0,
+      0
+     ],
+     "life": 12,
+     "anim": "idle"
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  },
+  {
+   "name": "mesh_fire_firefill",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 45,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/animate/fire.tik",
+     "kind": "anim",
+     "d": [
+      -80,
+      0,
+      0
+     ],
+     "life": 12,
+     "anim": "idle"
+    },
+    {
+     "model": "models/animate/adam-firefill.tik",
+     "kind": "em",
+     "d": [
+      80,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  },
+  {
+   "name": "firescreen_finale",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 300,
+    "h": 45,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/emitters/firescreen.tik",
+     "kind": "em",
+     "d": [
+      -80,
+      0,
+      0
+     ],
+     "life": 12
+    },
+    {
+     "model": "models/emitters/coop_fin_fire_m.tik",
+     "kind": "em",
+     "d": [
+      80,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  },
+  {
+   "name": "glider",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 520,
+    "h": 80,
+    "look_h": 60
+   },
+   "fx": [
+    {
+     "model": "models/vehicles/CG4Aglider_Bombed_fire.tik",
+     "kind": "anim",
+     "anim": "fire_on",
+     "d": [
+      0,
+      0,
+      0
+     ],
+     "life": 12
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 2500
+  }
+ ],
+ "variants": {
+  "R": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmFireDarken -1",
+    "record eaf12_R"
+   ]
+  }
+ }
+}

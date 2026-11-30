@@ -20,27 +20,26 @@ init
 	{
 originemitter fl0
 		(
-			spawnrate 36
-			model cfxe_flamen31.spr cfxe_flamenb31.spr cfxe_flamenc31.spr
+			spawnrate 22.5
+			model cfxe_flamerrt30_97.spr
 			color 0.8516 0.6133 0.3848
 			alpha 0.4667
 			life 1.529
-			scalemin 2.119
-			scalemax 5.416
+			scalemin 1.06
+			scalemax 2.708
 			scalerate -0.3147
 			offsetalongaxis range -26.13 45.01 range -11.57 30.32 range 40 12.32
 			randvelaxis range -62.62 68.76 range 0.48 10.38 range 10.34 33.27
 			accel 0 4.766 10.56
 			angles 0 0 range -28.5131 52.62
 			avelocity 0 0 range -12.9601 25.6213
-			fadein 0.1714
+			fadein 0.3428
 			fadedelay 1.2213
 			fade
-			convfx color 0.8438 0.6172 0 1 1 1
-			convfx colorend 0.5625 0.2344 0.0547 1 0.6016 0.4844
-			convfx alpha 0 0.7 0.7 0.1121 0.7987
+			convfx color 0.8438 0.6172 0 1 0.62 0.48
+			convfx colorend 0.5625 0.2344 0.0547 1 0.5 0.2
+			convfx alpha 0 0.7 0.7 0.2242 0.7987
 			convfx preroll
-			convfx pulse 0.75 0.5
 		)
 originemitter fl1
 		(
