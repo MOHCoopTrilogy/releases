@@ -604,7 +604,10 @@ def _pathfinders(L, X, lines, log):
     mission script can follow the original's level if a map's music map has ranged branches."""
     n = 0
     for e in L.entities():
-        if "PathFinderTrigger" not in e["strs"] or 190 not in flscene.slots(e, 0):
+        if "PathFinderTrigger" not in e["strs"]:
+            continue
+        sl_ = flscene.slots(e, 0)
+        if 190 not in sl_ and 192 not in sl_:
             continue
         w = flscene.words(e)
         n += 1
@@ -612,6 +615,9 @@ def _pathfinders(L, X, lines, log):
         lines.append(f"\tlevel.fl_pf_r[{n}] = {flscene.radius_m(e) * X.s:.0f}")
         lines.append(f"\tlevel.fl_pf_level[{n}] = {w[14] if len(w) > 14 else 0}")
         lines.append(f"\tlevel.fl_pf_rec[{n}] = {e['i']}")
+        # [snd 2026-11-30] the message the record sends itself on entry: 190 = PATHFINDERSETLEVEL(attr 2), 192 =
+        # PATHFINDERFADEVOLUME(attr 2, 500 ms) (PathFinderTrigger.lst L0008 / L000e)
+        lines.append(f"\tlevel.fl_pf_msg[{n}] = {190 if 190 in sl_ else 192}")
         log("pathfinder", e["i"], "level", w[14] if len(w) > 14 else 0)
     lines.append(f"\tlevel.fl_pf_n = {n}")
 
@@ -681,7 +687,10 @@ def _prop_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, psp, log):
     [decodeaudit r100] "set" instead of "rec": a sound set no placed record links (a class's own: 454 = the jeep
     gunner's grunt). Every entry first..last of the row is taken, as the PLAYSOUND player picks one uniformly
     (0x55810): a row of several becomes the numbered set <alias>1..N (MOHAA plays one at random when the base name is
-    played), each with the row's pitch range. A single-entry row keeps its one alias as before"""
+    played), each with the row's pitch range. A single-entry row keeps its one alias as before.
+    [snd 2026-11-30] "chan": the alias channel + load class (default "auto loaded"); death_grunt is "voice streamed" so
+    the map's player_killed handler, playing it on the dead player in the same frame, takes over the 2D-streamed
+    voice channel MOHAA's player_death just started (S_OPENAL_PickChannelBase stops the same ent + channel)"""
     pre = f"fl{level.replace('_', '')}_ps"
     sdir = f"sound/fl/{level}/"
     recs = {e.get("i"): e for e in L.entities()}
@@ -727,7 +736,7 @@ def _prop_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, psp, log):
             got += 1
             rel = f"{sdir}ps_{ps['name']}{sfx}.wav"
             files[rel] = flaudio.wav_mono(dst)
-            ali.append(f'aliascache {alias}{sfx} {rel} soundparms {row["volume"]:.2f} 0.0 {_pitch_parms(row)} {ps.get("min", 384)} {ps.get("max", 4000)} auto loaded maps "coop_fl"')
+            ali.append(f'aliascache {alias}{sfx} {rel} soundparms {row["volume"]:.2f} 0.0 {_pitch_parms(row)} {ps.get("min", 384)} {ps.get("max", 4000)} {ps.get("chan", "auto loaded")} maps "coop_fl"')
             if first_len is None:
                 first_len = flaudio.wav_seconds(dst)
             log("prop sound", ps["name"] + sfx, "set", sets_[0], "row", row, "entry", ent, "stream", stream, f"{flaudio.wav_seconds(dst):.2f} s")
@@ -1153,6 +1162,31 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
                 lines.append(f'\tlevel.fl_music_order[{k}] = "{name}"')
             lines.append(f'\tlevel.fl_music_loop = {0 if mm["loop"] is None else mm["loop"] + 1}')
             log("music order", order, "loop to", mm["loop"], "alt", mm["alt"])
+    # [snd 2026-11-30] the whole map as a graph (fl_levels music "graph": 1): a map with RANGED branches (1_3) picks its
+    # next node by the PathFinder level the PathFinderTrigger records set (level.fl_pf_*), so the mission script walks
+    # it: fl_mus_gk[i] 0 = a section's entry / 1 = a segment (fl_mus_gseg[i] = its name) / 2 = the end; branch k of
+    # node i at [i * 8 + k]: lo..hi inclusive, next = node (1-based, 0 = none). fl_mus_gentry[s] = section s's entry
+    mg = flaudio.music_graph(L.files.get(f"{level}M.mpf", b"")) if sp["music"].get("graph") else None
+    if mg:
+        by_idx = {idx: name for name, idx in sp["music"]["segments"].items()}
+        nn = len(mg["nodes"])
+        if all(sm in (0, 0xFFFF) or (sm - 1) in by_idx for sm, _ in mg["nodes"]):
+            for i, (sm, br) in enumerate(mg["nodes"], 1):
+                k_ = 0 if sm == 0 else 2 if sm == 0xFFFF else 1
+                lines.append(f"\tlevel.fl_mus_gk[{i}] = {k_}")
+                if k_ == 1:
+                    lines.append(f'\tlevel.fl_mus_gseg[{i}] = "{by_idx[sm - 1]}"')
+                lines.append(f"\tlevel.fl_mus_gbn[{i}] = {min(len(br), 7)}")
+                for k, (lo, hi, nx) in enumerate(br[:7], 1):
+                    lines.append(f"\tlevel.fl_mus_glo[{i * 8 + k}] = {lo}")
+                    lines.append(f"\tlevel.fl_mus_ghi[{i * 8 + k}] = {hi}")
+                    lines.append(f"\tlevel.fl_mus_gnx[{i * 8 + k}] = {nx + 1 if nx < nn else 0}")
+            for s_, e_ in enumerate(mg["entries"], 1):
+                lines.append(f"\tlevel.fl_mus_gentry[{s_}] = {e_ + 1}")
+            lines.append(f"\tlevel.fl_mus_gn = {nn}")
+            log("music graph", nn, "nodes, entries", mg["entries"])
+        else:
+            log("music graph: a node names a segment fl_levels music does not list - not written")
 
     # ---- placements ----
     na = nl = nh = nm = 0

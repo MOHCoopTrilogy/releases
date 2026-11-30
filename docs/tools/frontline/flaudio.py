@@ -131,6 +131,31 @@ def music_map(mpf):
     return {"order": walks[0][0], "loop": walks[0][1], "alt": [w[0] for w in walks[1:]]}
 
 
+def music_graph(mpf):
+    """[snd 2026-11-30] the whole music map as a graph, for a level whose branches are RANGED (1_3M.mpf: up to 52 walks
+    the calm segments, above it any node jumps to the 5-segment combat loop and back through segment 12).
+    Returns {"nodes": [(sample, [(lo, hi, next), ...]), ...], "entries": [node, ...]} or None: sample 0 = a section's
+    entry, 0xFFFF = end, else the 1-based segment; branches (lo..hi inclusive, first match; next = node index, a value
+    >= the node count = none) chosen by the PathFinder level 0..127 (PATHFINDERSETLEVEL, PathFinderTrigger.lst
+    L0008). Entries in file order: the first is the level's music, the next ones the other sections (the end).
+    [PROV: inclusive ranges and first-match are read from the table shape - node 1 has 0..0 / 1..127 - not traced]"""
+    if mpf[:4] != b"xDFP" or mpf[4] != 3:
+        return None
+    n = struct.unpack_from("<H", mpf, 0x12)[0]
+    offs = [4 * o for o in struct.unpack_from(f"<{n}H", mpf, 0x24)]
+    nodes = []
+    for o in offs:
+        if o + 12 > len(mpf):
+            return None
+        sample = struct.unpack_from("<H", mpf, o)[0]
+        nb = mpf[o + 5]
+        br = [(mpf[o + 12 + 4 * k], mpf[o + 13 + 4 * k], struct.unpack_from("<H", mpf, o + 14 + 4 * k)[0])
+              for k in range(nb) if o + 16 + 4 * k <= len(mpf)]
+        nodes.append((sample, br))
+    entries = [i for i, (sm, _) in enumerate(nodes) if sm == 0]
+    return {"nodes": nodes, "entries": entries}
+
+
 def vgm_decode(vgm, src, dst, stream=None, loop_body=True):
     """[decodeaudit r100, aems] loop_body: a loop-flagged sample comes out as exactly its loop (vgmstream -l 1 -f 0:
     played to the loop end once, no fade). vgmstream's default is 2 loops + a 10 s fade-out, which baked a dip to
