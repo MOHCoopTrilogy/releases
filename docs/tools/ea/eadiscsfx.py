@@ -224,7 +224,11 @@ def build(L, level, vgm, files, bridge, log=print):
             else:
                 rng = random.Random(crc(stem))
                 sk = sorted(sets)
-                for k in range(NVAR[kind] if len(sk) == 1 else max(NVAR[kind], 2 * len(sk))):
+                # [sndround8] enough variants that every take of the largest layer is used once (the random pick left
+                # 25 PC_ProjType_Bullet_* impact takes undecoded); EA_SFX_ALLTAKES=0 = the old random pick
+                _all = os.environ.get("EA_SFX_ALLTAKES", "1") != "0"
+                _mx = max((len(v) for s_ in sets.values() for v in s_.values()), default=1) if _all else 0
+                for k in range(max(_mx, NVAR[kind] if len(sk) == 1 else max(NVAR[kind], 2 * len(sk)))):
                     layers = sets[sk[k % len(sk)]]
                     parts = []
                     for ln_ in sorted(layers):
@@ -233,7 +237,7 @@ def build(L, level, vgm, files, bridge, log=print):
                             continue
                         if rng.random() * 100.0 >= recs[0]["prob"]:
                             continue
-                        r = rng.choice(recs)
+                        r = recs[(k // len(sk)) % len(recs)] if _all else rng.choice(recs)
                         v = (r["vmin"] + r["vmax"]) / 2.0 / 100.0
                         a = sample(r["bank"], r["idx"])
                         if a is None or v <= 0:
