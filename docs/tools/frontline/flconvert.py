@@ -998,12 +998,23 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # unchanged (EA; a level not yet audited by drawnshot)
     SHOTRULE_ = flpack.spec(level).get("shot_rule") == "disc" and not os.environ.get("FL_NO_SHOTRULE")   # env: dev baseline only
     SHOT_BIT0_ = set()
+    SHOT_MARK_ = set()
     shot_src_ = []
     if SHOTRULE_:
         cdb_ = L.files.get(f"{level}_C.cdb") or b""
         if len(cdb_) >= 0x38:
             nm_, om_ = struct.unpack_from("<I", cdb_, 32)[0], struct.unpack_from("<I", cdb_, 52)[0]
             SHOT_BIT0_ = {i_ for i_ in range(nm_) if om_ + 12 * i_ < len(cdb_) and cdb_[om_ + 12 * i_] & 1}
+            # [shotdrawn2 2026-11-30, FIDELITY K4] fl_levels "shot_marks": a bit-0 material whose record carries an impact
+            # class (+2 s16 != -1) still gets the disc's impact decal as the shot passes (hit handler 0x6fa64 / 0x45500,
+            # before the bit-0 carry-on). Emitted as player + monster clip | CONTENTS_SHOOTONLY with SURF_HINT: the
+            # server's bullet mask (MASK_SHOT_TRIG) has no SHOOTONLY, so the round passes at full damage; the client's
+            # tracer mask (MASK_SHOT_FLUID) has it and CG_MakeBulletTracerInternal records an impact on a SURF_HINT face
+            # and carries on - the stock engine's own mark-and-continue path, no engine change
+            if flpack.spec(level).get("shot_marks"):
+                SHOT_MARK_ = {i_ for i_ in SHOT_BIT0_
+                              if struct.unpack_from("<h", cdb_, om_ + 12 * i_ + 2)[0] != -1}
+                stats["shot_marks"] = sorted(SHOT_MARK_)
         shot_src_ = [(t_, f_) for t_, f_ in zip(wound, wtags)
                      if not (f_ & COLL_VOLUME) and (f_ & 0x7FF) not in SHOT_BIT0_]
         stats["shot_rule"] = {"bit0_materials": sorted(SHOT_BIT0_), "disc_shot_tris": len(shot_src_)}
@@ -1314,6 +1325,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         # bullet-solid triangle (railings, rails, cards behind a dropped wrap sheet) stops players and AI only
         if SHOTRULE_ and tag == TAG_DRAWN_NOSHOT:
             return B.shader("textures/common/fl_coll_drawn_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
+        if SHOT_MARK_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in SHOT_MARK_ \
+                and (tag & 0x7FF) != WRAP_MAT:
+            return B.shader("textures/common/fl_coll_" + nm + "_mark",
+                            flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | 0x40000000 | sf_, 0x30000 | 0x100000)
         if SHOTRULE_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in SHOT_BIT0_                 and (tag & 0x7FF) != WRAP_MAT:
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         if NOSHOT_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in NOSHOT_MATS_:
