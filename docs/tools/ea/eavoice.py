@@ -28,6 +28,19 @@ def ubr_index(ubr):
     return out
 
 
+def _any_index(ubr, ev):
+    """[sndround7] a str.ast record of another event class (marker word not 0xfd0fb324, e.g. the engine's own player
+    lines: 'Revive' = 0xe4c6c14c): u32 INDEX, u32 0x80000000, u32 ev, u32 <class>, u32 ev - asked for by name only"""
+    pat = struct.pack("<II", 0x80000000, ev)
+    for m in re.finditer(re.escape(pat), ubr):
+        o = m.start()
+        if o >= 4 and struct.unpack_from("<I", ubr, o + 12)[0] == ev:
+            idx = struct.unpack_from("<I", ubr, o - 4)[0]
+            if idx < 100000:
+                return idx
+    return None
+
+
 def ast_members(ast):
     cnt = struct.unpack_from(">I", ast, 8)[0]
     o, ents = 16, []
@@ -48,6 +61,8 @@ def lines(ubr, ast, keys):
     for k in keys:
         ev = int(k[1:], 16) if k.startswith("#") else zlib.crc32(k.encode()) & 0xffffffff
         i = idx.get(ev)
+        if i is None:
+            i = _any_index(ubr, ev)
         if i is None or i >= len(ents):
             continue
         off, sz, _nm = ents[i]

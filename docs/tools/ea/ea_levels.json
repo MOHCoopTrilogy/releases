@@ -78,6 +78,8 @@
    "panzers_obj": "BR_TreadedVehicle_BAR_Secondary_Panzer2_01"
   },
   "_objects_doc": "record names in the disc's object DB (eadb.py, pool-index names; the eaents names before converter 0.3.0 were wrong); eapack resolves them to positions on the player's PC. Identifiers only, no disc data.",
+  "engine_voices": ["Revive"],
+  "_engine_voices": "[sndround6 2026-11-30] Audio.ubr aliases DEFAULT.XBE plays itself (no level record names them), converted as voice lines under their alias name. Revive (crc32 ecb9b42a, str.ast 393) = the player sound-event switch 0x117220 case 18, sent from the revive at 0x1259e7 (with the Revive mix snapshot 0x148480 slot 3); the mod plays it on a DBNO revive (coop_playerRevived). NOT here: 8c865bea (str.ast 185, the adrenaline line, 0x1286e0) - adrenaline is left out by the user's decision (2026-11-30 \"No adrenaline mode\", FIDELITY C80)",
   "music": {
    "mpf": "mus_ctrl.mpf",
    "mus": "mus_str.mus",

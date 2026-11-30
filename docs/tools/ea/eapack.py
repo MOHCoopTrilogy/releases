@@ -928,7 +928,9 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
             log("eadefs: %s per-hit damage %g (head x%g)" % (w, bd[0], bd[1] or 1))
     nvoice = 0
     if vgm:
-        nvoice = voices(L, level, text, vgm, files, lines, log, vm.get("pa_events", ()))
+        # [sndround6] + the lines DEFAULT.XBE plays itself, by alias name (ea_levels "engine_voices", FIDELITY C81: the
+        # player sound event 18 "Revive", str.ast 393 -> level.ea_voice["Revive"], played by the map on a DBNO revive)
+        nvoice = voices(L, level, text, vgm, files, lines, log, list(vm.get("pa_events", ())) + list(spec.get("engine_voices", [])))
     vm["voices"] = nvoice
     vm["ambience"] = ambience(L, level, db, X, vgm, files, lines, log) if vgm else 0
     vm["sounddefs"] = sounddefs(L, level, db, vgm, files, lines, log) if vgm else 0
