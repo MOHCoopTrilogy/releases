@@ -2009,6 +2009,14 @@ def _actor_ai(e, side, n):
     elif dh:
         out.append('\t//[r100 guns] death drop %08x x%d: not mapped' % (dh, r[0x71]))
     out.append('\tlevel.fl_%s_aim[%d] = %d' % (side, n, r[0x73]))
+    # [trigrec5 2026-11-30] his cover-search aggression and reach (FIDELITY TR14): the Roamer's state 11 entry calls
+    # bi_05 = native 0x25cb0, which copies his record into his handle struct (entity + 0x10, op 0x1b field n = +4n):
+    # f13 = byte 0x77 (0 -> back-off modes 5, 4, 6; 1 -> mode 6; 2 -> forward 0, 1, 6), f21 = s16 0x8a >> 4 metres
+    # (<= 0.001 -> 50), the B limit of bi_45 (the point within B of the enemy). Emitted in map units (x 48)
+    if len(r) >= 0x8c:
+        b_ = struct.unpack_from("<h", r, 0x8a)[0] >> 4
+        out.append('\tlevel.fl_%s_aggr[%d] = %d' % (side, n, r[0x77]))
+        out.append('\tlevel.fl_%s_covb[%d] = %d' % (side, n, (b_ if b_ > 0 else 50) * 48))
     # [soaudit 2026-11-23] how many men the spawner makes, one after another, each the instant the previous dies
     # (StartByIdObject.lst L0043 / L0136 -> L00dc): attr 20 = byte 0x34 bit 1 (the count flag), attr 21 = s16 at 0x3c,
     # m3 = flag ? clamp(attr 21, 1..15) : 1. The respawn-delay flag (attr 18, bit 0) is 0 on every 1_1 actor

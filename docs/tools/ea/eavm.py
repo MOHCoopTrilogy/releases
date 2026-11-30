@@ -313,9 +313,12 @@ def build(db, X, spot, ground, text, lines, log=print):
             L(f'\tlevel.ea_ic_t["{n}_{k}"] = {gid(g)}')
     L(f"\tlevel.ea_ic_n = {n}")
     # ---- 0.7.32 (EA) ICS send slots 2-7 (sweep 2026-11-15: only slot 1 was relayed). Every ICS point, any flag:
-    # slot k's targets (list 3+k-1) and its Activate / Deactivate messages (list 10+k-1); other message ids are not
-    # decoded and are left out. Which rig event fires slot 2 and later is not decoded either: the script relays them
-    # once the point's scene or pose has finished (an inference; slot 1 keeps its own timing, ea_ic above).
+    # slot k's targets (list 3+k-1) and every message (list 10+k-1). [trigrec5, EA XBE] ICSPoint's handler table
+    # (0x2ff838.., state 0x2ff928) maps one incoming event per slot to 0x1d620(messages, targets, scalar): slot 1 = ev
+    # 9cd82900 (0x1d770: stores the bound actor at +0x58), slot 2 = ev 480947d2 (0x1d7c0: clears the actor and the busy
+    # byte +0x44, then Disables itself when +0x40 is set = RELEASED), slots 3-7 = ev e8869a14 / 718fcbae / 0688fb38 /
+    # 98ec6e9b / efeb5e0d (the rig's RigEvent01..05; 1_11's one: e8869a14 in KickOpenGate). Field schema in the level
+    # stream (1_11 0xfa87d0): slot k messages t6 +0x64+4(k-1), targets t6 +0x14+4(k-1), scalar t7 +0x48+4(k-1) (unread).
     n = 0
     for r in db.of("ICSPoint"):
         w = r.w
@@ -333,7 +336,9 @@ def build(db, X, spot, ground, text, lines, log=print):
         sl = []
         for k in range(1, 7):
             tg = [x for x in icl[3 + k] if eadb.is_group(x)]
-            ms = [eadb.MSG.get(x) for x in icl[10 + k] if eadb.MSG.get(x) in ("Activate", "Deactivate")]
+            # [trigrec5 2026-11-30] every message of the slot (was Activate / Deactivate only): OpenGate s2 also sends
+            # Disable + h7cbb21c1, GermanDemoBridge_01 s2 StartTimer; the map's ea_send acts on the ones it knows
+            ms = [eadb.MSG.get(x) or eadb.NAMES.get(x) or "h%08x" % x for x in icl[10 + k] if x]
             if tg and ms:
                 sl.append((k + 1, tg, ms))
         if not sl:
