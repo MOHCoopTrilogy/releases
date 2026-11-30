@@ -579,7 +579,10 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   Deviations, for the user: (a) grenexp_base's / grenexp_snow's DELAYED light (+0.1 s, another frame) also takes the disc
   values - two 0.01 s flashes 0.1 s apart; (b) the engine's own coop explosion light (CG_AddCoopDynamicLight, orange,
   coop_explLight 420 u, 260 ms, every explosion) is not a tiki light: the fxmap cannot reach it, it still fires - needs an
-  engine directive (e.g. "explight off") if it should go; (c) a bazooka / tank blast on foliage / sand / carpet plays a
+  engine directive (e.g. "explight off") if it should go [APPLIED round 8c, user "match the disc": standins8-eng
+  ce16ffe4 skips coop_explLight on any map whose fxmap has an fxlight / fxlightoff line; and 6cfd1a2e makes the fxlight
+  reach the explosion effects at all (they run with no current tiki, so grenexp_* never matched before) - log:
+  "BYOFX fxlight models/fx/grenexp_base.tik -> disc" (stills8b_ea8c_nade)]; (c) a bazooka / tank blast on foliage / sand / carpet plays a
   grenexp_* surface effect too, whose lights now drop (their own base light stays). In game: grenades went off
   (EAPROJ grenade, RUS_grenade_02 package) - the fxlight swap itself NOT confirmed in the log (BYOFX lines are rate-limited
   and the AI muzzle lights crowd them out).
