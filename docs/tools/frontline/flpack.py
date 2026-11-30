@@ -1370,6 +1370,12 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             lines.append(f'\tlevel.fl_axis_yaw[{na}] = {yaw_:.0f}')
             lines.append(f'\tlevel.fl_axis_ambush[{na}] = {int(any("DeathAmbush" in s for s in e["strs"]))}')
             lines.append(f'\tlevel.fl_axis_rec[{na}] = {e["i"]}')  # [flfix2 bug-11084] the disc record number (the traces name records)
+            # [trigrec4 2026-11-30] his squads (cat-2 links): the 1_1 squad triggers 427-429 send msg 65 over them
+            sq_ = [i_ for c_, i_ in flscene.links(e) if c_ == 2]
+            for j_, i_ in enumerate(sq_, 1):
+                lines.append(f'\tlevel.fl_axis_sq[{na}][{j_}] = {i_}')
+            if sq_:
+                lines.append(f'\tlevel.fl_axis_sqn[{na}] = {len(sq_)}')
             lines += _actor_ai(e, "axis", na)
         elif is_ally:
             nl += 1
