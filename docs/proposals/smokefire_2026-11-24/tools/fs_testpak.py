@@ -31,7 +31,7 @@ def hooked(rel):
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
-    for fn in ("firespread.scr", "wind.scr"):
+    for fn in ("firespread.scr", "firespread_breaks.scr", "wind.scr"):
         z.write(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "proto", "coop_mod", fn), "coop_mod/" + fn)
     for rel in HOOKS:
         z.writestr(rel, hooked(rel))

@@ -78,6 +78,8 @@ fs_map:{
 	level.coop_fsZoneN = 0
 	level.coop_fsNoN = 0
 	local.m = getcvar( "mapname" )
+	// [round 57] stone / road / metal / water shaders never burn (tools/fs_firebreaks.py, generated per map)
+	waitthread coop_mod/firespread_breaks.scr::map local.m
 	// firebreaks: fuel the surface bits over-select. Two kinds - a BSP shader index that never burns
 	// (level.coop_fsNoShader[n] = 1; `traced` returns the hit's shaderNum = the BSP shader lump index, listed by
 	// docs/proposals/smokefire_2026-11-24/tools/fs_fuelscan.py) and zone class 0 (origin radius). Bridges are routes.
@@ -140,17 +142,19 @@ fs_class local.p:{
 	// water / slime / lava between the start and the ground
 	local.tw = traced local.s local.h 0 ( 0 0 0 ) ( 0 0 0 ) 56
 	if( local.tw["fraction"] < 1.0 ){ end 0 }
+	local.sf = local.tr["surfaceFlags"]
+	level.coop_fsShader = local.tr["shaderNum"]
+	// [round 57] a firebreak shader (stone / road / metal / water by NAME) wins over every zone: it50 showed flames
+	// standing on the m5l2b cobbles inside the test's hay zone
+	if( level.coop_fsShader != NIL ){
+		if( level.coop_fsNoShader[level.coop_fsShader] == 1 ){ end 0 }
+	}
 	for( local.i = 1; local.i <= level.coop_fsZoneN; local.i++ ){
 		if( vector_length( local.h - level.coop_fsZoneO[local.i] ) < level.coop_fsZoneR[local.i] ){
 			end level.coop_fsZoneC[local.i]
 		}
 	}
-	local.sf = local.tr["surfaceFlags"]
-	level.coop_fsShader = local.tr["shaderNum"]
 	if( local.sf == NIL ){ end 0 }
-	if( level.coop_fsShader != NIL ){
-		if( level.coop_fsNoShader[level.coop_fsShader] == 1 ){ end 0 }
-	}
 	if( local.sf < 0 ){ local.sf = local.sf + 2147483647 + 1 }
 	// SURF_NODRAW: clip brushes (woodclip, foliageclip, nodraw) carry a type for footsteps but are not the visible ground
 	if( ( waitthread fs_bit local.sf 128 ) == 1 ){ end 0 }
@@ -236,6 +240,7 @@ fs_add local.org local.cls local.par local.src:{
 	level.coop_fsSmokeM[local.i] = NULL
 	level.coop_fsBad[local.i] = 0
 	level.coop_fsGrew[local.i] = 0
+	level.coop_fsDecal[local.i] = 0
 	level.coop_fsState[local.i] = 1
 	// indoors (fs_roofed): smaller, fainter flames, a short light, the long-life plume (fs14 church)
 	level.coop_fsIn[local.i] = waitthread fs_roofed local.org
@@ -304,6 +309,8 @@ fs_setStage local.i local.st:{
 		end
 	}
 	if( local.st == "m" || local.st == "l" ){ level.coop_fsGrew[local.i] = 1 }
+	// [round 57] the ground chars UNDER the fire as it grows (the patch is there while it burns and after it moves on)
+	if( local.st == "m" && level.coop_fsDecal[local.i] != 1 ){ waitthread fs_charDecal local.i }
 	// at most 3 fires carry a firelight, 2 if this one is indoors (fs15: a street of lit fires overexposed the walls;
 	// fs14: a church drowned in light); the rest use the generated unlit copies (tools/gen_fs_fire.py *_nl). Indoor
 	// fires use the *_in copies. Stage changes re-decide, so the light follows the live fires
@@ -322,6 +329,16 @@ fs_setStage local.i local.st:{
 			level.coop_fsLitF[local.i] = 1
 		}
 	}
+	// [round 57] fire hugs its fuel: grass / leaves (class 1) burn as a LOW, WIDE ground band (coop_fs_fire_g_s / _m,
+	// unlit) and never stand up as a pillar; wood and hay start as that band and build up to the m / l flames
+	if( level.coop_fsCls[local.i] == 1 && ( local.st == "s" || local.st == "m" ) ){
+		local.tk = "models/emitters/coop_fs_fire_g_" + local.st + ".tik"
+		if( level.coop_fsLitF[local.i] == 1 ){
+			level.coop_fsLit--
+			level.coop_fsLitF[local.i] = 0
+		}
+	}
+	else if( local.st == "s" ){ local.tk = "models/emitters/coop_fs_fire_g_s.tik" }
 	local.e = spawn local.tk
 	if( local.e == NULL || local.e == NIL ){ end }
 	local.e.origin = level.coop_fsOrg[local.i] + ( 0 0 2 )
@@ -536,23 +553,29 @@ fs_damage:{
 // [6c stage 4] CHARRING: a fire that burned out leaves burnt ground (one decal drop, coop_fs_char: the smokefire-eng
 // cgame keeps it coop_charTime 300 s, at most coop_charMax 24) and, if it grew to m / l, a CHAR LIGHT (coop_fs_charlt:
 // a negative dynamic light that soot-darkens ground, walls, crates, hay, wrecks and bodies near it). Char lights are
-// a ring of coop_fireCharMax (default 0 = off until the engine clamps it; see fs_char): the oldest goes when a new one comes. coop_fireChar 0 = none.
-fs_char local.i:{
+// a ring of coop_fireCharMax (6): the oldest goes when a new one comes. coop_fireChar 0 = none.
+fs_charDecal local.i:{
 	if( getcvar( "coop_fireChar" ) == "0" ){ end }
-	local.o = level.coop_fsOrg[local.i]
+	level.coop_fsDecal[local.i] = 1
 	local.tk = "models/emitters/coop_fs_char.tik"
 	if( level.coop_fsCls[local.i] == 1 || level.coop_fsGrew[local.i] != 1 ){ local.tk = "models/emitters/coop_fs_char_s.tik" }
 	local.d = spawn local.tk
-	if( local.d != NULL && local.d != NIL ){
-		local.d.origin = local.o + ( 0 0 8 )
-		local.d notsolid
-		local.d anim start
-		thread fs_rmLater local.d 3
-	}
+	if( local.d == NULL || local.d == NIL ){ end }
+	local.d.origin = level.coop_fsOrg[local.i] + ( 0 0 8 )
+	local.d notsolid
+	local.d anim start
+	thread fs_rmLater local.d 3
+	println( "^~^~^ FIRESPREAD chardecal " + local.i )
+}end
+
+fs_char local.i:{
+	if( getcvar( "coop_fireChar" ) == "0" ){ end }
+	local.o = level.coop_fsOrg[local.i]
+	if( level.coop_fsDecal[local.i] != 1 ){ waitthread fs_charDecal local.i }
 	if( level.coop_fsGrew[local.i] != 1 ){ end }
-	// OFF by default (round 55): a NEGATIVE gl2 dlight darkens, but turned a pine trunk white and drew a rainbow streak
-	// on another (negative light through the tone pass) - needs an engine char-light type clamped at zero light first
-	local.max = 0
+	// round 58: the smokefire-eng CHAR pass (0becdf0d) turns the negative-colour dlight into a multiply-only darkening
+	// (round 55's raw negative light whitened a pine trunk); 6 at once
+	local.max = 6
 	if( getcvar( "coop_fireCharMax" ) != "" ){ local.max = int( getcvar( "coop_fireCharMax" ) ) }
 	if( local.max < 1 ){ end }
 	if( level.coop_fsCharSeq == NIL ){ level.coop_fsCharSeq = 0 }

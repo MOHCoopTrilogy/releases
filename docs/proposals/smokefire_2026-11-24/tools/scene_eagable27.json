@@ -1,0 +1,79 @@
+{
+ "_doc": "Round 59 (scene 27): the DECODED grouping. EA RoofFire_01 = 30 bursts/s of 4; converter 0.7.66 lumps x4 (15 of 16 at 2x rate). D1 = 60 bursts of 4 (EA's burst size at our rate), D2 = 30 of 8.",
+ "loadwait": 110,
+ "postload": 10,
+ "variants": {
+  "D1": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repD1/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1"
+   ]
+  },
+  "D2": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repD2/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1"
+   ]
+  }
+ },
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set coop_eaCamNoTrig 1",
+  "set coop_eaCamNoWake 1"
+ ],
+ "playback": [],
+ "shots": [
+  {
+   "name": "gable",
+   "at": [
+    598,
+    -1913,
+    -400
+   ],
+   "cam": {
+    "yaw": 75,
+    "dist": 200,
+    "h": -10,
+    "look_h": 45,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 100"
+   ],
+   "fx": [],
+   "times": [
+    3000
+   ],
+   "settle": 2000,
+   "clear": 12000
+  }
+ ]
+}

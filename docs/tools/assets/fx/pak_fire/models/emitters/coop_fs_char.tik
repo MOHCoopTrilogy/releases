@@ -30,8 +30,9 @@ animations
 				model cfxe_glow_a.spr
 				count 1
 				offset 0 0 24
-				velocity 0 0 -600
-				life 0.4
+				randvel 0 0 -600
+				accel 0 0 -800
+				life 0.6
 				scale 0.01
 				alpha 1
 				collision

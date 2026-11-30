@@ -356,7 +356,9 @@ def run(variant):
         wait_client(args, secs)
     if VIDS:
         # pass 2: play every recorded shot back under `video` (fixed frame time, no dropped frames)
-        P = ["wait 8000", "set demo_editor 1", "set cl_aviMp4 0", "set cg_draw2d 0", "set cg_drawviewmodel 0", "set ui_hud 0", "set cg_drawhud 0"]
+        # [round 58] MJPEG quality: at the engine default a 60 fps 720p clip hits the 2 GB AVI limit at ~44 s (bug-11766)
+        P = ["wait 8000", "set demo_editor 1", "set cl_aviMp4 0",
+             "set r_aviMotionJpegQuality %s" % os.environ.get("SF_AVIQ", "85"), "set cg_draw2d 0", "set cg_drawviewmodel 0", "set ui_hud 0", "set cg_drawhud 0"]
         for vname, vs, fps in VIDS:
             P += ["set cl_aviFrameRate %d" % fps, "demo %s" % vname, "wait 1"]
             # the demo editor's commands work only once the demo plays (DE_Ready): keep asking it to pause through the

@@ -1,0 +1,67 @@
+{
+ "_doc": "Round 60: the verge spread (round 58 shot, its in-run video pass came out black) re-taken as a whole-run demo + sf_demo_video playback; camera on the grass east of the road where the ignite lands (3200 -5650).",
+ "loadwait": 90,
+ "postload": 8,
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "variants": {
+  "SP": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3",
+    "H:/hzm_work/burning/paks/zzzzzzzzzzzzzzzz_burn_p0.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmFireDarken -1",
+    "set coop_fireSpreadMax 8",
+    "set coop_fireSpreadTotal 14",
+    "set coop_fireSpread 1",
+    "record fs38_SP"
+   ]
+  }
+ },
+ "shots": [
+  {
+   "name": "verge",
+   "at": [
+    3250,
+    -5640,
+    -90
+   ],
+   "cam": {
+    "yaw": 200,
+    "dist": 520,
+    "h": 180,
+    "look_h": 0,
+    "tele": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -5640",
+    "set coop_fireIgniteZ -40",
+    "set coop_fireIgnite 1"
+   ],
+   "settle": 3000,
+   "clear": 2000,
+   "burst": {
+    "every": 8000,
+    "n": 11
+   }
+  }
+ ]
+}

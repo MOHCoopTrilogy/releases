@@ -1,0 +1,96 @@
+{
+ "_doc": "Round 58 (6b look + charring) m5l2b: spread fires HUG the fuel - grass burns as a low wide band (coop_fs_fire_g_*), wood / hay build up; road, cobble, stone, metal and water shaders are firebreaks by name (fs_firebreaks.py, checked before any zone); the ground chars under each fire at stage m (coop_fs_char decal, now with a real downward drop); burnt-out grown fires leave a CHAR LIGHT = the smokefire-eng multiply-only char pass. verge = the grass verge by the road (no zone: surface bits only), video; street = the it50 street with the hay zone (cobbles must stay clear).",
+ "loadwait": 90,
+ "postload": 8,
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "variants": {
+  "SP": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3",
+    "H:/hzm_work/burning/paks/zzzzzzzzzzzzzzzz_burn_p0.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmFireDarken -1",
+    "set coop_fireSpreadMax 8",
+    "set coop_fireSpreadTotal 14",
+    "set coop_fireSpread 1"
+   ]
+  }
+ },
+ "shots": [
+  {
+   "name": "verge",
+   "at": [
+    2711,
+    -5640,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 420,
+    "h": 140,
+    "look_h": 0,
+    "tele": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -5640",
+    "set coop_fireIgniteZ -40",
+    "set coop_fireIgnite 1"
+   ],
+   "video": {
+    "secs": 75
+   },
+   "settle": 3000,
+   "clear": 3000
+  },
+  {
+   "name": "street",
+   "at": [
+    -3950,
+    -470,
+    -47
+   ],
+   "cam": {
+    "yaw": 9,
+    "dist": 332,
+    "h": 87,
+    "look_h": 10,
+    "abs": true,
+    "tele": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteZone 3",
+    "set coop_fireIgniteX -3950",
+    "set coop_fireIgniteY -470",
+    "set coop_fireIgniteZ -7",
+    "set coop_fireIgnite 1"
+   ],
+   "burst": {
+    "every": 6000,
+    "n": 16
+   },
+   "settle": 3000,
+   "clear": 3000
+  }
+ ]
+}

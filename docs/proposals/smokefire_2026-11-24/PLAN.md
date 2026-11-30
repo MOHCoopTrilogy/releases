@@ -1134,6 +1134,38 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
   ash drifts, singed ring, lobed outline; QA sheet `H:/hzm_work/smokefire/char/char_sheet.jpg`). cgame (smokefire-eng
   44db90dc): coop_char* marks pick a variant, rotate, live coop_charTime 300 s, cap coop_charMax 24. **Round 50-53 results** (merged build sfvs_build = volsmoke-eng + smokefire-eng 44db90dc, scratch merge clean): fs29 m5l2b street (stills `runs/fs29/SC`, sheet `media/firesmooth/it50_spread_street_sheet.jpg`): one ignition grows s -> m -> l on the replica look, spreads to 8 fires in ~35 s, all out by ~105 s; 8 `FIRESPREAD char` lines, the ring reused slots 1-2; no script error; the wall beside the burnt patches reads darker after (diff of t 0 vs 105 s). fs30 / fs32 m3l3 church: the lit German burns (burning.scr mode 2, replica torso) and dies; burning.scr already chars him, so fs_corpses correctly skips him - **the fs_corpses path itself (a body killed otherwise, lying in a spread fire) is NOT yet exercised in a capture.** coop_burn 1 in a variant's sets did not stick (BURN on mode 2: the cfg default execs later). Charring before / after on one camera (m6l2b bench): `it52_char_before_burning_after.jpg` (char light -0.32 / 170 u: bench -15 % luma, snow -3 % - too weak at night) -> round 53 at -0.55 / 200 u, camera on the spot: round 53 (-0.55 / 200 u) darkened the spot 10 %, round 55 (-0.9 / 210 u, `it55_char_before_burning_after.jpg`) 15 % - **but REJECTED: the negative light turned a pine trunk WHITE and drew a red-yellow rainbow streak on another** (negative lighting through the tone pass). fs_char now spawns no char light by default (coop_fireCharMax 0); it needs an engine char-light type whose darkening is clamped at zero light. **The burnt-ground decal does not show yet** (rounds 53-55): the carrier particle's alpha 0.01 made a 1 % mark (fixed to alpha 1, scale 0.01, bug log) and it still did not appear on the m6l2b snow - next: check whether the drop reaches CG_ImpactMarkSimple / which terrain surface it hits (a decal that drops on terrain under snow may need r_marksOnTriangleMeshes like bug-11761), and test on BSP ground first. **Stage 4 status: corpse char works through burning.scr (its own burn_char on a man burnt in the fire); ground char and prop char are NOT working yet.** Next for props: decals on world surfaces only reach brushes; crates / hay / wrecks that are static models need the engine char light done right (clamped).
 
+- **Rounds 56-60 (coordinator 2026-11-29: structure, Frontline mask, spread look, charring).**
+  - **Structure (eag43-45, it57_structure_xemu_X1_S6_S8.mp4):** the decoded levers do not make xemu's fewer bodies. EA's own
+    grouping at our rate (60 x 4, 30 x 8 vs the converter's 15 x 16): within noise of X1 (tongues 11.5-11.7, crisp
+    0.73-0.74) - without clustering a burst's particles are spread along the whole line anyway. Clustered bursts
+    (`convfx cluster` 0.15-0.4, fewer bigger bursts, with harder fringe cuts) bring tongues per row to 5.3-8.5 (xemu 6.4)
+    and the width wobble to xemu's (0.042 / 0.040) but every one loses crispness (0.44-0.59 vs 0.75): overlapping tongues
+    sum smooth, and 7.5 x 32 turns into soft yellow blobs. A tighter emit box across the rafter (x0.45, S6) keeps crisp
+    0.72 at 10.5 tongues. By eye all are close; the remaining sheet-vs-bodies gap is mostly the VIEW (xemu sees the
+    rafters nearly end-on, our camera side-on). **Nothing adopted** (X1 stays; S6 is a deviation from the decoded box for
+    a small gain).
+  - **Frontline fire mask (FIDELITY S19, commit 60140218):** flpfx `_fire` / `_addfire` shader copies + qer_hzmFireMask for
+    fire templates (and 1_3 record 780). Byte check by full re-conversion, mask vs FL_FX_FIREMASK=0
+    (H:/hzm_work/smokefire/conv_flmask/diff_1_1.txt / diff_1_3.txt): 1_1 2143 / 2148 identical, 1_3 1851 / 1860; only
+    the fire tiks' sprite names and the pfx shader file change. Note: FL systems are all alpha-blended in our conversion
+    (blend byte 0 / 2, never 1), so the mask is on the alpha-blended copies. Explosion fire bodies are included (the
+    original had no bloom). Not re-converted into the live install.
+  - **Spread look (fs36 / fs38, it60_spread_grass_verge_char.mp4, it58_street_firebreak_sheet.jpg):** grass burns as a LOW,
+    WIDE band (coop_fs_fire_g_s / g_m: the small fire's flames in a 2.2-3.4x wider, 0.3x lower box, no lift, unlit);
+    wood and hay start as that band and build up to m / l. Firebreaks by SHADER NAME (tools/fs_firebreaks.py ->
+    proto/coop_mod/firespread_breaks.scr, every campaign BSP: stone, cobble, road, pave, brick, gravel, metal, water ...),
+    checked BEFORE any fuel zone: the it50 street with the test hay zone now never ignites (the cobbles stay clear); on
+    the m5l2b verge the fire creeps over the grass in low bands and stays off the road.
+  - **Charring:** the burnt-ground decal now drops for real (the carrier used `velocity 0 0 -600`, but `velocity` is a
+    SCALAR forward speed - it never moved; now `randvel 0 0 -600` + accel; NB the mod's blast tiks use the same scalar
+    form - for the Phase 2 owner to check) and drops when a fire reaches m (the patch is there while it burns). Prop /
+    everything char: **smokefire-eng 0becdf0d, the CHAR pass** - an all-negative dlight is collected, not lit, and the
+    HDR scene is MULTIPLIED by 1 - strength x falloff from the depth buffer before fog / bloom / tone (can only darken,
+    sky untouched; the global-fog program in a new mode, no uniform-table change). it58_char_before_burning_after.jpg:
+    the burnt spot by the m6l2b bench goes 57 -> 25 luma, no whitened trunks or streaks (round 55's negative light). On
+    the verge the overlapping spots (6, -0.6 over 220 u) read as one large dark burnt area - maybe strong; tune
+    CHAR_LIGHT / coop_fireCharMax on the user's look. Still open: the fs_corpses path in a capture.
+
 ## 7. Texture sourcing and licences
 
 - **Default: our own renders.** Blender (GPL; outputs are ours) Mantaflow smoke/fire + Cycles volume, and the fx_1025

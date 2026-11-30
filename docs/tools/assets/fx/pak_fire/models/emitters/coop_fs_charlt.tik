@@ -20,7 +20,7 @@ init
 	{
 originemitter cl
 		(
-			dlight -0.90 -0.86 -0.80 210
+			dlight -0.60 -0.60 -0.60 220
 			offset 0 0 24
 		)
 	}
