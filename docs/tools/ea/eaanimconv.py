@@ -343,6 +343,25 @@ STATIC = {
     "mp40_wall_left_shoot": ("4141f9d4", False), "thompson_wall_left_shoot": ("4141f9d4", False),
     "rifle_wall_left_shoot": ("4141f9d4", False),
 }
+# [animgaps 2026-11-30] more of the fixed-fire / melee graphs, state names read by eagraph.py (no longer guessed):
+# 9930d76b NONCOVER-STAND-THROW-START a68c9ccc (0.63 s: grenade out, wind-up) and -RELEASE 797b12c5 (1.20 s, the
+# healthy branch of CheckHealthState(); the injured 655d342b is not used) - the original splits the throw exactly where
+# MOHAA's anim/grenadethrow.scr splits pullout / throw. Toss (short range) plays the same release: the original has one
+# throw. ec116c43 MELEE_RELEASE 8ba0d304 (0.83 s, the swing; MELEE_START 0.40 s is the lift) -> the <group>_butt strike
+# that anim/attack.scr plays on the upper body. Weapon rearm stays stock (the release ends with the gun back up).
+# Not mapped: grenade_kick / grenade_return (cf90d793 GRENADE_REACTION_*): no stock alias of that name is defined in
+# human_*.tik, so the stock rig has nothing to override [PROV].
+STATIC_MORE = {
+    "grenade_pullout": ("a68c9ccc", False), "grenade_throw": ("797b12c5", False), "grenade_toss": ("797b12c5", False),
+    "mp40_butt": ("8ba0d304", False), "thompson_butt": ("8ba0d304", False), "rifle_butt": ("8ba0d304", False),
+}
+# event blocks that replace the scaled stock block: the release clip's throwing wrist is fastest at frame 1 (5.5 m/s,
+# coming down past the shoulder: H:/hzm_work/animgaps/tools/ea_release.py), so the grenade leaves the hand there
+STATIC_EVENTS = {a: "\t{\n\t\tserver\n\t\t{\n\t\t\t1\tfire_grenade\n\t\t}\n\t}" for a in ("grenade_throw", "grenade_toss")}
+# EA_LOCO_SPEED=disc: the walk / run cycles keep the original's own speed (run 275 u/s, walk 176 u/s) instead of being
+# time-scaled to MOHAA's (rifle run 195 u/s = the legs at 0.71x: the cadence looks slow). Default "stock" = the
+# 0.7.33 behaviour. A user decision: the original's speed changes how fast the disc crews move.
+LOCO_SPEED = os.environ.get("EA_LOCO_SPEED", "stock")
 HITS = {
     "stand_hit_head": "579d6c72", "stand_hit_larm": "140c7011", "stand_hit_rarm": "33bfbb81",
     "stand_hit_leg": "140c7011", "stand_hit_lowertorso": "b5072b4f", "stand_hit_back": "513dbf63",
@@ -567,7 +586,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 if not path or int(hx, 16) not in bank.clips:
                     continue
                 sb = stock("models/human/animation/" + path)
-                tgt = _stock_speed(sb) if sb else 0.0
+                tgt = (_stock_speed(sb) if sb else 0.0) if LOCO_SPEED != "disc" else 0.0   # 0: the original speed
                 skc, info = convert_loco(bank, bank.clip(int(hx, 16)), skel, bones, tgt)
                 if not skc:
                     continue
@@ -576,7 +595,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 rows.append("%s\t\tanim/%s.skc%s" % (alias, fn, ("\t" + flags) if flags else ""))
                 log("eaanimconv: %s <- %s: original %.0f u/s, MOHAA %.0f u/s, played at %.2fx" % (
                     alias, hx, info["ea_speed"], info["target"], 1.0 / info["rate"]))
-        for alias, (hx, loop) in STATIC.items():
+        for alias, (hx, loop) in list(STATIC.items()) + (list(STATIC_MORE.items()) if os.environ.get("EA_MORE", "1") == "1" else []):
             path, flags = _stock_alias(stock, alias)
             if not path or "random" in flags.lower() or int(hx, 16) not in bank.clips:
                 continue
@@ -586,6 +605,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             sb = stock("models/human/animation/" + path)
             nf0 = _stock_frames(sb)
             blk = _stock_block(stock, alias, _stock_frames(skc) / float(nf0) if nf0 else 1.0)
+            blk = STATIC_EVENTS.get(alias, blk)
             fn = "st_%s" % alias.lower()
             files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
             rows.append("%s\t\tanim/%s.skc%s%s" % (alias, fn, ("\t" + flags) if flags else "",
