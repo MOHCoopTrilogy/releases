@@ -1003,7 +1003,8 @@ interrogation chair. Converter root b8e0eb0c (+ the 1_3 hunk), mod 0ffc24d89. Ha
 | S1 AI-held guns | stock MOHAA meshes (records: 11GunBnk fire only) | AI-only copies of the stock tiks (stats, names, anims kept) on the disc guns: `$include models/weapons/byo/setup/<stub>.txt` (the converted gun pak's mesh + its tiki-local fire; the mod ships a base-look stub there). Every gun a mod soldier can carry has one (global/weapon.scr level.coop_discAiGun). 1_1 fire: 11GunBnk AI streams for Kar98 / P38 / MP40 / M1 / Thompson, the disc player sample for the rest. 1_3: disc player samples, no AI streams mapped |
 | S1a Kar98 | stock | no first-person Kar98 on the disc; the level's own AI-held KAR98.msh (1_1 and 1_3 level.viv) on the stock kar98 bone block (fit_center: +y muzzle, true scale 52.5 u/m, bbox centre; disc 55 u long vs stock 75 u). The original's Germans carry (records): 1_1 Kar98 46 / P38 5 / MP40 4; 1_3 Kar98 73 / P38 19 / MP40 9 |
 | S1b dropped guns | stock gun from the hand | disc record soldiers drop none (the original); a MOD soldier's gun becomes the player's byo disc gun on the ground (loot gun). The Kar98 drops its AI copy (no player Kar98 on the disc: stock sight row on the disc mesh) |
-| S1c player Kar98 (root 6320634d, mod d6342baad) | the drop was the AI copy (stock sight row) | the level's AI-held KAR98.msh fitted as a PLAYER gun on the kar98 rig (flguns MSH, discguns_sights fl_kar98, byo kar98_fl, loadout fid 60); a dead man's Kar98 drops it (fl_gun_pick). DEVIATIONS: the mesh has no front post / rear notch - the sight line is the barrel top at the muzzle, level over the receiver; true scale 57.8 u vs the stock 74.9 u (the stock hands grip wider than the thin AI stock at ADS); the bolt handle rides the bolt bone, the rest is rigid; no stripper clip in the reload (empty surfaces); fire = the AI soldiers' Kar98 (11GunBnk 4) - the disc has no player Kar98 at all. QA H:\hzm_work\discguns\p2unsJ4_1814 |
+| S1c player Kar98 (root 6320634d, mod d6342baad) | the drop was the AI copy (stock sight row) | the level's AI-held KAR98.msh fitted as a PLAYER gun on the kar98 rig (flguns MSH, discguns_sights fl_kar98, byo kar98_fl, loadout fid 60); a dead man's Kar98 drops it (fl_gun_pick). DEVIATIONS: the mesh has no front post / rear notch - the sight line is the barrel top at the muzzle, level over the receiver; true scale 57.8 u vs the stock 74.9 u (the stock hands grip wider than the thin AI stock at ADS); the bolt handle rides the bolt bone, the rest is rigid; no stripper clip in the reload (empty surfaces); fire = the AI soldiers' Kar98 (11GunBnk 4) - the disc has no player Kar98 at all. QA H:\hzm_work\discguns\p2
+unsJ4_1814 |
 | S2 mod soldiers | stock German / airborne models | disc characters from the records: infantry (every German record but the interrogation officer, as often as the disc places each), mg (SoldierA_MachineGunNest), officer (the P38 men: 7f9a5a86, 9719a637), ally (GI records but Castro). The paradrop medic and objectives engineer keep their models (medic01 clip). Dogs: stock (no disc dog) |
 | S4 sniper challenges (mod 7a9e2f72d) | counted by MODEL path ("sniper"): disc-character snipers never counted | flags["coop_sniper"] at every sniper spawner; any model counts |
 | NOT POSSIBLE (user 2026-11-24) | - | stock kept, no disc equivalent: the paratrooper medic and objectives engineer (their kneel clip exists only on their model), the dogs, the C-47 |
@@ -1094,6 +1095,9 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
   bullets do not break our panes. DEVIATIONS kept once it works: (a) our intact-pane hit shows MOHAA's
   default impact on a clay-pigeon box, not the disc's surface-3 glass impact; (b) AI rounds break panes too - as on the
   disc (the handler serves every shot).
+  [collide7 2026-11-30, proof6 on the collide-eng cgame + a fresh 1_3 --vgmstream pak, H:/hzm_work/decodeaudit/collide7/
+  out_p6] WORKS IN GAME: 3 rifle rounds through pane *274 -> 'FLPANE step 274 frame 1 of 1' and 'SHOTPROBE killed pane'
+  (the German 150u behind it died). Bullets break our panes and carry on, as on the disc. Deviations (a) / (b) stand.
 - K2 rails, railings, posts, cards behind the original's wrap: the drawn-geometry collision flsheets builds there stops
   players and AI only (1_3: 4901 tris, 1_1: see HISTORY). MATCHED (drawnshot 0 mismatched rays on 1_3).
 - K3 walls carved for MOHAA's bigger box (route widening, headroom, clip_cut): the cut pieces that stopped the disc's
@@ -1116,6 +1120,14 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
   4 m behind (DECAL, stop). That m5 sheet is the shed's drawn window glass; the disc's class-10 mark is a small
   cracked-glass star on it (xfl2/m5_full.png). DEVIATION: our mark is MOHAA's stone hole (m5 step surface rock) - the
   disc's class-10 decal sprite is not decoded / converted.
+  [collide6 / collide7 2026-11-30] PORTED the disc's own class-10 decal (Bullethole.xsh, 4.2u): the m5 mark brushes keep
+  the rock surface (stone puff + sound) and carry the shader fl_coll_m5[s]_mark; flprops writes byofx "markshader
+  <shader> fl_1_3_dec_bullethole 1.040 180" lines (fl_levels shot_mark_decal [5]); the collide-eng cgame
+  (CG_HzmByoSetHitShader, branch collide-eng c3fc0e3a, NOT in a release yet) swaps the hole for that decal when the trace's
+  shader matches. Converter root a29786a6 (was the shot_mark_surface carpet stand-in). In game (proof6): the client loads
+  'BYOFX ... 15 overrides (7 decals)' (5 decal + 2 markshader lines), but NO mark is visible in the m5near zoom after 3
+  rounds (out_p6/p6_m5near_*; the aim point is the disc's own m5 shot, the frame shows the mullion) - [PROV] whether the
+  rounds met the sheet at all; needs a cgame debug print of the hit shader. DEVIATION until seen.
 - K5 the AI's line of sight (0x95600) treats bit-0 AND material -1 as clear; the bullet does not (material -1 stops it).
   The converter follows the bullet; AI sight in ours is the engine's own. Not changed.
 - Not covered: European Assault (1_11) - its collision is eacdb's own format; drawnshot reports "not covered".
@@ -1124,3 +1136,16 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
   2026-11-30: shot 260 -> 339 failed rays (17 new brushes: the floor-like m3 wrap sheets 'all' keeps solid), dshot 10 ->
   95, step unchanged. DEVIATION kept: one top-byte m3 wrap sheet (6188 -2908 -141) stops 1 ray the disc lets through
   (waived in absence_waivers.json).
+
+## Object placement (collide7, 2026-11-30) - coordinator decision 1: every record the disc draws, where and when it draws it
+
+| id | what | disc | ours | status |
+|---|---|---|---|---|
+| OP1 | 1_3 '45 224' crates at the spawn dock / gangway | WORLD geometry (cell c0 draws 476 / 485 / 486 / 513 / 514 / 547 / 566 / 567, textures ae500 / af600), yawed 13-41 deg about z only | the same triangles; matched xemu vs ours from the disc spawn (collide7/out/pair7_sheet.jpg: same piles, places and turns). The 'no stack in xemu' of collide6 was an unmatched view | MATCH (no change). The coop crate wall (TR15) clones one of these |
+| OP2 | 1_3 roster clipboard (rec 43, M1_3_TimetableRoster) | ClipBoard.msh on its record from load; gone when picked up | object mesh "roster" on rec 43; the map hides it at the pick-up (fl_obj4) | M (was: not drawn) |
+| OP3 | 1_3 path vehicles 129-131 (MovingMechOnPath_1_3_Vehicle) | Fuel_Truck1_intact.msh, created by trigger 55 with trucks 1-3 (group 1:18, DECODE_1_3 Q5); then drive a navpath (no .mvd) | object meshes ftpath129-131 (solid) hidden until trigger 55, then shown parked on their records | DEVIATION: the drive is not decoded, they stay parked [PROV whether they move] |
+| OP4 | 1_3 looping cargo 87 / 88 (AnimMoveMechLoop) | 1_3_wooden_cargo_rotate.msh + .mvd (the level file pairs them), looping from load like 1_1's U-boat 286 | set pieces on that motion, run by fl_hoists13 from load (group 0) | M [PROV: not seen in the emulator - a far teleport there draws only sky] |
+| OP5 | 1_3 cargo 179 (GenericDestructableByOthers, StartOnInitialize) | the cargo mesh on its record 12.9 m down: 7 m under the water surface, right under hoist load 86 - an object at load in a spot no one sees (murky water) | object mesh "cargo179" on its record, not solid | M (why the disc keeps it there is not decoded) |
+| OP6 | 1_1 bobbing U-boat 286, house chunks 294 / 295 | drawn (set pieces) | already set pieces with the disc meshes (omcheck2 does not read set_pieces: a false MISS). Fixed: chunk 01 belongs to rec 295 and chunk 02 to rec 294 (word 18); each now moves around its own record (was swapped: 1.7 m off in x) | M (fixed) |
+| OP7 | 1_1 field phone 387 | Field_Phone_1_1.msh on its record from load (E8) | object mesh "phone" on rec 387; fl_phone uses it (the stock phone_squarebase only for older paks) | M (was: stock stand-in) |
+| OP8 | 1_1 jeep gun 302 | its word 18 names "MG30Cal", a mesh the disc does not have | MG30_cal.msh (the disc's own .30 cal mesh) | DEVIATION accepted by the coordinator (2026-11-30) |
