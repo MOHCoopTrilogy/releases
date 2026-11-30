@@ -248,13 +248,21 @@ RELOADS = {
     "ea_rifle_shotgun": {
         "shotgun_snd_reload_single": ("1_9", [[(289, 100)], [(290, 100)]]),
         "shotgun_snd_reload_end": ("1_9", [[(133, 567), (136, 900)]]),
+        # snd round 4 (2026-11-30): ShotgunHands.aso state "Reload" (the reload start) carries ONE record, f1 d1de72f8 =
+        # a random one of 45 / 46 (1_9); the old pass left it out as foley, but it is the state's only sound
+        "shotgun_snd_reload_start": ("1_9", [[(45, 33)], [(46, 33)]]),
     },
     "ea_PISTOL_45auto": {
         "colt45_snd_reload": ("1_2", [[(197, 233), (297, 1000), (263, 2007), (170, 2196)]]),
         "colt45_snd_reload_loaded": ("1_2", [[(197, 233), (297, 1000), (263, 2007), (170, 2196)]]),
     },
     "ea_rifle_enfieldScoped": {
-        "springfield_snd_reload_start": ("1_8", [[(95, 367), (113, 967), (211, 1674)]]),
+        # snd round 4: the disc's ONE Reload state (enfieldScoped.aso: f11 25d2163f = 95 bolt open, f29 3eb10c31 = 113 the
+        # clip, f47 745d699d = 211 bolt close) split over MOHAA's three stages - it was all baked into the start, so the
+        # stock round / end clips played after the disc's own bolt close
+        "springfield_snd_reload_start": ("1_8", [[(95, 367)]]),
+        "springfield_snd_reload_single": ("1_8", [[(113, 0)]]),
+        "springfield_snd_reload_end": ("1_8", [[(211, 0)]]),
     },
     "ea_rifle_mnvp": {
         "WaWnagant_bolt": ("mp", [[(153, 100)]]),
@@ -266,6 +274,41 @@ RELOADS = {
         "bazooka_snd_reload": ("1_21", [[(153, 0)]]),
     },
 }
+# snd round 4 (2026-11-30): the stock-only slots the disc does have a state for (merged INTO the rows above, never replacing a
+# gun's row). Read with H:/hzm_work/decodeaudit/snd/eagun/states.py (records grouped by the state name that follows them).
+RELOADS_R4 = {
+    # snd round 4: the Kar98 has only the whole-clip Reload (Karabiner.aso: f14 160 bolt open, f28 265 + f34 200 the clip,
+    # f58 220 + f63 200 bolt close; the layers' fit delays 200 +129, 220 +107 as in kar98_snd_reload); the mod's tiered
+    # round / end stages take the clip and the bolt-close parts of it, each from its first event
+    "ea_rifle_karabiner": {
+        "kar98_snd_reload_single": ("1_2", [[(265, 0), (200, 329)]]),
+        "kar98_snd_reload_end": ("1_2", [[(220, 0), (200, 189)]]),
+    },
+    # snd round 4: M1Scoped.aso "FireLast" f0 7f95e8f9 = the clip ping, sample 240 on 1_22 (the M1's 262 on 1_1)
+    "ea_rifle_m1Scoped": {
+        "snd_ping": ("1_22", [[(240, 0)]]),
+    },
+    # snd round 4: M1BazookaHands.aso "Reload" f0 86950fd7 = sample 265 (1_11)
+    "ea_misc_M1bazooka": {
+        "bazooka_snd_reload": ("1_11", [[(265, 0)]]),
+    },
+    # snd round 4: the grenades' hand anim "Fire" (the throw): f0 c459a8e4 + f0 897f3dbe, each a random one of its rows;
+    # the Mills reload (the next grenade coming up) = "Raise": f0 9e910d76 + f15 897f3dbe
+    "ea_grenade_frag": {
+        "m2frag_snd_grenade_throw": ("1_21", [[(a, 0), (b, 0)] for a in (29, 30, 31) for b in (49, 172)]),
+    },
+    "ea_grenade_mills": {
+        "britgrenade_snd_grenade_throw": ("1_1", [[(a, 0), (b, 0)] for a in (31, 30, 32) for b in (34, 267)]),
+        "britgrenade_snd_reload": ("1_1", [[(a, 0), (b, 500)] for a in (30, 43, 44, 32, 31) for b in (34, 267)]),
+    },
+    "ea_grenade_stick": {
+        "steilhandgranate_snd_grenade_throw": ("1_11", [[(a, 0), (b, 0)] for a in (87, 89, 88) for b in (262, 268)]),
+    },
+}
+for _k, _sl in RELOADS_R4.items():
+    for _a, _v in _sl.items():
+        assert _a not in RELOADS.get(_k, {}), (_k, _a)
+        RELOADS.setdefault(_k, {})[_a] = _v
 for _k, _sl in RELOADS.items():
     SOUNDS.setdefault(_k, {}).update(_sl)
 # Each layer's own VOLUME and PITCH come from its Audio.ubr record (fields read by name: Volume Min / Max in %, Pitch Min / Max
@@ -317,7 +360,15 @@ for _k, _hs in {
     "ea_rifle_enfieldScoped": [0x25d2163f, 0x3eb10c31, 0x745d699d],
     "ea_rifle_mnvp": [0x67388582, 0x6c21e33e, 0x24bb455b],
     "ea_misc_M9bazooka": [0x3c56ee92],
+    # snd round 4 (RELOADS_R4)
+    "ea_rifle_shotgun_r4": [0xd1de72f8],
+    "ea_rifle_m1Scoped": [0x7f95e8f9],
+    "ea_misc_M1bazooka": [0x86950fd7],
+    "ea_grenade_frag": [0xc459a8e4, 0x897f3dbe],
+    "ea_grenade_mills": [0xc459a8e4, 0x897f3dbe, 0x9e910d76],
+    "ea_grenade_stick": [0xc459a8e4, 0x897f3dbe],
 }.items():
+    _k = _k.replace("_r4", "")
     EVENTS[_k] = EVENTS.get(_k, []) + [_h for _h in _hs if _h not in EVENTS.get(_k, [])]
 BASE_SND = {
     "ppsh41_snd_fire": ("sound/weapons/fire/wpnfire_PPSH_SMG02.wav", "1.82 0.01 0.95 0.1 480 8000 weapon"),
@@ -360,6 +411,13 @@ BASE_SND = {
     "shotgun_snd_reload_end": ("sound/weapons/foley/ShotgunReloadEnd1.wav", "1.5 0.0 0.95 0.1 160 1000 item"),
     # gen_rifle_bolt's own clip is an mp3 (the loudness match reads wav): matched to the Kar98 bolt wav, its own soundparms
     "gen_rifle_bolt": ("sound/weapons/foley/KARRechamber1.wav", "4.3 0.1 1.0 0.0 160 1000 item"),
+    # snd round 4: the stock rows of the newly wired slots (ubersound), for the loudness match + soundparms
+    "kar98_snd_reload_single": ("sound/weapons/foley/KARReload1.wav", "1.3 0.1 1.0 0.0 160 1200 item"),
+    "kar98_snd_reload_end": ("sound/weapons/foley/KARReload1.wav", "1.3 0.1 1.0 0.0 160 1200 item"),
+    "m2frag_snd_grenade_throw": ("sound/weapons/foley/Grenade_Throw.wav", "0.9 0.2 0.8 0.2 160 1000 weapon"),
+    "britgrenade_snd_grenade_throw": ("sound/weapons/foley/Grenade_Throw.wav", "0.9 0.2 0.8 0.2 160 1000 weapon"),
+    "steilhandgranate_snd_grenade_throw": ("sound/weapons/fire/Grenade_Throw.wav", "1.17 0.2 0.8 0.2 480 1000 weapon"),
+    "britgrenade_snd_reload": ("sound/weapons/foley/GrenadeForward1.wav", "0.9 0.01 0.95 0.1 160 1000 item"),
 }
 
 
