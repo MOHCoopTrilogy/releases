@@ -813,6 +813,9 @@ def build(L, level, mohaa_base, files, log=print):
                     tik = tik.replace("$include models/human/new_generic_human.tik",
                                       ablk + "$include models/human/new_generic_human.tik", 1)
                     lines.append('\tlevel.fl_chr_anim["%s"] = 1' % h)    # [decodeaudit] his tik has the fl_a clips
+                    if "\tfl_w" in ablk:    # [animgaps-6] his tik (and its fade twin) has the walk-set loops fl_w<id>
+                        for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
+                            lines.append('\tlevel.fl_walk_tik["%s"] = 1' % tp_)
         except Exception as e_:         # never fail the conversion: the man keeps the stock clips
             log("flchar: %s animations skipped (%s)" % (h, e_))
         tikp = "models/human/fl_%s_%s.tik" % (level, label)
@@ -831,5 +834,11 @@ def build(L, level, mohaa_base, files, log=print):
         made += 1
     if shader:
         files["scripts/fl_%s_chars.shader" % level] = "".join(shader).encode()
+    try:        # [animgaps-6] the walk-set loop ids every fl_walk_tik carries (anim/fl_walk.scr plays only these)
+        import flanimconv
+        for aid in sorted(flanimconv.LOCO_DONE.get(level, ())):
+            lines.append("\tlevel.fl_walk_ok[%d] = 1" % aid)
+    except Exception:
+        pass
     lines.append("\tlevel.fl_chr_n = %d" % made)
     return lines

@@ -117,6 +117,69 @@ SCENES = {
 SCENES_LEVEL = {"1_3": {560: False, 14109: False, 14105: False}}
 
 
+# [animgaps-6 2026-11-30] the walk sets (FIDELITY AN1): SoldierA_Roamer's path mode (m11 == 3) picks a set by cue
+# (L03f2: set -> start m15 / LOOP m17 / stop m18 state); each loop state plays one of two ids by m32, and m32 = 1 when
+# his weapon class is 5 (L0104 of m29.f22: the Walther P38 1e78ab5f and four more hashes; bi_3d(10) / (3) switch it
+# later): the 2xxx clips carry the gun one-handed at the side, the 14xxx clips hold a long gun in both hands (hand
+# positions, H:/hzm_work/animgaps6/tools/probe_walk.py). Written as locomotion loops fl_w<id>: the clip's travel over
+# one cycle leaves the body channels and goes into the frame deltas (the engine moves the man by them), at the disc's
+# own speed. Played by anim/walk.scr / runto_*.scr through anim/fl_walk.scr for a man with self.fl_walkset.
+# FL_LOCO=0: none (the tik is unchanged).
+LOCO = (2249, 14210, 2241, 14174, 2242, 14175, 2240, 14176, 2243, 14177, 2244, 14178, 2245, 14179, 2246, 14180,
+        2247, 14106, 14181, 14139, 14079, 14189, 14190, 14191, 14192, 14148, 14149, 14150, 14151, 14152,
+        # sets 21 / 22: the walk-variant machine (state 733 and 735-753: walks and short pauses)
+        2167, 14212, 2150, 14213, 2151, 14214, 2152, 14215, 2153, 14216, 2154, 14217, 2155, 14218, 2156, 14219,
+        2157, 14220, 2158, 14221, 2159, 14222, 2160, 14223, 2161, 14224, 2162, 14225, 2163, 14226)
+# [animgaps-6] the standing idle of an unalerted man (b1 states 2-8: 14323 x random 5..20, then 5 % 14320 -> 14322 x
+# 2..10 -> 14302, 15 % 14326, 30 % 14321; anim/fl_walk.scr::idle). Written as fl_w<id> with zero deltas, no loop flag
+IDLE = (14323, 14320, 14322, 14302, 14326, 14321)
+
+
+def convert_loco(emt, ci, skl, B, bones):
+    """(.skc bytes, info) of one disc walk / run cycle as a looping locomotion clip: the root travel of the cycle (the
+    n poses are ticks 0 .. (n-1) x frame_time; the next cycle starts one frame_time after the last) is taken out of
+    Bip01 pos and the model-space foot targets and written as n equal frame deltas"""
+    skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True)
+    n = len(frames)
+    if n < 2:
+        return None, None
+    p0, p1 = frames[0]["Bip01 pos"], frames[-1]["Bip01 pos"]
+    tr = ((p1[0] - p0[0]) * n / (n - 1.0), (p1[1] - p0[1]) * n / (n - 1.0))
+    out = []
+    for f, ch in enumerate(frames):
+        k = f / float(n)
+        c2 = dict(ch)
+        for name, v in ch.items():
+            if name == "Bip01 pos" or name.endswith(" Foot pos"):
+                c2[name] = (v[0] - tr[0] * k, v[1] - tr[1] * k, v[2], v[3])
+        out.append(c2)
+    info = emt.clip_info(ci)
+    ft = info["frame_time"] / flanim.TICKS_PER_SECOND
+    chans = sorted(out[0], key=lambda c: [b[0] for b in bones].index(c.rsplit(" ", 1)[0])
+                   if c.rsplit(" ", 1)[0] in [b[0] for b in bones] else 999)
+    skc = mohskel.write_skc(ft, chans, out, flags=0x20, deltas=[(tr[0] / n, tr[1] / n, 0.0)] * n)
+    return skc, {"n": n, "ft": ft, "travel": math.hypot(*tr), "speed": math.hypot(*tr) / (n * ft)}
+
+
+def loco_events(emt, ci, n):
+    """the cycle's footsteps: each 0xca00 (arg 6 walk / 8 jog / 9 run) = one foot down, the feet alternating from the
+    left. 0xca13 (arg 1 / 2, once per cycle between two steps) is NOT a step and not written [PROV: unknown]"""
+    cmds = []
+    ft = emt.clip_info(ci)["frame_time"]
+    k = 0
+    for kind_, v_, t_ in emt.events(ci):
+        if kind_ == "op" and v_[0] == 0xca00:
+            fr = min(n - 1, int(round(t_ / ft)))
+            arg = v_[1] if not isinstance(v_[1], tuple) else 6
+            cmds.append('\t\t\t%d footstep "Bip01 %s Foot" %s' % (fr, "LR"[k % 2], "run" if (arg or 0) >= 8 else "walk"))
+            k += 1
+    return cmds
+
+
+LOCO_DONE = {}      # level -> {anim id written as fl_w<id>} (read by flchar for level.fl_walk_ok)
+LOCO_EV = {}        # (level, body label, id) -> the clip's footstep lines (a body shared by two men is written once)
+
+
 def _mm(a, b):
     return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
 
@@ -272,6 +335,38 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                     alias, label, alias, "\n".join(cmds)))
             else:
                 rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+    # [animgaps-6] the walk-set locomotion loops (LOCO); the ids written go into LOCO_DONE[level] for flchar
+    import os
+    if os.environ.get("FL_LOCO", "1") == "1":
+        done = LOCO_DONE.setdefault(level, set())
+        for aid in LOCO + IDLE:
+            a = emt.anims.get(aid)
+            if not a:
+                continue
+            ci = a["variants"][0][0]
+            alias = "fl_w%d" % aid
+            path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+            if path not in files:
+                try:
+                    if aid in IDLE:
+                        skc, fr_ = convert_clip(emt, ci, skl, B, bones, keep_root=True)
+                        info = {"n": len(fr_)}
+                    else:
+                        skc, info = convert_loco(emt, ci, skl, B, bones)
+                except Exception as e:
+                    log("flanimconv: %s clip %d skipped (%s)" % (alias, ci, e))
+                    continue
+                if not skc:
+                    continue
+                files[path] = skc
+                LOCO_EV[(level, label, aid)] = loco_events(emt, ci, info["n"])
+            cmds = LOCO_EV.get((level, label, aid), [])
+            if cmds:
+                rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (
+                    alias, label, alias, "\n".join(cmds)))
+            else:
+                rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+            done.add(aid)
     if not rows:
         return ""
     log("flanimconv: %s: %d clips -> models/human/fl_%s/anim/%s" % (label, len(rows), level, label))
