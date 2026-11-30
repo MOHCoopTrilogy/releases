@@ -81,6 +81,8 @@
   "music": {
    "mpf": "mus_ctrl.mpf",
    "mus": "mus_str.mus",
+   "native_events": [5],
+   "_native_events": "[sndround6 2026-11-30] events DEFAULT.XBE sends itself: 5 = shell shock (state machine 0x129000, entered from the blast callback 0x182e86 / 0x182e92 when an explosion reaches the player, never during adrenaline; 5 s, then ev 6 fades the music out and plays the saved node again). 9 / 10 = adrenaline (0x1282d0 / 0x1285c0, player +0x13d4 state 2): not emitted, the mod has no adrenaline mode. NOTE: segment 5 ('action' below) IS ev 9's adrenaline cue",
    "segments": {
     "ambient": 4,
     "action": 5,

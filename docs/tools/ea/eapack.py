@@ -118,6 +118,31 @@ def music(L, level, mspec, vgm, files, lines, log=print, events=()):
         except Exception as e:      # an unknown map layout: the generic segments still play
             log("eapack: music table not read", e)
             tab = {}
+        # [sndround6] events the game code sends itself (no level trigger): each one's PLAY actions (0x04, 0x03, node) are
+        # the variants its random pick chooses from (1_11 ev 5 = shell shock, DEFAULT.XBE 0x129000 from the blast
+        # callback 0x182e86 / 0x182e92: nodes 0 / 3 / 6 -> samples 1 / 2 / 3, ~10 s each) -> evN_1..k, level.ea_music_nv
+        nats = [int(x) for x in mspec.get("native_events", [])]
+        if nats:
+            try:
+                _nodes, _evs = eamusic.parse(mpf)
+            except Exception as e:
+                log("eapack: native music events not read", e)
+                _nodes, _evs = [], []
+            for e in nats:
+                if e >= len(_evs):
+                    continue
+                cand = []
+                for a in _evs[e]["acts"]:
+                    if a[0] == 0x04 and a[1] == 0x03 and a[2] < len(_nodes) and _nodes[a[2]]["sample"] == 0 and a[2] not in cand:
+                        cand.append(a[2])
+                k = 0
+                for nd in cand:
+                    intro, loop, _f = eamusic.section(_nodes, nd)
+                    if (intro or loop) and write("ev%d_%d" % (e, k + 1), intro or loop):
+                        k += 1
+                        n += 1
+                lines.append(f'\tlevel.ea_music_nv[{e}] = {k}')
+                log("eapack: native music event", e, "variants", k, "nodes", cand)
         for e in sorted(set(events)):
             t = tab.get(e)
             if not t:
@@ -156,6 +181,25 @@ def voices(L, level, text, vgm, files, lines, log=print, extra=()):
         log("eapack: no voice data", e)
         return 0
     got = eavoice.lines(ubr, ast, [k for k in text if re.match(r"^\d", k)] + list(extra))
+    # [sndround6] each line's own UBER mix: Volume Min / Max (0..100; 1_11 speech: 85 or 100, a few 90 / 95) and Pitch
+    # Min / Max (0x1000 = 1.0) of the event's str.ast record -> the alias soundparms (was a flat 1.0 / 1.0)
+    import zlib
+    try:
+        import eadiscsfx
+        _uev = eadiscsfx.ubr_events(ubr)
+    except Exception as e:
+        log("eapack: voice mix not read", e)
+        _uev = {}
+
+    def _mix(key):
+        ev = int(key[1:], 16) if key.startswith("#") else zlib.crc32(key.encode()) & 0xffffffff
+        rs = [r for r in _uev.get(ev, []) if r.get("bank") == 0x80000000]
+        if not rs:
+            return "1.0 0.0 1.0 0.0"
+        r = rs[0]
+        v0, v1 = r["vmin"] / 100.0, r["vmax"] / 100.0
+        p0, p1 = (r["pmin"] or 4096) / 4096.0, (r["pmax"] or 4096) / 4096.0
+        return "%.2f %.2f %.3f %.3f" % (v0, max(0.0, v1 - v0), p0, max(0.0, p1 - p0))
     tmp = tempfile.mkdtemp(prefix="eavoice_")
     ali, n = [], 0
     try:
@@ -175,7 +219,7 @@ def voices(L, level, text, vgm, files, lines, log=print, extra=()):
                 secs = w.getnframes() / float(w.getframerate())
             os.remove(dst)
             alias = f"ea{level.replace('_', '')}_v{i:03d}"
-            ali.append(f'aliascache {alias} {rel} soundparms 1.0 0.0 1.0 0.0 800 6000 dialog streamed maps "coop_ea"')
+            ali.append(f'aliascache {alias} {rel} soundparms {_mix(key)} 800 6000 dialog streamed maps "coop_ea"')
             lines.append(f"\tlevel.ea_voice[{scr_str(key)}] = \"{alias}\"")
             lines.append(f"\tlevel.ea_voice_len[{scr_str(key)}] = {secs:.2f}")
             n += 1
