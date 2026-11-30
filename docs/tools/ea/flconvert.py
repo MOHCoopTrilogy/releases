@@ -1024,6 +1024,14 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             if game == "ea":
                 _ctype[ctris[-1]] = _f
     added_drawn = []
+    # (EA, bullet collision round 4, FIDELITY C83) the original triangles the headroom lift moves or a headroom carve
+    # cuts: movement-only deviations, so each keeps a shot-only slab (CONTENTS_WEAPONCLIP: in MASK_SHOT, not in the
+    # player / monster masks) on the ORIGINAL surface - bullets stop where they stop on the disc. EA_SHOTKEEP=0 = old
+    _shotkeep = []
+    # ... and the LIFTED copy is movement-only (player | monster | vehicle clip): where the lift stands it the disc has
+    # no surface, so a bullet must not stop there (the 10 'ours blocks' rows: a lifted floor 19u over the disc's)
+    _lifted = set()
+    _shotkeep_on = game == "ea" and os.environ.get("EA_SHOTKEEP", "1") == "1"
     # [eapolish] 2026-11-10 user: invisible walls are fine where the original had them (1:1 is the bar): the
     # original's own collision is kept as it is - the clip-sheet rebuild (drop / drawn collision / wire) is opt-in
     if game == "ea" and os.environ.get("EA_SHEETS") == "1":
@@ -1258,6 +1266,9 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 nt_.append(v)
             _nt += 1 if ch_ else 0
             if ch_:
+                if t not in _clip0:
+                    _shotkeep.append(t)
+                    _lifted.add(tuple(nt_))
                 _nup += 1 if _up else 0
                 _hp.append((sum(v[0] for v in t) / 3.0, sum(v[1] for v in t) / 3.0, min(v[2] for v in t)))
             _out.append(tuple(nt_))
@@ -1526,12 +1537,16 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                         continue
                 _ncut += 1
                 c0_ = t in _clip0
+                if not c0_:
+                    _shotkeep.append(t)
                 for pc_ in _csub([tuple(v) for v in t], lo_, hi_):
                     for j_ in range(1, len(pc_) - 1):
                         nt_ = (tuple(pc_[0]), tuple(pc_[j_]), tuple(pc_[j_ + 1]))
                         _new.append(nt_)
                         if c0_:
                             _clip0.add(nt_)
+                        if t in _lifted:
+                            _lifted.add(nt_)
                         if t in _ctype:
                             _ctype[nt_] = _ctype[t]
             ctris = _new
@@ -1555,6 +1570,14 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                                      flbsp.CONTENTS_SOLID)
             _steps[k_] = _shs[nm_]
     _nsteps = {}
+    _mo = {}
+
+    def _moveonly(sh_):
+        # the same shader name / surface flags with movement-only contents (CONTENTS_PLAYERCLIP | MONSTERCLIP | VEHICLECLIP)
+        if sh_ not in _mo:
+            nm_, fl_, _c = B.shaders[sh_]
+            _mo[sh_] = B.shader(nm_ + "_moveonly", fl_, 0x10000 | 0x20000 | 0x80000)
+        return _mo[sh_]
     for t in ctris:
         c0 = t in _clip0
         if t in _rset:
@@ -1567,6 +1590,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         # the 2u-proud slab stopped bullets grazing posts, sills and wall tops beside what is drawn (1_11 shot audit
         # 1,998 -> 780 failed rays, step fails 185 -> 156 places). EA_COLL_THICK=4: the old slabs
         _thk = float(os.environ.get("EA_COLL_THICK", "1")) if game == "ea" else float(os.environ.get("FL_THICK", "4"))
+        if _shotkeep_on and not c0 and t in _lifted:
+            _sh = _moveonly(_sh)
         if B.add_prism(clip0 if c0 else _sh, *t, thickness=_thk, centered=True,
                        vertical_sides=_vprism) is None:
             rejected += 1
@@ -1574,6 +1599,21 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             nb += 1
             nclip0 += c0
     stats["coll_clip0"] = nclip0
+    if _shotkeep_on and _shotkeep:
+        stats["coll_lifted_moveonly"] = sum(1 for t in ctris if t in _lifted)
+        _shs2, _nsk = {}, 0
+        for t in dict.fromkeys(_shotkeep):
+            _ty = _ctype.get(t)
+            _nm, _fl = {8: ("snow", 0x4000000), 11: ("snow", 0x4000000), 1: ("wood", 0x4000), 5: ("wood", 0x4000),
+                        3: ("rock", 0x10000), 7: ("rock", 0x10000), 6: ("sand", 0x1000000), 4: ("metal", 0x8000),
+                        10: ("metal", 0x8000), 9: ("glass", 0x400000)}.get(_ty, ("plain", 0))
+            if _nm not in _shs2:
+                _shs2[_nm] = B.shader("textures/common/ea_collshot_" + _nm, flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | _fl,
+                                      0x40000)      # CONTENTS_WEAPONCLIP
+            _thk = float(os.environ.get("EA_COLL_THICK", "1"))
+            if B.add_prism(_shs2[_nm], *t, thickness=_thk, centered=True, vertical_sides=_vprism) is not None:
+                _nsk += 1
+        stats["coll_shotkeep"] = _nsk
     if _nsteps:
         stats["coll_steps"] = {str(k_): v_ for k_, v_ in sorted(_nsteps.items(), key=lambda kv: str(kv[0]))}
     # 0.7.26 (EA) step lips: ea_levels.json "lip_steps" (generated by the lip sweep on the walk audit, deterministic

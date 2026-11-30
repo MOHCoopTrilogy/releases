@@ -92,9 +92,11 @@ def ea_disc_shot_tris(iso, level, type0="pass"):
     collision callback 0x1835b0 sets its stop byte (+0x1b1), calls the other side's OnHit (vtable +0x18) and stops
     the shot unless OnHit cleared that byte; the world's OnHit 0x72e90 (contact +0x24 = the type record) never
     clears it - it only picks the impact by the record's surface (+6) - so every .cdb contact stops a bullet (only a
-    character's OnHit 0xfb7c0 can let one through). Whether the projectile's query reports type 0 (the blocker
-    volume, the one record with flags 0x80000005) at all is NOT decoded: type0="pass" (the converter's C1 build,
-    default) or "stop"."""
+    character's OnHit 0xfb7c0 can let one through). Type 0 (the blocker volume, flags 0x80000005) is never
+    reported to a bullet: SETTLED 2026-11-30 by a controlled xemu shot (decodeaudit shotdrawn3ê3, FIDELITY C83) - the
+    player's own rounds from ea_roofs crossed the type-0 box at 1.5-2.1 m and hit the type-7 / type-6 walls at 8.9 and
+    17 m, the distances the offline cast predicts with type 0 left out. type0="pass" is the disc (default); "stop"
+    stays for comparison only."""
     import eacore
     import flcore
     L = eacore.Level(flcore.Disc(iso), level)
