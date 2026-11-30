@@ -1041,3 +1041,25 @@ interrogation chair. Converter root b8e0eb0c (+ the 1_3 hunk), mod 0ffc24d89. Ha
 | TR5 Anchor & Anvil opening: stealth at the dock workers (trigrec, user report 2026-11-30 'the axis at the beginning run towards me almost immediately when the dialogue from the worker kicks off') | the two dock workers (196 / 247) and the balcony man (4) got the player as their enemy in the frame he spawned and came for him | ORIGINAL (xemu, H:/hzm_work/decodeaudit/trig/xemu): the player standing at the spawn for 44 s - nobody moves or fires (a_spawn); standing in plain view 6 m from the workers - they go to cover and fire, they do not charge (c_seen). Records: workers idle sight 10 m / fov 90, balcony 35 m. Ours: MOHAA's 2048u hearing heard the spawn (FLNOTICE at 499 / 568 / 1867u, all beyond sight). Now each disc soldier's hearing = his decoded sight range for his mood (fl_mood_sight; coop_flHearing 0 = MOHAA's 2048u), and the 512u sight floor is gone (the 10 m men saw 10.7 m; coop_flSightFloor 512 = old). DEVIATIONS / PROV: (a) the disc's hearing radius is NOT decoded - hearing = sight is our reading, so a gunshot is heard only inside each man's sight range (plus MOHAA's pain / enemy sharing); an xemu shot test would settle it; (b) when seen, our cover pick (fl_cov_think) can take a point toward the player where the disc's men backed off - not changed; (c) Sealed Orders keeps the old floor and hearing (not reported there; same code) | CHECKED 2026-11-30 (private dedicated + muted client, trig/bot/runs/stealth_*): standing at the spawn 40 s - before 3 FLNOTICE + attack barks, after 0; standing 5 m in view - FLNOTICE at 241 / 245u and they engage (attack 5, cover 2)
 | S3 note (round 8b xemu) | 1_3 StickGrenadeAmmo (5 rounds, mesh 9f1ad8ea not on the disc): stock box | the original draws TWO CROSSED STICK GRENADES on the floor (~0.35 m) at both records 307 and 368: H:/hzm_work/standins/stills/xemu_pk/fl13_D_tri.jpg, fl13_D_zoom.jpg, fl13_E_quad.jpg. Not applied (needs a two-grenade model from the stick grenade mesh; stock box until then). 1_1 spots A / B / C: still no frame (tp at eye height shows an empty dark room at A, bare yard at B / C: fl11b_sheet.jpg) - the 1_1 pickups may not be live at lvl_start; OPEN |
 | open | - | AI locomotion / combat clips (item 8); the PLAYER's muzzle flash (muzzlePlayer.msh: the shared bodies' sprite-only guns cannot carry it without a stand-in for players without the disc - STANDINS round 7), the disc light templates (sec5: rocket glow + projectile flash, muzzle tagdlight), decals; Anchor & Anvil glows / splinters / flame vs an emulator frame (S12 / S13 questions). Dying Breath's kit / sounds / gates: done round 6 (EA FIDELITY C83-C86) |
+
+## Bullets through drawn objects (agent "shotdrawn", 2026-11-30) - user: "correct any rails or objects that you should be able to shoot over"
+Rule decoded from the Frontline XBE: the projectile world-hit handler 0x6f6e0 (vtable 0x137448) takes the shot-through
+branch (0x6fb00, shot vtable +0x144) only for a collision material whose <l>_C.cdb record has flags bit 0 (accessor
+0xa9a30); material -1 (0x6fb0f, default impact) and every other material stop the shot. Bit 1 = volume. Drawn geometry
+has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (volumes); on 1_3: m1 (wrap), m5, m12
+(panes), m13, m16, m2 / m18 (volumes). Converter fl_levels "shot_rule": "disc" (flshot.py), audit byoaudit/drawnshot.py.
+- K1 window panes (1_1 m13, 1_3 m12): the disc's shot passes an intact pane (bit 0) after its hash link (+8 -> the pane
+  object's handler) and its surface sound (glass). Ours: pane collision is player + monster clip, bullets pass silently;
+  the pane script_objects are untouched (they still break on blasts only, as decided in r100). DEVIATION: no glass
+  impact sound / mark on the pane as the bullet passes; whether a bullet BREAKS a pane on the disc (the +0x84 handler) is
+  [PROV] - the r100 trace said explosions only. Needs an xemu shot at a pane to settle.
+- K2 rails, railings, posts, cards behind the original's wrap: the drawn-geometry collision flsheets builds there stops
+  players and AI only (1_3: 4901 tris, 1_1: see HISTORY). MATCHED (drawnshot 0 mismatched rays on 1_3).
+- K3 walls carved for MOHAA's bigger box (route widening, headroom, clip_cut): the cut pieces that stopped the disc's
+  shot come back as weapon clip (1_3: 3671 tris): bullets stop on the wall as on the disc; players and AI still pass the
+  widened gap. MATCHED.
+- K4 the disc's 1_3 m5 sheets (bit 0, impact class 10): the shot passes but the disc may still show its impact decal on
+  them; ours passes clean. DEVIATION [PROV].
+- K5 the AI's line of sight (0x95600) treats bit-0 AND material -1 as clear; the bullet does not (material -1 stops it).
+  The converter follows the bullet; AI sight in ours is the engine's own. Not changed.
+- Not covered: European Assault (1_11) - its collision is eacdb's own format; drawnshot reports "not covered".
