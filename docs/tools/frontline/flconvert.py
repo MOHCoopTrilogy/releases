@@ -1561,6 +1561,31 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                     om_specs.append(("%s%d" % (spc["name"], n_), spc, e_))
             continue
         om_specs.append((spc["name"], spc, recs_.get(spc.get("object"))))
+    # [trigrec5 2026-11-30] USER-APPROVED COOP ADDITION (not on the disc): fl_levels "coop_crates" = stacks of the level's
+    # own crate mesh at map positions (1_3: the west dock strip's cover row for the coop spawns, FIDELITY TR15)
+    cc_ = flpack.spec(level).get("coop_crates") or {}
+    coop_boxes_ = []
+    clone_ = None
+    if cc_.get("clone_box"):
+        # the template: one of the level's own WORLD crates (its drawn triangles inside clone_box, map units), moved to
+        # local coordinates (box centre x / y, box bottom z); colours pre-divided by MESH_LIGHT below (world colour range)
+        cb0_, cb1_ = cc_["clone_box"]
+        cx_, cy_, cz_ = (cb0_[0] + cb1_[0]) / 2.0, (cb0_[1] + cb1_[1]) / 2.0, cb0_[2]
+        clone_ = []
+        for m in meshes:
+            if not m["tris"]:
+                continue
+            Pw_ = [X(v) for v in m["verts"]]
+            sel_ = [t for t in m["tris"] if all(cb0_[q] <= Pw_[i][q] <= cb1_[q] for i in t for q in range(3))]
+            if sel_:
+                clone_.append({"tex": m["tex"], "tris": sel_, "uvs": m["uvs"], "cols": m["cols"],
+                               "verts": [(p_[0] - cx_, p_[1] - cy_, p_[2] - cz_) for p_ in Pw_], "local": True})
+        print("coop crates: template %d triangles from %d world meshes" % (sum(len(c["tris"]) for c in clone_), len(clone_)))
+    for j_, st_ in enumerate(cc_.get("stacks", []), 1):
+        for h_ in range(int(cc_.get("high", 1))):
+            om_specs.append(("coopcrt%d_%d" % (j_, h_ + 1), {"mesh": cc_.get("mesh", "clone"), "solid": 1, "map_yaw": float(st_[2]),
+                             "clone": clone_, "map_pos": (float(st_[0]), float(st_[1]), float(cc_["z"]) + h_ * float(cc_.get("step", 57)))}, None))
+        coop_boxes_.append((float(st_[0]), float(st_[1])))
     nom = 0
     MESH_LIGHT_ = float(flpack.spec(level).get("mesh_light", 2.0))
     # [anvil data13 round 7c] fl_levels "model_lit_meshes": object meshes the original draws with its LIT model program
@@ -1579,7 +1604,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             dl_ = math.sqrt(sum(x * x for x in li_.get("dir", [0, 0, 1]))) or 1.0
             LIT_DIR_ = tuple(x / dl_ for x in li_.get("dir", [0, 0, 1]))
     for tag_, spc, rec_ in om_specs:
-        draws = L.mesh(spc["mesh"])
+        draws = spc["clone"] if spc.get("clone") else L.mesh(spc["mesh"])
         if not draws:
             continue
         surf_ids = []
@@ -1589,7 +1614,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         for m in draws:
             if not m["tris"]:
                 continue
-            P = [Xr(v) for v in m["verts"]]
+            P = list(m["verts"]) if m.get("local") else [Xr(v) for v in m["verts"]]
             tris = [wind(a, b, c, flip_render) for a, b, c in m["tris"]]
             if spc.get("clip_tris"):
                 ctris_ += [(P[a], P[b], P[c]) for a, b, c in tris]
@@ -1617,7 +1642,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 # [anvil] fl_levels "mesh_light" (default 2.0 = the doubling above, 1_1 unchanged). 1_3 at night: raw
                 # object colours average about the raw world's (cargo 97 vs world 77), so doubled they read 2-2.5x brighter
                 # than the world around them: pale, near-unlit crane cargo and U-boat wires (coordinator QA 2026-11-16) [PROV]
-                r_, g_, b_ = (min(255, int(MESH_LIGHT_ * c_)) for c_ in (r_, g_, b_))
+                if not m.get("local"):      # [trigrec5] a cloned world crate keeps the world's own colour range
+                    r_, g_, b_ = (min(255, int(MESH_LIGHT_ * c_)) for c_ in (r_, g_, b_))
                 verts.append((p_, m["uvs"][i], tuple(x / l_ for x in acc[i]), (r_, g_, b_, 255)))
                 for q in range(3):
                     lo_[q] = min(lo_[q], p_[q])
@@ -1663,11 +1689,14 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             o_ = X(rec_["pos"])
             a_ = flscene.raw_angles(struct.unpack("<4f", struct.pack("<4I", *flscene.words(rec_)[7:11])), X.m < 0)
             kv += [("origin", "%.1f %.1f %.1f" % o_), ("angles", "%.1f %.1f %.1f" % a_)]
+        elif spc.get("map_pos"):
+            o_, a_ = tuple(spc["map_pos"]), (0.0, spc.get("map_yaw", 0.0), 0.0)
+            kv += [("origin", "%.1f %.1f %.1f" % o_), ("angles", "%.1f %.1f %.1f" % a_)]
         om_ents.append(kv)
-        if rec_ is not None and spc.get("solid"):
+        if (rec_ is not None or spc.get("map_pos")) and spc.get("solid"):
             # [flfix2 round 21] a solid prop on a record (the crates): flcover keeps the cover nodes out of its box
             cover_obst.append({"name": tag_, "pos": o_, "yaw": a_[1], "lo": lo_, "hi": hi_,
-                               "tag": flscene.words(rec_)[14] if len(flscene.words(rec_)) > 14 else 0})
+                               "tag": (flscene.words(rec_)[14] if len(flscene.words(rec_)) > 14 else 0) if rec_ is not None else 0})
     stats["object_meshes"] = nom
 
     # ---- entities ----
@@ -1702,6 +1731,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         if any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < NAV_SP * NAV_SP and abs(p[2] - q[2]) < 48 for q in kept):
             continue
         kept.append(p)
+    if coop_boxes_:
+        # [trigrec5] no path node inside the coop crate row (a node in a solid prop strands the AI that paths to it)
+        n0_ = len(kept)
+        kept = [q for q in kept if not any(abs(q[0] - bx_) < 56 and abs(q[1] - by_) < 50 for bx_, by_ in coop_boxes_)]
+        print("coop crates: %d stacks, %d path nodes inside dropped" % (len(coop_boxes_), n0_ - len(kept)))
     # [flfix2 round 21] the disc's AI cover points as MOHAA cover nodes (flcover.py has the decode and the flag mapping);
     # the same list goes into the data script (flpack: level.fl_cov_*). FL_NO_COVER=1 leaves the nodes out. Counted
     # before the stamp below, so a build with other cover nodes gets a new map_time (the engine rebuilds the .pth).
@@ -1769,8 +1803,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     if player and kept:
         ps = X(player["pos"])
         far = max(kept, key=lambda q: (q[0] - ps[0]) ** 2 + (q[1] - ps[1]) ** 2)
-        for i, q in enumerate(nearest(ps, 8)):
-            yaw = math.degrees(math.atan2(-q[1], -q[0])) % 360
+        # [trigrec5] USER-APPROVED COOP ADDITION: fl_levels "coop_crates" spawns replace the start spawns (FIDELITY TR15)
+        cs_ = (sp.get("coop_crates") or {}).get("spawns")
+        starts_ = [((c_[0], c_[1], c_[2] - 40), c_[3]) for c_ in cs_] if cs_ else             [(q, math.degrees(math.atan2(-q[1], -q[0])) % 360) for q in nearest(ps, 8)]
+        for i, (q, yaw) in enumerate(starts_):
             for cls in (("info_player_start",) if i == 0 else ()) + ("info_player_deathmatch", "info_player_allied"):
                 B.entity([("classname", cls), ("origin", f"{q[0]:.0f} {q[1]:.0f} {q[2] + 40:.0f}"), ("angle", f"{yaw:.0f}")])
         for q in nearest(far, 8):

@@ -1430,6 +1430,11 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
                 yaw = math.degrees(math.atan2(-p[1], -p[0])) % 360     # face the level centre
                 lines.append(f'\tlevel.fl_start = {o}')
                 lines.append(f'\tlevel.fl_start_yaw = {yaw:.0f}')
+                # [trigrec5 2026-11-30] USER-APPROVED COOP ADDITION: fl_levels "coop_crates" spawns (map units) behind
+                # the added crate row; coop_mod/spawnlocations.scr takes them for slots 1-4 (FIDELITY TR15)
+                for k_, cs_ in enumerate((spec(level).get("coop_crates") or {}).get("spawns", []), 1):
+                    lines.append(f'\tlevel.fl_coop_spawn[{k_}] = ( {cs_[0]} {cs_[1]} {cs_[2]} )')
+                    lines.append(f'\tlevel.fl_coop_spawn_yaw[{k_}] = {cs_[3]}')
     # [decodeaudit 2026-11-22, gap 21] every trigger record's own volume (flscene.volume = the native test 0x32d90):
     # shape 0 sphere / 1 upright cylinder (radius, z band) / 2 turned box (half extents along two axes, z band)
     nv_ = 0
