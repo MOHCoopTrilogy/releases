@@ -1,0 +1,218 @@
+{
+ "_doc": "Round 63 (stage 4) m6l2b: OBJECT char - a crate, a cart and an ammo crate by the bench, a large fire, then the burnt-out state: one burnt-ground decal + FOUR overlapping char spots (they must merge, not stack). smokefire-eng char pass v2: horizontal falloff, strongest at the base, upright faces full strength, ground 55 %. Round 66: the props respawn in the charred shot (sf_run clears a shot's entities), ground 35 %, objects full, merge growth capped at 1.6 R.",
+ "loadwait": 100,
+ "postload": 8,
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set r_hzmSpriteSoftPer 1"
+ ],
+ "variants": {
+  "OC": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p1_fire/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/fs/zzzzzzzzzzzzzz_fs_test.pk3",
+    "H:/hzm_work/burning/paks/zzzzzzzzzzzzzzzz_burn_p0.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/sfvs_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/sfvs_build/code/client/cgame/Release/cgame.dll",
+    "game.dll": "H:/hzm_work/sfvs_build/code/server/fgame/Release/game.dll"
+   },
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmFireDarken -1"
+   ]
+  }
+ },
+ "shots": [
+  {
+   "name": "before",
+   "at": [
+    1280,
+    -4470,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 300,
+    "h": 120,
+    "look_h": 10
+   },
+   "fx": [
+    {
+     "model": "models/static/exp_crate1.tik",
+     "kind": "sm",
+     "d": [
+      -70,
+      30,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/static/cart.tik",
+     "kind": "sm",
+     "d": [
+      80,
+      -10,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/static/30cal_crate.tik",
+     "kind": "sm",
+     "d": [
+      -20,
+      -70,
+      0
+     ],
+     "life": 0
+    }
+   ],
+   "times": [
+    2500
+   ],
+   "settle": 1500,
+   "clear": 500
+  },
+  {
+   "name": "burn",
+   "at": [
+    1280,
+    -4470,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 300,
+    "h": 120,
+    "look_h": 10
+   },
+   "fx": [
+    {
+     "model": "models/emitters/coop_fire_l.tik",
+     "kind": "em",
+     "d": [
+      0,
+      0,
+      0
+     ],
+     "life": 10
+    }
+   ],
+   "times": [
+    6000
+   ],
+   "settle": 1500,
+   "clear": 4000
+  },
+  {
+   "name": "charred",
+   "at": [
+    1280,
+    -4470,
+    -88
+   ],
+   "cam": {
+    "yaw": 90,
+    "dist": 300,
+    "h": 120,
+    "look_h": 10
+   },
+   "fx": [
+    {
+     "model": "models/static/exp_crate1.tik",
+     "kind": "sm",
+     "d": [
+      -70,
+      30,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/static/cart.tik",
+     "kind": "sm",
+     "d": [
+      80,
+      -10,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/static/30cal_crate.tik",
+     "kind": "sm",
+     "d": [
+      -20,
+      -70,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/emitters/coop_fs_char.tik",
+     "kind": "em",
+     "d": [
+      0,
+      0,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/emitters/coop_fs_charlt.tik",
+     "kind": "em",
+     "d": [
+      0,
+      0,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/emitters/coop_fs_charlt.tik",
+     "kind": "em",
+     "d": [
+      40,
+      30,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/emitters/coop_fs_charlt.tik",
+     "kind": "em",
+     "d": [
+      -30,
+      40,
+      0
+     ],
+     "life": 0
+    },
+    {
+     "model": "models/emitters/coop_fs_charlt.tik",
+     "kind": "em",
+     "d": [
+      20,
+      -35,
+      0
+     ],
+     "life": 0
+    }
+   ],
+   "times": [
+    3000
+   ],
+   "settle": 1500,
+   "clear": 500
+  }
+ ]
+}

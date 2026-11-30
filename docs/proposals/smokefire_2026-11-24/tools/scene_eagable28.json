@@ -1,0 +1,190 @@
+{
+ "_doc": "Round 61 (scene 28): xemu's OWN viewpoint for the structure check - the eye of the ea_gable snapshot (348 -1811 -467, corners_before), view yaw from the A-frame's place in the xemu frame (+23 deg off centre at a 75 deg 4:3 fov), r_znear 48 to cut the settled roof slab the eye sits in. Stills to match landmarks (house, rubble, moon, A).",
+ "loadwait": 110,
+ "postload": 10,
+ "variants": {
+  "XV": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repX1/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1"
+   ]
+  }
+ },
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set coop_eaCamNoTrig 1",
+  "set coop_eaCamNoWake 1"
+ ],
+ "shots": [
+  {
+   "name": "y-6_f75",
+   "at": [
+    646.4,
+    -1842.4,
+    -440
+   ],
+   "cam": {
+    "yaw": -6,
+    "dist": 300,
+    "h": -27,
+    "look_h": 0,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 75",
+    "set r_znear 48"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y-6_f90",
+   "at": [
+    646.4,
+    -1842.4,
+    -440
+   ],
+   "cam": {
+    "yaw": -6,
+    "dist": 300,
+    "h": -27,
+    "look_h": 0,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 90",
+    "set r_znear 48"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y1_f75",
+   "at": [
+    648.0,
+    -1805.8,
+    -440
+   ],
+   "cam": {
+    "yaw": 1,
+    "dist": 300,
+    "h": -27,
+    "look_h": 0,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 75",
+    "set r_znear 48"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y1_f90",
+   "at": [
+    648.0,
+    -1805.8,
+    -440
+   ],
+   "cam": {
+    "yaw": 1,
+    "dist": 300,
+    "h": -27,
+    "look_h": 0,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 90",
+    "set r_znear 48"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y8_f75",
+   "at": [
+    645.1,
+    -1769.2,
+    -440
+   ],
+   "cam": {
+    "yaw": 8,
+    "dist": 300,
+    "h": -27,
+    "look_h": 0,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 75",
+    "set r_znear 48"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  },
+  {
+   "name": "y8_f90",
+   "at": [
+    645.1,
+    -1769.2,
+    -440
+   ],
+   "cam": {
+    "yaw": 8,
+    "dist": 300,
+    "h": -27,
+    "look_h": 0,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 90",
+    "set r_znear 48"
+   ],
+   "fx": [],
+   "times": [
+    2500
+   ],
+   "settle": 2000,
+   "clear": 500
+  }
+ ]
+}

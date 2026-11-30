@@ -455,6 +455,16 @@ fs_manager:{
 					if( local.ga != NIL ){
 						println( "^~^~^ FIRESPREAD igniteAI " + local.ga.entnum + " at " + local.ga.origin )
 						local.v = local.ga.origin + ( 0 0 40 )
+						// dev test of fs_corpses (round 63): coop_fireIgniteAIKill 1 kills him first (a rifle hit, so
+						// no burning.scr path claims the body), then the fire is lit where he fell
+						if( getcvar( "coop_fireIgniteAIKill" ) == "1" ){
+							local.ga damage $world 5000 $world local.ga.origin ( 0 0 0 ) ( 0 0 1 ) 0 0 6 -1
+							println( "^~^~^ FIRESPREAD igniteAIKill " + local.ga.entnum )
+							wait 2
+							if( local.ga != NULL ){ println( "^~^~^ FIRESPREAD killed " + local.ga.entnum + " health " + local.ga.health + " class " + local.ga.classname + " at " + local.ga.origin ) }
+							else{ println( "^~^~^ FIRESPREAD killed body removed" ) }
+							if( local.ga != NULL ){ local.v = local.ga.origin + ( 0 0 40 ) }
+						}
 					}
 				}
 				// coop_fireIgniteZone N: make a fuel zone of class N (3 = hay / crates) r 320 there first
@@ -600,6 +610,7 @@ fs_rmLater local.e local.t:{
 // [6c stage 4] bodies lying in a grown fire catch it: burning.scr's own corpse path (flames on the body, char skin,
 // smoulder; its caps coop_burnCorpseMax and gore gates). Needs coop_burn 1 or 2 (level.coop_burnOn); mode 1 and 2.
 fs_corpses:{
+	if( getcvar( "coop_fireDebug" ) == "1" && level.time >= level.coop_fsCorpseNext ){ println( "^~^~^ FIRESPREAD corpsescan act " + level.coop_fsActN + " burnOn " + level.coop_burnOn ) }
 	if( level.coop_burnOn == NIL || level.coop_burnOn < 1 ){ end }
 	if( level.time < level.coop_fsCorpseNext ){ end }
 	level.coop_fsCorpseNext = level.time + 1
@@ -607,12 +618,15 @@ fs_corpses:{
 		if( level.coop_fsState[local.i] != 1 || level.coop_fsSrc[local.i] == 1 ){ continue }
 		local.st = level.coop_fsStage[local.i]
 		if( local.st != "m" && local.st != "l" ){ continue }
-		local.r = 72
-		if( local.st == "l" ){ local.r = 110 }
+		// a lying body is long and the fire sits on the nearest fuel cell: catch it a body-length beyond the damage
+		// radius (fs41: the fire landed 128 u from the body, outside the 110 u of a large fire)
+		local.r = 110
+		if( local.st == "l" ){ local.r = 160 }
 		for( local.j = 1; local.j <= level.coop_fsActN; local.j++ ){
 			local.a = level.coop_fsAct[local.j]
 			if( local.a == NULL || local.a == NIL ){ continue }
 			if( local.a.health > 0 ){ continue }
+			if( getcvar( "coop_fireDebug" ) == "1" ){ println( "^~^~^ FIRESPREAD deadseen " + local.a.entnum + " d " + vector_length( local.a.origin - level.coop_fsOrg[local.i] ) ) }
 			if( local.a.flags["coop_burnt"] == 1 ){ continue }
 			local.in = waitthread fs_in level.coop_fsOrg[local.i] local.r local.a.origin
 			if( local.in != 1 ){ continue }

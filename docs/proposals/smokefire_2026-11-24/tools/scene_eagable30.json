@@ -1,0 +1,81 @@
+{
+ "_doc": "Round 67 (scene 30): playbacks of the xemu-viewpoint demo (eag47_XV) at fire tone gain 1.15 / 1.0 - from xemu's view the end-on rafter overlaps read brighter than xemu (energy 1.31x, core 166 vs 159).",
+ "loadwait": 110,
+ "postload": 10,
+ "variants": {
+  "G1": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repX1/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_hzmFireToneGain 1.15"
+   ]
+  },
+  "G2": {
+   "paks": [
+    "G:/mohaa-gl2/home/maintt/zzzz_coop_ea_1_11.pk3",
+    "H:/hzm_work/smokefire/paks/repX1/zzzzzzzzzzzzzz_eaab.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": [
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipBlend 0",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_ppBloom 1",
+    "set r_ppFXAA 1",
+    "set r_hzmFireMask 1",
+    "set r_hzmFireToneGain 1"
+   ]
+  }
+ },
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0",
+  "set coop_eaCamNoTrig 1",
+  "set coop_eaCamNoWake 1"
+ ],
+ "shots": [
+  {
+   "name": "xview",
+   "at": [
+    645.1,
+    -1769.2,
+    -440
+   ],
+   "cam": {
+    "yaw": 8,
+    "dist": 300,
+    "h": -27,
+    "look_h": 0,
+    "abs": 1,
+    "pov": 1
+   },
+   "sets": [
+    "fov 90",
+    "set r_znear 48"
+   ],
+   "fx": [],
+   "times": [
+    3000
+   ],
+   "settle": 2000,
+   "clear": 14000
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "_doc": "Round 62: blast scorch before / after the decal-drop fix (the carrier's `velocity 0 0 -600` is a scalar forward speed = 0, so it never fell; now randvel 0 0 -600). B0 = the shipped coop_fx pak (mod tree HEAD), B1 = the same pak built with the fix. m5l2b road by day; a grenade (grenexp_base) left, a medium blast (coop_blast_m) right.",
+ "loadwait": 90,
+ "postload": 8,
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "variants": {
+  "B0": {
+   "paks": [
+    "C:/mohaa-coop-dev/hzm-mohaa-coop-mod/zzzzzzzzzzzzz_coop_fx.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": []
+  },
+  "B1": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/scorchfix/zzzzzzzzzzzzz_coop_fx.pk3"
+   ],
+   "bins": {
+    "renderer_opengl2.dll": "H:/hzm_work/smokefire_build/code/renderercommon/renderergl2/Release/renderer_opengl2.dll",
+    "cgame.dll": "H:/hzm_work/smokefire_build/code/client/cgame/Release/cgame.dll"
+   },
+   "sets": []
+  }
+ },
+ "shots": [
+  {
+   "name": "scorch",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 260,
+    "h": 170,
+    "look_h": 0
+   },
+   "fx": [
+    {
+     "model": "models/fx/grenexp_base.tik",
+     "kind": "expl",
+     "d": [
+      -70,
+      0,
+      0
+     ]
+    },
+    {
+     "model": "models/fx/coop_blast_m.tik",
+     "kind": "expl",
+     "d": [
+      80,
+      10,
+      0
+     ]
+    }
+   ],
+   "times": [
+    200,
+    6000
+   ],
+   "settle": 1500,
+   "clear": 1000
+  }
+ ]
+}
