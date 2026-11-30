@@ -30,6 +30,11 @@ CODES = ["SquadFormUp", "SquadHoldCover", "SquadForward", "RALY", "RNEG", "RPOS"
 FOLEY = ["NPC_BodyFall_Lrg", "NPC_BodyFall_Med", "NPC_BodyFall_Sml", "Mvmt_BodyFall_Lrg", "Mvmt_BodyFall_Med",
          "Mvmt_BodyFall_Sml"]
 SURF = ["", "_Snow"]      # the snow village; the _WoodSolid takes need a floor-surface test the script has not got (D)
+# [sndround8 item 4] the player's own sound events by alias crc (DEFAULT.XBE switch 0x117220, table 0x117784; FIDELITY
+# C81): case 24 = 888c6f7a, sent by the HUD hit indicator 0x16823a on each RISING edge of its flash (alpha byte over
+# the threshold +0x95; the xemu run ea14 saw it every 1.33-1.52 s while the player took fire). Its 4 records are
+# LAYERS played together (two samples, each twice: 100 % falloff 90 and 65 % falloff 0) -> one pre-mixed take.
+PLAYER_LAYERED = {"PLEV24_HitFlash": 0x888c6f7a}
 BANKFILE = {0x40000000: "scr.abk", 1: "L1.abk", 2: "L2.abk", 4: "L3.abk", 8: "L4.abk", 16: "L5.abk", 32: "L6.abk"}
 
 
@@ -166,6 +171,50 @@ def build(L, level, vgm, files, lines, log=print):
             lines.append(f'\tlevel.ea_bark["{name}"] = "{stem}"')
             lines.append(f'\tlevel.ea_bark_n["{name}"] = {len(outs)}')
             n_pool += 1
+    finally:
+        pass      # the temp folder (banks, takes) is removed after the player pools below
+    try:
+        for name, al in PLAYER_LAYERED.items():
+            recs = ev.get(al)
+            if not recs:
+                continue
+            import array
+            mix, rate, done_ = None, None, set()
+            for r in sorted(recs, key=lambda r: -r["vmax"]):
+                if (r["bank"], r["idx"]) in done_:
+                    continue
+                done_.add((r["bank"], r["idx"]))
+                t = take(r)
+                if not t or not t[0]:
+                    continue
+                pcm = array.array("h", t[0])
+                if rate is None:
+                    rate, mix = t[1], [0] * len(pcm)
+                if t[1] != rate:
+                    continue
+                if len(pcm) > len(mix):
+                    mix += [0] * (len(pcm) - len(mix))
+                v = r["vmax"] / 100.0
+                for k_, x in enumerate(pcm):
+                    mix[k_] += x * v
+            if not mix:
+                continue
+            pk = max(1.0, max(abs(x) for x in mix) / 29000.0)
+            out = array.array("h", (int(x / pk) for x in mix))
+            rel = f"sound/ea/{level}/bk_{name.lower()}_01.wav"
+            p = os.path.join(tmp, "o.wav")
+            with wave.open(p, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(rate)
+                w.writeframes(out.tobytes())
+            with open(p, "rb") as f:
+                files[rel] = f.read()
+            stem = f"ea{lv}_bk_{name.lower()}"
+            ali.append(f'aliascache {stem} {rel} soundparms 1.0 0.0 1.0 0.0 64 320 voice loaded maps "coop_ea"')
+            lines.append(f'	level.ea_bark["{name}"] = "{stem}"')
+            n_pool += 1
+            n_take += 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if ali:
