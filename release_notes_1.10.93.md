@@ -3,7 +3,7 @@
 ### Fire
 - **New fire everywhere.** Every fire in the game - burning houses, wrecks, campfires, the big set-piece infernos - now uses new flames: bright orange tongues with a yellow core and dark-red edges that move and flicker instead of flat sprites. By day they sit in the scene instead of glowing cream.
 - **Glow and bloom stay off the flames,** so fires keep their shape instead of washing out into a white blob.
-- **Charring.** Men who burn are left charred and smouldering.
+- **Charring.** Fires leave scorched ground, and crates, carts, benches and other things next to a big fire come out scorched. Men who burn are left charred and smouldering.
 
 ### Burning enemies
 - **Enemies can catch fire** from strong fires and blasts near fuel. A burning man panics, runs, drops and rolls - some put themselves out - and burnt bodies smoulder. On by default; hosts can turn it down or off (burning bodies only, or off).
