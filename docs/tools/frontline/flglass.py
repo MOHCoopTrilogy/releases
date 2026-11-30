@@ -152,6 +152,8 @@ def art_panes(L):
     return out
 
 
+flbsp_SURF_NODRAW, flbsp_SURF_NOLIGHTMAP = 0x80, 0x100      # flbsp.SURF_NODRAW / SURF_NOLIGHTMAP
+SURF_GLASS, CONTENTS_TRIGGER = 0x400000, 0x40000000           # engine qcommon/surfaceflags.h
 PAD = 4                                       # texels of edge repeat above / below each atlas slot (no seam bleed)
 
 
@@ -279,7 +281,24 @@ def emit(L, B, X, tdir, files, shader_lines, tga_bytes, surf_flags, spec):
         k = str(len(fr))
         rep["frames"][k] = rep["frames"].get(k, 0) + 1
         if ents:
-            B.models.append({"surfaces": [sid], "brushes": []})
+            # [bullet collision round 4, FIDELITY K1, bug-11851] a bullet steps a pane on the disc (xemu: the hit handler
+            # 0x6f6e0 steps it by its cdb id, 0x6f772 -> 0x40c00, then carries on). The stock func_window recipe
+            # (fgame/windows.cpp WindowSetup: SOLID_BSP on its own brushes): each pane model gets 2u glass slab brushes,
+            # contents CONTENTS_TRIGGER as the stock window's, with SURF_GLASS (the disc's surface 3 glass impact; the
+            # stock BulletAttack carries on through glass). The map makes the pane `claypidgeon` then `solid`: SOLID_BSP,
+            # so traces meet these brushes (a SOLID_BBOX clay pigeon is clipped as a temp box of its bounds and was never
+            # hit), entity contents CONTENTS_CLAYPIDGEON kept - RadiusDamage's no-sight-trace blast rule needs exactly
+            # that, and no player / AI / grenade / sight mask holds it. "bullet_slab": false = brushless as before
+            brs = []
+            if spec.get("bullet_slab", True):
+                gsh = B.shader("textures/common/fl_pane_glass", flbsp_SURF_NODRAW | flbsp_SURF_NOLIGHTMAP | SURF_GLASS,
+                               CONTENTS_TRIGGER)
+                for a, b, c in p["tris"]:
+                    bi = B.add_prism(gsh, P[a], P[b], P[c], 2.0, centered=True)
+                    if bi is not None:
+                        brs.append(bi)
+                rep["slabs"] = rep.get("slabs", 0) + len(brs)
+            B.models.append({"surfaces": [sid], "brushes": brs})
             # [hotfix 1.10.91] last in the entity lump (flbsp.late_entity): ahead of the set pieces they hid the jeep
             B.late_entity([("classname", "script_object"), ("model", "*%d" % len(B.models)),
                            ("targetname", "fl_pane_f%d" % len(fr))])

@@ -834,10 +834,19 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
             vote[surf][k] += area.get(m, 0.0)
         tdir = "textures/fl_%s_decals" % level
         sh = []
+        jobs = []
         for surf in sorted(vote):
             k = max(sorted(vote[surf]), key=lambda x: vote[surf][x])
-            if vote[surf][k] <= 0:
-                continue
+            if vote[surf][k] > 0:
+                jobs.append((surf, k))
+        # [bullet collision round 5, FIDELITY K4] fl_levels "shot_mark_surface" {material: surface}: a shot-mark material
+        # whose own impact class lost its family's vote (1_3 m5: class 10 Bullethole under rock's Divot_A) has its own
+        # surface on the collision (flconvert), and that surface's hole is the material's own disc decal
+        for m, ms in sorted(((spec or {}).get("shot_mark_surface") or {}).items()):
+            m = int(m)
+            if m in cls and ms not in vote:
+                jobs.append((ms, cls[m] if 0 <= cls[m] < len(table) else -1))
+        for surf, k in jobs:
             if k < 0:
                 lines.append("decal bhole_%s -" % surf)
                 log("flprops: decals %s -> none (disc impact class -1)" % surf)
