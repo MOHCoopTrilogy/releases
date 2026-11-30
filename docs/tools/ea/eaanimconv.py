@@ -439,7 +439,10 @@ DEATHS = {
 COVER = {
     "crouch_hide": ("87d7bf5f", "3a457e3f", True),          # CROUCH (low cover, ducked)
     "crouch_hide2aim": ("945c9772", "945c9772", False),     # crouch_hide_TO_crouch_aim_over
-    "crouch_aim": ("f1f20d6b", "f1f20d6b", True),           # CROUCH-OVER-FIRE-START hold (raised over the cover)
+    # [animgaps-2] CROUCH-OVER-FIRE-START picks one of two by ChooseFireAnim(): f1f20d6b is a 0.02 s pose whose hips
+    # face 90 deg off the rest of the over set (heading -118 vs 152 for hide2aim's end and every fire clip), aa21d88f
+    # (1.0 s) sits on them - the hold the transitions and fire clips join (was f1f20d6b: a 90 deg snap each way)
+    "crouch_aim": ("aa21d88f", "aa21d88f", True),           # CROUCH-OVER-FIRE-START hold (raised over the cover)
     "crouch_fire": ("955ecce3", "652fda80", False),         # CROUCH-OVER-FIRE-SINGLESHOT
     "crouch_aim2hide": ("e4ff7ccf", "e4ff7ccf", False),     # crouch_aim_over_TO_crouch_hide
     "crouch_peek": ("60e4e648", "397a6287", False),         # CROUCH-PEEK-OVER
@@ -457,6 +460,22 @@ COVER = {
     "stand_right2hide": ("8b07f10a", "8b07f10a", False),    # stand_aim_right_TO_stand_hide
     "stand_reload": ("9e630b2b", "d0403072", False),        # STAND-RELOAD
 }
+# [animgaps-2 2026-11-30] the corner PEEK (STAND-PEEK-LEFT / RIGHT and their transitions from / to STAND): a man at a
+# corner with no line to his enemy looks round it instead of stepping out to an empty aim (anim/ea_cover.scr corner,
+# level.ea_anim "cv2"). Same (smg, rifle, loop) layout; files cv2_* so an older pak (no cv2) keeps the old corner
+COVER2 = {
+    "stand_hide2peekleft": ("c5899a86", "c5899a86", False),     # stand_hide_TO_stand_peek_left (0.90 s)
+    "stand_peekleft": ("91fb82fb", "3aa690ff", False),          # STAND-PEEK-LEFT
+    "stand_peekleft2hide": ("2bafd3d7", "2bafd3d7", False),     # stand_peek_left_TO_stand_hide
+    "stand_hide2peekright": ("7fd19720", "7fd19720", False),    # stand_hide_TO_stand_peek_right (0.83 s)
+    "stand_peekright": ("c634e7a7", "ca8eb070", False),         # STAND-PEEK-RIGHT
+    "stand_peekright2hide": ("b5bdecc2", "b5bdecc2", False),    # stand_peek_right_TO_stand_hide
+}
+# [animgaps-2 2026-11-30] the transitions between cover poses move the pelvis 11-37u over the ground (the original's root
+# motion: each clip starts with its pelvis back on the root), while the holds and fire clips stand on the root: written
+# with that travel in the frame deltas (convert_chain), the man steps out with the clip and the next hold starts where
+# he stands (was: the travel in the pelvis channel, a 11-37u snap back at every hold). EA_COVER_TRAVEL=0 = the old way
+COVER_TRAVEL = os.environ.get("EA_COVER_TRAVEL", "1") == "1"
 COVER_GROUPS = {"mp40": 0, "thompson": 0, "rifle": 1}
 # shots per fire clip (frames at 30 fps, as the stock crate_shoot event blocks): NPC MP40 3 / PPSh 4 rounds, 0.1 s apart
 # (EnemyWeaponType fields dd5c06d9 / 50eb9816 [PROV]); the rifle one shot at the start
@@ -737,16 +756,19 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
     if os.environ.get("EA_COVER", "1") == "1":
         done = {}
         for grp, wi in COVER_GROUPS.items():
-            for what, (hs, hr, loop) in COVER.items():
+            for what, (hs, hr, loop) in list(COVER.items()) + [(k, v) for k, v in COVER2.items() if os.environ.get("EA_COVER2", "1") == "1"]:
                 h = int((hs, hr)[wi], 16)
                 if h not in bank.clips:
                     continue
                 key = (h, loop)
                 if key not in done:
-                    skc, _ = convert_clip(bank, bank.clip(h), skel, bones)
+                    if COVER_TRAVEL and "2" in what and not loop:
+                        skc, _ = convert_chain(bank, [(hs, hr)[wi]], skel, bones)
+                    else:
+                        skc, _ = convert_clip(bank, bank.clip(h), skel, bones)
                     if loop:
                         skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
-                    fn = "cv_%s" % (what if hs == hr else "%s_%s" % (what, ("smg", "rifle")[wi]))
+                    fn = ("cv2_%s" if what in COVER2 else "cv_%s") % (what if hs == hr else "%s_%s" % (what, ("smg", "rifle")[wi]))
                     files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
                     done[key] = fn
                 fn = done[key]
