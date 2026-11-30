@@ -202,7 +202,7 @@ def _ambience(disc, L, level, X, vgm, files, lines, ali, tmp, d, amb, log):
             with open(dst, "rb") as f:
                 files[rel] = f.read()
             fire = f"{pre}_fire"
-            ali.append(f'aliascache {fire} {rel} soundparms {row["volume"]:.2f} 0.0 1.0 0.0 256 2400 auto loaded maps "coop_fl"')
+            ali.append(f'aliascache {fire} {rel} soundparms {row["volume"]:.2f} 0.0 {_pitch_parms(row)} 256 2400 auto loaded maps "coop_fl"')
             lines.append(f'\tlevel.fl_fire_alias = "{fire}"')
             log("fire loop: set", sets_[0], "row", row, "stream", stream, f"{flaudio.wav_seconds(dst):.1f} s")
     nz = nf = 0
@@ -267,7 +267,7 @@ def _fakedoors(disc, L, level, X, vgm, files, lines, ali, tmp, d, fd, log):
                     rel = f"{sdir}fakedoor{len(snd) + 1}.wav"
                     files[rel] = flaudio.wav_mono(dst)
                     a_ = f"{pre}_fakedoor{len(snd) + 1}"
-                    ali.append(f'aliascache {a_} {rel} soundparms {row["volume"]:.2f} 0.0 1.0 0.0 160 1600 auto loaded maps "coop_fl"')
+                    ali.append(f'aliascache {a_} {rel} soundparms {row["volume"]:.2f} 0.0 {_pitch_parms(row)} 160 1600 auto loaded maps "coop_fl"')
                     snd[key] = a_
                 else:
                     snd[key] = ""
@@ -751,6 +751,22 @@ def _prop_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, psp, log):
             log("prop sound", ps["name"] + sfx, "set", sets_[0], "row", row, "entry", ent, "stream", stream, f"{flaudio.wav_seconds(dst):.2f} s")
         if not got:
             continue
+        # [sndround6] "tik_sound": {"tik": path, "alias": stock alias}: a converted prop tik (flprops, written before
+        # flpack) whose animation plays a stock alias on the client gets the disc's own row instead, the line reduced
+        # to "<alias> <channel>" so the row's volume / pitch range apply (1_1 tank_fire: the Panzer's cannon, set 519
+        # PLAYSOUND 59 from the weapon fire 0x98f40 for W30 / 31 / 32 / 44 held by a vehicle; cannon tik 'fire' anim)
+        ts = ps.get("tik_sound")
+        if ts:
+            tk = ts["tik"].replace("{level}", level)
+            if tk in files:
+                t = files[tk].decode("latin-1")
+                stock = re.escape(ts["alias"])
+                t2 = re.sub(r"(?im)^(\s*\S+\s+sound\s+)%s(\s+\S+).*$" % stock, lambda mm: mm.group(1) + alias + mm.group(2), t)
+                t2 = re.sub(r"(?im)(stopaliaschannel\s+)%s\b" % stock, lambda mm: mm.group(1) + alias, t2)
+                files[tk] = t2.encode("latin-1")
+                log("prop sound", ps["name"], "->", tk, "replaces", ts["alias"], "changed" if t2 != t else "NOT FOUND")
+            else:
+                log("prop sound", ps["name"], "tik", tk, "not built (prop off): the stock sound stays")
         lines.append(f'	level.fl_psnd["{ps["name"]}"] = "{alias}"')
         lines.append(f'	level.fl_psnd_len["{ps["name"]}"] = {first_len:.2f}')
 
