@@ -159,7 +159,9 @@ function Set-Converted($game, $ver) {
 function Move-Pending {
     $pd = Join-Path $GameHome "byo_pending"
     if (-not (Test-Path -LiteralPath $pd)) { return }
-    foreach ($f in @(Get-ChildItem -LiteralPath $pd -File -Filter "zzzz_*.pk3")) {
+    # [2026-11-30 bug-11783] "zzzz*" not "zzzz_*": the guns paks are zzzzzzzzzzzzzzzzzzzz_byo_guns_<game>.pk3 and never matched,
+    # so a re-convert left them in byo_pending forever and players kept the old disc guns
+    foreach ($f in @(Get-ChildItem -LiteralPath $pd -File -Filter "zzzz*.pk3")) {
         try {
             Move-Item -LiteralPath $f.FullName -Destination (Join-Path $GameHome $f.Name) -Force; Log "pending -> $($f.Name)"
             # [2026-11-11] the engine caches a map's path nodes in maps\<map>.pth under the home folder; one written for
