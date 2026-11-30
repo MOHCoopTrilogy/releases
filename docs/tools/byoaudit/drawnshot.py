@@ -32,8 +32,9 @@ Mismatches are grouped by the object: our blocking brush (its shader names its s
 
   python drawnshot.py <pk3> <map> <outdir> [--iso ISO] [--per 12] [--tol 12]
 Writes <outdir>/drawnshot.json {"rays", "mismatch_rays", "ours_blocks": [...], "ours_passes": [...]} and prints one
-line. EA maps (2026-11-30): --ea compares against the EA rule (ea_disc_shot_tris: every .cdb contact stops a bullet;
-type 0 per --ea-type0, undecoded). Opt-in, so the gate does not run it: without --ea an EA map writes rays 0.
+line. EA maps: compared against the EA rule (ea_disc_shot_tris: every .cdb contact stops a bullet; type 0 passes,
+settled in the emulator 2026-11-30, xea3). The default since bullet collision round 5 (1_11 world mismatch 0), so the
+absence gate covers EA; --no-ea = the old opt-out (an EA map writes rays 0).
 """
 import argparse
 import json
@@ -156,7 +157,8 @@ def main():
     ap.add_argument("--tol", type=float, default=12.0)
     ap.add_argument("--ea-iso", default=EA_ISO)
     ap.add_argument("--ea-type0", choices=("pass", "stop"), default="pass")
-    ap.add_argument("--ea", action="store_true", help="cover European Assault maps (not in the gate yet)")
+    ap.add_argument("--ea", action="store_true", default=True, help="cover European Assault maps (the default)")
+    ap.add_argument("--no-ea", dest="ea", action="store_false", help="skip European Assault maps (rays 0)")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
     t0 = time.time()
@@ -165,9 +167,8 @@ def main():
     ea = a.map.startswith("coop_ea_")
     iso = (a.ea_iso if ea else a.iso)
     if (ea and not a.ea) or not (ea or a.map.startswith("coop_fl_")) or not os.path.exists(iso):
-        # EA is opt-in (--ea) until the type-0 question is settled in the emulator: type 0 = stop would turn 19,345
-        # rays on 1_11 into mismatches (the converter's C1 build), type 0 = pass leaves 231 rays at 46 places
-        out["note"] = "not covered (EA: opt-in --ea, type 0 undecoded)" if ea else "not covered (no disc image)"
+        # EA: --no-ea opts out (type 0 = pass is settled, xea3; 1_11 world mismatch 0 since round 5, bug-11869)
+        out["note"] = "not covered (EA: --no-ea)" if ea else "not covered (no disc image)"
         json.dump(out, open(os.path.join(a.outdir, "drawnshot.json"), "w"), indent=1)
         print("drawnshot %s: not covered" % a.map)
         return

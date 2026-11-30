@@ -1660,6 +1660,30 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # 0.7.62 (EA, absence gate): the smart-object slabs 1u about the drawn surface as the .cdb slabs (0.7.61); 4u
     # slabs stood 2u proud of the drawn tombstones / gates / crates (22 step stops). EA_SOB_THICK=4 = the old slabs
     _sob_thk = float(os.environ.get("EA_SOB_THICK", "1")) if game == "ea" else 4.0
+    # bullet collision round 5 (EA, bug-11869): the slab lies BEHIND the drawn face, toward the object's inside, its
+    # front flush with what is drawn. Centred, it stood 0.5u proud: the disc's rounds that cleared the weapon crate's
+    # 0.75u rim (XP_Weapon_Crate_LRG, 350 -1271 -529) by 0.4u stopped on it (drawnshot --ea: the last 2 world rays).
+    # The face is turned to point away from the object's centre (the meshes are drawn cull none: winding says nothing).
+    # EA_SOB_FLUSH=0 = the old centred slabs
+    _sob_flush = game == "ea" and os.environ.get("EA_SOB_FLUSH", "1") != "0"
+
+    def sob_prisms(tris_):
+        if not _sob_flush:
+            return [B.add_prism(sobclip, *t, thickness=_sob_thk, centered=True) for t in tris_]
+        if not tris_:
+            return []
+        cen_ = [sum(v[k] for t in tris_ for v in t) / (3.0 * len(tris_)) for k in range(3)]
+        out_ = []
+        for a_, b_, c_ in tris_:
+            n_ = face_normal(a_, b_, c_)
+            if n_ is None:
+                out_.append(None)
+                continue
+            m_ = [(a_[k] + b_[k] + c_[k]) / 3.0 - cen_[k] for k in range(3)]
+            if sum(n_[k] * m_[k] for k in range(3)) < 0:
+                b_, c_ = c_, b_
+            out_.append(B.add_prism(sobclip, a_, b_, c_, thickness=_sob_thk, centered=False))
+        return out_
     _falling_sobs = set()
     if game == "ea" and sob_static:
         import easettle as _es
@@ -1717,8 +1741,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 if _columns(tw[k_], sobclip, depth=8.0, gap_off=(0.0, 0.0, 0.0)):
                     stats["sob_floor_gaps"] = stats.get("sob_floor_gaps", 0) + 1
             continue
-        for t in tw:
-            if B.add_prism(sobclip, *t, thickness=_sob_thk, centered=True) is not None:
+        for b_ in sob_prisms(tw):
+            if b_ is not None:
                 stats["sob_coll"] = stats.get("sob_coll", 0) + 1
     # ---- tree cards -> stock 3D trees (ea_modelmap.json "trees") ----
     # EA levels carry no navpoints: the AI walks the info_pathnodes laid below. A trunk box must not pinch a gap
@@ -1813,7 +1837,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             stats["sob_own_coll"] = stats.get("sob_own_coll", 0) + 1
             stats["sob_floor_gaps_" + sob] = len(bids)
         else:
-            bids = [b for b in (B.add_prism(sobclip, *t, thickness=_sob_thk, centered=True) for t in tri_world) if b is not None]
+            bids = [b for b in sob_prisms(tri_world) if b is not None]
         B.models.append({"surfaces": sids, "brushes": bids})
         kv = [("classname", "script_object"), ("model", "*%d" % len(B.models)),
               ("targetname", ("ea_sobD_" if sob.endswith(("_D", "_d")) else "ea_sob_") + rec.name)]
