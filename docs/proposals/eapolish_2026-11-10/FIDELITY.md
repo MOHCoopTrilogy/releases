@@ -615,3 +615,25 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   under the old sample (#82 alone is a hot, near-full-scale clip; the disc plays its layers at their volumes) - louder
   would mean louder than the disc's own sum. OK, or push past the sum? In game: the comm tower blast played
   sd_a1b4a38a_3.wav (stills\r8b_ea\t2\blast_*.jpg, qconsole.log there).
+
+## Bullets through drawn objects (agent "shotdrawn", 2026-11-30) - user: "correct any rails or objects that you should be able to shoot over"
+Rule decoded from the Frontline XBE: the projectile world-hit handler 0x6f6e0 (vtable 0x137448) takes the shot-through
+branch (0x6fb00, shot vtable +0x144) only for a collision material whose <l>_C.cdb record has flags bit 0 (accessor
+0xa9a30); material -1 (0x6fb0f, default impact) and every other material stop the shot. Bit 1 = volume. Drawn geometry
+has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (volumes); on 1_3: m1 (wrap), m5, m12
+(panes), m13, m16, m2 / m18 (volumes). Converter fl_levels "shot_rule": "disc" (flshot.py), audit byoaudit/drawnshot.py.
+- K1 window panes (1_1 m13, 1_3 m12): the disc's shot passes an intact pane (bit 0) after its hash link (+8 -> the pane
+  object's handler) and its surface sound (glass). Ours: pane collision is player + monster clip, bullets pass silently;
+  the pane script_objects are untouched (they still break on blasts only, as decided in r100). DEVIATION: no glass
+  impact sound / mark on the pane as the bullet passes; whether a bullet BREAKS a pane on the disc (the +0x84 handler) is
+  [PROV] - the r100 trace said explosions only. Needs an xemu shot at a pane to settle.
+- K2 rails, railings, posts, cards behind the original's wrap: the drawn-geometry collision flsheets builds there stops
+  players and AI only (1_3: 4901 tris, 1_1: see HISTORY). MATCHED (drawnshot 0 mismatched rays on 1_3).
+- K3 walls carved for MOHAA's bigger box (route widening, headroom, clip_cut): the cut pieces that stopped the disc's
+  shot come back as weapon clip (1_3: 3671 tris): bullets stop on the wall as on the disc; players and AI still pass the
+  widened gap. MATCHED.
+- K4 the disc's 1_3 m5 sheets (bit 0, impact class 10): the shot passes but the disc may still show its impact decal on
+  them; ours passes clean. DEVIATION [PROV].
+- K5 the AI's line of sight (0x95600) treats bit-0 AND material -1 as clear; the bullet does not (material -1 stops it).
+  The converter follows the bullet; AI sight in ours is the engine's own. Not changed.
+- Not covered: European Assault (1_11) - its collision is eacdb's own format; drawnshot reports "not covered".

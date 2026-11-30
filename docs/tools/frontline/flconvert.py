@@ -1436,7 +1436,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 _n = _cross3(*t_)
                 _fl = abs(_n[2]) / (math.sqrt(sum(x * x for x in _n)) or 1.0) > 0.7
             return B.shaders[clip_for(f_, _fl, i_ in aip_t_)][2] & (flbsp.CONTENTS_SOLID | 0x40000)
-        lost_ = flshot.lost(shot_src_, [t_ for i_, (t_, f_) in enumerate(zip(wound, wtags)) if _stops(i_, t_, f_)])
+        lost_ = flshot.lost(shot_src_, [t_ for i_, (t_, f_) in enumerate(zip(wound, wtags)) if _stops(i_, t_, f_)],
+                            drawn=rtris)
         nw_ = 0
         for (pa_, pb_, pc_), tg_ in lost_:
             if B.add_prism(clip_for(tg_, wclip=True), pa_, pb_, pc_, thickness=4.0, centered=True) is not None:

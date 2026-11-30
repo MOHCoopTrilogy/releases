@@ -101,9 +101,11 @@ def drawn_noshot(wound, wtags, solid_tris, tag_drawn, tag_noshot):
     return out, n
 
 
-def lost(shot_src, wound):
+def lost(shot_src, wound, drawn=None):
     """the disc's bullet-solid triangles (shot_src: [(tri, tag)]) that the final collision no longer covers: a sample
-    point farther than NEAR from every final triangle -> [(tri, tag)]"""
+    point farther than NEAR from every final triangle -> [(tri, tag)]. drawn: only those lying on DRAWN geometry (every
+    4-point sample within 2 * NEAR of a drawn triangle) - an invisible disc blocker our passes removed stays removed
+    (the absence gate's rule: no bullet stops in thin air; 1_1: 6 such pieces, 18 shotaudit rays)"""
     if not shot_src:
         return []
     final = set(wound)
@@ -111,4 +113,8 @@ def lost(shot_src, wound):
     if not cand:
         return []
     G = _Grid(list(wound))
-    return [(t, f) for t, f in cand if any(G.dist(p, NEAR) > NEAR for p in _samples(t))]
+    out = [(t, f) for t, f in cand if any(G.dist(p, NEAR) > NEAR for p in _samples(t))]
+    if drawn:
+        R = _Grid(list(drawn))
+        out = [(t, f) for t, f in out if all(R.dist(p, 2 * NEAR) <= 2 * NEAR for p in _samples(t, 1e9))]
+    return out
