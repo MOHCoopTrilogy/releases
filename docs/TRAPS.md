@@ -290,7 +290,7 @@ changes.
 |---|---|
 | Pak order main < mainta < maintt < mod pk3s, **LAST copy wins**; `*_co-op_hzm_mod_*` < `*_hd_fx*` | First-match extractors ship wrong values; bug-11544 |
 | `.dds` beats `.jpg`/`.tga` | `R_LoadImage` tries `.dds` **first** (compression on): a stock `.dds` beat 881 HD `.jpg`s. Compression off is no fix (~1400 `.dds`-only textures vanish): ship full-mip DXT `.dds` overrides or NEW names (`env/hzmhd/`). gl1 can't read DX10/BC7 hdmem `.dds`: parse DX10 (bug-2994). |
-| The engine tries `.jpg` **before** `.tga`; a **sprite's world size = stage-0 image width x `spritescale`** (`tr_sprite.c`) | Menu art. An upscaled sprite image draws a 4x particle unless its shader is re-emitted with `spritescale` /4 (`upscale_discstock.py`); the HD packs' oversized retail sprites are re-scaled the same way there (bug-11244, 11545) |
+| The engine tries `.jpg` **before** `.tga`; a **sprite's world size = stage-0 image width x `spritescale`** (`tr_sprite.c`) | Menu art. An upscaled sprite draws 4x unless re-emitted with `spritescale` /4 (`upscale_discstock.py`, HD packs too; bug-11244, 11545) |
 | Shader **NAME** overrides lose the reverse-concat race | Whole-**FILE** overrides win (filesystem dedupes by filename; coop pak mounts last; bug-921/525) |
 | `.tik` surface directives must match the `.skd`'s real surface names | else `TIKI_InitTiki` drops them (bug-1216) |
 | **A junction hides loose files from your tools** | `G:\mohaa-gl2\{main,mainta,maintt}` -> GOG: use `find -L` (bug-2336/2386). |
@@ -950,7 +950,9 @@ a step onto a >0.7 slope is undone. Prove it with the engine step code (dbfix `t
 ## T26 - BYO placement: collision is not what is drawn
 
 Roof collision and drawn roofs part by up to 40u; cut-out tree/wire cards carry collision (`fl_coll_drawn`). A
-collision-only picker put snipers in tree crowns (bug-11466): use `docs/tools/byoaudit/perchcheck.py` + a still.
+collision-only picker put snipers in tree crowns (bug-11466): use `byoaudit/perchcheck.py` + a still.
+
+**xemu rewrites its toml on exit**; edits near one emptied it 3x (bug-11856): run xemu only via `ref_xemu\xemu_safe_launch.sh`.
 
 ## T24 - A text fix applied per call site never holds: route the channel, then check the sink
 
