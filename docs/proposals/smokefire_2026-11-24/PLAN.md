@@ -1166,6 +1166,50 @@ the tall cut and lower alpha; a line-emitter variant for building fires is the n
     the verge the overlapping spots (6, -0.6 over 220 u) read as one large dark burnt area - maybe strong; tune
     CHAR_LIGHT / coop_fireCharMax on the user's look. Still open: the fs_corpses path in a capture.
 
+- **Rounds 61-69 (coordinator 2026-11-29: camera proof, object char, blast scorch, corpse).**
+  - **Structure PROVEN to be the camera (eag46-48).** xemu's eye (348 -1811 -467) found by landmarks (A-frame at 0.81 of
+    the 4:3 width, 0.39 of the height, rubble, house, moon): view yaw 8, fov 90 on 16:9 = xemu's ~60 deg vertical, the
+    4:3 centre crop is its frame; r_znear 48 cuts the settled roof slab the eye sits in. From there (xemu / replica at
+    tone gain 1.15): tongues per row 6.36 / 6.13, width 0.024 / -, fill 0.154 / 0.138, crisp 0.77 / 0.76, core 159 /
+    160, bright 219 / 222, flicker 0.066 / 0.067, aspect 0.69 / 0.63 - the "sheet vs bodies" was the side-on camera.
+    The same view showed the old gain 1.35 too hot (energy 1.31x): **r_hzmFireToneGain default 1.15** (smokefire-eng
+    63e09d20). Left by eye: the end-on left leg reads a little yellower at its core; the alpha-tested tree behind the
+    gable speckles (not fire). Media: `it67_gable_from_xemu_viewpoint_g115.mp4`, `it67_pair_xemu_vs_replica_same_view_g115.png`,
+    first take `it64_*`.
+  - **Blast scorch: NOT broken, nothing changed.** With real explosions (f1grenadeexplosion + explosioneffect grenade /
+    heavyshell; a `*_base` tik spawned alone draws nothing) the shipped pak already leaves both scorches
+    (`it68_blast_scorch_before_after_6000.jpg`: before = shipped, after = `randvel`, the same marks). The blast scorch
+    comes through a path that does not need the carrier to fall; the 39-file edit was reverted. (The burnt-ground
+    decal's own carrier did need alpha 1 - round 54 - and the fall is kept.)
+  - **Object char (smokefire-eng 35c85792, char pass v2).** Horizontal falloff around the spot, strongest at the base
+    (fades over 160 u of height), upright faces full strength, flat ground 35 % (it has the burnt decal); overlapping
+    spots MERGE (radius grows to at most 1.6x, strongest strength) instead of multiplying. m6l2b
+    `it69_object_char_before_burning_after.jpg`: the crate, the cart, the ammo crate and the bench next to a large fire
+    come out scorch-dark, the ground shows the ragged burnt patch, no black blob, no whitened trunks. Verge retake:
+    `it69_spread_verge_char_v2.mp4`: no more near-black field where the grass fires overlapped - now the burnt grass reads only faintly (ground 35 %, the small grass decals are hard to see at 500 u); tune upward on the user's look if wanted (gen_eafire_tiks CHAR_LIGHT, the shader's 0.35).
+  - **Dead body in a spread fire:** **captured** (fs47, `it69_corpse_catches_in_spread_fire.jpg`): a German killed by a non-fire hit (dev `coop_fireIgniteAIKill 1`), the fire lit beside him spreads, 16 s later `FIRESPREAD corpse 825 in 1` -> `BURN corpse ent 825`: the body takes burning.scr's flames, char skin and smoulder. Fix on the way: the catch radius is a body-length beyond the damage radius (m 110, l 160 u; the fire had landed 128 u from the body). Dead actors were always in the sweep - the round 63 miss was distance.
+
+### Ship list for v1.10.93 (coordinator 2026-11-29)
+**Nothing of the fire work is in the mod tree's shipped paks or deployed today.** What .93 could take, as a set (the
+paks depend on the engine; shipping one without the other draws the old look or ignores the new lines):
+- **Engine, smokefire-eng (client only: renderer_opengl2 + cgame), merges clean with volsmoke-eng:** fire mask
+  (`r_hzmFireMask 1`), fire tone 2 (`r_hzmFireTone 2`, `r_hzmFireToneGain 1.15`), day darkening (`cg_hzmFireDarken -1`,
+  `cg_hzmFireDarkenK 0.5`), convfx extensions (`cg_hzmConvFxAll 1`, entityaxis / pulse / cluster), flipbook cross-fade and
+  random phase (`r_hzmFlipBlend 1`, `r_hzmFlipRandPhase 1`), burnt-ground marks (`coop_charTime 300`, `coop_charMax 24`),
+  char pass (`r_hzmCharLight 1`, `r_hzmCharGain 1`). Needs the merged (volsmoke + smokefire) build like the sfvs test
+  build, and the exe / game / cgame / renderer set deployed together per TRAPS T10.
+- **coop_fx pak with layers p1 + fire** (`gen_fx_pak.py build --layer p1 --layer fire` into the mod tree): the replica on
+  every fire type (46 tiks), the stock / mesh / finale overrides, the burnt-ground decals. Not yet built into the mod tree.
+- **Converters (ship with the engine + an HZMCONV_VERSION bump, then re-convert):** EA 0.7.67 fire mask + U11b
+  compensation; Frontline flpfx fire mask (FIDELITY S19).
+- **STAYS STAGED: fire spread** (proto/coop_mod/firespread.scr, firespread_breaks.scr, wind.scr). The 6b route checks
+  (maptest walk of every required route with spread forced on, escorts, no blocked objective) have NOT run, so per the
+  coordinator's rule it does not ship, not even visual-only. When it does: `coop_fireSpread 1` (visual), coop_fireSpreadMax
+  10, coop_fireSpreadTotal 120, coop_fireSpreadDisc 0, coop_fireSpreadMapFires 1, coop_fireChar 1, coop_fireCharMax 6;
+  hooks in main.scr (wind + firespread init) and fxwreck.scr (source) as fs_testpak.py applies them.
+- Not decided by me: whether .93 takes the engine + paks at all (it is a large visual change the user has seen only in
+  clips); the user's install also needs the matching exe (T10).
+
 ## 7. Texture sourcing and licences
 
 - **Default: our own renders.** Blender (GPL; outputs are ours) Mantaflow smoke/fire + Cycles volume, and the fx_1025
