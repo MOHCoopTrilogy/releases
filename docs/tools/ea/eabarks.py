@@ -2,9 +2,13 @@
 
 DEFAULT.XBE builds every AI dialogue alias as "<voice>_<code>" (AIDialogue 0x2d880 -> sound event 0x145360; name table
 at 0x31d060..0x31d2a0 in the memory image): voices UK_OFC UK_SGT GE_OFC RU_OFC RU_PAR RU_PARF UK_ROD GE_NEM US_OFC US_SGT
-(the soldier's VoiceType crc at +0x2750 -> index 0..9), codes in table order (the event index the AI passes is 35 - the
-position below: 0x17963 passes 22 = EKLD on a kill, 0x342d0 27 = GRN, 0xfbc99 0 / 1 = HITS / DETH on damage / death,
-0x124f3d 35 = SquadFormUp, 0x1284b8 32 = RALY). Each alias is CRC32(name) in SOUND/Audio.ubr; its records are the
+(the soldier's VoiceType crc at +0x2750 -> index 0..9), codes in table order (the event index the AI passes points into
+the code table at 0x377048: 0 HITS, 1 DETH ... 32 RALY, 33 an EMPTY name, 34 SquadForward, 35 SquadHoldCover,
+36 SquadFormUp - so index = 35 - position below for RALY .. HITS and 36 - position for the Squad* three. Senders:
+0x17963 22 = EKLD on a kill, 0x342d0 27 = GRN, 0xfbc99 0 / 1 = HITS / DETH on damage / death, 0x124f3d 35 =
+SquadHoldCover, 0x1250dd 36 = SquadFormUp, 0x1284b8 32 = RALY inside the ADRENALINE start 0x1282d0 (the squad's rally
+cry; the mod has no adrenaline mode, user 2026-11-30), tactic steps 0x2c6a0 (0x2f370 8 = YCHG with the melee_start
+animation: the melee charge yell; 0x2f400 21 = RLOD; 0x2fbe0 10 = MCRS; 0x2f58c 14 = FITH). Each alias is CRC32(name) in SOUND/Audio.ubr; its records are the
 takes (a random one per play), streamed (str.ast, speech) or banked (scr.abk / L*.abk, grunts and death cries).
 
 No level record names these events (exact audit gap 1 / 3: 'engine / AI driven'), so every take of every voice x code
@@ -36,6 +40,38 @@ SURF = ["", "_Snow"]      # the snow village; the _WoodSolid takes need a floor-
 # LAYERS played together (two samples, each twice: 100 % falloff 90 and 65 % falloff 0) -> one pre-mixed take.
 PLAYER_LAYERED = {"PLEV24_HitFlash": 0x888c6f7a}
 BANKFILE = {0x40000000: "scr.abk", 1: "L1.abk", 2: "L2.abk", 4: "L3.abk", 8: "L4.abk", 16: "L5.abk", 32: "L6.abk"}
+# [sndround8b] the ONE voice switch of AIDialogue (DEFAULT.XBE 0x2d969): VoiceType crc -> name-table index. It has nine
+# cases; RU_PARF (6241d598) has none, so a soldier with that VoiceType bails out ("AID: No VoiceType specified for this
+# soldier", 0x300ffc) and never says an AIDialogue line - barks, grunts and death cry alike. The soldier's VoiceType is
+# copied from its character definition only (0xe9c69 <- def +0x38, field 22be35b1 "VoiceType" parsed at 0xe919a; the
+# constructor 0xfa394 zeroes it; no other writer), so the voice is a property of the character, read below.
+VOICE_SWITCH = {0x63fc7c1f: "UK_OFC", 0xec08928d: "UK_SGT", 0x92d261ee: "GE_OFC", 0xa1296544: "RU_OFC",
+                0x93a2373c: "RU_PAR", 0x38a462d6: "UK_ROD", 0x5f85751d: "GE_NEM", 0x336ca05c: "US_OFC",
+                0xbc984ece: "US_SGT"}
+CHUNK_CHARDEF = 0xddb802c6
+FIELD_VOICETYPE = 0x22be35b1
+
+
+def char_voices(stream, names):
+    """{character name: voice name, or "" when the XBE's switch has no case for its VoiceType (silent)} from the
+    level stream's character definitions (chunk ddb802c6: field 22be35b1, type 7, 4 bytes = the voice name's crc32;
+    the definition is the one whose words carry crc32(character name))"""
+    import eachar
+    want = {crc(n): n for n in names if n}
+    key = struct.pack("<III", FIELD_VOICETYPE, 7, 4)
+    out = {}
+    for p, cid, typ, sz in eachar._chunks(stream):
+        if typ != CHUNK_CHARDEF:
+            continue
+        o = stream.find(key, p, p + sz)
+        if o < 0:
+            continue
+        vt = struct.unpack_from("<I", stream, o + 12)[0]
+        for q in range(p, p + sz - 3, 4):
+            n = want.get(struct.unpack_from("<I", stream, q)[0])
+            if n:
+                out[n] = VOICE_SWITCH.get(vt, "")
+    return out
 
 
 def crc(s):
@@ -67,11 +103,23 @@ def _mono(path):
     return pcm.tobytes(), rate
 
 
-def build(L, level, vgm, files, lines, log=print):
+def build(L, level, vgm, files, lines, log=print, db=None):
     if os.environ.get("EA_BARKS", "1") == "0" or not vgm:
         return 0
     import eadiscsfx
     import eavoice
+    reach = None      # the voices a soldier of this level can speak with (None = not read: every pool)
+    if db is not None and os.environ.get("EA_BARK_VOICE", "1") != "0":
+        try:
+            chars = {(r.npc()["character"] or "").replace("\\", "/").split("/")[-1].rsplit(".", 1)[0]
+                     for r in db.of("NPCSpawnPoint")}
+            cv = char_voices(L.disc.read(f"DATA/{level.split('_')[0]}/{level}/LEVEL_A.STR"), chars)
+            for n, v in sorted(cv.items()):
+                lines.append(f'\tlevel.ea_chr_voice["{n}"] = "{v}"')
+            log("eabarks: character voices", cv)
+            reach = {v for v in cv.values() if v}
+        except Exception as e:
+            log("eabarks: character voices not read", e)
     d = f"DATA/{level.split('_')[0]}/{level}/SOUND/"
     try:
         ubr = L.disc.read(d + "Audio.ubr")
@@ -131,6 +179,14 @@ def build(L, level, vgm, files, lines, log=print):
     ali, n_pool, n_take = [], 0, 0
     try:
         for name in names():
+            # [sndround8b] a voice no character of the level has (RU_OFC, RU_PARF, GE_NEM on 1_11) is never spoken
+            vo = next((v for v in VOICES if name.startswith(v + "_")), None)
+            if reach is not None and vo and vo not in reach:
+                continue
+            # RALY is sent only by the adrenaline start (0x1284b8 in 0x1282d0): the mod has no adrenaline mode
+            # (user 2026-11-30, as the adrenaline line str.ast 185), so it is not converted (EA_BARK_RALY=1 keeps it)
+            if vo and name.endswith("_RALY") and os.environ.get("EA_BARK_RALY", "0") != "1":
+                continue
             recs = ev.get(crc(name))
             if not recs:
                 continue
@@ -170,6 +226,11 @@ def build(L, level, vgm, files, lines, log=print):
                 n_take += 1
             lines.append(f'\tlevel.ea_bark["{name}"] = "{stem}"')
             lines.append(f'\tlevel.ea_bark_n["{name}"] = {len(outs)}')
+            # [sndround8b] the record's Probability (field 32b69800): the sound player rolls 0..99 against it on every
+            # play (0x1acadc: rand(0, 100) vs the value; <= 0 reads as 100, 0x1ac0b2) - the original's bark chance
+            pr = max(r["prob"] if 0 < r["prob"] <= 100 else 100 for (_t, r) in outs)
+            if pr < 100:
+                lines.append(f'\tlevel.ea_bark_p["{name}"] = {pr}')
             n_pool += 1
     finally:
         pass      # the temp folder (banks, takes) is removed after the player pools below

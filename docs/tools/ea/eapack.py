@@ -937,7 +937,7 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     # [sndround8] the AI's own speech barks and grunt / death banks, by the XBE's "<voice>_<code>" names (eabarks.py,
     # exact-audit gaps 1 / 3; the map hands them to coop_mod/aivoice.scr situations, FIDELITY C89)
     import eabarks
-    vm["barks"] = eabarks.build(L, level, vgm, files, lines, log) if vgm else 0
+    vm["barks"] = eabarks.build(L, level, vgm, files, lines, log, db=db) if vgm else 0
     # [bloommix 2026-11-15] the original's bloom door strips, mixer-snapshot boxes and interior volumes (eazones.py,
     # read by coop_mod/zonefx.scr): level.coop_zn_*
     import eazones
