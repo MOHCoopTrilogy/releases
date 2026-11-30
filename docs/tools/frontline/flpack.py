@@ -240,11 +240,14 @@ def _fakedoors(disc, L, level, X, vgm, files, lines, ali, tmp, d, fd, log):
     if not any(fd["cls"] in e["strs"] for e in ents):
         log("fake doors: no", fd["cls"], "record - the volumes are dead")
         return
-    som = L.files.get(fd["som"], b"")
-    abk = disc.read(d + fd["bank"])
+    # [trigrec 2026-11-30] "sound": null = the map plays the rattle through its own prop_sounds alias (1_3, audio13)
+    som = L.files.get(fd["som"], b"") if fd.get("sound") is not None else b""
+    abk = b""
     bnk_path = os.path.join(tmp, "fdoor.bnk")
-    with open(bnk_path, "wb") as f:
-        f.write(abk[abk.find(b"BNKl"):])
+    if som:
+        abk = disc.read(d + fd["bank"])
+        with open(bnk_path, "wb") as f:
+            f.write(abk[abk.find(b"BNKl"):])
     snd, n = {}, 0
     for e in ents:
         if fd["msg"] not in _slots(e, 4):
@@ -254,7 +257,7 @@ def _fakedoors(disc, L, level, X, vgm, files, lines, ali, tmp, d, fd, log):
             continue
         sets_ = [x & 0xFFFF for x in flscene.words(e)[13:] if x >> 16 == 11]
         alias = ""
-        row = flaudio.som_sound(som, sets_[0], fd["sound"]) if sets_ else None
+        row = flaudio.som_sound(som, sets_[0], fd["sound"]) if sets_ and som else None
         if row:
             key = (row["code"], row["first"])
             if key not in snd:
@@ -277,6 +280,12 @@ def _fakedoors(disc, L, level, X, vgm, files, lines, ali, tmp, d, fd, log):
         lines.append(f'\tlevel.fl_fdoor_zhi[{n}] = {v["zhi"] * X.s:.0f}')
         lines.append(f'\tlevel.fl_fdoor_snd[{n}] = "{alias}"')
         lines.append(f'\tlevel.fl_fdoor_rec[{n}] = {e["i"]}')
+        if v["shape"] == 2:
+            # [trigrec 2026-11-30] a turned box (1_3's 35 volumes): half extents along its own axes (flscene.volume)
+            lines.append(f'\tlevel.fl_fdoor_hx[{n}] = {v["hx"] * X.s:.0f}')
+            lines.append(f'\tlevel.fl_fdoor_hy[{n}] = {v["hy"] * X.s:.0f}')
+            for nm_, r_ in (("ax", v["rows"][0]), ("ay", v["rows"][1])):
+                lines.append(f'\tlevel.fl_fdoor_{nm_}[{n}] = ( {r_[0]:.4f} {r_[1] * X.m:.4f} {r_[2]:.4f} )')
     lines.append(f"\tlevel.fl_fdoor_n = {n}")
     lines.append(f"\tlevel.fl_fdoor_rearm = {fd['rearm_ticks'] / 60.0:.3f}")
     log("fake doors:", n, "volumes,", len([a for a in snd.values() if a]), "sound(s)")
@@ -1441,6 +1450,49 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             lines.append(f'\tlevel.fl_trig_send[{nt}][{j}] = {g}')
         lines.append(f'\tlevel.fl_trig_nsend[{nt}] = {len(sends)}')
     lines.append(f"\tlevel.fl_trig_n = {nt}")
+    # [trigrec 2026-11-30] the trigger volumes the fl_trig table cannot carry (their messages go to a squad, partner or
+    # objective link, or to the object that walks in, not to a cat-1 group): the records fl_levels.json "trig_records"
+    # names with the map thread that acts on them (coop_fl_tg.scr). Per record: its slot
+    # messages (0 player enters, 1 player leaves, 2 object enters, 3 object leaves, 4 used) and its links; the volume
+    # is level.fl_vol_*[rec] above
+    tgr = {int(k): v for k, v in sp.get("trig_records", {}).items()}
+    ntg = 0
+    for e in L.entities():
+        if flscene.kind(e) != 1 or e["i"] not in tgr or not flscene.volume(e):
+            continue
+        ntg += 1
+        q = X(e["pos"])
+        lines.append(f'\tlevel.fl_tg_rec[{ntg}] = {e["i"]}')
+        lines.append(f'\tlevel.fl_tg[{ntg}] = ( {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} )')
+        lines.append(f'\tlevel.fl_tg_how[{ntg}] = "{tgr[e["i"]]}"')
+        for s_ in range(5):
+            ms_ = _slots(e, s_)
+            for j, m_ in enumerate(ms_, 1):
+                lines.append(f'\tlevel.fl_tg_m[{ntg}][{s_}][{j}] = {m_}')
+            lines.append(f'\tlevel.fl_tg_mn[{ntg}][{s_}] = {len(ms_)}')
+        for j, (c_, i_) in enumerate(flscene.links(e), 1):
+            lines.append(f'\tlevel.fl_tg_link[{ntg}][{j}] = "{c_}:{i_}"')
+    lines.append(f"\tlevel.fl_tg_n = {ntg}")
+    # [trigrec 2026-11-30] PhantomExplosion (1_3, 13 records; lst13 PhantomExplosion.lst): on its event 44 it waits
+    # attr 2 ticks (s16 @0x38) and calls CREATEEXPLOSION by its size attr 22 (u8 @0x70): 0 = 0.3 m / 5, 1 = 1 / 10,
+    # 2 = 3 / 20, 3 = 7 / 40, else 10 / 80 - no effect or sound of its own. Each shares one cat-4 link with a supply
+    # truck and its charge: the truck's blast sets it off (the map's fl_tblast13, by the link id)
+    nph = 0
+    for e in L.entities():
+        if "PhantomExplosion" not in e["strs"]:
+            continue
+        r_ = e["raw"]
+        if len(r_) < 0x71:
+            continue
+        nph += 1
+        q = X(e["pos"])
+        g4 = [i_ for c_, i_ in flscene.links(e) if c_ == 4]
+        lines.append(f'\tlevel.fl_ph_rec[{nph}] = {e["i"]}')
+        lines.append(f'\tlevel.fl_ph[{nph}] = ( {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} )')
+        lines.append(f'\tlevel.fl_ph_grp[{nph}] = {g4[0] if g4 else 0}')
+        lines.append(f'\tlevel.fl_ph_ticks[{nph}] = {struct.unpack_from("<h", r_, 0x38)[0]}')
+        lines.append(f'\tlevel.fl_ph_size[{nph}] = {r_[0x70]}')
+    lines.append(f"\tlevel.fl_ph_n = {nph}")
     # [flfix2 round 9] named disc records (fl_levels.json "marks"): spot and radius (a trigger's, in units)
     recs_m = {e.get("i"): e for e in L.entities()}
     for mk_, ri_ in sorted(sp.get("marks", {}).items()):
