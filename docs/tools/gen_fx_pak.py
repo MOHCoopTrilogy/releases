@@ -41,6 +41,14 @@ LAYERS = [a.split("=", 1)[1] if a.startswith("--layer=") else None for a in sys.
 LAYERS = [x for x in LAYERS if x] + [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--layer"]
 if LAYERS:
     STAGE = r"H:/hzm_work/smokefire/paks/%s/zzzzzzzzzzzzz_coop_fx.pk3" % "_".join(LAYERS)
+# [v1.10.93, user 2026-11-29 "Ship with .93"] layers p1 (soft-edge sprites, cfx textures) and fire (the EA fire replica
+# on every fire type + burnt-ground char decals) are SIGNED OFF: they are part of the mod-tree pak and of its build.ps1
+# check, and ride along under every staging build. p2 (HLL blasts / wreck columns) stays staged (no look sign-off).
+SHIP_LAYERS = ["p1", "fire"]
+LAYERS = SHIP_LAYERS + [l for l in LAYERS if l not in SHIP_LAYERS]
+STAGE_LAYERS = [l for l in LAYERS if l not in SHIP_LAYERS]
+if not STAGE_LAYERS:
+    STAGE = None
 if STAGE:
     PAK = STAGE
 STAMP = (2026, 11, 24, 0, 0, 0)
