@@ -1054,6 +1054,11 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
   the pane script_objects are untouched (they still break on blasts only, as decided in r100). DEVIATION: no glass
   impact sound / mark on the pane as the bullet passes; whether a bullet BREAKS a pane on the disc (the +0x84 handler) is
   [PROV] - the r100 trace said explosions only. Needs an xemu shot at a pane to settle.
+  [shotdrawn2 2026-11-30, static, XBE 0x6fa15..0x6fb00] order in the hit handler for a shot: (1) the record's hash link
+  (+8) -> object lookup 0x494b0 -> its +0x84 handler with the hit point (every shot hit, any material); (2) the impact
+  decal 0x45500 (manager 0x19a3e8) when the impact class (+2) is not -1; (3) the surface (+4) onto the shot (0x80420);
+  (4) bit 0 -> carry on. The panes' impact class is -1 on both levels: NO mark on a pane on the disc either (MATCHED
+  for the mark). Open: the glass effect / sound and break of (1) - still the xemu shot.
 - K2 rails, railings, posts, cards behind the original's wrap: the drawn-geometry collision flsheets builds there stops
   players and AI only (1_3: 4901 tris, 1_1: see HISTORY). MATCHED (drawnshot 0 mismatched rays on 1_3).
 - K3 walls carved for MOHAA's bigger box (route widening, headroom, clip_cut): the cut pieces that stopped the disc's
@@ -1061,6 +1066,16 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
   widened gap. MATCHED.
 - K4 the disc's 1_3 m5 sheets (bit 0, impact class 10): the shot passes but the disc may still show its impact decal on
   them; ours passes clean. DEVIATION [PROV].
+  [shotdrawn2 2026-11-30, static] DECODED, no longer PROV: the decal call (2) above comes BEFORE the bit-0 carry-on and
+  does not test bit 0, so the disc leaves impact class 10 on an m5 sheet and the shot carries on (1_1 m13 / 1_3 m12
+  panes: class -1, no mark). Ours: the m5 sheets are player + monster clip, MOHAA's bullet never touches them, so no
+  mark. DEVIATION, open: porting it needs a game.dll bullet-trace change (a surface that records an impact and lets the
+  shot continue) - an engine decision, not a converter one. xemu not run.
 - K5 the AI's line of sight (0x95600) treats bit-0 AND material -1 as clear; the bullet does not (material -1 stops it).
   The converter follows the bullet; AI sight in ours is the engine's own. Not changed.
 - Not covered: European Assault (1_11) - its collision is eacdb's own format; drawnshot reports "not covered".
+  [shotdrawn2] drawnshot --ea covers it (opt-in, not in the gate): see the EA FIDELITY C1 note.
+- K6 Sealed Orders clip_noshot stays true (coordinator rule: 'all' only if dshot, shot and step stay clean). 'all' tested
+  2026-11-30: shot 260 -> 339 failed rays (17 new brushes: the floor-like m3 wrap sheets 'all' keeps solid), dshot 10 ->
+  95, step unchanged. DEVIATION kept: one top-byte m3 wrap sheet (6188 -2908 -141) stops 1 ray the disc lets through
+  (waived in absence_waivers.json).
