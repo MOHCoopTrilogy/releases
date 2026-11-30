@@ -1064,6 +1064,20 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
   decal 0x45500 (manager 0x19a3e8) when the impact class (+2) is not -1; (3) the surface (+4) onto the shot (0x80420);
   (4) bit 0 -> carry on. The panes' impact class is -1 on both levels: NO mark on a pane on the disc either (MATCHED
   for the mark). Open: the glass effect / sound and break of (1) - still the xemu shot.
+  [shotdrawn3 2026-11-30, LIVE xemu bp log, H:/hzm_work/decodeaudit/shotdrawn3/xfl + xfl2, tools/fllog.py] SETTLED: a
+  BULLET BREAKS A PANE on the disc. Before (1)-(4) the handler walks the level's pane list (this +0x50) for the pane whose
+  id = the cdb word's bits 11-21 (1_1 window 6448..6505 -3594: ids 54 / 55 ...; 1_3 pane id 27) and, unless it is fully
+  broken (0x40ce0), steps it one frame (0x6f772 -> 0x40c00, logged PANESTEP on each of the first two pistol hits), then
+  (1) the +0x84 call (handler 0x47530: a generic position set, same for the floor - not the break), (3) surface 3 (the
+  glass impact, as K1 said), (4) carry on. A FULLY broken pane takes 0x6fb92: straight carry-on, no surface, no noise.
+  Stills: 1_1 pane *56 intact -> holed -> fully holed over 4 shots (xfl2/p56_sheet.jpg), pane *55 (xfl/pane11_full.png).
+  The r100 "3 pistol shots, no break" capture (ref_xemu/so_fx/glass/aimed_zoom.png) hit the mullion (its own note: a
+  speck on the lower frame), not the glass. PORTED (mod maps/coop_fl_1_1.scr + coop_fl_1_3.scr fl_pane_watch): bullet /
+  fast_bullet / shotgun dropped from the panes' immune list - the pane is a clay pigeon, the stock bullet trace
+  (MASK_SHOT_TRIG) meets its box, damages it (one frame per hit, as the disc) and carries on through CONTENTS_CLAYPIDGEON;
+  a fully broken pane goes notsolid (the 0x6fb92 clean pass). DEVIATIONS kept: (a) our intact-pane hit shows MOHAA's
+  default impact on a clay-pigeon box, not the disc's surface-3 glass impact; (b) AI rounds break panes too - as on the
+  disc (the handler serves every shot).
 - K2 rails, railings, posts, cards behind the original's wrap: the drawn-geometry collision flsheets builds there stops
   players and AI only (1_3: 4901 tris, 1_1: see HISTORY). MATCHED (drawnshot 0 mismatched rays on 1_3).
 - K3 walls carved for MOHAA's bigger box (route widening, headroom, clip_cut): the cut pieces that stopped the disc's
@@ -1081,6 +1095,11 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
   surface (fl_coll_m5s_mark, 173 brushes, rock -> stone hole). Gated by the level data; stock maps unchanged. Audits
   unchanged (shot 35 / dshot 0 / step 111@48, all waived). [PROV] whether the mark shows: a decal projects onto drawn
   surfaces, so on a sheet with nothing drawn behind it only the impact effect and sound appear - in-game check pending.
+  [shotdrawn3 2026-11-30, LIVE xemu] CONFIRMED on the disc: a pistol round at the m5 sheet (-61.03 -144.59 -2.40 disc m,
+  the shed window by the fl13_start yard) logs ENTRY mat 5 -> DECAL -> SURF 2 -> CARRY ON, then stops on the mat-3 wall
+  4 m behind (DECAL, stop). That m5 sheet is the shed's drawn window glass; the disc's class-10 mark is a small
+  cracked-glass star on it (xfl2/m5_full.png). DEVIATION: our mark is MOHAA's stone hole (m5 step surface rock) - the
+  disc's class-10 decal sprite is not decoded / converted.
 - K5 the AI's line of sight (0x95600) treats bit-0 AND material -1 as clear; the bullet does not (material -1 stops it).
   The converter follows the bullet; AI sight in ours is the engine's own. Not changed.
 - Not covered: European Assault (1_11) - its collision is eacdb's own format; drawnshot reports "not covered".
