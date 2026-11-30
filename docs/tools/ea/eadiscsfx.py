@@ -67,6 +67,14 @@ TARGETS = [
     ("tank_snd_run", ["Veh_Panzer_IV_Move_LP"], "loop"),
     ("tank_snd_move", ["Veh_Panzer_IV_Turret_Traverse_LP"], "loop"),   # the turret's traverse loop (stock veh_tank_turret1)
 ]
+# [sndround8b] the AI's own gun fire: WpnFire_NPC_<gun> (DEFAULT.XBE sprintf "WpnFire_%s", NPC name table; names2.json),
+# pre-mixed like the impacts into new stems that the converter's AI-only gun copies (eapack._ai_guns) then name in place
+# of the stock alias (npc_fire_retarget); the stock alias's mix level. The held-loop / tail pair WpnFire_NPC_MP40_LP /
+# _END is not used: a MOHAA AI fires one 'fire' frame per shot, which is the single-shot event (FIDELITY C100)
+NPC_FIRE = [("ea_npcfire_mp40", ["WpnFire_NPC_MP40"], "mix", "mp40_snd_fire"),
+            ("ea_npcfire_ppsh", ["WpnFire_NPC_PPSH"], "mix", "ppsh41_snd_fire"),
+            ("ea_npcfire_gewehr", ["WpnFire_NPC_Gewehr"], "mix", "gewehr43_snd_fire")]
+PARMS_FROM = {t[0]: t[3] for t in NPC_FIRE}
 NVAR = {"step": 8, "mix": 6}
 FIELDS = {"alias": 0x20ad4490, "bank": 0x7fff5f24, "idx": 0xbc1069ff, "set": 0xeec5bfe7, "layer": 0xc016bada,
           "prob": 0x32b69800, "vmin": "Volume Min", "vmax": "Volume Max", "pmin": "Pitch Min", "pmax": "Pitch Max",
@@ -188,14 +196,15 @@ def build(L, level, vgm, files, bridge, log=print):
 
     lines, done = [], set()
     try:
-        for stem, cands, kind in TARGETS:
+        _npc = [] if os.environ.get("EA_NPC_FIRE", "1") == "0" else [t[:3] for t in NPC_FIRE]
+        for stem, cands, kind in TARGETS + _npc:
             name = next((c for c in cands if crc(c) in ev), None)
             if not name:
                 log("eadiscsfx: no disc event for", stem, cands)
                 continue
             sets = _layers(ev[crc(name)])
             first = sets[sorted(sets)[0]][sorted(sets[sorted(sets)[0]])[0]][0]
-            vol, vrnd, chan = _stock_parms(bridge, stem)
+            vol, vrnd, chan = _stock_parms(bridge, PARMS_FROM.get(stem, stem))
             pm = (first["pmin"] + first["pmax"]) / 2.0 / 4096.0
             spread = (first["pmax"] - first["pmin"]) / 4096.0 / max(pm, 1e-3)
             mind = max(16, int(first["fstart"] * 48))
@@ -269,6 +278,25 @@ def build(L, level, vgm, files, bridge, log=print):
         files[f"ubersound/ea_{level}_sfx.scr"] = ("// GENERATED on this PC by the European Assault converter from the "
                                                   "player's own disc (eadiscsfx.py)\n" + "\n".join(lines) + "\n").encode()
     return done
+
+
+def npc_fire_retarget(files, level, done, log=print):
+    """the AI-only gun copies (models/weapons/coop_ea<lvl>_*.tik) play the disc's NPC fire pool built above instead of
+    the stock alias - only for a pool that was built"""
+    import re
+    pre = "models/weapons/coop_ea%s_" % level.replace("_", "")
+    n = 0
+    for rel in [k for k in files if k.startswith(pre) and k.endswith(".tik")]:
+        t = files[rel].decode("latin-1")
+        t0 = t
+        for stem, _c, _k, stock in NPC_FIRE:
+            if stem in done:
+                t = re.sub(r"(?i)(\bsound\s+)%s\b" % re.escape(stock), lambda m, s_=stem: m.group(1) + s_, t)
+        if t != t0:
+            files[rel] = t.encode("latin-1")
+            n += 1
+    log("eadiscsfx: AI gun copies on the disc's NPC fire:", n)
+    return n
 
 
 def drop_pools(bridge, stems):

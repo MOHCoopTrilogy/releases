@@ -1039,6 +1039,7 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
         # loops replace those stock pools (eadiscsfx.py); the bridge then leaves the replaced pools out
         import eadiscsfx
         _sfx = eadiscsfx.build(L, level, vgm, files, _br, log=log)
+        eadiscsfx.npc_fire_retarget(files, level, _sfx, log=log)      # [sndround8b] the AI guns fire the disc's sound
         if _sfx:
             _br = eadiscsfx.drop_pools(_br, _sfx)
             vm["disc_sfx"] = sorted(_sfx)
