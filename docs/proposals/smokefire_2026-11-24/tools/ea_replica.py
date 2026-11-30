@@ -93,6 +93,7 @@ REP_C = np.array([[0.0, 0.0, 0.0], [0.03, 0.0, 0.0], [0.33, 0.16, 0.05], [0.69, 
 
 # the shipped look (round 40, the xemu pass): generator parameter scales and the ramp's G / B scale (mid + dense bands)
 LOOK = dict(set={}, ramp=(1.0, 1.0))
+CUT = 0.0   # [round 44] alpha below CUT is dropped and the rest re-spread (build / cuts: --cut x, LOOK cut)
 
 
 def rep_ramp(a):
@@ -106,6 +107,8 @@ def ours(p, res_w=16, res_h=32, seed=7):
     for f in a:
         im = Image.fromarray(f.astype(np.float32), "F").resize((res_w, res_h), Image.BILINEAR)
         af = np.clip(np.asarray(im, np.float64), 0, 1)
+        if CUT > 0:
+            af = np.clip((af - CUT) / (1.0 - CUT), 0, 1)   # [round 44] a harder fringe: darker gaps, no haze ring
         out.append(np.concatenate([rep_ramp(af), af[..., None]], -1))
     return np.stack(out)
 
@@ -164,6 +167,9 @@ def main():
             if x == "--set":
                 k, v = av[i + 1].split("=")
                 prm[k] = prm[k] * float(v)
+            if x == "--cut":
+                global CUT
+                CUT = float(av[i + 1])
             if x == "--ramp":
                 REP_C[2:, 1] *= float(av[i + 1])
                 REP_C[2:, 2] *= float(av[i + 2])

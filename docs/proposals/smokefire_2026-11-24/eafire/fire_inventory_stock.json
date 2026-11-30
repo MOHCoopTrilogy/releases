@@ -1,0 +1,723 @@
+{
+ "tiks": {
+  "models/animate/adam-firefill.tik": [
+   "Pak0.pk3"
+  ],
+  "models/animate/inferno.tik": [
+   "Pak0.pk3"
+  ],
+  "models/animate/inferno_nosmoke.tik": [
+   "Pak0.pk3"
+  ],
+  "models/emitters/blowtorch_cutter.tik": [
+   "Pak0.pk3"
+  ],
+  "models/emitters/electrical_fire.tik": [
+   "Pak0.pk3"
+  ],
+  "models/emitters/fancyfire.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/fireandsmoke.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/fireball_matrix.tik": [
+   "Pak0.pk3"
+  ],
+  "models/emitters/firefill.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/fireflies.tik": [
+   "Pak0.pk3"
+  ],
+  "models/emitters/firegood.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/firescreen.tik": [
+   "Pak0.pk3"
+  ],
+  "models/emitters/firesmoke.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/inferno.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/lanternflame.tik": [
+   "Pak0.pk3"
+  ],
+  "models/emitters/residual_fire.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/exp_dynamic1.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/fx_bike_explosion.tik": [
+   "Pak0.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/fx_flying_stuka_explosion.tik": [
+   "Pak0.pk3"
+  ],
+  "models/fx/wall_exploder.tik": [
+   "Pak0.pk3"
+  ],
+  "models/miscobj/welding_torch.tik": [
+   "Pak0.pk3",
+   "pak1.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+  ],
+  "models/emitters/explosion_tank_sideplume.tik": [
+   "pak1.pk3",
+   "pak1.pk3"
+  ],
+  "models/emitters/t2l4_fire.tik": [
+   "pak1.pk3",
+   "pak1.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/c47_collision_firespare.tik": [
+   "pak1.pk3"
+  ],
+  "models/fx/demodamage_flak88.tik": [
+   "pak1.pk3",
+   "pak1.pk3"
+  ],
+  "models/fx/dudimpact.tik": [
+   "pak1.pk3"
+  ],
+  "models/fx/exp_treeexplode.tik": [
+   "pak1.pk3"
+  ],
+  "models/fx/maingrenade.tik": [
+   "pak1.pk3"
+  ],
+  "models/fx/shelldamage_tank.tik": [
+   "pak1.pk3"
+  ],
+  "models/fx/sustainedfire.tik": [
+   "pak1.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/t2l4_fire.tik": [
+   "pak1.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/candle_standing_fire.tik": [
+   "pak1.pk3"
+  ],
+  "models/emitters/cinematics_firetrail.tik": [
+   "pak1.pk3"
+  ],
+  "models/emitters/cinematics_smoketrail.tik": [
+   "pak1.pk3"
+  ],
+  "models/emitters/tehao_candleholder_withfire.tik": [
+   "pak1.pk3"
+  ],
+  "models/emitters/tehao_fire.tik": [
+   "pak1.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/tehao_firesmoke.tik": [
+   "pak1.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/tehao_firesmoke_collide.tik": [
+   "pak1.pk3"
+  ],
+  "models/emitters/tehao_firesmoke_long.tik": [
+   "pak1.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/tehao_firesmoke_superlong.tik": [
+   "pak1.pk3",
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/tehao_tankcrashwall.tik": [
+   "pak1.pk3"
+  ],
+  "models/miscobj/cube_campfire.tik": [
+   "pak1.pk3"
+  ],
+  "models/vehicles/cg4aglider_bombed_fire.tik": [
+   "pak1.pk3"
+  ],
+  "models/coop_build/light_fire.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+  ],
+  "models/coop_build/light_fire_bright.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+  ],
+  "models/emitters/coop_planesmoke_trail.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+  ],
+  "models/emitters/rocketgood.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tex.pk3"
+  ],
+  "models/emitters/coop_fin_fire_big.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/coop_fin_fire_m.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/coop_fin_fire_s.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/coop_fire_l.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/coop_fire_m.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/coop_fire_s.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/coop_wreck.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/coop_wreck_lo.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/coop_wreck_pops.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/explosion_bombdirt.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/explosion_bombmetalwall.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/explosion_bombwall.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/explosion_bridge.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/explosion_mine.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/explosion_tank.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/explosion_tank2.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/fire.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/gren_exp.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/mortar_concrete.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/mortar_dirt.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/mortar_higgins.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/mortar_snow.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/mortar_tree.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/tehao_bridgeexplosion.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/tehao_cheapfire.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/emitters/tehao_explosionwall.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/bazookaexp_base.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/coop_blast_air.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/coop_blast_l.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/coop_blast_m.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/coop_blast_s.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/coop_blast_xl.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/exp_truck.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/exp_dynamic2.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/exp_flak88.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/exp_flak_far.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/exp_flak_near.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/exp_general.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/exp_tank_gen.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/fx_explosion.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/fx_flak88_explosion.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/fx_stuka_explosion.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/fx_tank_explosion.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/fx_truck_explosion.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/grenexp_base.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/heavyshellexp_base.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/tankexp_base.tik": [
+   "zzzzzz_co-op_hzm_mod_assets_tey.pk3"
+  ],
+  "models/fx/grenexp_fireball.tik": [
+   "zzzzzz_hd_fx.pk3",
+   "zzzzzzzz_hd_fxfix.pk3"
+  ]
+ },
+ "shaders": {
+  "carburnt": [
+   "Pak0.pk3:scripts/car.shader"
+  ],
+  "static_carburnt": [
+   "Pak0.pk3:scripts/car.shader"
+  ],
+  "dtruck_burnt": [
+   "Pak0.pk3:scripts/dtruck.shader"
+  ],
+  "static_dtruck_burnt": [
+   "Pak0.pk3:scripts/dtruck.shader"
+  ],
+  "simple_flame": [
+   "Pak0.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "zzzzzz_hd_fx.pk3:textures/sprites/effects.shader",
+   "zzzzzzzzzz_coop_hd_discstock.pk3:scripts/zz_hd_discstock.shader"
+  ],
+  "simple_flame_pj": [
+   "Pak0.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "zzzzzz_hd_fx.pk3:textures/sprites/effects.shader",
+   "zzzzzzzzzz_coop_hd_discstock.pk3:scripts/zz_hd_discstock.shader"
+  ],
+  "fire_ring": [
+   "Pak0.pk3:scripts/effects.shader",
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "zzzzzz_hd_fx.pk3:textures/sprites/effects.shader",
+   "zzzzzzzzzz_coop_hd_discstock.pk3:scripts/zz_hd_discstock.shader"
+  ],
+  "fireball_pj": [
+   "Pak0.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "zzzzzz_hd_fx.pk3:textures/sprites/effects.shader",
+   "zzzzzzzzzz_coop_hd_discstock.pk3:scripts/zz_hd_discstock.shader"
+  ],
+  "firefly": [
+   "Pak0.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader",
+   "zzzzzz_hd_fx.pk3:textures/sprites/effects.shader"
+  ],
+  "torch": [
+   "Pak0.pk3:scripts/mohmenu.shader",
+   "Pak6EnUk.pk3:scripts/mohmenu.shader",
+   "pak3.pk3:scripts/mohmenu.shader",
+   "pak1.pk3:scripts/mohmenu.shader"
+  ],
+  "clickfire": [
+   "Pak0.pk3:scripts/mohmenu.shader",
+   "Pak6EnUk.pk3:scripts/mohmenu.shader",
+   "pak3.pk3:scripts/mohmenu.shader",
+   "pak1.pk3:scripts/mohmenu.shader"
+  ],
+  "fire_front": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire_middle": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire_back": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "lampflame": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "flamesprite": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire1": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire2": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire3": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire4": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire4d": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "firesmoke": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "volcanofire": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire5": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "sharpflame": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "sharpflame2": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "flame_pj": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "fire_ring2": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "zzzzzzzzzz_coop_hd_discstock.pk3:scripts/zz_hd_discstock.shader"
+  ],
+  "senn_fire1": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "senn_fire2": [
+   "Pak0.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader",
+   "pak1.pk3:scripts/sprites.shader"
+  ],
+  "static_fireplacecradle": [
+   "Pak0.pk3:scripts/static_items.shader",
+   "pak3.pk3:scripts/static_items.shader",
+   "pak1.pk3:scripts/static_items.shader"
+  ],
+  "static_fireplacewood": [
+   "Pak0.pk3:scripts/static_items.shader",
+   "pak3.pk3:scripts/static_items.shader",
+   "pak1.pk3:scripts/static_items.shader"
+  ],
+  "weldertorch": [
+   "Pak0.pk3:scripts/submodels.shader"
+  ],
+  "static_weldertorch": [
+   "Pak0.pk3:scripts/submodels.shader"
+  ],
+  "c47_fire2smoke": [
+   "pak1.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader"
+  ],
+  "c47_fire2smokeccw": [
+   "pak1.pk3:scripts/effects.shader",
+   "pak1.pk3:scripts/effects.shader"
+  ],
+  "grenadefire": [
+   "pak1.pk3:scripts/tasprites.shader",
+   "pak1.pk3:scripts/tasprites.shader"
+  ],
+  "generalfireball_01": [
+   "pak1.pk3:scripts/tasprites.shader",
+   "pak1.pk3:scripts/tasprites.shader"
+  ],
+  "campfire_01": [
+   "pak1.pk3:scripts/tasprites.shader",
+   "pak1.pk3:scripts/tasprites.shader",
+   "zzzzzzzzzz_coop_hd_discstock.pk3:scripts/zz_hd_discstock.shader"
+  ],
+  "campfire_02": [
+   "pak1.pk3:scripts/tasprites.shader",
+   "pak1.pk3:scripts/tasprites.shader"
+  ],
+  "campfire_03": [
+   "pak1.pk3:scripts/tasprites.shader",
+   "pak1.pk3:scripts/tasprites.shader",
+   "zzzzzzzzzz_coop_hd_discstock.pk3:scripts/zz_hd_discstock.shader"
+  ],
+  "emberblast": [
+   "pak1.pk3:scripts/tasprites.shader",
+   "pak1.pk3:scripts/tasprites.shader"
+  ],
+  "flames": [
+   "pak1.pk3:scripts/vehicles_c47_damage_all.shader",
+   "pak1.pk3:scripts/vehicles_c47_damage_all.shader"
+  ],
+  "window_fire": [
+   "pak1.pk3:scripts/vehicles_c47_damage_all.shader",
+   "pak1.pk3:scripts/vehicles_c47_damage_all.shader"
+  ],
+  "fire": [
+   "pak1.pk3:scripts/vehicles_c47_damage_tail.shader",
+   "pak1.pk3:scripts/vehicles_c47_damage_tail.shader"
+  ],
+  "stuka_burning": [
+   "pak1.pk3:scripts/vehicles_stuka_explo2.shader",
+   "pak1.pk3:scripts/vehicles_stuka_explo2.shader"
+  ],
+  "firepitdecal": [
+   "pak1.pk3:scripts/decals.shader"
+  ],
+  "smoketrail_fire": [
+   "pak1.pk3:scripts/effects_02.shader"
+  ],
+  "sc_p_campfire": [
+   "pak1.pk3:scripts/items.shader"
+  ],
+  "sc_p_firestone": [
+   "pak1.pk3:scripts/items.shader"
+  ],
+  "coop_bar1918_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_bar1918.shader"
+  ],
+  "coop_bar1918_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_bar1918.shader"
+  ],
+  "coop_bar1918_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_bar1918.shader"
+  ],
+  "coop_bar1918_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_bar1918.shader"
+  ],
+  "coop_c96trench_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_c96trench.shader"
+  ],
+  "coop_c96trench_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_c96trench.shader"
+  ],
+  "coop_c96trench_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_c96trench.shader"
+  ],
+  "coop_c96trench_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_c96trench.shader"
+  ],
+  "coop_colt1911w_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_colt1911w.shader"
+  ],
+  "coop_colt1911w_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_colt1911w.shader"
+  ],
+  "coop_colt1911w_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_colt1911w.shader"
+  ],
+  "coop_colt1911w_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_colt1911w.shader"
+  ],
+  "cfx_fin_flame": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_fin_fire.shader"
+  ],
+  "cfx_fin_flame_b": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_fin_fire.shader"
+  ],
+  "cfx_fire_fb": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_fx.shader"
+  ],
+  "cfx_fire_tk": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_fx.shader"
+  ],
+  "cfx_flame": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_fx.shader"
+  ],
+  "cfx_ember": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_fx.shader"
+  ],
+  "coop_g98_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_g98.shader"
+  ],
+  "coop_g98_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_g98.shader"
+  ],
+  "coop_g98_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_g98.shader"
+  ],
+  "coop_g98_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_g98.shader"
+  ],
+  "coop_g98scope_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_g98scope.shader"
+  ],
+  "coop_g98scope_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_g98scope.shader"
+  ],
+  "coop_g98scope_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_g98scope.shader"
+  ],
+  "coop_g98scope_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_g98scope.shader"
+  ],
+  "coop_m1903_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_m1903.shader"
+  ],
+  "coop_m1903_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_m1903.shader"
+  ],
+  "coop_m1903_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_m1903.shader"
+  ],
+  "coop_m1903_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_m1903.shader"
+  ],
+  "coop_mp18_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_mp18.shader"
+  ],
+  "coop_mp18_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_mp18.shader"
+  ],
+  "coop_mp18_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_mp18.shader"
+  ],
+  "coop_mp18_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_mp18.shader"
+  ],
+  "coop_p14_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_p14.shader"
+  ],
+  "coop_p14_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_p14.shader"
+  ],
+  "coop_p14_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_p14.shader"
+  ],
+  "coop_p14_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_p14.shader"
+  ],
+  "coop_smlescope_flame_muzzle": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_smlescope.shader"
+  ],
+  "coop_smlescope_flame_body": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_smlescope.shader"
+  ],
+  "coop_smlescope_flame_stuff": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_smlescope.shader"
+  ],
+  "coop_smlescope_flame_stuff2": [
+   "zzzzzz_co-op_hzm_mod_code.pk3:scripts/coop_smlescope.shader"
+  ]
+ },
+ "sprites": [
+  "air_explosion.spr",
+  "bh_dirt_piece.spr",
+  "bh_stone_piece.spr",
+  "bridgecharge.spr",
+  "c47_fire2smoke.spr",
+  "c47_fire2smokeccw.spr",
+  "c47skytrain_burst1.spr",
+  "c47skytrain_fiery.spr",
+  "campfire_01.spr",
+  "campfire_03.spr",
+  "cfx_dust.spr",
+  "cfx_ember.spr",
+  "cfx_fin_flame.spr",
+  "cfx_fin_flame_b.spr",
+  "cfx_fire_fb.spr",
+  "cfx_fire_tk.spr",
+  "cfx_flame.spr",
+  "cfx_puff.spr",
+  "cfx_smoke_fb.spr",
+  "cfx_smoke_tk.spr",
+  "cinematic_sparks.spr",
+  "corona_reg.spr",
+  "corona_util.spr",
+  "emberblast.spr",
+  "explosed2.spr",
+  "fire_ring.spr",
+  "fire_ring2.spr",
+  "fireball_pj.spr",
+  "firefly.spr",
+  "generalfireball_01.spr",
+  "generalspark_01.spr",
+  "grenadefire.spr",
+  "grndblst1.spr",
+  "puffystuff_dark.spr",
+  "puffystuff_light.spr",
+  "senn_fire1.spr",
+  "sharpflame.spr",
+  "smokegrenade.spr",
+  "smoketrail_fire.spr",
+  "snowplume_01.spr",
+  "tehao_candellight_02.spr",
+  "tehaosmoke_dark.spr",
+  "tehaosmoke_light.spr",
+  "textures/effects/woodsplinters.spr",
+  "thrownstone2.spr",
+  "trainspark_01.spr",
+  "vsssource.spr"
+ ]
+}
