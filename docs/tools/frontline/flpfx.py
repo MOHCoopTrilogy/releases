@@ -20,6 +20,8 @@ Readings settled by eye against the emulator frames (READING below): alpha bytes
 size = radius. MOHAA's emitter holds one colour and fades alpha linearly to 0, so a system's colour is its time mean
 and its fade delay gives the same mean opacity as the original's start -> end alpha."""
 import math
+import os
+import re
 import struct
 
 import shpx
@@ -69,7 +71,26 @@ def templates(L):
     return out
 
 
-def write_sprites(L, files, level, log=print, glow=()):
+# [smoke&fire 6c, coordinator-approved 2026-11-29] FIRE MASK (FIDELITY S19): a system whose template is a FIRE (the
+# names on the disc: CarBurningFire01, ContinousFire*, ExpLg/MdFire_Fire*, Fireball*, RisingFlame*, Vehicle_Fire,
+# tank_fire, uboat_burning_fire_1_3, refinery_fire_1_3, water_fire_1_3, M3_1_rag_fire ...; never *_Smoke / *_Shrap /
+# *Dirt*) draws its sprite through a "_fire" (alpha-blended) or "_addfire" (additive) copy of its shader + qer_hzmFireMask,
+# so the smokefire-eng renderer keeps it out
+# of bloom / FXAA and shows it with r_hzmFireTone (the clamped additive sum the original's framebuffer showed; the console
+# had no bloom). Engine-difference compensation: the disc's numbers and pixels are unchanged. An engine without the
+# keyword ignores it. FL_FX_FIREMASK=0 = the old output.
+FIRE_TEMPLATE = re.compile(r"fire|flame|burn|blaze|torch", re.I)
+NOT_FIRE = re.compile(r"smoke|smk|dust|dirt|shrap|spark|debris|splash|steam|cigarette|explode", re.I)
+# placed kind-9 records carry no template name here: the known fires by record (FIDELITY S18: 1_3's truck fire 780)
+PLACED_FIRE = {("1_3", 780)}
+
+
+def is_fire(name, f):
+    return (os.environ.get("FL_FX_FIREMASK") != "0" and bool(name)
+            and bool(FIRE_TEMPLATE.search(name)) and not NOT_FIRE.search(name))
+
+
+def write_sprites(L, files, level, log=print, glow=(), fire=()):
     """the 78 particle sprites of .bpd section 2 -> textures/fl/<level>/pfx/p<offset>.tga + one sprite shader each
     (alpha-blended and additive versions; a "_glow" version, additive by the sprite's alpha, for the offsets in glow);
     returns {offset: (shader base name, width)}"""
@@ -87,9 +108,11 @@ def write_sprites(L, files, level, log=print, glow=()):
         files[rel] = flchar.tga(im["w"], im["h"], im["rgba"])
         base = "fl%s_pfx%d" % (level.replace("_", ""), off)
         bfs = (("", "blend"), ("_add", "add")) + ((("_glow", "GL_SRC_ALPHA GL_ONE"),) if off in glow else ())
+        bfs += (("_fire", "blend"), ("_addfire", "add")) if off in fire else ()
         for suf, bf in bfs:
-            sh.append("%s%s\n{\n\tcull none\n\tspriteGen parallel_oriented\n\t{\n\t\tmap %s\n\t\tblendfunc %s\n"
-                      "\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n\n" % (base, suf, rel, bf))
+            sh.append("%s%s\n{\n%s\tcull none\n\tspriteGen parallel_oriented\n\t{\n\t\tmap %s\n\t\tblendfunc %s\n"
+                      "\t\trgbGen vertex\n\t\talphaGen vertex\n\t}\n}\n\n"
+                      % (base, suf, "\tqer_hzmFireMask\n" if suf.endswith("fire") else "", rel, bf))
         out[off] = (base, im["w"])
     if sh:
         files["scripts/fl_%s_pfx.shader" % level] = "".join(sh).encode("latin-1")
@@ -173,6 +196,8 @@ def emitter_tik(f, spr, X, note="", opt=None):
     shader, px = spr
     if (opt or {}).get("blend") == "glow":
         shader += "_glow"
+    elif (opt or {}).get("fire"):
+        shader += "_addfire" if f["blend"] == 1 else "_fire"
     elif f["blend"] == 1:
         shader += "_add"
     life = f["life"] if f["life"] > 0 else 1.0
@@ -235,10 +260,20 @@ def build(L, X, files, level, spec, lines, log=print):
         if ((level, e["i"]) in PLACED_READING and len(e["raw"]) >= 240
                 and struct.unpack_from("<I", e["raw"], 12)[0] == 9):
             glow.add(fields(e["raw"][:240])["sprite"])
-    spr = write_sprites(L, files, level, log, glow)
+    tpl = templates(L)
+    fire = set()
+    for _h, (nm, raw) in tpl.items():
+        ff = fields(raw)
+        if is_fire(nm, ff):
+            fire.add(ff["sprite"])
+    for e in L.entities():
+        if len(e["raw"]) >= 240 and struct.unpack_from("<I", e["raw"], 12)[0] == 9:
+            ff = fields(e["raw"][:240])
+            if (level, e["i"]) in PLACED_FIRE and os.environ.get("FL_FX_FIREMASK") != "0":
+                fire.add(ff["sprite"])
+    spr = write_sprites(L, files, level, log, glow, fire)
     if not spr:
         return
-    tpl = templates(L)
     made = {}
 
     def tik_for(h):
@@ -253,7 +288,8 @@ def build(L, X, files, level, spec, lines, log=print):
             made[h] = None
             return None
         rel = "models/emitters/fl_%s_pt_%08x.tik" % (level, h)
-        files[rel] = emitter_tik(f, spr[f["sprite"]], X, name, TEMPLATE_READING.get(name)).encode("latin-1")
+        opt = dict(TEMPLATE_READING.get(name) or {}, **({"fire": True} if is_fire(name, f) else {}))
+        files[rel] = emitter_tik(f, spr[f["sprite"]], X, name, opt or None).encode("latin-1")
         made[h] = (rel, f)
         return made[h]
     for cls, rows in sorted(spec.items()):
@@ -280,8 +316,10 @@ def build(L, X, files, level, spec, lines, log=print):
         if f["sprite"] not in spr:
             continue
         rel = "models/emitters/fl_%s_pd%d.tik" % (level, e["i"])
-        files[rel] = emitter_tik(f, spr[f["sprite"]], X, "placed record %d" % e["i"],
-                                 PLACED_READING.get((level, e["i"]))).encode("latin-1")
+        opt = PLACED_READING.get((level, e["i"]))
+        if opt is None and (level, e["i"]) in PLACED_FIRE and os.environ.get("FL_FX_FIREMASK") != "0":
+            opt = {"fire": True}
+        files[rel] = emitter_tik(f, spr[f["sprite"]], X, "placed record %d" % e["i"], opt).encode("latin-1")
         lines.append('\tlevel.fl_pfx_disc[%d] = "%s"' % (e["i"], rel))
         n += 1
     log("flpfx: %d by-type templates for %d classes, %d placed systems on their own sprites"
