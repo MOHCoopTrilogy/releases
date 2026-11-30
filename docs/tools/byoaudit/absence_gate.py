@@ -20,11 +20,14 @@ reasons) are committed):
   1 draw     drawaudit.py   every BSP set piece / prop / vehicle / pane and every character at its load spawn,
                             proven drawn by the renderer (draw surfaces) and on screen (pixels)       [live client]
   2 shot     shotaudit.py   bullets over every clip sheet / low obstacle and across the field of fire [offline]
+  2b dshot   drawnshot.py   bullets at / over every low DRAWN object (rails, railings, cards, windows) pass or stop as
+                            the disc's own bullet rule says (Frontline; EA: not covered yet)          [offline]
   3 step     stepaudit.py   every stair / door / opening on the AI graph and the player's walk, standing [offline]
   4 spawn    spawnaudit.py  every record the original spawns, against a mission walk's server log  [dedicated walk]
   5 stills   drawaudit.py   fixed camera spots, contact sheet for a human (not pass/fail)             [live client]
 A map PASSES when no audit has an unwaived fail. A waiver is {"audit", "key", "reason"} in absence_waivers.json; keys:
-draw = model or char name, shot = brush index or "box x0 y0 z0 x1 y1 z1" (its bounds, 2u), step = "x y z" of the place (48u), spawn = "<side> <i>".
+draw = model or char name, shot = brush index or "box x0 y0 z0 x1 y1 z1" (its bounds, 2u), dshot = the same box key
+(ours_blocks) or "cell cx cy cz" (64u cell of the disc's stop, ours_passes), step = "x y z" of the place (48u), spawn = "<side> <i>".
 """
 import argparse
 import hashlib
@@ -208,6 +211,34 @@ def judge(mapname, mdir, W):
                                  "fails": sum(1 for r in rows if r["waived"] is None)}
     else:
         res["audits"]["shot"] = {"ran": False, "fails": None}
+    ds = load("drawnshot.json")
+    if ds:
+        rows = []
+        for f in ds.get("ours_blocks", []) + ds.get("ours_passes", []):
+            if "brush" in f:
+                key, w = "box %s" % " ".join(str(v) for v in f["bmin"] + f["bmax"]), None
+                for wv in W.get(mapname, []):
+                    k_ = str(wv.get("key", ""))
+                    if wv.get("audit") == "dshot" and k_.startswith("box "):
+                        try:
+                            q = [float(v) for v in k_.split()[1:]]
+                            if len(q) == 6 and max(abs(a - b) for a, b in zip(q, list(f["bmin"]) + list(f["bmax"]))) <= 2:
+                                w = wv.get("reason", "")
+                                break
+                        except ValueError:
+                            pass
+                what = "ours blocks: %s" % f["shader"].rsplit("/", 1)[-1]
+            else:
+                key = "cell " + f["cell64"]
+                w = waived(W, mapname, "dshot", key)
+                what = "ours passes: disc m%s" % f.get("disc_mat")
+            rows.append({"key": key, "what": what, "rays": f["rays"], "kinds": f["kinds"], "example": f["example"],
+                         "waived": w})
+        res["audits"]["dshot"] = {"ran": True, "checked": ds["rays"], "note": ds.get("note"),
+                                  "mismatch_rays": ds.get("mismatch_rays_world", 0), "rows": rows,
+                                  "fails": sum(1 for r in rows if r["waived"] is None)}
+    else:
+        res["audits"]["dshot"] = {"ran": False, "fails": None}
     t = load("stepaudit.json")
     if t:
         rows = []
@@ -254,14 +285,16 @@ def judge(mapname, mdir, W):
 
 def report(out, results, digest, ver):
     L = ["# Absence gate - converter %s" % ver, "", "digest `%s`, %s" % (digest[:16], time.strftime("%Y-%m-%d %H:%M")), "",
-         "| map | draw | shot | step | spawn | stills | verdict |", "|---|---|---|---|---|---|---|"]
+         "| map | draw | shot | dshot | step | spawn | stills | verdict |", "|---|---|---|---|---|---|---|---|"]
     for r in results:
         A = r["audits"]
 
         def cell(k):
-            a = A[k]
-            return "not run" if not a["ran"] else ("%d fail / %s" % (a["fails"], a.get("checked")))
-        L.append("| %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("step"),
+            a = A.get(k, {})
+            if k not in A or not a["ran"]:
+                return "not run"
+            return a["note"] if a.get("note") else "%d fail / %s" % (a["fails"], a.get("checked"))
+        L.append("| %s | %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("dshot"), cell("step"),
                                                               cell("spawn"), "sheet" if r["stills"] else "-",
                                                               "PASS" if r["pass"] else "FAIL"))
     for r in results:
@@ -281,6 +314,16 @@ def report(out, results, digest, ver):
                     ",".join("%s:%d" % kv for kv in x["kinds"].items()), x["example"]["from"], x["example"]["stop"], x["waived"] or ""))
             if len(A["shot"]["rows"]) > 60:
                 L.append("| ... %d more brushes (absence_report.json) | | | | | | | |" % (len(A["shot"]["rows"]) - 60))
+        if A.get("dshot", {}).get("ran") and A["dshot"]["rows"]:
+            L += ["", "### dshot (%d mismatched rays of %d, disc bullet rule)" % (A["dshot"]["mismatch_rays"], A["dshot"]["checked"]), "",
+                  "| key | what | rays | kinds | example from -> aim: ours stop / disc stop | waived |", "|---|---|---|---|---|---|"]
+            for x in A["dshot"]["rows"][:60]:
+                e = x["example"]
+                L.append("| %s | %s | %d | %s | %s -> %s: %s / %s | %s |" % (
+                    x["key"], x["what"], x["rays"], ",".join("%s:%d" % kv for kv in x["kinds"].items()), e["from"], e["aim"],
+                    e["stop_ours"], e["stop_disc"], x["waived"] or ""))
+            if len(A["dshot"]["rows"]) > 60:
+                L.append("| ... %d more (absence_report.json) | | | | | |" % (len(A["dshot"]["rows"]) - 60))
         if A["step"]["ran"]:
             L += ["", "### step", "", "| place | links | source | need | dz | standing | crouched | stalled by | hits | waived |", "|---|---|---|---|---|---|---|---|---|---|"]
             for x in A["step"]["rows"]:
@@ -311,6 +354,7 @@ def cmd_run(a):
         log = os.path.join(mdir, "audit.log")
         pk3 = os.path.join(a.paks, "zzzz_%s.pk3" % m)
         sh([PY, os.path.join(HERE, "shotaudit.py"), pk3, m, mdir], log)
+        sh([PY, os.path.join(HERE, "drawnshot.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "stepaudit.py"), pk3, m, mdir], log)
         if not a.offline:
             link_paks(CLIENT, ("home",), a.paks)
