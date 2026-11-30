@@ -32,7 +32,8 @@ Mismatches are grouped by the object: our blocking brush (its shader names its s
 
   python drawnshot.py <pk3> <map> <outdir> [--iso ISO] [--per 12] [--tol 12]
 Writes <outdir>/drawnshot.json {"rays", "mismatch_rays", "ours_blocks": [...], "ours_passes": [...]} and prints one
-line. EA maps: not covered yet (their collision is eacdb's own format) - the script says so and writes rays 0.
+line. EA maps (2026-11-30): --ea compares against the EA rule (ea_disc_shot_tris: every .cdb contact stops a bullet;
+type 0 per --ea-type0, undecoded). Opt-in, so the gate does not run it: without --ea an EA map writes rays 0.
 """
 import argparse
 import json
@@ -50,6 +51,7 @@ import mapgeo  # noqa: E402
 from shotaudit import tri_dist  # noqa: E402
 
 FL_ISO = os.environ.get("HZM_FL_ISO", r"H:\hzm_work\frontline_study\Medal of Honor - Frontline (USA).iso")
+EA_ISO = os.environ.get("HZM_EA_ISO", r"H:\hzm_work\ea_study\disc\Medal of Honor - European Assault (USA).iso")
 CONTENTS_SOLID, CONTENTS_FENCE, CONTENTS_WEAPONCLIP = 1, 0x2000, 0x40000
 SHOT = CONTENTS_SOLID | CONTENTS_FENCE | CONTENTS_WEAPONCLIP
 Z0 = (0.0, 0.0, 0.0)
@@ -82,6 +84,37 @@ def disc_shot_tris(iso, level):
             T.append((V[a], V[b], V[c]))
             M.append(m)
     return np.asarray(T, np.float64).reshape(-1, 3, 3), np.asarray(M, np.int64), solid, flags
+
+
+def ea_disc_shot_tris(iso, level, type0="pass"):
+    """European Assault: the level's .cdb (v17, eacdb) in MAP units (the EA converter's Xform: scale 48, no mirror,
+    offset = the centre of the collision bounds in x / y). THE EA RULE (decoded 2026-11-30, EA XBE): the projectile's
+    collision callback 0x1835b0 sets its stop byte (+0x1b1), calls the other side's OnHit (vtable +0x18) and stops
+    the shot unless OnHit cleared that byte; the world's OnHit 0x72e90 (contact +0x24 = the type record) never
+    clears it - it only picks the impact by the record's surface (+6) - so every .cdb contact stops a bullet (only a
+    character's OnHit 0xfb7c0 can let one through). Whether the projectile's query reports type 0 (the blocker
+    volume, the one record with flags 0x80000005) at all is NOT decoded: type0="pass" (the converter's C1 build,
+    default) or "stop"."""
+    import eacore
+    import flcore
+    L = eacore.Level(flcore.Disc(iso), level)
+    coll = list(L.collision())
+    allc = [v for _, vs, _ in coll for v in vs]
+    lo = [min(v[k] for v in allc) for k in range(3)]
+    hi = [max(v[k] for v in allc) for k in range(3)]
+    o = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, 0.0)
+    T, M = [], []
+    types = set()
+    for _n, vs, ts in coll:
+        V = (np.asarray(vs, np.float64) - o) * SCALE
+        for a, b, c, f in ts:
+            types.add(int(f))
+            if f == 0 and type0 == "pass":
+                continue
+            T.append((V[a], V[b], V[c]))
+            M.append(int(f))
+    solid = sorted(t for t in types if t != 0 or type0 == "stop")
+    return np.asarray(T, np.float64).reshape(-1, 3, 3), np.asarray(M, np.int64), set(solid), {}
 
 
 class DiscRay:
@@ -119,20 +152,33 @@ def main():
     ap.add_argument("--iso", default=FL_ISO)
     ap.add_argument("--per", type=int, default=12)
     ap.add_argument("--tol", type=float, default=12.0)
+    ap.add_argument("--ea-iso", default=EA_ISO)
+    ap.add_argument("--ea-type0", choices=("pass", "stop"), default="pass")
+    ap.add_argument("--ea", action="store_true", help="cover European Assault maps (not in the gate yet)")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
     t0 = time.time()
     out = {"map": a.map, "pk3": os.path.basename(a.pk3), "rays": 0, "mismatch_rays": 0,
            "ours_blocks": [], "ours_passes": [], "ours_blocks_script_objects": []}
-    if not a.map.startswith("coop_fl_") or not os.path.exists(a.iso):
-        out["note"] = "not covered (EA map or no Frontline disc image)"
+    ea = a.map.startswith("coop_ea_")
+    iso = (a.ea_iso if ea else a.iso)
+    if (ea and not a.ea) or not (ea or a.map.startswith("coop_fl_")) or not os.path.exists(iso):
+        # EA is opt-in (--ea) until the type-0 question is settled in the emulator: type 0 = stop would turn 19,345
+        # rays on 1_11 into mismatches (the converter's C1 build), type 0 = pass leaves 231 rays at 46 places
+        out["note"] = "not covered (EA: opt-in --ea, type 0 undecoded)" if ea else "not covered (no disc image)"
         json.dump(out, open(os.path.join(a.outdir, "drawnshot.json"), "w"), indent=1)
         print("drawnshot %s: not covered" % a.map)
         return
-    level = a.map[len("coop_fl_"):]
+    level = a.map.split("_", 2)[2]
     S = mapgeo.MapGeo.load(a.pk3, a.map, mask=SHOT)
     P = mapgeo.MapGeo.load(a.pk3, a.map)
-    DT, DM, solid, flags = disc_shot_tris(a.iso, level)
+    if ea:
+        sys.path.insert(0, os.path.join(HERE, "..", "ea"))
+        DT, DM, solid, flags = ea_disc_shot_tris(iso, level, a.ea_type0)
+        out["note"] = "EA rule: every .cdb contact stops a bullet (0x72e90 never clears the stop byte); type 0 = %s " \
+                      "(undecoded)" % a.ea_type0
+    else:
+        DT, DM, solid, flags = disc_shot_tris(iso, level)
     D = DiscRay(DT, S.lo, S.hi)
     out["disc_solid_materials"] = sorted(solid)
     out["disc_flags"] = {str(i): hex(f) for i, f in enumerate(flags)}
