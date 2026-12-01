@@ -1456,7 +1456,7 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
                 lines.append(f'\tlevel.fl_start = {o}')
                 lines.append(f'\tlevel.fl_start_yaw = {yaw:.0f}')
                 # [trigrec5 2026-11-30] USER-APPROVED COOP ADDITION: fl_levels "coop_crates" spawns (map units) behind
-                # the added crate row; coop_mod/spawnlocations.scr takes them for slots 1-4 (FIDELITY TR15)
+                # the added crates; coop_mod/spawnlocations.scr takes them for slots 1-8 (FIDELITY TR15)
                 for k_, cs_ in enumerate((spec(level).get("coop_crates") or {}).get("spawns", []), 1):
                     lines.append(f'\tlevel.fl_coop_spawn[{k_}] = ( {cs_[0]} {cs_[1]} {cs_[2]} )')
                     lines.append(f'\tlevel.fl_coop_spawn_yaw[{k_}] = {cs_[3]}')

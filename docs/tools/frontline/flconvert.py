@@ -1608,7 +1608,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             continue
         om_specs.append((spc["name"], spc, recs_.get(spc.get("object"))))
     # [trigrec5 2026-11-30] USER-APPROVED COOP ADDITION (not on the disc): fl_levels "coop_crates" = stacks of the level's
-    # own crate mesh at map positions (1_3: the west dock strip's cover row for the coop spawns, FIDELITY TR15)
+    # own crate mesh at map positions (1_3: the crate pocket hiding the coop spawns in the worker yard's north-west corner, FIDELITY TR15)
     cc_ = flpack.spec(level).get("coop_crates") or {}
     coop_boxes_ = []
     clone_ = None
