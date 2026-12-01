@@ -867,8 +867,11 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
             diam = max(w_, h_) * 0.5 * (a_ + b_) * SCALE
             if hits:
                 # the cgame's bullet hole is 4u across (fRadius 2) before the mult, as the stock stone hole
+                # [fidsmall 2026-11-30, bug-11905] "unlit": the disc's m5 star reads light grey on the dark glass (xfl2/m5_full);
+                # lit by our night grid the same decal was drawn (1 fragment, BYOMARK) but invisible. An older cgame reads
+                # the line and ignores the extra word (line-based parser)
                 for h_ in hits:
-                    lines.append("markshader %s %s %.3f %g" % (h_, sname, diam / 4.0, life))
+                    lines.append("markshader %s %s %.3f %g unlit" % (h_, sname, diam / 4.0, life))
                 log("flprops: decals %s -> %s (class %d, %.1f u across, by hit shader)" % (hits[0], n, k, diam))
                 continue
             mult = diam / STOCK_HOLE_DIAMETER.get(surf, 4.0)

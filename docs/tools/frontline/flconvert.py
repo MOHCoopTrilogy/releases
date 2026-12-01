@@ -1521,7 +1521,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             _ln = math.sqrt(sum(x * x for x in _n)) or 1.0
             _fl = abs(_n[2]) / _ln > 0.7
         sh_w = clip_for(tg, _fl, i_w in aip_t_)
-        if B.add_prism(sh_w, a2, b2, c2, thickness=float(os.environ.get("FL_THICK", "4")), centered=True) is None:
+        # [fidsmall 2026-11-30, bug-11905] a shot-mark sheet (fl_coll_m<m>[s]_mark, FIDELITY K4) is 1u thick, not 4: the
+        # cgame tracer carries on 2u past the mark (CG_MakeBulletTracerInternal, endpos + 2 x dir), which inside a 4u slab
+        # started the next trace in solid - the wall behind the shed window then got no hole and no puff (BYOHIT
+        # skip-startsolid), where the disc draws its decal there too. Head-on to 60 deg off the normal now clears it
+        th_w = 1.0 if B.shaders[sh_w][0].endswith("_mark") else float(os.environ.get("FL_THICK", "4"))
+        if B.add_prism(sh_w, a2, b2, c2, thickness=th_w, centered=True) is None:
             rejected += 1
         else:
             nb += 1
