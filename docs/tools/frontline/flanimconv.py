@@ -137,14 +137,21 @@ IDLE = (14323, 14320, 14322, 14302, 14326, 14321)
 # written like IDLE (in place, no loop): the long-gun reload stand / crouch / prone 14002 / 14009 / 14013 (c806 14 15
 # 18..), the pistol reload 2202 / 2204 / 2206 (c806 38-40), the second long-gun family reload 14032 / 14034 / 14145
 # (c806 41-43), the bolt-gun shot + rechamber stand / crouch / prone 14003 / 14011 / 14017 (c805, c806 14 15 16)
-HANDLING = (14002, 14009, 14013, 2202, 2204, 2206, 14032, 14034, 14145, 14003, 14011, 14017)
+HANDLING = (14002, 14009, 14013, 2202, 2204, 2206, 14032, 14034, 14145, 14003, 14011, 14017,
+            # [animgaps-9 2026-11-30] the second long-gun reloads 14028 / 14029 / 14030 (FIDELITY AN4: the reload played
+            # straight from the fire clip when the shot emptied the gun - 14001 / 14004-14007 -> 14028, 14008 -> 14029 in
+            # the original's traces; 14002 follows the rebolt 14003), and the melee strikes 14053 long gun / 14052 magazine
+            # gun / 14051 pistol (both hands lunge the gun forward, 0xc80c = the contact frame; FIDELITY AN6)
+            14028, 14029, 14030, 14053, 14052, 14051)
+# [animgaps-9] sets 17 / 18 run-fire variants (states 722 / 724): a server 'fire' at each 0xc804 frame (FIDELITY AN1 a)
+RUNFIRE = (14191, 14190)
 
 
-def convert_loco(emt, ci, skl, B, bones):
+def convert_loco(emt, ci, skl, B, bones, aid=None):
     """(.skc bytes, info) of one disc walk / run cycle as a looping locomotion clip: the root travel of the cycle (the
     n poses are ticks 0 .. (n-1) x frame_time; the next cycle starts one frame_time after the last) is taken out of
     Bip01 pos and the model-space foot targets and written as n equal frame deltas"""
-    skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True)
+    skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
     n = len(frames)
     if n < 2:
         return None, None
@@ -166,12 +173,12 @@ def convert_loco(emt, ci, skl, B, bones):
     return skc, {"n": n, "ft": ft, "travel": math.hypot(*tr), "speed": math.hypot(*tr) / (n * ft)}
 
 
-def convert_motion(emt, ci, skl, B, bones):
+def convert_motion(emt, ci, skl, B, bones, aid=None):
     """[animgaps-7] (.skc bytes, info) of one disc clip that plays ONCE and moves the man (a walk / run start or stop,
     a death): the root's ground travel at each pose leaves Bip01 pos and the model-space foot targets and goes into
     that frame's delta (frame 0: none), so the engine carries the entity exactly as the disc carries the man. Not
     looping"""
-    skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True)
+    skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
     n = len(frames)
     if n < 2:
         return None, None
@@ -283,13 +290,13 @@ def convert_grid(emt, aid, skl, B, bones, loop):
         byp[(W[1], W[2])] = ci
     if len(a["variants"]) == 1 or (0, 0) not in byp:
         ci = a["variants"][0][0]
-        skc, _f = convert_clip(emt, ci, skl, B, bones, keep_root=True)
+        skc, _f = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
         if loop:
             skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
         return {"": skc, "_up": skc, "_down": skc}, ci
     order = [b[0] for b in bones]
     ft = emt.clip_info(byp[(0, 0)])["frame_time"] / flanim.TICKS_PER_SECOND
-    fr = {k: convert_clip(emt, ci, skl, B, bones, keep_root=True)[1] for k, ci in byp.items()}
+    fr = {k: convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)[1] for k, ci in byp.items()}
     n = min(len(f) for f in fr.values())
     pick = {"": fr[(0, 0)][:n]}
     for sfx, p in (("_up", 45), ("_down", -45)):
@@ -341,7 +348,32 @@ def stock_pose():
     return {nm: (p, flchar._axes(*a)) for nm, (p, a) in flchar.POSE.items()}
 
 
-def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0):
+# [animgaps-9 2026-11-30] the weapon tags (bug-11918). The stock human skd's tag_weapon_right / _left are posrot bones
+# that every stock anim keys (a fixed offset from the hand, per weapon family); a disc clip carried no channel for them,
+# so with only disc clips on a man the tag fell to the hand's origin with no turn and the gun sat inside his forearm
+# (the MP40 "gone" after the disc reload: the reload is the first full-weight disc clip). Every converted clip now keys
+# them with the stock values (model units; pak0 weapon_rifle / weapon_mp40 / weapon_pistol, walks / idles / deaths =
+# the rifle hold): the magazine-gun combat family (FIDELITY AN5) the MP40 hold, the 2xxx pistol family the pistol hold
+TAG_HOLD = {
+    "rifle": {"tag_weapon_right": ((10.5207, 2.6147, 1.5787), (0.979, 0.127, 0.155, -0.03)),
+              "tag_weapon_left": ((10.487, 2.751, -1.567), (-0.02, -0.153, -0.127, 0.98))},
+    "mag": {"tag_weapon_right": ((9.3695, 2.1608, 3.1852), (0.9916, 0.0304, 0.1249, 0.0104))},
+    "pistol": {"tag_weapon_right": ((7.8875, 2.406, 3.5773), (0.9987, -0.0248, -0.0265, -0.0369))},
+}
+MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190)
+
+
+def tag_hold(aid):
+    """{tag: (pos, rot)} of the stock hold a converted clip of disc anim id aid keys (rifle hold when unknown)"""
+    h = dict(TAG_HOLD["rifle"])
+    if aid in MAG_FAMILY:
+        h.update(TAG_HOLD["mag"])
+    elif aid is not None and (2000 <= aid < 3000 or aid == 14051):
+        h.update(TAG_HOLD["pistol"])
+    return h
+
+
+def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None):
     """(.skc bytes, frames) of one disc clip for the stock human skeleton. B = flchar.bind(skl, body dmf) of the
     character the skin was built from; bones = mohskel.read_skd_bones of the stock skd"""
     cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -356,6 +388,7 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0):
     info = emt.clip_info(ci)
     poses = emt.frames(ci)
     hip0 = bind["Hip"][1]
+    hold = tag_hold(aid)
     frames = []
     for _tick, root, ang in poses:
         G = fl_globals(skl, ang, root, keep_root)
@@ -411,6 +444,10 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0):
             if fo in glob and toe in rows:
                 ch[toe + " rot"] = mohskel.rows_to_quat(_mm(rows[toe], _tr(glob[fo][:3])))
         ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
+        for tg, (tp, tr) in hold.items():         # [animgaps-9] the weapon tags, stock hold (bug-11918)
+            if tg in bmap:
+                ch[tg + " pos"] = tuple(tp) + (0.0,)
+                ch[tg + " rot"] = tuple(tr)
         frames.append(ch)
     chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
     ft = info["frame_time"] / flanim.TICKS_PER_SECOND
@@ -439,7 +476,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 rows.append("%s		anim/%s/%s.skc" % (alias, label, alias))
                 continue
             try:
-                skc, _ = convert_clip(emt, ci, skl, B, bones)       # _ = the frames
+                skc, _ = convert_clip(emt, ci, skl, B, bones, aid=aid)       # _ = the frames
             except Exception as e:      # never fail the conversion: this alias is left out
                 log("flanimconv: %s clip %d skipped (%s)" % (alias, ci, e))
                 continue
@@ -475,10 +512,10 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             if path not in files:
                 try:
                     if aid in IDLE or aid in HANDLING:
-                        skc, fr_ = convert_clip(emt, ci, skl, B, bones, keep_root=True)
+                        skc, fr_ = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
                         info = {"n": len(fr_)}
                     else:
-                        skc, info = convert_loco(emt, ci, skl, B, bones)
+                        skc, info = convert_loco(emt, ci, skl, B, bones, aid=aid)
                 except Exception as e:
                     log("flanimconv: %s clip %d skipped (%s)" % (alias, ci, e))
                     continue
@@ -493,8 +530,17 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                             if c_:
                                 fr = min(info["n"] - 1, int(round(t_ / emt.clip_info(ci)["frame_time"])))
                                 LOCO_EV[(level, label, aid)].append("\t\t\t%d %s" % (fr, c_))
+                if aid in RUNFIRE:      # [animgaps-9] the shots of a run-fire loop, server side
+                    LOCO_EV[(level, label, "f%d" % aid)] = [
+                        "\t\t\t%d fire" % min(info["n"] - 1, int(round(t_ / emt.clip_info(ci)["frame_time"])))
+                        for kind_, v_, t_ in emt.events(ci) if kind_ == "op" and v_[0] == 0xc804]
             cmds = LOCO_EV.get((level, label, aid), [])
-            if cmds:
+            srv = LOCO_EV.get((level, label, "f%d" % aid), [])
+            if srv:
+                rows.append("%s\t\tanim/%s/%s.skc\n\t{\n%s\t\tserver\n\t\t{\n%s\n\t\t}\n\t}" % (
+                    alias, label, alias, ("\t\tclient\n\t\t{\n%s\n\t\t}\n" % "\n".join(cmds)) if cmds else "",
+                    "\n".join(srv)))
+            elif cmds:
                 rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (
                     alias, label, alias, "\n".join(cmds)))
             else:
@@ -510,7 +556,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
             if path not in files:
                 try:
-                    skc, info = convert_motion(emt, a["variants"][0][0], skl, B, bones)
+                    skc, info = convert_motion(emt, a["variants"][0][0], skl, B, bones, aid=aid)
                 except Exception as e:
                     log("flanimconv: %s skipped (%s)" % (alias, e))
                     continue
@@ -572,7 +618,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
                 if path not in files:
                     try:
-                        skc, _info = convert_motion(emt, ci, skl, B, bones)
+                        skc, _info = convert_motion(emt, ci, skl, B, bones, aid=aid)
                     except Exception as e:
                         log("flanimconv: %s skipped (%s)" % (alias, e))
                         continue
