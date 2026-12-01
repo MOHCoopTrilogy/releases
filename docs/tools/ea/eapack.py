@@ -1163,7 +1163,14 @@ def _ai_disc_stats(L, key):
     except Exception:
         return {}
     out = {}
-    if isinstance(w.get(0x50eb9816), float) and 0.05 <= w[0x50eb9816] <= 2.0:
+    # [trigrec6 2026-11-30] FireRate (dd5c06d9, name by CRC32) is the gun's cadence: a single-shot gun carries rounds per
+    # MINUTE (NpcWpn_Gewehr 60 = one shot a second, the disc's 0.97 s SINGLESHOT clip), an automatic the rounds per
+    # burst (NpcWpn_mp40 3, C71h) with 50eb9816 the in-burst spacing (mp40 0.1). 0.7.x read 50eb9816 (Gewehr 0.3) as
+    # the rifle's shot interval: the Germans fired 3.3 shots / s and reloaded every 4-5 s (sndround8c). FIDELITY C80a
+    fr_ = w.get(0xdd5c06d9)
+    if isinstance(fr_, int) and 10 <= fr_ <= 1200:
+        out["firedelay"] = round(60.0 / fr_, 3)
+    elif isinstance(w.get(0x50eb9816), float) and 0.05 <= w[0x50eb9816] <= 2.0:
         out["firedelay"] = round(w[0x50eb9816], 3)
     if isinstance(w.get(0x32a20f02), int) and 1 <= w[0x32a20f02] <= 100:
         out["clipsize"] = w[0x32a20f02]

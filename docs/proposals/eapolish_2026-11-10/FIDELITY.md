@@ -450,7 +450,7 @@ Converter root b8e0eb0c (eapack _ai_guns, AI_GUN_LEVELS 1_11), mod 0ffc24d89.
   the slots) that arm NpcWpn_Gewehr / NpcWpn_PS_Gewehr carry "G 43 Irons" (was the scoped "G 43" -> the EA G43 Sniper
   mesh), the AI copy on the disc's iron-sight Gewehr (ea_rifle_gewehr). STAT CHANGES from the disc's NPC weapon (eadefs
   EnemyWeaponType, [PROV] field readings): shot interval 0.18 -> 0.3 s (firedelay), magazine 10 -> 5 (clipsize; the AI
-  reload count level.coop_discAiClip in anim/reload.scr). Damage stays the tik's 50 (disc NPC Gewehr 30): the C56
+  reload count level.coop_discAiClip in anim/reload.scr). [trigrec6 2026-11-30] CORRECTED: the shot interval is FireRate (dd5c06d9, name by CRC32) = 60 rounds a MINUTE for NpcWpn_Gewehr -> firedelay 1.0 s (the disc's 0.97 s SINGLESHOT clip, C71h); 0.3 (field 50eb9816) is the automatic guns' in-burst spacing (mp40: FireRate 3 = rounds per burst, 50eb9816 0.1). At 0.3 s our Germans fired 3.3 shots / s and reloaded every 4-5 s (one man 31 reloads in 6 min, sndround8c; the disc's RLOD bark, chance 50, 5 times in 113 s on xemu). eapack _ai_disc_stats: firedelay = 60 / FireRate when FireRate is a per-minute value (10..1200). Damage stays the tik's 50 (disc NPC Gewehr 30): the C56
   shots-to-kill parity (allies' K) is built on our 50; a dead man's Gewehr drops as the player's coop_g43_irons_ea
   (the kit's own stats, 10 rounds). Seen: 5-round magazines and reloads, no default-case reload lines.
 - C82 blasts with a disc package (mod e766a2a1b): the railgun, the comm tower (its package ComTower01 sits 70u away on
