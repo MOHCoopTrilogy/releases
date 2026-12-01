@@ -863,6 +863,8 @@ def build(L, level, mohaa_base, files, log=print):
             lines.append("\tlevel.fl_dth_k[%d] = %d" % (i_, k_))    # 0 death, 1 hit reaction
         if dd_:
             lines.append("\tlevel.fl_dth_n = %d" % len(dd_))
+        # [animgaps-13] the attack-move / turn-fire tables (level.fl_mv_t / fl_mv_sh / fl_tf_*; anim/fl_walk.scr)
+        lines.extend(flanimconv.EXTRA_LINES.get(level, {}).values())
     except Exception:
         pass
     lines.append("\tlevel.fl_chr_n = %d" % made)

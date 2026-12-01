@@ -19,6 +19,7 @@ travel and turn in the pose (the thrown riders fly off the jeep; the actor's ori
 Gate: a definition gets the block only when it is listed in OWN_ANIM (empty = converter output byte-identical).
 """
 import math
+import os
 import struct
 
 import flanim
@@ -132,7 +133,17 @@ LOCO = (2249, 14210, 2241, 14174, 2242, 14175, 2240, 14176, 2243, 14177, 2244, 1
         2157, 14220, 2158, 14221, 2159, 14222, 2160, 14223, 2161, 14224, 2162, 14225, 2163, 14226)
 # [animgaps-6] the standing idle of an unalerted man (b1 states 2-8: 14323 x random 5..20, then 5 % 14320 -> 14322 x
 # 2..10 -> 14302, 15 % 14326, 30 % 14321; anim/fl_walk.scr::idle). Written as fl_w<id> with zero deltas, no loop flag
-IDLE = (14323, 14320, 14322, 14302, 14326, 14321)
+IDLE = (14323, 14320, 14322, 14302, 14326, 14321,
+        # [animgaps-13 2026-12-01] the ALERT idle (b1 states 16-38: 14324 the move into alert once, 14325 loop, variants
+        # 14314-14316 / 14317-14319 / 14303 + 14306-14308, 14327 + 14309-14310, 14304-14305 / 14311-14313) and the CURIOUS
+        # idle (states 62-71: 14112 loop, the lean-outs 14218-14220 left / 14221-14223 right); all in place (<= 0.08 m)
+        14324, 14325, 14314, 14315, 14316, 14317, 14318, 14319, 14303, 14306, 14307, 14308, 14327, 14309, 14310,
+        14304, 14305, 14311, 14312, 14313, 14112, 14218, 14219, 14220, 14221, 14222, 14223,
+        # [animgaps-13] attacking from a disc cover point (b1 states 180-223): corner wall-right 14160 hide / 14161 out /
+        # 14162 back (pistol 14208), corner wall-left 14153 / 14154 / 14155 (pistol 14204), low cover 14483 / 14484 down,
+        # 14453 hide, 14457 up / 14459 down (pistol 14465, 14463 / 14464, 14460 / 14462); in place (<= 0.26 m lean)
+        14160, 14161, 14162, 14153, 14154, 14155, 14208, 14204, 14483, 14484, 14453, 14457, 14459, 14465, 14463, 14464,
+        14460, 14462)
 # [animgaps-7 2026-11-30] weapon handling clips of SoldierA_Roamer (the 0xc806 GunBnk foley marks them; FIDELITY AN4),
 # written like IDLE (in place, no loop): the long-gun reload stand / crouch / prone 14002 / 14009 / 14013 (c806 14 15
 # 18..), the pistol reload 2202 / 2204 / 2206 (c806 38-40), the second long-gun family reload 14032 / 14034 / 14145
@@ -188,12 +199,12 @@ def convert_loco(emt, ci, skl, B, bones, aid=None):
     return skc, {"n": n, "ft": ft, "travel": math.hypot(*tr), "speed": math.hypot(*tr) / (n * ft)}
 
 
-def convert_motion(emt, ci, skl, B, bones, aid=None):
+def convert_motion(emt, ci, skl, B, bones, aid=None, root_fix=None):
     """[animgaps-7] (.skc bytes, info) of one disc clip that plays ONCE and moves the man (a walk / run start or stop,
     a death): the root's ground travel at each pose leaves Bip01 pos and the model-space foot targets and goes into
     that frame's delta (frame 0: none), so the engine carries the entity exactly as the disc carries the man. Not
-    looping"""
-    skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
+    looping. [animgaps-13] root_fix(k, root) -> root: a per-pose change of the disc root (the turn-fire residual yaw)"""
+    skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid, root_fix=root_fix)
     n = len(frames)
     if n < 2:
         return None, None
@@ -248,13 +259,18 @@ def death_params(emt, prm):
     return W[0], W[2], W[3], W[4], W[5], W[8]
 
 
-def loco_events(emt, ci, n):
+def loco_events(emt, ci, n, level=None):
     """the cycle's footsteps: each 0xca00 (arg 6 walk / 8 jog / 9 run) = one foot down, the feet alternating from the
-    left. 0xca13 (arg 1 / 2, once per cycle between two steps) is NOT a step and not written [PROV: unknown]"""
+    left. [animgaps-13] 0xca13 (arg 1 / 2, once per cycle between two steps) = movement action 18, which the MovBnk graph
+    plays from the surface-independent set 0x6ff at index 0x765[18] = 10 + random 0..2 (node 0x7b3): the kit rattle,
+    flpack._footsteps' alias fl<l>_aikit1..3 (FIDELITY AN7 d; written when level is given)"""
     cmds = []
     ft = emt.clip_info(ci)["frame_time"]
     k = 0
     for kind_, v_, t_ in emt.events(ci):
+        if kind_ == "op" and v_[0] == 0xca13 and level and os.environ.get("FL_KITAI", "1") == "1":
+            cmds.append("			%d sound fl%s_aikit" % (min(n - 1, int(round(t_ / ft))), level.replace("_", "")))
+            continue
         if kind_ == "op" and v_[0] == 0xca00:
             fr = min(n - 1, int(round(t_ / ft)))
             arg = v_[1] if not isinstance(v_[1], tuple) else 6
@@ -383,7 +399,30 @@ TAG_HOLD = {
 # [animgaps-10] the disc pistol family (aim / fire grids and reloads) holds the gun in the left hand: these clips put
 # it there on their first frame (anim/shoot.scr puts it back in the right hand for any stock shot)
 PISTOL_LEFT = (2209, 2210, 2219, 2201, 2203, 2205, 2202, 2204, 2206)
-MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190, 2258, 2267, 2268, 2278)
+MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190, 2258, 2267, 2268, 2278,
+              # [animgaps-13] the magazine-gun attack moves and turn-fire (MOVEFIRE / TURNFIRE below)
+              14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046, 14095)
+# [animgaps-13] the pistol turn-fire (state 521): the pistol in the LEFT hand, as the pistol aim / fire clips
+PISTOL_TURN = (14097,)
+
+# [animgaps-13 2026-12-01] SoldierA_Roamer's STAND attack moves (FIDELITY AN5 d / e; b1 read in
+# H:/hzm_work/animgaps/out/lst_1_3/SoldierA_Roamer.lst). Long gun (states 253-280): a dodge - jog right 14018 start /
+# 14021 jog-fire / 14022 jog-rebolt / 14020 pause / 14019 stop, jog left 14023 / 14026 / 14027 / 14025 / 14024; step-fire
+# left 14007 / right 14006; range steps forward 14004 / back 14005. Magazine gun (states 363-379): jog left 14039 start /
+# 14040 jog-fire / 14042 pause / 14041 stop, jog right 14035 / 14036 / 14038 / 14037; step-fire left 14044 / right 14043;
+# range steps 14045 / 14046. One-shot motion clips fl_m<id> (the travel in the frame deltas, as convert_motion); the shots
+# are NOT tik commands: the disc fires a c804 only by chance and budget (m59 / m55, Kar98 once per move), so
+# anim/fl_walk.scr fires them itself at the times in level.fl_mv_sh. FL_MOVEFIRE=0: none
+MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025, 14007, 14006, 14004, 14005,
+            14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046)
+# [animgaps-13] the turn-fire clips (class 1001, 7 variants each): long gun 14102 (states 245 aim / 248 fire), magazine
+# 14095 (357 / 360), pistol 14097 (518 / 521). Played when GETOBJINFO(17) - the signed angle from his facing to his target
+# (XBE 0x28e8d: atan2 of the target offset minus atan2 of his forward, normalised) - is outside +-0.52 rad. A variant's
+# params W2 / W3 / W4 are 24-bit angles (2^24 = 360 deg): the variant's own turn, and the band of target angles it serves
+# (seven bands cover the circle). The variant's root yaw is motion: written as the residual about a straight ramp to its
+# total turn, the engine turns the man (turnspeed = angle / the clip's time, anim/fl_walk.scr::turnfire)
+TURNFIRE = (14102, 14095, 14097)
+EXTRA_LINES = {}    # level -> {key: script line} for flchar (level.fl_mv_* / fl_tf_*)
 
 
 def tag_hold(aid):
@@ -391,7 +430,7 @@ def tag_hold(aid):
     h = dict(TAG_HOLD["rifle"])
     if aid in MAG_FAMILY:
         h.update(TAG_HOLD["mag"])
-    elif aid is not None and (2000 <= aid < 3000 or aid == 14051) and aid not in THROW:
+    elif aid is not None and (2000 <= aid < 3000 or aid == 14051 or aid in PISTOL_TURN) and aid not in THROW:
         h.update(TAG_HOLD["pistol"])
     return h
 
@@ -431,7 +470,7 @@ def disc_gun_rot(tg, skl, G, Rz, hand):
     return mohskel.rows_to_quat(_mm([bar, y, dn], _tr([list(r) for r in hand[:3]])))
 
 
-def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None):
+def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root_fix=None):
     """(.skc bytes, frames) of one disc clip for the stock human skeleton. B = flchar.bind(skl, body dmf) of the
     character the skin was built from; bones = mohskel.read_skd_bones of the stock skd"""
     cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -448,7 +487,9 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None):
     hip0 = bind["Hip"][1]
     hold = tag_hold(aid)
     frames = []
-    for _tick, root, ang in poses:
+    for k_, (_tick, root, ang) in enumerate(poses):
+        if root_fix:            # [animgaps-13] e.g. the turn-fire's yaw as a residual about the engine's turn
+            root = root_fix(k_, root)
         G = fl_globals(skl, ang, root, keep_root)
         rows = {}
         for m, e in PRIMARY.items():
@@ -510,6 +551,88 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None):
     chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
     ft = info["frame_time"] / flanim.TICKS_PER_SECOND
     return mohskel.write_skc(ft, chans, frames), frames
+
+
+def _unwrap(ys):
+    out = [ys[0]]
+    for y in ys[1:]:
+        d = (y - out[-1] + 180.0) % 360.0 - 180.0
+        out.append(out[-1] + d)
+    return out
+
+
+def _shots(emt, ci):
+    """the clip's 0xc804 times in seconds"""
+    return [t_ / flanim.TICKS_PER_SECOND for kind_, v_, t_ in emt.events(ci) if kind_ == "op" and v_[0] == 0xc804]
+
+
+def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
+    """[animgaps-13] fl_m<id> one-shot motion clips (MOVEFIRE) and fl_m<id>_<k> turn variants (TURNFIRE) for one body;
+    their tables go to EXTRA_LINES[level] once (the clips are the same ids for every body)"""
+    ex = EXTRA_LINES.setdefault(level, {})
+    rows = []
+
+    def row(alias, path_alias, cmds, srv=()):
+        body = ""
+        if cmds:
+            body += "\t\tclient\n\t\t{\n%s\n\t\t}\n" % "\n".join(cmds)
+        if srv:
+            body += "\t\tserver\n\t\t{\n%s\n\t\t}\n" % "\n".join(srv)
+        rows.append("%s\t\tanim/%s/%s.skc%s" % (alias, label, path_alias, ("\n\t{\n%s\t}" % body) if body else ""))
+
+    def one(aid, ci, alias, root_fix=None):
+        path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+        if path not in files:
+            try:
+                skc, info = convert_motion(emt, ci, skl, B, bones, aid=aid, root_fix=root_fix)
+            except Exception as e:
+                log("flanimconv: %s skipped (%s)" % (alias, e))
+                return None
+            if not skc:
+                return None
+            files[path] = skc
+            LOCO_EV[(level, label, alias)] = (loco_events(emt, ci, info["n"], level), info)
+        cmds, info = LOCO_EV[(level, label, alias)]
+        srv = ["\t\t\t0 weaponcommand mainhand attachtohand offhand"] if aid in PISTOL_TURN else []
+        row(alias, alias, cmds, srv)
+        ex.setdefault('t"%s"' % alias, '\tlevel.fl_mv_t["%s"] = %.3f' % (alias, info["secs"]))
+        for k_, s_ in enumerate(_shots(emt, ci), 1):
+            ex.setdefault('s"%s"%d' % (alias, k_), '\tlevel.fl_mv_sh["%s"][%d] = %.3f' % (alias, k_, s_))
+        return info
+
+    for aid in MOVEFIRE:
+        a = emt.anims.get(aid)
+        if not a:
+            continue
+        if one(aid, a["variants"][0][0], "fl_m%d" % aid):
+            done.add(aid)
+    for aid in TURNFIRE:
+        a = emt.anims.get(aid)
+        if not a:
+            continue
+        k = 0
+        for ci, _w, prm in a["variants"]:
+            if not prm:
+                continue
+            W = struct.unpack_from("<9I", emt.d, prm + 4)
+            ys = _unwrap([r_["yaw"] for _t, r_, _a in emt.frames(ci)])
+            n = len(ys)
+            if n < 2:
+                continue
+            tot = ys[-1] - ys[0]
+            res = [ys[i] - ys[0] - tot * i / (n - 1.0) for i in range(n)]
+            k += 1
+            info = one(aid, ci, "fl_m%d_%d" % (aid, k), lambda i, r, res=res: dict(r, yaw=res[i]))
+            if not info:
+                k -= 1
+                continue
+            deg = lambda v: (v & 0xffffff) * 360.0 / 16777216.0
+            ex.setdefault("tf%d_%d" % (aid, k), "\tlevel.fl_tf_lo[%d][%d] = %.1f\n\tlevel.fl_tf_hi[%d][%d] = %.1f\n"
+                          "\tlevel.fl_tf_yaw[%d][%d] = %.1f" % (aid, k, deg(W[3]), aid, k, deg(W[4]), aid, k, tot))
+        if k:
+            ex["tfn%d" % aid] = "\tlevel.fl_tf_n[%d] = %d" % (aid, k)
+            done.add(aid)
+    return rows
 
 
 def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()):
@@ -580,7 +703,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 if not skc:
                     continue
                 files[path] = skc
-                LOCO_EV[(level, label, aid)] = loco_events(emt, ci, info["n"])
+                LOCO_EV[(level, label, aid)] = loco_events(emt, ci, info["n"], level)
                 if aid in HANDLING:     # [animgaps-7] the clip's own GunBnk foley (0xc806 n), as the SCENES rows
                     for kind_, v_, t_ in emt.events(ci):
                         if kind_ == "op" and v_[0] in (0xc806, 0xc80f) and not isinstance(v_[1], tuple):
@@ -633,7 +756,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                     continue
                 files[path] = skc
                 mv[aid] = (info["travel"], info["secs"])
-                LOCO_EV[(level, label, aid)] = loco_events(emt, a["variants"][0][0], info["n"])
+                LOCO_EV[(level, label, aid)] = loco_events(emt, a["variants"][0][0], info["n"], level)
             cmds = LOCO_EV.get((level, label, aid), [])
             if cmds:
                 rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (
@@ -673,6 +796,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             for sfx in ("_up", "_down"):
                 rows.append("%s%s\t\tanim/%s/%s%s.skc" % (alias, sfx, label, alias, sfx))
             done.add(aid)
+        # [animgaps-13] the stand attack moves and the turn-fire variants (FIDELITY AN5 d / e)
+        if os.environ.get("FL_MOVEFIRE", "1") == "1":
+            rows += _build_movefire(emt, level, skl, B, bones, files, label, log, done)
     # [animgaps-7] the disc deaths (8301 variants) as fl_d<clip> (FIDELITY AN3); FL_DEATH=0: none
     if os.environ.get("FL_DEATH", "1") == "1":
         dd = DEATH_DONE.setdefault(level, [])

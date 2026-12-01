@@ -905,7 +905,7 @@ genuine later death. **Check what else waits on that actor first** — a watcher
 
 There are none. `q_shared.h:1965-1978`: bits **0-6** stock, **7-11** are the weapon-command field
 (`GetWeaponCommandMask`, a 5-bit enum — *not* spare bits), **12** `COOPWALK`, **13** `COOPADS`
-(its own comment calls it *"the last free one"*), **14-15** `ANY`/`MOUSE`.
+**14-15** `ANY`/`MOUSE`.
 
 **Use a `+`/`-` console command instead — no protocol change.** Key-down builds `+cmd <key> <time>`
 (`cl_keys.cpp:1266`), key-up `-cmd` (`:1078`). Register **both** forms in `G_ConsoleCmds`
@@ -918,9 +918,7 @@ is ready is swallowed.
 `CL_ForwardCommandToServer` (`cl_main.cpp:1056`) drops `-` silently, answers `+` with "Unknown command".
 `Cmd_ExecuteString` (`qcommon/cmd.c:1002`) tries client cmds → cvars → **cgame** → **`SV_GameCommand`,
 only if `com_sv_running`** → forward. So the host works via the local-server shortcut and every joiner
-does nothing — which is also why it survives playtesting by whoever hosts. `G_ProcessClientCommand`
-matches by literal name, so the `+`/`-` survives the relay. Worked example: `+coopnade` in
-`cg_consolecmds.c`.
+does nothing.
 
 Wire-state neighbours (weapon-command enum, `surfaces[]` bit 6): `archive/traps-pruned-2026-10-05.md`.
 
@@ -930,6 +928,8 @@ Wire-state neighbours (weapon-command enum, `surfaces[]` bit 6): `archive/traps-
 ## T23 — Wired, plausible, and doing nothing
 
 **Bugs:** 2099, 2547 (prone; five unrelated causes all read "prone is broken" - probe each symptom). Missing notetracks: see [TIKI/sound](#tiki).
+
+**⭐ An actor-anim hook in one script covers ONE think** (bug-11966): `shoot.scr`/`aim.scr` run from the cover think, the turret think runs `anim/attack.scr` (own `setactionanim` lines): the FL grids were dead in most fights. Hook helpers AND direct lines.
 
 **⭐ `last_ucmd` is not continuous:** one frame of `upmove 0` mid-hold resets a hold timer. Give hold-to-do-X a 150 ms release grace.
 

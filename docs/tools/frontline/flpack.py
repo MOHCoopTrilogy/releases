@@ -1028,6 +1028,22 @@ def _footsteps(disc, L, level, files, ali, tmp, d, vgm, sp, log):
         skip += [f"snd_step_{fam}", f"snd_landing_{fam}"]
         counts[fam] = (cls_, len(rels))
     kit = [r for r in (rel_of(s_, "kit") for s_ in ss.get("kit", []) if s_ in live) if r]
+    # [animgaps-13 2026-12-01] the AI's kit rattle (FIDELITY AN7 d): a clip's 0xca13 = movement action 18 (0xca01 + 0x12);
+    # in this module's graph table 0x765 gives action 18 the index 10 and node 0x7b3 adds random 0..2, into the
+    # surface-independent set 0x6ff (17 slots, the body / kit set; 1_1 slots 118-120, 1_3 147-149); pitch 1.0 +-200/4096
+    # (0x792). flanimconv writes a client 'sound fl<l>_aikit' at every 0xca13 frame of the converted clips
+    try:
+        g_ = flaudio.aems_graph(abk, 4)
+        byid_ = {nd_["id"]: nd_ for nd_ in g_.values()}
+        set_ = flaudio.aems_set_slots(abk, byid_[0x6ff])
+        base_ = flaudio.aems_table(abk, byid_[0x765]).get(18)
+        lo_, hi_ = byid_[0x7b3]["inl"][:2]
+        rels_ = [rel_of(set_[i_], "aikit") for i_ in range(base_ + lo_, base_ + hi_ + 1) if i_ < len(set_) and set_[i_] in live]
+        for j_, r_ in enumerate([r_ for r_ in rels_ if r_], 1):
+            ali.append(f"alias fl{level.replace('_', '')}_aikit{j_} {r_} soundparms 0.6 0.2 0.95 0.1 160 1500 auto loaded {tok}")
+        counts["aikit"] = (0x6ff, len([r_ for r_ in rels_ if r_]))
+    except Exception as e_:
+        log("footsteps: AI kit rattle not read (%s)" % e_)
     for j, r in enumerate(kit, 1):
         ali.append(f"alias snd_step_equipment{j} {r} soundparms 0.4 0.3 1.0 0.0 130 1600 body loaded {tok}")
     if kit:
@@ -2047,6 +2063,9 @@ def _actor_ai(e, side, n):
         b_ = struct.unpack_from("<h", r, 0x8a)[0] >> 4
         out.append('\tlevel.fl_%s_aggr[%d] = %d' % (side, n, r[0x77]))
         out.append('\tlevel.fl_%s_covb[%d] = %d' % (side, n, (b_ if b_ > 0 else 50) * 48))
+        # [animgaps-13] f14 = byte 0x78 (bi_05): b1 L008f m4 = the attack-move chance 25 / 35 / 50 % (pistol) or 30 / 50
+        # / 75 % for f14 0 / 1 / 2, and the dodge step counts m49..m50 (anim/fl_walk.scr::attackmove)
+        out.append('\tlevel.fl_%s_f14[%d] = %d' % (side, n, r[0x78]))
     # [soaudit 2026-11-23] how many men the spawner makes, one after another, each the instant the previous dies
     # (StartByIdObject.lst L0043 / L0136 -> L00dc): attr 20 = byte 0x34 bit 1 (the count flag), attr 21 = s16 at 0x3c,
     # m3 = flag ? clamp(attr 21, 1..15) : 1. The respawn-delay flag (attr 18, bit 0) is 0 on every 1_1 actor
