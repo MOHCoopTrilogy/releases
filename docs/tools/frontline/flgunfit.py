@@ -188,6 +188,12 @@ def _active_rms(a):
     return float(np.sqrt(np.mean(keep ** 2))) if len(keep) else 0.0
 
 
+# [rlsync 2026-12-01] (key, alias) of the reload clips laid onto the base anim's frames (flguns.retime_stages / eaguns
+# .retime_reloads): played at pitch 1.0 with no random pitch, or the stock alias's 0.95 + 0.1 random would stretch a 2 s
+# reload by up to 0.1 s and pull the bolt off its frame
+TIMED = set()
+
+
 def sound_files(key, stub, snd_paths):
     """-> ({pak path: wav bytes}, [aliascache lines]); disc clip loudness-matched to the base alias's wav. A clip the
     disc did not yield keeps the base sound (no alias line). A slot given as a LIST of clips (European Assault: the baked
@@ -200,6 +206,9 @@ def sound_files(key, stub, snd_paths):
         if not refs or any(r not in snd_paths for r in refs):
             continue
         bpath, parms = BASE_SND[alias]
+        if (key, alias) in TIMED:
+            p_ = parms.split()
+            parms = " ".join([p_[0], p_[1], "1.0", "0.0"] + p_[4:])
         bb = vfs.read(bpath)
         g = None
         for n, ref in enumerate(refs):

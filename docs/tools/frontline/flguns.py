@@ -266,6 +266,16 @@ STAGE_SLOTS = {
 }
 
 
+# [rlsync 2026-12-01] what each reload stage IS (c806 event n -> magazine out / in / bolt or slide), in the order the disc
+# clip plays them; flgunrl.retime moves each onto the base reload anim's own frame. The single-stage reloads (M1 clip,
+# bazooka / Panzerschreck rocket) keep their disc time from the anim start.
+STAGE_LABELS = {"fl_th": {11: "out", 12: "in", 13: "bolt"}, "fl_mp40": {8: "out", 9: "in", 10: "bolt"},
+                "fl_stg44": {26: "out", 27: "in", 28: "bolt"}, "fl_bar": {19: "out", 20: "in", 21: "bolt"},
+                "fl_g43": {22: "out", 23: "in", 24: "bolt"}, "fl_colt": {35: "out", 36: "in", 37: "bolt"},
+                "fl_p38": {29: "out", 30: "in", 31: "bolt"}, "fl_silpis": {32: "out", 33: "in", 34: "bolt"}}
+REF_LABELS = {}     # stage ref -> [label per part] (filled by stage_sounds for the labelled whole reloads)
+
+
 def stage_slots(abk):
     """GunBnk (7_1) module 6 -> fn(n) = [BNK slot, ...] the c806 n opcode picks from (one slot, or a random range)"""
     import flaudio
@@ -326,8 +336,42 @@ def stage_sounds(disc, lv=LEVEL):
                 if parts:
                     refs.append("%s|%s" % (lv, "+".join(parts)))
             if refs:
+                if timing == "keep" and key in STAGE_LABELS and len(refs) == 1 and                         all(n in STAGE_LABELS[key] for n, _t in es):
+                    REF_LABELS[refs[0]] = [STAGE_LABELS[key][n] for n, _t in es]
                 out.setdefault(key, {})[alias] = refs[0] if len(refs) == 1 else refs
     return out
+
+
+def retime_stages(sounds, vfs, report=None):
+    """[rlsync] {key: {alias: ref}} -> the same with every labelled whole-reload ref moved onto the base reload anim's
+    frames (flgunrl), measured from the body this install has. A ref that cannot be anchored stays as it was."""
+    import flgunrl
+    import flgunfit
+    for key, rows in sounds.items():
+        g = flgunfit.GUNS.get(key)
+        if not g:
+            continue
+        bt = vfs.read("models/weapons/byo/body/%s.txt" % g["base"])
+        if not bt:
+            continue
+        body = bt.decode("latin-1")
+        for alias, ref in list(rows.items()):
+            if not isinstance(ref, str) or ref not in REF_LABELS:
+                continue
+            lv, b = ref.split("|")
+            parts = [tuple(int(x) for x in tok.split("@")) for tok in b.split("+")]
+            ev = flgunrl.events(vfs, body, alias)
+            new = flgunrl.retime(parts, REF_LABELS[ref], ev)
+            if not new:
+                continue
+            nref = "%s|%s" % (lv, "+".join("%d@%d" % p for p in new))
+            rows[alias] = nref
+            flgunfit.TIMED.add((key, alias))
+            if report is not None:
+                report.setdefault("_rlsync", {})["%s %s" % (key, alias)] = {
+                    "disc": b, "base": "+".join("%d@%d" % p for p in new), "rows": ev.get("rows"),
+                    "events_s": {k: round(v, 3) for k, v in ev.items() if k != "rows"}}
+    return sounds
 
 
 def bake_stage(disc, refs, tmp, vgm):
@@ -393,7 +437,12 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
         keys = opts.get("keys", KEYS)
         # [snd round 3] the disc's own handling sounds (reload stages, bolt, pump, ping) over the stock slots
         try:
-            for k, slots_ in stage_sounds(disc).items():
+            st = stage_sounds(disc)
+            try:                        # [rlsync] the reload stages onto the base anim's frames
+                st = retime_stages(st, flgunvfs, report)
+            except Exception as e:      # never fails the conversion: the disc timing stays
+                progress(step="guns_sounds", skipped="reload retime: %s" % e)
+            for k, slots_ in st.items():
                 flgunfit.SOUNDS.setdefault(k, {}).update(slots_)
         except Exception as e:          # never fails the conversion: those slots keep the base sounds
             progress(step="guns_sounds", skipped="stage sounds: %s" % e)

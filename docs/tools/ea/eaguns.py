@@ -311,6 +311,54 @@ for _k, _sl in RELOADS_R4.items():
         RELOADS.setdefault(_k, {})[_a] = _v
 for _k, _sl in RELOADS.items():
     SOUNDS.setdefault(_k, {}).update(_sl)
+# [rlsync 2026-12-01] what each part of a whole reload IS (magazine out / in, bolt or slide), in the order above, so
+# frontline/flgunrl.retime can move each stage onto the base reload anim's own frames (the disc times are the DISC anim's).
+# The .aso records carry no names: the stages are read from the timing (the last part the bolt / slide when the gun racks,
+# the one before it the magazine seat, the rest the magazine coming out) [PROV]. Left on the disc's timing: the PPSh drum
+# (6 parts on a 6.7 s base reload whose only magazine toggle is a 16-frame cull), the one-stage M1 / bazooka reloads, the
+# Kar98 / Mosin / shotgun / Enfield stage rows (already split onto MOHAA's own start / single / end rows).
+RELOAD_LABELS = {
+    "ea_smg_thompson": ["out", "out", "in", "bolt"],
+    "ea_mg_bar": ["out", "in"],
+    "ea_smg_mp40": ["out", "out", "out", "in", "bolt"],
+    "ea_mg_stg": ["out", "in", "bolt"],
+    "ea_smg_mp28": ["out", "out", "in", "in", "bolt"],
+    "ea_smg_sten": ["out", "in", "bolt"],
+    "ea_rifle_gewehr": ["out", "out", "bolt"],
+    "ea_rifle_gewehrScoped": ["out", "out", "in", "bolt", "bolt", "bolt"],
+    "ea_PISTOL_45auto": ["out", "in", "bolt", "bolt"],
+}
+RELOAD_WHOLE = ("_snd_reload", "_snd_reload_loaded")
+
+
+def retime_reloads(vfs, report=None):
+    """[rlsync] flgunfit.SOUNDS' whole-reload refs of the labelled guns, moved onto the base reload anim's frames,
+    measured from the body this install has (frontline/flgunrl.py). A gun or alias that cannot be anchored keeps
+    the disc's timing."""
+    import flgunfit
+    import flgunrl
+    for k, labels in RELOAD_LABELS.items():
+        if k not in RELOADS or k not in G:
+            continue
+        bt = vfs.read("models/weapons/byo/body/%s.txt" % (G[k].get("body") or stub_of(k)))
+        if not bt:
+            continue
+        body = bt.decode("latin-1")
+        for alias, (lv, vs) in RELOADS[k].items():
+            if not alias.endswith(RELOAD_WHOLE):
+                continue
+            ev = flgunrl.events(vfs, body, alias)
+            new = [flgunrl.retime(v, labels, ev) if len(v) == len(labels) else None for v in vs]
+            if not all(new):
+                continue
+            flgunfit.SOUNDS[k][alias] = [snd_ref(lv, v, EVENTS.get(k)) for v in new]
+            flgunfit.TIMED.add((k, alias))
+            if report is not None:
+                report.setdefault("_rlsync", {})["%s %s" % (k, alias)] = {
+                    "disc": vs, "base": new, "rows": ev.get("rows"),
+                    "events_s": {a: round(b, 3) for a, b in ev.items() if a != "rows"}}
+
+
 # Each layer's own VOLUME and PITCH come from its Audio.ubr record (fields read by name: Volume Min / Max in %, Pitch Min / Max
 # in 1/4096; the game picks a random value in each range, the bake uses the middle). EA builds a weapon's event names as
 # CRC32("WpnFire_PC_<name>") (+ "_LP" held, "_END" released; XBE sprintf 0x14302c, name table .data 0x377188 - code-decode
@@ -676,11 +724,16 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     opts = opts or {}
     register()
     flgunvfs.setup(mohaa, home)
+    report_rl = {}
+    try:                                # [rlsync] the reload stages onto the base anim's frames
+        retime_reloads(flgunvfs, report_rl)
+    except Exception as e:              # never fails the conversion: the disc timing stays
+        progress(step="guns_sounds", skipped="reload retime: %s" % e)
     disc = flcore.Disc(image)
     guns = DiscGuns(disc)
     specs = flgunsight.load_specs(opts.get("specs"))
     tmp = tempfile.mkdtemp(prefix="eaguns_")
-    files, rows, report = {}, [], {}
+    files, rows, report = {}, [], dict(report_rl)
     try:
         keys = opts.get("keys", KEYS)
         refs = sorted({r for k in keys for v in flgunfit.SOUNDS.get(k, {}).values() for r in (v if isinstance(v, list) else [v])})

@@ -122,6 +122,19 @@ def _layers(recs):
     return out
 
 
+def merge_sets(sets):
+    """[aifire 2026-12-01] an NPC gun's sets are ONE shot when their layer numbers never repeat: WpnFire_NPC_PPSH = set 2
+    (layer 1 crack, layer 2 boom) + set 6 (layer 3 tail), WpnFire_NPC_MP40 set 3 + set 6 (+ set 1 on 1_9 / 1_21), the
+    Panzer cannon set 2 + set 1 - every layer number appears once across the sets, so a set is a grouping (set 6 = the
+    nine NPC guns' tails on 1_11), not an alternative take. The build used to deal the sets out as separate variants,
+    so half of the partisans' PPSh shots were the 16 kHz tail alone at pitch 0.78: 'just low end bass firing' (user,
+    2026-12-01). Sets whose layer numbers DO repeat (PC_ProjType_Bullet_Concrete on 1_11) stay alternatives."""
+    seen = [ln for s in sets.values() for ln in s]
+    if len(sets) < 2 or len(seen) != len(set(seen)):
+        return sets
+    return {min(sets): {ln: recs for s in sets.values() for ln, recs in s.items()}}
+
+
 def _read_wav(p):
     import numpy as np
     w = wave.open(p)
@@ -208,12 +221,21 @@ def build(L, level, vgm, files, bridge, log=print):
                 log("eadiscsfx: no disc event for", stem, cands)
                 continue
             sets = _layers(ev[crc(name)])
+            if stem in PARMS_FROM:
+                sets = merge_sets(sets)
             first = sets[sorted(sets)[0]][sorted(sets[sorted(sets)[0]])[0]][0]
+            if stem in PARMS_FROM and len(sets) == 1:     # [aifire] the alias pitch from the layer nearest 1.0 (the
+                first = min((ly[0] for ly in sets[sorted(sets)[0]].values()),   # Panzer's 1.68 chorus copy is not it)
+                            key=lambda r: abs((r["pmin"] + r["pmax"]) / 8192.0 - 1.0))
             vol, vrnd, chan = _stock_parms(bridge, PARMS_FROM.get(stem, stem))
             pm = (first["pmin"] + first["pmax"]) / 2.0 / 4096.0
             spread = (first["pmax"] - first["pmin"]) / 4096.0 / max(pm, 1e-3)
             mind = max(16, int(first["fstart"] * 48))
             maxd = max(mind + 64, int(first["fend"] * 48))
+            if stem in PARMS_FROM:      # [aifire] one baked shot carries every layer: it reaches as far as its longest one
+                allr = [r for s in sets.values() for ly in s.values() for r in ly]   # (the PPSh crack 3-15 m, tail 4-60 m)
+                mind = max(16, int(min(r["fstart"] for r in allr) * 48))
+                maxd = max(mind + 64, int(max(r["fend"] for r in allr) * 48))
             outs = []        # (wav array, alias pitch, alias pitch rand)
             if kind in ("loop", "pool", "equip"):
                 if kind == "equip":
