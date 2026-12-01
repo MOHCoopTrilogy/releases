@@ -142,9 +142,24 @@ HANDLING = (14002, 14009, 14013, 2202, 2204, 2206, 14032, 14034, 14145, 14003, 1
             # straight from the fire clip when the shot emptied the gun - 14001 / 14004-14007 -> 14028, 14008 -> 14029 in
             # the original's traces; 14002 follows the rebolt 14003), and the melee strikes 14053 long gun / 14052 magazine
             # gun / 14051 pistol (both hands lunge the gun forward, 0xc80c = the contact frame; FIDELITY AN6)
-            14028, 14029, 14030, 14053, 14052, 14051)
+            14028, 14029, 14030, 14053, 14052, 14051,
+            # [animgaps-10 2026-11-30] the grenade throw (FIDELITY AN7): SoldierA_Roamer states 233-236 (long gun; the
+            # pistol chains 492-495 / 594-597 play the same clips) 2257 gun to the left hand / 2263 pull (0xc80a = the
+            # grenade in hand, event 167) / 2264 throw (0xc804 = the release, event 125 -> DETACHFROMSOLDIER(1, 0)) /
+            # 2277 rearm; states 345-348 (magazine gun) 2258 / 2267 / 2268 / 2278
+            2257, 2263, 2264, 2277, 2258, 2267, 2268, 2278)
 # [animgaps-9] sets 17 / 18 run-fire variants (states 722 / 724): a server 'fire' at each 0xc804 frame (FIDELITY AN1 a)
 RUNFIRE = (14191, 14190)
+# [animgaps-10] the throw's server frame commands (as the stock human_grenade.tik: grenade_pullout puts the gun in the
+# off hand, grenade_throw 'fire_grenade', grenade_weapon_rearm puts it back): "end" = the clip's last frame
+THROW_SRV = {2257: (("end", "weaponcommand mainhand attachtohand offhand"),),
+             2264: ((0xc804, "fire_grenade"),),
+             2277: (("end", "weaponcommand mainhand attachtohand mainhand"),),
+             # 2258 / 2278: the magazine-gun throw keeps the gun in the RIGHT hand and throws with the left (2267 handL
+             # rises to 1.25 m, handR stays on the gun) - no hand change (film animgaps10/out/game_c5_1_3: moving it put
+             # the MP40 in the throwing hand)
+             2268: ((0xc804, "fire_grenade"),)}
+THROW = (2257, 2263, 2264, 2277, 2258, 2267, 2268, 2278)
 
 
 def convert_loco(emt, ci, skl, B, bones, aid=None):
@@ -358,9 +373,17 @@ TAG_HOLD = {
     "rifle": {"tag_weapon_right": ((10.5207, 2.6147, 1.5787), (0.979, 0.127, 0.155, -0.03)),
               "tag_weapon_left": ((10.487, 2.751, -1.567), (-0.02, -0.153, -0.127, 0.98))},
     "mag": {"tag_weapon_right": ((9.3695, 2.1608, 3.1852), (0.9916, 0.0304, 0.1249, 0.0104))},
-    "pistol": {"tag_weapon_right": ((7.8875, 2.406, 3.5773), (0.9987, -0.0248, -0.0265, -0.0369))},
+    "pistol": {"tag_weapon_right": ((7.8875, 2.406, 3.5773), (0.9987, -0.0248, -0.0265, -0.0369)),
+               # [animgaps-10] the disc pistol man aims, fires and reloads with the LEFT hand (bug-11926: xemu film of
+               # the 1_1 trigger-266 Talker, animgaps10/out/x_a1_zoom.jpg; 2209 / 2201 handL at eye height): the
+               # stock pistol hold mirrored the way pak0 mirrors the rifle hold (pos z negated, quat (a,b,c,d) ->
+               # (d,-c,-b,a))
+               "tag_weapon_left": ((7.8875, 2.406, -3.5773), (-0.0369, 0.0265, 0.0248, 0.9987))},
 }
-MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190)
+# [animgaps-10] the disc pistol family (aim / fire grids and reloads) holds the gun in the left hand: these clips put
+# it there on their first frame (anim/shoot.scr puts it back in the right hand for any stock shot)
+PISTOL_LEFT = (2209, 2210, 2219, 2201, 2203, 2205, 2202, 2204, 2206)
+MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190, 2258, 2267, 2268, 2278)
 
 
 def tag_hold(aid):
@@ -368,7 +391,7 @@ def tag_hold(aid):
     h = dict(TAG_HOLD["rifle"])
     if aid in MAG_FAMILY:
         h.update(TAG_HOLD["mag"])
-    elif aid is not None and (2000 <= aid < 3000 or aid == 14051):
+    elif aid is not None and (2000 <= aid < 3000 or aid == 14051) and aid not in THROW:
         h.update(TAG_HOLD["pistol"])
     return h
 
@@ -534,6 +557,17 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                     LOCO_EV[(level, label, "f%d" % aid)] = [
                         "\t\t\t%d fire" % min(info["n"] - 1, int(round(t_ / emt.clip_info(ci)["frame_time"])))
                         for kind_, v_, t_ in emt.events(ci) if kind_ == "op" and v_[0] == 0xc804]
+                if aid in PISTOL_LEFT:  # [animgaps-10] the disc pistol reload: the gun in the left hand
+                    LOCO_EV[(level, label, "f%d" % aid)] = ["			0 weaponcommand mainhand attachtohand offhand"]
+                if aid in THROW_SRV:    # [animgaps-10] the grenade throw's hand change / release, server side
+                    srv_ = []
+                    for when_, cmd_ in THROW_SRV[aid]:
+                        if when_ == "end":
+                            srv_.append("\t\t\t%d %s" % (max(0, info["n"] - 2), cmd_))
+                        else:
+                            srv_ += ["\t\t\t%d %s" % (min(info["n"] - 1, int(round(t_ / emt.clip_info(ci)["frame_time"]))), cmd_)
+                                     for kind_, v_, t_ in emt.events(ci) if kind_ == "op" and v_[0] == when_][:1]
+                    LOCO_EV[(level, label, "f%d" % aid)] = srv_
             cmds = LOCO_EV.get((level, label, aid), [])
             srv = LOCO_EV.get((level, label, "f%d" % aid), [])
             if srv:
@@ -587,6 +621,8 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 for sfx, skc in trip.items():
                     files["models/human/fl_%s/anim/%s/%s%s.skc" % (level, label, alias, sfx)] = skc
                 ev = []
+                if aid in PISTOL_LEFT:
+                    ev.append("			0 weaponcommand mainhand attachtohand offhand")
                 if aid in COMBAT_FIRE:
                     nfr = max(1, struct.unpack_from("<i", trip[""], 44)[0])
                     for kind_, v_, t_ in emt.events(cc):
