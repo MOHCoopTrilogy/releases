@@ -143,7 +143,14 @@ IDLE = (14323, 14320, 14322, 14302, 14326, 14321,
         # 14162 back (pistol 14208), corner wall-left 14153 / 14154 / 14155 (pistol 14204), low cover 14483 / 14484 down,
         # 14453 hide, 14457 up / 14459 down (pistol 14465, 14463 / 14464, 14460 / 14462); in place (<= 0.26 m lean)
         14160, 14161, 14162, 14153, 14154, 14155, 14208, 14204, 14483, 14484, 14453, 14457, 14459, 14465, 14463, 14464,
-        14460, 14462)
+        14460, 14462,
+        # [flgaps 2026-12-01] ALERT at a disc cover point (b1 states 90-179, ordered by b0 state 55 via event 123; FL AN21):
+        # corner wall-right looks 14163-14168, sniper scope 14196-14198, pistol 14205-14207; corner wall-left 14156-14159,
+        # sniper 14193-14195, pistol 14201-14203; low cover entry 14128 (no weapon class), up / look / down 14454-14456,
+        # 14458, the long looks 14199 / 14200, pistol 14461. In place (leans)
+        14163, 14164, 14165, 14166, 14167, 14168, 14196, 14197, 14198, 14205, 14206, 14207,
+        14156, 14157, 14158, 14159, 14193, 14194, 14195, 14201, 14202, 14203,
+        14128, 14454, 14455, 14456, 14458, 14199, 14200, 14461)
 # [animgaps-7 2026-11-30] weapon handling clips of SoldierA_Roamer (the 0xc806 GunBnk foley marks them; FIDELITY AN4),
 # written like IDLE (in place, no loop): the long-gun reload stand / crouch / prone 14002 / 14009 / 14013 (c806 14 15
 # 18..), the pistol reload 2202 / 2204 / 2206 (c806 38-40), the second long-gun family reload 14032 / 14034 / 14145
@@ -225,6 +232,74 @@ def convert_motion(emt, ci, skl, B, bones, aid=None, root_fix=None):
                    if c.rsplit(" ", 1)[0] in [b[0] for b in bones] else 999)
     skc = mohskel.write_skc(ft, chans, out, flags=0, deltas=deltas)
     return skc, {"n": n, "ft": ft, "travel": math.hypot(*prev), "secs": (n - 1) * ft}
+
+
+# [flgaps 2026-12-01] SoldierA_Balcony's death (1_3 b1 state 957: DISABLECOLLISION, SETGRAVITY(0) -> 1094 14378 (the hit,
+# 3.07 s) -> 1 % 1095 14379 (he dies on the balcony) / 99 % 1096 14380 (over the rail: 1.96 m forward, 1.2 m down), on
+# its end SENDEVENTSELF(37, 14) = voice event 9 (the falling scream) and SETGRAVITY(1) -> 1097 14381 looped until he
+# lands (event 133) -> 1098 14382). The engine's own balcony death (Actor::Think_BalconyKilled) is the same machine:
+# death_balcony_intro along a precomputed fall path (no collision), death_balcony_loop while falling, _outtro on
+# landing. Written for any level whose clip file has them: intro = 0.65 s of 14378's first pose (CalcFallPath starts
+# the intro at 0.65 s minus his walk to the rail and moves him by the clip's own deltas only after 0.65 s) + 14378 +
+# 14380; fl_balcd = 14378 + 14379 for a death with no fall path (anim/killed.scr). FL_BALCONY=0: none
+BALCONY = {"death_balcony_intro": ((14378, 14380), 0.65, False), "death_balcony_loop": ((14381,), 0.0, True),
+           "death_balcony_outtro": ((14382,), 0.0, False), "fl_balcd": ((14378, 14379), 0.0, False)}
+
+
+def convert_seq(emt, cis, skl, B, bones, pad_s=0.0, aid=None):
+    """[flgaps] (.skc bytes, info) of disc clips played back to back as ONE motion clip (each clip's ground travel in
+    its frames' deltas, as convert_motion), led by pad_s seconds of the first pose with no travel"""
+    out, deltas, ft = [], [], None
+    for ci in cis:
+        _skc, frames = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
+        f_ = emt.clip_info(ci)["frame_time"] / flanim.TICKS_PER_SECOND
+        if ft is None:
+            ft = f_
+        elif abs(f_ - ft) > 1e-6:
+            raise ValueError("frame times differ")
+        p0, prev = frames[0]["Bip01 pos"], (0.0, 0.0)
+        for k, ch in enumerate(frames):
+            r = (ch["Bip01 pos"][0] - p0[0], ch["Bip01 pos"][1] - p0[1])
+            c2 = dict(ch)
+            for name, v in ch.items():
+                if name == "Bip01 pos" or name.endswith(" Foot pos"):
+                    c2[name] = (v[0] - r[0], v[1] - r[1], v[2], v[3])
+            if k == 0 and out:
+                continue            # the next clip's first pose = the previous clip's last (the disc's anim-end swap)
+            out.append(c2)
+            deltas.append((r[0] - prev[0], r[1] - prev[1], 0.0))
+            prev = r
+    npad = int(round(pad_s / ft)) if pad_s else 0
+    out = [out[0]] * npad + out
+    deltas = [(0.0, 0.0, 0.0)] * npad + deltas
+    chans = sorted(out[0], key=lambda c: [b[0] for b in bones].index(c.rsplit(" ", 1)[0])
+                   if c.rsplit(" ", 1)[0] in [b[0] for b in bones] else 999)
+    return mohskel.write_skc(ft, chans, out, flags=0, deltas=deltas), {"n": len(out), "ft": ft,
+                                                                       "secs": (len(out) - 1) * ft}
+
+
+def _build_balcony(emt, level, skl, B, bones, files, label, log):
+    rows = []
+    for alias, (ids, pad, loop) in BALCONY.items():
+        if any(i not in emt.anims for i in ids):
+            return []
+    for alias, (ids, pad, loop) in BALCONY.items():
+        path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+        if path not in files:
+            try:
+                cis = [emt.anims[i]["variants"][0][0] for i in ids]
+                if loop:
+                    skc, _fr = convert_clip(emt, cis[0], skl, B, bones, keep_root=True, aid=ids[0])
+                    skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+                else:
+                    skc, _info = convert_seq(emt, cis, skl, B, bones, pad, aid=ids[0])
+            except Exception as e:
+                log("flanimconv: %s skipped (%s)" % (alias, e))
+                return []
+            files[path] = skc
+        rows.append("%s		anim/%s/%s.skc" % (alias, label, alias))
+    EXTRA_LINES.setdefault(level, {})["balc"] = "	level.fl_balc_ok = 1"
+    return rows
 
 
 # [animgaps-7 2026-11-30] the walk-set starts and stops (FIDELITY AN1 c): L03f2 m15 778 / 781 -> 782 / 785 (2248 /
@@ -408,7 +483,8 @@ MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 141
 PISTOL_TURN = (14097,)
 # [animgaps-14] the pistol moves hold the gun in the LEFT hand too (their rows name the w62 hold of the pistol aim / fire
 # family): the same first-frame hand swap as the pistol turn-fire
-PISTOL_MOVES = (2222, 2223, 2224, 2225, 2226, 2227, 2228, 2229, 2230, 2231, 2232, 2233)
+PISTOL_MOVES = (2222, 2223, 2224, 2225, 2226, 2227, 2228, 2229, 2230, 2231, 2232, 2233,
+                2234, 2235, 2236, 2237, 2238)    # [flgaps] + the dive set (same group, the w62 pistol hold)
 
 # [animgaps-13 2026-12-01] SoldierA_Roamer's STAND attack moves (FIDELITY AN5 d / e; b1 read in
 # H:/hzm_work/animgaps/out/lst_1_3/SoldierA_Roamer.lst). Long gun (states 253-280): a dodge - jog right 14018 start /
@@ -424,7 +500,11 @@ MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025
             14079,
             # [animgaps-14] the pistol group's moves (b1 523-544): jog left 2229 start / 2232 jog-fire / 2231 pause /
             # 2230 stop, jog right 2233 / 2228 / 2227 / 2226, step-fire left 2225 / right 2224, range ahead 2222 / back 2223
-            2229, 2232, 2231, 2230, 2233, 2228, 2227, 2226, 2225, 2224, 2222, 2223)
+            2229, 2232, 2231, 2230, 2233, 2228, 2227, 2226, 2225, 2224, 2222, 2223,
+            # [flgaps 2026-12-01] the pistol group's dive back (b1 545-552, entered from 516 / 553 / 556 through L4e6e:
+            # random < 50 / 65, target within 5 m, 2.5 m clear behind): 2234 the dive, [2235 30 % with 1.5 m clear] 2236,
+            # 2237 x random 1..3 (its 0xc804 = a shot, state 545's event-125 handler), 2238 back up. All move him back
+            2234, 2235, 2236, 2237, 2238)
 # [animgaps-13] the turn-fire clips (class 1001, 7 variants each): long gun 14102 (states 245 aim / 248 fire), magazine
 # 14095 (357 / 360), pistol 14097 (518 / 521). Played when GETOBJINFO(17) - the signed angle from his facing to his target
 # (XBE 0x28e8d: atan2 of the target offset minus atan2 of his forward, normalised) - is outside +-0.52 rad. A variant's
@@ -809,6 +889,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
         # [animgaps-13] the stand attack moves and the turn-fire variants (FIDELITY AN5 d / e)
         if os.environ.get("FL_MOVEFIRE", "1") == "1":
             rows += _build_movefire(emt, level, skl, B, bones, files, label, log, done)
+        # [flgaps] the balcony death (SoldierA_Balcony state 957) for the engine's balcony-killed machine
+        if os.environ.get("FL_BALCONY", "1") == "1":
+            rows += _build_balcony(emt, level, skl, B, bones, files, label, log)
     # [animgaps-7] the disc deaths (8301 variants) as fl_d<clip> (FIDELITY AN3); FL_DEATH=0: none
     if os.environ.get("FL_DEATH", "1") == "1":
         dd = DEATH_DONE.setdefault(level, [])
