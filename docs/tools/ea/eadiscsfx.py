@@ -307,7 +307,7 @@ def npc_fire_retarget(files, level, done, log=print):
         if stem not in done or rel not in files:
             continue
         t = files[rel].decode("latin-1")
-        t2 = re.sub(r"(?i)%s" % re.escape(stock[stem]), stem, t)
+        t2 = re.sub(r"(?i)\b%s\b" % re.escape(stock[stem]), stem, t)
         if t2 != t:
             files[rel] = t2.encode("latin-1")
             n += 1
