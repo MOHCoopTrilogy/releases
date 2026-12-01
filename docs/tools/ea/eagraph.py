@@ -136,6 +136,36 @@ def selectors_of(n, out=None):
     return out
 
 
+def clip_sounds(stream):
+    """[eagaps 2026-12-01] {clip hash: [(frame, Audio.ubr event crc), ...]} - the sound events the original plays from
+    its animations. An AnimationOperation's tagged words are a list: +0x14 u16 n, then n entries of 12 bytes from +0x16
+    (u16 arg, u16 tag, u32 value, u32): tag 0xcaf0 = play the sound event 'value' at frame 'arg' (30 fps, the clip's own
+    frames). Entries with event 0 are empty slots. Proven on the M1's clip ping (M1.aso Fire, ref_xemu vprobe3) and on
+    the guns' reload records (eaguns RELOADS); 1_11: the scene rigs (PolishingWeapon, TyingBootLaces, KickOpenGate,
+    ExplainsPlan), the AI reloads (FixedFire / CoverPoint RELOAD), DeathFromAbove, HitReactions, Melee."""
+    ao = next(k for k, v in T.items() if v == "AnimationOperation")
+    out = {}
+    for gid, g in graphs(stream).items():
+        d, p = g.d, g.p
+        for o in range(p, p + g.size - 0x18, 4):
+            if struct.unpack_from("<I", d, o)[0] != ao:
+                continue
+            n = struct.unpack_from("<H", d, o + 0x14)[0]
+            if n > 64 or o + 0x16 + 12 * n > p + g.size:
+                continue
+            clip = struct.unpack_from("<I", d, o + 0x10)[0]
+            ev = []
+            for k in range(n):
+                fr, tag, val = struct.unpack_from("<HHI", d, o + 0x16 + 12 * k)
+                if tag == 0xcaf0 and val and (fr, val) not in ev:
+                    ev.append((fr, val))
+            # a clip used by several operations (FixedFire 6d177064: f13 in one state, f11 in another) keeps the
+            # first one's list: one MOHAA alias plays one event list
+            if ev and clip not in out:
+                out[clip] = sorted(ev)
+    return out
+
+
 def graphs(stream):
     """{graph id: Graph} for every state graph in a level stream"""
     return {cid: Graph(stream, p, s, cid) for p, cid, typ, s in eachar._chunks(stream) if typ == CHUNK_GRAPH}

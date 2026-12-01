@@ -16,13 +16,13 @@ How the original names them (DEFAULT.XBE, decode 2026-11-23; CODE_FINDINGS_foots
   Every name above is checked by its CRC32 against Audio.ubr's Alias field; nothing is guessed by ear.
 
 Audio.ubr (self-describing UBER table, eapack.sounddefs): one record per sample slot; records sharing an Alias form
-one event. Read here: field eec5bfe7 = the alternative SET (one set is picked per play [PROV]: NPC_Step_Walk carries
-two parallel sets 1 / 2), c016bada = the LAYER inside the set (every layer plays), 32b69800 = the layer's play
-chance in %, Volume Min / Max (%), Pitch Min / Max (/4096), Delay Min / Max (read as 1/100 s [PROV]: the code turns
+one event. Read here: field eec5bfe7 (read 0.7.57-0.7.67 as an alternative SET; [eagaps] its CRC32 name is
+"FalloffType": a per-record falloff curve, so every layer plays on each trigger), c016bada = the LAYER (one record of
+it is picked per play), 32b69800 "Percent Chance" = the layer's play chance in %, Volume Min / Max (%), Pitch Min / Max (/4096), Delay Min / Max (read as 1/100 s [PROV]: the code turns
 it into a float at +0x38, unit not traced), FalloffStart / End (m).
 
-MOHAA plays one file per alias, so each event is PRE-MIXED into a pool of variants: variant k takes set k mod n,
-then every layer of that set that passes its chance (seeded), one random sample of the layer at its mean volume, its
+MOHAA plays one file per alias, so each event is PRE-MIXED into a pool of variants: variant k takes every layer
+(EA_SFX_FTYPE=0: set k mod n) that passes its chance (seeded), record k mod n of the layer (every record used once) at its mean volume, its
 mean pitch (resampled) and its mean delay. The kit-rattle layer of a step (the 33 % layer of Mvmt_Step_Walk*) is NOT
 mixed in: MOHAA plays its own snd_step_equipment beside 30 % of steps, so that pool gets the disc's kit samples
 instead. Loudness: each pool is peak-normalised and keeps the stock alias's volume (the MOHAA mix level); pitch spread,
@@ -81,10 +81,20 @@ NPC_FIRE = [("ea_npcfire_mp40", ["WpnFire_NPC_MP40"], "mix", "mp40_snd_fire"),
 NPC_FIRE_TIKS = [("models/vehicles/ea_%s_panzer_cannon.tik", "ea_npcfire_panzer")]
 PARMS_FROM = {t[0]: t[3] for t in NPC_FIRE}
 NVAR = {"step": 8, "mix": 6}
+# [eagaps 2026-12-01] field names recovered by CRC32 against Audio.ubr's own field table (H:/hzm_work/decodeaudit/snd/
+# eagaps/ubrall.py): 7fff5f24 "Bank Type", bc1069ff "Slot Num", 32b69800 "Percent Chance", ff3a7b97 "Category",
+# eec5bfe7 "FalloffType" - NOT an alternative set: a per-record falloff curve (values 0-4, 6, 9). Every layer of an event
+# plays on each trigger, one record of each layer is picked (a volume-0 record = that layer is silent this time). The key
+# stays "set" for the old reading (EA_SFX_FTYPE=0); "ftype" is the same word.
 FIELDS = {"alias": 0x20ad4490, "bank": 0x7fff5f24, "idx": 0xbc1069ff, "set": 0xeec5bfe7, "layer": 0xc016bada,
           "prob": 0x32b69800, "vmin": "Volume Min", "vmax": "Volume Max", "pmin": "Pitch Min", "pmax": "Pitch Max",
-          "dmin": "Delay Min", "dmax": "Delay Max", "fstart": "FalloffStart", "fend": "FalloffEnd", "loop": "Loop"}
-BANKS = {0x40000000: "scr.abk", 1: "L1.abk", 2: "L2.abk", 4: "L3.abk", 8: "L4.abk"}
+          "dmin": "Delay Min", "dmax": "Delay Max", "fstart": "FalloffStart", "fend": "FalloffEnd", "loop": "Loop",
+          "ftype": "FalloffType", "category": "Category"}
+BANKS = {0x40000000: "scr.abk", 1: "L1.abk", 2: "L2.abk", 4: "L3.abk", 8: "L4.abk", 16: "L5.abk", 32: "L6.abk"}
+FTYPE = os.environ.get("EA_SFX_FTYPE", "1") != "0"
+# [eagaps] the sound events of the level's converted animation clips (eaanimconv fills it: {event crc: alias}); build()
+# bakes each into its own alias pool so the tik's frame events play the original's own foley
+ANIM_NEEDED = {}
 
 
 def crc(s):
@@ -100,6 +110,9 @@ def ubr_events(ubr):
         tab[c] = (t, o)
     base = 32 + 12 * nf
     F = {k: tab.get(v if isinstance(v, int) else crc(v)) for k, v in FIELDS.items()}
+    for k in ("ftype", "category"):         # [eagaps] named late: never required
+        if F.get(k) is None:
+            F.pop(k, None)
     if None in F.values():
         return {}
     ev = {}
@@ -115,10 +128,11 @@ def ubr_events(ubr):
 
 
 def _layers(recs):
-    """{set: {layer: [records]}}"""
+    """{set: {layer: [records]}}. [eagaps] word eec5bfe7 is FalloffType, not a set: every record goes in ONE set, so
+    each variant carries every layer (EA_SFX_FTYPE=0 = the old per-set variants)"""
     out = {}
     for r in recs:
-        out.setdefault(r["set"], {}).setdefault(r["layer"], []).append(r)
+        out.setdefault(r["set"] if not FTYPE else 0, {}).setdefault(r["layer"], []).append(r)
     return out
 
 
@@ -194,16 +208,47 @@ def build(L, level, vgm, files, bridge, log=print):
     tmp = tempfile.mkdtemp(prefix="easfx_")
     cache, banks = {}, {}
 
+    ast_mem = []
+
     def sample(bank, idx):
         k = (bank, idx)
         if k not in cache:
-            name = BANKS.get(bank)
             cache[k] = None
+            if bank == 0x80000000:          # [eagaps] a str.ast member (a stream layer of a bank event)
+                try:
+                    import eavoice
+                    if not ast_mem:
+                        banks["str.ast"] = L.disc.read(d + "str.ast")
+                        ast_mem.extend(eavoice.ast_members(banks["str.ast"]))
+                    off, sz, _n = ast_mem[idx]
+                    src, dst = os.path.join(tmp, "m%d.hab" % idx), os.path.join(tmp, "m%d.wav" % idx)
+                    with open(src, "wb") as f:
+                        f.write(banks["str.ast"][off:off + sz])
+                    r_ = subprocess.run([vgm, "-o", dst, src], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                        creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
+                    if r_.returncode == 0 and os.path.exists(dst):
+                        cache[k] = _read_wav(dst)
+                except Exception:
+                    pass
+                return cache[k]
+            # [sndround8b] the bank field is a slot MASK (0xa = L2 | L4): the first of its banks the level has
+            name = None
+            for bit in sorted(BANKS, key=lambda b: (b != bank, b)):
+                if bank & bit:
+                    nm = BANKS[bit]
+                    if nm not in banks:
+                        try:
+                            data = L.disc.read(d + nm)
+                        except Exception:
+                            banks[nm] = None
+                            continue
+                        banks[nm] = os.path.join(tmp, nm)
+                        with open(banks[nm], "wb") as f:
+                            f.write(data)
+                    if banks[nm]:
+                        name = nm
+                        break
             if name:
-                if name not in banks:
-                    banks[name] = os.path.join(tmp, name)
-                    with open(banks[name], "wb") as f:
-                        f.write(L.disc.read(d + name))
                 dst = os.path.join(tmp, "s%d_%d.wav" % (bank, idx))
                 r_ = subprocess.run([vgm, "-s", str(idx + 1), "-i", "-o", dst, banks[name]], stdout=subprocess.DEVNULL,
                                     stderr=subprocess.DEVNULL,
@@ -264,16 +309,22 @@ def build(L, level, vgm, files, bridge, log=print):
                 # 25 PC_ProjType_Bullet_* impact takes undecoded); EA_SFX_ALLTAKES=0 = the old random pick
                 _all = os.environ.get("EA_SFX_ALLTAKES", "1") != "0"
                 _mx = max((len(v) for s_ in sets.values() for v in s_.values()), default=1) if _all else 0
-                for k in range(max(_mx, NVAR[kind] if len(sk) == 1 else max(NVAR[kind], 2 * len(sk)))):
+                nvar = max(_mx, NVAR[kind] if len(sk) == 1 else max(NVAR[kind], 2 * len(sk)))
+                for k in range(nvar):
                     layers = sets[sk[k % len(sk)]]
                     parts = []
                     for ln_ in sorted(layers):
                         recs = layers[ln_]
                         if kind == "step" and recs[0]["prob"] < 100:
                             continue
-                        if rng.random() * 100.0 >= recs[0]["prob"]:
-                            continue
-                        r = recs[(k // len(sk)) % len(recs)] if _all else rng.choice(recs)
+                        if _all and len(sk) == 1:
+                            r, on = _chance_pick(recs, k, nvar)
+                            if not on:
+                                continue
+                        else:
+                            if rng.random() * 100.0 >= recs[0]["prob"]:
+                                continue
+                            r = recs[(k // len(sk)) % len(recs)] if _all else rng.choice(recs)
                         v = (r["vmin"] + r["vmax"]) / 2.0 / 100.0
                         a = sample(r["bank"], r["idx"])
                         if a is None or v <= 0:
@@ -299,12 +350,104 @@ def build(L, level, vgm, files, bridge, log=print):
                              f'{mind} {maxd} {chan} loaded maps "coop_ea"')
             done.add(stem)
             log("eadiscsfx:", stem, "<-", name, kind, len(outs), "variants, dist", mind, maxd)
+        lines += _anim_events(ev, sample, files, level, log)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if lines:
         files[f"ubersound/ea_{level}_sfx.scr"] = ("// GENERATED on this PC by the European Assault converter from the "
                                                   "player's own disc (eadiscsfx.py)\n" + "\n".join(lines) + "\n").encode()
     return done
+
+
+def _chance_pick(recs, k, nv):
+    """[eagaps] variant k's record of a layer (record k mod n: every take used) and whether it sounds in that variant.
+    The chance is the record's OWN Percent Chance (records of one layer differ: PC_ProjType_Bullet_Flesh layer 3 =
+    50 / 25 / 25 / 50 %), spread deterministically over the variants that pick that record, at least once - so every
+    take reaches the game and the pool's odds stay near the disc's (was: the layer's first record rolled for all)."""
+    i = k % len(recs)
+    r = recs[i]
+    p = r["prob"] or 100
+    if p >= 100:
+        return r, True
+    m = len(range(i, nv, len(recs)))
+    return r, k // len(recs) < max(1, int(round(m * p / 100.0)))
+
+
+def anim_event_ok(recs):
+    """[eagaps] an animation sound event this module bakes: bank samples only (a str.ast record is a speech line, played
+    by the scene / dialogue code) and at least one audible record"""
+    return bool(recs) and all(r["bank"] != 0x80000000 for r in recs) and any(r["vmax"] > 0 for r in recs)
+
+
+def _anim_events(ev, sample, files, level, log=print):
+    """[eagaps 2026-12-01] the sound events the original's animations play (eagraph.clip_sounds -> eaanimconv tik frame
+    events, ANIM_NEEDED {crc: alias}): each event pre-mixed like the impacts - every layer, one record per layer per
+    variant, every record used once (variants = the largest layer), the layer's chance rolled (seeded), its mean volume,
+    pitch and delay. Unlike the stock-pool replacements there is no stock mix level to keep: the variants keep the disc's
+    own relative level (layer volume x sample), peak-limited to 0.89, alias volume 1.0 [PROV: the disc's master gain is
+    not decoded]. Distances from the layers' FalloffStart / End (m x 48)."""
+    import numpy as np
+    out = []
+    for c, an in sorted(ANIM_NEEDED.items()):
+        recs = ev.get(c)
+        if not anim_event_ok(recs):
+            log("eadiscsfx: anim event %08x not baked (no bank record)" % c)
+            continue
+        layers = {}
+        for r in recs:
+            layers.setdefault(r["layer"], []).append(r)
+        rng = random.Random(c)
+        nv = max(len(v) for v in layers.values())
+        # a one-layer event with a chance (PolishingWeapon's clinks: 10 % / 5 % per frame event) keeps every take
+        # audible and gets its chance as silent pool entries (one shared silent file: one sound index)
+        one = len(layers) == 1 and 0 < (recs[0]["prob"] or 100) < 100
+        outs = []
+        for k in range(nv):
+            parts = []
+            for ln_ in sorted(layers):
+                rs = layers[ln_]
+                r, on = _chance_pick(rs, k, nv)
+                if not (on or one):
+                    continue
+                v = (r["vmin"] + r["vmax"]) / 2.0 / 100.0
+                a = sample(r["bank"], r["idx"])
+                if a is None or v <= 0:
+                    continue
+                a = _pitch(a, (r["pmin"] + r["pmax"]) / 2.0 / 4096.0) * v
+                parts.append((int((r["dmin"] + r["dmax"]) / 2.0 * 0.01 * SR), a))
+            if not parts:
+                continue
+            n = max(o + len(a) for o, a in parts)
+            m = np.zeros(n)
+            for o, a in parts:
+                m[o:o + len(a)] += a
+            outs.append(m)
+        if not outs:
+            log("eadiscsfx: anim event %08x: nothing decoded" % c)
+            continue
+        pk = max(float(np.abs(a).max()) for a in outs) or 1.0
+        g = min(1.0, 0.89 / pk)
+        mind = max(16, int(min(r["fstart"] for r in recs) * 48))
+        maxd = max(mind + 64, int(max(r["fend"] for r in recs) * 48))
+        rels = []
+        for k, a in enumerate(outs):
+            rel = f"sound/ea/{level}/as_{c:08x}_{k + 1:02d}.wav"
+            files[rel] = _write_wav(a * g)
+            rels.append(rel)
+        nsil = 0
+        if one:
+            p_ = recs[0]["prob"] / 100.0
+            nsil = min(20 - len(rels), int(round(len(rels) * (1.0 - p_) / p_)))
+            if nsil > 0:
+                sil = f"sound/ea/{level}/as_silent.wav"
+                files[sil] = _write_wav(np.zeros(int(0.05 * SR)))
+                rels += [sil] * nsil
+        for k, rel in enumerate(rels):
+            nm = an if k == 0 else "%s#%d" % (an, k + 1)
+            out.append(f'aliascache {nm} {rel} soundparms 1.00 0.00 1.000 0.000 {mind} {maxd} auto loaded maps "coop_ea"')
+        log("eadiscsfx: anim event %08x -> %s, %d variants (+%d silent: chance), dist %d %d" % (
+            c, an, len(outs), nsil, mind, maxd))
+    return out
 
 
 def npc_fire_retarget(files, level, done, log=print):

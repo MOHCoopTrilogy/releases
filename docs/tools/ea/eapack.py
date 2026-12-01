@@ -1079,6 +1079,18 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     log("eapack: %d effects packages carry explosion / shake / sound steps" % _ns)
     # [0.7.23] the level's own character models (eachar.py: the partisan woman so far), into this pak only
     import eachar
+    # [eagaps 2026-12-01] the clips carry the original's animation sound events (eaanimconv._anim_sounds) when the
+    # disc's own sounds are converted (eadiscsfx bakes them below, into the same ubersound file)
+    import os
+    import eaanimconv
+    import eadiscsfx
+    eadiscsfx.ANIM_NEEDED.clear()
+    eaanimconv.SND_EVENTS = None
+    if vgm and mohaa_base and os.environ.get("EA_DISC_SFX", "1") != "0":
+        try:
+            eaanimconv.SND_EVENTS = eadiscsfx.ubr_events(L.disc.read(f"DATA/{level.split('_')[0]}/{level}/SOUND/Audio.ubr"))
+        except Exception as e:
+            log("eapack: anim sounds off (%s)" % e)
     eachar.build(L.stream, level, mohaa_base, files, lines, log=log)
     # [0.7.33] the level's own prop models (eaprops.py: the Panzer IV, intact and destroyed, on the stock tank entity),
     # into this pak only; the map script uses one once the user approved it (level.ea_prop_tik / ea_prop_own)

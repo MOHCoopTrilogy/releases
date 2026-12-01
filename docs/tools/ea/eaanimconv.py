@@ -271,6 +271,11 @@ ICS_TURN = {"explainsplan": 90.0}
 # against the hand as its own clip, frame for frame with the scene clip. {scene alias: [(pos, rot) per 30 fps frame]}
 # in MODEL units (eachar.held_props scales the positions by the characters' 0.52)
 HELD_CLIPS = {}
+# [eagaps 2026-12-01] the level's Audio.ubr events ({crc: [records]}, eadiscsfx.ubr_events), set by eapack before the
+# characters are built when the disc sounds are converted (vgm + EA_DISC_SFX): a converted clip whose original
+# AnimationOperation plays sound events (eagraph.clip_sounds) carries them as client frame events, and a stock reload's
+# own foley (entry sound <gun>_reload_npc) is replaced by them. None = no anim sounds (EA_ANIM_SND=0 likewise)
+SND_EVENTS = None
 SCENES = {
     "partisanidling": "d4f7a161 0a84ccf5 982e0d67",
     "crouchedpartisanfemale": "ad30af0a 614ca96c 29619877",
@@ -666,6 +671,47 @@ def hands_dir(bank, skel, bones, h, yaw=0.0):
     return math.degrees(math.atan2(sum(math.sin(x) for x in a), sum(math.cos(x) for x in a))) if a else 0.0
 
 
+def _anim_sounds(stream, level, rows, rowclip, log=print):
+    """[eagaps 2026-12-01] the original's animation sound events on our clips: each converted clip whose
+    AnimationOperation carries sound records (eagraph.clip_sounds: frame at 30 fps = our clip's frame) gets them as
+    client frame events naming ea<lvl>_as_<crc> (eadiscsfx bakes the event: ANIM_NEEDED). A stock block's own 'sound'
+    lines (the stock reload foley, a stand-in for the disc's) go; its server events (hand swaps, fire) stay."""
+    if not SND_EVENTS or os.environ.get("EA_ANIM_SND", "1") == "0":
+        return 0
+    import eadiscsfx
+    import eagraph
+    try:
+        cs = eagraph.clip_sounds(stream)
+    except Exception as e:
+        log("eaanimconv: anim sounds not read (%s)" % e)
+        return 0
+    lv, n = level.replace("_", ""), 0
+    for i, h in sorted(rowclip.items()):
+        evs = [(fr, c) for fr, c in cs.get(h, ()) if eadiscsfx.anim_event_ok(SND_EVENTS.get(c))]
+        if not evs:
+            continue
+        cmd = ""
+        for fr, c in evs:
+            an = "ea%s_as_%08x" % (lv, c)
+            eadiscsfx.ANIM_NEEDED[c] = an
+            cmd += "\t\t\t%d\tsound %s\n" % (fr, an)
+        r = rows[i]
+        if "\n" not in r:
+            r += "\n\t{\n\t\tclient\n\t\t{\n" + cmd + "\t\t}\n\t}"
+        else:
+            r = re.sub(r"(?m)^[ \t]*(?:entry|exit|last|\d+)[ \t]+sound[ \t]+\S+[ \t]*\n", "", r)
+            m = re.search(r"client\s*\n?\s*\{[ \t]*\n", r)
+            if m:
+                r = r[:m.end()] + cmd + r[m.end():]
+            else:
+                k = r.rstrip().rfind("}")
+                r = r[:k] + "\tclient\n\t{\n" + cmd + "\t}\n" + r[k:]
+        rows[i] = r
+        n += 1
+    log("eaanimconv: %d clips carry the original's animation sounds (%d events)" % (n, len(eadiscsfx.ANIM_NEEDED)))
+    return n
+
+
 def build(stream, level, skd_bytes, files, log=print, stock=None):
     """write the clip sets as models/human/ea_<level>/anim/*.skc; returns the tik 'animations' block text"""
     import struct
@@ -678,6 +724,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
     bones = mohskel.read_skd_bones(skd_bytes)
     rows = []
     HELD_CLIPS.clear()
+    rowclip = {}           # [eagaps] row index -> the clip it plays (the anim sound events are added at the end)
 
     def put(alias, h, loop, yaw=0.0, objtag=None):
         if h not in bank.clips:
@@ -693,6 +740,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
         files["models/human/ea_%s/anim/%s.skc" % (level, alias)] = skc
         rows.append("ea_%s\t\tanim/%s.skc" % (alias, alias))
+        rowclip[len(rows) - 1] = h
     # the idle, aim and fire grids list their points in the same order: all three take the idle clip's label
     idle = [int(x, 16) for x in MMG_GRID["idle"][0].split()]
     lab = [aim_label(bank, skel, h) if h in bank.clips else None for h in idle]
@@ -772,6 +820,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
             rows.append("%s\t\tanim/%s.skc%s%s" % (alias, fn, ("\t" + flags) if flags else "",
                                                    ("\n" + blk) if blk else ""))
+            rowclip[len(rows) - 1] = int(hx, 16)
         # non-lethal hit reactions by location (same opt-in); stock aliases flagged 'random' keep the stock clips
         # (a random alias pools every definition, so ours would only be mixed in)
         for grp in LOCO_GROUPS:
@@ -821,6 +870,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 if what.endswith("fire"):
                     blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d fire\n" % fr for fr in COVER_SHOTS[grp]) + "\t\t}\n\t}"
                 rows.append("ea_cv_%s_%s\t\tanim/%s.skc%s" % (grp, what, fn, blk))
+                rowclip[len(rows) - 1] = h
         # [animgaps-14] cover enter / exit and crouch corners (EA_COVER3=0: none)
         if os.environ.get("EA_COVER3", "1") == "1":
             mv = COVER3_MOVE.setdefault(level, {})
@@ -867,5 +917,6 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
             files["models/human/ea_%s/anim/ag_%s.skc" % (level, what)] = skc
             rows.append("ea_ag_%s\t\tanim/ag_%s.skc" % (what, what))
+    _anim_sounds(stream, level, rows, rowclip, log)
     log("eaanimconv: %d clips -> models/human/ea_%s/anim" % (len(rows), level))
     return "animations\n{\n\t$path models/human/ea_%s\n%s\n}\n" % (level, "\n".join("\t" + r for r in rows))
