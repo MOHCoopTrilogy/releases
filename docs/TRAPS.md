@@ -66,7 +66,6 @@ string literal**, usually from a generator.
    `immortal` killed `admin.scr` for three releases, logged "harmless"; up to v1.9.0 a failed compile set up a
    game.dll double free on the next map change. Grep boot/soak logs for `Couldn't compile`; a hit is P0.
 
-
 ---
 
 <a name="t2"></a>
@@ -77,7 +76,6 @@ hundreds of lines down. `depthscan2.py` finds it - the culprit is the first line
 and stays, never the reported line.
 
 ## T2 — Generators corrupt the files they write
-
 
 **Tell:** the output looks right in a diff and is silently rejected downstream; TIKI in particular
 **drops bad aliases without a word.** Every instance is a TOOL writing project data, not a human:
@@ -332,7 +330,6 @@ v1.8.8 and four releases shipped with no binds, What's New card or report webhoo
 unconditional; both ship in the code pak): a default flipped for players flips every harness server, so a
 harness that reads a marker passes `+set` for it (applied after both cfgs). `probe.scr` long claimed otherwise.
 
-
 **An archived cvar is a latch** (bug-1427 x2, 2840, 11727). `seta` re-fires from `omconfig.cfg` every load
 (`coop_buildmap` broke e3l4 twice; `r_novis 1` = a startup crash; one harness playback's `r_hzmFireMask 0` turned
 the next run's mask off), and it FREEZES a tuning default. Consume mode-flips one-shot at map init; never archive a
@@ -531,7 +528,6 @@ Full story: [archive](archive/traps-pruned-2026-09-28.md).
 
 <a name="t14"></a>
 ## T14 — Your verification lied: audits that pass, harnesses that measure nothing
-
 
 **PROBE DESIGN - three ways a probe lies** (plus: `r_gfxProbe` bit 2 PINS refdef.time, so
 every dt-driven fade reads dead: bug-3072/3091). *(1) Nested inside the condition it measures* - blind; put
@@ -953,9 +949,9 @@ Roof collision and drawn roofs part by up to 40u; cut-out tree/wire cards carry 
 collision-only picker put snipers in tree crowns (bug-11466): use `byoaudit/perchcheck.py` + a still.
 
 **xemu rewrites its toml on exit**; edits near one emptied it 3x (bug-11856): run xemu only via `ref_xemu\xemu_safe_launch.sh`.
+**`aliascache` = a sound index at LOAD**; past MAX_SOUNDS sounds go silent. BYO bridge ~1,600: pools stay `alias` (bug-11927).
 
 ## T24 - A text fix applied per call site never holds: route the channel, then check the sink
 
-**Bugs:** 3426, 3520, 3542, 3952, 4007. Four rounds moved `iprint` SITES to `feed.scr`; every new print landed in the old
-box again. **Route at the channel:** cgame `CG_CoopFeedRouteUntagged` takes every untagged coop `print`/`hudprint`.
+**Route at the channel:** cgame `CG_CoopFeedRouteUntagged` takes every untagged coop `print`/`hudprint`.
 **Check the sink too** (truncation, replacement, read time). Subtitles are drawn by the exe (`subtitle0-3`), so the feed sits above them.
