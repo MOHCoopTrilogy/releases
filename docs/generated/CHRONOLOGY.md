@@ -13,19 +13,20 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `main` |
-| HEAD | `26e59e90 2026-11-30 absence gate stamp 1.10.93.1: all three disc missions PASS on the release converter; v1.10.93 notes: charring line` |
-| commits | 1,829 |
+| HEAD | `a003122d 2026-12-01 HISTORY: v1.10.94 built and smoked (not published)` |
+| commits | 1,933 |
 | remotes | origin https://github.com/MOHCoopTrilogy/releases.git |
-| **uncommitted** | **5208 modified, 2228 untracked** |
-| unstaged diff | 5208 files changed, 20385 insertions(+), 1492414 deletions(-) |
+| **uncommitted** | **5222 modified, 2235 untracked** |
+| unstaged diff | 5216 files changed, 20915 insertions(+), 1492491 deletions(-) |
 
-> Working tree is dirty. Everything in those 7436 files exists only here - a `git checkout` destroys it with no restore point.
+> Working tree is dirty. Everything in those 7457 files exists only here - a `git checkout` destroys it with no restore point.
 
 <details><summary>commits per month (all history)</summary>
 
 | month | commits |
 |---|---:|
-| 2026-11 | 1077 |
+| 2026-12 | 7 |
+| 2026-11 | 1174 |
 | 2026-10 | 421 |
 | 2026-09 | 120 |
 | 2026-08 | 157 |
@@ -33,10 +34,114 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1829)
+### Commits since 2026-01-01 (1933)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `a003122d` | 2026-12-01 | joncurry94-tech | HISTORY: v1.10.94 built and smoked (not published) |
+| `b42ccbdd` | 2026-12-01 | joncurry94-tech | absence gate PASS for converter 1.10.94.1 (digest dc23d05d, root e0d6ebc1 sources, all three missions, paks H:/hzm_work/rel1094/v… |
+| `2004efc5` | 2026-12-01 | joncurry94-tech | gfx flip gate: v1.10.94 renderer_opengl2 f9c9e35b (rel-1.10.94-engine 23e9cfc3, release smoke build) |
+| `e0d6ebc1` | 2026-12-01 | joncurry94-tech | EA FIDELITY FS2: bug id 11950 |
+| `44082810` | 2026-12-01 | joncurry94-tech | EA FIDELITY fidsmall FS1-FS5: Panzer cannon heard on the disc samples, AI Reload restarting 1-4x a second (open), FixedFire pause… |
+| `891dd61c` | 2026-12-01 | joncurry94-tech | FL FIDELITY AN7: bug-11939 was a test artifact - the Kar98 / MP40 / P38 disc men all throw and release (and throw again on their… |
+| `21ec53f2` | 2026-12-01 | joncurry94-tech | Frontline converter: Anchor & Anvil m5 mark - markshader lines 'unlit' (the disc's light-grey star was drawn but black under the… |
+| `8511bf6d` | 2026-11-30 | joncurry94-tech | Frontline converter: the alias bridge's campaign-specific lines and 24+-take pools are plain alias (the EA sndcap cut, ba0caa2c)… |
+| `d1547899` | 2026-11-30 | joncurry94-tech | HZMCONV_VERSION 1.10.94.1 (v1.10.94: FL disc animations, hearing, cover, shot rules, Anvil U-boat/trucks/crate wall, gun sounds;… |
+| `09edcdfd` | 2026-11-30 | joncurry94-tech | flanimconv: the gun's direction per frame from the disc's own gun attach frames (skl rt_hand / lt_hand: disc gun = G_hand(t) x at… |
+| `5e372b6d` | 2026-11-30 | joncurry94-tech | Anchor & Anvil spawn crate wall: hand-stacked style on (user pick B), FIDELITY TR15 |
+| `14db9a37` | 2026-11-30 | joncurry94-tech | Anchor & Anvil (1_3) coop crate wall re-laid clear of the street lamp and the dock bollard (user report: crates inside a light po… |
+| `7c62e413` | 2026-11-30 | joncurry94-tech | sndcap docs: FIDELITY C102 g (tank callout removed) + C104 sound index budget (registration cut + engine 4096), TRAPS aliascache… |
+| `f67239ad` | 2026-11-30 | joncurry94-tech | flanimconv: the disc grenade throw (SoldierA_Roamer states 229-236 / 341-348: 2257 / 2263 / 2264 / 2277 long gun + pistol, 2258 /… |
+| `ba0caa2c` | 2026-11-30 | joncurry94-tech | EA converter (sndcap): the sound index table no longer fills at load on Dying Breath - bark takes and the alias bridge's campaign… |
+| `c01de829` | 2026-11-30 | joncurry94-tech | flanimconv: weapon tags keyed in every converted FL clip (stock rifle / MP40 / pistol hold - the gun no longer sinks into the for… |
+| `b420ace8` | 2026-11-30 | joncurry94-tech | FIDELITY C102 (g) all scripted stand-in barks removed (user: no stand-ins; tank callout left for the coordinator), (h) the disc's… |
+| `b24148d3` | 2026-11-30 | joncurry94-tech | eadiscsfx: the Panzer cannon retarget regex held literal backspaces (heredoc turned \b into 0x08), so the cannon tik kept tank_sn… |
+| `2d28b404` | 2026-11-30 | joncurry94-tech | EA sound round 8c-2: the Panzer IV cannon fires the disc's WpnFire_NPC_Veh_Panzer_IV_Cannon (ea_npcfire_panzer, retargeted in the… |
+| `cb15adcc` | 2026-11-30 | joncurry94-tech | EA AI Gewehr cadence: firedelay from the disc's FireRate (60 rpm = 1.0 s, was 0.3 s from the in-burst field) - the Germans reload… |
+| `d86a6d46` | 2026-11-30 | joncurry94-tech | flanimconv: FL aim / fire grids (emt class 1002: W1 pitch / W2 yaw corners + centre) -> fl_c<id> + _up / _down for setactionanim,… |
+| `4e5b41de` | 2026-11-30 | joncurry94-tech | FIDELITY TR12: who fires in disc state 969 traced further (no b1 code, MG-only script trigger 0xff/0x100 in 970/975/981, rifle fi… |
+| `0a01bad6` | 2026-11-30 | joncurry94-tech | FIDELITY C102 (c) stand-ins removed (woman / leader silent, user: no stand-ins); C103 alternate takes, str.ast sound events, Docu… |
+| `5ed94446` | 2026-11-30 | joncurry94-tech | EA sound round 8c: every take of a scripted line (str.ast records of one event, '<alias>#2'; the woman's scene lines, SoundDialog… |
+| `170554a9` | 2026-11-30 | joncurry94-tech | EA: h7cbb21c1 named DisablePermanently (crc32; XBE message tables send every receiver to its final state - spawner Terminal), ead… |
+| `0bf5c3b7` | 2026-11-30 | joncurry94-tech | FIDELITY TR16: the t129 AI test point decoded (character matrix translation = the feet, one point for every mover; 563 / 761 / 76… |
+| `6744cf4d` | 2026-11-30 | joncurry94-tech | FIDELITY FL AN1 (c) start / stop wired, (g) run speed resolved (no cap: test-leg artefact), AN3 deaths + hit reactions decoded an… |
+| `4dc908a9` | 2026-11-30 | joncurry94-tech | FIDELITY C102: direct bark lines gated to earshot |
+| `03cb315c` | 2026-11-30 | joncurry94-tech | Anchor & Anvil (1_3) coop crate wall: fl_levels coop_crates (clone_box = the disc's own '45 224' WORLD crate by the gate, confirm… |
+| `7f7e9825` | 2026-11-30 | joncurry94-tech | Frontline object placement (collide7, coordinator decision 1): 1_3 roster clipboard 43, path trucks 129-131 (hidden until trigger… |
+| `5f18e812` | 2026-11-30 | joncurry94-tech | flanimconv / flchar: FL disc deaths (8301 variants fl_d<clip>), hit reactions (8300 fl_h<clip>, the ones that end in their start… |
+| `34bae0d0` | 2026-11-30 | joncurry94-tech | FIDELITY C102 (sndround8b: AI voices by VoiceType, code table, record chances, RALY / YCHG, NPC fire, bank masks) |
+| `a29786a6` | 2026-11-30 | joncurry94-tech | Anchor & Anvil m5 sheets: the disc's own class-10 bullet decal by hit shader (byofx markshader lines for fl_coll_m5[s]_mark, fl_l… |
+| `ea19d4fe` | 2026-11-30 | joncurry94-tech | EA sound round 8b: the AI guns fire the disc's own NPC sounds - WpnFire_NPC_MP40 / PPSH / Gewehr pre-mixed (eadiscsfx NPC_FIRE) a… |
+| `6394c51b` | 2026-11-30 | joncurry94-tech | EA sound round 8b: eabarks reads each character's VoiceType through the XBE voice switch (level.ea_chr_voice; voices no character… |
+| `58bbe112` | 2026-11-30 | joncurry94-tech | FIDELITY (FL): TR12 969 stand seen in game, TR14 f13/f21 from the record (bi_05), TR16 trigger tests at the feet |
+| `9a1447e3` | 2026-11-30 | joncurry94-tech | Frontline converter: fl_levels "coop_crates" support (user-approved coop additions) - inert until a level table names one |
+| `bfc245ee` | 2026-11-30 | joncurry94-tech | EA sound round 8: player hit-flash pool (event 24, the 4 layer records pre-mixed) in eabarks; FIDELITY C81 / C100 updated from xe… |
+| `7096b56e` | 2026-11-30 | joncurry94-tech | Anchor & Anvil fuel trucks: every object record draws the one mesh its word 18 names (collide6, omcheck2) |
+| `e30e98d0` | 2026-11-30 | joncurry94-tech | EA sound round 8: the AI's own speech barks, grunts, death cries and body falls (eabarks.py: '<voice>_<code>' pools by DEFAULT.XB… |
+| `de07f3c6` | 2026-11-30 | joncurry94-tech | FIDELITY FL AN1: in-game walk-set film results (animgaps-6) |
+| `97445dd7` | 2026-11-30 | joncurry94-tech | Frontline/EA converters (trigrec5): per-soldier cover aggression + reach; every ICS slot 2-7 message |
+| `9e47b76d` | 2026-11-30 | joncurry94-tech | docs: squad order preview (squadghost) history line; 2026-10-04 HISTORY items archived to keep it under its ceiling |
+| `189c89c3` | 2026-11-30 | joncurry94-tech | FIDELITY FL S30 / S31: Panzer cannon row and drop sound confirmed on the emulator (sndround7 fl7); dropped-kit pickup silent [PRO… |
+| `935c7bc1` | 2026-11-30 | joncurry94-tech | Anchor & Anvil: the second U-boat hull at the spawn dock was the deck gun (bug-11881): record 683's own mesh hash (word 18) is Ub… |
+| `4322ec30` | 2026-11-30 | joncurry94-tech | FIDELITY FL AN1 wired (m32 = pistol decoded, random walk rules), AN2 standing idle wired, AN3 inventory of FL clips still stock (… |
+| `8edbacb7` | 2026-11-30 | joncurry94-tech | flanimconv / flchar: FL walk-set locomotion loops + the unalerted standing idle as fl_w<id> (animgaps-6, FIDELITY AN1 / AN2) |
+| `281f65c2` | 2026-11-30 | joncurry94-tech | FIDELITY EA C77: throw-back re-filmed at 19 fps and QA-passed (animgaps-5); stock actors get the same paths (anim-eng 5f040747) |
+| `1b3e2d1a` | 2026-11-30 | joncurry94-tech | HISTORY: next release notes - stock enemies now kick and throw back grenades (anim-eng 5f040747, bug-11871) |
+| `28456077` | 2026-11-30 | joncurry94-tech | EA smart-object slabs flush with the drawn face (bug-11869, FIDELITY C83): the last 2 drawnshot --ea world rays were the weapon c… |
+| `a940c7db` | 2026-11-30 | joncurry94-tech | Frontline converter: each Axis man's cat-2 squad links (level.fl_axis_sq) and the 1_1 trigger records 83 (bep83, logged) / 427-42… |
+| `00017d9f` | 2026-11-30 | joncurry94-tech | FIDELITY sound round 7: FL S29 fade re-heard, S31 Anchor & Anvil drops ported; EA C80 shell shock seen on the emulator + adrenali… |
+| `65946ca9` | 2026-11-30 | joncurry94-tech | EA converter: engine_voices - the lines DEFAULT.XBE plays itself, converted by alias name (1_11: Revive, str.ast 393, the player… |
+| `62275fc7` | 2026-11-30 | joncurry94-tech | EA bullets on the original surface (FIDELITY C83, bug-11858): headroom-lifted / carved .cdb triangles keep a shot-only slab, the… |
+| `4e34e4ef` | 2026-11-30 | joncurry94-tech | TRAPS: xemu rewrites its toml on exit - run it only via ref_xemu/xemu_safe_launch.sh (bug-11856; sprite row trimmed for the 70 KB… |
+| `54ec9ff2` | 2026-11-30 | joncurry94-tech | FIDELITY EA C77: the disc soldier's kick fires (uninitialised facing z, anim-eng 039b07ee, bug-11852); throw-back release 'pop' n… |
+| `8a1220d2` | 2026-11-30 | joncurry94-tech | Frontline converter: Anchor & Anvil's drop sound drop_land (set 457 PLAYSOUND 87, 13ScrBnk streams 67 / 68) for the death drops t… |
+| `239795fe` | 2026-11-30 | joncurry94-tech | FIDELITY K1: the pane port is not working in game yet (bug-11851) - bullets never meet the brushless pane; slab patch parked |
+| `3a3b841f` | 2026-11-30 | joncurry94-tech | FIDELITY EA C80 settled (ev 5/6 = shell shock, ev 9/10 = adrenaline), C81 engine-driven speech / bank sounds, C82 voice mix (soun… |
+| `f233f653` | 2026-11-30 | joncurry94-tech | EA converter: 1_11 shell-shock music (native event 5 -> ev5_1..3 from its random PLAY nodes) and each voice line's own Audio.ubr… |
+| `4b0f3000` | 2026-11-30 | joncurry94-tech | FIDELITY FL S29-S32 (sound round 6: A&A bridge heard + fade fix, Panzer cannon row 78, drop sound set 457 id 87, row pitch on fir… |
+| `9577ec4e` | 2026-11-30 | joncurry94-tech | Frontline converter: Sealed Orders' Panzer cannon fires the disc's own row (set 519 PLAYSOUND 59, stream 78; new prop_sounds tik_… |
+| `f5dfb75a` | 2026-11-30 | joncurry94-tech | FIDELITY TR10-TR13: locomotion cues ported and seen, P-47 records (42 / 85 / 288 NA by proof, 290 strafe as a set piece), records… |
+| `313cd5a6` | 2026-11-30 | joncurry94-tech | Frontline converter: trig_records 'cue' for the locomotion cue triggers (Anchor & Anvil 32, Sealed Orders 403 / 417 / 467); Seale… |
+| `76bca32a` | 2026-11-30 | joncurry94-tech | FIDELITY K1 / K4 settled live in xemu (shotdrawn3): a bullet steps a window pane on the disc (0x6f772 -> 0x40c00; the r100 no-bre… |
+| `8f5581dc` | 2026-11-30 | joncurry94-tech | FIDELITY FL: restore a lone CR byte the S28 commit split |
+| `59ddb5d6` | 2026-11-30 | joncurry94-tech | FIDELITY EA C80: drop a stray CR |
+| `3459bbc6` | 2026-11-30 | joncurry94-tech | FIDELITY EA: restore two lone CR bytes my C80 commit normalised |
+| `afa6525f` | 2026-11-30 | joncurry94-tech | FIDELITY EA C80 (music events 5 / 47-49: XBE event function 0x147df0 and its senders; 47-49 NA, ev 5 native, meaning open) |
+| `95c3c4ef` | 2026-11-30 | joncurry94-tech | FIDELITY FL S22 / S24 / S26 updated, S28 (sound round 5: XBE sound-native decode, xemu music bridge, guard lines and set 516 NA) |
+| `f1e8667b` | 2026-11-30 | joncurry94-tech | FIDELITY TR8: in-game check note (hear_on: 0 notices at the spawn, a Colt-class test shot heard by 41 / 50 / 2; hook and steps no… |
+| `750e838e` | 2026-11-30 | joncurry94-tech | Frontline converter: level.fl_<side>_hear per mood (attrs 37/48/49, the disc's hearing factor; noise heard iff dist < factor x lo… |
+| `484ed8f8` | 2026-11-30 | joncurry94-tech | Frontline converter: shot_marks (Anvil m5 sheets, FIDELITY K4) - bit-0 materials with an impact class become clip \| SHOOTONLY +… |
+| `fb925e0e` | 2026-11-30 | joncurry94-tech | FIDELITY C76 / C77: the three animation decisions - left-hand throw-back and straight kick on anim-eng, throw-back seen in game (… |
+| `9736e6db` | 2026-11-30 | joncurry94-tech | FIDELITY: K1/K4 hit-handler order decoded (decal before the bit-0 carry-on: m5 marks, panes do not), K6 Sealed Orders clip_noshot… |
+| `cd0a21db` | 2026-11-30 | joncurry94-tech | drawnshot: European Assault coverage (--ea, opt-in): EA XBE rule - every .cdb contact stops a bullet (world OnHit 0x72e90 never c… |
+| `c86f81a1` | 2026-11-30 | joncurry94-tech | absence waivers: Sealed Orders wrap-sheet dshot ray waived; clip_noshot 'all' tested on 1_1 and rejected (shot 260->339, dshot 10… |
+| `460b2166` | 2026-11-30 | joncurry94-tech | Frontline converter: the Hi-Standard's own fire - the slide cycles by itself, no hand rack; the disc clip's recoil on the gun han… |
+| `ebe76844` | 2026-11-30 | joncurry94-tech | absence waivers: Sealed Orders shot waivers keyed by brush box (was brush index) |
+| `1d08ea56` | 2026-11-30 | joncurry94-tech | SOURCE_OF_TRUTH: absence gate runs dshot (drawnshot.py, the disc's bullet rule on drawn objects) |
+| `ebed13c7` | 2026-11-30 | joncurry94-tech | FIDELITY K1-K5 (Frontline bullet rule) moved to the Frontline FIDELITY (flpolish); out of the EA one |
+| `c2cf03a5` | 2026-11-30 | joncurry94-tech | Frontline shot rule: restore only carved disc pieces that lie on drawn geometry; Sealed Orders on the rule; FIDELITY K1-K5 |
+| `5aeab48c` | 2026-11-30 | joncurry94-tech | fl_levels 1_1 trig_records note: do not name the unconverted BumpEnableTrigger class (the exact audit credits any class named in… |
+| `b757fa01` | 2026-11-30 | joncurry94-tech | Frontline converter: trigger records - 1_3 fake doors with their own boxes, PhantomExplosion table, fl_tg_* for the triggers that… |
+| `ad0af700` | 2026-11-30 | joncurry94-tech | byoaudit drawnshot.py: drawn shot audit against the disc's own bullet rule, wired into the absence gate (dshot) |
+| `73469666` | 2026-11-30 | joncurry94-tech | Frontline converter: the disc's bullet rule on Anchor & Anvil collision (fl_levels shot_rule "disc", flshot.py) |
+| `8d4c2939` | 2026-11-30 | joncurry94-tech | FIDELITY EA C79 (the 10 stock-only gun sound slots), FL S27b (silenced pistol reproduced: same as stock, decision) |
+| `0ebfd35f` | 2026-11-30 | joncurry94-tech | EA converter: the 10 stock-only gun sound slots from the guns' own .aso states (Kar98 round/end, shotgun reload start, scoped M1… |
+| `bdadfc93` | 2026-11-30 | joncurry94-tech | EA converter: cover transitions carry their travel in the deltas, the over-fire hold that joins the set, corner peeks (FIDELITY C… |
+| `60b0aeae` | 2026-11-30 | joncurry94-tech | EA converter: disc walk / run speed by default, the original's aiming-aside runs and grenade kick / throw-back (FIDELITY C74, C76… |
+| `c059294f` | 2026-11-30 | joncurry94-tech | FIDELITY S25 (gun handling sounds), S26 (bark banks never loaded), S27 (silenced pistol cocking - decision); buglog bug-11808..11… |
+| `9517ab8a` | 2026-11-30 | joncurry94-tech | Frontline converter: the disc guns' own handling sounds (reload stages, bolt, pump, shell / round / ping pools) from the first-pe… |
+| `056a7391` | 2026-11-30 | joncurry94-tech | EA converter: the disc's grenade throw and rifle-butt clips; EA_LOCO_SPEED option (FIDELITY C73-C75) |
+| `eeafd1ed` | 2026-11-30 | joncurry94-tech | EA converter: eagraph.py decodes the animation state graphs (FileTypeAnimationGraph) |
+| `9e66a6c5` | 2026-11-30 | joncurry94-tech | FIDELITY S20 (pickup sounds local to the taker), S23 (disc death grunt), S24 (Anchor & Anvil music map); HZMCONV_VERSION 1.10.93.… |
+| `8fc8215b` | 2026-11-30 | joncurry94-tech | Frontline converter: the disc player death grunt (set 454 id 82, voice streamed) and Anchor & Anvil's music map as a graph (all 2… |
+| `9cff3ce6` | 2026-11-30 | joncurry94-tech | servergui: a server never outlives its supervisor; Stop, Start and closing the window always free the port (bug-11790) |
+| `0a654c83` | 2026-11-30 | joncurry94-tech | FIDELITY S20-S22: disc pickup and hit sounds, script-bank rows with no sender (snd round) |
+| `95a96588` | 2026-11-30 | joncurry94-tech | Frontline converter: the disc's own pickup sounds (PLAYSOUND 54 per pickup class, both levels) and the barrel / crate / tank hit… |
+| `f08bd5fc` | 2026-11-30 | joncurry94-tech | byo_convert: re-convert moves the disc guns paks too (filter zzzz*.pk3; zzzzzzzzzzzzzzzzzzzz_byo_guns_* never matched zzzz_*), bu… |
+| `6785f134` | 2026-11-30 | joncurry94-tech | HISTORY: v1.10.93 published |
+| `17edd630` | 2026-11-30 | joncurry94-tech | manifest 1.10.93 |
+| `38f43377` | 2026-11-30 | joncurry94-tech | gfx flip gate: v1.10.93 renderer_opengl2 4bae6580 (release smoke build) |
+| `960598a1` | 2026-11-30 | joncurry94-tech | docgen: regenerate for v1.10.93 |
 | `26e59e90` | 2026-11-30 | joncurry94-tech | absence gate stamp 1.10.93.1: all three disc missions PASS on the release converter; v1.10.93 notes: charring line |
 | `b83da72d` | 2026-11-29 | joncurry94-tech | v1.10.93 prep: coop_fx pak ships layers p1 + fire (SHIP_LAYERS; p2 stays staged), release notes |
 | `018e5098` | 2026-11-29 | joncurry94-tech | hzmconv 1.10.93.1 (v1.10.93: fire mask, Anchor & Anvil gate fixes, EA 0.7.67) |
@@ -1872,19 +1977,16 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `hotfix-1.10.53` |
-| HEAD | `11e1497ba 2026-11-29 squadcmd: a dev command before the squad roster exists no longer logs Script Errors (level.coop_sqN NIL)` |
-| commits | 3,208 |
+| HEAD | `6114a8768 2026-11-30 v1.10.94 version + What's New card (squad ghosts, running blood, grenade kick/throw-back, The Bridge, disc fidelity, update together); call-site guards: fl_walk only calls fl_animeng.scr on sv_hzmFlStop 1 and Dying Breath only calls ea_animeng.scr on sv_hzmDiscAnim 1, so an older game.dll never compiles those files` |
+| commits | 3,261 |
 | remotes | org https://github.com/MOHCoopTrilogy/hzm-mohaa-coop-mod.git, origin https://github.com/HaZardModding/hzm-mohaa-coop-mod |
-| **uncommitted** | **436 modified, 0 untracked** |
-| unstaged diff | 436 files changed, 200 insertions(+), 27522 deletions(-) |
-
-> Working tree is dirty. Everything in those 436 files exists only here - a `git checkout` destroys it with no restore point.
+| **uncommitted** | **0 modified, 0 untracked** |
 
 <details><summary>commits per month (all history)</summary>
 
 | month | commits |
 |---|---:|
-| 2026-11 | 774 |
+| 2026-11 | 827 |
 | 2026-10 | 727 |
 | 2026-09 | 116 |
 | 2026-08 | 198 |
@@ -1927,10 +2029,63 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1859)
+### Commits since 2026-01-01 (1912)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `6114a8768` | 2026-11-30 | joncurry94 | v1.10.94 version + What's New card (squad ghosts, running blood, grenade kick/throw-back, The Bridge, disc fidelity, update toget… |
+| `757b3b2a0` | 2026-11-30 | joncurry94 | FL disc soldiers throw with the disc's own chain: anim/grenadethrow.scr + grenadetoss.scr (pak0 copies) play anim/fl_walk.scr::th… |
+| `22406b5da` | 2026-11-30 | joncurry94 | Dying Breath: the Panzer callout (10267 DestroyPanzer / PanzerInBuilding on a tank waking, ea_bark_tank) removed - no level recor… |
+| `69a70acb9` | 2026-11-30 | joncurry94 | FL disc soldiers: reload / rebolt run to their end (pending upperanimdone guard; disc rebolt always waits), second reload straigh… |
+| `cd732def5` | 2026-11-30 | joncurry94 | aivoice: the disc speech lock is re-checked and taken inline after the range waitthread - two reload lines started in one server… |
+| `d4a7c1b09` | 2026-11-30 | joncurry94 | Dying Breath: body falls on a wood floor play the original's _WoodSolid take - deathvox fallLater traces the floor under the body… |
+| `2fde5586a` | 2026-11-30 | joncurry94 | aivoice: the original's level-wide speech lock for converted disc barks (coop_discBarkDirect): DEFAULT.XBE dialogue gate 0x145360… |
+| `9711c75de` | 2026-11-30 | joncurry94 | Dying Breath: the scripted stand-in barks are gone (coop_avOvOld: German UnderAttack / Retreat / FallBack, the Nemesis NowYouDie,… |
+| `c343f7f8d` | 2026-11-30 | joncurry94 | FL disc soldiers aim and fire with the original's own aim / fire grids (stand / crouch / prone x long gun / magazine gun / pistol… |
+| `dbe4c1381` | 2026-11-30 | joncurry94 | Dying Breath: a gag PlaySound step naming a sound event plays it at the gag's trigger (ea_ga_snd: GagTrigger07's Explosion blast)… |
+| `fdce00a15` | 2026-11-30 | joncurry94 | EA Dying Breath ea_send: DisablePermanently (h7cbb21c1 named) switches a spawn point off for good; Disable alone no longer does (… |
+| `8777502bd` | 2026-11-30 | joncurry94 | Anchor & Anvil t129 AI trigger spheres test the FEET (decoded: one point for every mover, the character matrix translation; 563 /… |
+| `8e73ddd63` | 2026-11-30 | joncurry94 | FL disc soldiers: own deaths (8301 via the disc selector), hit reactions (8300), walk/run start + stop clips, reload / bolt recha… |
+| `69a0c410b` | 2026-11-30 | joncurry94 | Dying Breath: the partisan woman and the leader say nothing the disc does not - stand-in taunt/kill line removed, no stock death… |
+| `45769bb39` | 2026-11-30 | joncurry94 | aivoice_discDirect: only a man within earshot of a player (coop_avRange) - the listen run logged 44-47 level-wide reload lines a… |
+| `6abed3e28` | 2026-11-30 | joncurry94 | Frontline: 1_1 field phone uses the disc mesh $fl_om_phone (stock phone for older paks); 1_3 roster clipboard hidden at the pick-… |
+| `dfbdf6c25` | 2026-11-30 | joncurry94 | Dying Breath barks by the original's rules (sndround8b): voice per character from the disc's VoiceType (level.ea_chr_voice: Nemes… |
+| `d16d9cede` | 2026-11-30 | joncurry94 | Anchor & Anvil: start spawns behind the coop crate row on the west dock strip (user-approved coop addition) |
+| `e2eae7250` | 2026-11-30 | joncurry94 | Dying Breath: the AI's own barks wired (sndround8) - disc '<voice>_<code>' pools (level.ea_bark, converter eabarks) onto aivoice… |
+| `849024021` | 2026-11-30 | joncurry94 | Anchor & Anvil big-truck blow: show the rear on its own record (ftbigr544) and no duplicate decal / small-wreck shadow (collide6;… |
+| `69624aead` | 2026-11-30 | joncurry94 | Sealed Orders panes: make the clay-pigeon pane SOLID_BSP so a bullet meets its glass slab brushes (bug-11851, as 1_3) |
+| `03bd577ce` | 2026-11-30 | joncurry94 | wall blood runs: autoexec seed coop_wallBloodRun 0.3 (chance a heavier hit's splash / streak on a wall grows 1-3 runs; 0 = off) |
+| `c1a4800af` | 2026-11-30 | joncurry94 | wall blood runs: coop_wallblood_run1-4 + bead1-2 shaders (same multiply stain, clampmap; generated by gen_wallblood.py with their… |
+| `1db1c675a` | 2026-11-30 | joncurry94 | Frontline/EA trigger round 5: disc aggression + B reach per soldier, msg 65 -> state 969 stand, feet trigger tests, EA ICS Disable |
+| `ac2465d0c` | 2026-11-30 | joncurry94 | squadghost: a soldier the marker names who is not an enemy previews as the MOVE to his place the release will order (never an att… |
+| `caa5baaf5` | 2026-11-30 | joncurry94 | FL disc soldiers: own walk-set loops and standing idle (animgaps-6, FL FIDELITY AN1 / AN2) |
+| `1b735a90e` | 2026-11-30 | joncurry94 | anim/ea_animtest.scr (dev only): the test German is leashed to his spot and put back on it when the grenade lands; the camera cli… |
+| `ccc92a3c3` | 2026-11-30 | joncurry94 | squadghost: hold the squad key to preview the order - a ghost per man where he will go, in the stance he will take |
+| `e66c5e13f` | 2026-11-30 | joncurry94 | squadghost assets: the squad order preview's ghost soldier (models/coop/sqghost.tik / sqghost_atk.tik: airborne skeleton, every s… |
+| `2ac0f6ce1` | 2026-11-30 | joncurry94 | Frontline: the disc's cover search (bi_45 modes, the back-off chain) and the Sealed Orders squad message 65 (records 427-429) |
+| `8261bb454` | 2026-11-30 | joncurry94 | Anchor & Anvil: dead soldiers drop as on the disc (record attr 23 x 24: 17 canteens on the level's own mesh, 7 pistol ammo boxes;… |
+| `932346859` | 2026-11-30 | joncurry94 | weaponstate: comment cites the real bug id (bug-11854) |
+| `0e11ca039` | 2026-11-30 | joncurry94 | weaponstate: the statefile guard no longer drops the first weapon state of every coop level (it ended on the first call; maps wit… |
+| `5cb93a987` | 2026-11-30 | joncurry94 | Dying Breath anim film test (dev only, coop_eaAnimTest): rounds wait for the harness (coop_eaAnimTestGo), the filming client stan… |
+| `180ae6373` | 2026-11-30 | joncurry94 | Dying Breath: fix the parse killer from 8efcb2298 (a stray }end in ea_music, coop_playerShellShock unclosed - the whole map scrip… |
+| `8efcb2298` | 2026-11-30 | joncurry94 | Dying Breath: the original's shell-shock music (ev 5 = one of its three cues, 5 s, then ev 6 fades back to the current cue; DEFAU… |
+| `74a9f09cf` | 2026-11-30 | joncurry94 | Sealed Orders: a dead soldier's rifle / pistol drop lands with the disc's own sound (drop creator 0x31c70 weapon branch, set 457… |
+| `0c7efb7d1` | 2026-11-30 | joncurry94 | Frontline hearing: step loudness against the player's real run speed (sv_runspeed, 287) - a full run is ~1.9 as the disc's 2 at i… |
+| `0f097d749` | 2026-11-30 | joncurry94 | Anchor & Anvil music: the disc's 60 % fade holds for every segment (a new tmstart played at full volume; heard in a private clien… |
+| `47faabd80` | 2026-11-30 | joncurry94 | Frontline: the locomotion cue triggers (Anvil x32, Sealed Orders 403 / 417 / 467) - a path walker who walks into one takes its wa… |
+| `17cd0e81b` | 2026-11-30 | joncurry94 | Frontline panes: a bullet breaks a window pane as on the disc (xemu bp: hit handler 0x6f6e0 steps the pane by its cdb id, 0x6f772… |
+| `9880fd9a0` | 2026-11-30 | joncurry94 | Frontline: the disc's hearing rule for player shots and steps (factor per mood x loudness, per-listener delivery, maps/coop_fl_he… |
+| `2f0a2ef44` | 2026-11-30 | joncurry94 | Anchor & Anvil music: calm -> combat plays the disc's bridge segment 18 before the combat loop (xemu disk-audio capture, sndround… |
+| `29f9b1576` | 2026-11-30 | joncurry94 | Dying Breath: disc soldiers throw a grenade back from the left hand and kick straight ahead on the anim-eng game.dll (anim/ea_ani… |
+| `932a95924` | 2026-11-30 | joncurry94 | Anchor & Anvil: the weapons case gives its Springfield (rec 82 StartPowerupForceToPlayer, 2 ticks after the lid's msg 4) to the o… |
+| `1be308104` | 2026-11-30 | joncurry94 | Frontline Hi-Standard: its own first-person fire row (coopr_hi_standard_silenced_frontline_fire, from the player's converted pak;… |
+| `07c7f64f7` | 2026-11-30 | joncurry94 | Frontline: Sealed Orders hearing = decoded sight, no 512u floor (the Anvil TR5 code; coop_flHearing 0 / coop_flSightFloor 512 = o… |
+| `07034092d` | 2026-11-30 | joncurry94 | Frontline: Anchor & Anvil opening stealth (hearing = decoded sight, no 512u floor), trigger records from the converter data (fake… |
+| `f609d6578` | 2026-11-30 | joncurry94 | Dying Breath cover: a disc soldier at a corner with no line peeks round it (the original's STAND-PEEK) |
+| `6539fa82a` | 2026-11-30 | joncurry94 | Dying Breath: disc soldiers kick / throw back grenades and run aiming aside with the original's clips (flags ea_gr / ea_aim) |
+| `1554422ef` | 2026-11-30 | joncurry94 | m5l3: tanks parked where nothing can hit them no longer freeze objectives 3 and 4 (Grahn v1.10.92 "stuck at the bridge", bug-1180… |
+| `e680f6ad0` | 2026-11-30 | joncurry94 | Disc missions: pickup sounds heard only by the taker (local sound), the disc's own death grunt, Anchor & Anvil music walks the di… |
+| `0c854f149` | 2026-11-30 | joncurry94 | Disc missions: pickups play the disc's own pickup sound, Sealed Orders barrels / crates / Panzer their own hit sound (ScrBnk roun… |
 | `11e1497ba` | 2026-11-29 | joncurry94 | squadcmd: a dev command before the squad roster exists no longer logs Script Errors (level.coop_sqN NIL) |
 | `65e37a58b` | 2026-11-29 | joncurry94 | v1.10.93 version + What's New card (smoke and fire, wall blood, burning, squad attack) |
 | `ee0056f92` | 2026-11-29 | joncurry94 | wall blood QA rev 4b: single multiply stage (the additive second stage drew white-framed quads in renderer_opengl2) |

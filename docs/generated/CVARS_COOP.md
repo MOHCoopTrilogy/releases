@@ -17,11 +17,11 @@ Union of four sources, all swept fresh:
 
 | metric | count |
 |---|---:|
-| distinct `coop_*` cvars | 6629 |
+| distinct `coop_*` cvars | 6647 |
 | registered with a default by the engine | 623 |
-| seeded by a shipped cfg | 4140 |
-| seeded nowhere at all | 2068 |
-| **&nbsp;&nbsp;of those, read by a script** | **726** |
+| seeded by a shipped cfg | 4141 |
+| seeded nowhere at all | 2085 |
+| **&nbsp;&nbsp;of those, read by a script** | **743** |
 | &nbsp;&nbsp;of those, menu-only (set at runtime by the UI) | 1342 |
 | menu-wired (`.urc`) | 2873 |
 | menu-wired but FORCED by autoexec.cfg (cannot persist) | 17 |
@@ -32,7 +32,7 @@ These literals are concatenated with a variable at the call site (`getcvar("coop
 
 - `coop_chal_*` — `coop_mod/challenges.scr:883` (+3 more)
 - `coop_discbotNoHop*` — `coop_mod/discbot.scr:171` (+3 more)
-- `coop_eatestF*` — `maps/coop_ea_1_11.scr:6985`
+- `coop_eatestF*` — `maps/coop_ea_1_11.scr:7122`
 - `coop_lo*` — `coop_mod/libbridge.scr:39` (+1 more)
 - `coop_loS*` — `coop_mod/libbridge.scr:51`
 - `coop_medals_*` — `coop_mod/medals.scr:75` (+1 more)
@@ -74,100 +74,103 @@ These literals are concatenated with a variable at the call site (`getcvar("coop
 - `coop_discScale`, `coop_discScaleAliveMax`, `coop_discScaleEntFree`, `coop_discScaleLook`, `coop_discScaleSelfTest`, `coop_discScaleTest`
 - `coop_discScaleWaveCap`, `coop_disRespawnWarp`, `coop_dlyClockOfs`, `coop_dlyForceDay`, `coop_dlyForceIds`, `coop_dlyForceTgt`
 - `coop_dlyQuitAfterGrant`, `coop_dlySelftest`, `coop_dlySelftestLead`, `coop_dogDamage`, `coop_dustBotSheets`, `coop_dustNow`
-- `coop_eaAgony`, `coop_eaArchAcc`, `coop_eaArchetype`, `coop_eaArchRange`, `coop_eaBoomDouble`, `coop_eabreak`
+- `coop_eaAgony`, `coop_eaAimRun`, `coop_eaAnimTest`, `coop_eaAnimTestBack`, `coop_eaAnimTestGo`, `coop_eaAnimTestMode`
+- `coop_eaAnimTestRounds`, `coop_eaArchAcc`, `coop_eaArchetype`, `coop_eaArchRange`, `coop_eaBoomDouble`, `coop_eabreak`
 - `coop_eaCamNoTrig`, `coop_eaCamNoWake`, `coop_eaChurchHold`, `coop_eaChurchPush`, `coop_eaCounterHud`, `coop_eaCounterPush`
 - `coop_eaCueSegs`, `coop_eaDawn`, `coop_eaDawnForce`, `coop_eaDawnPin`, `coop_eaDawnScale`, `coop_eaDeaths`
 - `coop_eaDiscChr`, `coop_eaDiscGuns`, `coop_eaDiscPickups`, `coop_eaDrops`, `coop_eaFireLights`, `coop_eaFireName`
-- `coop_eaGalDelay`, `coop_eaGalKill`, `coop_eaGalOnly`, `coop_eaGateSound`, `coop_eaHeadLim`, `coop_eaHeldProp`
-- `coop_eaHoldSecs`, `coop_eaHoldSquad`, `coop_eaIcsAnims`, `coop_eaIcsHead`, `coop_eaIcsHeadLim`, `coop_eaIcsTurn`
-- `coop_eaJaw`, `coop_eaKillMsg`, `coop_eaMgPole`, `coop_eaMmgAimAt`, `coop_eaMmgAimK`, `coop_eaMmgAnims`
-- `coop_eaMmgCrouch`, `coop_eaMmgStockSeat`, `coop_eaMmgSwing`, `coop_eaNemesisPocket`, `coop_eanotanks`, `coop_eaOfficer`
-- `coop_eaPartisanFollow`, `coop_eaPickupDiff`, `coop_eaPkgEvents`, `coop_eaprobe`, `coop_eaProjFx`, `coop_eaProjFxStock`
-- `coop_eaProps`, `coop_eaRemoveMsg`, `coop_earevMember`, `coop_earevWait`, `coop_easheetchr`, `coop_eaShells`
-- `coop_eaSpawnSlots`, `coop_eaTacEngine`, `coop_eaTacLog`, `coop_eaTacObserver`, `coop_eaTacTest`, `coop_eaTactic`
-- `coop_eaTankSheet`, `coop_eatest`, `coop_eatestDrain`, `coop_eatestExit`, `coop_eatestPlayers`, `coop_eaTowerSniper`
-- `coop_eawatch`, `coop_eaWeatherZones`, `coop_eawreck`, `coop_emoteCapTest`, `coop_emoteSeekTest`, `coop_enigmaScale`
-- `coop_enigmaYaw`, `coop_entstress`, `coop_entstress_batch`, `coop_entstress_batches`, `coop_entstress_ceil`, `coop_escapeCull`
-- `coop_escapeMin`, `coop_ffLine`, `coop_fin`, `coop_finAirAim`, `coop_finAirAimYaw`, `coop_finAirLog`
-- `coop_finAirSide`, `coop_finAirTest`, `coop_finAirTurn`, `coop_finAirYaw`, `coop_finAllies`, `coop_finAssaultDbg`
-- `coop_finBoardCap`, `coop_finCamFov`, `coop_finCine`, `coop_finCineCap`, `coop_finCineQuick`, `coop_finCineShot`
-- `coop_finCrumble`, `coop_finDebug`, `coop_finDefSecs`, `coop_finDump`, `coop_finEastTest`, `coop_finEngageR`
-- `coop_finEntDump`, `coop_finFailsafe`, `coop_finFixed`, `coop_finFlak`, `coop_finGateTest`, `coop_finGo`
-- `coop_finHillTest`, `coop_finHtAt`, `coop_finKillHt`, `coop_finLosAll`, `coop_finLosKeep`, `coop_finLosMax`
-- `coop_finLosTest`, `coop_finNavProbe`, `coop_finNoEnd`, `coop_finNoHt`, `coop_finNoPush`, `coop_finNoSn`
-- `coop_finNoWaves`, `coop_finOneShot`, `coop_finPathLane`, `coop_finPathTest`, `coop_finPerchScan`, `coop_finPieceTest`
-- `coop_finPlayers`, `coop_finPowTest`, `coop_finPrep`, `coop_finShootScan`, `coop_finShow`, `coop_finSkip`
-- `coop_finSnowFx`, `coop_finSnScan`, `coop_finSqFix`, `coop_finStop`, `coop_finStormMusic`, `coop_finStukaAfter`
-- `coop_finStukaBefore`, `coop_finStukaNow`, `coop_finStukas`, `coop_finTankBuild`, `coop_finTankWalk`, `coop_finTrainTest`
-- `coop_finViewSet`, `coop_finWx`, `coop_fl30vis`, `coop_flAlarmTest`, `coop_flAltSpawn`, `coop_flAmbRespawn`
-- `coop_flAmbVol`, `coop_flBazooka`, `coop_flbreach`, `coop_flBridgeDef`, `coop_flChalTest`, `coop_flchatDebug`
-- `coop_flchatter`, `coop_flchatter_range`, `coop_flCover`, `coop_flCueCalm`, `coop_flDefend`, `coop_flDefendSecs`
-- `coop_flDiscChr`, `coop_flDiscDrops`, `coop_flDiscFx`, `coop_flDiscGuns`, `coop_flFakeDoors`, `coop_flFarGate`
-- `coop_flFarHide`, `coop_flFireVol`, `coop_flGunPush`, `coop_flGunRoad`, `coop_flhold`, `coop_flHpScale`
-- `coop_flJeepAmmo`, `coop_fljeepbind`, `coop_fljeepcrew`, `coop_fljeepdbg`, `coop_flJeepHurt`, `coop_fljeeplog`
-- `coop_fljeepwound`, `coop_flJournal`, `coop_flOfficer`, `coop_flOfficerShield`, `coop_flOffWave`, `coop_flOwnAnim`
-- `coop_flOwnChr`, `coop_flPaths`, `coop_flPlayDead`, `coop_flProps`, `coop_flRampTest`, `coop_flRecAI`
-- `coop_flRouteDwell`, `coop_flsheetcamb`, `coop_flsheetcamd`, `coop_flsheetcamgo`, `coop_flsheetcamlive`, `coop_flsheetcamz`
-- `coop_flsheetchr`, `coop_flsheetenti`, `coop_flsheetentside`, `coop_flsheetgo`, `coop_flsheetkeep`, `coop_flsheetstock`
-- `coop_flsheetteam`, `coop_flsheetx`, `coop_flsheety`, `coop_flsheetz`, `coop_flSnipers`, `coop_flSpawnFid`
-- `coop_flTankAir`, `coop_fltest`, `coop_fltest30`, `coop_fltestAim`, `coop_fltestAllies`, `coop_fltestCovCam`
-- `coop_fltestDelay`, `coop_fltestDoor`, `coop_fltestDoorSwing`, `coop_fltestExit`, `coop_fltestGo`, `coop_fltestGoPitch`
-- `coop_fltestGoX`, `coop_fltestGoY`, `coop_fltestGoYaw`, `coop_fltestGoZ`, `coop_fltestPlayers`, `coop_fltestRescue`
-- `coop_fltestTower`, `coop_fltestTowerKill`, `coop_fltestWhere`, `coop_flTowerGunner`, `coop_fltowerz`, `coop_flTrigZ`
-- `coop_flUboatTest`, `coop_fog`, `coop_fx13go`, `coop_fx13test`, `coop_gunTag`, `coop_gunTest`
-- `coop_holdout`, `coop_holdout_cmd`, `coop_holdoutBase`, `coop_holdoutCap`, `coop_holdoutCooldown`, `coop_holdoutRamp`
-- `coop_holdoutWaves`, `coop_htAimOff`, `coop_htSpread`, `coop_joinCard`, `coop_ki_ammo`, `coop_ki_armory`
-- `coop_ki_backfill`, `coop_ki_disg`, `coop_ki_gt`, `coop_ki_heavy`, `coop_ki_mitem`, `coop_ki_reward`
-- `coop_ladderVolume`, `coop_latejoin`, `coop_latejoin_phase`, `coop_leakAllow`, `coop_lightBudget`, `coop_lobbyAnimDip`
-- `coop_lobbyCamSway`, `coop_lobbyCountdown`, `coop_lobbyFeetDrop`, `coop_lobbyMusic`, `coop_lobbyTimeout`, `coop_lockLoadout`
-- `coop_loSkin`, `coop_ltMode`, `coop_ltQuick`, `coop_ltQuickLift`, `coop_ltTest`, `coop_ltTestDist`
-- `coop_ltTestPoll`, `coop_ltTestYaw`, `coop_m2CraneSecs`, `coop_m2l1ReportTest`, `coop_m2MeshBoost`, `coop_m2NoWaves`
-- `coop_m2OnlyMesh`, `coop_m2Players`, `coop_m2SeenOff`, `coop_m2SinkDbg`, `coop_m2SinkSecs`, `coop_m2Test`
-- `coop_m2WaveGap`, `coop_m2ZoneR`, `coop_m6EscapeFuse`, `coop_m6TowerFallYaw`, `coop_maptest_triggers`, `coop_medals`
-- `coop_mgLoaded`, `coop_mgnestFovSpawn`, `coop_mgnestHide`, `coop_moraleFrac`, `coop_mortar`, `coop_mortarDebug`
-- `coop_mpArmoryIdleSecs`, `coop_mpAsLimit`, `coop_mpAsScoreA`, `coop_mpAsScoreX`, `coop_mpAsSurvive`, `coop_mpAsVipHealth`
-- `coop_mpAsVipSide`, `coop_mpBasDefuse`, `coop_mpBasFuse`, `coop_mpBasPlant`, `coop_mpBasRadius`, `coop_mpBasScoreA`
-- `coop_mpBasScoreX`, `coop_mpBasTime`, `coop_mpBoltOnly`, `coop_mpBotMax`, `coop_mpBotWeapon`, `coop_mpCosTestGlove`
-- `coop_mpCosTestHelm`, `coop_mpCosTestSkin`, `coop_mpCtfBaseRadius`, `coop_mpCtfGrabRadius`, `coop_mpCtfReturnTime`, `coop_mpCtfScoreA`
-- `coop_mpCtfScoreX`, `coop_mpCtfTime`, `coop_mpDbno`, `coop_mpDbnoBleed`, `coop_mpDbnoMitigation`, `coop_mpDbnoRevivePool`
-- `coop_mpDbnoReviveRange`, `coop_mpDbnoReviveTime`, `coop_mpDbnoThreshold`, `coop_mpDeployDebug`, `coop_mpDmgProbe`, `coop_mpDomLimit`
-- `coop_mpDomRadius`, `coop_mpDomScoreA`, `coop_mpDomScoreX`, `coop_mpDust`, `coop_mpFastRun`, `coop_mpFastRunMult`
-- `coop_mpFtAutoThaw`, `coop_mpFtMeltRadius`, `coop_mpFtMeltTime`, `coop_mpFtTime`, `coop_mpKothMove`, `coop_mpKothRadius`
-- `coop_mpKothScoreA`, `coop_mpKothScoreX`, `coop_mpMedkitCount`, `coop_mpMedkits`, `coop_mpNo3p`, `coop_mpNoAds`
-- `coop_mpNoCover`, `coop_mpNoProne`, `coop_mpOneAmmo`, `coop_mpOneShot`, `coop_mpOpsBotLog`, `coop_mpOpsLibFrozen`
-- `coop_mpPhHealth`, `coop_mpPhHideTime`, `coop_mpPhShotCost`, `coop_mpPhTime`, `coop_mpProgCreditBots`, `coop_mpProgFarmCooldown`
-- `coop_mpProgGunTest`, `coop_mpProgHumanKills`, `coop_mpProgHumanTest`, `coop_mpProgMigTest`, `coop_mpProgUnlockKills`, `coop_mpPushBandPct`
-- `coop_mpPushCap`, `coop_mpPushRadius`, `coop_mpPushRotate`, `coop_mpPushTestPool`, `coop_mpPushToWin`, `coop_mpPushWinsA`
-- `coop_mpPushWinsX`, `coop_mpRndNum`, `coop_mpRndScoreA`, `coop_mpRndScoreX`, `coop_mpRndToWin`, `coop_mpRotate`
-- `coop_mpRotateElapsed`, `coop_mpRotatePool`, `coop_mpRotateSP`, `coop_mpRotateTime`, `coop_mpSpawnProtect`, `coop_mpSpawnProtLight`
-- `coop_mpSpawnProtMoveDist`, `coop_mpSpawnProtTime`, `coop_mpStorm`, `coop_mpStPromo`, `coop_mpStShots`, `coop_mpVehAtAmmo`
-- `coop_mpVehAtRespawn`, `coop_mpVehCapture`, `coop_mpVehCaptureTime`, `coop_mpVehicles`, `coop_mpVehRespawn`, `coop_mpVehTestKill`
-- `coop_mpWeather`, `coop_mpWpnMasterKills`, `coop_musicFiller`, `coop_nebelHard`, `coop_nebelHt`, `coop_nebelMgSpread`
-- `coop_nebelPlayers`, `coop_nullclosest`, `coop_objToast`, `coop_objToastDbg`, `coop_objToastTime`, `coop_objxCallGap`
-- `coop_objxHoldSecs`, `coop_objxPropLog`, `coop_officerAccPct`, `coop_officerBasePc`, `coop_officerBattalionPer`, `coop_officerHealthPct`
-- `coop_officerMaxHeals`, `coop_officerScale`, `coop_officerSquadPer`, `coop_officerWaveCooldown`, `coop_ownerdrop`, `coop_ownerdrop_stage`
-- `coop_paraDebug`, `coop_paraMgTripod`, `coop_prevMap`, `coop_prevMapList`, `coop_propArcScale`, `coop_reboot`
-- `coop_reinfDmgLog`, `coop_reinfRoute`, `coop_retreatChance`, `coop_retreatCooldown`, `coop_retreatDist`, `coop_retreatHpFrac`
-- `coop_retreatMax`, `coop_retreatReengage`, `coop_retreatStreak`, `coop_sasfs_fast`, `coop_sasfs_test`, `coop_save`
-- `coop_sayProbe`, `coop_scalecheck`, `coop_sfxGo`, `coop_sfxKind`, `coop_sfxYaw`, `coop_smokeMarker`
-- `coop_sndstress`, `coop_sndstress_iters`, `coop_soakbeat`, `coop_spawnProtect`, `coop_spChrono`, `coop_specHold`
-- `coop_sqAtkTime`, `coop_sqCoverLog`, `coop_sqDebug`, `coop_sqEngine`, `coop_sqFireLog`, `coop_sqFireTest`
-- `coop_sqFix`, `coop_sqGod`, `coop_sqGuard`, `coop_squadCmd`, `coop_squadDensity`, `coop_sqVoice`
-- `coop_sqWake`, `coop_st_autodeploy`, `coop_st_bangtest`, `coop_st_flanktest`, `coop_st_hc`, `coop_st_obj_mc`
-- `coop_st_officer_iters`, `coop_st_officer_maxscalar`, `coop_st_officer_mode`, `coop_st_officer_secs`, `coop_st_vehicles_mode`, `coop_st_weapons_ammo`
-- `coop_st_weapons_ammobox`, `coop_st_weapons_blood`, `coop_st_weapons_blood_sec`, `coop_st_weapons_fire`, `coop_st_weapons_gore`, `coop_st_weapons_goreskin`
-- `coop_st_weapons_holster`, `coop_st_weapons_mg42hp`, `coop_st_weapons_smoke`, `coop_st_xp_menusDone`, `coop_st_xp_mode`, `coop_st_xp_promoOver`
-- `coop_st_xp_promoRank`, `coop_st_xp_shots`, `coop_stealthHolster`, `coop_stingers`, `coop_stormCells`, `coop_stormHoldMax`
-- `coop_stormHoldScale`, `coop_stormKind`, `coop_stormLight`, `coop_stormNow`, `coop_stormNowDur`, `coop_stowTest`
-- `coop_subBlizzard`, `coop_subCruise`, `coop_subCruiseSpeed`, `coop_subCruiseZoff`, `coop_subInsertFov`, `coop_subInsertLen`
-- `coop_subOilZ`, `coop_subSinkDepth`, `coop_subSinkPitch`, `coop_subSinkRoll`, `coop_subSinkStern`, `coop_subSinkTime`
-- `coop_subStartAdvance`, `coop_subYawFlip`, `coop_t2l2_reinf`, `coop_tbSizes`, `coop_tbTopCam`, `coop_tgatest`
-- `coop_tgatest_tik`, `coop_tracescan`, `coop_ts_fix`, `coop_ts_step`, `coop_ts_x0`, `coop_ts_x1`
-- `coop_ts_y0`, `coop_ts_y1`, `coop_unlockDebug`, `coop_utcClock`, `coop_uwBedVol`, `coop_voidDrop`
-- `coop_voidGuard`, `coop_wall_cmd`, `coop_wallH`, `coop_wallW`, `coop_whoProbe`, `coop_wintest`
-- `coop_wintest_bsp`, `coop_wintest_delay`, `coop_wintest_next`, `coop_woundedCrawlChance`, `coop_woundedFlee`, `coop_wreckFull`
-- `coop_wreckFullDist`, `coop_wreckFx`, `coop_wreckLo`, `coop_wreckLoDist`, `coop_wxDenKTest`, `coop_wxFog`
-- `coop_wxFogMin`, `coop_wxNow`, `coop_xp_mpMatchCap`, `coop_xp_mpRoundCardTime`, `coop_xpRankBar`, `coop_zntest`
+- `coop_eaGalDelay`, `coop_eaGalKill`, `coop_eaGalOnly`, `coop_eaGateSound`, `coop_eaGrenadeReact`, `coop_eaHeadLim`
+- `coop_eaHeldProp`, `coop_eaHoldSecs`, `coop_eaHoldSquad`, `coop_eaIcsAnims`, `coop_eaIcsHead`, `coop_eaIcsHeadLim`
+- `coop_eaIcsTurn`, `coop_eaJaw`, `coop_eaKillMsg`, `coop_eaMgPole`, `coop_eaMmgAimAt`, `coop_eaMmgAimK`
+- `coop_eaMmgAnims`, `coop_eaMmgCrouch`, `coop_eaMmgStockSeat`, `coop_eaMmgSwing`, `coop_eaNemesisPocket`, `coop_eanotanks`
+- `coop_eaOfficer`, `coop_eaPartisanFollow`, `coop_eaPickupDiff`, `coop_eaPkgEvents`, `coop_eaprobe`, `coop_eaProjFx`
+- `coop_eaProjFxStock`, `coop_eaProps`, `coop_eaRemoveMsg`, `coop_earevMember`, `coop_earevWait`, `coop_easheetchr`
+- `coop_eaShells`, `coop_eaSpawnSlots`, `coop_eaTacEngine`, `coop_eaTacLog`, `coop_eaTacObserver`, `coop_eaTacTest`
+- `coop_eaTactic`, `coop_eaTankSheet`, `coop_eatest`, `coop_eatestDrain`, `coop_eatestExit`, `coop_eatestPlayers`
+- `coop_eaTowerSniper`, `coop_eawatch`, `coop_eaWeatherZones`, `coop_eawreck`, `coop_emoteCapTest`, `coop_emoteSeekTest`
+- `coop_enigmaScale`, `coop_enigmaYaw`, `coop_entstress`, `coop_entstress_batch`, `coop_entstress_batches`, `coop_entstress_ceil`
+- `coop_escapeCull`, `coop_escapeMin`, `coop_ffLine`, `coop_fin`, `coop_finAirAim`, `coop_finAirAimYaw`
+- `coop_finAirLog`, `coop_finAirSide`, `coop_finAirTest`, `coop_finAirTurn`, `coop_finAirYaw`, `coop_finAllies`
+- `coop_finAssaultDbg`, `coop_finBoardCap`, `coop_finCamFov`, `coop_finCine`, `coop_finCineCap`, `coop_finCineQuick`
+- `coop_finCineShot`, `coop_finCrumble`, `coop_finDebug`, `coop_finDefSecs`, `coop_finDump`, `coop_finEastTest`
+- `coop_finEngageR`, `coop_finEntDump`, `coop_finFailsafe`, `coop_finFixed`, `coop_finFlak`, `coop_finGateTest`
+- `coop_finGo`, `coop_finHillTest`, `coop_finHtAt`, `coop_finKillHt`, `coop_finLosAll`, `coop_finLosKeep`
+- `coop_finLosMax`, `coop_finLosTest`, `coop_finNavProbe`, `coop_finNoEnd`, `coop_finNoHt`, `coop_finNoPush`
+- `coop_finNoSn`, `coop_finNoWaves`, `coop_finOneShot`, `coop_finPathLane`, `coop_finPathTest`, `coop_finPerchScan`
+- `coop_finPieceTest`, `coop_finPlayers`, `coop_finPowTest`, `coop_finPrep`, `coop_finShootScan`, `coop_finShow`
+- `coop_finSkip`, `coop_finSnowFx`, `coop_finSnScan`, `coop_finSqFix`, `coop_finStop`, `coop_finStormMusic`
+- `coop_finStukaAfter`, `coop_finStukaBefore`, `coop_finStukaNow`, `coop_finStukas`, `coop_finTankBuild`, `coop_finTankWalk`
+- `coop_finTrainTest`, `coop_finViewSet`, `coop_finWx`, `coop_fl30vis`, `coop_flAlarmTest`, `coop_flAltSpawn`
+- `coop_flAmbRespawn`, `coop_flAmbVol`, `coop_flBazooka`, `coop_flbreach`, `coop_flBridgeDef`, `coop_flChalTest`
+- `coop_flchatDebug`, `coop_flchatter`, `coop_flchatter_range`, `coop_flCovDisc`, `coop_flCover`, `coop_flCueCalm`
+- `coop_flDefend`, `coop_flDefendSecs`, `coop_flDiscChr`, `coop_flDiscDrops`, `coop_flDiscFx`, `coop_flDiscGuns`
+- `coop_flDiscHear`, `coop_flFakeDoors`, `coop_flFarGate`, `coop_flFarHide`, `coop_flFireVol`, `coop_flGunPush`
+- `coop_flGunRoad`, `coop_flHearing`, `coop_flHearLog`, `coop_flHearRun`, `coop_flHearTest`, `coop_flhold`
+- `coop_flHpScale`, `coop_flJeepAmmo`, `coop_fljeepbind`, `coop_fljeepcrew`, `coop_fljeepdbg`, `coop_flJeepHurt`
+- `coop_fljeeplog`, `coop_fljeepwound`, `coop_flJournal`, `coop_flOfficer`, `coop_flOfficerShield`, `coop_flOffWave`
+- `coop_flOwnAnim`, `coop_flOwnChr`, `coop_flPaths`, `coop_flPlayDead`, `coop_flProps`, `coop_flRampTest`
+- `coop_flRecAI`, `coop_flRouteDwell`, `coop_flsheetcamb`, `coop_flsheetcamd`, `coop_flsheetcamgo`, `coop_flsheetcamlive`
+- `coop_flsheetcamz`, `coop_flsheetchr`, `coop_flsheetenti`, `coop_flsheetentside`, `coop_flsheetgo`, `coop_flsheetkeep`
+- `coop_flsheetstock`, `coop_flsheetteam`, `coop_flsheetx`, `coop_flsheety`, `coop_flsheetz`, `coop_flSightFloor`
+- `coop_flSnipers`, `coop_flSpawnFid`, `coop_flTankAir`, `coop_fltest`, `coop_fltest30`, `coop_fltestAim`
+- `coop_fltestAllies`, `coop_fltestCovCam`, `coop_fltestDelay`, `coop_fltestDoor`, `coop_fltestDoorSwing`, `coop_fltestExit`
+- `coop_fltestGo`, `coop_fltestGoPitch`, `coop_fltestGoX`, `coop_fltestGoY`, `coop_fltestGoYaw`, `coop_fltestGoZ`
+- `coop_fltestPlayers`, `coop_fltestRescue`, `coop_fltestTower`, `coop_fltestTowerKill`, `coop_fltestWhere`, `coop_flTgRec`
+- `coop_flTowerGunner`, `coop_fltowerz`, `coop_flTrigZ`, `coop_flUboatTest`, `coop_fog`, `coop_fx13go`
+- `coop_fx13test`, `coop_gunTag`, `coop_gunTest`, `coop_holdout`, `coop_holdout_cmd`, `coop_holdoutBase`
+- `coop_holdoutCap`, `coop_holdoutCooldown`, `coop_holdoutRamp`, `coop_holdoutWaves`, `coop_htAimOff`, `coop_htSpread`
+- `coop_joinCard`, `coop_ki_ammo`, `coop_ki_armory`, `coop_ki_backfill`, `coop_ki_disg`, `coop_ki_gt`
+- `coop_ki_heavy`, `coop_ki_mitem`, `coop_ki_reward`, `coop_ladderVolume`, `coop_latejoin`, `coop_latejoin_phase`
+- `coop_leakAllow`, `coop_lightBudget`, `coop_lobbyAnimDip`, `coop_lobbyCamSway`, `coop_lobbyCountdown`, `coop_lobbyFeetDrop`
+- `coop_lobbyMusic`, `coop_lobbyTimeout`, `coop_lockLoadout`, `coop_loSkin`, `coop_ltMode`, `coop_ltQuick`
+- `coop_ltQuickLift`, `coop_ltTest`, `coop_ltTestDist`, `coop_ltTestPoll`, `coop_ltTestYaw`, `coop_m2CraneSecs`
+- `coop_m2l1ReportTest`, `coop_m2MeshBoost`, `coop_m2NoWaves`, `coop_m2OnlyMesh`, `coop_m2Players`, `coop_m2SeenOff`
+- `coop_m2SinkDbg`, `coop_m2SinkSecs`, `coop_m2Test`, `coop_m2WaveGap`, `coop_m2ZoneR`, `coop_m6EscapeFuse`
+- `coop_m6TowerFallYaw`, `coop_maptest_triggers`, `coop_medals`, `coop_mgLoaded`, `coop_mgnestFovSpawn`, `coop_mgnestHide`
+- `coop_moraleFrac`, `coop_mortar`, `coop_mortarDebug`, `coop_mpArmoryIdleSecs`, `coop_mpAsLimit`, `coop_mpAsScoreA`
+- `coop_mpAsScoreX`, `coop_mpAsSurvive`, `coop_mpAsVipHealth`, `coop_mpAsVipSide`, `coop_mpBasDefuse`, `coop_mpBasFuse`
+- `coop_mpBasPlant`, `coop_mpBasRadius`, `coop_mpBasScoreA`, `coop_mpBasScoreX`, `coop_mpBasTime`, `coop_mpBoltOnly`
+- `coop_mpBotMax`, `coop_mpBotWeapon`, `coop_mpCosTestGlove`, `coop_mpCosTestHelm`, `coop_mpCosTestSkin`, `coop_mpCtfBaseRadius`
+- `coop_mpCtfGrabRadius`, `coop_mpCtfReturnTime`, `coop_mpCtfScoreA`, `coop_mpCtfScoreX`, `coop_mpCtfTime`, `coop_mpDbno`
+- `coop_mpDbnoBleed`, `coop_mpDbnoMitigation`, `coop_mpDbnoRevivePool`, `coop_mpDbnoReviveRange`, `coop_mpDbnoReviveTime`, `coop_mpDbnoThreshold`
+- `coop_mpDeployDebug`, `coop_mpDmgProbe`, `coop_mpDomLimit`, `coop_mpDomRadius`, `coop_mpDomScoreA`, `coop_mpDomScoreX`
+- `coop_mpDust`, `coop_mpFastRun`, `coop_mpFastRunMult`, `coop_mpFtAutoThaw`, `coop_mpFtMeltRadius`, `coop_mpFtMeltTime`
+- `coop_mpFtTime`, `coop_mpKothMove`, `coop_mpKothRadius`, `coop_mpKothScoreA`, `coop_mpKothScoreX`, `coop_mpMedkitCount`
+- `coop_mpMedkits`, `coop_mpNo3p`, `coop_mpNoAds`, `coop_mpNoCover`, `coop_mpNoProne`, `coop_mpOneAmmo`
+- `coop_mpOneShot`, `coop_mpOpsBotLog`, `coop_mpOpsLibFrozen`, `coop_mpPhHealth`, `coop_mpPhHideTime`, `coop_mpPhShotCost`
+- `coop_mpPhTime`, `coop_mpProgCreditBots`, `coop_mpProgFarmCooldown`, `coop_mpProgGunTest`, `coop_mpProgHumanKills`, `coop_mpProgHumanTest`
+- `coop_mpProgMigTest`, `coop_mpProgUnlockKills`, `coop_mpPushBandPct`, `coop_mpPushCap`, `coop_mpPushRadius`, `coop_mpPushRotate`
+- `coop_mpPushTestPool`, `coop_mpPushToWin`, `coop_mpPushWinsA`, `coop_mpPushWinsX`, `coop_mpRndNum`, `coop_mpRndScoreA`
+- `coop_mpRndScoreX`, `coop_mpRndToWin`, `coop_mpRotate`, `coop_mpRotateElapsed`, `coop_mpRotatePool`, `coop_mpRotateSP`
+- `coop_mpRotateTime`, `coop_mpSpawnProtect`, `coop_mpSpawnProtLight`, `coop_mpSpawnProtMoveDist`, `coop_mpSpawnProtTime`, `coop_mpStorm`
+- `coop_mpStPromo`, `coop_mpStShots`, `coop_mpVehAtAmmo`, `coop_mpVehAtRespawn`, `coop_mpVehCapture`, `coop_mpVehCaptureTime`
+- `coop_mpVehicles`, `coop_mpVehRespawn`, `coop_mpVehTestKill`, `coop_mpWeather`, `coop_mpWpnMasterKills`, `coop_musicFiller`
+- `coop_nebelHard`, `coop_nebelHt`, `coop_nebelMgSpread`, `coop_nebelPlayers`, `coop_nullclosest`, `coop_objToast`
+- `coop_objToastDbg`, `coop_objToastTime`, `coop_objxCallGap`, `coop_objxHoldSecs`, `coop_objxPropLog`, `coop_officerAccPct`
+- `coop_officerBasePc`, `coop_officerBattalionPer`, `coop_officerHealthPct`, `coop_officerMaxHeals`, `coop_officerScale`, `coop_officerSquadPer`
+- `coop_officerWaveCooldown`, `coop_ownerdrop`, `coop_ownerdrop_stage`, `coop_paraDebug`, `coop_paraMgTripod`, `coop_prevMap`
+- `coop_prevMapList`, `coop_propArcScale`, `coop_reboot`, `coop_reinfDmgLog`, `coop_reinfRoute`, `coop_retreatChance`
+- `coop_retreatCooldown`, `coop_retreatDist`, `coop_retreatHpFrac`, `coop_retreatMax`, `coop_retreatReengage`, `coop_retreatStreak`
+- `coop_sasfs_fast`, `coop_sasfs_test`, `coop_save`, `coop_sayProbe`, `coop_scalecheck`, `coop_sfxGo`
+- `coop_sfxKind`, `coop_sfxYaw`, `coop_smokeMarker`, `coop_sndstress`, `coop_sndstress_iters`, `coop_soakbeat`
+- `coop_spawnProtect`, `coop_spChrono`, `coop_specHold`, `coop_sqAtkTime`, `coop_sqCoverLog`, `coop_sqDebug`
+- `coop_sqEngine`, `coop_sqFireLog`, `coop_sqFireTest`, `coop_sqFix`, `coop_sqGhostLog`, `coop_sqGod`
+- `coop_sqGuard`, `coop_squadCmd`, `coop_squadDensity`, `coop_squadGhost`, `coop_sqVoice`, `coop_sqWake`
+- `coop_st_autodeploy`, `coop_st_bangtest`, `coop_st_flanktest`, `coop_st_hc`, `coop_st_obj_mc`, `coop_st_officer_iters`
+- `coop_st_officer_maxscalar`, `coop_st_officer_mode`, `coop_st_officer_secs`, `coop_st_vehicles_mode`, `coop_st_weapons_ammo`, `coop_st_weapons_ammobox`
+- `coop_st_weapons_blood`, `coop_st_weapons_blood_sec`, `coop_st_weapons_fire`, `coop_st_weapons_gore`, `coop_st_weapons_goreskin`, `coop_st_weapons_holster`
+- `coop_st_weapons_mg42hp`, `coop_st_weapons_smoke`, `coop_st_xp_menusDone`, `coop_st_xp_mode`, `coop_st_xp_promoOver`, `coop_st_xp_promoRank`
+- `coop_st_xp_shots`, `coop_stealthHolster`, `coop_stingers`, `coop_stormCells`, `coop_stormHoldMax`, `coop_stormHoldScale`
+- `coop_stormKind`, `coop_stormLight`, `coop_stormNow`, `coop_stormNowDur`, `coop_stowTest`, `coop_subBlizzard`
+- `coop_subCruise`, `coop_subCruiseSpeed`, `coop_subCruiseZoff`, `coop_subInsertFov`, `coop_subInsertLen`, `coop_subOilZ`
+- `coop_subSinkDepth`, `coop_subSinkPitch`, `coop_subSinkRoll`, `coop_subSinkStern`, `coop_subSinkTime`, `coop_subStartAdvance`
+- `coop_subYawFlip`, `coop_t2l2_reinf`, `coop_tbSizes`, `coop_tbTopCam`, `coop_tgatest`, `coop_tgatest_tik`
+- `coop_tracescan`, `coop_ts_fix`, `coop_ts_step`, `coop_ts_x0`, `coop_ts_x1`, `coop_ts_y0`
+- `coop_ts_y1`, `coop_unlockDebug`, `coop_utcClock`, `coop_uwBedVol`, `coop_voidDrop`, `coop_voidGuard`
+- `coop_wall_cmd`, `coop_wallH`, `coop_wallW`, `coop_whoProbe`, `coop_wintest`, `coop_wintest_bsp`
+- `coop_wintest_delay`, `coop_wintest_next`, `coop_woundedCrawlChance`, `coop_woundedFlee`, `coop_wreckFull`, `coop_wreckFullDist`
+- `coop_wreckFx`, `coop_wreckLo`, `coop_wreckLoDist`, `coop_wxDenKTest`, `coop_wxFog`, `coop_wxFogMin`
+- `coop_wxNow`, `coop_xp_mpMatchCap`, `coop_xp_mpRoundCardTime`, `coop_xpRankBar`, `coop_zntest`
 
 ## Seeded nowhere, referenced only by the UI
 Menu-internal state (`enabledcvar` / `linkcvar` targets) written at runtime by the UI or the engine. Listed for completeness; an unseeded value here is normal, not a defect.
@@ -344,23 +347,23 @@ Menu-internal state (`enabledcvar` / `linkcvar` targets) written at runtime by t
 ## Menu-wired but forced by `autoexec.cfg`
 These have a menu control, but `autoexec.cfg` re-applies the shipped value after the saved config loads, so the player's choice never survives a restart. Move the seed to `coop_defaults.cfg` to fix.
 
-- `coop_eaHave_1_11` - `0` @ `autoexec.cfg:1596`
-- `coop_flHave_1_1` - `0` @ `autoexec.cfg:1593`
-- `coop_srP0` - `1` @ `autoexec.cfg:663`
-- `coop_srP1` - `0` @ `autoexec.cfg:664`
-- `coop_srP10` - `0` @ `autoexec.cfg:673`
-- `coop_srP11` - `0` @ `autoexec.cfg:674`
-- `coop_srP12` - `0` @ `autoexec.cfg:675`
-- `coop_srP13` - `0` @ `autoexec.cfg:676`
-- `coop_srP14` - `0` @ `autoexec.cfg:677`
-- `coop_srP2` - `0` @ `autoexec.cfg:665`
-- `coop_srP3` - `0` @ `autoexec.cfg:666`
-- `coop_srP4` - `0` @ `autoexec.cfg:667`
-- `coop_srP5` - `0` @ `autoexec.cfg:668`
-- `coop_srP6` - `0` @ `autoexec.cfg:669`
-- `coop_srP7` - `0` @ `autoexec.cfg:670`
-- `coop_srP8` - `0` @ `autoexec.cfg:671`
-- `coop_srP9` - `0` @ `autoexec.cfg:672`
+- `coop_eaHave_1_11` - `0` @ `autoexec.cfg:1597`
+- `coop_flHave_1_1` - `0` @ `autoexec.cfg:1594`
+- `coop_srP0` - `1` @ `autoexec.cfg:664`
+- `coop_srP1` - `0` @ `autoexec.cfg:665`
+- `coop_srP10` - `0` @ `autoexec.cfg:674`
+- `coop_srP11` - `0` @ `autoexec.cfg:675`
+- `coop_srP12` - `0` @ `autoexec.cfg:676`
+- `coop_srP13` - `0` @ `autoexec.cfg:677`
+- `coop_srP14` - `0` @ `autoexec.cfg:678`
+- `coop_srP2` - `0` @ `autoexec.cfg:666`
+- `coop_srP3` - `0` @ `autoexec.cfg:667`
+- `coop_srP4` - `0` @ `autoexec.cfg:668`
+- `coop_srP5` - `0` @ `autoexec.cfg:669`
+- `coop_srP6` - `0` @ `autoexec.cfg:670`
+- `coop_srP7` - `0` @ `autoexec.cfg:671`
+- `coop_srP8` - `0` @ `autoexec.cfg:672`
+- `coop_srP9` - `0` @ `autoexec.cfg:673`
 
 ## All `coop_*` cvars
 | cvar | engine default | flags | engine anchor | cfg seed | script use | ui |
@@ -369,40 +372,40 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_aaCrewSide` |  |  |  |  | `coop_mod/bunker.scr:852` |  |
 | `coop_aaCrewUp` |  |  |  |  | `coop_mod/bunker.scr:853` |  |
 | `coop_acDebug` |  |  |  |  | `coop_mod/aircraft.scr:34` |  |
-| `coop_acesGradeArm` |  |  |  | FORCED `seta coop_acesGradeStep…` @ `autoexec.cfg:1164` |  |  |
-| `coop_acesGradeDo` |  |  |  | FORCED `seta r_ppTonemap 1; set…` @ `autoexec.cfg:1165` |  |  |
-| `coop_acesGradeNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1163` |  |  |
+| `coop_acesGradeArm` |  |  |  | FORCED `seta coop_acesGradeStep…` @ `autoexec.cfg:1165` |  |  |
+| `coop_acesGradeDo` |  |  |  | FORCED `seta r_ppTonemap 1; set…` @ `autoexec.cfg:1166` |  |  |
+| `coop_acesGradeNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1164` |  |  |
 | `coop_acesGradeStep` |  |  |  | DEFAULT `vstr coop_acesGradeDo` @ `coop_defaults.cfg:53` |  |  |
 | `coop_acStukaHp` |  |  |  |  | `coop_mod/aircraft.scr:136` |  |
 | `coop_actionFoley` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9166` |  |  |  |
 | `coop_active` |  |  |  | FORCED `0` @ `autoexec.cfg:8`<br>other `1` @ `coop_mod/cfg/detect.cfg:7` |  |  |
-| `coop_ads_dbg` |  |  |  | FORCED `0` @ `autoexec.cfg:1389` | `coop_mod/ads_dbg.scr:8` |  |
+| `coop_ads_dbg` |  |  |  | FORCED `0` @ `autoexec.cfg:1390` | `coop_mod/ads_dbg.scr:8` |  |
 | `coop_adsFloorCap` | `0.85` | `CVAR_ARCHIVE` | `fgame/player.cpp:5267` |  |  |  |
 | `coop_adsHeft` | `0.45` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9480` |  |  |  |
 | `coop_adsSpeedMult` | `1.0` | `CVAR_ARCHIVE` | `fgame/player.cpp:5035` | FORCED `1.0` @ `autoexec.cfg:388` |  |  |
 | `coop_adsSpeedMult3p` | `0.7` | `CVAR_ARCHIVE` | `fgame/player.cpp:5226` | FORCED `1.0` @ `autoexec.cfg:268` |  |  |
 | `coop_adsSpread` | `0.55` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2058` (+1) |  |  |  |
-| `coop_adsTrace` | `0` | `0` | `cgame/cg_view.c:4281` (+2) | FORCED `0` @ `autoexec.cfg:1818` |  |  |
+| `coop_adsTrace` | `0` | `0` | `cgame/cg_view.c:4281` (+2) | FORCED `0` @ `autoexec.cfg:1819` |  |  |
 | `coop_advTraining` |  |  |  |  | `maps/m4l0.scr:23` (+1) | `ui/coop_training.urc` |
-| `coop_aggroDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:1725` | `anim/disguise_deny.scr:34` (+47) |  |
-| `coop_aiaudit` |  |  |  |  | `maps/coop_ea_1_11.scr:185` (+2) |  |
+| `coop_aggroDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:1726` | `anim/disguise_deny.scr:34` (+47) |  |
+| `coop_aiaudit` |  |  |  |  | `maps/coop_ea_1_11.scr:196` (+2) |  |
 | `coop_aiauditEvery` |  |  |  |  | `coop_mod/aiaudit.scr:35` |  |
-| `coop_aiBehav` | `0` | `0` | `fgame/actor_cover.cpp:534` (+4) | FORCED `0` @ `autoexec.cfg:749` | `coop_mod/aibehav.scr:20` (+18) |  |
-| `coop_aiBound` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:386` | FORCED `1` @ `autoexec.cfg:729` | `coop_mod/aisquad.scr:112` |  |
+| `coop_aiBehav` | `0` | `0` | `fgame/actor_cover.cpp:534` (+4) | FORCED `0` @ `autoexec.cfg:750` | `coop_mod/aibehav.scr:20` (+18) |  |
+| `coop_aiBound` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:386` | FORCED `1` @ `autoexec.cfg:730` | `coop_mod/aisquad.scr:112` |  |
 | `coop_aiBuffer` |  |  |  |  | `coop_mod/aihandler.scr:493` (+2) |  |
 | `coop_aiChargeRange` | `1.0` | `0` | `fgame/actor_turret.cpp:129` |  |  |  |
-| `coop_aiCombat` |  |  |  | FORCED `0` @ `autoexec.cfg:742` | `coop_mod/aicombat.scr:62` (+3) |  |
+| `coop_aiCombat` |  |  |  | FORCED `0` @ `autoexec.cfg:743` | `coop_mod/aicombat.scr:62` (+3) |  |
 | `coop_aiCombatRange` |  |  |  |  | `coop_mod/aicombat.scr:85` |  |
 | `coop_aiCornerNade` |  |  |  | DEFAULT `18` @ `coop_defaults.cfg:624` | `anim/cornerleft.scr:88` (+1) |  |
 | `coop_aiCoverRelocateMs` | `12000` | `CVAR_ARCHIVE` | `fgame/actor_cover.cpp:501` |  |  |  |
 | `coop_aiCoverShare` |  |  |  |  | `coop_mod/officer.scr:2658` |  |
 | `coop_aiCoverThink` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:373` |  | `coop_mod/aimaneuver.scr:169` |  |
-| `coop_aiCrateFight` |  |  |  | DEFAULT `35` @ `coop_defaults.cfg:647` | `anim/attack.scr:1258` |  |
+| `coop_aiCrateFight` |  |  |  | DEFAULT `35` @ `coop_defaults.cfg:647` | `anim/attack.scr:1277` |  |
 | `coop_aiCrawlDeathChance` |  |  |  | DEFAULT `30` @ `coop_defaults.cfg:648` | `coop_mod/wounded.scr:409` |  |
 | `coop_aiCrouchChance` |  |  |  | DEFAULT `30` @ `coop_defaults.cfg:649` | `anim/attack.scr:89` |  |
-| `coop_aiDynamic` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:363` | FORCED `1` @ `autoexec.cfg:699` | `coop_mod/aihandler.scr:124` (+2) |  |
+| `coop_aiDynamic` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:363` | FORCED `1` @ `autoexec.cfg:700` | `coop_mod/aihandler.scr:124` (+2) |  |
 | `coop_aiDynamicOnContact` |  |  |  |  | `coop_mod/aihandler.scr:125` |  |
-| `coop_aiFace` |  |  |  | FORCED `1` @ `autoexec.cfg:771` | `coop_mod/reinf.scr:280` |  |
+| `coop_aiFace` |  |  |  | FORCED `1` @ `autoexec.cfg:772` | `coop_mod/reinf.scr:280` |  |
 | `coop_aiG43Chance` |  |  |  | DEFAULT `15` @ `coop_defaults.cfg:641` | `coop_mod/aihandler.scr:1939` |  |
 | `coop_aiHideMaxMs` | `15000` | `0` | `fgame/actor_cover.cpp:41` (+1) |  | `coop_mod/main.scr:343` (+2) |  |
 | `coop_aiHideMinMs` | `4000` | `0` | `fgame/actor_cover.cpp:38` |  |  |  |
@@ -415,10 +418,10 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_aimAssistFriction` |  |  |  | DEFAULT `0.5` @ `coop_defaults.cfg:785` |  |  |
 | `coop_aimAssistPull` | `0.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:5885` | DEFAULT `0.15` @ `coop_defaults.cfg:784` |  |  |
 | `coop_aimAssistRange` | `2048` | `CVAR_ARCHIVE` | `fgame/player.cpp:5884` | DEFAULT `2048` @ `coop_defaults.cfg:783` |  |  |
-| `coop_aiProneChance` |  |  |  | FORCED `12` @ `autoexec.cfg:702` | `anim/attack.scr:80` (+1) |  |
-| `coop_aiProneDwell` |  |  |  | DEFAULT `10` @ `coop_defaults.cfg:658` | `anim/attack.scr:1474` |  |
-| `coop_aiReact` |  |  |  | FORCED `1` @ `autoexec.cfg:825` | `coop_mod/reinf.scr:345` |  |
-| `coop_aiRechamber` |  |  |  | DEFAULT `2` @ `coop_defaults.cfg:416` | `anim/reload.scr:390` (+1) |  |
+| `coop_aiProneChance` |  |  |  | FORCED `12` @ `autoexec.cfg:703` | `anim/attack.scr:80` (+1) |  |
+| `coop_aiProneDwell` |  |  |  | DEFAULT `10` @ `coop_defaults.cfg:658` | `anim/attack.scr:1493` |  |
+| `coop_aiReact` |  |  |  | FORCED `1` @ `autoexec.cfg:826` | `coop_mod/reinf.scr:345` |  |
+| `coop_aiRechamber` |  |  |  | DEFAULT `2` @ `coop_defaults.cfg:416` | `anim/reload.scr:410` (+1) |  |
 | `coop_aiRetailCrouch` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:650` | `anim/attack.scr:87` (+1) |  |
 | `coop_aiRetailProne` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:639` | `anim/attack.scr:75` (+1) |  |
 | `coop_aiRetargetMs` | `5000` | `0` | `fgame/actor_turret.cpp:120` (+3) |  | `coop_mod/main.scr:342` (+2) |  |
@@ -427,20 +430,20 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_airstrikeFlakFate` |  |  |  |  | `coop_mod/aircraft.scr:1344` |  |
 | `coop_airstrikeFlakOnly` |  |  |  |  | `coop_mod/aircraft.scr:1351` |  |
 | `coop_aiRunawayRange` | `1.0` | `0` | `fgame/actor_turret.cpp:126` |  |  |  |
-| `coop_aiRunfire` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:623` | `anim/runto_inopen.scr:97` |  |
+| `coop_aiRunfire` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:623` | `anim/runto_inopen.scr:117` |  |
 | `coop_aiScale` |  |  |  |  | `coop_mod/aihandler.scr:236` |  |
 | `coop_aiScaleChance` |  |  |  |  | `coop_mod/aihandler.scr:313` (+5) |  |
 | `coop_aiScaleTest` |  |  |  |  | `coop_mod/aihandler.scr:271` (+1) |  |
-| `coop_aiSearch` |  |  |  | FORCED `1` @ `autoexec.cfg:736` | `coop_mod/aisquad.scr:211` |  |
+| `coop_aiSearch` |  |  |  | FORCED `1` @ `autoexec.cfg:737` | `coop_mod/aisquad.scr:211` |  |
 | `coop_aiSlideChance` |  |  |  | DEFAULT `35` @ `coop_defaults.cfg:622` | `coop_mod/officer.scr:2486` |  |
-| `coop_aiSquad` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:364` | FORCED `1` @ `autoexec.cfg:707` | `coop_mod/aisquad.scr:28` (+1) |  |
-| `coop_aiSuppress` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11589` (+1) | FORCED `1` @ `autoexec.cfg:1244` |  |  |
-| `coop_aiSuppressAccuracy` | `0.2` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11590` | FORCED `0.2` @ `autoexec.cfg:1247` |  |  |
+| `coop_aiSquad` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:364` | FORCED `1` @ `autoexec.cfg:708` | `coop_mod/aisquad.scr:28` (+1) |  |
+| `coop_aiSuppress` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11589` (+1) | FORCED `1` @ `autoexec.cfg:1245` |  |  |
+| `coop_aiSuppressAccuracy` | `0.2` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11590` | FORCED `0.2` @ `autoexec.cfg:1248` |  |  |
 | `coop_aiSuppressChance` | `15` | `0` | `fgame/actor_turret.cpp:443` |  |  |  |
-| `coop_aiSuppressCover` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11603` | FORCED `1` @ `autoexec.cfg:1252` |  |  |
-| `coop_aiSuppressRadius` | `150` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2691` | FORCED `150` @ `autoexec.cfg:1245` |  |  |
+| `coop_aiSuppressCover` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11603` | FORCED `1` @ `autoexec.cfg:1253` |  |  |
+| `coop_aiSuppressRadius` | `150` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2691` | FORCED `150` @ `autoexec.cfg:1246` |  |  |
 | `coop_aiSuppressReact` |  |  |  | DEFAULT `45` @ `coop_defaults.cfg:625` | `coop_mod/officer.scr:6222` |  |
-| `coop_aiSuppressTime` | `1.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2692` | FORCED `1.5` @ `autoexec.cfg:1246` |  |  |
+| `coop_aiSuppressTime` | `1.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2692` | FORCED `1.5` @ `autoexec.cfg:1247` |  |  |
 | `coop_aiSurrenderChance` |  |  |  | DEFAULT `12` @ `coop_defaults.cfg:626` |  |  |
 | `coop_aiSurrenderCooldown` |  |  |  | DEFAULT `60` @ `coop_defaults.cfg:634` |  |  |
 | `coop_aiSurrenderHpPct` |  |  |  | DEFAULT `60` @ `coop_defaults.cfg:630` |  |  |
@@ -449,31 +452,31 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_aiSurrenderPlayerRange` |  |  |  | DEFAULT `1000` @ `coop_defaults.cfg:631` |  |  |
 | `coop_aiTestHp` |  |  |  |  | `coop_mod/aihandler.scr:1035` |  |
 | `coop_aiVariantChance` |  |  |  | DEFAULT `35` @ `coop_defaults.cfg:640` | `coop_mod/aihandler.scr:1965` |  |
-| `coop_aiVoice` |  |  |  | FORCED `1` @ `autoexec.cfg:758` | `coop_mod/aihandler.scr:600` (+6) |  |
-| `coop_aiVoiceDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:861` | `coop_mod/aivoice.scr:301` (+1) |  |
-| `coop_aiVoiceEvents` |  |  |  | FORCED `1` @ `autoexec.cfg:770` | `coop_mod/aivoice.scr:451` (+4) |  |
-| `coop_aiVoiceMax` |  |  |  | FORCED `1` @ `autoexec.cfg:856` | `coop_mod/aivoice.scr:343` (+1) |  |
-| `coop_aiVoiceRange` |  |  |  | FORCED `2600` @ `autoexec.cfg:858` | `coop_mod/aivoice.scr:347` (+1) |  |
-| `coop_alarm` |  |  |  | FORCED `1` @ `autoexec.cfg:801` | `coop_mod/alarm.scr:55` (+1) |  |
-| `coop_alarmCap` |  |  |  | FORCED `8` @ `autoexec.cfg:804` | `coop_mod/alarm.scr:305` (+1) |  |
-| `coop_alarmDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:805` | `coop_mod/alarm.scr:28` (+3) |  |
+| `coop_aiVoice` |  |  |  | FORCED `1` @ `autoexec.cfg:759` | `coop_mod/aihandler.scr:600` (+8) |  |
+| `coop_aiVoiceDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:862` | `coop_mod/aivoice.scr:311` (+1) |  |
+| `coop_aiVoiceEvents` |  |  |  | FORCED `1` @ `autoexec.cfg:771` | `coop_mod/aivoice.scr:461` (+4) |  |
+| `coop_aiVoiceMax` |  |  |  | FORCED `1` @ `autoexec.cfg:857` | `coop_mod/aivoice.scr:353` (+1) |  |
+| `coop_aiVoiceRange` |  |  |  | FORCED `2600` @ `autoexec.cfg:859` | `coop_mod/aivoice.scr:357` (+1) |  |
+| `coop_alarm` |  |  |  | FORCED `1` @ `autoexec.cfg:802` | `coop_mod/alarm.scr:55` (+1) |  |
+| `coop_alarmCap` |  |  |  | FORCED `8` @ `autoexec.cfg:805` | `coop_mod/alarm.scr:305` (+1) |  |
+| `coop_alarmDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:806` | `coop_mod/alarm.scr:28` (+3) |  |
 | `coop_alarmHoldSec` |  |  |  |  | `coop_mod/alarm.scr:452` (+1) |  |
-| `coop_alarmMaxPulls` |  |  |  | FORCED `2` @ `autoexec.cfg:802` | `coop_mod/alarm.scr:136` (+3) |  |
-| `coop_alarmMg` |  |  |  | FORCED `1` @ `autoexec.cfg:788` | `coop_mod/alarm.scr:339` |  |
-| `coop_alarmSnipers` |  |  |  | FORCED `1` @ `autoexec.cfg:808` | `coop_mod/alarmsnipers.scr:458` |  |
-| `coop_alarmSnipersAcc` |  |  |  | FORCED `55` @ `autoexec.cfg:812` |  |  |
-| `coop_alarmSnipersBase` |  |  |  | FORCED `2` @ `autoexec.cfg:809` |  |  |
-| `coop_alarmSnipersMax` |  |  |  | FORCED `5` @ `autoexec.cfg:811` |  |  |
-| `coop_alarmSnipersMin` |  |  |  | FORCED `600` @ `autoexec.cfg:813` |  |  |
-| `coop_alarmSnipersPer` |  |  |  | FORCED `1` @ `autoexec.cfg:810` |  |  |
-| `coop_alarmSnipersRange` |  |  |  | FORCED `2300` @ `autoexec.cfg:814` |  |  |
+| `coop_alarmMaxPulls` |  |  |  | FORCED `2` @ `autoexec.cfg:803` | `coop_mod/alarm.scr:136` (+3) |  |
+| `coop_alarmMg` |  |  |  | FORCED `1` @ `autoexec.cfg:789` | `coop_mod/alarm.scr:339` |  |
+| `coop_alarmSnipers` |  |  |  | FORCED `1` @ `autoexec.cfg:809` | `coop_mod/alarmsnipers.scr:458` |  |
+| `coop_alarmSnipersAcc` |  |  |  | FORCED `55` @ `autoexec.cfg:813` |  |  |
+| `coop_alarmSnipersBase` |  |  |  | FORCED `2` @ `autoexec.cfg:810` |  |  |
+| `coop_alarmSnipersMax` |  |  |  | FORCED `5` @ `autoexec.cfg:812` |  |  |
+| `coop_alarmSnipersMin` |  |  |  | FORCED `600` @ `autoexec.cfg:814` |  |  |
+| `coop_alarmSnipersPer` |  |  |  | FORCED `1` @ `autoexec.cfg:811` |  |  |
+| `coop_alarmSnipersRange` |  |  |  | FORCED `2300` @ `autoexec.cfg:815` |  |  |
 | `coop_alarmVeh` |  |  |  |  | `coop_mod/alarmveh.scr:383` |  |
 | `coop_alarmVehDebug` |  |  |  |  | `coop_mod/alarmveh.scr:28` (+1) |  |
 | `coop_alarmVehForce` |  |  |  |  | `coop_mod/alarmveh.scr:403` |  |
 | `coop_alarmVehHp` |  |  |  |  | `coop_mod/alarmveh.scr:485` |  |
 | `coop_alarmVehIgnoreMission` |  |  |  |  | `coop_mod/alarmveh.scr:394` (+1) |  |
 | `coop_alarmVehLoop` |  |  |  |  | `coop_mod/alarmveh.scr:541` (+1) |  |
-| `coop_alarmWaveGap` |  |  |  | FORCED `40` @ `autoexec.cfg:803` | `coop_mod/alarm.scr:301` (+1) |  |
+| `coop_alarmWaveGap` |  |  |  | FORCED `40` @ `autoexec.cfg:804` | `coop_mod/alarm.scr:301` (+1) |  |
 | `coop_allyBleedOut` |  |  |  |  | `coop_mod/allysquad.scr:220` (+1) |  |
 | `coop_allyDownAt` |  |  |  |  | `coop_mod/allysquad.scr:145` |  |
 | `coop_allyFireDebug` | `0` | `0` | `fgame/weaputils.cpp:3306` |  |  |  |
@@ -481,22 +484,22 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_allyHealthMult` |  |  |  |  | `coop_mod/allysquad.scr:113` |  |
 | `coop_allyReviveDist` |  |  |  |  | `coop_mod/allysquad.scr:260` |  |
 | `coop_allyReviveFrac` |  |  |  |  | `coop_mod/allysquad.scr:297` |  |
-| `coop_ambArtillery` |  |  |  | FORCED `1` @ `autoexec.cfg:1360` | `coop_mod/ambience.scr:230` |  |
-| `coop_ambArtilleryChance` |  |  |  | FORCED `0.5` @ `autoexec.cfg:1361` | `coop_mod/ambience.scr:231` |  |
+| `coop_ambArtillery` |  |  |  | FORCED `1` @ `autoexec.cfg:1361` | `coop_mod/ambience.scr:230` |  |
+| `coop_ambArtilleryChance` |  |  |  | FORCED `0.5` @ `autoexec.cfg:1362` | `coop_mod/ambience.scr:231` |  |
 | `coop_ambBarrage` |  |  |  |  | `coop_mod/ambience.scr:297` |  |
 | `coop_ambBarrageGap` |  |  |  |  | `coop_mod/ambience.scr:291` |  |
 | `coop_ambBarrageMax` |  |  |  |  | `coop_mod/ambience.scr:309` |  |
 | `coop_ambBarrageMin` |  |  |  |  | `coop_mod/ambience.scr:306` |  |
-| `coop_ambience` |  |  |  | FORCED `1` @ `autoexec.cfg:1351` | `coop_mod/ambience.scr:29` (+3) |  |
-| `coop_ambienceVol` |  |  |  | FORCED `0.5` @ `autoexec.cfg:1352` | `coop_mod/ambience.scr:178` (+1) |  |
+| `coop_ambience` |  |  |  | FORCED `1` @ `autoexec.cfg:1352` | `coop_mod/ambience.scr:29` (+3) |  |
+| `coop_ambienceVol` |  |  |  | FORCED `0.5` @ `autoexec.cfg:1353` | `coop_mod/ambience.scr:178` (+1) |  |
 | `coop_ammobox_amount` |  |  |  |  | `coop_mod/ammobox.scr:92` |  |
 | `coop_ammobox_heavy` |  |  |  |  | `coop_mod/ammobox.scr:109` (+1) |  |
 | `coop_ammobox_refills` |  |  |  |  | `coop_mod/ammobox.scr:220` (+2) |  |
 | `coop_arcclipLog` |  |  |  |  | `coop_mod/bunker.scr:144` |  |
 | `coop_arcclipTest` |  |  |  |  | `coop_mod/bunker.scr:540` |  |
-| `coop_arenaAmb` |  |  |  | FORCED `forest_night` @ `autoexec.cfg:1358`<br>other `forest_night` @ `coop_mod/cfg/wallgun.cfg:31` | `coop_mod/ambience.scr:125` |  |
+| `coop_arenaAmb` |  |  |  | FORCED `forest_night` @ `autoexec.cfg:1359`<br>other `forest_night` @ `coop_mod/cfg/wallgun.cfg:31` | `coop_mod/ambience.scr:125` |  |
 | `coop_arenaUnlockDoors` |  |  |  |  | `maps/e3l4_arena.scr:494` |  |
-| `coop_armorySnd` |  |  |  | FORCED `play sound/menu/apply.w…` @ `autoexec.cfg:1599` |  |  |
+| `coop_armorySnd` |  |  |  | FORCED `play sound/menu/apply.w…` @ `autoexec.cfg:1600` |  |  |
 | `coop_armoryStatus` |  | `0` | `cgame/cg_coopfeed.c:129` |  |  |  |
 | `coop_artery` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4415` | DEFAULT `1` @ `coop_defaults.cfg:605` |  |  |
 | `coop_arteryBleedTime` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4568` | DEFAULT `8` @ `coop_defaults.cfg:607` |  |  |
@@ -513,21 +516,21 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_atsupply_viewseq` |  |  |  |  | `coop_mod/atsupply.scr:391` |  |
 | `coop_atsupply_viewyaw` |  |  |  |  | `coop_mod/atsupply.scr:396` |  |
 | `coop_atTimeout` |  |  |  |  | `maps/m4l0/at_course.scr:219` (+1) |  |
-| `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_snapshot.c:198` (+2) | FORCED `1` @ `autoexec.cfg:1321` |  |  |
+| `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_snapshot.c:198` (+2) | FORCED `1` @ `autoexec.cfg:1322` |  |  |
 | `coop_banGuids` |  |  |  |  | `coop_mod/admin.scr:153` (+2) |  |
 | `coop_barDebug` |  |  |  |  | `coop_mod/barricade.scr:36` |  |
 | `coop_barHoldSec` |  |  |  |  | `coop_mod/barricade.scr:448` |  |
 | `coop_barHP` |  |  |  |  | `coop_mod/barricade.scr:207` |  |
-| `coop_barrelSmoke` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:575` | FORCED `0.1` @ `autoexec.cfg:888` |  |  |
+| `coop_barrelSmoke` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:575` | FORCED `0.1` @ `autoexec.cfg:889` |  |  |
 | `coop_barricade` |  |  |  |  | `coop_mod/barricade.scr:46` |  |
 | `coop_barTest` |  |  |  |  | `coop_mod/barricade.scr:649` (+1) |  |
 | `coop_barTestSlot` |  |  |  |  | `coop_mod/barricade.scr:672` (+1) |  |
 | `coop_binoc_skyCheck` |  |  |  |  | `coop_mod/officer.scr:5091` (+1) |  |
-| `coop_blastKnock` |  |  |  | FORCED `0.45` @ `autoexec.cfg:1288` |  |  |
-| `coop_blastMinDmg` |  |  |  | FORCED `60` @ `autoexec.cfg:1290` |  |  |
-| `coop_blastReact` |  |  |  | FORCED `1` @ `autoexec.cfg:1287` | `coop_mod/blastreact.scr:35` |  |
-| `coop_blastReactDbg` |  |  |  |  | `anim/pain.scr:38` (+9) |  |
-| `coop_blastStagger` |  |  |  | FORCED `0.22` @ `autoexec.cfg:1289` |  |  |
+| `coop_blastKnock` |  |  |  | FORCED `0.45` @ `autoexec.cfg:1289` |  |  |
+| `coop_blastMinDmg` |  |  |  | FORCED `60` @ `autoexec.cfg:1291` |  |  |
+| `coop_blastReact` |  |  |  | FORCED `1` @ `autoexec.cfg:1288` | `coop_mod/blastreact.scr:35` |  |
+| `coop_blastReactDbg` |  |  |  |  | `anim/pain.scr:40` (+9) |  |
+| `coop_blastStagger` |  |  |  | FORCED `0.22` @ `autoexec.cfg:1290` |  |  |
 | `coop_bleedIconRange` | `1200` | `CVAR_ARCHIVE` | `cgame/cg_coopbleed.c:318` |  |  |  |
 | `coop_bleedNumber` | `0` | `CVAR_ARCHIVE` | `cgame/cg_coopbleed.c:213` |  |  |  |
 | `coop_blindfireOut` | `20` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2245` |  |  |  |
@@ -535,9 +538,9 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_blindfireSpread` | `3.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2197` |  |  |  |
 | `coop_blindfireYaw` | `50` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2244` |  |  |  |
 | `coop_bloodDebug` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5025` (+1) | FORCED `0` @ `autoexec.cfg:515` |  |  |
-| `coop_bloodleak` |  |  |  | FORCED `1` @ `autoexec.cfg:591` | `coop_mod/gurgle.scr:84` |  |
+| `coop_bloodleak` |  |  |  | FORCED `1` @ `autoexec.cfg:592` | `coop_mod/gurgle.scr:84` |  |
 | `coop_bloodleak_max` |  |  |  |  | `coop_mod/gurgle.scr:91` (+1) |  |
-| `coop_bloodleak_range` |  |  |  | FORCED `900` @ `autoexec.cfg:592` | `coop_mod/gurgle.scr:87` (+1) |  |
+| `coop_bloodleak_range` |  |  |  | FORCED `900` @ `autoexec.cfg:593` | `coop_mod/gurgle.scr:87` (+1) |  |
 | `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2501` (+1) | FORCED `44` @ `autoexec.cfg:518` |  |  |
 | `coop_bloodSplatScale` | `1.0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5209` |  |  |  |
 | `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1364` (+2) | DEFAULT `75` @ `coop_defaults.cfg:653` |  |  |
@@ -547,9 +550,9 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_bloodTrailHealthFrac` | `0.5` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4938` | FORCED `0.5` @ `autoexec.cfg:504` |  |  |
 | `coop_bloodTrailInterval` | `0.45` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4974` | FORCED `0.45` @ `autoexec.cfg:505` |  |  |
 | `coop_bloodTrailScale` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4962` |  |  |  |
-| `coop_bloomTuneArm` |  |  |  | FORCED `seta coop_bloomTuneStep…` @ `autoexec.cfg:1173` |  |  |
-| `coop_bloomTuneDo` |  |  |  | FORCED `seta r_ppBloomThreshold…` @ `autoexec.cfg:1174` |  |  |
-| `coop_bloomTuneNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1172` |  |  |
+| `coop_bloomTuneArm` |  |  |  | FORCED `seta coop_bloomTuneStep…` @ `autoexec.cfg:1174` |  |  |
+| `coop_bloomTuneDo` |  |  |  | FORCED `seta r_ppBloomThreshold…` @ `autoexec.cfg:1175` |  |  |
+| `coop_bloomTuneNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1173` |  |  |
 | `coop_bloomTuneStep` |  |  |  | DEFAULT `vstr coop_bloomTuneDo` @ `coop_defaults.cfg:54` |  |  |
 | `coop_boatFogNear` |  |  |  |  | `gags/T1L3_BoatRide.Scr:80` |  |
 | `coop_bobLock` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3557` |  |  |  |
@@ -585,7 +588,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_braceUseFirst` | `-1` | `0` | `fgame/player.cpp:16035` |  |  |  |
 | `coop_braceView` | `0` | `0` | `cgame/cg_view.c:8982` (+1) |  |  |  |
 | `coop_braceYaw` | `0` | `0` | `client/cl_input.cpp:828` |  |  |  |
-| `coop_brassLife` | `45` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:1517` | FORCED `45` @ `autoexec.cfg:1584` |  |  |
+| `coop_brassLife` | `45` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:1517` | FORCED `45` @ `autoexec.cfg:1585` |  |  |
 | `coop_breathAccuracy` | `0.10` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2144` (+1) | DEFAULT `0.10` @ `coop_defaults.cfg:614` |  |  |
 | `coop_breathReArm` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3054` (+1) |  |  |  |
 | `coop_breathShareStamina` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3053` (+1) |  |  |  |
@@ -605,7 +608,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_build_snapz` |  |  |  |  | `coop_mod/blueprint.scr:87` |  |
 | `coop_buildmap` |  |  |  |  | `coop_mod/main.scr:106` (+1) |  |
 | `coop_bulletCrack` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1030` | DEFAULT `1` @ `coop_defaults.cfg:166`<br>other `1` @ `coop_mod/cfg/coop_fielddefaults.cfg:25`<br>other `1` @ `coop_mod/cfg/coop_wr_audiodefaults.cfg:13` |  | `ui/coop_settings.urc` (+1) |
-| `coop_bulletCrackDist` | `120` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1031` | FORCED `120` @ `autoexec.cfg:1339` |  |  |
+| `coop_bulletCrackDist` | `120` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1031` | FORCED `120` @ `autoexec.cfg:1340` |  |  |
 | `coop_burn` |  |  |  | DEFAULT `2` @ `coop_defaults.cfg:847` | `coop_mod/burning.scr:46` |  |
 | `coop_burnChanceFire` |  |  |  | DEFAULT `35` @ `coop_defaults.cfg:851` |  |  |
 | `coop_burnChanceFuel` |  |  |  | DEFAULT `25` @ `coop_defaults.cfg:852` |  |  |
@@ -643,7 +646,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_camTurnInertia` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5589` |  |  |  |
 | `coop_carryFrom` |  |  |  |  | `coop_mod/carry.scr:60` (+4) |  |
 | `coop_carryPlace` |  |  |  |  | `coop_mod/carry.scr:61` (+3) |  |
-| `coop_carryReinf` |  |  |  | FORCED `0` @ `autoexec.cfg:798` | `coop_mod/carry.scr:56` (+6) |  |
+| `coop_carryReinf` |  |  |  | FORCED `0` @ `autoexec.cfg:799` | `coop_mod/carry.scr:56` (+6) |  |
 | `coop_carryRelief` |  |  |  |  | `coop_mod/carry.scr:132` (+4) |  |
 | `coop_carryReliefFrom` |  |  |  |  | `coop_mod/carry.scr:133` (+4) |  |
 | `coop_caseEjectMax` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6348` |  |  |  |
@@ -683,15 +686,15 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_corpseImpulse` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3120` | DEFAULT `1` @ `coop_defaults.cfg:661` |  |  |
 | `coop_corpseLife` |  |  |  | FORCED `0` @ `autoexec.cfg:441` | `coop_mod/corpse.scr:12` |  |
 | `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:13140` (+2) |  |  |  |
-| `coop_counter` |  |  |  | FORCED `1` @ `autoexec.cfg:774` | `coop_mod/coop_counter.scr:97` |  |
-| `coop_counterCap` |  |  |  | FORCED `14` @ `autoexec.cfg:777` | `coop_mod/coop_counter.scr:393` (+5) |  |
-| `coop_counterDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:778` | `coop_mod/carry.scr:25` (+2) |  |
-| `coop_counterForce` |  |  |  | FORCED `0` @ `autoexec.cfg:779` | `coop_mod/coop_counter.scr:96` |  |
-| `coop_counterGrace` |  |  |  | FORCED `10` @ `autoexec.cfg:781` | `coop_mod/coop_counter.scr:900` (+3) |  |
-| `coop_counterLoseTime` |  |  |  | FORCED `30` @ `autoexec.cfg:782` | `coop_mod/coop_counter.scr:903` (+3) |  |
-| `coop_counterPenalty` |  |  |  | FORCED `1` @ `autoexec.cfg:790` | `coop_mod/carry.scr:31` |  |
-| `coop_counterSecs` |  |  |  | FORCED `150` @ `autoexec.cfg:775` | `coop_mod/coop_counter.scr:893` (+1) |  |
-| `coop_counterWaveGap` |  |  |  | FORCED `30` @ `autoexec.cfg:776` | `coop_mod/coop_counter.scr:896` (+1) |  |
+| `coop_counter` |  |  |  | FORCED `1` @ `autoexec.cfg:775` | `coop_mod/coop_counter.scr:97` |  |
+| `coop_counterCap` |  |  |  | FORCED `14` @ `autoexec.cfg:778` | `coop_mod/coop_counter.scr:393` (+5) |  |
+| `coop_counterDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:779` | `coop_mod/carry.scr:25` (+2) |  |
+| `coop_counterForce` |  |  |  | FORCED `0` @ `autoexec.cfg:780` | `coop_mod/coop_counter.scr:96` |  |
+| `coop_counterGrace` |  |  |  | FORCED `10` @ `autoexec.cfg:782` | `coop_mod/coop_counter.scr:900` (+3) |  |
+| `coop_counterLoseTime` |  |  |  | FORCED `30` @ `autoexec.cfg:783` | `coop_mod/coop_counter.scr:903` (+3) |  |
+| `coop_counterPenalty` |  |  |  | FORCED `1` @ `autoexec.cfg:791` | `coop_mod/carry.scr:31` |  |
+| `coop_counterSecs` |  |  |  | FORCED `150` @ `autoexec.cfg:776` | `coop_mod/coop_counter.scr:893` (+1) |  |
+| `coop_counterWaveGap` |  |  |  | FORCED `30` @ `autoexec.cfg:777` | `coop_mod/coop_counter.scr:896` (+1) |  |
 | `coop_counterZoneTest` |  |  |  |  | `coop_mod/coop_counter.scr:616` |  |
 | `coop_coverAuto` | `1` | `0` | `fgame/player.cpp:19201` | DEFAULT `1` @ `coop_defaults.cfg:68` |  | `ui/coop_hostrules.urc` |
 | `coop_coverAutoDelay` | `0.9` | `0` | `fgame/player.cpp:19202` |  |  |  |
@@ -699,7 +702,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_coverCamHud` |  |  |  | other `1` @ `coop_mod/cfg/covertune.cfg:19`<br>other `0` @ `coop_mod/cfg/covertune_off.cfg:5` |  |  |
 | `coop_coverFaceOpen` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:19756` |  |  |  |
 | `coop_coverGrace` | `0.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:19258` |  |  |  |
-| `coop_coverLean` | `1` | `CVAR_ARCHIVE` | `cgame/cg_predict.c:657` (+1) | FORCED `1` @ `autoexec.cfg:727` |  |  |
+| `coop_coverLean` | `1` | `CVAR_ARCHIVE` | `cgame/cg_predict.c:657` (+1) | FORCED `1` @ `autoexec.cfg:728` |  |  |
 | `coop_coverLeanMax` | `28` | `CVAR_ARCHIVE` | `cgame/cg_predict.c:658` (+1) |  |  |  |
 | `coop_coverLeanRoll` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8299` |  |  |  |
 | `coop_coverLowDist` | `48` | `CVAR_ARCHIVE` | `fgame/player.cpp:19256` |  |  |  |
@@ -752,16 +755,16 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_dbnoCorpseRevive` |  |  |  |  | `coop_mod/coop_selftest_dbno.scr:184` (+1) |  |
 | `coop_dbnoDamageMitigation` |  |  |  |  | `coop_mod/dbno.scr:336` |  |
 | `coop_dbnoHitLocation` |  |  |  |  | `coop_mod/dbno.scr:156` (+1) |  |
-| `coop_dbnoSwayMult` | `1.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8332` | FORCED `1.6` @ `autoexec.cfg:629` |  |  |
+| `coop_dbnoSwayMult` | `1.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8332` | FORCED `1.6` @ `autoexec.cfg:630` |  |  |
 | `coop_dbnoteam` |  |  |  | other `1` @ `coop_mod/cfg/coop_regression.cfg:45`<br>other `0` @ `coop_mod/cfg/coop_regression_off.cfg:14` | `coop_mod/main.scr:258` |  |
 | `coop_dbnotest` |  |  |  | other `1` @ `coop_mod/cfg/coop_regression.cfg:44`<br>other `0` @ `coop_mod/cfg/coop_regression_off.cfg:13` | `coop_mod/main.scr:255` |  |
 | `coop_dbnoThreshold` |  |  |  |  | `coop_mod/dbno.scr:112` (+1) |  |
-| `coop_dbnoTimer` |  |  |  | FORCED `90` @ `autoexec.cfg:644` | `coop_mod/coop_selftest_dbno.scr:185` (+5) |  |
+| `coop_dbnoTimer` |  |  |  | FORCED `90` @ `autoexec.cfg:645` | `coop_mod/coop_selftest_dbno.scr:185` (+5) |  |
 | `coop_dbnoView` | `0` | `0` | `cgame/cg_drawtools.cpp:2418` (+8) |  |  |  |
 | `coop_dbShotgun` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:71` | `coop_mod/loadoutpick.scr:89` (+2) |  |
-| `coop_dcpTest` |  |  |  |  | `coop_mod/disccheckpoint.scr:44` |  |
-| `coop_dcpTestFrom` |  |  |  |  | `coop_mod/disccheckpoint.scr:149` (+1) |  |
-| `coop_dcpTestTo` |  |  |  |  | `coop_mod/disccheckpoint.scr:159` (+1) |  |
+| `coop_dcpTest` |  |  |  |  | `coop_mod/disccheckpoint.scr:55` |  |
+| `coop_dcpTestFrom` |  |  |  |  | `coop_mod/disccheckpoint.scr:160` (+1) |  |
+| `coop_dcpTestTo` |  |  |  |  | `coop_mod/disccheckpoint.scr:170` (+1) |  |
 | `coop_ddaBias` |  |  |  | FORCED `0` @ `autoexec.cfg:467` |  |  |
 | `coop_ddaCadence` |  |  |  |  | `coop_mod/coop_selftest_officer.scr:308` |  |
 | `coop_ddaDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:468` | `coop_mod/coop_selftest_officer.scr:262` (+2) |  |
@@ -769,7 +772,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_ddaSkill` |  |  |  | FORCED `0.5` @ `autoexec.cfg:466` | `coop_mod/coop_selftest_officer.scr:278` (+3) |  |
 | `coop_deathReact` |  |  |  |  | `coop_mod/officer.scr:4194` |  |
 | `coop_deathvox_farRange` |  |  |  |  | `coop_mod/coop_selftest_xp.scr:590` (+3) |  |
-| `coop_deathvox_range` |  |  |  | FORCED `1500` @ `autoexec.cfg:684` | `coop_mod/coop_selftest_xp.scr:588` (+3) |  |
+| `coop_deathvox_range` |  |  |  | FORCED `1500` @ `autoexec.cfg:685` | `coop_mod/coop_selftest_xp.scr:588` (+3) |  |
 | `coop_debrief2` |  |  |  |  | `coop_mod/debrief2.scr:36` |  |
 | `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3121` (+1) | DEFAULT `1` @ `coop_defaults.cfg:549` |  |  |
 | `coop_decapBudget` | `3` | `0` | `fgame/sentient.cpp:3123` (+1) | DEFAULT `3` @ `coop_defaults.cfg:551` |  |  |
@@ -781,7 +784,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_dedLog` | `0` | `0` | `client/cl_dedicated.cpp:729` |  |  |  |
 | `coop_dedStatus` | `Dedicated: your game starts a separate server, then joins it` | `0` | `client/cl_dedicated.cpp:728` |  |  | `ui/coop_start.urc` |
 | `coop_dedTimeout` | `120` | `0` | `client/cl_dedicated.cpp:730` |  |  |  |
-| `coop_dev` |  |  |  | other `1` @ `coop_mod/cfg/buildmode.cfg:66`<br>other `0` @ `coop_mod/cfg/server_rules.cfg:33`<br>other `1` @ `coop_mod/cfg/tankbuild.cfg:9`<br>(+2 more) | `coop_mod/buildmode.scr:57` (+24) |  |
+| `coop_dev` |  |  |  | other `1` @ `coop_mod/cfg/buildmode.cfg:66`<br>other `0` @ `coop_mod/cfg/server_rules.cfg:33`<br>other `1` @ `coop_mod/cfg/tankbuild.cfg:9`<br>(+2 more) | `anim/ea_animtest.scr:12` (+27) |  |
 | `coop_devKeys` |  |  |  |  | `coop_mod/developer.scr:86` (+6) |  |
 | `coop_diag` |  |  |  |  | `coop_mod/server.scr:157` (+1) |  |
 | `coop_discAllyTune` |  |  |  |  | `coop_mod/discallies.scr:20` (+4) |  |
@@ -816,10 +819,10 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_discScaleSelfTest` |  |  |  |  | `coop_mod/discscale.scr:38` |  |
 | `coop_discScaleTest` |  |  |  |  | `coop_mod/discscale.scr:46` (+1) |  |
 | `coop_discScaleWaveCap` |  |  |  |  | `coop_mod/discscale.scr:119` |  |
-| `coop_disgAggroParity` |  |  |  | FORCED `1` @ `autoexec.cfg:1717`<br>DEFAULT `1` @ `coop_defaults.cfg:466` | `coop_mod/aihandler.scr:1364` (+2) |  |
+| `coop_disgAggroParity` |  |  |  | FORCED `1` @ `autoexec.cfg:1718`<br>DEFAULT `1` @ `coop_defaults.cfg:466` | `coop_mod/aihandler.scr:1364` (+2) |  |
 | `coop_disRespawnWarp` |  |  |  |  | `coop_mod/server.scr:276` (+1) |  |
 | `coop_distantFire` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:628` | DEFAULT `1` @ `coop_defaults.cfg:167`<br>other `1` @ `coop_mod/cfg/coop_fielddefaults.cfg:26`<br>other `1` @ `coop_mod/cfg/coop_wr_audiodefaults.cfg:14` |  | `ui/coop_settings.urc` (+1) |
-| `coop_distantFireDist` | `2500` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:629` | FORCED `2500` @ `autoexec.cfg:1345` |  |  |
+| `coop_distantFireDist` | `2500` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:629` | FORCED `2500` @ `autoexec.cfg:1346` |  |  |
 | `coop_dizzy` | `0` | `0` | `cgame/cg_view.c:766` |  |  |  |
 | `coop_dizzyTime` | `4.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:767` | DEFAULT `10` @ `coop_defaults.cfg:657` |  |  |
 | `coop_dlyB0` |  |  |  |  |  | `ui/coop_sr.urc` |
@@ -881,96 +884,103 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_dustFull` |  |  |  | DEFAULT `-1` @ `coop_defaults.cfg:808` |  |  |
 | `coop_dustFullCool` |  |  |  | DEFAULT `-1` @ `coop_defaults.cfg:818` |  |  |
 | `coop_dustNow` |  |  |  |  | `coop_mod/duststorm.scr:76` (+2) |  |
-| `coop_dynLights` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1760` | FORCED `1` @ `autoexec.cfg:1235` |  |  |
-| `coop_dynRainGlobal` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:428` | FORCED `1` @ `autoexec.cfg:1536` |  |  |
-| `coop_dynWeather` |  |  |  | FORCED `1` @ `autoexec.cfg:1499` | `coop_mod/mp_weather.scr:71` (+1) |  |
-| `coop_dynWeatherBuild` |  |  |  | FORCED `26` @ `autoexec.cfg:1534` |  |  |
-| `coop_dynWeatherChance` |  |  |  | FORCED `0.6` @ `autoexec.cfg:1508` |  |  |
-| `coop_dynWeatherClearMax` |  |  |  | FORCED `420` @ `autoexec.cfg:1510` |  |  |
-| `coop_dynWeatherClearMin` |  |  |  | FORCED `180` @ `autoexec.cfg:1509` |  |  |
-| `coop_dynWeatherFade` |  |  |  | FORCED `20` @ `autoexec.cfg:1535` |  |  |
+| `coop_dynLights` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1760` | FORCED `1` @ `autoexec.cfg:1236` |  |  |
+| `coop_dynRainGlobal` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:428` | FORCED `1` @ `autoexec.cfg:1537` |  |  |
+| `coop_dynWeather` |  |  |  | FORCED `1` @ `autoexec.cfg:1500` | `coop_mod/mp_weather.scr:71` (+1) |  |
+| `coop_dynWeatherBuild` |  |  |  | FORCED `26` @ `autoexec.cfg:1535` |  |  |
+| `coop_dynWeatherChance` |  |  |  | FORCED `0.6` @ `autoexec.cfg:1509` |  |  |
+| `coop_dynWeatherClearMax` |  |  |  | FORCED `420` @ `autoexec.cfg:1511` |  |  |
+| `coop_dynWeatherClearMin` |  |  |  | FORCED `180` @ `autoexec.cfg:1510` |  |  |
+| `coop_dynWeatherFade` |  |  |  | FORCED `20` @ `autoexec.cfg:1536` |  |  |
 | `coop_dynWeatherLightning` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:797` | `coop_mod/weather.scr:456` (+1) |  |
-| `coop_dynWeatherMax` |  |  |  | FORCED `0.45` @ `autoexec.cfg:1513` |  |  |
-| `coop_dynWeatherStormMax` |  |  |  | FORCED `220` @ `autoexec.cfg:1512` |  |  |
-| `coop_dynWeatherStormMin` |  |  |  | FORCED `70` @ `autoexec.cfg:1511` |  |  |
-| `coop_dynWeatherThunder` |  |  |  | FORCED `1` @ `autoexec.cfg:1514` |  |  |
+| `coop_dynWeatherMax` |  |  |  | FORCED `0.45` @ `autoexec.cfg:1514` |  |  |
+| `coop_dynWeatherStormMax` |  |  |  | FORCED `220` @ `autoexec.cfg:1513` |  |  |
+| `coop_dynWeatherStormMin` |  |  |  | FORCED `70` @ `autoexec.cfg:1512` |  |  |
+| `coop_dynWeatherThunder` |  |  |  | FORCED `1` @ `autoexec.cfg:1515` |  |  |
 | `coop_eaAgony` |  |  |  |  | `coop_mod/eatactic.scr:197` |  |
-| `coop_eaArchAcc` |  |  |  |  | `maps/coop_ea_1_11.scr:2828` |  |
-| `coop_eaArchetype` |  |  |  |  | `maps/coop_ea_1_11.scr:2806` |  |
-| `coop_eaArchRange` |  |  |  |  | `maps/coop_ea_1_11.scr:2844` |  |
-| `coop_eaBoomDouble` |  |  |  |  | `maps/coop_ea_1_11.scr:1616` (+1) |  |
-| `coop_eabreak` |  |  |  |  | `maps/coop_ea_1_11.scr:1438` |  |
-| `coop_eaCamNoTrig` |  |  |  |  | `maps/coop_ea_1_11.scr:761` |  |
-| `coop_eaCamNoWake` |  |  |  |  | `maps/coop_ea_1_11.scr:3118` |  |
-| `coop_eaChurchHold` |  |  |  |  | `maps/coop_ea_1_11.scr:126` |  |
-| `coop_eaChurchPush` |  |  |  |  | `maps/coop_ea_1_11.scr:133` (+1) |  |
-| `coop_eaCounterHud` |  |  |  |  | `maps/coop_ea_1_11.scr:3906` |  |
-| `coop_eaCounterPush` |  |  |  |  | `maps/coop_ea_1_11.scr:3894` |  |
-| `coop_eaCueSegs` |  |  |  |  | `maps/coop_ea_1_11.scr:3241` (+1) |  |
+| `coop_eaAimRun` |  |  |  |  | `maps/coop_ea_1_11.scr:2934` |  |
+| `coop_eaAnimTest` |  |  |  |  | `maps/coop_ea_1_11.scr:86` (+1) |  |
+| `coop_eaAnimTestBack` |  |  |  |  | `anim/ea_animtest.scr:94` |  |
+| `coop_eaAnimTestGo` |  |  |  |  | `anim/ea_animtest.scr:77` |  |
+| `coop_eaAnimTestMode` |  |  |  |  | `anim/ea_animtest.scr:31` (+2) |  |
+| `coop_eaAnimTestRounds` |  |  |  |  | `anim/ea_animtest.scr:13` |  |
+| `coop_eaArchAcc` |  |  |  |  | `maps/coop_ea_1_11.scr:2863` |  |
+| `coop_eaArchetype` |  |  |  |  | `maps/coop_ea_1_11.scr:2841` |  |
+| `coop_eaArchRange` |  |  |  |  | `maps/coop_ea_1_11.scr:2879` |  |
+| `coop_eaBoomDouble` |  |  |  |  | `maps/coop_ea_1_11.scr:1635` (+1) |  |
+| `coop_eabreak` |  |  |  |  | `maps/coop_ea_1_11.scr:1457` |  |
+| `coop_eaCamNoTrig` |  |  |  |  | `maps/coop_ea_1_11.scr:777` |  |
+| `coop_eaCamNoWake` |  |  |  |  | `maps/coop_ea_1_11.scr:3161` |  |
+| `coop_eaChurchHold` |  |  |  |  | `maps/coop_ea_1_11.scr:137` |  |
+| `coop_eaChurchPush` |  |  |  |  | `maps/coop_ea_1_11.scr:144` (+1) |  |
+| `coop_eaCounterHud` |  |  |  |  | `maps/coop_ea_1_11.scr:3949` |  |
+| `coop_eaCounterPush` |  |  |  |  | `maps/coop_ea_1_11.scr:3937` |  |
+| `coop_eaCueSegs` |  |  |  |  | `maps/coop_ea_1_11.scr:3284` (+1) |  |
 | `coop_eaDawn` |  |  |  |  | `coop_mod/eadawn.scr:38` |  |
 | `coop_eaDawnForce` |  |  |  |  | `coop_mod/eadawn.scr:44` |  |
 | `coop_eaDawnPin` |  |  |  |  | `coop_mod/eadawn.scr:166` (+1) |  |
 | `coop_eaDawnScale` |  |  |  |  | `coop_mod/eadawn.scr:61` (+1) |  |
-| `coop_eaDeaths` |  |  |  |  | `maps/coop_ea_1_11.scr:2892` |  |
-| `coop_eaDiscChr` |  |  |  |  | `maps/coop_ea_1_11.scr:8038` |  |
-| `coop_eaDiscGuns` |  |  |  |  | `maps/coop_ea_1_11.scr:8024` |  |
-| `coop_eaDiscPickups` |  |  |  |  | `maps/coop_ea_1_11.scr:1642` |  |
-| `coop_eaDrops` |  |  |  |  | `maps/coop_ea_1_11.scr:3436` |  |
-| `coop_eaFireLights` |  |  |  |  | `maps/coop_ea_1_11.scr:1246` (+1) |  |
-| `coop_eaFireName` |  |  |  |  | `maps/coop_ea_1_11.scr:184` (+1) |  |
-| `coop_eaGalDelay` |  |  |  |  | `maps/coop_ea_1_11.scr:7786` (+1) |  |
-| `coop_eaGalKill` |  |  |  |  | `maps/coop_ea_1_11.scr:7838` |  |
-| `coop_eaGalOnly` |  |  |  |  | `maps/coop_ea_1_11.scr:7794` (+1) |  |
-| `coop_eaGateSound` |  |  |  |  | `maps/coop_ea_1_11.scr:5699` |  |
-| `coop_eaHave` |  |  |  | FORCED `0` @ `autoexec.cfg:1595` |  |  |
-| `coop_eaHave_1_11` |  |  |  | FORCED `0` @ `autoexec.cfg:1596` |  | `ui/coop_byodisc.urc` (+1) |
-| `coop_eaHeadLim` |  |  |  |  | `maps/coop_ea_1_11.scr:5856` |  |
-| `coop_eaHeldProp` |  |  |  |  | `maps/coop_ea_1_11.scr:2055` |  |
-| `coop_eaHoldSecs` |  |  |  |  | `maps/coop_ea_1_11.scr:4085` (+1) |  |
-| `coop_eaHoldSquad` |  |  |  |  | `maps/coop_ea_1_11.scr:4143` |  |
-| `coop_eaIcsAnims` |  |  |  |  | `maps/coop_ea_1_11.scr:2161` |  |
-| `coop_eaIcsHead` |  |  |  |  | `maps/coop_ea_1_11.scr:2085` |  |
-| `coop_eaIcsHeadLim` |  |  |  |  | `maps/coop_ea_1_11.scr:2423` |  |
-| `coop_eaIcsTurn` |  |  |  |  | `maps/coop_ea_1_11.scr:2454` |  |
-| `coop_eaJaw` |  |  |  |  | `maps/coop_ea_1_11.scr:2639` |  |
-| `coop_eaKillMsg` |  |  |  |  | `maps/coop_ea_1_11.scr:563` |  |
-| `coop_eaMgPole` |  |  |  |  | `maps/coop_ea_1_11.scr:5878` |  |
-| `coop_eaMmgAimAt` |  |  |  |  | `maps/coop_ea_1_11.scr:3741` |  |
-| `coop_eaMmgAimK` |  |  |  |  | `maps/coop_ea_1_11.scr:3742` |  |
-| `coop_eaMmgAnims` |  |  |  |  | `maps/coop_ea_1_11.scr:6050` |  |
-| `coop_eaMmgCrouch` |  |  |  |  | `maps/coop_ea_1_11.scr:3667` |  |
-| `coop_eaMmgStockSeat` |  |  |  |  | `maps/coop_ea_1_11.scr:3645` |  |
-| `coop_eaMmgSwing` |  |  |  |  | `maps/coop_ea_1_11.scr:5008` |  |
-| `coop_eaNemesisPocket` |  |  |  |  | `maps/coop_ea_1_11.scr:5425` |  |
-| `coop_eanotanks` |  |  |  |  | `maps/coop_ea_1_11.scr:6267` |  |
-| `coop_eaOfficer` |  |  |  |  | `maps/coop_ea_1_11.scr:30` |  |
-| `coop_eaPartisanFollow` |  |  |  |  | `maps/coop_ea_1_11.scr:4651` |  |
-| `coop_eaPickupDiff` |  |  |  |  | `maps/coop_ea_1_11.scr:5467` |  |
-| `coop_eaPkgEvents` |  |  |  |  | `maps/coop_ea_1_11.scr:6371` (+3) |  |
-| `coop_eaprobe` |  |  |  |  | `maps/coop_ea_1_11.scr:75` (+1) |  |
-| `coop_eaProjFx` |  |  |  |  | `maps/coop_ea_1_11.scr:6371` |  |
-| `coop_eaProjFxStock` |  |  |  |  | `maps/coop_ea_1_11.scr:6433` |  |
-| `coop_eaProps` |  |  |  |  | `maps/coop_ea_1_11.scr:5872` (+2) |  |
-| `coop_eaRemoveMsg` |  |  |  |  | `maps/coop_ea_1_11.scr:570` |  |
-| `coop_earevMember` |  |  |  |  | `maps/coop_ea_1_11.scr:5034` (+1) |  |
-| `coop_earevWait` |  |  |  |  | `maps/coop_ea_1_11.scr:5044` (+1) |  |
-| `coop_easheetchr` |  |  |  |  | `maps/coop_ea_1_11.scr:7716` |  |
-| `coop_eaShells` |  |  |  |  | `maps/coop_ea_1_11.scr:1823` |  |
-| `coop_eaSpawnSlots` |  |  |  |  | `maps/coop_ea_1_11.scr:2863` |  |
+| `coop_eaDeaths` |  |  |  |  | `maps/coop_ea_1_11.scr:2927` |  |
+| `coop_eaDiscChr` |  |  |  |  | `maps/coop_ea_1_11.scr:8175` |  |
+| `coop_eaDiscGuns` |  |  |  |  | `maps/coop_ea_1_11.scr:8161` |  |
+| `coop_eaDiscPickups` |  |  |  |  | `maps/coop_ea_1_11.scr:1661` |  |
+| `coop_eaDrops` |  |  |  |  | `maps/coop_ea_1_11.scr:3479` |  |
+| `coop_eaFireLights` |  |  |  |  | `maps/coop_ea_1_11.scr:1265` (+1) |  |
+| `coop_eaFireName` |  |  |  |  | `maps/coop_ea_1_11.scr:195` (+1) |  |
+| `coop_eaGalDelay` |  |  |  |  | `maps/coop_ea_1_11.scr:7923` (+1) |  |
+| `coop_eaGalKill` |  |  |  |  | `maps/coop_ea_1_11.scr:7975` |  |
+| `coop_eaGalOnly` |  |  |  |  | `maps/coop_ea_1_11.scr:7931` (+1) |  |
+| `coop_eaGateSound` |  |  |  |  | `maps/coop_ea_1_11.scr:5742` |  |
+| `coop_eaGrenadeReact` |  |  |  |  | `maps/coop_ea_1_11.scr:2930` |  |
+| `coop_eaHave` |  |  |  | FORCED `0` @ `autoexec.cfg:1596` |  |  |
+| `coop_eaHave_1_11` |  |  |  | FORCED `0` @ `autoexec.cfg:1597` |  | `ui/coop_byodisc.urc` (+1) |
+| `coop_eaHeadLim` |  |  |  |  | `maps/coop_ea_1_11.scr:5899` |  |
+| `coop_eaHeldProp` |  |  |  |  | `maps/coop_ea_1_11.scr:2090` |  |
+| `coop_eaHoldSecs` |  |  |  |  | `maps/coop_ea_1_11.scr:4128` (+1) |  |
+| `coop_eaHoldSquad` |  |  |  |  | `maps/coop_ea_1_11.scr:4186` |  |
+| `coop_eaIcsAnims` |  |  |  |  | `maps/coop_ea_1_11.scr:2196` |  |
+| `coop_eaIcsHead` |  |  |  |  | `maps/coop_ea_1_11.scr:2120` |  |
+| `coop_eaIcsHeadLim` |  |  |  |  | `maps/coop_ea_1_11.scr:2458` |  |
+| `coop_eaIcsTurn` |  |  |  |  | `maps/coop_ea_1_11.scr:2489` |  |
+| `coop_eaJaw` |  |  |  |  | `maps/coop_ea_1_11.scr:2674` |  |
+| `coop_eaKillMsg` |  |  |  |  | `maps/coop_ea_1_11.scr:579` |  |
+| `coop_eaMgPole` |  |  |  |  | `maps/coop_ea_1_11.scr:5921` |  |
+| `coop_eaMmgAimAt` |  |  |  |  | `maps/coop_ea_1_11.scr:3784` |  |
+| `coop_eaMmgAimK` |  |  |  |  | `maps/coop_ea_1_11.scr:3785` |  |
+| `coop_eaMmgAnims` |  |  |  |  | `maps/coop_ea_1_11.scr:6093` |  |
+| `coop_eaMmgCrouch` |  |  |  |  | `maps/coop_ea_1_11.scr:3710` |  |
+| `coop_eaMmgStockSeat` |  |  |  |  | `maps/coop_ea_1_11.scr:3688` |  |
+| `coop_eaMmgSwing` |  |  |  |  | `maps/coop_ea_1_11.scr:5051` |  |
+| `coop_eaNemesisPocket` |  |  |  |  | `maps/coop_ea_1_11.scr:5468` |  |
+| `coop_eanotanks` |  |  |  |  | `maps/coop_ea_1_11.scr:6353` |  |
+| `coop_eaOfficer` |  |  |  |  | `maps/coop_ea_1_11.scr:37` |  |
+| `coop_eaPartisanFollow` |  |  |  |  | `maps/coop_ea_1_11.scr:4694` |  |
+| `coop_eaPickupDiff` |  |  |  |  | `maps/coop_ea_1_11.scr:5510` |  |
+| `coop_eaPkgEvents` |  |  |  |  | `maps/coop_ea_1_11.scr:6456` (+3) |  |
+| `coop_eaprobe` |  |  |  |  | `maps/coop_ea_1_11.scr:85` (+1) |  |
+| `coop_eaProjFx` |  |  |  |  | `maps/coop_ea_1_11.scr:6456` |  |
+| `coop_eaProjFxStock` |  |  |  |  | `maps/coop_ea_1_11.scr:6518` |  |
+| `coop_eaProps` |  |  |  |  | `maps/coop_ea_1_11.scr:5915` (+2) |  |
+| `coop_eaRemoveMsg` |  |  |  |  | `maps/coop_ea_1_11.scr:586` |  |
+| `coop_earevMember` |  |  |  |  | `maps/coop_ea_1_11.scr:5077` (+1) |  |
+| `coop_earevWait` |  |  |  |  | `maps/coop_ea_1_11.scr:5087` (+1) |  |
+| `coop_easheetchr` |  |  |  |  | `maps/coop_ea_1_11.scr:7853` |  |
+| `coop_eaShells` |  |  |  |  | `maps/coop_ea_1_11.scr:1858` |  |
+| `coop_eaSpawnSlots` |  |  |  |  | `maps/coop_ea_1_11.scr:2898` |  |
 | `coop_eaTacEngine` |  |  |  |  | `coop_mod/eatactic.scr:23` |  |
 | `coop_eaTacLog` |  |  |  |  | `coop_mod/eatactic.scr:41` |  |
 | `coop_eaTacObserver` |  |  |  |  | `coop_mod/eatactic.scr:429` |  |
 | `coop_eaTacTest` |  |  |  |  | `coop_mod/eatactic.scr:42` |  |
 | `coop_eaTactic` |  |  |  |  | `coop_mod/eatactic.scr:20` |  |
-| `coop_eaTankSheet` |  |  |  |  | `maps/coop_ea_1_11.scr:6598` |  |
-| `coop_eatest` |  |  |  |  | `maps/coop_ea_1_11.scr:75` |  |
-| `coop_eatestDrain` |  |  |  |  | `maps/coop_ea_1_11.scr:6928` (+1) |  |
-| `coop_eatestExit` |  |  |  |  | `maps/coop_ea_1_11.scr:6894` |  |
-| `coop_eatestPlayers` |  |  |  |  | `maps/coop_ea_1_11.scr:6919` |  |
-| `coop_eaTowerSniper` |  |  |  |  | `maps/coop_ea_1_11.scr:3953` |  |
-| `coop_eawatch` |  |  |  |  | `maps/coop_ea_1_11.scr:157` |  |
-| `coop_eaWeatherZones` |  |  |  |  | `maps/coop_ea_1_11.scr:1005` |  |
-| `coop_eawreck` |  |  |  |  | `maps/coop_ea_1_11.scr:1467` |  |
+| `coop_eaTankSheet` |  |  |  |  | `maps/coop_ea_1_11.scr:6683` |  |
+| `coop_eatest` |  |  |  |  | `maps/coop_ea_1_11.scr:85` |  |
+| `coop_eatestDrain` |  |  |  |  | `maps/coop_ea_1_11.scr:7065` (+1) |  |
+| `coop_eatestExit` |  |  |  |  | `maps/coop_ea_1_11.scr:7031` |  |
+| `coop_eatestPlayers` |  |  |  |  | `maps/coop_ea_1_11.scr:7056` |  |
+| `coop_eaTowerSniper` |  |  |  |  | `maps/coop_ea_1_11.scr:3996` |  |
+| `coop_eawatch` |  |  |  |  | `maps/coop_ea_1_11.scr:168` |  |
+| `coop_eaWeatherZones` |  |  |  |  | `maps/coop_ea_1_11.scr:1021` |  |
+| `coop_eawreck` |  |  |  |  | `maps/coop_ea_1_11.scr:1486` |  |
 | `coop_ecLine` |  | `0` | `cgame/cg_coopfeed.c:777` |  |  |  |
 | `coop_emoteCapTest` |  |  |  |  | `coop_mod/emotes.scr:129` |  |
 | `coop_emoteSeekTest` |  |  |  |  | `coop_mod/emotes.scr:160` |  |
@@ -983,8 +993,8 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_entstress_ceil` |  |  |  |  | `coop_mod/coop_selftest_engine.scr:69` |  |
 | `coop_escapeCull` |  |  |  |  | `maps/m6l1c.scr:721` |  |
 | `coop_escapeMin` |  |  |  |  | `maps/m6l1c.scr:1783` |  |
-| `coop_exactAmmo` |  |  |  | FORCED `1` @ `autoexec.cfg:651` | `coop_mod/coop_selftest_dbno.scr:84` (+4) |  |
-| `coop_explLight` | `420` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1455` | FORCED `420` @ `autoexec.cfg:1237` |  |  |
+| `coop_exactAmmo` |  |  |  | FORCED `1` @ `autoexec.cfg:652` | `coop_mod/coop_selftest_dbno.scr:84` (+4) |  |
+| `coop_explLight` | `420` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1455` | FORCED `420` @ `autoexec.cfg:1238` |  |  |
 | `coop_explosionShake` | `1` | `CVAR_ARCHIVE` | `fgame/explosion.cpp:131` | DEFAULT `1` @ `coop_defaults.cfg:654` |  |  |
 | `coop_eyeGib` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3079` | DEFAULT `1` @ `coop_defaults.cfg:662` |  |  |
 | `coop_feed` | `1` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:114` |  |  |  |
@@ -1063,112 +1073,120 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_finViewSet` |  |  |  |  | `coop_mod/finale_m2l3_def.scr:1546` (+4) |  |
 | `coop_finWx` |  |  |  |  | `coop_mod/finale_m2l3_wx.scr:113` |  |
 | `coop_fireDebug` | `0` | `0` | `fgame/player.cpp:7244` (+4) | DEFAULT `0` @ `coop_defaults.cfg:618` | `coop_mod/coop_selftest_daily.scr:288` (+3) |  |
-| `coop_fl30vis` |  |  |  |  | `maps/coop_fl_1_1.scr:4692` |  |
+| `coop_fl30vis` |  |  |  |  | `maps/coop_fl_1_1.scr:4780` |  |
 | `coop_flakInterval` |  |  |  | DEFAULT `6` @ `coop_defaults.cfg:435` | `coop_mod/bunker.scr:694` (+1) |  |
 | `coop_flakScatter` |  |  |  | DEFAULT `160` @ `coop_defaults.cfg:436` | `coop_mod/bunker.scr:728` |  |
-| `coop_flAlarmTest` |  |  |  |  | `maps/coop_fl_1_3.scr:1558` |  |
-| `coop_flAltSpawn` |  |  |  |  | `maps/coop_fl_1_1.scr:1357` |  |
-| `coop_flAmbRespawn` |  |  |  |  | `maps/coop_fl_1_1.scr:1112` |  |
-| `coop_flAmbVol` |  |  |  |  | `maps/coop_fl_1_1.scr:6686` (+3) |  |
-| `coop_flBazooka` |  |  |  |  | `maps/coop_fl_1_1.scr:5917` |  |
-| `coop_flbreach` |  |  |  |  | `maps/coop_fl_1_1.scr:5271` |  |
-| `coop_flBridgeDef` |  |  |  |  | `maps/coop_fl_1_1.scr:5929` |  |
+| `coop_flAlarmTest` |  |  |  |  | `maps/coop_fl_1_3.scr:1620` |  |
+| `coop_flAltSpawn` |  |  |  |  | `maps/coop_fl_1_1.scr:1425` |  |
+| `coop_flAmbRespawn` |  |  |  |  | `maps/coop_fl_1_1.scr:1180` |  |
+| `coop_flAmbVol` |  |  |  |  | `maps/coop_fl_1_1.scr:6799` (+3) |  |
+| `coop_flBazooka` |  |  |  |  | `maps/coop_fl_1_1.scr:6026` |  |
+| `coop_flbreach` |  |  |  |  | `maps/coop_fl_1_1.scr:5375` |  |
+| `coop_flBridgeDef` |  |  |  |  | `maps/coop_fl_1_1.scr:6038` |  |
 | `coop_flChalTest` |  |  |  |  | `coop_mod/challenges.scr:687` |  |
 | `coop_flchatDebug` |  |  |  |  | `coop_mod/flchatter.scr:100` (+4) |  |
 | `coop_flchatter` |  |  |  |  | `coop_mod/flchatter.scr:102` |  |
 | `coop_flchatter_range` |  |  |  |  | `coop_mod/flchatter.scr:128` (+1) |  |
-| `coop_flCover` |  |  |  |  | `maps/coop_fl_1_1.scr:7161` (+2) |  |
-| `coop_flCueCalm` |  |  |  |  | `maps/coop_fl_1_3.scr:2526` |  |
-| `coop_flDefend` |  |  |  |  | `maps/coop_fl_1_1.scr:6081` |  |
-| `coop_flDefendSecs` |  |  |  |  | `maps/coop_fl_1_1.scr:6086` (+1) |  |
-| `coop_flDiscChr` |  |  |  |  | `maps/coop_fl_1_1.scr:8096` (+1) |  |
-| `coop_flDiscDrops` |  |  |  |  | `maps/coop_fl_1_1.scr:1909` (+1) |  |
+| `coop_flCovDisc` |  |  |  |  | `maps/coop_fl_1_1.scr:7408` (+1) |  |
+| `coop_flCover` |  |  |  |  | `maps/coop_fl_1_1.scr:7274` (+2) |  |
+| `coop_flCueCalm` |  |  |  |  | `maps/coop_fl_1_3.scr:2673` |  |
+| `coop_flDefend` |  |  |  |  | `maps/coop_fl_1_1.scr:6194` |  |
+| `coop_flDefendSecs` |  |  |  |  | `maps/coop_fl_1_1.scr:6199` (+1) |  |
+| `coop_flDiscChr` |  |  |  |  | `maps/coop_fl_1_1.scr:8287` (+1) |  |
+| `coop_flDiscDrops` |  |  |  |  | `maps/coop_fl_1_1.scr:1977` (+2) |  |
 | `coop_flDiscFx` |  |  |  |  | `maps/coop_fl_1_1.scr:76` (+1) |  |
-| `coop_flDiscGuns` |  |  |  |  | `maps/coop_fl_1_1.scr:1942` (+4) |  |
-| `coop_flFakeDoors` |  |  |  |  | `maps/coop_fl_1_1.scr:5420` |  |
-| `coop_flFarGate` |  |  |  |  | `maps/coop_fl_1_1.scr:964` (+1) |  |
-| `coop_flFarHide` |  |  |  |  | `maps/coop_fl_1_1.scr:3850` |  |
-| `coop_flFireVol` |  |  |  |  | `maps/coop_fl_1_1.scr:6688` (+3) |  |
-| `coop_flGunPush` |  |  |  |  | `maps/coop_fl_1_1.scr:4767` (+1) |  |
-| `coop_flGunRoad` |  |  |  |  | `maps/coop_fl_1_1.scr:4879` |  |
-| `coop_flHave` |  |  |  | FORCED `0` @ `autoexec.cfg:1592` |  |  |
-| `coop_flHave_1_1` |  |  |  | FORCED `0` @ `autoexec.cfg:1593` |  | `ui/coop_byodisc.urc` (+1) |
-| `coop_flHave_1_3` |  |  |  | FORCED `0` @ `autoexec.cfg:1594` |  |  |
-| `coop_flhold` |  |  |  |  | `maps/coop_fl_1_1.scr:638` (+1) |  |
-| `coop_flHpScale` |  |  |  |  | `maps/coop_fl_1_1.scr:1898` (+1) |  |
-| `coop_flJeepAmmo` |  |  |  |  | `maps/coop_fl_1_1.scr:4686` (+1) |  |
-| `coop_fljeepbind` |  |  |  |  | `maps/coop_fl_1_1.scr:4290` |  |
-| `coop_fljeepcrew` |  |  |  |  | `maps/coop_fl_1_1.scr:4057` (+1) |  |
-| `coop_fljeepdbg` |  |  |  |  | `maps/coop_fl_1_1.scr:4039` |  |
-| `coop_flJeepHurt` |  |  |  |  | `maps/coop_fl_1_1.scr:2036` |  |
-| `coop_fljeeplog` |  |  |  |  | `maps/coop_fl_1_1.scr:4132` |  |
-| `coop_fljeepwound` |  |  |  |  | `maps/coop_fl_1_1.scr:4052` |  |
-| `coop_flJournal` |  |  |  |  | `maps/coop_fl_1_1.scr:7825` (+1) |  |
+| `coop_flDiscGuns` |  |  |  |  | `maps/coop_fl_1_1.scr:2014` (+5) |  |
+| `coop_flDiscHear` |  |  |  |  | `maps/coop_fl_hear.scr:18` |  |
+| `coop_flFakeDoors` |  |  |  |  | `maps/coop_fl_1_1.scr:5529` |  |
+| `coop_flFarGate` |  |  |  |  | `maps/coop_fl_1_1.scr:1032` (+1) |  |
+| `coop_flFarHide` |  |  |  |  | `maps/coop_fl_1_1.scr:3938` |  |
+| `coop_flFireVol` |  |  |  |  | `maps/coop_fl_1_1.scr:6801` (+3) |  |
+| `coop_flGunPush` |  |  |  |  | `maps/coop_fl_1_1.scr:4855` (+1) |  |
+| `coop_flGunRoad` |  |  |  |  | `maps/coop_fl_1_1.scr:4967` |  |
+| `coop_flHave` |  |  |  | FORCED `0` @ `autoexec.cfg:1593` |  |  |
+| `coop_flHave_1_1` |  |  |  | FORCED `0` @ `autoexec.cfg:1594` |  | `ui/coop_byodisc.urc` (+1) |
+| `coop_flHave_1_3` |  |  |  | FORCED `0` @ `autoexec.cfg:1595` |  |  |
+| `coop_flHearing` |  |  |  |  | `maps/coop_fl_1_1.scr:8136` (+1) |  |
+| `coop_flHearLog` |  |  |  |  | `maps/coop_fl_hear.scr:125` (+2) |  |
+| `coop_flHearRun` |  |  |  |  | `maps/coop_fl_hear.scr:27` |  |
+| `coop_flHearTest` |  |  |  |  | `maps/coop_fl_hear.scr:31` (+2) |  |
+| `coop_flhold` |  |  |  |  | `maps/coop_fl_1_1.scr:701` (+1) |  |
+| `coop_flHpScale` |  |  |  |  | `maps/coop_fl_1_1.scr:1966` (+1) |  |
+| `coop_flJeepAmmo` |  |  |  |  | `maps/coop_fl_1_1.scr:4774` (+1) |  |
+| `coop_fljeepbind` |  |  |  |  | `maps/coop_fl_1_1.scr:4378` |  |
+| `coop_fljeepcrew` |  |  |  |  | `maps/coop_fl_1_1.scr:4145` (+1) |  |
+| `coop_fljeepdbg` |  |  |  |  | `maps/coop_fl_1_1.scr:4127` |  |
+| `coop_flJeepHurt` |  |  |  |  | `maps/coop_fl_1_1.scr:2114` |  |
+| `coop_fljeeplog` |  |  |  |  | `maps/coop_fl_1_1.scr:4220` |  |
+| `coop_fljeepwound` |  |  |  |  | `maps/coop_fl_1_1.scr:4140` |  |
+| `coop_flJournal` |  |  |  |  | `maps/coop_fl_1_1.scr:7999` (+1) |  |
 | `coop_flOfficer` |  |  |  |  | `maps/coop_fl_1_1.scr:46` (+1) |  |
-| `coop_flOfficerShield` |  |  |  |  | `maps/coop_fl_1_1.scr:5676` |  |
-| `coop_flOffWave` |  |  |  |  | `maps/coop_fl_1_1.scr:5728` (+1) |  |
-| `coop_flOwnAnim` |  |  |  |  | `maps/coop_fl_1_1.scr:7508` |  |
-| `coop_flOwnChr` |  |  |  |  | `maps/coop_fl_1_1.scr:7418` (+1) |  |
-| `coop_flPaths` |  |  |  |  | `maps/coop_fl_1_1.scr:7349` |  |
-| `coop_flPlayDead` |  |  |  |  | `maps/coop_fl_1_1.scr:444` (+2) |  |
-| `coop_flProps` |  |  |  |  | `maps/coop_fl_1_1.scr:8015` |  |
-| `coop_flRampTest` |  |  |  |  | `maps/coop_fl_1_3.scr:2444` (+2) |  |
-| `coop_flRecAI` |  |  |  |  | `maps/coop_fl_1_1.scr:1893` (+2) |  |
-| `coop_flRouteDwell` |  |  |  |  | `maps/coop_fl_1_3.scr:2320` (+1) |  |
-| `coop_flsheetcamb` |  |  |  |  | `maps/coop_fl_1_1.scr:7665` |  |
-| `coop_flsheetcamd` |  |  |  |  | `maps/coop_fl_1_1.scr:7666` |  |
-| `coop_flsheetcamgo` |  |  |  |  | `maps/coop_fl_1_1.scr:7660` (+1) |  |
-| `coop_flsheetcamlive` |  |  |  |  | `maps/coop_fl_1_1.scr:7669` |  |
-| `coop_flsheetcamz` |  |  |  |  | `maps/coop_fl_1_1.scr:7667` |  |
-| `coop_flsheetchr` |  |  |  |  | `maps/coop_fl_1_1.scr:7523` |  |
-| `coop_flsheetenti` |  |  |  |  | `maps/coop_fl_1_1.scr:7671` |  |
-| `coop_flsheetentside` |  |  |  |  | `maps/coop_fl_1_1.scr:7670` (+2) |  |
-| `coop_flsheetgo` |  |  |  |  | `maps/coop_fl_1_1.scr:7572` (+3) |  |
-| `coop_flsheetkeep` |  |  |  |  | `maps/coop_fl_1_1.scr:140` |  |
-| `coop_flsheetstock` |  |  |  |  | `maps/coop_fl_1_1.scr:7618` (+1) |  |
-| `coop_flsheetteam` |  |  |  |  | `maps/coop_fl_1_1.scr:7529` |  |
-| `coop_flsheetx` |  |  |  |  | `maps/coop_fl_1_1.scr:7531` (+1) |  |
-| `coop_flsheety` |  |  |  |  | `maps/coop_fl_1_1.scr:7531` |  |
-| `coop_flsheetz` |  |  |  |  | `maps/coop_fl_1_1.scr:7531` |  |
-| `coop_flSnipers` |  |  |  |  | `maps/coop_fl_1_1.scr:5813` |  |
-| `coop_flSpawnFid` |  |  |  |  | `maps/coop_fl_1_1.scr:346` |  |
-| `coop_flTankAir` |  |  |  |  | `maps/coop_fl_1_1.scr:3073` (+1) |  |
-| `coop_fltest` |  |  |  |  | `maps/coop_fl_1_1.scr:111` (+18) |  |
-| `coop_fltest30` |  |  |  |  | `maps/coop_fl_1_1.scr:4713` (+1) |  |
-| `coop_fltestAim` |  |  |  |  | `maps/coop_fl_1_1.scr:2066` |  |
-| `coop_fltestAllies` |  |  |  |  | `maps/coop_fl_1_1.scr:2114` (+1) |  |
-| `coop_fltestCovCam` |  |  |  |  | `maps/coop_fl_1_1.scr:2090` (+3) |  |
-| `coop_fltestDelay` |  |  |  |  | `maps/coop_fl_1_1.scr:2761` |  |
-| `coop_fltestDoor` |  |  |  |  | `maps/coop_fl_1_1.scr:7098` (+1) |  |
-| `coop_fltestDoorSwing` |  |  |  |  | `maps/coop_fl_1_1.scr:7079` (+1) |  |
-| `coop_fltestExit` |  |  |  |  | `maps/coop_fl_1_1.scr:2533` (+1) |  |
-| `coop_fltestGo` |  |  |  |  | `maps/coop_fl_1_1.scr:2053` (+1) |  |
-| `coop_fltestGoPitch` |  |  |  |  | `maps/coop_fl_1_1.scr:2062` |  |
-| `coop_fltestGoX` |  |  |  |  | `maps/coop_fl_1_1.scr:2055` |  |
-| `coop_fltestGoY` |  |  |  |  | `maps/coop_fl_1_1.scr:2055` |  |
-| `coop_fltestGoYaw` |  |  |  |  | `maps/coop_fl_1_1.scr:2056` |  |
-| `coop_fltestGoZ` |  |  |  |  | `maps/coop_fl_1_1.scr:2055` |  |
-| `coop_fltestPlayers` |  |  |  |  | `maps/coop_fl_1_1.scr:2140` (+3) |  |
-| `coop_fltestRescue` |  |  |  |  | `maps/coop_fl_1_1.scr:2590` |  |
-| `coop_fltestTower` |  |  |  |  | `maps/coop_fl_1_1.scr:5484` (+1) |  |
-| `coop_fltestTowerKill` |  |  |  |  | `maps/coop_fl_1_1.scr:5635` (+1) |  |
-| `coop_fltestWhere` |  |  |  |  | `maps/coop_fl_1_1.scr:2126` (+1) |  |
-| `coop_flTowerGunner` |  |  |  |  | `maps/coop_fl_1_1.scr:5542` |  |
-| `coop_fltowerz` |  |  |  |  | `maps/coop_fl_1_1.scr:3660` (+1) |  |
-| `coop_flTrigZ` |  |  |  |  | `maps/coop_fl_1_1.scr:891` |  |
-| `coop_flUboatTest` |  |  |  |  | `maps/coop_fl_1_3.scr:2803` (+1) |  |
+| `coop_flOfficerShield` |  |  |  |  | `maps/coop_fl_1_1.scr:5785` |  |
+| `coop_flOffWave` |  |  |  |  | `maps/coop_fl_1_1.scr:5837` (+1) |  |
+| `coop_flOwnAnim` |  |  |  |  | `anim/fl_death.scr:29` (+8) |  |
+| `coop_flOwnChr` |  |  |  |  | `maps/coop_fl_1_1.scr:7592` (+1) |  |
+| `coop_flPaths` |  |  |  |  | `maps/coop_fl_1_1.scr:7523` |  |
+| `coop_flPlayDead` |  |  |  |  | `maps/coop_fl_1_1.scr:507` (+2) |  |
+| `coop_flProps` |  |  |  |  | `maps/coop_fl_1_1.scr:8199` |  |
+| `coop_flRampTest` |  |  |  |  | `maps/coop_fl_1_3.scr:2591` (+2) |  |
+| `coop_flRecAI` |  |  |  |  | `maps/coop_fl_1_1.scr:1961` (+2) |  |
+| `coop_flRouteDwell` |  |  |  |  | `maps/coop_fl_1_3.scr:2467` (+1) |  |
+| `coop_flsheetcamb` |  |  |  |  | `maps/coop_fl_1_1.scr:7839` |  |
+| `coop_flsheetcamd` |  |  |  |  | `maps/coop_fl_1_1.scr:7840` |  |
+| `coop_flsheetcamgo` |  |  |  |  | `maps/coop_fl_1_1.scr:7834` (+1) |  |
+| `coop_flsheetcamlive` |  |  |  |  | `maps/coop_fl_1_1.scr:7843` |  |
+| `coop_flsheetcamz` |  |  |  |  | `maps/coop_fl_1_1.scr:7841` |  |
+| `coop_flsheetchr` |  |  |  |  | `maps/coop_fl_1_1.scr:7697` |  |
+| `coop_flsheetenti` |  |  |  |  | `maps/coop_fl_1_1.scr:7845` |  |
+| `coop_flsheetentside` |  |  |  |  | `maps/coop_fl_1_1.scr:7844` (+2) |  |
+| `coop_flsheetgo` |  |  |  |  | `maps/coop_fl_1_1.scr:7746` (+3) |  |
+| `coop_flsheetkeep` |  |  |  |  | `maps/coop_fl_1_1.scr:141` |  |
+| `coop_flsheetstock` |  |  |  |  | `maps/coop_fl_1_1.scr:7792` (+1) |  |
+| `coop_flsheetteam` |  |  |  |  | `maps/coop_fl_1_1.scr:7703` |  |
+| `coop_flsheetx` |  |  |  |  | `maps/coop_fl_1_1.scr:7705` (+1) |  |
+| `coop_flsheety` |  |  |  |  | `maps/coop_fl_1_1.scr:7705` |  |
+| `coop_flsheetz` |  |  |  |  | `maps/coop_fl_1_1.scr:7705` |  |
+| `coop_flSightFloor` |  |  |  |  | `maps/coop_fl_1_1.scr:8132` (+1) |  |
+| `coop_flSnipers` |  |  |  |  | `maps/coop_fl_1_1.scr:5922` |  |
+| `coop_flSpawnFid` |  |  |  |  | `maps/coop_fl_1_1.scr:409` |  |
+| `coop_flTankAir` |  |  |  |  | `maps/coop_fl_1_1.scr:3152` (+1) |  |
+| `coop_fltest` |  |  |  |  | `maps/coop_fl_1_1.scr:112` (+18) |  |
+| `coop_fltest30` |  |  |  |  | `maps/coop_fl_1_1.scr:4801` (+1) |  |
+| `coop_fltestAim` |  |  |  |  | `maps/coop_fl_1_1.scr:2144` |  |
+| `coop_fltestAllies` |  |  |  |  | `maps/coop_fl_1_1.scr:2192` (+1) |  |
+| `coop_fltestCovCam` |  |  |  |  | `maps/coop_fl_1_1.scr:2168` (+3) |  |
+| `coop_fltestDelay` |  |  |  |  | `maps/coop_fl_1_1.scr:2840` |  |
+| `coop_fltestDoor` |  |  |  |  | `maps/coop_fl_1_1.scr:7211` (+1) |  |
+| `coop_fltestDoorSwing` |  |  |  |  | `maps/coop_fl_1_1.scr:7192` (+1) |  |
+| `coop_fltestExit` |  |  |  |  | `maps/coop_fl_1_1.scr:2611` (+1) |  |
+| `coop_fltestGo` |  |  |  |  | `maps/coop_fl_1_1.scr:2131` (+1) |  |
+| `coop_fltestGoPitch` |  |  |  |  | `maps/coop_fl_1_1.scr:2140` |  |
+| `coop_fltestGoX` |  |  |  |  | `maps/coop_fl_1_1.scr:2133` |  |
+| `coop_fltestGoY` |  |  |  |  | `maps/coop_fl_1_1.scr:2133` |  |
+| `coop_fltestGoYaw` |  |  |  |  | `maps/coop_fl_1_1.scr:2134` |  |
+| `coop_fltestGoZ` |  |  |  |  | `maps/coop_fl_1_1.scr:2133` |  |
+| `coop_fltestPlayers` |  |  |  |  | `maps/coop_fl_1_1.scr:2218` (+3) |  |
+| `coop_fltestRescue` |  |  |  |  | `maps/coop_fl_1_1.scr:2668` |  |
+| `coop_fltestTower` |  |  |  |  | `maps/coop_fl_1_1.scr:5593` (+1) |  |
+| `coop_fltestTowerKill` |  |  |  |  | `maps/coop_fl_1_1.scr:5744` (+1) |  |
+| `coop_fltestWhere` |  |  |  |  | `maps/coop_fl_1_1.scr:2204` (+1) |  |
+| `coop_flTgRec` |  |  |  |  | `maps/coop_fl_tg.scr:17` |  |
+| `coop_flTowerGunner` |  |  |  |  | `maps/coop_fl_1_1.scr:5651` |  |
+| `coop_fltowerz` |  |  |  |  | `maps/coop_fl_1_1.scr:3748` (+1) |  |
+| `coop_flTrigZ` |  |  |  |  | `maps/coop_fl_1_1.scr:958` |  |
+| `coop_flUboatTest` |  |  |  |  | `maps/coop_fl_1_3.scr:2957` (+1) |  |
 | `coop_fog` |  |  |  |  | `coop_mod/fogmode.scr:47` (+2) |  |
 | `coop_fog_cmd` |  |  |  | other `(empty)` @ `coop_mod/cfg/fogmode.cfg:39` | `coop_mod/fogmode.scr:165` (+2) |  |
 | `coop_fovPunch` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3171` |  |  |  |
-| `coop_fx13go` |  |  |  |  | `maps/coop_fl_1_3.scr:716` (+2) |  |
-| `coop_fx13test` |  |  |  |  | `maps/coop_fl_1_3.scr:692` (+1) |  |
-| `coop_fxPool2Arm` |  |  |  | FORCED `seta coop_fxPool2Step v…` @ `autoexec.cfg:1116` |  |  |
-| `coop_fxPool2Do` |  |  |  | FORCED `seta cg_max_tempmodels…` @ `autoexec.cfg:1117` |  |  |
-| `coop_fxPool2None` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1115` |  |  |
+| `coop_fx13go` |  |  |  |  | `maps/coop_fl_1_3.scr:719` (+2) |  |
+| `coop_fx13test` |  |  |  |  | `maps/coop_fl_1_3.scr:695` (+1) |  |
+| `coop_fxPool2Arm` |  |  |  | FORCED `seta coop_fxPool2Step v…` @ `autoexec.cfg:1117` |  |  |
+| `coop_fxPool2Do` |  |  |  | FORCED `seta cg_max_tempmodels…` @ `autoexec.cfg:1118` |  |  |
+| `coop_fxPool2None` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1116` |  |  |
 | `coop_fxPool2Step` |  |  |  | DEFAULT `vstr coop_fxPool2Do` @ `coop_defaults.cfg:33` |  |  |
-| `coop_fxPoolArm` |  |  |  | FORCED `seta coop_fxPoolStep vs…` @ `autoexec.cfg:1089` |  |  |
-| `coop_fxPoolDo` |  |  |  | FORCED `seta cg_max_tempmodels…` @ `autoexec.cfg:1090` |  |  |
-| `coop_fxPoolNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1088` |  |  |
+| `coop_fxPoolArm` |  |  |  | FORCED `seta coop_fxPoolStep vs…` @ `autoexec.cfg:1090` |  |  |
+| `coop_fxPoolDo` |  |  |  | FORCED `seta cg_max_tempmodels…` @ `autoexec.cfg:1091` |  |  |
+| `coop_fxPoolNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1089` |  |  |
 | `coop_fxPoolStep` |  |  |  | DEFAULT `vstr coop_fxPoolDo` @ `coop_defaults.cfg:32` |  |  |
 | `coop_gate_active` |  |  |  |  |  | `ui/briefing1a.urc` (+44) |
 | `coop_gate_p1` |  |  |  |  |  | `ui/briefing1a.urc` (+44) |
@@ -1199,11 +1217,11 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_goreChunks` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3034` | DEFAULT `1` @ `coop_defaults.cfg:660` |  |  |
 | `coop_goreDebug` | `0` | `0` | `cgame/cg_ents.c:432` (+10) | FORCED `0` @ `autoexec.cfg:536` |  |  |
 | `coop_goreDrip` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2680` | DEFAULT `1` @ `coop_defaults.cfg:61` |  |  |
-| `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:321` (+1) | FORCED `12` @ `autoexec.cfg:579` | `coop_mod/gurgle.scr:112` (+1) |  |
-| `coop_goreDripDamage` | `70` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2681` | FORCED `70` @ `autoexec.cfg:576` |  |  |
-| `coop_goreDripHealthFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2683` | FORCED `0.35` @ `autoexec.cfg:577` |  |  |
-| `coop_goreDripWoundTime` | `20` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2684` | FORCED `20` @ `autoexec.cfg:578` |  |  |
-| `coop_goreGibSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3555` | FORCED `1` @ `autoexec.cfg:607` |  |  |
+| `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:321` (+1) | FORCED `12` @ `autoexec.cfg:580` | `coop_mod/gurgle.scr:112` (+1) |  |
+| `coop_goreDripDamage` | `70` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2681` | FORCED `70` @ `autoexec.cfg:577` |  |  |
+| `coop_goreDripHealthFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2683` | FORCED `0.35` @ `autoexec.cfg:578` |  |  |
+| `coop_goreDripWoundTime` | `20` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2684` | FORCED `20` @ `autoexec.cfg:579` |  |  |
+| `coop_goreGibSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3555` | FORCED `1` @ `autoexec.cfg:608` |  |  |
 | `coop_goreHeadshotFace` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2990` | DEFAULT `1` @ `coop_defaults.cfg:592` |  |  |
 | `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2854` (+1) |  |  |  |
 | `coop_gorePool` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2542` | DEFAULT `1` @ `coop_defaults.cfg:62` |  |  |
@@ -1211,10 +1229,10 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_goreSkinSnap` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1590` (+1) |  |  |  |
 | `coop_goreSkinSnapDist` | `26` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1594` (+1) | FORCED `26` @ `autoexec.cfg:548` |  |  |
 | `coop_goreSkinWoundScale` | `1.4` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1584` (+1) |  |  |  |
-| `coop_goreTier1Dmg` | `35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2808` | FORCED `20` @ `autoexec.cfg:600` |  |  |
-| `coop_goreTier1Frac` | `0.22` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2806` | FORCED `0.22` @ `autoexec.cfg:602` |  |  |
-| `coop_goreTier2Dmg` | `90` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2809` | FORCED `55` @ `autoexec.cfg:601` |  |  |
-| `coop_goreTier2Frac` | `0.50` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2807` | FORCED `0.50` @ `autoexec.cfg:603` |  |  |
+| `coop_goreTier1Dmg` | `35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2808` | FORCED `20` @ `autoexec.cfg:601` |  |  |
+| `coop_goreTier1Frac` | `0.22` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2806` | FORCED `0.22` @ `autoexec.cfg:603` |  |  |
+| `coop_goreTier2Dmg` | `90` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2809` | FORCED `55` @ `autoexec.cfg:602` |  |  |
+| `coop_goreTier2Frac` | `0.50` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2807` | FORCED `0.50` @ `autoexec.cfg:604` |  |  |
 | `coop_goreWoundMax` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3266` | DEFAULT `8` @ `coop_defaults.cfg:598` |  |  |
 | `coop_goreWoundPivot` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3392` | DEFAULT `1` @ `coop_defaults.cfg:556` |  |  |
 | `coop_goreWoundProud` | `0.25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3347` | DEFAULT `0.25` @ `coop_defaults.cfg:561` |  |  |
@@ -1235,9 +1253,9 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_gunTailDist` | `1400` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:972` |  |  |  |
 | `coop_gunTest` |  |  |  |  | `coop_mod/finale_m2l3.scr:736` |  |
 | `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_ents.c:739` (+3) |  |  |  |
-| `coop_gurgle` |  |  |  | FORCED `1` @ `autoexec.cfg:585` | `coop_mod/gurgle.scr:30` |  |
-| `coop_gurgle_chance` |  |  |  | FORCED `0.35` @ `autoexec.cfg:586` | `coop_mod/gurgle.scr:34` (+1) |  |
-| `coop_gurgle_range` |  |  |  | FORCED `1200` @ `autoexec.cfg:587` | `coop_mod/gurgle.scr:38` (+1) |  |
+| `coop_gurgle` |  |  |  | FORCED `1` @ `autoexec.cfg:586` | `coop_mod/gurgle.scr:30` |  |
+| `coop_gurgle_chance` |  |  |  | FORCED `0.35` @ `autoexec.cfg:587` | `coop_mod/gurgle.scr:34` (+1) |  |
+| `coop_gurgle_range` |  |  |  | FORCED `1200` @ `autoexec.cfg:588` | `coop_mod/gurgle.scr:38` (+1) |  |
 | `coop_hardcore` |  |  |  | DEFAULT `0` @ `coop_defaults.cfg:69` | `coop_mod/hardcore.scr:42` | `ui/coop_hostrules.urc` |
 | `coop_headLook` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17247` |  |  |  |
 | `coop_headLookDebug` | `0` | `0` | `fgame/player.cpp:17335` |  |  |  |
@@ -1246,22 +1264,22 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_headshotFxSplatDist` | `140` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2418` | FORCED `140` @ `autoexec.cfg:555` |  |  |
 | `coop_headshotFxSplatSize` | `16` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2419` | FORCED `16` @ `autoexec.cfg:556` |  |  |
 | `coop_health` |  |  |  | DEFAULT `750` @ `coop_defaults.cfg:242`<br>other `750` @ `coop_mod/cfg/dedicated_example.cfg:42` | `coop_mod/hardcore.scr:66` (+2) | `ui/coop_start.urc` |
-| `coop_heatFade` | `1.3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7847` | FORCED `1.4` @ `autoexec.cfg:1206` |  |  |
-| `coop_heatGun` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:592` | FORCED `0.28` @ `autoexec.cfg:1222` |  |  |
-| `coop_heatGunRadius` | `350` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:595` | FORCED `350` @ `autoexec.cfg:1223` |  |  |
-| `coop_heatRadius` | `700` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1441` | FORCED `700` @ `autoexec.cfg:1207` |  |  |
+| `coop_heatFade` | `1.3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7847` | FORCED `1.4` @ `autoexec.cfg:1207` |  |  |
+| `coop_heatGun` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:592` | FORCED `0.28` @ `autoexec.cfg:1223` |  |  |
+| `coop_heatGunRadius` | `350` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:595` | FORCED `350` @ `autoexec.cfg:1224` |  |  |
+| `coop_heatRadius` | `700` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1441` | FORCED `700` @ `autoexec.cfg:1208` |  |  |
 | `coop_heftHearing` | `0.8` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2647` |  |  |  |
 | `coop_heftStamina` | `0.6` | `CVAR_ARCHIVE` | `fgame/player.cpp:18776` |  |  |  |
 | `coop_heftSuppress` | `0.6` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2702` |  |  |  |
 | `coop_heftTorsoLag` | `0.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:17376` |  |  |  |
-| `coop_helmetDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:1693` | `coop_mod/helmet.scr:200` |  |
-| `coop_helmetPitch` |  |  |  | FORCED `0` @ `autoexec.cfg:1666` | `coop_mod/helmet.scr:679` (+2) |  |
-| `coop_helmetRoll` |  |  |  | FORCED `0` @ `autoexec.cfg:1668` | `coop_mod/helmet.scr:681` (+2) |  |
-| `coop_helmetScale` |  |  |  | FORCED `1` @ `autoexec.cfg:1669` |  |  |
-| `coop_helmetX` |  |  |  | FORCED `0` @ `autoexec.cfg:1663` | `coop_mod/helmet.scr:667` (+2) |  |
-| `coop_helmetY` |  |  |  | FORCED `0` @ `autoexec.cfg:1664` | `coop_mod/helmet.scr:668` (+2) |  |
-| `coop_helmetYaw` |  |  |  | FORCED `0` @ `autoexec.cfg:1667` | `coop_mod/helmet.scr:680` (+2) |  |
-| `coop_helmetZ` |  |  |  | FORCED `6` @ `autoexec.cfg:1665` | `coop_mod/helmet.scr:669` (+2) |  |
+| `coop_helmetDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:1694` | `coop_mod/helmet.scr:200` |  |
+| `coop_helmetPitch` |  |  |  | FORCED `0` @ `autoexec.cfg:1667` | `coop_mod/helmet.scr:679` (+2) |  |
+| `coop_helmetRoll` |  |  |  | FORCED `0` @ `autoexec.cfg:1669` | `coop_mod/helmet.scr:681` (+2) |  |
+| `coop_helmetScale` |  |  |  | FORCED `1` @ `autoexec.cfg:1670` |  |  |
+| `coop_helmetX` |  |  |  | FORCED `0` @ `autoexec.cfg:1664` | `coop_mod/helmet.scr:667` (+2) |  |
+| `coop_helmetY` |  |  |  | FORCED `0` @ `autoexec.cfg:1665` | `coop_mod/helmet.scr:668` (+2) |  |
+| `coop_helmetYaw` |  |  |  | FORCED `0` @ `autoexec.cfg:1668` | `coop_mod/helmet.scr:680` (+2) |  |
+| `coop_helmetZ` |  |  |  | FORCED `6` @ `autoexec.cfg:1666` | `coop_mod/helmet.scr:669` (+2) |  |
 | `coop_helmtest` |  |  |  | other `1` @ `coop_mod/cfg/helmtest.cfg:2` | `coop_mod/main.scr:219` |  |
 | `coop_hideObjCards` | `0` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_keys.cpp:1039` | DEFAULT `0` @ `coop_defaults.cfg:159`<br>other `0` @ `coop_mod/cfg/coop_fielddefaults.cfg:16`<br>other `0` @ `coop_mod/cfg/coop_wr_gameplaydefaults.cfg:22` |  | `ui/coop_settings.urc` (+1) |
 | `coop_hints` | `1` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:115` |  |  |  |
@@ -1280,8 +1298,8 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_holdoutCooldown` |  |  |  |  | `coop_mod/holdout.scr:339` |  |
 | `coop_holdoutRamp` |  |  |  |  | `coop_mod/holdout.scr:49` (+2) |  |
 | `coop_holdoutWaves` |  |  |  |  | `coop_mod/holdout.scr:46` (+3) |  |
-| `coop_holdPush` |  |  |  | FORCED `1` @ `autoexec.cfg:785` | `coop_mod/coop_counter.scr:266` (+2) |  |
-| `coop_holdReach` |  |  |  | FORCED `1` @ `autoexec.cfg:786` | `coop_mod/coop_counter.scr:627` |  |
+| `coop_holdPush` |  |  |  | FORCED `1` @ `autoexec.cfg:786` | `coop_mod/coop_counter.scr:266` (+2) |  |
+| `coop_holdReach` |  |  |  | FORCED `1` @ `autoexec.cfg:787` | `coop_mod/coop_counter.scr:627` |  |
 | `coop_holsterHold` | `1` | `0` | `fgame/actor.cpp:12385` |  |  |  |
 | `coop_hsCue` | `0` | `0` | `cgame/cg_view.c:9206` |  |  |  |
 | `coop_hstest` | `0` | `0` | `fgame/weaputils.cpp:2176` |  |  |  |
@@ -1296,12 +1314,12 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_immobileDeathState` | `1` | `0` | `fgame/player.cpp:7196` |  |  |  |
 | `coop_impactSnap` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:939` | DEFAULT `1` @ `coop_defaults.cfg:651` |  |  |
 | `coop_impactSnapDist` | `200` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:940` | DEFAULT `200` @ `coop_defaults.cfg:652` |  |  |
-| `coop_injuryCough` |  |  |  | FORCED `1` @ `autoexec.cfg:1304` | `coop_mod/tinnitus.scr:183` (+1) |  |
-| `coop_injuryCoughInterval` |  |  |  | FORCED `10` @ `autoexec.cfg:1305` | `coop_mod/tinnitus.scr:208` |  |
+| `coop_injuryCough` |  |  |  | FORCED `1` @ `autoexec.cfg:1305` | `coop_mod/tinnitus.scr:190` (+1) |  |
+| `coop_injuryCoughInterval` |  |  |  | FORCED `10` @ `autoexec.cfg:1306` | `coop_mod/tinnitus.scr:215` |  |
 | `coop_injuryShake` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4393` |  |  |  |
 | `coop_injuryShakeAds` | `1.15` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4394` |  |  |  |
-| `coop_injuryStart` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8314` | FORCED `0.5` @ `autoexec.cfg:624` |  |  |
-| `coop_injurySway` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8313` | FORCED `1.0` @ `autoexec.cfg:623` |  |  |
+| `coop_injuryStart` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8314` | FORCED `0.5` @ `autoexec.cfg:625` |  |  |
+| `coop_injurySway` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8313` | FORCED `1.0` @ `autoexec.cfg:624` |  |  |
 | `coop_inspectBodyTurn` | `12` | `0` | `cgame/cg_view.c:4158` |  |  |  |
 | `coop_inspectBothSides` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4036` |  |  |  |
 | `coop_inspectCentre` | `6.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3971` |  |  |  |
@@ -1377,9 +1395,9 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_lobbyCamX` | `-5347` | `0` | `cgame/cg_consolecmds.c:508` | other `(empty)` @ `coop_mod/cfg/lobby_camreset.cfg:4` | `coop_mod/lobby.scr:205` |  |
 | `coop_lobbyCamY` | `-100` | `0` | `cgame/cg_consolecmds.c:509` | other `(empty)` @ `coop_mod/cfg/lobby_camreset.cfg:5` | `coop_mod/lobby.scr:207` |  |
 | `coop_lobbyCamZ` | `-205` | `0` | `cgame/cg_consolecmds.c:510` | other `(empty)` @ `coop_mod/cfg/lobby_camreset.cfg:6` | `coop_mod/lobby.scr:209` |  |
-| `coop_lobbyClickUI` |  |  |  | FORCED `1` @ `autoexec.cfg:656` | `coop_mod/lobbyui.scr:20` |  |
+| `coop_lobbyClickUI` |  |  |  | FORCED `1` @ `autoexec.cfg:657` | `coop_mod/lobbyui.scr:20` |  |
 | `coop_lobbyCountdown` |  |  |  |  | `coop_mod/lobby.scr:664` |  |
-| `coop_lobbyCursorSens` | `0.03` | `0` | `fgame/player.cpp:19995` | FORCED `0.03` @ `autoexec.cfg:657` |  |  |
+| `coop_lobbyCursorSens` | `0.03` | `0` | `fgame/player.cpp:19995` | FORCED `0.03` @ `autoexec.cfg:658` |  |  |
 | `coop_lobbyFeetDrop` |  |  |  |  | `coop_mod/lobby.scr:382` |  |
 | `coop_lobbyFresh` |  |  |  | other `1` @ `coop_mod/cfg/mission_start.cfg:6` | `coop_mod/main.scr:2168` (+1) |  |
 | `coop_lobbyLookX` | `-5347` | `0` | `cgame/cg_consolecmds.c:513` | other `(empty)` @ `coop_mod/cfg/lobby_camreset.cfg:7` | `coop_mod/lobby.scr:215` |  |
@@ -3737,7 +3755,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_magRestFlat` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:726` |  |  |  |
 | `coop_mapcmd` |  |  |  | other `(empty)` @ `ui/coop_start/disableInfo.cfg:3` |  | `ui/coop_start.urc` (+1) |
 | `coop_mapGrade` |  | `0` | `cgame/cg_main.c:874` (+1) |  |  |  |
-| `coop_maptest` | `0` | `0` | `fgame/g_utils.cpp:2119` (+1) | FORCED `0` @ `autoexec.cfg:1485`<br>other `1` @ `coop_mod/cfg/maptest_2player.cfg:13`<br>other `2` @ `coop_mod/cfg/maptest_m5l3_start.cfg:11`<br>(+6 more) | `coop_mod/alarm.scr:39` (+41) |  |
+| `coop_maptest` | `0` | `0` | `fgame/g_utils.cpp:2119` (+1) | FORCED `0` @ `autoexec.cfg:1486`<br>other `1` @ `coop_mod/cfg/maptest_2player.cfg:13`<br>other `2` @ `coop_mod/cfg/maptest_m5l3_start.cfg:11`<br>(+6 more) | `coop_mod/alarm.scr:39` (+41) |  |
 | `coop_maptest_batch` |  |  |  | other `999` @ `coop_mod/cfg/maptest_2player.cfg:15` | `coop_mod/maptest.scr:142` |  |
 | `coop_maptest_dwell` |  |  |  | other `300` @ `coop_mod/cfg/maptest_2player.cfg:14`<br>other `600` @ `coop_mod/cfg/maptest_m5l3_start.cfg:13`<br>other `300` @ `coop_mod/cfg/maptest_phase2_start.cfg:7`<br>(+4 more) | `coop_mod/maptest.scr:121` |  |
 | `coop_maptest_dwell_wpt` |  |  |  | other `8` @ `coop_mod/cfg/maptest_phase2_start.cfg:9`<br>other `3` @ `coop_mod/cfg/maptest_start.cfg:16`<br>other `8` @ `coop_mod/cfg/maptest_start_sh.cfg:21` | `coop_mod/maptest_phase2.scr:156` |  |
@@ -3747,13 +3765,13 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_maptest_waypoints` |  |  |  | other `20` @ `coop_mod/cfg/maptest_phase2_start.cfg:8`<br>other `20` @ `coop_mod/cfg/maptest_start.cfg:13`<br>other `20` @ `coop_mod/cfg/maptest_start_sh.cfg:20` | `coop_mod/maptest_phase2.scr:153` |  |
 | `coop_medals` |  |  |  |  | `coop_mod/medals.scr:28` (+2) |  |
 | `coop_medkitView` | `0` | `0` | `cgame/cg_view.c:3616` |  |  |  |
-| `coop_mg42AiAccuracyScale` |  |  |  | FORCED `1` @ `autoexec.cfg:1676` | `global/mg42_active.scr:530` |  |
+| `coop_mg42AiAccuracyScale` |  |  |  | FORCED `1` @ `autoexec.cfg:1677` | `global/mg42_active.scr:530` |  |
 | `coop_mg42AiAimOff` | `100` | `0` | `fgame/weapturret.cpp:1745` | DEFAULT `100` @ `coop_defaults.cfg:450` |  |  |
 | `coop_mg42AiBurst` | `1` | `0` | `fgame/weapturret.cpp:1765` |  |  |  |
 | `coop_mg42AiDamage` | `40` | `0` | `fgame/weapturret.cpp:1696` | DEFAULT `40` @ `coop_defaults.cfg:457` |  |  |
 | `coop_mg42AiOverheat` | `1` | `0` | `fgame/weapturret.cpp:1775` |  |  |  |
 | `coop_mg42AiRangeMult` |  |  |  | DEFAULT `3.5` @ `coop_defaults.cfg:455` | `global/mg42_active.scr:542` |  |
-| `coop_mg42AiSpread` | `180` | `0` | `fgame/weapturret.cpp:1723` | FORCED `300` @ `autoexec.cfg:1731`<br>DEFAULT `300` @ `coop_defaults.cfg:456` |  |  |
+| `coop_mg42AiSpread` | `180` | `0` | `fgame/weapturret.cpp:1723` | FORCED `300` @ `autoexec.cfg:1732`<br>DEFAULT `300` @ `coop_defaults.cfg:456` |  |  |
 | `coop_mg_co_lobby1` |  |  |  | other `1.00 1.03 0.95 -0.01` @ `coop_mod/cfg/mapgrade.cfg:65` |  |  |
 | `coop_mg_co_lobby2` |  |  |  | other `1.00 1.05 0.80 -0.12` @ `coop_mod/cfg/mapgrade.cfg:66` |  |  |
 | `coop_mg_co_lobby3` |  |  |  | other `1.00 1.05 0.80 -0.12` @ `coop_mod/cfg/mapgrade.cfg:67` |  |  |
@@ -3832,8 +3850,8 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_mgnestPitch` |  |  |  | DEFAULT `60` @ `coop_defaults.cfg:439` | `coop_mod/bunker.scr:576` |  |
 | `coop_mgStay` | `1` | `0` | `fgame/actor_machinegunner.cpp:41` (+1) | DEFAULT `1` @ `coop_defaults.cfg:437` |  |  |
 | `coop_missionItemDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:25` | `coop_mod/itemhandler.scr:2185` (+2) |  |
-| `coop_modVersion` |  | `0` | `client/cl_ui.cpp:2000` | other `v1.10.93` @ `ui/coop_version.cfg:4` |  | `ui/main.urc` |
-| `coop_moraleEnable` |  |  |  | FORCED `1` @ `autoexec.cfg:744` | `coop_mod/main.scr:351` (+1) |  |
+| `coop_modVersion` |  | `0` | `client/cl_ui.cpp:2000` | other `v1.10.94` @ `ui/coop_version.cfg:4` |  | `ui/main.urc` |
+| `coop_moraleEnable` |  |  |  | FORCED `1` @ `autoexec.cfg:745` | `coop_mod/main.scr:351` (+1) |  |
 | `coop_moraleFrac` |  |  |  |  | `coop_mod/morale.scr:31` |  |
 | `coop_mortar` |  |  |  |  | `coop_mod/mortar.scr:61` |  |
 | `coop_mortarDebug` |  |  |  |  | `coop_mod/mortar.scr:46` |  |
@@ -4251,7 +4269,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_mpx_XfmW` |  |  |  | other `0 8.372 1.355 1.12 0 27…` @ `ui/coop_mpx_armory/c03.cfg:2`<br>other `0 14.171 -4.22 1.117 0…` @ `ui/coop_mpx_armory/c04.cfg:2`<br>other `0 9.677 -0.351 1.085 0…` @ `ui/coop_mpx_armory/c07.cfg:2`<br>(+67 more) |  |  |
 | `coop_muffle` | `0` | `0` | `client/snd_dma_new.cpp:120` (+2) |  |  |  |
 | `coop_musicFiller` |  |  |  |  | `coop_mod/flmusic.scr:128` (+1) |  |
-| `coop_muzzleLight` | `160` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:613` | FORCED `160` @ `autoexec.cfg:1236` |  |  |
+| `coop_muzzleLight` | `160` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:613` | FORCED `160` @ `autoexec.cfg:1237` |  |  |
 | `coop_nadeThrowMin` | `420` | `CVAR_ARCHIVE` | `fgame/player.cpp:17416` |  |  |  |
 | `coop_nadeThrowSpeed` | `900` | `CVAR_ARCHIVE` | `fgame/player.cpp:17415` |  |  |  |
 | `coop_nadeThrowUp` | `9` | `CVAR_ARCHIVE` | `fgame/player.cpp:17417` |  |  |  |
@@ -4262,9 +4280,9 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_nebelHt` |  |  |  |  | `coop_mod/m3l3_nebel.scr:561` |  |
 | `coop_nebelMgSpread` |  |  |  |  | `coop_mod/m3l3_nebel.scr:169` (+2) |  |
 | `coop_nebelPlayers` |  |  |  |  | `coop_mod/m3l3_nebel.scr:30` |  |
-| `coop_netFixArm` |  |  |  | FORCED `seta coop_netFixStep vs…` @ `autoexec.cfg:1148` |  |  |
-| `coop_netFixDo` |  |  |  | FORCED `seta rate 60000; seta c…` @ `autoexec.cfg:1149` |  |  |
-| `coop_netFixNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1147` |  |  |
+| `coop_netFixArm` |  |  |  | FORCED `seta coop_netFixStep vs…` @ `autoexec.cfg:1149` |  |  |
+| `coop_netFixDo` |  |  |  | FORCED `seta rate 60000; seta c…` @ `autoexec.cfg:1150` |  |  |
+| `coop_netFixNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1148` |  |  |
 | `coop_netFixStep` |  |  |  | DEFAULT `vstr coop_netFixDo` @ `coop_defaults.cfg:46` |  |  |
 | `coop_noPlayerClip` | `0` | `0` | `fgame/player.cpp:4329` | FORCED `0` @ `autoexec.cfg:452` |  |  |
 | `coop_nullclosest` |  |  |  |  | `coop_mod/coop_selftest_scaling.scr:82` |  |
@@ -4324,21 +4342,21 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_o8d` |  |  |  | other `1";` @ `ui/coop_objectives/obj_8active.cfg:4`<br>other `1";` @ `ui/coop_objectives/obj_8complete.cfg:4`<br>other `1";` @ `ui/coop_objectives/obj_8current.cfg:4`<br>(+2 more) |  | `ui/coop_objectives.urc` |
 | `coop_o8s` |  |  |  | other `0";` @ `ui/coop_objectives/obj_8active.cfg:7`<br>other `1";` @ `ui/coop_objectives/obj_8complete.cfg:7`<br>other `0";` @ `ui/coop_objectives/obj_8hidden.cfg:10`<br>(+1 more) |  | `ui/coop_objectives.urc` |
 | `coop_o8w` |  |  |  | other `0";` @ `ui/coop_objectives/obj_8active.cfg:17`<br>other `0";` @ `ui/coop_objectives/obj_8clearb.cfg:3`<br>other `0";` @ `ui/coop_objectives/obj_8complete.cfg:18`<br>(+3 more) |  | `ui/coop_objectives.urc` |
-| `coop_obj` |  |  |  | FORCED `exec ui/coop_objectives…` @ `autoexec.cfg:1429`<br>other `exec ui/coop_objectives…` @ `ui/coop_objectives/obj_add.cfg:2`<br>other `exec ui/coop_objectives…` @ `ui/coop_objectives/obj_rem.cfg:3`<br>(+1 more) |  |  |
+| `coop_obj` |  |  |  | FORCED `exec ui/coop_objectives…` @ `autoexec.cfg:1430`<br>other `exec ui/coop_objectives…` @ `ui/coop_objectives/obj_add.cfg:2`<br>other `exec ui/coop_objectives…` @ `ui/coop_objectives/obj_rem.cfg:3`<br>(+1 more) |  |  |
 | `coop_objKey` |  | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_keys.cpp:1035` |  |  |  |
 | `coop_objOpen` | `0` | `0` | `cgame/cg_drawtools.cpp:2459` | other `1";` @ `ui/coop_objectives/obj_add.cfg:4`<br>other `0";` @ `ui/coop_objectives/obj_rem.cfg:5`<br>other `0";` @ `ui/coop_objectives/obj_reset.cfg:26` |  |  |
-| `coop_objPanel` |  |  |  | FORCED `0` @ `autoexec.cfg:1434` | `coop_mod/coop_selftest_objectives.scr:27` (+6) |  |
+| `coop_objPanel` |  |  |  | FORCED `0` @ `autoexec.cfg:1435` | `coop_mod/coop_selftest_objectives.scr:27` (+6) |  |
 | `coop_objToast` |  |  |  |  | `coop_mod/objectives.scr:69` |  |
 | `coop_objToastDbg` |  |  |  |  | `coop_mod/objectives.scr:72` (+2) |  |
 | `coop_objToastTime` |  |  |  |  | `coop_mod/objectives.scr:139` |  |
-| `coop_objx` |  |  |  | FORCED `1` @ `autoexec.cfg:793` | `coop_mod/objx.scr:72` (+1) |  |
+| `coop_objx` |  |  |  | FORCED `1` @ `autoexec.cfg:794` | `coop_mod/objx.scr:72` (+1) |  |
 | `coop_objxCallGap` |  |  |  |  | `coop_mod/objx.scr:853` (+2) |  |
-| `coop_objxDebug` |  |  |  | FORCED `1` @ `autoexec.cfg:797` | `coop_mod/objx.scr:34` (+2) |  |
-| `coop_objxFailsafe` |  |  |  | FORCED `150` @ `autoexec.cfg:794` | `coop_mod/objx.scr:304` (+1) |  |
-| `coop_objxFuse` |  |  |  | FORCED `8` @ `autoexec.cfg:796` | `coop_mod/objx2.scr:529` (+1) |  |
+| `coop_objxDebug` |  |  |  | FORCED `1` @ `autoexec.cfg:798` | `coop_mod/objx.scr:34` (+2) |  |
+| `coop_objxFailsafe` |  |  |  | FORCED `150` @ `autoexec.cfg:795` | `coop_mod/objx.scr:304` (+1) |  |
+| `coop_objxFuse` |  |  |  | FORCED `8` @ `autoexec.cfg:797` | `coop_mod/objx2.scr:529` (+1) |  |
 | `coop_objxHoldSecs` |  |  |  |  | `coop_mod/objx.scr:497` |  |
 | `coop_objxPropLog` |  |  |  |  | `coop_mod/objx.scr:349` |  |
-| `coop_objxWaveGap` |  |  |  | FORCED `30` @ `autoexec.cfg:795` | `coop_mod/objx.scr:501` (+2) |  |
+| `coop_objxWaveGap` |  |  |  | FORCED `30` @ `autoexec.cfg:796` | `coop_mod/objx.scr:501` (+2) |  |
 | `coop_officerAccPct` |  |  |  |  | `coop_mod/officer.scr:2243` |  |
 | `coop_officerBasePc` |  |  |  |  | `coop_mod/officer.scr:2145` (+2) |  |
 | `coop_officerBattalionPer` |  |  |  |  | `coop_mod/director.scr:199` (+1) |  |
@@ -4357,7 +4375,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_painTiers` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:330` (+1) |  |  |  |
 | `coop_paraDebug` |  |  |  |  | `coop_mod/parasquad.scr:76` (+1) |  |
 | `coop_paraGreaseChance` |  |  |  | DEFAULT `50` @ `coop_defaults.cfg:66` | `coop_mod/paradrop.scr:446` |  |
-| `coop_paraMgTripod` |  |  |  |  | `coop_mod/parasquad.scr:1856` |  |
+| `coop_paraMgTripod` |  |  |  |  | `coop_mod/parasquad.scr:1858` |  |
 | `coop_paraShootdownChance` |  |  |  | DEFAULT `7` @ `coop_defaults.cfg:64` | `coop_mod/paradrop.scr:86` |  |
 | `coop_pbC` |  |  |  |  |  | `ui/coop_pb.urc` |
 | `coop_pbF` |  |  |  |  |  | `ui/coop_pb.urc` |
@@ -4481,7 +4499,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_pinCount` | `va("%d/%d", initCount, COOP_PIN_MAX)` | `0` | `client/cl_main.cpp:4288` | other `0/5` @ `ui/coop_sr_pinreset.cfg:467` |  | `ui/coop_sr.urc` |
 | `coop_pinResult` |  | `0` | `client/cl_main.cpp:4290` |  |  |  |
 | `coop_playerBloodTrail` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:20536` | FORCED `1` @ `autoexec.cfg:512` |  |  |
-| `coop_playerRifleSpread` | `0.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2784` | FORCED `0.5` @ `autoexec.cfg:864` |  |  |
+| `coop_playerRifleSpread` | `0.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2784` | FORCED `0.5` @ `autoexec.cfg:865` |  |  |
 | `coop_prevMap` |  |  |  |  | `coop_mod/server.scr:17` |  |
 | `coop_prevMapList` |  |  |  |  | `coop_mod/lobby.scr:781` (+6) |  |
 | `coop_probe` |  |  |  | DEFAULT `0` @ `coop_defaults.cfg:694` | `coop_mod/probe.scr:89` (+5) |  |
@@ -4574,7 +4592,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_qdrawSticky` | `0` | `0` | `cgame/cg_qdrawmotion.c:607` (+1) | DEFAULT `0` @ `coop_defaults.cfg:757` |  |  |
 | `coop_qdrawVDbg` | `0` | `0` | `cgame/cg_modelanim.c:1524` |  |  |  |
 | `coop_quickNade` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17469` (+1) |  |  |  |
-| `coop_quickNadeCook` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17526` | FORCED `1` @ `autoexec.cfg:1845` |  |  |
+| `coop_quickNadeCook` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17526` | FORCED `1` @ `autoexec.cfg:1846` |  |  |
 | `coop_quickNadeInstant` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17507` |  |  |  |
 | `coop_quickNadeReturn` | `0.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:17567` |  |  |  |
 | `coop_ragdoll` | `1` | `CVAR_ARCHIVE` | `cgame/cg_ragdoll.c:387` | DEFAULT `1` @ `coop_defaults.cfg:585`<br>other `1` @ `coop_mod/cfg/coop_fielddefaults.cfg:9`<br>other `1` @ `coop_mod/cfg/coop_wr_gameplaydefaults.cfg:7` |  | `ui/coop_settings.urc` (+1) |
@@ -4606,50 +4624,50 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_rainBrushRoof` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:108` |  |  |  |
 | `coop_rainByTime` | `1` | `0` | `cgame/cg_nature.cpp:361` |  |  |  |
 | `coop_rainEndGate` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:623` |  |  |  |
-| `coop_rainLength` |  |  |  | FORCED `80` @ `autoexec.cfg:1543` |  |  |
+| `coop_rainLength` |  |  |  | FORCED `80` @ `autoexec.cfg:1544` |  |  |
 | `coop_rainNearCull` | `36` | `0` | `cgame/cg_nature.cpp:390` |  |  |  |
 | `coop_rainRefFps` | `125` | `0` | `cgame/cg_nature.cpp:362` |  |  |  |
 | `coop_rainSeed` | `1` | `0` | `cgame/cg_nature.cpp:335` |  |  |  |
 | `coop_rainSeeOut` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:473` |  |  |  |
 | `coop_rainSkyStrict` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:109` (+2) |  |  |  |
-| `coop_rainSlant` |  |  |  | FORCED `80` @ `autoexec.cfg:1542` |  |  |
-| `coop_rainSpeed` |  |  |  | FORCED `2048` @ `autoexec.cfg:1540` |  |  |
-| `coop_rainSpeedVary` |  |  |  | FORCED `400` @ `autoexec.cfg:1541` |  |  |
-| `coop_rainVolume` |  |  |  | FORCED `0.85` @ `autoexec.cfg:1556` |  |  |
-| `coop_rainWidth` |  |  |  | FORCED `1` @ `autoexec.cfg:1544` |  |  |
+| `coop_rainSlant` |  |  |  | FORCED `80` @ `autoexec.cfg:1543` |  |  |
+| `coop_rainSpeed` |  |  |  | FORCED `2048` @ `autoexec.cfg:1541` |  |  |
+| `coop_rainSpeedVary` |  |  |  | FORCED `400` @ `autoexec.cfg:1542` |  |  |
+| `coop_rainVolume` |  |  |  | FORCED `0.85` @ `autoexec.cfg:1557` |  |  |
+| `coop_rainWidth` |  |  |  | FORCED `1` @ `autoexec.cfg:1545` |  |  |
 | `coop_readyUp` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:18794` |  |  |  |
 | `coop_reboot` |  |  |  |  | `coop_mod/server.scr:222` |  |
 | `coop_recoilPerGun` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2861` |  |  |  |
 | `coop_recoilRecover` | `0.85` | `CVAR_ARCHIVE` | `fgame/player.cpp:15618` |  |  |  |
 | `coop_recoilScale` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2862` |  |  |  |
-| `coop_reinfDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:769` | `coop_mod/reinf.scr:227` (+5) |  |
+| `coop_reinfDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:770` | `coop_mod/reinf.scr:227` (+5) |  |
 | `coop_reinfDmgLog` |  |  |  |  | `coop_mod/officer.scr:2025` (+1) |  |
-| `coop_reinfEntry` |  |  |  | FORCED `1` @ `autoexec.cfg:768` | `coop_mod/alarm.scr:327` (+2) |  |
-| `coop_reinfIdle` |  |  |  | FORCED `1` @ `autoexec.cfg:823` | `coop_mod/officer.scr:1470` (+2) |  |
-| `coop_reinfIdleSecs` |  |  |  | FORCED `9` @ `autoexec.cfg:824` | `coop_mod/reinf.scr:633` (+1) |  |
-| `coop_reinfLayers` |  |  |  | FORCED `1` @ `autoexec.cfg:767` | `coop_mod/officer.scr:817` (+1) |  |
-| `coop_reinfMg` |  |  |  | FORCED `1` @ `autoexec.cfg:831` | `coop_mod/alarm.scr:339` (+2) |  |
-| `coop_reinfMgAim` |  |  |  | FORCED `1` @ `autoexec.cfg:833` | `coop_mod/parasquad.scr:2444` (+1) |  |
-| `coop_reinfMgBurstMax` |  |  |  | FORCED `1.1` @ `autoexec.cfg:839` |  |  |
-| `coop_reinfMgBurstMin` |  |  |  | FORCED `0.6` @ `autoexec.cfg:838` |  |  |
-| `coop_reinfMgChance` |  |  |  | FORCED `50` @ `autoexec.cfg:832` |  |  |
-| `coop_reinfMgDps1` |  |  |  | FORCED `50` @ `autoexec.cfg:842` |  |  |
-| `coop_reinfMgDpsMax` |  |  |  | FORCED `95` @ `autoexec.cfg:844` |  |  |
-| `coop_reinfMgDpsPer` |  |  |  | FORCED `15` @ `autoexec.cfg:843` |  |  |
-| `coop_reinfMgFullRate` |  |  |  | FORCED `210` @ `autoexec.cfg:845` |  |  |
-| `coop_reinfMgHp` |  |  |  | FORCED `140` @ `autoexec.cfg:847` |  |  |
-| `coop_reinfMgLead` |  |  |  | FORCED `0.25` @ `autoexec.cfg:836` |  |  |
-| `coop_reinfMgPause` |  |  |  | FORCED `0.9` @ `autoexec.cfg:840` |  |  |
-| `coop_reinfMgSettle` |  |  |  | FORCED `0.7` @ `autoexec.cfg:837` |  |  |
-| `coop_reinfMgSetup` |  |  |  | FORCED `2` @ `autoexec.cfg:846` |  |  |
-| `coop_reinfMgSpotter` |  |  |  | FORCED `1` @ `autoexec.cfg:834` | `coop_mod/reinf_mg.scr:172` |  |
-| `coop_reinfMgSpread` |  |  |  | FORCED `70` @ `autoexec.cfg:835` |  |  |
-| `coop_reinfRadio` |  |  |  | FORCED `1` @ `autoexec.cfg:819` | `coop_mod/reinf.scr:433` (+1) |  |
-| `coop_reinfRadioGap` |  |  |  | FORCED `50` @ `autoexec.cfg:820` | `coop_mod/reinf.scr:437` |  |
-| `coop_reinfRadioLive` |  |  |  | FORCED `8` @ `autoexec.cfg:822` | `coop_mod/reinf.scr:443` (+1) |  |
-| `coop_reinfRadioMax` |  |  |  | FORCED `10` @ `autoexec.cfg:821` | `coop_mod/reinf.scr:441` (+1) |  |
+| `coop_reinfEntry` |  |  |  | FORCED `1` @ `autoexec.cfg:769` | `coop_mod/alarm.scr:327` (+2) |  |
+| `coop_reinfIdle` |  |  |  | FORCED `1` @ `autoexec.cfg:824` | `coop_mod/officer.scr:1470` (+2) |  |
+| `coop_reinfIdleSecs` |  |  |  | FORCED `9` @ `autoexec.cfg:825` | `coop_mod/reinf.scr:633` (+1) |  |
+| `coop_reinfLayers` |  |  |  | FORCED `1` @ `autoexec.cfg:768` | `coop_mod/officer.scr:817` (+1) |  |
+| `coop_reinfMg` |  |  |  | FORCED `1` @ `autoexec.cfg:832` | `coop_mod/alarm.scr:339` (+2) |  |
+| `coop_reinfMgAim` |  |  |  | FORCED `1` @ `autoexec.cfg:834` | `coop_mod/parasquad.scr:2446` (+1) |  |
+| `coop_reinfMgBurstMax` |  |  |  | FORCED `1.1` @ `autoexec.cfg:840` |  |  |
+| `coop_reinfMgBurstMin` |  |  |  | FORCED `0.6` @ `autoexec.cfg:839` |  |  |
+| `coop_reinfMgChance` |  |  |  | FORCED `50` @ `autoexec.cfg:833` |  |  |
+| `coop_reinfMgDps1` |  |  |  | FORCED `50` @ `autoexec.cfg:843` |  |  |
+| `coop_reinfMgDpsMax` |  |  |  | FORCED `95` @ `autoexec.cfg:845` |  |  |
+| `coop_reinfMgDpsPer` |  |  |  | FORCED `15` @ `autoexec.cfg:844` |  |  |
+| `coop_reinfMgFullRate` |  |  |  | FORCED `210` @ `autoexec.cfg:846` |  |  |
+| `coop_reinfMgHp` |  |  |  | FORCED `140` @ `autoexec.cfg:848` |  |  |
+| `coop_reinfMgLead` |  |  |  | FORCED `0.25` @ `autoexec.cfg:837` |  |  |
+| `coop_reinfMgPause` |  |  |  | FORCED `0.9` @ `autoexec.cfg:841` |  |  |
+| `coop_reinfMgSettle` |  |  |  | FORCED `0.7` @ `autoexec.cfg:838` |  |  |
+| `coop_reinfMgSetup` |  |  |  | FORCED `2` @ `autoexec.cfg:847` |  |  |
+| `coop_reinfMgSpotter` |  |  |  | FORCED `1` @ `autoexec.cfg:835` | `coop_mod/reinf_mg.scr:172` |  |
+| `coop_reinfMgSpread` |  |  |  | FORCED `70` @ `autoexec.cfg:836` |  |  |
+| `coop_reinfRadio` |  |  |  | FORCED `1` @ `autoexec.cfg:820` | `coop_mod/reinf.scr:433` (+1) |  |
+| `coop_reinfRadioGap` |  |  |  | FORCED `50` @ `autoexec.cfg:821` | `coop_mod/reinf.scr:437` |  |
+| `coop_reinfRadioLive` |  |  |  | FORCED `8` @ `autoexec.cfg:823` | `coop_mod/reinf.scr:443` (+1) |  |
+| `coop_reinfRadioMax` |  |  |  | FORCED `10` @ `autoexec.cfg:822` | `coop_mod/reinf.scr:441` (+1) |  |
 | `coop_reinfRoute` |  |  |  |  | `coop_mod/officer.scr:1909` |  |
-| `coop_reinfSmart` |  |  |  | FORCED `1` @ `autoexec.cfg:766` | `coop_mod/alarm.scr:327` (+14) |  |
+| `coop_reinfSmart` |  |  |  | FORCED `1` @ `autoexec.cfg:767` | `coop_mod/alarm.scr:327` (+14) |  |
 | `coop_reloadDebug` | `0` | `0` | `cgame/cg_view.c:537` |  |  |  |
 | `coop_reloadHook` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5143` (+1) | DEFAULT `1` @ `coop_defaults.cfg:670` |  |  |
 | `coop_reloadRetime` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:535` | DEFAULT `1` @ `coop_defaults.cfg:668` |  |  |
@@ -4701,7 +4719,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_retreatChance` |  |  |  |  | `coop_mod/wounded.scr:181` |  |
 | `coop_retreatCooldown` |  |  |  |  | `coop_mod/wounded.scr:197` |  |
 | `coop_retreatDist` |  |  |  |  | `coop_mod/wounded.scr:201` |  |
-| `coop_retreatEnable` |  |  |  | FORCED `1` @ `autoexec.cfg:746` | `coop_mod/morale.scr:57` (+3) |  |
+| `coop_retreatEnable` |  |  |  | FORCED `1` @ `autoexec.cfg:747` | `coop_mod/morale.scr:57` (+3) |  |
 | `coop_retreatHpFrac` |  |  |  |  | `coop_mod/wounded.scr:168` |  |
 | `coop_retreatMax` |  |  |  |  | `coop_mod/wounded.scr:185` |  |
 | `coop_retreatReengage` |  |  |  |  | `coop_mod/wounded.scr:231` |  |
@@ -4718,19 +4736,19 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_sfxGo` |  |  |  |  | `coop_mod/finale_m2l3_def.scr:3490` (+1) |  |
 | `coop_sfxKind` |  |  |  |  | `coop_mod/finale_m2l3_def.scr:3498` |  |
 | `coop_sfxYaw` |  |  |  |  | `coop_mod/finale_m2l3_def.scr:3497` |  |
-| `coop_shadowAuto` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:799` | FORCED `1` @ `autoexec.cfg:1057` |  |  |
-| `coop_shadowAz` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:794` | FORCED `45` @ `autoexec.cfg:1058` |  |  |
-| `coop_shadowDir` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:793` | FORCED `1` @ `autoexec.cfg:1056` |  |  |
-| `coop_shadowEl` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:795` | FORCED `45` @ `autoexec.cfg:1059` |  |  |
-| `coop_shadowFixArm` |  |  |  | FORCED `seta coop_shadowFixStep…` @ `autoexec.cfg:1137` |  |  |
-| `coop_shadowFixDo` |  |  |  | FORCED `seta r_shadowCastFoliag…` @ `autoexec.cfg:1140` |  |  |
-| `coop_shadowFixNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1136` |  |  |
+| `coop_shadowAuto` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:799` | FORCED `1` @ `autoexec.cfg:1058` |  |  |
+| `coop_shadowAz` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:794` | FORCED `45` @ `autoexec.cfg:1059` |  |  |
+| `coop_shadowDir` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:793` | FORCED `1` @ `autoexec.cfg:1057` |  |  |
+| `coop_shadowEl` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:795` | FORCED `45` @ `autoexec.cfg:1060` |  |  |
+| `coop_shadowFixArm` |  |  |  | FORCED `seta coop_shadowFixStep…` @ `autoexec.cfg:1138` |  |  |
+| `coop_shadowFixDo` |  |  |  | FORCED `seta r_shadowCastFoliag…` @ `autoexec.cfg:1141` |  |  |
+| `coop_shadowFixNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1137` |  |  |
 | `coop_shadowFixStep` |  |  |  | DEFAULT `vstr coop_shadowFixDo` @ `coop_defaults.cfg:45` |  |  |
-| `coop_shadowLen` | `1.5` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:796` | FORCED `2` @ `autoexec.cfg:1060` |  |  |
+| `coop_shadowLen` | `1.5` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:796` | FORCED `2` @ `autoexec.cfg:1061` |  |  |
 | `coop_shadowStretchMax` | `3.0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:840` |  |  |  |
-| `coop_shadowUpArm` |  |  |  | FORCED `seta coop_shadowUpStep…` @ `autoexec.cfg:1126` |  |  |
-| `coop_shadowUpDo` |  |  |  | FORCED `seta r_shadowMapSize 20…` @ `autoexec.cfg:1127` |  |  |
-| `coop_shadowUpNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1125` |  |  |
+| `coop_shadowUpArm` |  |  |  | FORCED `seta coop_shadowUpStep…` @ `autoexec.cfg:1127` |  |  |
+| `coop_shadowUpDo` |  |  |  | FORCED `seta r_shadowMapSize 20…` @ `autoexec.cfg:1128` |  |  |
+| `coop_shadowUpNone` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1126` |  |  |
 | `coop_shadowUpStep` |  |  |  | DEFAULT `vstr coop_shadowUpDo` @ `coop_defaults.cfg:44` |  |  |
 | `coop_shake3p` | `1.7` | `CVAR_ARCHIVE` | `fgame/player.cpp:17156` |  |  |  |
 | `coop_shellPan` | `0` | `0` | `client/snd_openal_new.cpp:4066` |  |  |  |
@@ -4743,21 +4761,21 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_slideStamina` | `0.55` | `CVAR_ARCHIVE` | `fgame/player.cpp:18562` |  |  |  |
 | `coop_slideTime` | `0.75` | `CVAR_ARCHIVE` | `fgame/player.cpp:5088` (+1) |  |  |  |
 | `coop_slideToProne` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18576` |  |  |  |
-| `coop_smgPenetrate` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2746` | FORCED `1` @ `autoexec.cfg:1260` |  |  |
-| `coop_smgPenetrateChance` | `0.1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2748` | FORCED `0.1` @ `autoexec.cfg:1261` |  |  |
-| `coop_smgPenetratePower` | `8` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2749` | FORCED `8` @ `autoexec.cfg:1262` |  |  |
+| `coop_smgPenetrate` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2746` | FORCED `1` @ `autoexec.cfg:1261` |  |  |
+| `coop_smgPenetrateChance` | `0.1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2748` | FORCED `0.1` @ `autoexec.cfg:1262` |  |  |
+| `coop_smgPenetratePower` | `8` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2749` | FORCED `8` @ `autoexec.cfg:1263` |  |  |
 | `coop_smokeMarker` |  |  |  |  | `coop_mod/smokescreen.scr:75` |  |
 | `coop_smokeWhip` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:546` | DEFAULT `1` @ `coop_defaults.cfg:63`<br>other `1` @ `coop_mod/cfg/coop_fielddefaults.cfg:6`<br>other `1` @ `coop_mod/cfg/coop_wr_gameplaydefaults.cfg:5` |  | `ui/coop_settings.urc` (+1) |
-| `coop_smokeWhipImpact` | `0.12` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:554` | FORCED `0` @ `autoexec.cfg:884` |  |  |
-| `coop_smokeWhipMuzzle` | `0.15` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:547` | FORCED `0.1` @ `autoexec.cfg:880` |  |  |
+| `coop_smokeWhipImpact` | `0.12` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:554` | FORCED `0` @ `autoexec.cfg:885` |  |  |
+| `coop_smokeWhipMuzzle` | `0.15` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:547` | FORCED `0.1` @ `autoexec.cfg:881` |  |  |
 | `coop_sndstress` |  |  |  |  | `coop_mod/coop_selftest_engine.scr:47` (+1) |  |
 | `coop_sndstress_iters` |  |  |  |  | `coop_mod/coop_selftest_engine.scr:220` |  |
-| `coop_snowDensity` |  |  |  | FORCED `0.2` @ `autoexec.cfg:1528` |  |  |
-| `coop_snowLength` |  |  |  | FORCED `2` @ `autoexec.cfg:1551` |  |  |
-| `coop_snowSlant` |  |  |  | FORCED `14` @ `autoexec.cfg:1550` |  |  |
-| `coop_snowSpeed` |  |  |  | FORCED `110` @ `autoexec.cfg:1548` |  |  |
-| `coop_snowSpeedVary` |  |  |  | FORCED `40` @ `autoexec.cfg:1549` |  |  |
-| `coop_snowWidth` |  |  |  | FORCED `1.5` @ `autoexec.cfg:1552` |  |  |
+| `coop_snowDensity` |  |  |  | FORCED `0.2` @ `autoexec.cfg:1529` |  |  |
+| `coop_snowLength` |  |  |  | FORCED `2` @ `autoexec.cfg:1552` |  |  |
+| `coop_snowSlant` |  |  |  | FORCED `14` @ `autoexec.cfg:1551` |  |  |
+| `coop_snowSpeed` |  |  |  | FORCED `110` @ `autoexec.cfg:1549` |  |  |
+| `coop_snowSpeedVary` |  |  |  | FORCED `40` @ `autoexec.cfg:1550` |  |  |
+| `coop_snowWidth` |  |  |  | FORCED `1.5` @ `autoexec.cfg:1553` |  |  |
 | `coop_so1` |  |  |  | other `;` @ `ui/coop_objectives/obj_setup.cfg:48` |  | `ui/coop_objectives.urc` |
 | `coop_so1a` |  |  |  | other `0";` @ `ui/coop_objectives/obj_setup.cfg:54` |  | `ui/coop_objectives.urc` |
 | `coop_so1d` |  |  |  | other `0";` @ `ui/coop_objectives/obj_setup.cfg:50` |  | `ui/coop_objectives.urc` |
@@ -4796,19 +4814,21 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_sprintRegen` | `0.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4836` (+1) | FORCED `1.0` @ `autoexec.cfg:368` |  |  |
 | `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4835` (+4) | FORCED `30` @ `autoexec.cfg:367` |  |  |
 | `coop_sprintToFire` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3752` |  |  |  |
-| `coop_sqAtkTime` |  |  |  |  | `coop_mod/squadcmd.scr:1628` |  |
-| `coop_sqCoverLog` |  |  |  |  | `coop_mod/squadcmd.scr:119` |  |
-| `coop_sqDebug` |  |  |  |  | `coop_mod/squadcmd.scr:687` (+2) |  |
-| `coop_sqEngine` |  |  |  |  | `coop_mod/eatactic.scr:38` (+2) |  |
-| `coop_sqFireLog` |  |  |  |  | `coop_mod/squadcmd.scr:821` |  |
-| `coop_sqFireTest` |  |  |  |  | `coop_mod/squadcmd.scr:72` |  |
+| `coop_sqAtkTime` |  |  |  |  | `coop_mod/squadcmd.scr:1838` |  |
+| `coop_sqCoverLog` |  |  |  |  | `coop_mod/squadcmd.scr:131` |  |
+| `coop_sqDebug` |  |  |  |  | `coop_mod/squadcmd.scr:890` (+2) |  |
+| `coop_sqEngine` |  |  |  |  | `coop_mod/eatactic.scr:38` (+3) |  |
+| `coop_sqFireLog` |  |  |  |  | `coop_mod/squadcmd.scr:1031` |  |
+| `coop_sqFireTest` |  |  |  |  | `coop_mod/squadcmd.scr:84` |  |
 | `coop_sqFix` |  |  |  |  | `coop_mod/allysquad.scr:309` (+3) |  |
-| `coop_sqGod` |  |  |  |  | `coop_mod/squadcmd.scr:121` (+1) |  |
-| `coop_sqGuard` |  |  |  |  | `coop_mod/squadcmd.scr:826` |  |
-| `coop_squadCmd` |  |  |  |  | `coop_mod/squadcmd.scr:87` (+2) |  |
+| `coop_sqGhostLog` |  |  |  |  | `coop_mod/sqghost.scr:120` |  |
+| `coop_sqGod` |  |  |  |  | `coop_mod/squadcmd.scr:133` (+1) |  |
+| `coop_sqGuard` |  |  |  |  | `coop_mod/squadcmd.scr:1036` |  |
+| `coop_squadCmd` |  |  |  |  | `coop_mod/sqghost.scr:54` (+3) |  |
 | `coop_squadDensity` |  |  |  |  | `coop_mod/aihandler.scr:308` |  |
-| `coop_sqVoice` |  |  |  |  | `coop_mod/squadcmd.scr:2170` |  |
-| `coop_sqWake` |  |  |  |  | `coop_mod/squadcmd.scr:869` |  |
+| `coop_squadGhost` |  |  |  |  | `coop_mod/squadcmd.scr:79` |  |
+| `coop_sqVoice` |  |  |  |  | `coop_mod/squadcmd.scr:2488` |  |
+| `coop_sqWake` |  |  |  |  | `coop_mod/squadcmd.scr:1079` |  |
 | `coop_srCid0` |  |  |  | other `wpn_garand` @ `ui/coop_sr_cids.cfg:3` |  |  |
 | `coop_srCid1` |  |  |  | other `wpn_garand_e` @ `ui/coop_sr_cids.cfg:4` |  |  |
 | `coop_srCid10` |  |  |  | other `wpn_svt` @ `ui/coop_sr_cids.cfg:13` |  |  |
@@ -5273,19 +5293,19 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_srGen` |  |  |  | other `de1951a4` @ `ui/coop_sr_cids.cfg:2` |  |  |
 | `coop_srGenSeen` |  | `CVAR_ARCHIVE` | `client/cl_main.cpp:3945` |  |  |  |
 | `coop_srMedals` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:32`<br>other `0` @ `ui/coop_sr_pg1.cfg:32`<br>other `0` @ `ui/coop_sr_pg10.cfg:32`<br>(+30 more) |  | `ui/coop_sr.urc` |
-| `coop_srP0` |  |  |  | FORCED `1` @ `autoexec.cfg:663`<br>other `1` @ `ui/coop_sr_pg0.cfg:1`<br>other `0` @ `ui/coop_sr_pg1.cfg:1`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP1` |  |  |  | FORCED `0` @ `autoexec.cfg:664`<br>other `0` @ `ui/coop_sr_pg0.cfg:2`<br>other `1` @ `ui/coop_sr_pg1.cfg:2`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP10` |  |  |  | FORCED `0` @ `autoexec.cfg:673`<br>other `0` @ `ui/coop_sr_pg0.cfg:11`<br>other `0` @ `ui/coop_sr_pg1.cfg:11`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP11` |  |  |  | FORCED `0` @ `autoexec.cfg:674`<br>other `0` @ `ui/coop_sr_pg0.cfg:12`<br>other `0` @ `ui/coop_sr_pg1.cfg:12`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP12` |  |  |  | FORCED `0` @ `autoexec.cfg:675`<br>other `0` @ `ui/coop_sr_pg0.cfg:13`<br>other `0` @ `ui/coop_sr_pg1.cfg:13`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP13` |  |  |  | FORCED `0` @ `autoexec.cfg:676`<br>other `0` @ `ui/coop_sr_pg0.cfg:14`<br>other `0` @ `ui/coop_sr_pg1.cfg:14`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP14` |  |  |  | FORCED `0` @ `autoexec.cfg:677`<br>other `0` @ `ui/coop_sr_pg0.cfg:15`<br>other `0` @ `ui/coop_sr_pg1.cfg:15`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP0` |  |  |  | FORCED `1` @ `autoexec.cfg:664`<br>other `1` @ `ui/coop_sr_pg0.cfg:1`<br>other `0` @ `ui/coop_sr_pg1.cfg:1`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP1` |  |  |  | FORCED `0` @ `autoexec.cfg:665`<br>other `0` @ `ui/coop_sr_pg0.cfg:2`<br>other `1` @ `ui/coop_sr_pg1.cfg:2`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP10` |  |  |  | FORCED `0` @ `autoexec.cfg:674`<br>other `0` @ `ui/coop_sr_pg0.cfg:11`<br>other `0` @ `ui/coop_sr_pg1.cfg:11`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP11` |  |  |  | FORCED `0` @ `autoexec.cfg:675`<br>other `0` @ `ui/coop_sr_pg0.cfg:12`<br>other `0` @ `ui/coop_sr_pg1.cfg:12`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP12` |  |  |  | FORCED `0` @ `autoexec.cfg:676`<br>other `0` @ `ui/coop_sr_pg0.cfg:13`<br>other `0` @ `ui/coop_sr_pg1.cfg:13`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP13` |  |  |  | FORCED `0` @ `autoexec.cfg:677`<br>other `0` @ `ui/coop_sr_pg0.cfg:14`<br>other `0` @ `ui/coop_sr_pg1.cfg:14`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP14` |  |  |  | FORCED `0` @ `autoexec.cfg:678`<br>other `0` @ `ui/coop_sr_pg0.cfg:15`<br>other `0` @ `ui/coop_sr_pg1.cfg:15`<br>(+31 more) |  | `ui/coop_sr.urc` |
 | `coop_srP15` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:16`<br>other `0` @ `ui/coop_sr_pg1.cfg:16`<br>other `0` @ `ui/coop_sr_pg10.cfg:16`<br>(+30 more) |  | `ui/coop_sr.urc` |
 | `coop_srP16` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:17`<br>other `0` @ `ui/coop_sr_pg1.cfg:17`<br>other `0` @ `ui/coop_sr_pg10.cfg:17`<br>(+30 more) |  | `ui/coop_sr.urc` |
 | `coop_srP17` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:18`<br>other `0` @ `ui/coop_sr_pg1.cfg:18`<br>other `0` @ `ui/coop_sr_pg10.cfg:18`<br>(+30 more) |  | `ui/coop_sr.urc` |
 | `coop_srP18` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:19`<br>other `0` @ `ui/coop_sr_pg1.cfg:19`<br>other `0` @ `ui/coop_sr_pg10.cfg:19`<br>(+30 more) |  | `ui/coop_sr.urc` |
 | `coop_srP19` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:20`<br>other `0` @ `ui/coop_sr_pg1.cfg:20`<br>other `0` @ `ui/coop_sr_pg10.cfg:20`<br>(+30 more) |  | `ui/coop_sr.urc` |
-| `coop_srP2` |  |  |  | FORCED `0` @ `autoexec.cfg:665`<br>other `0` @ `ui/coop_sr_pg0.cfg:3`<br>other `0` @ `ui/coop_sr_pg1.cfg:3`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP2` |  |  |  | FORCED `0` @ `autoexec.cfg:666`<br>other `0` @ `ui/coop_sr_pg0.cfg:3`<br>other `0` @ `ui/coop_sr_pg1.cfg:3`<br>(+31 more) |  | `ui/coop_sr.urc` |
 | `coop_srP20` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:21`<br>other `0` @ `ui/coop_sr_pg1.cfg:21`<br>other `0` @ `ui/coop_sr_pg10.cfg:21`<br>(+30 more) |  | `ui/coop_sr.urc` |
 | `coop_srP21` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:22`<br>other `0` @ `ui/coop_sr_pg1.cfg:22`<br>other `0` @ `ui/coop_sr_pg10.cfg:22`<br>(+30 more) |  | `ui/coop_sr.urc` |
 | `coop_srP22` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:23`<br>other `0` @ `ui/coop_sr_pg1.cfg:23`<br>other `0` @ `ui/coop_sr_pg10.cfg:23`<br>(+30 more) |  | `ui/coop_sr.urc` |
@@ -5296,14 +5316,14 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_srP27` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:28`<br>other `0` @ `ui/coop_sr_pg1.cfg:28`<br>other `0` @ `ui/coop_sr_pg10.cfg:28`<br>(+30 more) |  | `ui/coop_sr.urc` |
 | `coop_srP28` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:29`<br>other `0` @ `ui/coop_sr_pg1.cfg:29`<br>other `0` @ `ui/coop_sr_pg10.cfg:29`<br>(+30 more) |  | `ui/coop_sr.urc` |
 | `coop_srP29` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:30`<br>other `0` @ `ui/coop_sr_pg1.cfg:30`<br>other `0` @ `ui/coop_sr_pg10.cfg:30`<br>(+30 more) |  | `ui/coop_sr.urc` |
-| `coop_srP3` |  |  |  | FORCED `0` @ `autoexec.cfg:666`<br>other `0` @ `ui/coop_sr_pg0.cfg:4`<br>other `0` @ `ui/coop_sr_pg1.cfg:4`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP3` |  |  |  | FORCED `0` @ `autoexec.cfg:667`<br>other `0` @ `ui/coop_sr_pg0.cfg:4`<br>other `0` @ `ui/coop_sr_pg1.cfg:4`<br>(+31 more) |  | `ui/coop_sr.urc` |
 | `coop_srP30` |  |  |  | other `0` @ `ui/coop_sr_pg0.cfg:31`<br>other `0` @ `ui/coop_sr_pg1.cfg:31`<br>other `0` @ `ui/coop_sr_pg10.cfg:31`<br>(+30 more) |  | `ui/coop_sr.urc` |
-| `coop_srP4` |  |  |  | FORCED `0` @ `autoexec.cfg:667`<br>other `0` @ `ui/coop_sr_pg0.cfg:5`<br>other `0` @ `ui/coop_sr_pg1.cfg:5`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP5` |  |  |  | FORCED `0` @ `autoexec.cfg:668`<br>other `0` @ `ui/coop_sr_pg0.cfg:6`<br>other `0` @ `ui/coop_sr_pg1.cfg:6`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP6` |  |  |  | FORCED `0` @ `autoexec.cfg:669`<br>other `0` @ `ui/coop_sr_pg0.cfg:7`<br>other `0` @ `ui/coop_sr_pg1.cfg:7`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP7` |  |  |  | FORCED `0` @ `autoexec.cfg:670`<br>other `0` @ `ui/coop_sr_pg0.cfg:8`<br>other `0` @ `ui/coop_sr_pg1.cfg:8`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP8` |  |  |  | FORCED `0` @ `autoexec.cfg:671`<br>other `0` @ `ui/coop_sr_pg0.cfg:9`<br>other `0` @ `ui/coop_sr_pg1.cfg:9`<br>(+31 more) |  | `ui/coop_sr.urc` |
-| `coop_srP9` |  |  |  | FORCED `0` @ `autoexec.cfg:672`<br>other `0` @ `ui/coop_sr_pg0.cfg:10`<br>other `0` @ `ui/coop_sr_pg1.cfg:10`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP4` |  |  |  | FORCED `0` @ `autoexec.cfg:668`<br>other `0` @ `ui/coop_sr_pg0.cfg:5`<br>other `0` @ `ui/coop_sr_pg1.cfg:5`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP5` |  |  |  | FORCED `0` @ `autoexec.cfg:669`<br>other `0` @ `ui/coop_sr_pg0.cfg:6`<br>other `0` @ `ui/coop_sr_pg1.cfg:6`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP6` |  |  |  | FORCED `0` @ `autoexec.cfg:670`<br>other `0` @ `ui/coop_sr_pg0.cfg:7`<br>other `0` @ `ui/coop_sr_pg1.cfg:7`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP7` |  |  |  | FORCED `0` @ `autoexec.cfg:671`<br>other `0` @ `ui/coop_sr_pg0.cfg:8`<br>other `0` @ `ui/coop_sr_pg1.cfg:8`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP8` |  |  |  | FORCED `0` @ `autoexec.cfg:672`<br>other `0` @ `ui/coop_sr_pg0.cfg:9`<br>other `0` @ `ui/coop_sr_pg1.cfg:9`<br>(+31 more) |  | `ui/coop_sr.urc` |
+| `coop_srP9` |  |  |  | FORCED `0` @ `autoexec.cfg:673`<br>other `0` @ `ui/coop_sr_pg0.cfg:10`<br>other `0` @ `ui/coop_sr_pg1.cfg:10`<br>(+31 more) |  | `ui/coop_sr.urc` |
 | `coop_st_autodeploy` |  |  |  |  | `coop_mod/main.scr:274` |  |
 | `coop_st_bangtest` |  |  |  |  | `maps/m3l1a/coopified.scr:20022` |  |
 | `coop_st_dbno` |  |  |  | other `1` @ `coop_mod/cfg/coop_regression.cfg:36`<br>other `0` @ `coop_mod/cfg/coop_regression_off.cfg:7` | `coop_mod/main.scr:303` |  |
@@ -5348,9 +5368,9 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_staminaRegenDelay` | `1.2` | `CVAR_ARCHIVE` | `fgame/player.cpp:15539` |  |  |  |
 | `coop_staminaVault` | `2.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:20705` |  |  |  |
 | `coop_stealthHolster` |  |  |  |  | `maps/m6l2a.scr:1369` |  |
-| `coop_stealthNoAggro` |  |  |  | FORCED `0` @ `autoexec.cfg:1706`<br>DEFAULT `0` @ `coop_defaults.cfg:465` | `maps/m2l2a.scr:556` (+1) |  |
-| `coop_stealthRecoverAlarm` |  |  |  | FORCED `1` @ `autoexec.cfg:1718`<br>DEFAULT `1` @ `coop_defaults.cfg:469` |  |  |
-| `coop_stealthStart` |  |  |  | FORCED `1` @ `autoexec.cfg:1705`<br>DEFAULT `1` @ `coop_defaults.cfg:461` | `coop_mod/bust.scr:989` (+7) |  |
+| `coop_stealthNoAggro` |  |  |  | FORCED `0` @ `autoexec.cfg:1707`<br>DEFAULT `0` @ `coop_defaults.cfg:465` | `maps/m2l2a.scr:556` (+1) |  |
+| `coop_stealthRecoverAlarm` |  |  |  | FORCED `1` @ `autoexec.cfg:1719`<br>DEFAULT `1` @ `coop_defaults.cfg:469` |  |  |
+| `coop_stealthStart` |  |  |  | FORCED `1` @ `autoexec.cfg:1706`<br>DEFAULT `1` @ `coop_defaults.cfg:461` | `coop_mod/bust.scr:989` (+7) |  |
 | `coop_stingers` |  |  |  |  | `coop_mod/flmusic.scr:23` (+1) |  |
 | `coop_storm` |  | `0` | `cgame/cg_hzmstorm.c:64` |  |  |  |
 | `coop_stormCells` |  |  |  |  | `coop_mod/stormlight.scr:212` |  |
@@ -5383,7 +5403,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_subSinkTime` |  |  |  |  | `coop_mod/subsink.scr:201` |  |
 | `coop_subStartAdvance` |  |  |  |  | `maps/m2l2b.scr:672` (+1) |  |
 | `coop_subYawFlip` |  |  |  |  | `coop_mod/subsink.scr:93` (+3) |  |
-| `coop_supine` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:15736` | FORCED `0` @ `autoexec.cfg:1978` |  |  |
+| `coop_supine` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:15736` | FORCED `0` @ `autoexec.cfg:1979` |  |  |
 | `coop_supineArms` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15928` |  |  |  |
 | `coop_supineArmsAng` | `180` | `CVAR_ARCHIVE` | `fgame/player.cpp:17193` |  |  |  |
 | `coop_supineCone` | `60` | `CVAR_ARCHIVE` | `fgame/player.cpp:15780` |  |  |  |
@@ -5393,20 +5413,20 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_supineMode` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15831` |  |  |  |
 | `coop_supineMove` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:5080` (+1) |  |  |  |
 | `coop_supineSpine` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17120` |  |  |  |
-| `coop_supineTest` | `0` | `0` | `fgame/player_conditionals.cpp:1091` | FORCED `0` @ `autoexec.cfg:1979` |  |  |
+| `coop_supineTest` | `0` | `0` | `fgame/player_conditionals.cpp:1091` | FORCED `0` @ `autoexec.cfg:1980` |  |  |
 | `coop_suppBump` | `0` | `0` | `cgame/cg_view.c:7809` |  |  |  |
 | `coop_suppHold` | `0` | `0` | `cgame/cg_view.c:7799` |  |  |  |
-| `coop_suppressFade` | `1.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7720` | FORCED `1.8` @ `autoexec.cfg:616` |  |  |
+| `coop_suppressFade` | `1.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7720` | FORCED `1.8` @ `autoexec.cfg:617` |  |  |
 | `coop_surfCarry` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11789` |  |  |  |
 | `coop_surrenderIdleSecs` |  |  |  | DEFAULT `5` @ `coop_defaults.cfg:635` |  |  |
 | `coop_surrenderRecruit` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:659` | `coop_mod/surrender.scr:22` |  |
 | `coop_t2l2_reinf` |  |  |  |  | `maps/t2l2.scr:1157` |  |
 | `coop_tbSizes` |  |  |  |  | `coop_mod/finale_m2l3.scr:640` |  |
 | `coop_tbTopCam` |  |  |  |  | `coop_mod/finale_m2l3.scr:625` (+2) |  |
-| `coop_teamRevive` |  |  |  | FORCED `1` @ `autoexec.cfg:634` | `coop_mod/coop_selftest_dbno.scr:186` (+3) |  |
-| `coop_teamReviveGrace` |  |  |  | FORCED `0.5` @ `autoexec.cfg:637` | `coop_mod/dbno.scr:846` |  |
-| `coop_teamReviveRange` |  |  |  | FORCED `80` @ `autoexec.cfg:636` | `coop_mod/dbno.scr:837` |  |
-| `coop_teamReviveTime` |  |  |  | FORCED `5.0` @ `autoexec.cfg:635` | `coop_mod/dbno.scr:839` |  |
+| `coop_teamRevive` |  |  |  | FORCED `1` @ `autoexec.cfg:635` | `coop_mod/coop_selftest_dbno.scr:186` (+3) |  |
+| `coop_teamReviveGrace` |  |  |  | FORCED `0.5` @ `autoexec.cfg:638` | `coop_mod/dbno.scr:846` |  |
+| `coop_teamReviveRange` |  |  |  | FORCED `80` @ `autoexec.cfg:637` | `coop_mod/dbno.scr:837` |  |
+| `coop_teamReviveTime` |  |  |  | FORCED `5.0` @ `autoexec.cfg:636` | `coop_mod/dbno.scr:839` |  |
 | `coop_tgatest` |  |  |  |  | `coop_mod/coop_selftest_engine.scr:50` |  |
 | `coop_tgatest_tik` |  |  |  |  | `coop_mod/coop_selftest_engine.scr:292` |  |
 | `coop_tileArt10_c` |  |  |  | other `menu_button_trans` @ `ui/coop_start/e1.cfg:70`<br>other `menu_button_trans` @ `ui/coop_start/e2.cfg:69`<br>other `menu_button_trans` @ `ui/coop_start/e3.cfg:70`<br>(+12 more) |  |  |
@@ -5432,13 +5452,13 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_tileArt9_c` |  |  |  | other `menu_button_trans` @ `ui/coop_start/e1.cfg:64`<br>other `menu_button_trans` @ `ui/coop_start/e2.cfg:63`<br>other `menu_button_trans` @ `ui/coop_start/e3.cfg:64`<br>(+12 more) |  |  |
 | `coop_tileArt9_s` |  |  |  | other `menu_button_trans` @ `ui/coop_start/e1.cfg:65`<br>other `menu_button_trans` @ `ui/coop_start/e2.cfg:64`<br>other `menu_button_trans` @ `ui/coop_start/e3.cfg:65`<br>(+12 more) |  |  |
 | `coop_tinnitus` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:67` | `coop_mod/tinnitus.scr:23` | `ui/coop_hostrules.urc` |
-| `coop_tinnitusBaseVol` |  |  |  | FORCED `0.9` @ `autoexec.cfg:1273` | `coop_mod/dbno.scr:1353` (+9) |  |
-| `coop_tinnitusBlast` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:322` (+1) | FORCED `1` @ `autoexec.cfg:1279` | `coop_mod/tinnitus.scr:26` |  |
-| `coop_tinnitusBlastFull` |  |  |  | FORCED `0.5` @ `autoexec.cfg:1281` | `coop_mod/tinnitus.scr:115` |  |
-| `coop_tinnitusBlastRange` | `500` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3784` | FORCED `500` @ `autoexec.cfg:1280` |  |  |
-| `coop_tinnitusMinDamage` |  |  |  | FORCED `60` @ `autoexec.cfg:1270` | `coop_mod/tinnitus.scr:24` |  |
-| `coop_tinnitusMuffle` |  |  |  | FORCED `1` @ `autoexec.cfg:1272` | `coop_mod/tinnitus.scr:80` (+1) |  |
-| `coop_tinnitusTime` |  |  |  | FORCED `10` @ `autoexec.cfg:1271` | `coop_mod/tinnitus.scr:82` (+1) |  |
+| `coop_tinnitusBaseVol` |  |  |  | FORCED `0.9` @ `autoexec.cfg:1274` | `coop_mod/dbno.scr:1354` (+9) |  |
+| `coop_tinnitusBlast` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:322` (+1) | FORCED `1` @ `autoexec.cfg:1280` | `coop_mod/tinnitus.scr:26` |  |
+| `coop_tinnitusBlastFull` |  |  |  | FORCED `0.5` @ `autoexec.cfg:1282` | `coop_mod/tinnitus.scr:122` |  |
+| `coop_tinnitusBlastRange` | `500` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3784` | FORCED `500` @ `autoexec.cfg:1281` |  |  |
+| `coop_tinnitusMinDamage` |  |  |  | FORCED `60` @ `autoexec.cfg:1271` | `coop_mod/tinnitus.scr:24` |  |
+| `coop_tinnitusMuffle` |  |  |  | FORCED `1` @ `autoexec.cfg:1273` | `coop_mod/tinnitus.scr:87` (+1) |  |
+| `coop_tinnitusTime` |  |  |  | FORCED `10` @ `autoexec.cfg:1272` | `coop_mod/tinnitus.scr:89` (+1) |  |
 | `coop_torsoLag` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17249` |  |  |  |
 | `coop_torsoLagAmount` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:17250` |  |  |  |
 | `coop_tour1` |  |  |  | other `set ui_dmmap dm/siegeca…` @ `coop_mod/cfg/maptour.cfg:6` |  |  |
@@ -5466,10 +5486,10 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_tour8` |  |  |  | other `set ui_dmmap obj/obj_hm…` @ `coop_mod/cfg/maptour.cfg:13` |  |  |
 | `coop_tour9` |  |  |  | other `set ui_dmmap dm/bot_Foy…` @ `coop_mod/cfg/maptour.cfg:14` |  |  |
 | `coop_tournext` |  |  |  | other `vstr coop_tour1` @ `coop_mod/cfg/maptour.cfg:30` |  |  |
-| `coop_tracerFromMuzzle` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1073` | FORCED `1` @ `autoexec.cfg:895` |  |  |
-| `coop_tracerMuzzleFwd` | `24` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1074` | FORCED `24` @ `autoexec.cfg:896` |  |  |
-| `coop_tracerMuzzleRight` | `6` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1075` | FORCED `6` @ `autoexec.cfg:897` |  |  |
-| `coop_tracerMuzzleUp` | `-8` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1076` | FORCED `-8` @ `autoexec.cfg:898` |  |  |
+| `coop_tracerFromMuzzle` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1073` | FORCED `1` @ `autoexec.cfg:896` |  |  |
+| `coop_tracerMuzzleFwd` | `24` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1074` | FORCED `24` @ `autoexec.cfg:897` |  |  |
+| `coop_tracerMuzzleRight` | `6` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1075` | FORCED `6` @ `autoexec.cfg:898` |  |  |
+| `coop_tracerMuzzleUp` | `-8` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1076` | FORCED `-8` @ `autoexec.cfg:899` |  |  |
 | `coop_tracescan` |  |  |  |  | `coop_mod/main.scr:246` |  |
 | `coop_ts_fix` |  |  |  |  | `coop_mod/tracescan.scr:41` |  |
 | `coop_ts_step` |  |  |  |  | `coop_mod/tracescan.scr:29` (+1) |  |
@@ -5478,12 +5498,12 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_ts_y0` |  |  |  |  | `coop_mod/tracescan.scr:26` (+1) |  |
 | `coop_ts_y1` |  |  |  |  | `coop_mod/tracescan.scr:28` (+1) |  |
 | `coop_turretCrouch` | `1` | `0` | `fgame/player.cpp:10120` |  |  |  |
-| `coop_turretDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:871` |  |  |
-| `coop_turretThirdPerson` |  |  |  | FORCED `0` @ `autoexec.cfg:866` |  |  |
-| `coop_turretTune` | `0` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1301` | FORCED `0` @ `autoexec.cfg:1385` |  |  |
-| `coop_turretViewFwd` | `-20` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1302` | FORCED `-20` @ `autoexec.cfg:1386` |  |  |
-| `coop_turretViewSide` | `0` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1304` | FORCED `0` @ `autoexec.cfg:1388` |  |  |
-| `coop_turretViewUp` | `16` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1303` | FORCED `16` @ `autoexec.cfg:1387` |  |  |
+| `coop_turretDebug` |  |  |  | FORCED `0` @ `autoexec.cfg:872` |  |  |
+| `coop_turretThirdPerson` |  |  |  | FORCED `0` @ `autoexec.cfg:867` |  |  |
+| `coop_turretTune` | `0` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1301` | FORCED `0` @ `autoexec.cfg:1386` |  |  |
+| `coop_turretViewFwd` | `-20` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1302` | FORCED `-20` @ `autoexec.cfg:1387` |  |  |
+| `coop_turretViewSide` | `0` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1304` | FORCED `0` @ `autoexec.cfg:1389` |  |  |
+| `coop_turretViewUp` | `16` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1303` | FORCED `16` @ `autoexec.cfg:1388` |  |  |
 | `coop_uiB0` |  |  |  |  |  | `ui/coop_sr.urc` |
 | `coop_uiB1` |  |  |  |  |  | `ui/coop_sr.urc` |
 | `coop_uiB10` |  |  |  |  |  | `ui/coop_sr.urc` |
@@ -6923,6 +6943,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_wallBloodDist` |  |  |  | FORCED `120` @ `autoexec.cfg:561` |  |  |
 | `coop_wallBloodInterval` |  |  |  | FORCED `0.2` @ `autoexec.cfg:564` |  |  |
 | `coop_wallBloodMax` |  |  |  | FORCED `32` @ `autoexec.cfg:565` |  |  |
+| `coop_wallBloodRun` |  |  |  | FORCED `0.3` @ `autoexec.cfg:567` |  |  |
 | `coop_wallBloodSize` |  |  |  | FORCED `1` @ `autoexec.cfg:562` |  |  |
 | `coop_wallBloodTime` |  |  |  | FORCED `60` @ `autoexec.cfg:566` |  |  |
 | `coop_wallH` |  |  |  |  | `coop_mod/wallgun.scr:44` (+5) |  |
@@ -6938,14 +6959,14 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_weaponMass` | `0.35` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2844` |  |  |  |
 | `coop_weaponMassRate` | `14.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2845` |  |  |  |
 | `coop_weaponMoveByClass` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:5129` |  |  |  |
-| `coop_weaponMoveSpeed` | `0.89` | `CVAR_ARCHIVE` | `fgame/player.cpp:5113` | FORCED `0.89` @ `autoexec.cfg:1580` |  |  |
+| `coop_weaponMoveSpeed` | `0.89` | `CVAR_ARCHIVE` | `fgame/player.cpp:5113` | FORCED `0.89` @ `autoexec.cfg:1581` |  |  |
 | `coop_weaponShake` | `0.10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:700` |  |  |  |
 | `coop_weaptest` |  |  |  | other `1` @ `coop_mod/cfg/coop_regression.cfg:43`<br>other `0` @ `coop_mod/cfg/coop_regression_off.cfg:12` | `coop_mod/coop_selftest.scr:119` (+1) |  |
-| `coop_weatherDryMax` |  |  |  | FORCED `420` @ `autoexec.cfg:1530` |  |  |
-| `coop_weatherDryMin` |  |  |  | FORCED `180` @ `autoexec.cfg:1529` |  |  |
-| `coop_weatherForce` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1506` | `coop_mod/weather.scr:173` |  |
-| `coop_weatherPin` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1527`<br>other `3` @ `coop_mod/cfg/lttest.cfg:15` | `coop_mod/lobby.scr:836` (+7) |  |
-| `coop_weatherStartStorm` |  |  |  | FORCED `0` @ `autoexec.cfg:1507` |  |  |
+| `coop_weatherDryMax` |  |  |  | FORCED `420` @ `autoexec.cfg:1531` |  |  |
+| `coop_weatherDryMin` |  |  |  | FORCED `180` @ `autoexec.cfg:1530` |  |  |
+| `coop_weatherForce` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1507` | `coop_mod/weather.scr:173` |  |
+| `coop_weatherPin` |  |  |  | FORCED `(empty)` @ `autoexec.cfg:1528`<br>other `3` @ `coop_mod/cfg/lttest.cfg:15` | `coop_mod/lobby.scr:836` (+7) |  |
+| `coop_weatherStartStorm` |  |  |  | FORCED `0` @ `autoexec.cfg:1508` |  |  |
 | `coop_wfeelStress` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9045` |  |  |  |
 | `coop_wfeelStressAmt` | `0.45` | `CVAR_ARCHIVE` | `cgame/cg_view.c:618` |  |  |  |
 | `coop_whoProbe` |  |  |  |  | `coop_mod/devprobe.scr:25` (+1) |  |
@@ -6960,9 +6981,9 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_woundedMax` |  |  |  | FORCED `3` @ `autoexec.cfg:485` | `coop_mod/wounded.scr:85` |  |
 | `coop_woundedRetreat` |  |  |  | FORCED `1` @ `autoexec.cfg:482` | `coop_mod/wounded.scr:59` |  |
 | `coop_woundedThreshold` |  |  |  | FORCED `0.30` @ `autoexec.cfg:483` | `coop_mod/wounded.scr:74` |  |
-| `coop_woundMuffle` |  |  |  | FORCED `1` @ `autoexec.cfg:1297` | `coop_mod/tinnitus.scr:183` (+1) |  |
-| `coop_woundMuffleFrac` |  |  |  | FORCED `0.3` @ `autoexec.cfg:1299` | `coop_mod/tinnitus.scr:186` |  |
-| `coop_woundMuffleVol` |  |  |  | FORCED `0.65` @ `autoexec.cfg:1298` | `coop_mod/tinnitus.scr:194` |  |
+| `coop_woundMuffle` |  |  |  | FORCED `1` @ `autoexec.cfg:1298` | `coop_mod/tinnitus.scr:190` (+1) |  |
+| `coop_woundMuffleFrac` |  |  |  | FORCED `0.3` @ `autoexec.cfg:1300` | `coop_mod/tinnitus.scr:193` |  |
+| `coop_woundMuffleVol` |  |  |  | FORCED `0.65` @ `autoexec.cfg:1299` | `coop_mod/tinnitus.scr:201` |  |
 | `coop_wreckFull` |  |  |  |  | `coop_mod/fxwreck.scr:46` (+1) |  |
 | `coop_wreckFullDist` |  |  |  |  | `coop_mod/fxwreck.scr:48` (+1) |  |
 | `coop_wreckFx` |  |  |  |  | `coop_mod/fxwreck.scr:12` |  |
@@ -6976,7 +6997,7 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_wxFog` |  |  |  |  | `coop_mod/wxextreme.scr:558` |  |
 | `coop_wxFogMin` |  |  |  |  | `coop_mod/finale_m2l3_wx.scr:116` (+2) |  |
 | `coop_wxNow` |  |  |  |  | `coop_mod/finale_m2l3_air.scr:178` (+9) |  |
-| `coop_xp` |  |  |  | FORCED `1` @ `autoexec.cfg:1620` | `coop_mod/xp.scr:22` |  |
+| `coop_xp` |  |  |  | FORCED `1` @ `autoexec.cfg:1621` | `coop_mod/xp.scr:22` |  |
 | `coop_xp_barMark` |  |  |  |  |  | `ui/coop_mp_record.urc` |
 | `coop_xp_mpMatchCap` |  |  |  |  | `coop_mod/xp.scr:760` |  |
 | `coop_xp_mpRoundCardTime` |  |  |  |  | `coop_mod/xp.scr:820` |  |
@@ -6985,12 +7006,12 @@ These have a menu control, but `autoexec.cfg` re-applies the shipped value after
 | `coop_xp_prestige` |  |  |  |  |  | `ui/coop_mp_record.urc` (+1) |
 | `coop_xp_rankName` |  |  |  |  |  | `ui/coop_mp_record.urc` (+1) |
 | `coop_xp_rankShader` |  |  |  |  |  | `ui/coop_mp_record.urc` |
-| `coop_xp_scale` |  |  |  | FORCED `1` @ `autoexec.cfg:1621` | `coop_mod/xp.scr:27` |  |
+| `coop_xp_scale` |  |  |  | FORCED `1` @ `autoexec.cfg:1622` | `coop_mod/xp.scr:27` |  |
 | `coop_xp_totalOwn` |  |  |  |  |  | `ui/coop_mp_record.urc` (+1) |
-| `coop_xpEndBonus` |  |  |  | FORCED `75` @ `autoexec.cfg:1626` | `coop_mod/xp.scr:1983` |  |
-| `coop_xpEndRadius` |  |  |  | FORCED `2500` @ `autoexec.cfg:1627` | `coop_mod/xp.scr:1986` |  |
+| `coop_xpEndBonus` |  |  |  | FORCED `75` @ `autoexec.cfg:1627` | `coop_mod/xp.scr:1983` |  |
+| `coop_xpEndRadius` |  |  |  | FORCED `2500` @ `autoexec.cfg:1628` | `coop_mod/xp.scr:1986` |  |
 | `coop_xpKillPopup` |  |  |  | DEFAULT `1` @ `coop_defaults.cfg:148` | `coop_mod/xp.scr:31` (+2) | `ui/coop_hostrules.urc` |
 | `coop_xpRankBar` |  |  |  |  | `coop_mod/xp.scr:681` |  |
-| `coop_xpSummaryTime` |  |  |  | FORCED `28` @ `autoexec.cfg:1622` | `coop_mod/xp.scr:1955` |  |
+| `coop_xpSummaryTime` |  |  |  | FORCED `28` @ `autoexec.cfg:1623` | `coop_mod/xp.scr:1955` |  |
 | `coop_xptest` |  |  |  | other `1` @ `coop_mod/cfg/coop_regression.cfg:46`<br>other `0` @ `coop_mod/cfg/coop_regression_off.cfg:15` | `coop_mod/main.scr:261` |  |
 | `coop_zntest` |  |  |  |  | `coop_mod/zonefx.scr:32` |  |

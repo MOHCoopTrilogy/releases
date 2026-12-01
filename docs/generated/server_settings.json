@@ -5326,6 +5326,7 @@
   "coop_wallBloodDist",
   "coop_wallBloodInterval",
   "coop_wallBloodMax",
+  "coop_wallBloodRun",
   "coop_wallBloodSize",
   "coop_wallBloodTime",
   "coop_weaponCollision",
@@ -5353,14 +5354,14 @@
   "coop_xp_totalOwn"
  ],
  "counts": {
-  "client_only": 5285,
+  "client_only": 5286,
   "excluded_hidden": 472,
-  "excluded_name": 284,
+  "excluded_name": 286,
   "excluded_test_only": 41,
-  "page_gameplay": 985,
+  "page_gameplay": 1000,
   "page_server": 18,
   "page_tuning": 16,
-  "server": 1019
+  "server": 1034
  },
  "missions": [
   {
@@ -7608,7 +7609,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 729,
+     "line": 730,
      "value": "1",
      "verb": "seta"
     }
@@ -7736,7 +7737,7 @@
    "label": "Enemy fights from cover crates (%)",
    "name": "coop_aiCrateFight",
    "page": "gameplay",
-   "script_anchor": "anim/attack.scr:1258",
+   "script_anchor": "anim/attack.scr:1277",
    "script_reads": 1,
    "seeds": [
     {
@@ -7813,7 +7814,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 699,
+     "line": 700,
      "value": "1",
      "verb": "seta"
     }
@@ -7854,7 +7855,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 771,
+     "line": 772,
      "value": "1",
      "verb": "seta"
     }
@@ -8114,7 +8115,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 702,
+     "line": 703,
      "value": "12",
      "verb": "seta"
     }
@@ -8133,7 +8134,7 @@
    "label": "Enemy minimum prone time (s)",
    "name": "coop_aiProneDwell",
    "page": "gameplay",
-   "script_anchor": "anim/attack.scr:1474",
+   "script_anchor": "anim/attack.scr:1493",
    "script_reads": 1,
    "seeds": [
     {
@@ -8162,7 +8163,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 825,
+     "line": 826,
      "value": "1",
      "verb": "seta"
     }
@@ -8181,7 +8182,7 @@
    "label": "AI bolt rechamber",
    "name": "coop_aiRechamber",
    "page": "gameplay",
-   "script_anchor": "anim/reload.scr:390",
+   "script_anchor": "anim/reload.scr:410",
    "script_reads": 2,
    "seeds": [
     {
@@ -8313,7 +8314,7 @@
    "label": "Enemies fire while charging",
    "name": "coop_aiRunfire",
    "page": "gameplay",
-   "script_anchor": "anim/runto_inopen.scr:97",
+   "script_anchor": "anim/runto_inopen.scr:117",
    "script_reads": 1,
    "seeds": [
     {
@@ -8376,7 +8377,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 736,
+     "line": 737,
      "value": "1",
      "verb": "seta"
     }
@@ -8424,7 +8425,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 707,
+     "line": 708,
      "value": "1",
      "verb": "seta"
     }
@@ -8448,7 +8449,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1244,
+     "line": 1245,
      "value": "1",
      "verb": "seta"
     }
@@ -8472,7 +8473,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1247,
+     "line": 1248,
      "value": "0.2",
      "verb": "seta"
     }
@@ -8513,7 +8514,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1252,
+     "line": 1253,
      "value": "1",
      "verb": "seta"
     }
@@ -8537,7 +8538,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1245,
+     "line": 1246,
      "value": "150",
      "verb": "seta"
     }
@@ -8585,7 +8586,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1246,
+     "line": 1247,
      "value": "1.5",
      "verb": "seta"
     }
@@ -8629,11 +8630,11 @@
    "name": "coop_aiVoice",
    "page": "gameplay",
    "script_anchor": "coop_mod/aihandler.scr:600",
-   "script_reads": 7,
+   "script_reads": 9,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 758,
+     "line": 759,
      "value": "1",
      "verb": "seta"
     }
@@ -8652,12 +8653,12 @@
    "label": "Enemy squads call out events",
    "name": "coop_aiVoiceEvents",
    "page": "gameplay",
-   "script_anchor": "coop_mod/aivoice.scr:451",
+   "script_anchor": "coop_mod/aivoice.scr:461",
    "script_reads": 5,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 770,
+     "line": 771,
      "value": "1",
      "verb": "seta"
     }
@@ -8676,12 +8677,12 @@
    "label": "AI max talkers",
    "name": "coop_aiVoiceMax",
    "page": "gameplay",
-   "script_anchor": "coop_mod/aivoice.scr:343",
+   "script_anchor": "coop_mod/aivoice.scr:353",
    "script_reads": 2,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 856,
+     "line": 857,
      "value": "1",
      "verb": "seta"
     }
@@ -8700,12 +8701,12 @@
    "label": "Enemy voice range (units)",
    "name": "coop_aiVoiceRange",
    "page": "gameplay",
-   "script_anchor": "coop_mod/aivoice.scr:347",
+   "script_anchor": "coop_mod/aivoice.scr:357",
    "script_reads": 2,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 858,
+     "line": 859,
      "value": "2600",
      "verb": "seta"
     }
@@ -8729,7 +8730,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 801,
+     "line": 802,
      "value": "1",
      "verb": "seta"
     }
@@ -8753,7 +8754,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 804,
+     "line": 805,
      "value": "8",
      "verb": "seta"
     }
@@ -8794,7 +8795,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 802,
+     "line": 803,
      "value": "2",
      "verb": "seta"
     }
@@ -8818,7 +8819,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 788,
+     "line": 789,
      "value": "1",
      "verb": "seta"
     }
@@ -8842,7 +8843,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 808,
+     "line": 809,
      "value": "1",
      "verb": "seta"
     }
@@ -8917,7 +8918,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 803,
+     "line": 804,
      "value": "40",
      "verb": "seta"
     }
@@ -9050,7 +9051,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1360,
+     "line": 1361,
      "value": "1",
      "verb": "seta"
     }
@@ -9074,7 +9075,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1361,
+     "line": 1362,
      "value": "0.5",
      "verb": "seta"
     }
@@ -9166,7 +9167,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1351,
+     "line": 1352,
      "value": "1",
      "verb": "seta"
     }
@@ -9190,7 +9191,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1352,
+     "line": 1353,
      "value": "0.5",
      "verb": "seta"
     }
@@ -9265,7 +9266,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1358,
+     "line": 1359,
      "value": "forest_night",
      "verb": "seta"
     }
@@ -9521,7 +9522,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1287,
+     "line": 1288,
      "value": "1",
      "verb": "seta"
     }
@@ -9613,7 +9614,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 591,
+     "line": 592,
      "value": "1",
      "verb": "seta"
     }
@@ -9654,7 +9655,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 592,
+     "line": 593,
      "value": "900",
      "verb": "seta"
     }
@@ -10958,7 +10959,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 774,
+     "line": 775,
      "value": "1",
      "verb": "seta"
     }
@@ -10982,7 +10983,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 777,
+     "line": 778,
      "value": "14",
      "verb": "seta"
     }
@@ -11006,7 +11007,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 781,
+     "line": 782,
      "value": "10",
      "verb": "seta"
     }
@@ -11030,7 +11031,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 782,
+     "line": 783,
      "value": "30",
      "verb": "seta"
     }
@@ -11054,7 +11055,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 790,
+     "line": 791,
      "value": "1",
      "verb": "seta"
     }
@@ -11078,7 +11079,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 775,
+     "line": 776,
      "value": "150",
      "verb": "seta"
     }
@@ -11102,7 +11103,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 776,
+     "line": 777,
      "value": "30",
      "verb": "seta"
     }
@@ -11201,7 +11202,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 727,
+     "line": 728,
      "value": "1",
      "verb": "seta"
     }
@@ -11561,7 +11562,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 644,
+     "line": 645,
      "value": "90",
      "verb": "seta"
     }
@@ -11667,7 +11668,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 684,
+     "line": 685,
      "value": "1500",
      "verb": "seta"
     }
@@ -11840,8 +11841,8 @@
    "label": "Developer cheats (noclip, console)",
    "name": "coop_dev",
    "page": "gameplay",
-   "script_anchor": "coop_mod/buildmode.scr:57",
-   "script_reads": 25,
+   "script_anchor": "anim/ea_animtest.scr:12",
+   "script_reads": 28,
    "seeds": [
     {
      "cfg": "coop_mod/cfg/server_rules.cfg",
@@ -11971,7 +11972,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1717,
+     "line": 1718,
      "value": "1",
      "verb": "seta"
     },
@@ -12093,7 +12094,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1499,
+     "line": 1500,
      "value": "1",
      "verb": "seta"
     }
@@ -12149,10 +12150,90 @@
    "description": "",
    "engine_anchor": "",
    "flags": "",
+   "name": "coop_eaAimRun",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_ea_1_11.scr:2934",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Other",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_eaAnimTestBack",
+   "page": "gameplay",
+   "script_anchor": "anim/ea_animtest.scr:94",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Other",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_eaAnimTestGo",
+   "page": "gameplay",
+   "script_anchor": "anim/ea_animtest.scr:77",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Other",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_eaAnimTestMode",
+   "page": "gameplay",
+   "script_anchor": "anim/ea_animtest.scr:31",
+   "script_reads": 3,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Other",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_eaAnimTestRounds",
+   "page": "gameplay",
+   "script_anchor": "anim/ea_animtest.scr:13",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
    "label": "Dying Breath: enemy accuracy from disc",
    "name": "coop_eaArchAcc",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2828",
+   "script_anchor": "maps/coop_ea_1_11.scr:2863",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12169,7 +12250,7 @@
    "label": "Euro Assault: soldier archetypes",
    "name": "coop_eaArchetype",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2806",
+   "script_anchor": "maps/coop_ea_1_11.scr:2841",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12186,7 +12267,7 @@
    "label": "Dying Breath: disc enemy fight range",
    "name": "coop_eaArchRange",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2844",
+   "script_anchor": "maps/coop_ea_1_11.scr:2879",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12202,7 +12283,7 @@
    "flags": "",
    "name": "coop_eaBoomDouble",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:1616",
+   "script_anchor": "maps/coop_ea_1_11.scr:1635",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -12219,7 +12300,7 @@
    "label": "Euro Assault: hold-the-church ending",
    "name": "coop_eaChurchHold",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:126",
+   "script_anchor": "maps/coop_ea_1_11.scr:137",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12236,7 +12317,7 @@
    "label": "Euro Assault: enemies storm the church",
    "name": "coop_eaChurchPush",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:133",
+   "script_anchor": "maps/coop_ea_1_11.scr:144",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -12253,7 +12334,7 @@
    "label": "Euro Assault: enemies-left counter",
    "name": "coop_eaCounterHud",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:3906",
+   "script_anchor": "maps/coop_ea_1_11.scr:3949",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12270,7 +12351,7 @@
    "label": "Euro Assault: counterattack presses in",
    "name": "coop_eaCounterPush",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:3894",
+   "script_anchor": "maps/coop_ea_1_11.scr:3937",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12321,7 +12402,7 @@
    "label": "Euro Assault: original death anims",
    "name": "coop_eaDeaths",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2892",
+   "script_anchor": "maps/coop_ea_1_11.scr:2927",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12337,7 +12418,7 @@
    "flags": "",
    "name": "coop_eaDiscChr",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:8038",
+   "script_anchor": "maps/coop_ea_1_11.scr:8175",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12353,7 +12434,7 @@
    "flags": "",
    "name": "coop_eaDiscGuns",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:8024",
+   "script_anchor": "maps/coop_ea_1_11.scr:8161",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12369,7 +12450,7 @@
    "flags": "",
    "name": "coop_eaDiscPickups",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:1642",
+   "script_anchor": "maps/coop_ea_1_11.scr:1661",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12386,7 +12467,7 @@
    "label": "Euro Assault: weapon and ammo drops",
    "name": "coop_eaDrops",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:3436",
+   "script_anchor": "maps/coop_ea_1_11.scr:3479",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12403,7 +12484,7 @@
    "label": "Euro Assault: max fire lights",
    "name": "coop_eaFireLights",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:1246",
+   "script_anchor": "maps/coop_ea_1_11.scr:1265",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -12419,7 +12500,23 @@
    "flags": "",
    "name": "coop_eaGateSound",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:5699",
+   "script_anchor": "maps/coop_ea_1_11.scr:5742",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_eaGrenadeReact",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_ea_1_11.scr:2930",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12436,7 +12533,7 @@
    "label": "Euro Assault: natural head turn limit",
    "name": "coop_eaHeadLim",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:5856",
+   "script_anchor": "maps/coop_ea_1_11.scr:5899",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12453,7 +12550,7 @@
    "label": "Euro Assault: props held in scenes",
    "name": "coop_eaHeldProp",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2055",
+   "script_anchor": "maps/coop_ea_1_11.scr:2090",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12470,7 +12567,7 @@
    "label": "Euro Assault: church hold time (s)",
    "name": "coop_eaHoldSecs",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:4085",
+   "script_anchor": "maps/coop_ea_1_11.scr:4128",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -12487,7 +12584,7 @@
    "label": "Euro Assault: church hold attackers",
    "name": "coop_eaHoldSquad",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:4143",
+   "script_anchor": "maps/coop_ea_1_11.scr:4186",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12504,7 +12601,7 @@
    "label": "Euro Assault: original scene anims",
    "name": "coop_eaIcsAnims",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2161",
+   "script_anchor": "maps/coop_ea_1_11.scr:2196",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12521,7 +12618,7 @@
    "label": "Euro Assault: scene heads track player",
    "name": "coop_eaIcsHead",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2085",
+   "script_anchor": "maps/coop_ea_1_11.scr:2120",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12538,7 +12635,7 @@
    "label": "Euro Assault: scene head turn limit",
    "name": "coop_eaIcsHeadLim",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2423",
+   "script_anchor": "maps/coop_ea_1_11.scr:2458",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12555,7 +12652,7 @@
    "label": "Euro Assault: scene body turns",
    "name": "coop_eaIcsTurn",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2454",
+   "script_anchor": "maps/coop_ea_1_11.scr:2489",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12572,7 +12669,7 @@
    "label": "Euro Assault: talking jaw movement",
    "name": "coop_eaJaw",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2639",
+   "script_anchor": "maps/coop_ea_1_11.scr:2674",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12589,7 +12686,7 @@
    "label": "Euro Assault: MG crews die with nest",
    "name": "coop_eaKillMsg",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:563",
+   "script_anchor": "maps/coop_ea_1_11.scr:579",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12606,7 +12703,7 @@
    "label": "Euro Assault: original MG pole mounts",
    "name": "coop_eaMgPole",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:5878",
+   "script_anchor": "maps/coop_ea_1_11.scr:5921",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12623,7 +12720,7 @@
    "label": "Euro Assault: original MG gunner anims",
    "name": "coop_eaMmgAnims",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:6050",
+   "script_anchor": "maps/coop_ea_1_11.scr:6093",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12640,7 +12737,7 @@
    "label": "Euro Assault: MG gunners crouch",
    "name": "coop_eaMmgCrouch",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:3667",
+   "script_anchor": "maps/coop_ea_1_11.scr:3710",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12657,7 +12754,7 @@
    "label": "Dying Breath: Nemesis takes crypt route",
    "name": "coop_eaNemesisPocket",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:5425",
+   "script_anchor": "maps/coop_ea_1_11.scr:5468",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12674,7 +12771,7 @@
    "label": "Euro Assault: officer and his waves",
    "name": "coop_eaOfficer",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:30",
+   "script_anchor": "maps/coop_ea_1_11.scr:37",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12691,7 +12788,7 @@
    "label": "Euro Assault: partisans follow you",
    "name": "coop_eaPartisanFollow",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:4651",
+   "script_anchor": "maps/coop_ea_1_11.scr:4694",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12708,7 +12805,7 @@
    "label": "Euro Assault: pickups by difficulty",
    "name": "coop_eaPickupDiff",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:5467",
+   "script_anchor": "maps/coop_ea_1_11.scr:5510",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12725,7 +12822,7 @@
    "label": "Euro Assault: original effect events",
    "name": "coop_eaPkgEvents",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:6371",
+   "script_anchor": "maps/coop_ea_1_11.scr:6456",
    "script_reads": 4,
    "seeds": [],
    "server": true,
@@ -12742,7 +12839,7 @@
    "label": "Dying Breath: original blast effects",
    "name": "coop_eaProjFx",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:6371",
+   "script_anchor": "maps/coop_ea_1_11.scr:6456",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12759,7 +12856,7 @@
    "label": "Dying Breath: also show stock explosions",
    "name": "coop_eaProjFxStock",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:6433",
+   "script_anchor": "maps/coop_ea_1_11.scr:6518",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12776,7 +12873,7 @@
    "label": "Dying Breath: clear left-behind squads",
    "name": "coop_eaRemoveMsg",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:570",
+   "script_anchor": "maps/coop_ea_1_11.scr:586",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12793,7 +12890,7 @@
    "label": "Euro Assault: artillery shells land",
    "name": "coop_eaShells",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:1823",
+   "script_anchor": "maps/coop_ea_1_11.scr:1858",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12810,7 +12907,7 @@
    "label": "Dying Breath: mixed soldier spawns",
    "name": "coop_eaSpawnSlots",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:2863",
+   "script_anchor": "maps/coop_ea_1_11.scr:2898",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12891,7 +12988,7 @@
    "label": "Euro Assault: original tank speeds",
    "name": "coop_eaTankSheet",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:6598",
+   "script_anchor": "maps/coop_ea_1_11.scr:6683",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12908,7 +13005,7 @@
    "label": "Euro Assault: church tower sniper",
    "name": "coop_eaTowerSniper",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:3953",
+   "script_anchor": "maps/coop_ea_1_11.scr:3996",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12925,7 +13022,7 @@
    "label": "Euro Assault: weather zones",
    "name": "coop_eaWeatherZones",
    "page": "gameplay",
-   "script_anchor": "maps/coop_ea_1_11.scr:1005",
+   "script_anchor": "maps/coop_ea_1_11.scr:1021",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13005,7 +13102,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 651,
+     "line": 652,
      "value": "1",
      "verb": "seta"
     }
@@ -13395,7 +13492,7 @@
    "label": "Frontline: disc 30-cal model",
    "name": "coop_fl30vis",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:4692",
+   "script_anchor": "maps/coop_fl_1_1.scr:4780",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13459,7 +13556,7 @@
    "flags": "",
    "name": "coop_flAltSpawn",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:1357",
+   "script_anchor": "maps/coop_fl_1_1.scr:1425",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13476,7 +13573,7 @@
    "label": "Frontline: ambience volume (x)",
    "name": "coop_flAmbVol",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:6686",
+   "script_anchor": "maps/coop_fl_1_1.scr:6799",
    "script_reads": 4,
    "seeds": [],
    "server": true,
@@ -13493,7 +13590,7 @@
    "label": "Frontline: bridge bazooka pickup",
    "name": "coop_flBazooka",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:5917",
+   "script_anchor": "maps/coop_fl_1_1.scr:6026",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13510,7 +13607,7 @@
    "label": "Frontline: bridge defenders",
    "name": "coop_flBridgeDef",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:5929",
+   "script_anchor": "maps/coop_fl_1_1.scr:6038",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13558,10 +13655,26 @@
    "description": "",
    "engine_anchor": "",
    "flags": "",
+   "name": "coop_flCovDisc",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_fl_1_1.scr:7408",
+   "script_reads": 2,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
    "label": "Frontline: soldiers use cover points",
    "name": "coop_flCover",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:7161",
+   "script_anchor": "maps/coop_fl_1_1.scr:7274",
    "script_reads": 3,
    "seeds": [],
    "server": true,
@@ -13578,7 +13691,7 @@
    "label": "Frontline: bridge defend phase",
    "name": "coop_flDefend",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:6081",
+   "script_anchor": "maps/coop_fl_1_1.scr:6194",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13595,7 +13708,7 @@
    "label": "Frontline: bridge defend time (s)",
    "name": "coop_flDefendSecs",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:6086",
+   "script_anchor": "maps/coop_fl_1_1.scr:6199",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13611,7 +13724,7 @@
    "flags": "",
    "name": "coop_flDiscChr",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:8096",
+   "script_anchor": "maps/coop_fl_1_1.scr:8287",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13628,8 +13741,8 @@
    "label": "Sealed Orders: enemy drops from disc",
    "name": "coop_flDiscDrops",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:1909",
-   "script_reads": 2,
+   "script_anchor": "maps/coop_fl_1_1.scr:1977",
+   "script_reads": 3,
    "seeds": [],
    "server": true,
    "type": "string",
@@ -13662,8 +13775,24 @@
    "label": "Sealed Orders: enemies use disc guns",
    "name": "coop_flDiscGuns",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:1942",
-   "script_reads": 5,
+   "script_anchor": "maps/coop_fl_1_1.scr:2014",
+   "script_reads": 6,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_flDiscHear",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_fl_hear.scr:18",
+   "script_reads": 1,
    "seeds": [],
    "server": true,
    "type": "string",
@@ -13679,7 +13808,7 @@
    "label": "Frontline: locked door blockers",
    "name": "coop_flFakeDoors",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:5420",
+   "script_anchor": "maps/coop_fl_1_1.scr:5529",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13696,7 +13825,7 @@
    "label": "Frontline: far bank waits for tower MG",
    "name": "coop_flFarGate",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:964",
+   "script_anchor": "maps/coop_fl_1_1.scr:1032",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13713,7 +13842,7 @@
    "label": "Frontline: hide far-bank men from tower",
    "name": "coop_flFarHide",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:3850",
+   "script_anchor": "maps/coop_fl_1_1.scr:3938",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13730,7 +13859,7 @@
    "label": "Frontline: fire sound volume (x)",
    "name": "coop_flFireVol",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:6688",
+   "script_anchor": "maps/coop_fl_1_1.scr:6801",
    "script_reads": 4,
    "seeds": [],
    "server": true,
@@ -13747,7 +13876,7 @@
    "label": "Frontline: enemy wave pushes onto gun",
    "name": "coop_flGunPush",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:4767",
+   "script_anchor": "maps/coop_fl_1_1.scr:4855",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13764,7 +13893,55 @@
    "label": "Frontline: street wave at the gun",
    "name": "coop_flGunRoad",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:4879",
+   "script_anchor": "maps/coop_fl_1_1.scr:4967",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_flHearing",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_fl_1_1.scr:8136",
+   "script_reads": 2,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_flHearLog",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_fl_hear.scr:125",
+   "script_reads": 3,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_flHearRun",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_fl_hear.scr:27",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13781,7 +13958,7 @@
    "label": "Frontline: enemy health scale (x)",
    "name": "coop_flHpScale",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:1898",
+   "script_anchor": "maps/coop_fl_1_1.scr:1966",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13798,7 +13975,7 @@
    "label": "Frontline: jeep gun belt (-1 = no limit)",
    "name": "coop_flJeepAmmo",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:4686",
+   "script_anchor": "maps/coop_fl_1_1.scr:4774",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13815,7 +13992,7 @@
    "label": "Frontline: jeep crew takes cover",
    "name": "coop_fljeepcrew",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:4057",
+   "script_anchor": "maps/coop_fl_1_1.scr:4145",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13832,7 +14009,7 @@
    "label": "Frontline: jeep squad starts wounded",
    "name": "coop_flJeepHurt",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:2036",
+   "script_anchor": "maps/coop_fl_1_1.scr:2114",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13849,7 +14026,7 @@
    "label": "Frontline: journal pickups",
    "name": "coop_flJournal",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:7825",
+   "script_anchor": "maps/coop_fl_1_1.scr:7999",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13883,7 +14060,7 @@
    "label": "Frontline: officer shielded at first",
    "name": "coop_flOfficerShield",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:5676",
+   "script_anchor": "maps/coop_fl_1_1.scr:5785",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -13892,7 +14069,7 @@
    "unseeded": true
   },
   {
-   "category": "Own-disc missions",
+   "category": "Other",
    "default": "",
    "description": "",
    "engine_anchor": "",
@@ -13900,8 +14077,8 @@
    "label": "Frontline: original character animations",
    "name": "coop_flOwnAnim",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:7508",
-   "script_reads": 1,
+   "script_anchor": "anim/fl_death.scr:29",
+   "script_reads": 9,
    "seeds": [],
    "server": true,
    "type": "string",
@@ -13917,7 +14094,7 @@
    "label": "Frontline: all disc character models",
    "name": "coop_flOwnChr",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:7418",
+   "script_anchor": "maps/coop_fl_1_1.scr:7592",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13934,7 +14111,7 @@
    "label": "Frontline: ambushers play dead",
    "name": "coop_flPlayDead",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:444",
+   "script_anchor": "maps/coop_fl_1_1.scr:507",
    "script_reads": 3,
    "seeds": [],
    "server": true,
@@ -13951,7 +14128,7 @@
    "label": "Frontline: disc enemy guns and health",
    "name": "coop_flRecAI",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:1893",
+   "script_anchor": "maps/coop_fl_1_1.scr:1961",
    "script_reads": 3,
    "seeds": [],
    "server": true,
@@ -13968,7 +14145,23 @@
    "label": "Frontline: route stop time (s)",
    "name": "coop_flRouteDwell",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_3.scr:2320",
+   "script_anchor": "maps/coop_fl_1_3.scr:2467",
+   "script_reads": 2,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_flSightFloor",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_fl_1_1.scr:8132",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -13985,7 +14178,7 @@
    "label": "Frontline: bridge snipers",
    "name": "coop_flSnipers",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:5813",
+   "script_anchor": "maps/coop_fl_1_1.scr:5922",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -14002,7 +14195,7 @@
    "label": "Sealed Orders: original enemy spawns",
    "name": "coop_flSpawnFid",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:346",
+   "script_anchor": "maps/coop_fl_1_1.scr:409",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -14019,8 +14212,24 @@
    "label": "Frontline: planes kill the tank",
    "name": "coop_flTankAir",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:3073",
+   "script_anchor": "maps/coop_fl_1_1.scr:3152",
    "script_reads": 2,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Own-disc missions",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_flTgRec",
+   "page": "gameplay",
+   "script_anchor": "maps/coop_fl_tg.scr:17",
+   "script_reads": 1,
    "seeds": [],
    "server": true,
    "type": "string",
@@ -14036,7 +14245,7 @@
    "label": "Frontline: tower MG gunner",
    "name": "coop_flTowerGunner",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:5542",
+   "script_anchor": "maps/coop_fl_1_1.scr:5651",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -14053,7 +14262,7 @@
    "label": "Frontline: shaped trigger volumes",
    "name": "coop_flTrigZ",
    "page": "gameplay",
-   "script_anchor": "maps/coop_fl_1_1.scr:891",
+   "script_anchor": "maps/coop_fl_1_1.scr:958",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -14164,7 +14373,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 579,
+     "line": 580,
      "value": "12",
      "verb": "seta"
     }
@@ -14188,7 +14397,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 576,
+     "line": 577,
      "value": "70",
      "verb": "seta"
     }
@@ -14212,7 +14421,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 577,
+     "line": 578,
      "value": "0.35",
      "verb": "seta"
     }
@@ -14236,7 +14445,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 578,
+     "line": 579,
      "value": "20",
      "verb": "seta"
     }
@@ -14260,7 +14469,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 607,
+     "line": 608,
      "value": "1",
      "verb": "seta"
     }
@@ -14366,7 +14575,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 600,
+     "line": 601,
      "value": "20",
      "verb": "seta"
     }
@@ -14390,7 +14599,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 602,
+     "line": 603,
      "value": "0.22",
      "verb": "seta"
     }
@@ -14414,7 +14623,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 601,
+     "line": 602,
      "value": "55",
      "verb": "seta"
     }
@@ -14438,7 +14647,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 603,
+     "line": 604,
      "value": "0.50",
      "verb": "seta"
     }
@@ -14656,7 +14865,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 585,
+     "line": 586,
      "value": "1",
      "verb": "seta"
     }
@@ -14680,7 +14889,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 586,
+     "line": 587,
      "value": "0.35",
      "verb": "seta"
     }
@@ -14704,7 +14913,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 587,
+     "line": 588,
      "value": "1200",
      "verb": "seta"
     }
@@ -15060,7 +15269,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 785,
+     "line": 786,
      "value": "1",
      "verb": "seta"
     }
@@ -15084,7 +15293,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 786,
+     "line": 787,
      "value": "1",
      "verb": "seta"
     }
@@ -15161,12 +15370,12 @@
    "label": "Injury cough",
    "name": "coop_injuryCough",
    "page": "gameplay",
-   "script_anchor": "coop_mod/tinnitus.scr:183",
+   "script_anchor": "coop_mod/tinnitus.scr:190",
    "script_reads": 2,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1304,
+     "line": 1305,
      "value": "1",
      "verb": "seta"
     }
@@ -15185,12 +15394,12 @@
    "label": "Injury cough interval (s)",
    "name": "coop_injuryCoughInterval",
    "page": "gameplay",
-   "script_anchor": "coop_mod/tinnitus.scr:208",
+   "script_anchor": "coop_mod/tinnitus.scr:215",
    "script_reads": 1,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1305,
+     "line": 1306,
      "value": "10",
      "verb": "seta"
     }
@@ -15447,7 +15656,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 656,
+     "line": 657,
      "value": "1",
      "verb": "seta"
     }
@@ -15488,7 +15697,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 657,
+     "line": 658,
      "value": "0.03",
      "verb": "seta"
     }
@@ -16075,7 +16284,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1676,
+     "line": 1677,
      "value": "1",
      "verb": "seta"
     }
@@ -16205,7 +16414,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1731,
+     "line": 1732,
      "value": "300",
      "verb": "seta"
     },
@@ -16413,7 +16622,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 744,
+     "line": 745,
      "value": "1",
      "verb": "seta"
     }
@@ -18158,7 +18367,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1434,
+     "line": 1435,
      "value": "0",
      "verb": "seta"
     }
@@ -18216,7 +18425,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 793,
+     "line": 794,
      "value": "1",
      "verb": "seta"
     }
@@ -18257,7 +18466,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 794,
+     "line": 795,
      "value": "150",
      "verb": "seta"
     }
@@ -18281,7 +18490,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 796,
+     "line": 797,
      "value": "8",
      "verb": "seta"
     }
@@ -18322,7 +18531,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 795,
+     "line": 796,
      "value": "30",
      "verb": "seta"
     }
@@ -18520,7 +18729,7 @@
    "label": "Paratrooper MG on tripod",
    "name": "coop_paraMgTripod",
    "page": "gameplay",
-   "script_anchor": "coop_mod/parasquad.scr:1856",
+   "script_anchor": "coop_mod/parasquad.scr:1858",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -18640,7 +18849,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 864,
+     "line": 865,
      "value": "0.5",
      "verb": "seta"
     }
@@ -19207,7 +19416,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1845,
+     "line": 1846,
      "value": "1",
      "verb": "set"
     }
@@ -19350,7 +19559,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 768,
+     "line": 769,
      "value": "1",
      "verb": "seta"
     }
@@ -19374,7 +19583,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 823,
+     "line": 824,
      "value": "1",
      "verb": "seta"
     }
@@ -19398,7 +19607,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 824,
+     "line": 825,
      "value": "9",
      "verb": "seta"
     }
@@ -19422,7 +19631,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 767,
+     "line": 768,
      "value": "1",
      "verb": "seta"
     }
@@ -19446,7 +19655,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 831,
+     "line": 832,
      "value": "1",
      "verb": "seta"
     }
@@ -19465,12 +19674,12 @@
    "label": "Enemy MG team aimed fire",
    "name": "coop_reinfMgAim",
    "page": "gameplay",
-   "script_anchor": "coop_mod/parasquad.scr:2444",
+   "script_anchor": "coop_mod/parasquad.scr:2446",
    "script_reads": 2,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 833,
+     "line": 834,
      "value": "1",
      "verb": "seta"
     }
@@ -19494,7 +19703,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 834,
+     "line": 835,
      "value": "1",
      "verb": "seta"
     }
@@ -19518,7 +19727,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 819,
+     "line": 820,
      "value": "1",
      "verb": "seta"
     }
@@ -19542,7 +19751,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 820,
+     "line": 821,
      "value": "50",
      "verb": "seta"
     }
@@ -19566,7 +19775,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 822,
+     "line": 823,
      "value": "8",
      "verb": "seta"
     }
@@ -19590,7 +19799,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 821,
+     "line": 822,
      "value": "10",
      "verb": "seta"
     }
@@ -19631,7 +19840,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 766,
+     "line": 767,
      "value": "1",
      "verb": "seta"
     }
@@ -19706,7 +19915,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 746,
+     "line": 747,
      "value": "1",
      "verb": "seta"
     }
@@ -19999,7 +20208,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1260,
+     "line": 1261,
      "value": "1",
      "verb": "seta"
     }
@@ -20023,7 +20232,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1261,
+     "line": 1262,
      "value": "0.1",
      "verb": "seta"
     }
@@ -20047,7 +20256,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1262,
+     "line": 1263,
      "value": "8",
      "verb": "seta"
     }
@@ -20295,7 +20504,7 @@
    "label": "Squad attack order length (s)",
    "name": "coop_sqAtkTime",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:1628",
+   "script_anchor": "coop_mod/squadcmd.scr:1838",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -20304,7 +20513,7 @@
    "unseeded": true
   },
   {
-   "category": "Other",
+   "category": "Allies and squad",
    "default": "",
    "description": "",
    "engine_anchor": "",
@@ -20313,7 +20522,7 @@
    "name": "coop_sqEngine",
    "page": "gameplay",
    "script_anchor": "coop_mod/eatactic.scr:38",
-   "script_reads": 3,
+   "script_reads": 4,
    "seeds": [],
    "server": true,
    "type": "string",
@@ -20338,6 +20547,22 @@
    "unseeded": true
   },
   {
+   "category": "Other",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_sqGhostLog",
+   "page": "gameplay",
+   "script_anchor": "coop_mod/sqghost.scr:120",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
    "category": "Allies and squad",
    "default": "",
    "description": "",
@@ -20346,7 +20571,7 @@
    "label": "Squad responds when under fire",
    "name": "coop_sqGuard",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:826",
+   "script_anchor": "coop_mod/squadcmd.scr:1036",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -20363,8 +20588,8 @@
    "label": "Squad commands",
    "name": "coop_squadCmd",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:87",
-   "script_reads": 3,
+   "script_anchor": "coop_mod/sqghost.scr:54",
+   "script_reads": 4,
    "seeds": [],
    "server": true,
    "type": "string",
@@ -20394,10 +20619,26 @@
    "description": "",
    "engine_anchor": "",
    "flags": "",
+   "name": "coop_squadGhost",
+   "page": "gameplay",
+   "script_anchor": "coop_mod/squadcmd.scr:79",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
+   "category": "Allies and squad",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
    "label": "Squad voice lines",
    "name": "coop_sqVoice",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:2170",
+   "script_anchor": "coop_mod/squadcmd.scr:2488",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -20414,7 +20655,7 @@
    "label": "Idle squadmates re-engage",
    "name": "coop_sqWake",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:869",
+   "script_anchor": "coop_mod/squadcmd.scr:1079",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -20504,7 +20745,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1705,
+     "line": 1706,
      "value": "1",
      "verb": "seta"
     },
@@ -20779,7 +21020,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1978,
+     "line": 1979,
      "value": "0",
      "verb": "seta"
     }
@@ -20997,7 +21238,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 634,
+     "line": 635,
      "value": "1",
      "verb": "seta"
     }
@@ -21021,7 +21262,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 637,
+     "line": 638,
      "value": "0.5",
      "verb": "seta"
     }
@@ -21045,7 +21286,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 636,
+     "line": 637,
      "value": "80",
      "verb": "seta"
     }
@@ -21069,7 +21310,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 635,
+     "line": 636,
      "value": "5.0",
      "verb": "seta"
     }
@@ -21112,12 +21353,12 @@
    "label": "World sound volume after tinnitus",
    "name": "coop_tinnitusBaseVol",
    "page": "gameplay",
-   "script_anchor": "coop_mod/dbno.scr:1353",
+   "script_anchor": "coop_mod/dbno.scr:1354",
    "script_reads": 10,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1273,
+     "line": 1274,
      "value": "0.9",
      "verb": "seta"
     }
@@ -21141,7 +21382,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1279,
+     "line": 1280,
      "value": "1",
      "verb": "seta"
     }
@@ -21160,12 +21401,12 @@
    "label": "Full-concussion blast closeness (0-1)",
    "name": "coop_tinnitusBlastFull",
    "page": "gameplay",
-   "script_anchor": "coop_mod/tinnitus.scr:115",
+   "script_anchor": "coop_mod/tinnitus.scr:122",
    "script_reads": 1,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1281,
+     "line": 1282,
      "value": "0.5",
      "verb": "seta"
     }
@@ -21189,7 +21430,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1280,
+     "line": 1281,
      "value": "500",
      "verb": "seta"
     }
@@ -21213,7 +21454,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1270,
+     "line": 1271,
      "value": "60",
      "verb": "seta"
     }
@@ -21232,12 +21473,12 @@
    "label": "Muffle sound while ears ring",
    "name": "coop_tinnitusMuffle",
    "page": "gameplay",
-   "script_anchor": "coop_mod/tinnitus.scr:80",
+   "script_anchor": "coop_mod/tinnitus.scr:87",
    "script_reads": 2,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1272,
+     "line": 1273,
      "value": "1",
      "verb": "seta"
     }
@@ -21256,12 +21497,12 @@
    "label": "Tinnitus duration (s)",
    "name": "coop_tinnitusTime",
    "page": "gameplay",
-   "script_anchor": "coop_mod/tinnitus.scr:82",
+   "script_anchor": "coop_mod/tinnitus.scr:89",
    "script_reads": 2,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1271,
+     "line": 1272,
      "value": "10",
      "verb": "seta"
     }
@@ -21554,7 +21795,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1580,
+     "line": 1581,
      "value": "0.89",
      "verb": "seta"
     }
@@ -21578,7 +21819,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1506,
+     "line": 1507,
      "value": "",
      "verb": "seta"
     }
@@ -21602,7 +21843,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1527,
+     "line": 1528,
      "value": "",
      "verb": "seta"
     }
@@ -21775,12 +22016,12 @@
    "label": "Muffle sound when wounded",
    "name": "coop_woundMuffle",
    "page": "gameplay",
-   "script_anchor": "coop_mod/tinnitus.scr:183",
+   "script_anchor": "coop_mod/tinnitus.scr:190",
    "script_reads": 2,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1297,
+     "line": 1298,
      "value": "1",
      "verb": "seta"
     }
@@ -21799,12 +22040,12 @@
    "label": "Badly wounded below health (0-1)",
    "name": "coop_woundMuffleFrac",
    "page": "gameplay",
-   "script_anchor": "coop_mod/tinnitus.scr:186",
+   "script_anchor": "coop_mod/tinnitus.scr:193",
    "script_reads": 1,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1299,
+     "line": 1300,
      "value": "0.3",
      "verb": "seta"
     }
@@ -21823,12 +22064,12 @@
    "label": "Volume while badly wounded (0-1)",
    "name": "coop_woundMuffleVol",
    "page": "gameplay",
-   "script_anchor": "coop_mod/tinnitus.scr:194",
+   "script_anchor": "coop_mod/tinnitus.scr:201",
    "script_reads": 1,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1298,
+     "line": 1299,
      "value": "0.65",
      "verb": "seta"
     }
@@ -21995,7 +22236,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1620,
+     "line": 1621,
      "value": "1",
      "verb": "seta"
     }
@@ -22077,7 +22318,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1621,
+     "line": 1622,
      "value": "1",
      "verb": "seta"
     }
@@ -22101,7 +22342,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1626,
+     "line": 1627,
      "value": "75",
      "verb": "seta"
     }
@@ -22125,7 +22366,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1627,
+     "line": 1628,
      "value": "2500",
      "verb": "seta"
     }
@@ -22190,7 +22431,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1622,
+     "line": 1623,
      "value": "28",
      "verb": "seta"
     }
@@ -22243,8 +22484,8 @@
    "label": "Debug: developer mode",
    "name": "developer",
    "page": "server",
-   "script_anchor": "coop_mod/main.scr:110",
-   "script_reads": 4,
+   "script_anchor": "anim/fl_death.scr:137",
+   "script_reads": 5,
    "seeds": [
     {
      "cfg": "autoexec.cfg",
@@ -23261,7 +23502,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1616,
+     "line": 1617,
      "value": "",
      "verb": "seta"
     }
@@ -23861,7 +24102,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1375,
+     "line": 1376,
      "value": "1",
      "verb": "seta"
     }
@@ -23936,13 +24177,13 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 1453,
+     "line": 1454,
      "value": "2",
      "verb": "seta"
     },
     {
      "cfg": "autoexec.cfg",
-     "line": 1822,
+     "line": 1823,
      "value": "2",
      "verb": "set"
     }
@@ -24340,7 +24581,7 @@
    "seeds": [
     {
      "cfg": "autoexec.cfg",
-     "line": 919,
+     "line": 920,
      "value": "40",
      "verb": "seta"
     },
@@ -24971,7 +25212,7 @@
    "name": "sv_runspeed",
    "page": "gameplay",
    "script_anchor": "alienx/basebuild.scr:96",
-   "script_reads": 2,
+   "script_reads": 3,
    "seeds": [
     {
      "cfg": "coop_mod/cfg/server_rules.cfg",
