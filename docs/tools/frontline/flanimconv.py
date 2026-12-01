@@ -241,6 +241,67 @@ def loco_events(emt, ci, n):
     return cmds
 
 
+# [animgaps-8 2026-11-30] the aim and fire poses of SoldierA_Roamer's attack groups (FIDELITY AN5). Each is an emt
+# class-1002 aim grid of 5 variants (params W1 = pitch, W2 = yaw: (+-45, +-45) corners and (0, 0) the centre; W1 + =
+# up, from the head / right-hand heights of the variants, animgaps8/tools/probe_aim2.py) or a class-1000 single pose.
+# Written as MOHAA's setactionanim triple: fl_c<id> = the centre, fl_c<id>_up / _down = the two +45 / -45 pitch corners
+# blended half and half (the yaw is the body's, MOHAA turns the man); a single pose = all three the same. Families by
+# the attack groups' state graph (state -> anim-end successor; c804 = the shot, c803 the bolt / slide, c806 foley):
+#   long gun  stand 14000 aim / 14001 fire (-> 14003 rebolt), crouch 14010 / 14008 (-> 14011), prone 14016 / 14012
+#   magazine  stand 14144 / 14031 (two c804: a burst), crouch 14010 / 14033, prone 14016 / 14050
+#   pistol    stand 2209 / 2201, crouch 2210 / 2203, prone 2219 / 2205
+# The aims loop; a fire clip carries a server 'fire' at each c804 frame on the centre alias only (the stock shoot
+# anims fire from their frame commands the same way). Played by anim/shoot.scr / aim.scr through fl_walk.scr::combat
+COMBAT_AIM = (14000, 14010, 14016, 14144, 2209, 2210, 2219)
+COMBAT_FIRE = (14001, 14008, 14012, 14031, 14033, 14050, 2201, 2203, 2205)
+
+
+def _blend2(fa, fb):
+    """frames half way between two converted clips of the same length (quaternions by normalised sum)"""
+    out = []
+    for a, b in zip(fa, fb):
+        c = {}
+        for k, v in a.items():
+            w = b.get(k, v)
+            if k.endswith(" rot"):
+                s = -1.0 if sum(x * y for x, y in zip(v, w)) < 0 else 1.0
+                q = [x + s * y for x, y in zip(v, w)]
+                n = math.sqrt(sum(x * x for x in q)) or 1.0
+                c[k] = tuple(x / n for x in q)
+            else:
+                c[k] = tuple((x + y) * 0.5 for x, y in zip(v, w))
+        out.append(c)
+    return out
+
+
+def convert_grid(emt, aid, skl, B, bones, loop):
+    """[animgaps-8] {'': skc, '_up': skc, '_down': skc} and the centre clip index of one aim / fire grid"""
+    a = emt.anims[aid]
+    byp = {}
+    for ci, _w, prm in a["variants"]:
+        W = struct.unpack_from("<9i", emt.d, prm + 4) if prm else (0,) * 9
+        byp[(W[1], W[2])] = ci
+    if len(a["variants"]) == 1 or (0, 0) not in byp:
+        ci = a["variants"][0][0]
+        skc, _f = convert_clip(emt, ci, skl, B, bones, keep_root=True)
+        if loop:
+            skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+        return {"": skc, "_up": skc, "_down": skc}, ci
+    order = [b[0] for b in bones]
+    ft = emt.clip_info(byp[(0, 0)])["frame_time"] / flanim.TICKS_PER_SECOND
+    fr = {k: convert_clip(emt, ci, skl, B, bones, keep_root=True)[1] for k, ci in byp.items()}
+    n = min(len(f) for f in fr.values())
+    pick = {"": fr[(0, 0)][:n]}
+    for sfx, p in (("_up", 45), ("_down", -45)):
+        two = [fr[k][:n] for k in fr if k[0] == p]
+        pick[sfx] = _blend2(two[0], two[1]) if len(two) == 2 else (two[0] if two else fr[(0, 0)][:n])
+    out = {}
+    for sfx, frames in pick.items():
+        chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
+        out[sfx] = mohskel.write_skc(ft, chans, frames, flags=0x20 if loop else 0)
+    return out, byp[(0, 0)]
+
+
 LOCO_DONE = {}      # level -> {anim id written as fl_w<id>} (read by flchar for level.fl_walk_ok)
 LOCO_EV = {}        # (level, body label, id) -> the clip's footstep lines (a body shared by two men is written once)
 
@@ -464,6 +525,36 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                     alias, label, alias, "\n".join(cmds)))
             else:
                 rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+            done.add(aid)
+        # [animgaps-8] the aim / fire grids as fl_c<id> + _up / _down (FIDELITY AN5)
+        for aid in COMBAT_AIM + COMBAT_FIRE:
+            if aid not in emt.anims:
+                continue
+            alias = "fl_c%d" % aid
+            path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+            if path not in files:
+                try:
+                    trip, cc = convert_grid(emt, aid, skl, B, bones, aid in COMBAT_AIM)
+                except Exception as e:
+                    log("flanimconv: %s skipped (%s)" % (alias, e))
+                    continue
+                for sfx, skc in trip.items():
+                    files["models/human/fl_%s/anim/%s/%s%s.skc" % (level, label, alias, sfx)] = skc
+                ev = []
+                if aid in COMBAT_FIRE:
+                    nfr = max(1, struct.unpack_from("<i", trip[""], 44)[0])
+                    for kind_, v_, t_ in emt.events(cc):
+                        if kind_ == "op" and v_[0] == 0xc804:
+                            ev.append("\t\t\t%d fire" % min(nfr - 1, int(round(t_ / emt.clip_info(cc)["frame_time"]))))
+                LOCO_EV[(level, label, "c%d" % aid)] = ev
+            ev = LOCO_EV.get((level, label, "c%d" % aid), [])
+            if ev:
+                rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tserver\n\t\t{\n%s\n\t\t}\n\t}" % (
+                    alias, label, alias, "\n".join(ev)))
+            else:
+                rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+            for sfx in ("_up", "_down"):
+                rows.append("%s%s\t\tanim/%s/%s%s.skc" % (alias, sfx, label, alias, sfx))
             done.add(aid)
     # [animgaps-7] the disc deaths (8301 variants) as fl_d<clip> (FIDELITY AN3); FL_DEATH=0: none
     if os.environ.get("FL_DEATH", "1") == "1":
