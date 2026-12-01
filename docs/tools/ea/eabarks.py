@@ -227,7 +227,9 @@ def build(L, level, vgm, files, lines, log=print, db=None):
                 an = stem if i == 1 else f"{stem}#{i}"
                 # death cries and body falls on CHAN_AUTO: deathvox.scr::muteNativeVO stops channels 4 / 7 / 8 for 1 s
                 chan = "dialog" if speech else ("voice" if name.endswith("_HITS") else "auto")
-                ali.append(f'aliascache {an} {rel} soundparms {v0:.2f} {max(0.0, v1 - v0):.2f} {p0:.3f} '
+                # [sndcap 2026-11-30] plain alias: 324 one-shot takes as aliascache took 324 sound indexes at load and
+                # pushed the level past MAX_SOUNDS (bug-11266 recipe) - a take now registers when it is first played
+                ali.append(f'alias {an} {rel} soundparms {v0:.2f} {max(0.0, v1 - v0):.2f} {p0:.3f} '
                            f'{max(0.0, p1 - p0):.3f} {mind} {maxd} {chan} loaded maps "coop_ea"')
                 n_take += 1
             lines.append(f'\tlevel.ea_bark["{name}"] = "{stem}"')
