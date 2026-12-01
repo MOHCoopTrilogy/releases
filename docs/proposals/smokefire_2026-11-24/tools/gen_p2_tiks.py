@@ -332,7 +332,10 @@ if os.environ.get("P2_OLDWRECK") == "1" or not os.path.isfile(SRC_WRECK_EA):
     wreck()
 else:
     wreck_ea()
-fire_mask_fireballs()
+# OFF (2026-12-01 p2r QA): with qer_hzmFireMask on the fireball cards the heavy shell drew a dark translucent SQUARE the
+# size of the card for its whole life (runs/p2r/qa/AB_03_heavyshell.jpg). P2_FIREMASK=1 to retry.
+if os.environ.get("P2_FIREMASK") == "1":
+    fire_mask_fireballs()
 
 
 # a truck's SECOND blast (autotruck / vehicles_thinkers explosion2, 0.4 s after the first): the big fireball without the

@@ -673,9 +673,9 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
     tiks and char decals already ship in zzzzzzzzzzzzz_coop_fx.pk3 (v1.10.93). Nothing new is needed from players.
   - **Phase 2 replica adoption (gen_p2_tiks.py):** coop2_wreck.tik is now built on pak_fire's replica coop_wreck.tik (EA
     tankFire + building-fire body) + two smaller replica hull flames (+88 / -92 u along the hull) + the volumetric column
-    (P2_OLDWRECK=1 = the old cfx_flame wreck); every fireball FIRE card (`cfx2_*f`) carries `qer_hzmFireMask` so the
-    replica tone / mask grade lands on the blasts. Staging pak rebuilt (`gen_fx_pak.py build --layer p2`, 1118 members),
-    fx_coverage p2 gate 0 FAIL. Capture scene `tools/scene_p2r.json` (A shipped / B + p2). Not yet captured.
+    (P2_OLDWRECK=1 = the old cfx_flame wreck). The fire mask on the fireball cards was tried and REMOVED (a dark square
+    card, see the capture QA below). Staging pak rebuilt (`gen_fx_pak.py build --layer p2`, 1118 members),
+    fx_coverage p2 gate 0 FAIL. Capture scenes `tools/scene_p2r.json` (A shipped / B + p2), `scene_p2r3.json`.
   - **ROUTE CHECK RESULT (route1, 2026-12-01, mode 2 forced, 51 campaign maps - Omaha skipped by rule):** 1298 fires
     ignited (1000 by spread) on 38 maps; 13 maps have no typed fuel near their routes (m1l2b, m1l3a-c, m6l1a/b,
     m6l3b-d, t1l2 partly, t2l2, t2l3, t3l1). **0 firespread / wind / burning.scr script errors on every map.** 202 spreads
@@ -698,6 +698,23 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
     spreads downwind, stays off the road, burns out leaving darker ground. QA notes: the medium-fire smoke plumes
     (coop_fs_smoke_m) read as narrow dark pillars on the m3l3 fog - a look item, not a blocker; the playback stops
     ~33 s in (sf_demo_video ends on its size check), first frames show the HUD.
+  - **Phase 2 capture + QA (p2r / p2r3, m5l2b, 60 fps demo playback, A = shipped v1.10.93 set, B = + p2; engine v1.10.94):**
+    **NOT switched on - nothing passes yet.** (1) The fire mask on the fireball cards drew a dark translucent SQUARE the size
+    of the card for its whole life (`runs/p2r/qa/AB_03_heavyshell.jpg`) - removed (gen_p2_tiks: P2_FIREMASK=1 to retry);
+    without it no box (`runs/p2r3/B/AB_heavyshell.jpg`). (2) B's heavy-shell fireball is smaller and less fiery than the
+    shipped fx_1025 one and its first frame is a hollow RING; the dust skirt / dirt geyser after it read well. (3) Bazooka B
+    (`runs/p2r3/B/B_bazooka.jpg`): dark dirt-clod specks draw OVER the fireball. (4) tankkill / wreck shots: no tank at the
+    scene's spot and the 6 s clips end before the replica wreck builds - re-stage with a real vehicle + longer clips. Harness:
+    the first two demo replays of a launch come out black (pad shots, scene_p2r3). Next: clods after the fireball (delay
+    0.15 s) or behind it, fill the ring frame (first 2 frames of the fb/bb sets), fireball scale up toward the shipped size,
+    then re-QA against A.
+    **Survey of map-placed blasts** (script references, maps/ global/ coop_mod/): fx_truck_explosion (truckThink, Artillery,
+    aaguns, bikegags), explosion_tank (thinktank, Crab, JailBreak, coop_ea_1_11), fx_tank_explosion / fx_explosion (m1l3b,
+    Conquest, disc missions), explosion_bombwall (m3l1b, M3L3, coop_fl_1_1), explosion_mine (m1l1, scene5, Crab),
+    fx_mortar_dirt / water (coopified, JailBreak; m3l1 precache = Omaha, excluded), explosion_conflagration (m6l3c, m6l3e,
+    subsink, finale_m2l3_cine), nebel_snowexplosion (m6l2a, coop_ea_1_11), fx_explosion_tank (m2l2b, m6l2a). The p2 hooks
+    reach the vehicle deaths only; artillery / mortar / set-piece tiks would need their own coop2 forms - after the blast
+    look passes.
   - **Burning screams:** `H:/hzm_work/burning/screams_src/` does not exist - the Freesound files (BURNING.md "Screams:
     blocked on a download") still need the user's download; the temporary retail chain stays.
 

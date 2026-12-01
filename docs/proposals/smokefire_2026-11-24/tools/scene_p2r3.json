@@ -1,0 +1,217 @@
+{
+ "_doc": "Phase 2 round 3 (2026-12-01): replica fire adopted (fireball cards carry the fire mask/tone, wreck = pak_fire replica wreck + 2 hull flames + column); A = shipped v1.10.93 set, B = + p2. Engine = the shipped v1.10.94 build (SF_BIN rel93-eng). p2r3: two pad shots first (the first two demo replays of a launch come out black).",
+ "loadwait": 90,
+ "postload": 8,
+ "variants": {
+  "B": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/p2/zzzzzzzzzzzzz_coop_fx.pk3",
+    "H:/hzm_work/smokefire/paks/p2/zzzzzzzzzzzzzz_p2_test.pk3"
+   ],
+   "launch": {
+    "cg_hzmFxSet": 1,
+    "coop_fx2": 1,
+    "coop_blastShake": 1
+   },
+   "sets": [
+    "set r_hzmSpriteSoftPer 1",
+    "set cg_hzmSmokeGridLight 1",
+    "set coop_blastShakeDbg 1",
+    "set coop_scorchTime 90"
+   ]
+  }
+ },
+ "pre": [],
+ "shots": [
+  {
+   "name": "pad1",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 330,
+    "h": 60,
+    "look_h": 70,
+    "pov": true,
+    "auto": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/f1grenadeexplosion.tik",
+     "kind": "expl",
+     "cgm": "grenade"
+    }
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 4
+   },
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  },
+  {
+   "name": "pad2",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 330,
+    "h": 60,
+    "look_h": 70,
+    "pov": true,
+    "auto": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/f1grenadeexplosion.tik",
+     "kind": "expl",
+     "cgm": "grenade"
+    }
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 4
+   },
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  },
+  {
+   "name": "heavyshell",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 520,
+    "h": 90,
+    "look_h": 120,
+    "pov": true,
+    "auto": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/explosionpzb41shell.tik",
+     "kind": "expl",
+     "cgm": "heavyshell"
+    }
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 5
+   },
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  },
+  {
+   "name": "bazooka",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 420,
+    "h": 70,
+    "look_h": 90,
+    "pov": true,
+    "auto": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/bazookaexplosion.tik",
+     "kind": "expl",
+     "cgm": "bazooka"
+    }
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 4
+   },
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  },
+  {
+   "name": "grenade",
+   "at": [
+    2711,
+    -5700,
+    -71
+   ],
+   "cam": {
+    "yaw": 270,
+    "dist": 330,
+    "h": 60,
+    "look_h": 70,
+    "pov": true,
+    "auto": true
+   },
+   "fx": [
+    {
+     "model": "models/fx/f1grenadeexplosion.tik",
+     "kind": "expl",
+     "cgm": "grenade"
+    }
+   ],
+   "video": {
+    "fps": 60,
+    "secs": 4
+   },
+   "times": [
+    9000
+   ],
+   "settle": 7000,
+   "clear": 9000,
+   "sets": [
+    "set coop_scorchTime 5"
+   ],
+   "fxsets": [
+    "set coop_scorchTime 90"
+   ]
+  }
+ ]
+}
