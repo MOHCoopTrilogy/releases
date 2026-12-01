@@ -1155,3 +1155,9 @@ has no collision of its own. Bit 0 on 1_1: m3 (wrap), m13 (panes), m14 / m15 (vo
 | OP6 | 1_1 bobbing U-boat 286, house chunks 294 / 295 | drawn (set pieces) | already set pieces with the disc meshes (omcheck2 does not read set_pieces: a false MISS). Fixed: chunk 01 belongs to rec 295 and chunk 02 to rec 294 (word 18); each now moves around its own record (was swapped: 1.7 m off in x) | M (fixed) |
 | OP7 | 1_1 field phone 387 | Field_Phone_1_1.msh on its record from load (E8) | object mesh "phone" on rec 387; fl_phone uses it (the stock phone_squarebase only for older paks) | M (was: stock stand-in) |
 | OP8 | 1_1 jeep gun 302 | its word 18 names "MG30Cal", a mesh the disc does not have | MG30_cal.msh (the disc's own .30 cal mesh) | DEVIATION accepted by the coordinator (2026-11-30) |
+
+## Small fidelity items (fidsmall, 2026-11-30)
+
+| id | what | disc | ours | status |
+|---|---|---|---|---|
+| FS1 | sound index budget, Frontline alias bridge (the EA cut, C104 in the EA file) | the level's banks load at level start; no per-file index table | the bridge (`ubersound/fl_aliasbridge_<l>.scr`, the union of all six AA campaigns' m-token lines) registered ~1,600 sound files at LOAD (aliascache = CacheResource -> soundindex; MAX_SOUNDS 2048, 11-bit wire field): load 1,794 (1_1) / 1,759 (1_3), Sealed Orders reached 1,920 / 2,047 in 6 min of play. flpack `_lazy` (root, this round): lines a generic AA map would not cache (no "m" token, not all of m1..m6) and numbered take pools of 24+ are plain alias (registered on first play, the bug-11266 recipe); generic lines stay cached. Load sim (snd/sndcap/simcache.py + an overlay of the new bridge): 1_1 1,794 -> 1,135, 1_3 1,759 -> 1,100; briefing bridge 2,514 -> 1,626 aliascache lines | DEVIATION (same as EA C104): such a clip is read from the pak the first time it is heard instead of at load; nothing dropped. Not yet seen in a client run; user paks not re-converted |
