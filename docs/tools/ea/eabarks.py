@@ -33,7 +33,8 @@ CODES = ["SquadFormUp", "SquadHoldCover", "SquadForward", "RALY", "RNEG", "RPOS"
 # (Mvmt_Stand2Prone ...) is left out: the mod has no stance-change hook to play it from (FIDELITY C89)
 FOLEY = ["NPC_BodyFall_Lrg", "NPC_BodyFall_Med", "NPC_BodyFall_Sml", "Mvmt_BodyFall_Lrg", "Mvmt_BodyFall_Med",
          "Mvmt_BodyFall_Sml"]
-SURF = ["", "_Snow"]      # the snow village; the _WoodSolid takes need a floor-surface test the script has not got (D)
+SURF = ["", "_Snow", "_WoodSolid"]   # the snow village and its wood floors; [sndround8c-2] the _WoodSolid takes play where
+# deathvox fallLater traces a SURF_WOOD floor under the body (level.coop_dvFallWood, coop_ea_1_11.scr)
 # [sndround8 item 4] the player's own sound events by alias crc (DEFAULT.XBE switch 0x117220, table 0x117784; FIDELITY
 # C81): case 24 = 888c6f7a, sent by the HUD hit indicator 0x16823a on each RISING edge of its flash (alpha byte over
 # the threshold +0x95; the xemu run ea14 saw it every 1.33-1.52 s while the player took fire). Its 4 records are

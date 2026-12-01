@@ -73,7 +73,12 @@ TARGETS = [
 # _END is not used: a MOHAA AI fires one 'fire' frame per shot, which is the single-shot event (FIDELITY C100)
 NPC_FIRE = [("ea_npcfire_mp40", ["WpnFire_NPC_MP40"], "mix", "mp40_snd_fire"),
             ("ea_npcfire_ppsh", ["WpnFire_NPC_PPSH"], "mix", "ppsh41_snd_fire"),
-            ("ea_npcfire_gewehr", ["WpnFire_NPC_Gewehr"], "mix", "gewehr43_snd_fire")]
+            ("ea_npcfire_gewehr", ["WpnFire_NPC_Gewehr"], "mix", "gewehr43_snd_fire"),
+            # [sndround8c-2] the Panzer IV's cannon (crc 97bcc1f3): the level's own cannon tik (eaprops) names it in place
+            # of the stock tank_snd_fire, its 'fire' animation's sound and stopaliaschannel (EA_NPC_FIRE=0 = stock)
+            ("ea_npcfire_panzer", ["WpnFire_NPC_Veh_Panzer_IV_Cannon"], "mix", "tank_snd_fire")]
+# the tiks that fire an NPC_FIRE pool besides the AI gun copies: (path template, stem) - every token of the stock alias
+NPC_FIRE_TIKS = [("models/vehicles/ea_%s_panzer_cannon.tik", "ea_npcfire_panzer")]
 PARMS_FROM = {t[0]: t[3] for t in NPC_FIRE}
 NVAR = {"step": 8, "mix": 6}
 FIELDS = {"alias": 0x20ad4490, "bank": 0x7fff5f24, "idx": 0xbc1069ff, "set": 0xeec5bfe7, "layer": 0xc016bada,
@@ -296,6 +301,17 @@ def npc_fire_retarget(files, level, done, log=print):
             files[rel] = t.encode("latin-1")
             n += 1
     log("eadiscsfx: AI gun copies on the disc's NPC fire:", n)
+    stock = {t[0]: t[3] for t in NPC_FIRE}
+    for tpl, stem in NPC_FIRE_TIKS:
+        rel = tpl % level
+        if stem not in done or rel not in files:
+            continue
+        t = files[rel].decode("latin-1")
+        t2 = re.sub(r"(?i)%s" % re.escape(stock[stem]), stem, t)
+        if t2 != t:
+            files[rel] = t2.encode("latin-1")
+            n += 1
+            log("eadiscsfx: %s fires the disc's %s" % (rel, stem))
     return n
 
 
