@@ -401,9 +401,14 @@ TAG_HOLD = {
 PISTOL_LEFT = (2209, 2210, 2219, 2201, 2203, 2205, 2202, 2204, 2206)
 MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190, 2258, 2267, 2268, 2278,
               # [animgaps-13] the magazine-gun attack moves and turn-fire (MOVEFIRE / TURNFIRE below)
-              14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046, 14095)
+              14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046, 14095,
+              # [animgaps-14] the magazine range step's forward run (state 383; its tsv row names the 14144 hold)
+              14079)
 # [animgaps-13] the pistol turn-fire (state 521): the pistol in the LEFT hand, as the pistol aim / fire clips
 PISTOL_TURN = (14097,)
+# [animgaps-14] the pistol moves hold the gun in the LEFT hand too (their rows name the w62 hold of the pistol aim / fire
+# family): the same first-frame hand swap as the pistol turn-fire
+PISTOL_MOVES = (2222, 2223, 2224, 2225, 2226, 2227, 2228, 2229, 2230, 2231, 2232, 2233)
 
 # [animgaps-13 2026-12-01] SoldierA_Roamer's STAND attack moves (FIDELITY AN5 d / e; b1 read in
 # H:/hzm_work/animgaps/out/lst_1_3/SoldierA_Roamer.lst). Long gun (states 253-280): a dodge - jog right 14018 start /
@@ -414,7 +419,12 @@ PISTOL_TURN = (14097,)
 # are NOT tik commands: the disc fires a c804 only by chance and budget (m59 / m55, Kar98 once per move), so
 # anim/fl_walk.scr fires them itself at the times in level.fl_mv_sh. FL_MOVEFIRE=0: none
 MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025, 14007, 14006, 14004, 14005,
-            14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046)
+            14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046,
+            # [animgaps-14] the magazine range step's run ahead (b1 state 383: 14079, shots at its 0xc804 in the budget)
+            14079,
+            # [animgaps-14] the pistol group's moves (b1 523-544): jog left 2229 start / 2232 jog-fire / 2231 pause /
+            # 2230 stop, jog right 2233 / 2228 / 2227 / 2226, step-fire left 2225 / right 2224, range ahead 2222 / back 2223
+            2229, 2232, 2231, 2230, 2233, 2228, 2227, 2226, 2225, 2224, 2222, 2223)
 # [animgaps-13] the turn-fire clips (class 1001, 7 variants each): long gun 14102 (states 245 aim / 248 fire), magazine
 # 14095 (357 / 360), pistol 14097 (518 / 521). Played when GETOBJINFO(17) - the signed angle from his facing to his target
 # (XBE 0x28e8d: atan2 of the target offset minus atan2 of his forward, normalised) - is outside +-0.52 rad. A variant's
@@ -593,7 +603,7 @@ def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
             files[path] = skc
             LOCO_EV[(level, label, alias)] = (loco_events(emt, ci, info["n"], level), info)
         cmds, info = LOCO_EV[(level, label, alias)]
-        srv = ["\t\t\t0 weaponcommand mainhand attachtohand offhand"] if aid in PISTOL_TURN else []
+        srv = ["\t\t\t0 weaponcommand mainhand attachtohand offhand"] if aid in PISTOL_TURN or aid in PISTOL_MOVES else []
         row(alias, alias, cmds, srv)
         ex.setdefault('t"%s"' % alias, '\tlevel.fl_mv_t["%s"] = %.3f' % (alias, info["secs"]))
         for k_, s_ in enumerate(_shots(emt, ci), 1):

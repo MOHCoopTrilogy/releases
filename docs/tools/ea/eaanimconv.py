@@ -480,6 +480,51 @@ COVER_GROUPS = {"mp40": 0, "thompson": 0, "rifle": 1}
 # shots per fire clip (frames at 30 fps, as the stock crate_shoot event blocks): NPC MP40 3 / PPSh 4 rounds, 0.1 s apart
 # (EnemyWeaponType fields dd5c06d9 / 50eb9816 [PROV]); the rifle one shot at the start
 COVER_SHOTS = {"mp40": (0, 3, 6), "thompson": (0, 3, 6, 9), "rifle": (0,)}
+# [animgaps-14 2026-12-01] cover-point enter / exit and the crouch corners (cover graph 6c9b378b, names read off its own
+# state table, H:/hzm_work/animgaps/out/ea_graphs.txt; FIDELITY C78's open items). Files cv3_* (an older pak: no cv3, the
+# 0.7.67 cover). {what: (smg clip, rifle clip, loop, turn)}: turn "hide" = written turned so its FIRST frame is the hide
+# pose of that stance (the exits start in the hide pose seen from the run they leave on); None = as the clip is.
+#  enter: COVER_STAND_ENTER_CENTER / LEFT / RIGHT -> cover_stand_enter_<x>_TO_crouch_hide / _TO_stand_hide (the run-in:
+#         a run pose, 1.0-1.6 s, 49-65u of travel, the turn into the hide: center 164-170 deg, the cover dead ahead of the
+#         run; left: cover 90 deg to the left of the run; right: to the right). Played on the path's end (anim/idle.scr
+#         through the engine's stop envelope coop_flstop: the travel in the frame deltas; level.ea_cv3d / ea_cv3t)
+#  exit:  crouch_hide_TO_cover_stand_exit_center / left / right (= CROUCH-EXIT-TO-CROUCH-RUN 8940155e for center) and
+#         stand_hide_approach-free stand_hide_TO_... (9a767c30 / 7289f174 / 4b87a930): hide -> the first run strides away
+#         from the cover (center = straight back from it), left / right = off along it; played at the head of the leg
+#  crouch corners: crouch_hide_TO_crouch_aim_left / right, CROUCH-LEFT / RIGHT-FIRE-START (ChooseFireAnim's 0.83 s hold
+#         of the two: the 0.02 s one is the same pose), CROUCH-LEFT / RIGHT-FIRE-SINGLESHOT (SMG / rifle),
+#         crouch_aim_left / right_TO_crouch_hide; CROUCH-PEEK-LEFT / RIGHT with their transitions
+COVER3 = {
+    "enter_c_crouch": ("1bef0e50", "1bef0e50", False, None),
+    "enter_l_crouch": ("bf24b32d", "bf24b32d", False, None),
+    "enter_r_crouch": ("6ce304e4", "6ce304e4", False, None),
+    "enter_c_stand": ("500b1cbc", "500b1cbc", False, None),
+    "enter_l_stand": ("f4c0a1c1", "f4c0a1c1", False, None),
+    "enter_r_stand": ("8c25afc1", "8c25afc1", False, None),
+    "exit_c_crouch": ("8940155e", "8940155e", False, "crouch"),
+    "exit_l_crouch": ("2878c96c", "2878c96c", False, "crouch"),
+    "exit_r_crouch": ("11769128", "11769128", False, "crouch"),
+    "exit_c_stand": ("9a767c30", "9a767c30", False, "stand"),
+    "exit_l_stand": ("7289f174", "7289f174", False, "stand"),
+    "exit_r_stand": ("4b87a930", "4b87a930", False, "stand"),
+    "crouch_hide2left": ("15f20a27", "15f20a27", False, None),
+    "crouch_left": ("5a1e2804", "5a1e2804", True, None),
+    "crouch_leftfire": ("436eb50c", "2a95e291", False, None),
+    "crouch_left2hide": ("ffb5df46", "ffb5df46", False, None),
+    "crouch_hide2right": ("9dc9a9d3", "9dc9a9d3", False, None),
+    "crouch_right": ("fdce5170", "fdce5170", True, None),
+    "crouch_rightfire": ("a1276a72", "014332d1", False, None),
+    "crouch_right2hide": ("891f6941", "891f6941", False, None),
+    "crouch_hide2peekleft": ("9bfd31d3", "9bfd31d3", False, None),
+    "crouch_peekleft": ("8aa4532b", "8f146392", False, None),
+    "crouch_peekleft2hide": ("29b74b9c", "29b74b9c", False, None),
+    "crouch_hide2peekright": ("21a53c75", "21a53c75", False, None),
+    "crouch_peekright": ("dd6b3677", "7f3c431d", False, None),
+    "crouch_peekright2hide": ("b7a57489", "b7a57489", False, None),
+}
+COVER3_HIDE = {"crouch": "87d7bf5f", "stand": "dfc09831"}   # the hide pose an exit is turned to start in
+COVER3_MOVE = {}    # level -> {what: (travel units, seconds)} of the enter / exit clips, for the map data script
+
 # turn in place (FixedFire.aso NONCOVER-STAND/CROUCH-TURN-LEFT/RIGHT-45/90/180-AIM, the healthy clip of each pair;
 # angles measured on the clips: 45 / 90 / 180, + = left). Picked by the angle at 30 / 60 / 120 degrees (DEFAULT.XBE
 # 0x29118-0x291bb). Written unturned (convert_clip unturn): the engine turns the actor over the clip
@@ -576,13 +621,13 @@ def _stock_speed(skc):
     return math.hypot(tx, ty) * 0.52 / (nf * ft) if nf and ft else 0.0
 
 
-def convert_chain(bank, hashes, skel, bones, fps=30.0):
+def convert_chain(bank, hashes, skel, bones, fps=30.0, yaw=0.0):
     """one clip from a chain of the original's states (GRENADE_REACT): each clip's pelvis travel over the ground goes
     into the frame deltas (the pelvis and the feet stay over the root in x / y), the last frame of every clip but the
     final one is dropped (the next clip starts on that pose). Returns (skc bytes, [first frame index of each clip])"""
     out, travel, starts = [], [], []
     for n, hx in enumerate(hashes):
-        _, frs = convert_clip(bank, bank.clip(int(hx, 16)), skel, bones, fps=fps, root_motion=True)
+        _, frs = convert_clip(bank, bank.clip(int(hx, 16)), skel, bones, fps=fps, root_motion=True, yaw=yaw)
         if n < len(hashes) - 1 and len(frs) > 1:
             frs = frs[:-1]
         starts.append(len(out))
@@ -776,6 +821,36 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 if what.endswith("fire"):
                     blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d fire\n" % fr for fr in COVER_SHOTS[grp]) + "\t\t}\n\t}"
                 rows.append("ea_cv_%s_%s\t\tanim/%s.skc%s" % (grp, what, fn, blk))
+        # [animgaps-14] cover enter / exit and crouch corners (EA_COVER3=0: none)
+        if os.environ.get("EA_COVER3", "1") == "1":
+            mv = COVER3_MOVE.setdefault(level, {})
+            for grp, wi in COVER_GROUPS.items():
+                for what, (hs, hr, loop, turn) in COVER3.items():
+                    hx = (hs, hr)[wi]
+                    h = int(hx, 16)
+                    if h not in bank.clips:
+                        continue
+                    fn = "cv3_%s" % (what if hs == hr else "%s_%s" % (what, ("smg", "rifle")[wi]))
+                    path = "models/human/ea_%s/anim/%s.skc" % (level, fn)
+                    if path not in files:
+                        yaw = 0.0
+                        if turn:
+                            hh = int(COVER3_HIDE[turn], 16)
+                            yaw = (clip_heading(bank, bank.clip(hh), skel, 0.0) - clip_heading(bank, bank.clip(h), skel, 0.0) + 540.0) % 360.0 - 180.0
+                        if loop:
+                            skc, _ = convert_clip(bank, bank.clip(h), skel, bones)
+                            skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+                        else:
+                            skc, _ = convert_chain(bank, [hx], skel, bones, yaw=yaw)
+                        files[path] = skc
+                        if what.startswith(("enter", "exit")):
+                            _, frs = convert_clip(bank, bank.clip(h), skel, bones, yaw=yaw)
+                            a_, b_ = frs[0]["Bip01 pos"], frs[-1]["Bip01 pos"]
+                            mv[what] = (math.hypot(b_[0] - a_[0], b_[1] - a_[1]), bank.clip(h)["duration"])
+                    blk = ""
+                    if what.endswith("fire"):
+                        blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d fire\n" % fr for fr in COVER_SHOTS[grp]) + "\t\t}\n\t}"
+                    rows.append("ea_cv3_%s_%s\t\tanim/%s.skc%s" % (grp, what, fn, blk))
         for what, hx in TURNS.items():
             h = int(hx, 16)
             if h not in bank.clips:
