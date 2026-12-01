@@ -396,6 +396,41 @@ def tag_hold(aid):
     return h
 
 
+# [animgaps-11 2026-11-30] the gun's DIRECTION per frame (bug-11935: with the fixed stock hold the Kar98 pointed down
+# past the hip under the disc aim / fire clips and the P38 lay across the hand - the stock offset assumes the stock
+# hand frame, a retargeted disc hand turns differently). The disc skl carries the gun's own attach frames rt_hand /
+# lt_hand (handR / handL, 0xf20: a row-vector 3x3 + offset); the disc gun = G_hand(t) x attach, barrel along the gun
+# mesh's -y, top along +z (checked on every two-hand aim / fire clip: 7-22 deg from the handR -> handL line, which
+# runs up the wrists; the Kar98 aim 14000 holds the barrel level at +5 deg where the hand line climbs 25). The tag keeps
+# the stock grip point, its turn is that frame in the stock hand's frame (MOHAA tag: +x muzzle, +z DOWN - pak0
+# pistol_aim / pistol_crate_aim key tag_weapon_right z at world -1; the weapon models' sights sit at -z). FIDELITY AN8
+GUN_ATTACH = {"tag_weapon_right": "rt_hand", "tag_weapon_left": "lt_hand"}
+
+
+def _nv(v):
+    n = math.sqrt(sum(x * x for x in v)) or 1.0
+    return [x / n for x in v]
+
+
+def _cx(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def disc_gun_rot(tg, skl, G, Rz, hand):
+    """the tag's local quaternion that turns the gun the way the disc turns it on this pose (None = keep the stock
+    hold: no attach frame or no parent hand)"""
+    att = skl.get("attach", {}).get(GUN_ATTACH.get(tg))
+    if not att or hand is None:
+        return None
+    bi, A, _at = att
+    Rh = G[bi][0]
+    bar = _nv(_mv(Rz, _mv(C3, [-c for c in _mv(Rh, A[1])])))
+    dn = _mv(Rz, _mv(C3, [-c for c in _mv(Rh, A[2])]))
+    y = _nv(_cx(dn, bar))
+    dn = _cx(bar, y)
+    return mohskel.rows_to_quat(_mm([bar, y, dn], _tr([list(r) for r in hand[:3]])))
+
+
 def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None):
     """(.skc bytes, frames) of one disc clip for the stock human skeleton. B = flchar.bind(skl, body dmf) of the
     character the skin was built from; bones = mohskel.read_skd_bones of the stock skd"""
@@ -470,7 +505,7 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None):
         for tg, (tp, tr) in hold.items():         # [animgaps-9] the weapon tags, stock hold (bug-11918)
             if tg in bmap:
                 ch[tg + " pos"] = tuple(tp) + (0.0,)
-                ch[tg + " rot"] = tuple(tr)
+                ch[tg + " rot"] = disc_gun_rot(tg, skl, G, Rz, glob.get(bmap[tg][1])) or tuple(tr)
         frames.append(ch)
     chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
     ft = info["frame_time"] / flanim.TICKS_PER_SECOND
