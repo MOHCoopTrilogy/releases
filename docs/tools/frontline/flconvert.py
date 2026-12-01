@@ -188,6 +188,58 @@ def floor_vote(tris_xyz):
     return up, down
 
 
+# [crate wall 2026-11-30 bug-11930] coop_crates overlap check: a crate is an oriented box (its local box lo / hi, map
+# origin, yaw about z); a world triangle or another box intersects it if no separating axis exists. tol shrinks the
+# crate box, so faces that only touch (a crate on the floor, a crate on a crate, neighbours flush) count as clean.
+def _crate_local(p, org, yaw):
+    c_, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    dx, dy = p[0] - org[0], p[1] - org[1]
+    return (dx * c_ + dy * s_, -dx * s_ + dy * c_, p[2] - org[2])
+
+
+def crate_hits_tri(lo, hi, org, yaw, tri, tol=0.25):
+    """True if triangle tri (3 map points) cuts into the crate box (local lo / hi at org, yaw) deeper than tol."""
+    ctr = [(lo[q] + hi[q]) / 2.0 for q in range(3)]
+    ext = [(hi[q] - lo[q]) / 2.0 - tol for q in range(3)]
+    v = [[a - b for a, b in zip(_crate_local(p, org, yaw), ctr)] for p in tri]
+    for q in range(3):
+        if min(p[q] for p in v) > ext[q] or max(p[q] for p in v) < -ext[q]:
+            return False
+    e = [[v[(i + 1) % 3][q] - v[i][q] for q in range(3)] for i in range(3)]
+    axes = [_cross3((0, 0, 0), e[0], [-x for x in e[1]])]
+    for k in range(3):
+        u = [0.0, 0.0, 0.0]
+        u[k] = 1.0
+        for ei in e:
+            axes.append((u[1] * ei[2] - u[2] * ei[1], u[2] * ei[0] - u[0] * ei[2], u[0] * ei[1] - u[1] * ei[0]))
+    for a in axes:
+        if abs(a[0]) + abs(a[1]) + abs(a[2]) < 1e-9:
+            continue
+        pr = [p[0] * a[0] + p[1] * a[1] + p[2] * a[2] for p in v]
+        r = ext[0] * abs(a[0]) + ext[1] * abs(a[1]) + ext[2] * abs(a[2])
+        if min(pr) > r or max(pr) < -r:
+            return False
+    return True
+
+
+def crate_hits_box(lo, hi, org, yaw, lo2, hi2, org2, yaw2, tol=0.25):
+    """True if two yaw-only boxes interpenetrate deeper than tol (z interval, then the 2-D separating axes)."""
+    if org[2] + lo[2] + tol >= org2[2] + hi2[2] or org2[2] + lo2[2] + tol >= org[2] + hi[2]:
+        return False
+
+    def corners(l_, h_, o_, y_):
+        c_, s_ = math.cos(math.radians(y_)), math.sin(math.radians(y_))
+        return [(o_[0] + x * c_ - y * s_, o_[1] + x * s_ + y * c_) for x in (l_[0], h_[0]) for y in (l_[1], h_[1])]
+    A, Bc = corners(lo, hi, org, yaw), corners(lo2, hi2, org2, yaw2)
+    for y_ in (yaw, yaw2):
+        for ax in ((math.cos(math.radians(y_)), math.sin(math.radians(y_))), (-math.sin(math.radians(y_)), math.cos(math.radians(y_)))):
+            pa = [p[0] * ax[0] + p[1] * ax[1] for p in A]
+            pb = [p[0] * ax[0] + p[1] * ax[1] for p in Bc]
+            if min(pa) + tol >= max(pb) or min(pb) + tol >= max(pa):
+                return False
+    return True
+
+
 def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, flip_coll=None, report=None,
             sky_shader=None, vgm=None, mohaa_base=None):
     t0 = time.time()
@@ -1532,6 +1584,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # entries with "mesh", and "object_meshes" for the ones that stand on a record); converted on the player's PC.
     om_ents = []
     cover_obst = []
+    placed_ = []        # [crate wall bug-11930] (tag, origin, angles, local lo, local hi) of every object mesh placed in the map
     # local frame mirrored in y like the world; flscene.raw_angles conjugates the rotations to match
     Xr = lambda q: (q[0] * X.s, q[1] * X.s * X.m, q[2] * X.s)          # noqa: E731 - local frame: no recentre
     recs_ = {e.get("i"): e for e in L.entities()}
@@ -1566,8 +1619,17 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             Pw_ = [X(v) for v in m["verts"]]
             sel_ = [t for t in m["tris"] if all(cb0_[q] <= Pw_[i][q] <= cb1_[q] for i in t for q in range(3))]
             if sel_:
-                clone_.append({"tex": m["tex"], "tris": sel_, "uvs": m["uvs"], "cols": m["cols"],
-                               "verts": [(p_[0] - cx_, p_[1] - cy_, p_[2] - cz_) for p_ in Pw_], "local": True})
+                # [crate wall bug-11930] only the vertices the crate's triangles use: a cell draw holds the whole pile
+                # (1_3 '45 224': 137 verts over -237..84 x -250..53 u), and the solid box below is the bounds of the
+                # draw's vertices - every clone carried an invisible clip box over the strip, the spawns included
+                rm_ = {}
+                for t_ in sel_:
+                    for i_ in t_:
+                        rm_.setdefault(i_, len(rm_))
+                ord_ = sorted(rm_, key=rm_.get)
+                clone_.append({"tex": m["tex"], "tris": [tuple(rm_[i_] for i_ in t_) for t_ in sel_],
+                               "uvs": [m["uvs"][i_] for i_ in ord_], "cols": [m["cols"][i_] for i_ in ord_],
+                               "verts": [(Pw_[i_][0] - cx_, Pw_[i_][1] - cy_, Pw_[i_][2] - cz_) for i_ in ord_], "local": True})
         print("coop crates: template %d triangles from %d world meshes" % (sum(len(c["tris"]) for c in clone_), len(clone_)))
     # [trigrec5 2026-11-30] optional "hand_stacked" look (default OFF = the perfect row the user approved): each crate
     # gets a small seeded offset and yaw so a stack reads as piled by hand. fl_levels coop_crates "hand_stacked":
@@ -1578,15 +1640,73 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     elif os.environ.get("FL_CRATE_HANDSTACK") == "0":
         hs_ = {}
     rng_ = __import__("random").Random(int(hs_.get("seed", 1)))
-    for j_, st_ in enumerate(cc_.get("stacks", []), 1):
-        for h_ in range(int(cc_.get("high", 1))):
-            dx_ = dy_ = dyaw_ = 0.0
-            if hs_:
-                dx_, dy_ = (rng_.uniform(-1.0, 1.0) * float(hs_.get("xy", 4)) for _ in range(2))
-                dyaw_ = rng_.uniform(-1.0, 1.0) * float(hs_.get("yaw", 7))
-            om_specs.append(("coopcrt%d_%d" % (j_, h_ + 1), {"mesh": cc_.get("mesh", "clone"), "solid": 1, "map_yaw": float(st_[2]) + dyaw_,
-                             "clone": clone_, "map_pos": (float(st_[0]) + dx_, float(st_[1]) + dy_, float(cc_["z"]) + h_ * float(cc_.get("step", 57)))}, None))
-        coop_boxes_.append((float(st_[0]), float(st_[1])))
+    # [crate wall 2026-11-30 bug-11930] every crate is checked against the world before it is placed: the level's drawn
+    # and collision triangles, the other crates and the coop spawns (placed object meshes are checked after the object
+    # mesh pass below). The perfect row must be clean as written (a hit fails the conversion); a hand-stacked crate
+    # re-draws its seeded offset / yaw, smaller each time, until it is clean (so neighbours never cut into each other)
+    crates_ = []
+    clo_ = chi_ = None
+    if cc_.get("stacks"):
+        tdr_ = clone_ if clone_ else (L.mesh(cc_["mesh"]) if cc_.get("mesh") else [])
+        tp_ = [(m["verts"][i_] if m.get("local") else Xr(m["verts"][i_])) for m in (tdr_ or []) for t_ in m["tris"] for i_ in t_]
+        if not tp_:
+            raise SystemExit("coop_crates: no crate template (clone_box selects no triangles / mesh not found)")
+        clo_ = tuple(min(p_[q] for p_ in tp_) for q in range(3))
+        chi_ = tuple(max(p_[q] for p_ in tp_) for q in range(3))
+        sx_ = [float(st_[0]) for st_ in cc_["stacks"]]
+        sy_ = [float(st_[1]) for st_ in cc_["stacks"]]
+        rlo_ = (min(sx_) - 160, min(sy_) - 160, float(cc_["z"]) - 32)
+        rhi_ = (max(sx_) + 160, max(sy_) + 160, float(cc_["z"]) + int(cc_.get("high", 1)) * float(cc_.get("step", 57)) + 96)
+        wt_ = []
+        for m in meshes:
+            Pw_ = [X(v) for v in m["verts"]]
+            for t_ in m["tris"]:
+                tw_ = [Pw_[i_] for i_ in t_]
+                if all(min(p_[q] for p_ in tw_) <= rhi_[q] and max(p_[q] for p_ in tw_) >= rlo_[q] for q in range(3)):
+                    wt_.append(("drawn triangle (texture %s)" % (m["tex"],), tw_))
+        for _c, vs_, ts_ in coll:
+            for a_, b_, c_, _f in ts_:
+                tw_ = [X(vs_[a_]), X(vs_[b_]), X(vs_[c_])]
+                if all(min(p_[q] for p_ in tw_) <= rhi_[q] and max(p_[q] for p_ in tw_) >= rlo_[q] for q in range(3)):
+                    wt_.append(("collision triangle", tw_))
+        spb_ = [((float(s_[0]), float(s_[1]), float(s_[2])), "coop spawn %d" % k_) for k_, s_ in enumerate(cc_.get("spawns", []), 1)]
+
+        # every crate's base spot (the perfect row): a hand-stacked crate also keeps out of the spots of the crates
+        # still to come, so each of them can always fall back to its own clean base spot
+        base_ = [("coopcrt%d_%d" % (j_, h_ + 1), (float(st_[0]), float(st_[1]), float(cc_["z"]) + h_ * float(cc_.get("step", 57))), float(st_[2]))
+                 for j_, st_ in enumerate(cc_["stacks"], 1) for h_ in range(int(cc_.get("high", 1)))]
+
+        def crate_hit_(org_, yaw_):
+            for nm_, tw_ in wt_:
+                if crate_hits_tri(clo_, chi_, org_, yaw_, tw_):
+                    return "%s %s" % (nm_, " ".join("(%.0f %.0f %.0f)" % tuple(p_) for p_ in tw_))
+            for tg_, o2_, y2_ in crates_ + (base_[len(crates_) + 1:] if hs_ else []):
+                if crate_hits_box(clo_, chi_, org_, yaw_, clo_, chi_, o2_, y2_):
+                    return "crate " + tg_
+            for o2_, nm_ in spb_:
+                if crate_hits_box(clo_, chi_, org_, yaw_, (-16, -16, -64), (16, 16, 64), o2_, 0.0):
+                    return nm_ + " (player box)"
+            return None
+        for j_, st_ in enumerate(cc_["stacks"], 1):
+            for h_ in range(int(cc_.get("high", 1))):
+                tg_ = "coopcrt%d_%d" % (j_, h_ + 1)
+                b_ = (float(st_[0]), float(st_[1]), float(cc_["z"]) + h_ * float(cc_.get("step", 57)))
+                org_, yaw_ = b_, float(st_[2])
+                if hs_:
+                    for k_ in (1, 1, 1, 1, .75, .75, .75, .5, .5, .5, .25, .25, 0):
+                        dx_, dy_ = (rng_.uniform(-1.0, 1.0) * float(hs_.get("xy", 4)) * k_ for _ in range(2))
+                        dyaw_ = rng_.uniform(-1.0, 1.0) * float(hs_.get("yaw", 7)) * k_
+                        org_, yaw_ = (b_[0] + dx_, b_[1] + dy_, b_[2]), float(st_[2]) + dyaw_
+                        if crate_hit_(org_, yaw_) is None:
+                            break
+                why_ = crate_hit_(org_, yaw_)
+                if why_:
+                    raise SystemExit("coop_crates (fl_levels.json, level %s): crate %s at (%.1f %.1f %.1f) yaw %.1f intersects %s - "
+                                     "move or drop that stack" % (level, tg_, org_[0], org_[1], org_[2], yaw_, why_))
+                crates_.append((tg_, org_, yaw_))
+                om_specs.append((tg_, {"mesh": cc_.get("mesh", "clone"), "solid": 1, "map_yaw": yaw_, "clone": clone_, "map_pos": org_}, None))
+            coop_boxes_.append((float(st_[0]), float(st_[1])))
+        print("coop crates: %d crates clean against %d world triangles, %d spawns%s" % (len(crates_), len(wt_), len(spb_), " (hand-stacked)" if hs_ else ""))
     nom = 0
     MESH_LIGHT_ = float(flpack.spec(level).get("mesh_light", 2.0))
     # [anvil data13 round 7c] fl_levels "model_lit_meshes": object meshes the original draws with its LIT model program
@@ -1694,11 +1814,31 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             o_, a_ = tuple(spc["map_pos"]), (0.0, spc.get("map_yaw", 0.0), 0.0)
             kv += [("origin", "%.1f %.1f %.1f" % o_), ("angles", "%.1f %.1f %.1f" % a_)]
         om_ents.append(kv)
+        if (rec_ is not None or spc.get("map_pos")) and not tag_.startswith("coopcrt"):
+            placed_.append((tag_, o_, a_, lo_, hi_))
         if (rec_ is not None or spc.get("map_pos")) and spc.get("solid"):
             # [flfix2 round 21] a solid prop on a record (the crates): flcover keeps the cover nodes out of its box
             cover_obst.append({"name": tag_, "pos": o_, "yaw": a_[1], "lo": lo_, "hi": hi_,
                                "tag": (flscene.words(rec_)[14] if len(flscene.words(rec_)) > 14 else 0) if rec_ is not None else 0})
     stats["object_meshes"] = nom
+    # [crate wall 2026-11-30 bug-11930] the coop crates against every object mesh placed in the map (its box turned by
+    # its angles, as a world box: conservative); a hit fails the conversion like a world hit above
+    for tg_, org_, yaw_ in crates_:
+        for tg2_, o2_, a2_, lo2_, hi2_ in placed_:
+            p_, y_, r_ = (math.radians(a2_[k]) for k in range(3))
+            fw_ = (math.cos(p_) * math.cos(y_), math.cos(p_) * math.sin(y_), -math.sin(p_))
+            rt_ = (-math.sin(r_) * math.sin(p_) * math.cos(y_) + math.cos(r_) * math.sin(y_),
+                   -math.sin(r_) * math.sin(p_) * math.sin(y_) - math.cos(r_) * math.cos(y_), -math.sin(r_) * math.cos(p_))
+            up_ = (math.cos(r_) * math.sin(p_) * math.cos(y_) + math.sin(r_) * math.sin(y_),
+                   math.cos(r_) * math.sin(p_) * math.sin(y_) - math.sin(r_) * math.cos(y_), math.cos(r_) * math.cos(p_))
+            cw_ = [tuple(x_ * fw_[q] - yy_ * rt_[q] + z_ * up_[q] for q in range(3))
+                   for x_ in (lo2_[0], hi2_[0]) for yy_ in (lo2_[1], hi2_[1]) for z_ in (lo2_[2], hi2_[2])]
+            wl_ = tuple(min(c_[q] for c_ in cw_) for q in range(3))
+            wh_ = tuple(max(c_[q] for c_ in cw_) for q in range(3))
+            if crate_hits_box(clo_, chi_, org_, yaw_, wl_, wh_, o2_, 0.0):
+                raise SystemExit("coop_crates (fl_levels.json, level %s): crate %s at (%.1f %.1f %.1f) yaw %.1f intersects the placed "
+                                 "object mesh fl_om_%s at (%.0f %.0f %.0f) - move or drop that stack"
+                                 % ((level, tg_, org_[0], org_[1], org_[2], yaw_, tg2_) + tuple(o2_)))
 
     # ---- entities ----
     ents = L.entities()
