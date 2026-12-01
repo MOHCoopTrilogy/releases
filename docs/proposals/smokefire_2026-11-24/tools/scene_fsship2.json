@@ -1,0 +1,61 @@
+{
+ "_doc": "Fire spread ship film 2 (2026-12-01): m3l3 field by the route (a route-check seed point), shipping caps.",
+ "loadwait": 90,
+ "postload": 8,
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "variants": {
+  "S": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/fsroute/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmFireDarken -1",
+    "set coop_fireSpread 1",
+    "set coop_fireSpreadMax 10",
+    "set coop_fireSpreadTotal 120",
+    "record fsship2_S"
+   ]
+  }
+ },
+ "shots": [
+  {
+   "name": "field",
+   "at": [
+    -5248,
+    -5504,
+    -101
+   ],
+   "cam": {
+    "yaw": 40,
+    "dist": 560,
+    "h": 200,
+    "look_h": 0,
+    "tele": true,
+    "auto": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteX -5248",
+    "set coop_fireIgniteY -5504",
+    "set coop_fireIgniteZ -60",
+    "set coop_fireIgnite 1"
+   ],
+   "settle": 3000,
+   "clear": 2000,
+   "burst": {
+    "every": 6000,
+    "n": 16
+   }
+  }
+ ]
+}

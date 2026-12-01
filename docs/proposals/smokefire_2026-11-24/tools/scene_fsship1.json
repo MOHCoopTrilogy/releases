@@ -1,0 +1,60 @@
+{
+ "_doc": "Fire spread ship film 1 (2026-12-01): m5l2b verge, shipping caps, the staged firespread.scr after the route-check fixes; v1.10.93 paks + v1.10.94 engine.",
+ "loadwait": 90,
+ "postload": 8,
+ "pre": [
+  "set ui_compass 0",
+  "set coop_compassBar 0"
+ ],
+ "variants": {
+  "S": {
+   "paks": [
+    "H:/hzm_work/smokefire/paks/fsroute/zzzzzzzzzzzzzz_fs_test.pk3"
+   ],
+   "sets": [
+    "set r_hzmVolSmoke 2",
+    "set cg_hzmSmokeGridLight 1",
+    "set r_hzmSpriteSoftPer 1",
+    "set r_hzmFireMask 1",
+    "set cg_hzmConvFxAll 1",
+    "set r_hzmFlipRandPhase 1",
+    "set cg_hzmFireDarken -1",
+    "set coop_fireSpread 1",
+    "set coop_fireSpreadMax 10",
+    "set coop_fireSpreadTotal 120",
+    "record fsship1_S"
+   ]
+  }
+ },
+ "shots": [
+  {
+   "name": "verge",
+   "at": [
+    3250,
+    -5640,
+    -90
+   ],
+   "cam": {
+    "yaw": 200,
+    "dist": 520,
+    "h": 180,
+    "look_h": 0,
+    "tele": true
+   },
+   "fx": [],
+   "sets": [],
+   "fxsets": [
+    "set coop_fireIgniteX 2711",
+    "set coop_fireIgniteY -5640",
+    "set coop_fireIgniteZ -40",
+    "set coop_fireIgnite 1"
+   ],
+   "settle": 3000,
+   "clear": 2000,
+   "burst": {
+    "every": 6000,
+    "n": 16
+   }
+  }
+ ]
+}

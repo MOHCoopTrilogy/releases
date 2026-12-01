@@ -28,6 +28,7 @@
 
 cfx2_fbf
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 32
 	cull none
 	spriteGen parallel_oriented
@@ -58,6 +59,7 @@ cfx2_fbs
 
 cfx2_fb1f
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 32
 	cull none
 	spriteGen parallel_oriented
@@ -86,6 +88,7 @@ cfx2_fb1s
 
 cfx2_bb1f
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 32
 	cull none
 	spriteGen parallel_oriented
@@ -114,6 +117,7 @@ cfx2_bb1s
 
 cfx2_fb2f
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 32
 	cull none
 	spriteGen parallel_oriented
@@ -142,6 +146,7 @@ cfx2_fb2s
 
 cfx2_bb2f
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 32
 	cull none
 	spriteGen parallel_oriented
@@ -170,6 +175,7 @@ cfx2_bb2s
 
 cfx2_bbf
 {
+	qer_hzmFireMask
 	qer_hzmSoftEdge 32
 	cull none
 	spriteGen parallel_oriented

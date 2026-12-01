@@ -2,7 +2,8 @@
 // HZM coop [smokefire 6b] LIVING FIRE: a fire grows, spreads to flammable ground nearby, then burns out.
 // Design + vetting: docs/proposals/smokefire_2026-11-24/PLAN.md section 6b. PROTOTYPE - off unless coop_fireSpread is set.
 //   thread coop_mod/firespread.scr::source <origin> <class>   register a spread source (burning wreck, blast); class 1-3
-//   coop_fireSpread      0 off (default while a prototype) / 1 visual / 2 visual + fire damage + AI avoidance (badplace)
+//   coop_fireSpread      0 off / 1 visual (default) / 2 visual + fire damage (+ AI avoidance only with coop_fireSpreadAvoid 1:
+//                        the engine badplace crashed the shipped game.dll in the 2026-12-01 route check - see the badplace site)
 //   coop_fireSpreadMax   live spreading fires per map (10)
 //   coop_fireSpreadDisc  1 = spread also on the own-disc missions (default 0: they keep the original's events)
 //   coop_fireSpreadTotal fires ever started per map (120); slots of burnt-out fires are reused (64 live records)
@@ -34,6 +35,14 @@ init:{
 	level.coop_fsLit = 0
 	level.coop_fsCorpseNext = 0
 	level.coop_fsCharSeq = 0
+	level.coop_fsBadLive = 0
+	level.coop_fsStIgn = 0
+	level.coop_fsStSpread = 0
+	level.coop_fsStBlk = 0
+	level.coop_fsStOut = 0
+	level.coop_fsStBad = 0
+	level.coop_fsStHurt = 0
+	level.coop_fsStShield = 0
 	level.coop_fsWind = level.coop_windYaw	// coop_mod/wind.scr ran a frame after map start; NIL = calm
 	local.why = waitthread fs_blocked
 	level.coop_fsBlocked = local.why
@@ -45,6 +54,7 @@ init:{
 	waitthread fs_mapSources
 	thread fs_manager
 	thread fs_damage
+	thread fs_test
 }end
 
 // "" when fire may spread on this map, otherwise the reason
@@ -103,12 +113,14 @@ zone local.o local.r local.c:{
 	level.coop_fsZoneC[level.coop_fsZoneN] = local.c
 }end
 
-// a no-fire volume (objective, required route): origin radius
-nofire local.o local.r:{
+// a no-fire volume (objective, required route): origin radius [kind: door / ladder / use / map script name]
+nofire local.o local.r local.k:{
 	if( level.coop_fsNoN == NIL ){ level.coop_fsNoN = 0 }
+	if( local.k == NIL ){ local.k = "map" }
 	level.coop_fsNoN++
 	level.coop_fsNoO[level.coop_fsNoN] = local.o
 	level.coop_fsNoR[level.coop_fsNoN] = local.r
+	level.coop_fsNoK[level.coop_fsNoN] = local.k
 }end
 
 // deterministic pseudo-random 0..1 (per-map sequence; a script LCG, no engine seed)
@@ -178,27 +190,40 @@ fs_cell local.p:{
 	local.k = "c" + int( local.p[0] / 128 ) + "_" + int( local.p[1] / 128 )
 }end local.k
 
-// 1 when a new fire may start at local.p
+// 1 when a new fire may start at local.p; otherwise 0 and the reason in level.coop_fsWhy (the maptest route report)
 fs_safe local.p local.nearPlayer:{
+	level.coop_fsWhy = ""
 	for( local.i = 1; local.i <= 8; local.i++ ){
 		local.sp = $( "coopPlayerSpawn" + local.i )
 		if( local.sp != NULL ){
-			if( vector_length( local.sp.origin - local.p ) < 512 ){ end 0 }
+			if( vector_length( local.sp.origin - local.p ) < 512 ){
+				level.coop_fsWhy = "spawn"
+				end 0
+			}
 		}
 	}
 	if( $player != NULL ){
 		for( local.k = 1; local.k <= $player.size; local.k++ ){
 			local.pl = $player[local.k]
 			if( local.pl == NULL ){ continue }
-			if( local.nearPlayer > 0 && vector_length( local.pl.origin - local.p ) < local.nearPlayer ){ end 0 }
+			if( local.nearPlayer > 0 && vector_length( local.pl.origin - local.p ) < local.nearPlayer ){
+				level.coop_fsWhy = "player"
+				end 0
+			}
 			local.ro = local.pl.flags["coop_respawnOrigin"]
 			if( local.ro != NIL ){
-				if( vector_length( local.ro - local.p ) < 512 ){ end 0 }
+				if( vector_length( local.ro - local.p ) < 512 ){
+					level.coop_fsWhy = "respawn"
+					end 0
+				}
 			}
 		}
 	}
 	for( local.i = 1; local.i <= level.coop_fsNoN; local.i++ ){
-		if( vector_length( level.coop_fsNoO[local.i] - local.p ) < level.coop_fsNoR[local.i] ){ end 0 }
+		if( vector_length( level.coop_fsNoO[local.i] - local.p ) < level.coop_fsNoR[local.i] ){
+			level.coop_fsWhy = "nofire:" + level.coop_fsNoK[local.i]
+			end 0
+		}
 	}
 }end 1
 
@@ -211,6 +236,7 @@ source local.org local.cls:{
 
 // a new fire record. local.src 1 = a source (no entity, no burn-out)
 fs_add local.org local.cls local.par local.src:{
+	if( local.org == NIL ){ end 0 }
 	local.tot = 120
 	if( getcvar( "coop_fireSpreadTotal" ) != "" ){ local.tot = int( getcvar( "coop_fireSpreadTotal" ) ) }
 	if( local.src != 1 && level.coop_fsTotal >= local.tot ){ end 0 }
@@ -260,7 +286,10 @@ fs_add local.org local.cls local.par local.src:{
 	level.coop_fsNextTry[local.i] = level.time + level.coop_fsGrow[local.i]
 	local.c = waitthread fs_cell local.org
 	level.coop_fsBurnt[local.c] = 1
-	if( local.src != 1 ){ level.coop_fsLive++ }
+	if( local.src != 1 ){
+		level.coop_fsLive++
+		level.coop_fsStIgn++
+	}
 	println( "^~^~^ FIRESPREAD ignite " + local.i + " cls " + local.cls + " par " + local.par + " in " + level.coop_fsIn[local.i] + " at " + local.org )
 }end local.i
 
@@ -301,9 +330,11 @@ fs_setStage local.i local.st:{
 		if( level.coop_fsBad[local.i] == 1 ){
 			level removebadplace ( "coop_fs" + local.i )
 			level.coop_fsBad[local.i] = 0
+			level.coop_fsBadLive--
 		}
 		level.coop_fsState[local.i] = 0
 		level.coop_fsLive--
+		level.coop_fsStOut++
 		println( "^~^~^ FIRESPREAD out " + local.i )
 		waitthread fs_char local.i
 		end
@@ -373,9 +404,18 @@ fs_setStage local.i local.st:{
 		}
 	}
 	// AI avoidance (mode 2): the engine badplace, no team argument (the team argument is broken: PLAN 6b)
-	if( level.coop_fsBad[local.i] == 0 && ( local.st == "m" || local.st == "l" ) && ( waitthread fs_mode ) == 2 ){
+	// OFF unless coop_fireSpreadAvoid 1: the route check (2026-12-01) crashed the shipped v1.10.94 game.dll on t1l2 every
+	// run 55-60 s after the first badplaces (3 / 3; mode 1 and mode 2 without badplaces 0 / 2; m4l1 / t1l3 once each).
+	// Suspect: Actor::Begin_BadPlace (resume) reads level.m_badPlaces.ObjectAt( m_iBadPlaceIndex ) after a
+	// removebadplace shifted the list - a stale index. Needs an engine fix before AI avoidance can ship (PLAN.md 6b r7)
+	if( level.coop_fsBad[local.i] == 0 && ( local.st == "m" || local.st == "l" ) && ( waitthread fs_mode ) == 2 && getcvar( "coop_fireSpreadAvoid" ) == "1" ){
+		// allies (escorts, squad followers) and scripted actors walk through it: fs_shield first, so no escort ever
+		// stalls behind a fire (6b route rule); only free German AI path round it
+		waitthread fs_shield
 		level badplace ( "coop_fs" + local.i ) level.coop_fsOrg[local.i] 128
 		level.coop_fsBad[local.i] = 1
+		level.coop_fsBadLive++
+		level.coop_fsStBad++
 	}
 }end
 
@@ -402,6 +442,7 @@ fs_try local.i:{
 		local.cls = waitthread fs_class local.c
 		if( local.cls < 1 ){ continue }
 		local.h = level.coop_fsHit
+		if( local.h == NIL ){ continue }
 		local.dz = local.h[2] - local.o[2]
 		if( local.dz > 96 || local.dz < -128 ){ continue }
 		// line of sight from the parent's flames (no spreading through walls / floors)
@@ -412,7 +453,8 @@ fs_try local.i:{
 		if( level.coop_fsBurnt[local.ck] == 1 ){ continue }
 		local.ok = waitthread fs_safe local.h 384
 		if( local.ok != 1 ){
-			println( "^~^~^ FIRESPREAD blocked " + local.i + " at " + local.h )
+			level.coop_fsStBlk++
+			println( "^~^~^ FIRESPREAD blocked " + local.i + " " + level.coop_fsWhy + " at " + local.h )
 			continue
 		}
 		// INDOORS (fs_roofed): separate fires, not one band - no live fire within 200 u and at most 4 live fires
@@ -430,6 +472,7 @@ fs_try local.i:{
 		local.n = waitthread fs_add local.h local.cls local.i 0
 		if( local.n > 0 ){
 			level.coop_fsKids[local.i]++
+			level.coop_fsStSpread++
 			println( "^~^~^ FIRESPREAD spread " + local.i + " -> " + local.n )
 			end 1
 		}
@@ -482,6 +525,10 @@ fs_manager:{
 		}
 		for( local.i = 1; local.i <= level.coop_fsN; local.i++ ){
 			if( level.coop_fsState[local.i] != 1 ){ continue }
+			if( level.coop_fsOrg[local.i] == NIL ){
+				level.coop_fsState[local.i] = 0
+				continue
+			}
 			if( level.coop_fsSrc[local.i] != 1 ){
 				local.w = waitthread fs_want local.i
 				if( local.mode == 0 ){ local.w = "out" }
@@ -510,6 +557,7 @@ fs_damage:{
 		waitthread fs_sweepActors
 		waitthread fs_corpses
 		if( local.mode != 2 ){ continue }
+		if( level.coop_fsBadLive > 0 ){ waitthread fs_shield }
 		for( local.i = 1; local.i <= level.coop_fsN; local.i++ ){
 			if( level.coop_fsState[local.i] != 1 || level.coop_fsSrc[local.i] == 1 ){ continue }
 			local.st = level.coop_fsStage[local.i]
@@ -534,6 +582,9 @@ fs_damage:{
 					if( local.in != 1 ){ continue }
 					local.mh = local.p.max_health
 					if( local.mh == NIL || local.mh <= 0 ){ local.mh = 100 }
+					// a test / god-mode health (maptest patrol: 999999) is not a real pool: burn it like coop_health 750
+					if( local.mh > 5000 ){ local.mh = 750 }
+					level.coop_fsStHurt++
 					local.p damage $world ( local.mh * local.dps * 0.005 ) $world local.p.origin ( 0 0 0 ) ( 0 0 1 ) 0 0 21 -1
 				}
 			}
@@ -541,6 +592,9 @@ fs_damage:{
 				local.a = level.coop_fsAct[local.j]
 				if( local.a == NULL || local.a == NIL ){ continue }
 				if( local.a.health <= 0 ){ continue }
+				// [6b route rule] friendly AI never takes fire damage: an escort, a squad follower or a scripted ally who
+				// must live for an objective walks through (fs_shield also makes him ignore the badplace)
+				if( local.a.team == "american" ){ continue }
 				// burning.scr (BURNING.md): its burn_poll lights Germans standing in this fire; once he BURNS
 				// (flags coop_burning) it drives him to the real MOD_ON_FIRE death - no second damage source here. A man it
 				// refuses (manned gunner, scene actor, boss, crawler, dog, in water, coop_burn 0 / 1, the coop_burnMax cap)
@@ -639,14 +693,41 @@ fs_corpses:{
 // [6b] map-placed fires are spread SOURCES (they never burn out themselves): one entity walk at start, matched on the
 // model path the BSP gave (fire_inventory_full.json lists every map-placed fire tik; both path spellings seen there).
 // coop_fireSpreadMapFires 0 = none.
+// The same walk lays the generic ROUTE no-fire volumes (6b route check, 2026-11-30): every door, ladder and use
+// trigger (objective plants, switches, gates) - the choke points of a required route - so fire never seals one.
 fs_mapSources:{
-	if( getcvar( "coop_fireSpreadMapFires" ) == "0" ){ end }
 	local.max = int( getcvar( "maxentities" ) )
 	if( local.max <= 0 ){ local.max = 1024 }
 	local.n = 0
+	local.nd = 0
+	local.nl = 0
+	local.nu = 0
+	local.mf = 1
+	if( getcvar( "coop_fireSpreadMapFires" ) == "0" ){ local.mf = 0 }
 	for( local.k = 0; local.k < local.max; local.k++ ){
 		local.e = getentbyentnum local.k
 		if( local.e == NULL || local.e == NIL ){ continue }
+		local.rk = waitthread fs_routeKind local.e.classname
+		// route check: one census line per distinct entity class (which classes are doors / ladders / use triggers)
+		if( getcvar( "coop_fireSpreadTest" ) == "1" && local.e.classname != NIL ){
+			if( level.coop_fsCN[local.e.classname] != 1 ){
+				level.coop_fsCN[local.e.classname] = 1
+				println( "^~^~^ FIRESPREAD class " + local.e.classname )
+			}
+		}
+		if( local.rk != "" ){
+			local.c = local.e.centroid
+			local.sz = vector_length( local.e.getmaxs - local.e.getmins )
+			local.r = 96 + local.sz * 0.5
+			if( local.r < 160 ){ local.r = 160 }
+			if( local.r > 400 ){ local.r = 400 }
+			waitthread nofire local.c local.r local.rk
+			if( local.rk == "door" ){ local.nd++ }
+			else if( local.rk == "ladder" ){ local.nl++ }
+			else{ local.nu++ }
+			continue
+		}
+		if( local.mf != 1 ){ continue }
 		local.f = waitthread fs_isFireModel local.e.model
 		if( local.f != 1 ){ continue }
 		local.n++
@@ -654,7 +735,141 @@ fs_mapSources:{
 		waitthread source local.e.origin 2
 	}
 	println( "^~^~^ FIRESPREAD mapsources " + local.n )
+	println( "^~^~^ FIRESPREAD routes doors " + local.nd + " ladders " + local.nl + " use " + local.nu )
 }end
+
+// the route class of an entity class (fs_mapSources): "door" / "ladder" / "use" / ""
+fs_routeKind local.cn:{
+	if( local.cn == NIL ){ end "" }
+	switch( local.cn ){
+		case "Door":
+		case "RotatingDoor":
+		case "SlidingDoor":
+		case "ScriptDoor":
+			end "door"
+		case "FuncLadder":
+			end "ladder"
+		case "TriggerUse":
+		case "TriggerUseOnce":
+			end "use"
+		default:
+			end ""
+	}
+}end ""
+
+// [6b route rule] friendly AI and scripted actors ignore fire badplaces (mode 2): escorts, squad followers, scene
+// actors. Run before every badplace add and from the damage poll while badplaces live, so late spawns are covered.
+fs_shield:{
+	for( local.j = 1; local.j <= level.coop_fsActN; local.j++ ){
+		local.a = level.coop_fsAct[local.j]
+		if( local.a == NULL || local.a == NIL ){ continue }
+		if( local.a.flags["coop_fsIgn"] == 1 ){ continue }
+		if( local.a.health <= 0 ){ continue }
+		local.sh = 0
+		if( local.a.team == "american" ){ local.sh = 1 }
+		else{
+			local.pa = waitthread coop_mod/officer.scr::coop_isProtectedActor local.a
+			if( local.pa == 1 ){ local.sh = 1 }
+		}
+		if( local.sh != 1 ){ continue }
+		local.a.ignorebadplaces = 1
+		local.a.flags["coop_fsIgn"] = 1
+		level.coop_fsStShield++
+	}
+}end
+
+// [6b route check] coop_fireSpreadTest 1 (dev: coop_dev 1 or cheats): keep fires burning ALONG the map's AI routes -
+// every 10 s, up to 4 seeds at the flammable ground nearest the next route points (the maptest patrol's pathnode
+// waypoints, else actor origins), each still refused near players / spawns / route volumes like a real spread.
+// Prints a per-map stat line every 20 s for the route report (tools/fs_route_report.py).
+fs_test:{
+	if( getcvar( "coop_fireSpreadTest" ) != "1" ){ end }
+	if( getcvar( "coop_dev" ) != "1" && getcvar( "cheats" ) != "1" ){ end }
+	local.m = getcvar( "mapname" )
+	wait 15
+	local.wp = waitthread coop_mod/maptest_waypoints.scr::getWaypoints local.m
+	local.src = "pathnodes"
+	if( local.wp == NIL ){
+		// no pathnode list for this map: every actor's start origin (where the map's AI stand and walk)
+		local.src = "actors"
+		local.nw = 0
+		local.max = int( getcvar( "maxentities" ) )
+		if( local.max <= 0 ){ local.max = 1024 }
+		for( local.n = 0; local.n < local.max; local.n++ ){
+			local.a = getentbyentnum local.n
+			if( local.a == NULL || local.a == NIL ){ continue }
+			if( local.a.classname != "Actor" ){ continue }
+			local.nw++
+			local.wp[local.nw] = local.a.origin
+		}
+	}
+	if( local.wp == NIL ){
+		println( "^~^~^ FIRESPREAD test " + local.m + " no route points" )
+		end
+	}
+	println( "^~^~^ FIRESPREAD test " + local.m + " src " + local.src + " n " + local.wp.size )
+	local.k = 1
+	local.seeds = 0
+	local.nofuel = 0
+	local.next = level.time
+	local.statNext = level.time
+	while( 1 ){
+		wait 1
+		if( level.time >= local.statNext ){
+			local.statNext = level.time + 20
+			println( "^~^~^ FIRESPREAD stat " + local.m + " t " + int( level.time ) + " seeds " + local.seeds + " nofuel " + local.nofuel + " ign " + level.coop_fsStIgn + " spread " + level.coop_fsStSpread + " blocked " + level.coop_fsStBlk + " out " + level.coop_fsStOut + " live " + level.coop_fsLive + " bad " + level.coop_fsStBad + " badlive " + level.coop_fsBadLive + " hurt " + level.coop_fsStHurt + " shield " + level.coop_fsStShield + " total " + level.coop_fsTotal )
+		}
+		if( level.time < local.next ){ continue }
+		local.next = level.time + 10
+		local.max = 10
+		if( getcvar( "coop_fireSpreadMax" ) != "" ){ local.max = int( getcvar( "coop_fireSpreadMax" ) ) }
+		for( local.t = 0; local.t < 4; local.t++ ){
+			if( level.coop_fsLive >= local.max ){ break }
+			local.p = local.wp[local.k]
+			local.k++
+			if( local.k > local.wp.size ){ local.k = 1 }
+			waitframe
+			local.f = waitthread fs_findNear local.p
+			if( local.f == NIL ){
+				local.nofuel++
+				continue
+			}
+			local.ck = waitthread fs_cell local.f
+			if( level.coop_fsBurnt[local.ck] == 1 ){ continue }
+			local.ok = waitthread fs_safe local.f 384
+			if( local.ok != 1 ){
+				level.coop_fsStBlk++
+				println( "^~^~^ FIRESPREAD blocked seed " + level.coop_fsWhy + " at " + local.f )
+				continue
+			}
+			local.n = waitthread fs_add local.f level.coop_fsFoundCls 0 0
+			if( local.n > 0 ){
+				local.seeds++
+				println( "^~^~^ FIRESPREAD testseed " + local.n + " at " + local.f )
+			}
+		}
+	}
+}end
+
+// the flammable ground nearest local.v within 384 u (rings of 8 at 128 / 256 / 384 u); NIL when none
+fs_findNear local.v:{
+	local.c = waitthread fs_class local.v
+	if( local.c > 0 ){
+		level.coop_fsFoundCls = local.c
+		end level.coop_fsHit
+	}
+	for( local.d = 128; local.d <= 384; local.d = local.d + 128 ){
+		for( local.a = 0; local.a < 360; local.a = local.a + 45 ){
+			local.px = ( cos local.a ) * local.d
+			local.py = ( sin local.a ) * local.d
+			local.c = waitthread fs_class ( local.v + ( local.px local.py 0 ) )
+			if( local.c > 0 ){
+				level.coop_fsFoundCls = local.c
+				end level.coop_fsHit
+			}
+		}
+	}
+}end NIL
 
 fs_isFireModel local.m:{
 	if( local.m == NIL ){ end 0 }

@@ -648,6 +648,59 @@ filling a street and a building, a wreck column leaning in wind; a route walk re
   - Indoor plume: the indoor marker colour is `0.30 0.29 0.27` (outdoor stays `0.16`). fs26: a grey plume rises
     and leans up to the church roof, readable against it.
 
+- **Round 7 - ROUTE CHECK + ship prep (2026-12-01, fire round after v1.10.93; still staged, NOT in the mod tree):**
+  - **Route rules added to firespread.scr:** allies (`team american`) never take fire damage; allies + scene actors
+    (`officer.scr::coop_isProtectedActor`) get `ignorebadplaces 1` (`fs_shield`, before every badplace and from the damage
+    poll while badplaces live) - an escort / squad follower can never stall behind a fire; every door, ladder and use
+    trigger is a no-fire volume (`fs_routeKind` on the start-up entity walk, radius 96 + half the entity size, 160-400 u;
+    class names seen in game: Door / RotatingDoor / SlidingDoor / ScriptDoor / FuncLadder / TriggerUse / TriggerUseOnce);
+    `blocked` lines now carry the reason (`player` / `spawn` / `respawn` / `nofire:door|ladder|use`); a god-mode / test
+    health (> 5000) burns like 750; fs_add refuses a NIL origin and the manager drops a record without one (smoke2 m3l3:
+    a NIL ground hit became fire 9 / 10 with no origin -> ~4000 script errors a minute in fs_in and burning.scr's burn_in,
+    the shared `level.coop_fsHit` read by two threads); the route seeder takes one seed per frame.
+  - **Route check harness:** `tools/fs_route_run.py <tag>` = the maptest Phase 2 patrol (coop_maptest 2) on a private
+    client (G:/mohaa-fsroute, GOG v1.10.93 paks as basepath + `fs_testpak.py` with FS_BASEPAK = the deployed code pak and
+    FS_OBSERVE=1 (OBSERVE dwell from coop_maptest_observe, 100 s), engine = the shipped v1.10.94 build H:/hzm_work/rel93-eng),
+    coop_fireSpread 2 forced, `coop_fireSpreadTest 1` (dev: keeps fires seeded on the flammable ground nearest each map's
+    pathnode route points - maptest_waypoints.scr::getWaypoints, else the actors' origins - one per frame, every 10 s, still
+    refused near players / spawns / route volumes). One launch per map (the patrol's own `stuffsrv map` never fired from a
+    listen client, smoke1), chunks of 3 maps per screen_slot hold. `--disc --dwell 180` + FS_EXTRA = the disc missions
+    (no patrol, player at spawn). Report: `tools/fs_route_report.py <tag>` -> H:/hzm_work/smokefire/runs/<tag>/REPORT.md.
+  - **Install step:** `tools/fs_install.py check|apply` copies the 3 scripts into coop_mod/, adds the main.scr / fxwreck.scr
+    hooks in the working tree and the cvar seeds to coop_defaults.cfg (FS_DEFAULT_MODE). Run ONLY when no release build is
+    packing the mod tree (v1.10.94's was running 2026-11-30 / 12-01). Engine check vs the shipped v1.10.94 build: game.dll
+    has `traced`, `badplace`, `removebadplace`, `getentbyentnum`, `ignorebadplaces`, `coop_wind` / HZMWIND; the coop_fs_*
+    tiks and char decals already ship in zzzzzzzzzzzzz_coop_fx.pk3 (v1.10.93). Nothing new is needed from players.
+  - **Phase 2 replica adoption (gen_p2_tiks.py):** coop2_wreck.tik is now built on pak_fire's replica coop_wreck.tik (EA
+    tankFire + building-fire body) + two smaller replica hull flames (+88 / -92 u along the hull) + the volumetric column
+    (P2_OLDWRECK=1 = the old cfx_flame wreck); every fireball FIRE card (`cfx2_*f`) carries `qer_hzmFireMask` so the
+    replica tone / mask grade lands on the blasts. Staging pak rebuilt (`gen_fx_pak.py build --layer p2`, 1118 members),
+    fx_coverage p2 gate 0 FAIL. Capture scene `tools/scene_p2r.json` (A shipped / B + p2). Not yet captured.
+  - **ROUTE CHECK RESULT (route1, 2026-12-01, mode 2 forced, 51 campaign maps - Omaha skipped by rule):** 1298 fires
+    ignited (1000 by spread) on 38 maps; 13 maps have no typed fuel near their routes (m1l2b, m1l3a-c, m6l1a/b,
+    m6l3b-d, t1l2 partly, t2l2, t2l3, t3l1). **0 firespread / wind / burning.scr script errors on every map.** 202 spreads
+    refused with a reason: door 98, use trigger 80, ladder 24, player 36, respawn 14 - the route volumes did their job;
+    no fire ever started inside one. 490 friendly / scripted actors shielded (ignorebadplaces). Patrol advanced on all
+    but m4l1 / t1l2 / t1l3 (CRASH, below) and e3l1 (patrol stalled at a waypoint, harness, no fire there).
+    **CRASH: mode 2's engine badplace.** openmohaa.exe 0xC0000005 on t1l2 every run (3/3) 55-60 s after the first fires
+    reached stage m; m4l1 and t1l3 once each (not reproduced on a rerun). Bisect on t1l2: r_hzmVolSmoke 0 still crashes,
+    coop_fireChar 0 still crashes, **mode 1: no crash; mode 2 without badplaces: no crash** -> the badplace. Suspect a
+    stale `m_iBadPlaceIndex` in Actor::Begin_BadPlace after removebadplace shifts the list (bug-11952). Badplaces are now
+    behind `coop_fireSpreadAvoid 1` (default 0).
+    **Disc missions** (disc1, coop_fireSpreadDisc 1 forced, player at spawn, 180 s, seeds on actor origins): FL 1_1,
+    FL 1_3, EA 1_11 - 0 errors, and no fire can start at all: the converted shaders carry no surface type (nofuel on
+    every seed). The disc gate stays (default 0) anyway.
+    **Decision:** ship `coop_fireSpread 1` (visual). Mode 2 did not pass (the badplace crash); damage alone passed the
+    t1l2 retest but not a full route run, so it stays a host option. Logs: H:/hzm_work/smokefire/runs/route1 (REPORT.md),
+    crashA-F, disc1.
+  - **Films (QA'd):** `H:/hzm_work/smokefire/runs/fsship1/S/fsship1_S.mp4` (m5l2b verge, 32 s @60) and
+    `.../fsship2/S/fsship2_S.mp4` (m3l3 field, 34 s @60) + still sheets `.../S/sheet.jpg`: grass burns in low bands,
+    spreads downwind, stays off the road, burns out leaving darker ground. QA notes: the medium-fire smoke plumes
+    (coop_fs_smoke_m) read as narrow dark pillars on the m3l3 fog - a look item, not a blocker; the playback stops
+    ~33 s in (sf_demo_video ends on its size check), first frames show the HUD.
+  - **Burning screams:** `H:/hzm_work/burning/screams_src/` does not exist - the Freesound files (BURNING.md "Screams:
+    blocked on a download") still need the user's download; the temporary retail chain stays.
+
 ## 6c. Fire-smooth: every fire on the European Assault recipe (2026-11-24) - layer `pak_fire`, engine `smokefire-eng` 2c865095 .. 898c3028
 
 User: our fire "resets and repeats ... every frame you can tell"; "the euro assault fire should be the standard for all
