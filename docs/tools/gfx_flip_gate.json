@@ -39,7 +39,8 @@
   "90f8c1ba35f72e066a91f8ef4d8bb3289b9d313327e26679d1479248f35c89f8",
   "a10f2cc0cc15d6ed2b2d1e37a9315060d51ccd9c4027dcb8c0d25b3c23e209a8",
   "bf3f4b1e3c39a376ba6c8ba78601da0a2431bc52f7921011857a251acccb90c1",
-  "4bae65804adeefdaf3c1d6672fe2867eb73664c36559ad5bd5e2ffb7fd6b93f4"
+  "4bae65804adeefdaf3c1d6672fe2867eb73664c36559ad5bd5e2ffb7fd6b93f4",
+  "f9c9e35b6bdda951de15beee57858d0b40d5886467b81201d00cfca9d525df58"
  ],
  "notes": {
   "731f1ad5be49e821d6c2620a07654e9b3825d66903b13801295bf43db94d6cbb": "v1.10.13 main-tree build of engine 68bb8881 (renderer source == bc2c3072, the flip that passed G1/G5/P6.3 boots+equal with A2C off on 2026-10-04); this exact DLL boot-smoked on m2l1+m5l3: MSAA path=new n=8, 0 script errors",
@@ -79,6 +80,7 @@
   "90f8c1ba35f72e066a91f8ef4d8bb3289b9d313327e26679d1479248f35c89f8": "eng-hotfix13661 rel-1.10.38-engine build for v1.10.91 (= 4a675acb renderer + 972bdc2c far water drawn with the world depth range, bug-11468). Built 2026-11-23 build_10891. Water fix verified by the snipfix agent at the Sealed Orders dock; stock maps via release smoke. Flip defaults unchanged.",
   "a10f2cc0cc15d6ed2b2d1e37a9315060d51ccd9c4027dcb8c0d25b3c23e209a8": "eng-hotfix13661 rel-1.10.38-engine 402fee29 build for v1.10.91 (= 90f8c1ba + 34eda88a tcMod hzmSkyFade, the sky-stage elevation fade, used only by the converted Dying Breath sky). Built 2026-11-23 build_10891b. Fade verified by the EA decode agent (stills_cloud57/59); stock maps via release smoke. Flip defaults unchanged.",
   "bf3f4b1e3c39a376ba6c8ba78601da0a2431bc52f7921011857a251acccb90c1": "eng-hotfix13661 rel-1.10.38-engine e0291d8e build for v1.10.91 (= a10f2cc0 + a00cc156 gl2 tcMod offset (fixed/fromEntity, ported from gl1) for the Sealed Orders breakable panes). Built 2026-11-23 build_10891c. Glass verified by the FL decode agent run fl_god_d12; stock maps via release smoke. Flip defaults unchanged.",
-  "4bae65804adeefdaf3c1d6672fe2867eb73664c36559ad5bd5e2ffb7fd6b93f4": "rel-1.10.93-engine e4de0531 build for v1.10.93 (merge of sqcover-eng, byo-join-box, hotfix-ghostslot, grahn1126-eng, smokefire-eng (fire mask, r_hzmFireTone 2, day darkening, burnt-ground marks, char pass), volsmoke-eng, standins8-eng, wallblood-eng). Built 2026-11-29 H:\\hzm_work\rel93-eng. Same DLL as the v1.10.93 release smoke (H:\\hzm_work\rel1093\\smoke: e1l1, m2l1, m2l2a, ded m2l1, Sealed Orders, Anchor & Anvil, Dying Breath x3, no-disc join; 0 Script Errors on the final runs). Flip defaults unchanged."
+  "4bae65804adeefdaf3c1d6672fe2867eb73664c36559ad5bd5e2ffb7fd6b93f4": "rel-1.10.93-engine e4de0531 build for v1.10.93 (merge of sqcover-eng, byo-join-box, hotfix-ghostslot, grahn1126-eng, smokefire-eng (fire mask, r_hzmFireTone 2, day darkening, burnt-ground marks, char pass), volsmoke-eng, standins8-eng, wallblood-eng). Built 2026-11-29 H:\\hzm_work\rel93-eng. Same DLL as the v1.10.93 release smoke (H:\\hzm_work\rel1093\\smoke: e1l1, m2l1, m2l2a, ded m2l1, Sealed Orders, Anchor & Anvil, Dying Breath x3, no-disc join; 0 Script Errors on the final runs). Flip defaults unchanged.",
+  "f9c9e35b6bdda951de15beee57858d0b40d5886467b81201d00cfca9d525df58": "rel-1.10.94-engine 23e9cfc3 build for v1.10.94 (rel-1.10.93-engine e4de0531 + grahn1130-eng, anim-eng, collide-eng, squadghost-eng, wallbloodrun-eng, sndcap-eng (MAX_SOUNDS 4096, HZM_WIRE 2)). Built 2026-11-30 H:\\hzm_work\\rel93-eng\\.cmake (USE_RENDERER_DLOPEN ON). Same DLL as the v1.10.94 release smoke (H:\\hzm_work\\rel1094\\smoke: m2l1 + running wall blood, m5l3, e1l1, m4l1 stock grenade kick, Sealed Orders, Anchor & Anvil, Dying Breath, dedicated + join, two-client squad ghosts on m1l1, v1.10.93 client refused; 0 Script Errors, 0 SV_FindIndex overflow). Flip defaults unchanged."
  }
 }
