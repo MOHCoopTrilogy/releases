@@ -116,11 +116,13 @@ NOCLIP_LIM = 8192 - 512 - 16         # q_shared.h MAX_MAP_BOUNDS; bg_pmove.cpp P
 
 
 def _thin_ok(lo, hi, d):
-    """[sogate4 2026-11-29] a flat box (a window pane: one extent < 2u) is not looked at edge-on - 1_3's pane *174 got
+    """[sogate4 2026-11-29] a flat box (a window pane: one extent < 4u) is not looked at edge-on - 1_3's pane *174 got
     a vantage in its own plane (eye y = the pane's y) and showed 10 pixels = NO_PIXELS"""
     ext = np.asarray(hi, float) - np.asarray(lo, float)
     n = float(np.linalg.norm(d)) or 1.0
-    return all(ext[k] >= 2.0 or abs(d[k]) / n > 0.3 for k in range(3))
+    # [rel1094 2026-12-01] < 4u, not < 2u: the Frontline panes became 2u-thick slabs (the shot rule, bug-11821), so
+    # 1_3's garage panes *173 / *175 / *177 passed as "not flat" and got an edge-on walk vantage (33-36 px = NO_PIXELS)
+    return all(ext[k] >= 4.0 or abs(d[k]) / n > 0.3 for k in range(3))
 
 
 def walk_vantage(M, lo, hi):
