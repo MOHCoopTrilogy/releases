@@ -532,8 +532,11 @@ COVER3 = {
 # clip" [PROV]; for these states that was wrong:
 #  * CROUCH / STAND (the hide holds) and the peeks (CROUCH-PEEK-OVER / LEFT / RIGHT, STAND-PEEK-LEFT / RIGHT) are a
 #    RandomOperator over 3-4 clips for every man (incl. 0.17 s glances and, for the stand peeks, the 1.27 s look the
-#    STATIC wall_peek rows use): written as a MOHAA 'random' alias group ea_cv[2|3]_<group>_<what>1..N, so the stem the
-#    cover script plays picks one each time. The WeightedOperand weights read 0.0 for all: an equal pick [PROV].
+#    STATIC wall_peek rows use): written as a MOHAA 'random' alias group ea_cv[3]_<group>_<what>01..0N (the COVER2 peeks
+#    keep their ea_cv_ alias names), so the stem the cover script plays picks one each time. TWO digits: the tik's alias
+#    table is sorted by the written names and searched by the digit-stripped ones, so members <what>1..3 sorted round
+#    <what>2aim / <what>2peek and made those siblings 'unknown animation' (ealeft game_g2); <what>01..03 sort ahead of
+#    every <what>1.. / <what>2.. name. The WeightedOperand weights read 0.0 for all: an equal pick [PROV].
 #  * the *-FIRE-SINGLESHOT states are Sel:GetWeaponType() -> operand 1 = a SEQUENCE of two clips (the 0.33 s burst, then
 #    a 0.97 s follow-through), operand 2 = one 0.10 s clip. GetWeaponType 1 = SMG: the same selector's operand 1 in
 #    CROUCH-RELOAD / NONCOVER-STAND-RELOAD is the reload with the PPSh drum samples (event c48b56a3 = SCR #342, between the
@@ -545,8 +548,8 @@ COVER_RAND = {    # what: (family, [clips], loop)
     "crouch_hide": ("cv", ["87d7bf5f", "3a457e3f", "bdbe97ea"], True),
     "stand_hide": ("cv", ["dfc09831", "052e963c", "bccc11a6"], True),
     "crouch_peek": ("cv", ["60e4e648", "397a6287", "5045db0f"], False),
-    "stand_peekleft": ("cv2", ["91fb82fb", "3aa690ff", "1cd53577", "699c3539"], False),
-    "stand_peekright": ("cv2", ["c634e7a7", "ca8eb070", "7196c3a3", "dec320dd"], False),
+    "stand_peekleft": ("cv", ["91fb82fb", "3aa690ff", "1cd53577", "699c3539"], False),
+    "stand_peekright": ("cv", ["c634e7a7", "ca8eb070", "7196c3a3", "dec320dd"], False),
     "crouch_peekleft": ("cv3", ["8aa4532b", "8f146392", "39632cd4"], False),
     "crouch_peekright": ("cv3", ["dd6b3677", "7f3c431d", "5420da00"], False),
 }
@@ -983,7 +986,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                         continue
                     ok = [hx for hx in clips if int(hx, 16) in bank.clips]
                     for n, hx in enumerate(ok):
-                        rows.append("ea_%s_%s_%s%d\t\tanim/%s.skc\trandom" % (fam, grp, what, n + 1, _cvfile(hx, loop)))
+                        rows.append("ea_%s_%s_%s%02d\t\tanim/%s.skc\trandom" % (fam, grp, what, n + 1, _cvfile(hx, loop)))
                         rowclip[len(rows) - 1] = int(hx, 16)
                 for what, (fam, smg, rifle) in COVER_FIXFIRE.items():
                     if fam == "cv3" and os.environ.get("EA_COVER3", "1") != "1":

@@ -607,7 +607,7 @@ def hand_files(key, snd, refs):
             flgunfit.SOUNDS[key] = sv
         flgunfit.BASE_SND.clear()
         flgunfit.BASE_SND.update(bv)
-    return files, [l.strip().replace(flgunfit.MAPS, 'always') for l in lines]
+    return files, [l.strip() for l in lines]    # 'always maps "..."': a bare 'always' prints bLoadForMap errors
 
 
 BASE_SND = {
