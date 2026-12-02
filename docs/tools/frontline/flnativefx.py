@@ -48,6 +48,13 @@ BLAST_MAP = dict([("grenexp_base", GRENADE_BASE), ("bazookaexp_base", GRENADE_BA
                   ("bazookaexp_dirt", GRENADE_GROUND), ("bazookaexp_stone", GRENADE_GROUND),
                   ("bazookaexp_snow", GRENADE_GROUND)]
                  + [("grenexp_" + s, GRENADE_GROUND) for s in GROUND_SURFS])
+# [post95 2026-12-02] impact templates held back (their materials keep the stock MOHAA impact: no hitsfx line), each a
+# look the user's QA rule rejects and no reference frame settles yet (FIDELITY FX3, listed deviation):
+#   SmallPlume_A / SmallPlume_B - the dirt / grass plume (1_1 m5 / m6 and the same templates on 1_3): its sprite is an
+#   opaque dirt clod, 42-57 of them start on one point at the template's colour (0-67 / 255, near black) and full
+#   opacity, up to ~1 m wide under the size reading the placed smoke settled -> a dark, nearly solid ball at night
+#   (discfx stills coop_fl_1_1 zoom_muzzle.jpg). Needs the emulator's frame of a bullet in dirt before it comes back.
+HIT_OFF = ("SmallPlume_A", "SmallPlume_B")
 X = None        # flpack.build sets the world transform here (flconvert.Xform: .s units per metre, .m mirror)
 LIGHT_STUB = ["\t\tsfx blockdlight 300 0.3", "\t\t(", "\t\t\tcolor 1.0 0.8 0.6", "\t\t)"]
 
@@ -187,6 +194,11 @@ def build(L, X, files, level, mohaa_base, log=print):
             key = "textures/common/fl_coll_m%d" % i
             if h == 0:
                 lines.append("hitsfx %s -" % key)
+                continue
+            if tpl.get(h, (None,))[0] in HIT_OFF:
+                if h not in made:
+                    made[h] = None
+                    log("flnativefx: material %d's impact %s held back (HIT_OFF); the stock impact stays" % (i, tpl[h][0]))
                 continue
             if h not in made:
                 made[h] = None
