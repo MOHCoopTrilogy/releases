@@ -168,3 +168,21 @@ stufftext (no protocol change). **Third person too** (bug-2916, 2026-09-25): bra
 - **Airstrike flak** (`aircraft.scr`, bug-4123): `coop_airstrikeFlakChance` 15 per plane; hit planes crash away from players.
 - **Weapon animations** (docs ads*-next, engine `adsfx-next`): other players' fire/reload shown locally (`coop_vmAdsOthers`), aimed reloads, FG 42 Irons (armory id 79).
 - **Gamepad** (engine `gamepad-next`): `in_padGame -1` Auto, AIM page, `{key:use}` tokens.
+
+## Moved 2026-12-01 from FEATURES.md (Player movement & combat), verbatim
+
+**Composure/stress scalar + perturbation** — `SHIPPED-UNVERIFIED`. `CoopWFeelStress()` 0..1 from
+suppression .45, health .25, stamina .18, speed .12; x0.85 crouched, x0.60 breath-held; spikes 9/s,
+bleeds 0.8/s. Reads `r_ppHealthFrac`, **not** raw `STAT_HEALTH` — sidestepping vehicles hijacking it
+and DBNO's `healthonly 9999`. Part F (08-24): breathing takes **max**(health-deficit, stress) — max,
+not sum, since health is already an input — ADS damping releases as you get rattled, and an
+irrational third harmonic stops the hands settling twice in one spot.
+`coop_wfeelStress`, `coop_stressBreathAds`, mirror `coop_wfeelStressCur`.
+
+**Sprint-to-slide** — `SHIPPED-UNVERIFIED` (2026-08-24). Sprint + hold crouch: speed decays
+quadratically to a crouch-walk over `coop_slideTime`. **Speed change ONLY** — no bbox surgery, no
+forced `PMF_DUCKED`, because holding crouch IS the trigger so `PM_CheckDuck` owns the hull as for any
+crouch; that is what stops it wedging anyone in geometry. Applied right after the crouch multiplier —
+the penalty a slide exists to carry you through. Costs stamina + cooldown, so it cannot out-run
+sprinting. `coop_slide`, `coop_slideSpeed` 1.9, `coop_slideTime` 0.75, `coop_slideCooldown` 1.2,
+`coop_slideStamina` 0.55. `Player::TickSlide`.
