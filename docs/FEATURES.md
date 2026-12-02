@@ -733,27 +733,26 @@ remaining strikes, a red under-glow beacon on the binoc pickup, radio chatter ro
 
 **Signal smoke stripping German grenades** - `SHIPPED-VERIFIED`, see `archive/features-dated-2026-08.md`.
 
+**Squad ATTACK marker, aim + order voice / lips (squadatk, 2026-12-01)** - `BUILT-UNVERIFIED` (branches squadatk*, not deployed). Attack marker = a red shield badge over the target + an orange disc on him (cgame
+`CG_SqDrawAtkMark`, art `gen_squad_atk_icons.py`); waits for the server's ATTACK preview; older cgame / no art /
+`coop_sqAtkMark 0` = the ring. Attack order fixes: game.dll keeps the ordered target (no enemy flip-flop, `coop_sqOrderHold`),
+men take a cover node with a line to him first (`coop_sqAtkLine`); Dying Breath allies aim x0.54 miss share (`coop_eaAllyAim`,
+FIDELITY C67b). Order shouts: the user's 12 takes, 5 orders (`my_*` pools, `coop_sqvOwn`), 3 s shared cooldown, 36 m falloff;
+mouth moves via game.dll `coop_playertalk` (slot 12, face clips `gen_squad_talk.py`, `coop_mod/sqlip.scr`, `sv_hzmPlayerTalk`).
+
 **Paratrooper squad brain + .30 cal** - `SHIPPED-UNVERIFIED` (bug-3322, mod 56c9359e). `coop_mod/parasquad.scr`: formation/bounding, cover, prone/crouch, gated grenades, room clearing, a manned `30cal.tik`. **Safety = the same-team filter in `Sentient::ArmorDamage`, which does NOT cover attacker == self or an ownerless grenade**; both are closed in script. Test: 0 friendly damage; grenade/prone/covered gun not yet seen. See `proposals/smart_paratroopers_2026-10-04/`.
 
-**Deployable ammo box** — `SHIPPED-UNVERIFIED` (builds; gameplay test pending). One `50cal_crate` per
-player per **match** (tracked on the level by entnum so respawns don't reset it), hold USE to
-resupply, `coop_ammobox_refills 2` uses per player per box, amount tunable live as a **percent** via
-`coop_ammobox_amount`. HUD slots 45–47. ⚠️ **Icon gotchas cost 3 tries:** TGA must be type 2
-uncompressed bottom-left (ffmpeg emits type-10 RLE top-down); `drawbox` over a transparent base
-yields alpha=0 everywhere; **HUD images are cached at renderer registration so a changed TGA needs a
-FULL GAME RESTART.**
+**Deployable ammo box** — `SHIPPED-UNVERIFIED`. One `50cal_crate` per player per match (entnum-tracked), hold
+USE to resupply, `coop_ammobox_refills 2`, `coop_ammobox_amount` (percent). HUD slots 45–47. ⚠️ HUD TGAs: type 2
+uncompressed bottom-left (ffmpeg emits RLE top-down); a changed TGA needs a FULL GAME RESTART (cached at registration).
 
-**MG42 / mounted turret overheat** — `SHIPPED-UNVERIFIED`. 6.0 s of continuous fire locks the gun out
-for a 10 s cooldown with a steam sound and centerprint; heat bleeds off between bursts. **Both
-literals are hardcoded, not cvars.** AI-manned turrets got the same cycle plus damage scaled by
-`coop_mg42AiDamage 40` (% of TIK damage). `coop_mg42AiAccuracyScale` widens AI aim offset for small
+**MG42 / mounted turret overheat** — `SHIPPED-UNVERIFIED`. 6.0 s of fire = 10 s lockout (steam + centerprint;
+both hardcoded). AI turrets: same cycle, damage `coop_mg42AiDamage 40` (% of TIK). `coop_mg42AiAccuracyScale` widens AI aim offset for small
 squads (1p ×2.2, 2p ×1.6, 3+ vanilla). *Anchor:* `fgame/weapturret.cpp TurretGun::P_ThinkActive`.
 
-**Deployable sandbag cover** — `SHIPPED-UNVERIFIED`. A notsolid visual bag plus 9 `safesolid`
-`script_object` collision boxes; box height raised 48 → 64u because the visible model is 56u tall so
-shots sailed over a standing player. Bullets do stop at the boxes (`CONTENTS_SOLID` is in
-`MASK_SHOT`). Gated off per-map by `level.coop_noDeployables`.
-⚠️ The file is `coop_mod/cover.scr` — **`takecover.scr` is the player cover system.**
+**Deployable sandbag cover** — `SHIPPED-UNVERIFIED`. Notsolid bag + 9 `safesolid` boxes 64u tall (bullets stop:
+`CONTENTS_SOLID` is in `MASK_SHOT`); off per map via `level.coop_noDeployables`. ⚠️ File `coop_mod/cover.scr`
+(`takecover.scr` is the player cover system).
 
 **Build mode: 14 geometry primitives + blueprints** — `SHIPPED-UNVERIFIED`. Textured box primitives
 (stock `cube_CampFire.skd` + a per-variant shader) to fake the ~1,653 baked `func_crate` BSP brushes
@@ -768,11 +767,8 @@ balanced for **one** player while this mod duplicates enemy spawns by player cou
 the same axis enemy counts do (`coop_allyHealthMult`, per extra player), and at zero an ally goes
 **DOWN** instead of dying — parked at 1hp with `nodamage` (never 0: bug-1323, an entity at <=0 that
 never ran its death is unkillable), `disable_ai`, and playing the **player's own** DBNO animation
-(`coop_dbno_collapse` -> `coop_dbno_idle`, both in `models/player/base/anims_shared.txt`, the shared
-set, so AI actors can play them). Findable three ways: the spinning medkit + red glow lifted verbatim
-from `dbno.scr::dbno_marker_manager`, the cgame overhead star (`rendereffects "+coopboss"`), and an
-announcement. Revive is **pure proximity** and costs nothing — no medkit is consumed. Generous
-`coop_allyBleedOut` 120s; knobs `coop_allyDownAt` / `coop_allyReviveDist` / `coop_allyReviveFrac`.
+(`coop_dbno_collapse` -> `coop_dbno_idle`, shared anims). Findable by the `dbno.scr` medkit + glow, the cgame
+overhead star (`+coopboss`) and an announcement. Revive = proximity, free. `coop_allyBleedOut` 120s, `coop_allyDownAt` / `ReviveDist` / `ReviveFrac`.
 A down ally is still `isAlive`, so the retail wipe check does not fire while anyone is recoverable —
 which is what made it safe to take the blast shield off.
 
