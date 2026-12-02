@@ -1,0 +1,102 @@
+// [lipsync 2026-12-01] LOCAL TEST ONLY (never shipped): a close-up of a disc character saying one line with its lip
+// clip. Player 1 (god / notarget from the harness) is put local.d units in front of the head of the nearest living disc
+// German with a morph head (level.fl_lip_tik), facing him; he is frozen (AI off) and faces the player. Then the line
+// coop_lipTestSnd + its clip coop_lipTestLip (through maps/coop_fl_lip.scr::lip) play coop_lipTestRep times,
+// coop_lipTestGap seconds apart. Prints ^~^~^ FLLIPTEST lines (start times) for the capture.
+main:
+	while (level.fl_lipOn != 1)
+	{
+		wait 0.5
+	}
+	wait 2
+	local.p = $player[1]
+	local.best = NULL
+	local.bd = 99999
+	for (local.k = 1; local.k <= level.fl_axis_n; local.k++)
+	{
+		local.a = level.fl_axisEnt[local.k]
+		if (local.a == NIL || local.a == NULL)
+		{
+			continue
+		}
+		if (!(isalive local.a))
+		{
+			continue
+		}
+		if (level.fl_lip_tik[local.a.model] != 1)
+		{
+			continue
+		}
+		local.dd = vector_length (local.a.origin - local.p.origin)
+		if (local.dd < local.bd)
+		{
+			local.bd = local.dd
+			local.best = local.a
+		}
+	}
+	if (local.best == NULL)
+	{
+		println "^~^~^ FLLIPTEST no disc German with a morph head"
+		end
+	}
+	local.a = local.best
+	local.a exec global/disable_ai.scr
+	local.a.health = 100000
+	local.d = float (getcvar "coop_lipTestDist")
+	if (local.d <= 0)
+	{
+		local.d = 64
+	}
+	wait 0.5
+	//bring him to the player: local.d units ahead on the player's own view line, facing him (the spawn is outdoors, lit)
+	local.va = local.p.viewangles
+	local.f = angles_toforward ( 0 local.va[1] 0 )
+	local.a.origin = local.p.origin + local.f * local.d
+	local.a.angles = ( 0 ( local.va[1] + 180 ) 0 )
+	wait 0.5
+	local.h = local.a gettagposition "Bip01 Head"
+	local.eye = local.p.origin + ( 0 0 70 )
+	local.v = vector_toangles (local.h - local.eye)
+	local.p.viewangles = local.v
+	thread hold local.a local.p ( 0 ( local.va[1] + 180 ) 0 ) local.a.origin
+	println ("^~^~^ FLLIPTEST man ent " + local.a.entnum + " model " + local.a.model + " head " + local.h + " player " + local.p.origin + " angles " + local.v)
+	wait 2
+	local.snd = getcvar "coop_lipTestSnd"
+	local.lip = getcvar "coop_lipTestLip"
+	local.rep = int (getcvar "coop_lipTestRep")
+	if (local.rep < 1)
+	{
+		local.rep = 1
+	}
+	local.gap = float (getcvar "coop_lipTestGap")
+	if (local.gap <= 0)
+	{
+		local.gap = 5
+	}
+	for (local.r = 1; local.r <= local.rep; local.r++)
+	{
+		local.h = local.a gettagposition "Bip01 Head"
+		local.eye = local.p.origin + ( 0 0 70 )
+		local.p.viewangles = vector_toangles (local.h - local.eye)
+		println ("^~^~^ FLLIPTEST line " + local.r + " start " + local.snd + " " + local.lip + " t " + level.time)
+		if (local.snd != "")
+		{
+			local.a playsound local.snd
+		}
+		thread maps/coop_fl_lip.scr::lip local.a local.lip
+		wait local.gap
+	}
+	level.fl_lipTestDone = 1
+	println "^~^~^ FLLIPTEST done"
+end
+
+//keep him on his spot, facing the player (his idle clip and the AI would turn him away)
+hold local.a local.p local.ang local.org:
+	while (local.a != NULL && isalive local.a && level.fl_lipTestDone != 1)
+	{
+		local.a.angles = local.ang
+		local.a.origin = local.org
+		local.a turnto local.p
+		waitframe
+	}
+end
