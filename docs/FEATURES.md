@@ -230,7 +230,7 @@ Composure/stress scalar and sprint-to-slide: moved verbatim to [`archive/feature
 **Blast shrapnel** - `STAGED` (engine `shrapnel-eng`, mod `shrapnel-mod`, 2026-12-01, not merged). After the stock
 `RadiusDamage` (unchanged) every grenade, rocket, shell and script blast throws server-side fragment traces (24 grenade /
 36 shell spray + Poisson-aimed traces at each man in reach): cover stops them, a man in the open can be hit past the
-blast radius, located damage with falloff via `Entity::Damage`, wall pocks via stock `CGM_BULLET_6`. Off on disc
+blast radius, located damage with falloff via `Entity::Damage`, wall pocks via stock `CGM_BULLET_6`. Vehicles only ping. Off on disc
 missions and m3l1a/b. `coop_shrapnel` 1, `coop_shrapnelDbg`. `weaputils.cpp CoopShrapnelBurst`.
 
 **Quick grenade** — `SHIPPED-UNVERIFIED` (2026-08-24). `bind g "+coopnade"`: tap to throw without
