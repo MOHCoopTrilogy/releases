@@ -808,7 +808,8 @@ def build(L, level, mohaa_base, files, log=print):
             if flanimconv.own(h) and L.files.get("emt_%s.emt" % level):
                 ablk = flanimconv.build(L.files["emt_%s.emt" % level], level, read_skl(L.files[defn["skl"]]), B,
                                         bytes(72) + struct.pack("<3i", 0, nbones, 84) + bone_block, files,
-                                        defn["body"].lower().rsplit(".", 1)[0], log)
+                                        defn["body"].lower().rsplit(".", 1)[0], log,
+                                        classes=sorted(set(classes)))    # [flbulk] the class machines' clips (FSM)
                 if ablk:
                     tik = tik.replace("$include models/human/new_generic_human.tik",
                                       ablk + "$include models/human/new_generic_human.tik", 1)
@@ -816,6 +817,12 @@ def build(L, level, mohaa_base, files, log=print):
                     if "\tfl_w" in ablk:    # [animgaps-6] his tik (and its fade twin) has the walk-set loops fl_w<id>
                         for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
                             lines.append('\tlevel.fl_walk_tik["%s"] = 1' % tp_)
+                    # [flgroups 2026-12-01] the classes whose FSM clips this tik carries (anim/fl_walk.scr::fsmclip
+                    # plays a class machine only on a tik that has its clips: a man of another class on this body
+                    # would ask for clips the tik does not have)
+                    for c_ in sorted(set(classes)):
+                        for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
+                            lines.append('\tlevel.fl_fsm_tc["%s:%s"] = 1' % (tp_, c_))
                     if "\tfl_h" in ablk:    # [animgaps-7] his tik has the disc hit reactions fl_h<clip> (anim/pain.scr)
                         for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
                             lines.append('\tlevel.fl_hit_tik["%s"] = 1' % tp_)

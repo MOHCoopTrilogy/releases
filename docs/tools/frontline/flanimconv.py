@@ -68,7 +68,8 @@ def anim_sound_ops(emt_bytes, level):
     """{(op, n)} of the c806 / c80f opcodes in the clips build() converts for this level"""
     emt = flanim.Emt(emt_bytes)
     out = set()
-    for aid in list(SCENES) + list(globals().get("SCENES_LEVEL", {}).get(level, {})):    # SCENES_LEVEL: per-level additions
+    fsm_ = sorted({i for _c, (lv_, ids_) in FSM.items() if level in lv_.split() for i in ids_})    # [flbulk]
+    for aid in list(SCENES) + list(globals().get("SCENES_LEVEL", {}).get(level, {})) + fsm_:    # SCENES_LEVEL: per-level additions
         a = emt.anims.get(aid)
         if not a:
             continue
@@ -329,6 +330,23 @@ def hit_ok(emt, ci, prm):
     return bool(fr) and abs(fr[-1][1]["z"] - fr[0][1]["z"]) < 0.12
 
 
+# [flgroups 2026-12-01] the pose states the port puts a man in besides stand 1 / crouch 4 / prone 8: 0 (standing out of
+# combat: b1 idle 1, alert 16, curious 60 ... set m29.f38 = 0), 6 (knees) and the after-effect chain poses of the 909
+# family (AN26: 3, 5, 9, 11-15, 18, 38, 41, 44). A hit variant drawn only in those states plays from there; after it
+# 908 sends event 31 (f38 unchanged: b0's next clip) or, hit before (f40), 909 goes on with the chain (FIDELITY AN30)
+HIT_POSES = (0, 3, 5, 6, 9, 11, 12, 13, 14, 15, 18, 38, 41, 44)
+
+
+def hit_pose_ok(emt, prm):
+    """[flgroups] an 8300 variant drawn in one of HIT_POSES that a bullet takes (W5 0 or bit 6), whatever height it
+    ends at"""
+    W = struct.unpack_from("<9I", emt.d, prm + 4)
+    mask = W[2] | (W[3] << 32)
+    if not any(mask >> n & 1 for n in HIT_POSES):
+        return False
+    return not (W[5] and not (W[5] & 0x40))
+
+
 def death_params(emt, prm):
     W = struct.unpack_from("<9I", emt.d, prm + 4)
     return W[0], W[2], W[3], W[4], W[5], W[8]
@@ -365,8 +383,12 @@ def loco_events(emt, ci, n, level=None):
 #   pistol    stand 2209 / 2201, crouch 2210 / 2203, prone 2219 / 2205
 # The aims loop; a fire clip carries a server 'fire' at each c804 frame on the centre alias only (the stock shoot
 # anims fire from their frame commands the same way). Played by anim/shoot.scr / aim.scr through fl_walk.scr::combat
-COMBAT_AIM = (14000, 14010, 14016, 14144, 2209, 2210, 2219)
-COMBAT_FIRE = (14001, 14008, 14012, 14031, 14033, 14050, 2201, 2203, 2205)
+COMBAT_AIM = (14000, 14010, 14016, 14144, 2209, 2210, 2219,
+              14123)        # [flbulk 2026-12-01] SoldierA_Balcony's aim grid (b1 1089; FIDELITY AN25)
+COMBAT_FIRE = (14001, 14008, 14012, 14031, 14033, 14050, 2201, 2203, 2205,
+               14124)       # [flbulk] SoldierA_Balcony's fire grid (b1 1090)
+# [flbulk] grids played once (no loop flag, no shot): the balcony man's rebolt 14125 (b1 1091, weapon class 6)
+GRID_ONCE = (14125,)
 
 
 def _blend2(fa, fb):
@@ -511,7 +533,10 @@ MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025
 # params W2 / W3 / W4 are 24-bit angles (2^24 = 360 deg): the variant's own turn, and the band of target angles it serves
 # (seven bands cover the circle). The variant's root yaw is motion: written as the residual about a straight ramp to its
 # total turn, the engine turns the man (turnspeed = angle / the clip's time, anim/fl_walk.scr::turnfire)
-TURNFIRE = (14102, 14095, 14097)
+TURNFIRE = (14102, 14095, 14097,
+            # [flbulk 2026-12-01] the turn before a grenade throw (b1 230 long gun 14103 / 342 magazine 14096 / the pistol
+            # chains 14098; outside +-0.35 rad of GETOBJINFO(17); FIDELITY AN7 (a)): the same band tables, no shot
+            14103, 14096, 14098)
 EXTRA_LINES = {}    # level -> {key: script line} for flchar (level.fl_mv_* / fl_tf_*)
 
 
@@ -656,6 +681,68 @@ def _shots(emt, ci):
     return [t_ / flanim.TICKS_PER_SECOND for kind_, v_, t_ in emt.events(ci) if kind_ == "op" and v_[0] == 0xc804]
 
 
+def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classes):
+    """[flbulk] the FSM clips of this definition's classes: in place (fl_w<id>, like IDLE) or one-shot motion (fl_m<id>,
+    like MOVEFIRE) by the clip's own root travel; footsteps / kit rattle / GunBnk foley / anim-sound rows as the others"""
+    taken = set(LOCO) | set(IDLE) | set(HANDLING) | set(STARTSTOP) | set(MOVEFIRE) | set(COMBAT_AIM) | set(COMBAT_FIRE)
+    fd = FSM_DONE.setdefault(level, {})
+    ex = EXTRA_LINES.setdefault(level, {})
+    rows = []
+    for aid in _fsm_ids(level, classes):
+        if aid in taken:
+            continue
+        a = emt.anims.get(aid)
+        if not a:
+            continue
+        ci = a["variants"][0][0]
+        try:
+            fr = emt.frames(ci)
+        except Exception as e:
+            log("flanimconv: fsm %d skipped (%s)" % (aid, e))
+            continue
+        if len(fr) < 2:
+            continue
+        tr = math.hypot(fr[-1][1]["x"] - fr[0][1]["x"], fr[-1][1]["y"] - fr[0][1]["y"])
+        move = tr > FSM_TRAVEL
+        alias = ("fl_m%d" if move else "fl_w%d") % aid
+        path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+        key = (level, label, "fsm%d" % aid)
+        if path not in files:
+            try:
+                if move:
+                    skc, info = convert_motion(emt, ci, skl, B, bones, aid=aid)
+                else:
+                    skc, fr_ = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
+                    info = {"n": len(fr_), "secs": (len(fr_) - 1) * emt.clip_info(ci)["frame_time"] / flanim.TICKS_PER_SECOND}
+            except Exception as e:
+                log("flanimconv: %s skipped (%s)" % (alias, e))
+                continue
+            if not skc:
+                continue
+            files[path] = skc
+            cmds = loco_events(emt, ci, info["n"], level)
+            for kind_, v_, t_ in emt.events(ci):
+                if kind_ == "op" and v_[0] in (0xc806, 0xc80f) and not isinstance(v_[1], tuple):
+                    c_ = snd_cmd(level, v_[0], v_[1], foley)
+                    if c_:
+                        cmds.append("\t\t\t%d %s" % (min(info["n"] - 1, int(round(t_ / emt.clip_info(ci)["frame_time"]))), c_))
+            LOCO_EV[key] = (cmds, info)
+        if key not in LOCO_EV:
+            continue
+        cmds, info = LOCO_EV[key]
+        if cmds:
+            rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (alias, label, alias, "\n".join(cmds)))
+        else:
+            rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+        fd[aid] = alias
+        ex.setdefault("fsm%d" % aid, '\tlevel.fl_fsm_a[%d] = "%s"' % (aid, alias))
+        # [flgroups 2026-12-01] every FSM clip's length (the MG crew driver waits on it; the gunner's burst range)
+        ex.setdefault("fsmt%d" % aid, '\tlevel.fl_fsm_t[%d] = %.3f' % (aid, info["secs"]))
+        if move:
+            ex.setdefault('t"%s"' % alias, '\tlevel.fl_mv_t["%s"] = %.3f' % (alias, info["secs"]))
+    return rows
+
+
 def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
     """[animgaps-13] fl_m<id> one-shot motion clips (MOVEFIRE) and fl_m<id>_<k> turn variants (TURNFIRE) for one body;
     their tables go to EXTRA_LINES[level] once (the clips are the same ids for every body)"""
@@ -725,7 +812,64 @@ def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
     return rows
 
 
-def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()):
+# [flbulk 2026-12-01] the disc classes' OWN animation machines (FIDELITY AN24): every clip the families that the MOHAA
+# side plays can pick (anim/fl_fsm.scr, translated from each class's behaviour script by
+# docs/proposals/flbulk_2026-12-01/tools/flfsm.py: SoldierB / C_Roamer idle + alert, the balcony man's idle / alert /
+# curious, the workers' and the supervisor's work loops, the leaning men, the ambushers' hide + spring, the Sealed
+# Orders talker / listener). class -> (levels, ids). Written for a definition only when a placed man of that class uses
+# it (flchar passes the classes); a clip already written by another family (IDLE, LOCO...) keeps its alias. An id with
+# root travel over FSM_TRAVEL m -> one-shot motion clip fl_m<id> (the travel in the deltas), else in place fl_w<id>;
+# level.fl_fsm_a[id] names it. FL_FSM=0: none
+FSM = {
+    "EnemyCornerAmbush_Left": ('1_3', (2835, 2836, 14160, 14172,)),
+    "EnemyCornerAmbush_Right": ('1_3', (2833, 2834, 14153, 14169,)),
+    "EnemyLowObjAmbush": ('1_3', (2951, 2952, 2953, 2954, 2955, 14453, 14481, 14482,)),
+    "LeaningTableNazi": ('1_3', (1372, 3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008,)),
+    "SoldierA_Balcony": ('1_3', (14218, 14219, 14220, 14221, 14222, 14223, 14323, 14346, 14347, 14348, 14349, 14350, 14351, 14353,
+            14354, 14355, 14356, 14357, 14358, 14359, 14360, 14361, 14362, 14363, 14364, 14365, 14366, 14367,
+            14368, 14369, 14370, 14371, 14372, 14373, 14374, 14375, 14376, 14377, 14378, 14379, 14380, 14381,
+            14382, 14383, 14384, 14386, 14388, 14389, 14390, 14391, 14392, 14393,)),
+    "SoldierA_MachineGunNest": ('1_1', (750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763,
+            764, 765, 766, 767, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778,
+            779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792,
+            794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 808, 810,
+            811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 824,
+            825, 826, 827, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839,
+            840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 854,
+            855, 856, 857, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870,
+            871, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2972,)),
+    "SoldierA_Roamer": ('1_1 1_3', (862, 864, 866, 14113, 14114, 14115, 14116, 14117, 14118, 14119, 14120, 14121, 14122, 14130,
+            14131, 14134, 14135, 14146, 14147,)),
+    "SoldierB_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
+            1921, 1922, 1923, 1924, 1925, 14328, 14329, 14330, 14331, 14332, 14333, 14334, 14335, 14336,
+            14337, 14338, 14339, 14340, 14341, 14342, 14343,)),
+    "SoldierC_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
+            1921, 1922, 1923, 1924, 1925, 14346, 14347, 14348, 14349, 14350, 14351, 14352, 14353, 14354,
+            14355, 14356, 14357, 14358, 14359, 14360, 14361, 14362, 14363, 14364,)),
+    "TransHangout_SoldierListener1": ('1_1', (14419, 14420, 14421, 14422, 14423, 14424, 14425,)),
+    "TransHangout_SoldierTalker1": ('1_1', (14397, 14398, 14399, 14400, 14401, 14402, 14403, 14404, 14405, 14406, 14407,)),
+    "Worker_Soldier_Hammer": ('1_3', (2419, 2420, 2421, 2422, 2423, 2424, 2425, 2426, 2427, 2428, 2429, 2430, 2431, 2432,
+            2433, 2870, 2873, 2892,)),
+    "Worker_Soldier_ScrewDriver": ('1_3', (2381, 2434, 2435, 2436, 2437, 2438, 2439, 2440, 2441, 2442, 2443, 2872, 2875, 2893,)),
+    "Worker_Soldier_WallPanel": ('1_3', (2404, 2405, 2406, 2407, 2408, 2409, 2410, 2411, 2412, 2413, 2414, 2415, 2416, 2417,
+            2418, 2871, 2874,)),
+    "Worker_Supervisor": ('1_3', (2382, 2383, 2384, 2385, 2386, 2387, 2388, 2389, 2390, 2391, 2392, 2393, 2394, 2395,
+            2396, 2397, 2398, 2399, 2400, 2401, 2402, 2403,)),
+}
+FSM_TRAVEL = 0.25
+FSM_DONE = {}       # level -> {id: alias}
+
+
+def _fsm_ids(level, classes):
+    out = set()
+    for c in list(classes or ()) + ["SoldierA_Roamer"]:     # Roamer's own families (909): every soldier
+        lv, ids = FSM.get(c, ("", ()))
+        if level in lv.split():
+            out.update(ids)
+    return sorted(out)
+
+
+def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=(), classes=()):
     """write the scene clips for one disc BODY (label = its .dmf name, lower case, e.g. bm22: the retarget depends
     only on the body's bind pose, so the men who share a body share the files) as models/human/fl_<level>/anim/
     <label>/fl_a<id>[_<n>].skc; returns the tik 'animations' block text ("" when nothing was written)"""
@@ -855,7 +999,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
             done.add(aid)
         # [animgaps-8] the aim / fire grids as fl_c<id> + _up / _down (FIDELITY AN5)
-        for aid in COMBAT_AIM + COMBAT_FIRE:
+        for aid in COMBAT_AIM + COMBAT_FIRE + GRID_ONCE:
             if aid not in emt.anims:
                 continue
             alias = "fl_c%d" % aid
@@ -886,6 +1030,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             for sfx in ("_up", "_down"):
                 rows.append("%s%s\t\tanim/%s/%s%s.skc" % (alias, sfx, label, alias, sfx))
             done.add(aid)
+        # [flbulk 2026-12-01] the class machines' clips (FSM; FIDELITY AN24)
+        if os.environ.get("FL_FSM", "1") == "1":
+            rows += _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classes)
         # [animgaps-13] the stand attack moves and the turn-fire variants (FIDELITY AN5 d / e)
         if os.environ.get("FL_MOVEFIRE", "1") == "1":
             rows += _build_movefire(emt, level, skl, B, bones, files, label, log, done)
@@ -902,7 +1049,13 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 continue
             kind = 1 if aid == 8300 else 0
             for ci, _w, prm in a["variants"]:
-                if kind == 1 and not hit_ok(emt, ci, prm):
+                ae_ = struct.unpack_from("<9I", emt.d, prm + 4)[6:8] if prm else (0, 0)
+                # OFF by default (flgroups run b1): + 62 clips per 1_3 body pushed the session's skeletor cache past
+                # MAX_TIKI_ALIASES (8192 distinct .skc, tiki_files.cpp SkeletorCacheLoadData 'Cache full') once the
+                # trigger-crossing run had spawned every body: later men lost ALL their disc clips. FL_HITPOSE=1 = on
+                hp_ = os.environ.get("FL_HITPOSE", "0") == "1" and hit_pose_ok(emt, prm)
+                if kind == 1 and not hit_ok(emt, ci, prm) and not (ae_[0] and os.environ.get("FL_FSM", "1") == "1") \
+                        and not hp_:
                     continue
                 alias = ("fl_h%d" if kind else "fl_d%d") % ci
                 path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
@@ -921,6 +1074,12 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 if (alias, prm) not in have:
                     dd.append((alias, prm) + death_params(emt, prm) + (kind,))
                     have.add((alias, prm))
+                if kind == 1 and ae_[0]:
+                    # [flbulk 2026-12-01] the after-effect of this hit (FIDELITY AN26): m29.f39 = the bit's index + 1
+                    k_ = (ae_[0] & -ae_[0]).bit_length()
+                    ex_ = EXTRA_LINES.setdefault(level, {})
+                    ex_.setdefault("ae" + alias, '\tlevel.fl_dth_ae["%s"] = %d\n\tlevel.fl_dth_aep["%s"] = %d' % (
+                        alias, k_, alias, ae_[1]))
     if not rows:
         return ""
     log("flanimconv: %s: %d clips -> models/human/fl_%s/anim/%s" % (label, len(rows), level, label))
