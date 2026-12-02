@@ -808,7 +808,8 @@ def build(L, level, mohaa_base, files, log=print):
             if flanimconv.own(h) and L.files.get("emt_%s.emt" % level):
                 ablk = flanimconv.build(L.files["emt_%s.emt" % level], level, read_skl(L.files[defn["skl"]]), B,
                                         bytes(72) + struct.pack("<3i", 0, nbones, 84) + bone_block, files,
-                                        defn["body"].lower().rsplit(".", 1)[0], log)
+                                        defn["body"].lower().rsplit(".", 1)[0], log,
+                                        classes=sorted(set(classes)))    # [flbulk] the class machines' clips (FSM)
                 if ablk:
                     tik = tik.replace("$include models/human/new_generic_human.tik",
                                       ablk + "$include models/human/new_generic_human.tik", 1)

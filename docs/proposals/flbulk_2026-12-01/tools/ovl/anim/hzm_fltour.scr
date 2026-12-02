@@ -1,0 +1,63 @@
+// [flbulk 2026-12-01] LOCAL TEST ONLY: a tour of the mission for the class-machine clips (anim/fl_fsm.scr). Player 1
+// (god, notarget from the harness) is taken to every disc man whose class has cvar coop_flTour_<class> 1, one stop
+// per group (600u), and dwells coop_flTourDwell seconds there; the server log carries every FLFSM / FLIDLE / FLCOMBAT
+// line. Phase 2 (coop_flTourGo2 1 from the harness, after it turned notarget off): the classes with coop_flTour2_<class>
+// 1, so the men see him (alert idles, the balcony grids, throws).
+main:
+	waitthread tour "coop_flTour_" (float (getcvar "coop_flTourDwell")) 1
+	println "^~^~^ FLTOUR phase1 done"
+	while (getcvar "coop_flTourGo2" != "1")
+	{
+		wait 0.5
+	}
+	waitthread tour "coop_flTour2_" (float (getcvar "coop_flTourDwell2")) 2
+	println "^~^~^ FLTOUR done"
+end
+
+tour local.pre local.dwell local.ph:
+	local.n = 0
+	local.stops = NIL
+	for (local.i = 1; local.i <= 1200; local.i++)
+	{
+		if (level.fl_axis[local.i] == NIL)
+		{
+			continue
+		}
+		local.c = level.fl_axis_cls[local.i]
+		if (getcvar (local.pre + local.c) != "1")
+		{
+			continue
+		}
+		local.o = level.fl_axis[local.i]
+		local.near = 0
+		for (local.k = 1; local.k <= local.n; local.k++)
+		{
+			if (vector_length (local.stops[local.k] - local.o) < 600)
+			{
+				local.near = 1
+			}
+		}
+		if (local.near == 1)
+		{
+			continue
+		}
+		local.n++
+		local.stops[local.n] = local.o
+		local.p = $player[1]
+		if (local.p == NULL)
+		{
+			end
+		}
+		local.f = angles_toforward ( 0 (randomint 360) 0 )
+		local.cam = local.o + local.f * 260 + ( 0 0 24 )
+		local.p.origin = local.cam
+		println ("^~^~^ FLTOUR ph " + local.ph + " stop " + local.n + " rec " + level.fl_axis_rec[local.i] + " cls " + local.c + " at " + local.o + " t " + level.time)
+		wait 3
+		local.e = level.fl_axisEnt[local.i]
+		if (local.e != NULL && local.e != NIL)
+		{
+			println ("^~^~^ FLTOUR man ent " + local.e.entnum + " cls " + local.e.fl_cls + " mood " + local.e.mood + " model " + local.e.model + " t " + level.time)
+		}
+		wait local.dwell
+	}
+end
