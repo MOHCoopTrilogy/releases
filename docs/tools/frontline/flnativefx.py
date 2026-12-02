@@ -55,6 +55,7 @@ BLAST_MAP = dict([("grenexp_base", GRENADE_BASE), ("bazookaexp_base", GRENADE_BA
 #   opacity, up to ~1 m wide under the size reading the placed smoke settled -> a dark, nearly solid ball at night
 #   (discfx stills coop_fl_1_1 zoom_muzzle.jpg). Needs the emulator's frame of a bullet in dirt before it comes back.
 HIT_OFF = ("SmallPlume_A", "SmallPlume_B")
+HIT_DISC = False    # [user 2026-12-02] the disc's bullet impacts off, the mod's own everywhere (FX3d)
 X = None        # flpack.build sets the world transform here (flconvert.Xform: .s units per metre, .m mirror)
 LIGHT_STUB = ["\t\tsfx blockdlight 300 0.3", "\t\t(", "\t\t\tcolor 1.0 0.8 0.6", "\t\t)"]
 
@@ -184,6 +185,11 @@ def build(L, X, files, level, mohaa_base, log=print):
     # bullet impacts per collision material (.cdb material record +8)
     nh = 0
     cdb = L.files.get("%s_C.cdb" % level)
+    # [user 2026-12-02 "the smoke when you hit shit with your gun on frontline also looks awful, lets leave that out and
+    # default to the mods"] no hitsfx lines at all: every surface keeps the mod's own bullet impact (FL FIDELITY FX3d,
+    # user ruling). HIT_DISC = True brings the disc's per-material impacts back.
+    if not HIT_DISC:
+        cdb = None
     if cdb and len(cdb) >= 0x38:
         n, off = struct.unpack_from("<I", cdb, 32)[0], struct.unpack_from("<I", cdb, 52)[0]
         made = {}
