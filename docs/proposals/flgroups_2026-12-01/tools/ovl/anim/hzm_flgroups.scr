@@ -1,0 +1,175 @@
+// [flgroups 2026-12-01] LOCAL TEST ONLY (overlay, never shipped): a long logged run that CROSSES the start triggers.
+// Player 1 (god; notarget from the harness) stands in every start trigger (code 4) of the mission in order for
+// coop_fgTrigDwell seconds - each group the disc spawns there is made - then dwells coop_fgManDwell seconds at the
+// men of the classes in coop_fgCls ("A B ..." as cvars coop_fgCls_<class> 1). Phase 2 (coop_fgGo2 1, notarget off by
+// the harness): the MG nest (1_1: 120 s in front of gun 1, then a hit on the lead and the feeder, the gunner killed,
+// 45 s, the rest killed) or the 1_3 code-73 springs / balcony men (stand in each code-73 trigger, then face the
+// balcony men). Every FLFSM / FLCREW* / FLTURN line goes to the server log.
+main:
+	local.td = float (getcvar "coop_fgTrigDwell")
+	if (local.td <= 0)
+	{
+		local.td = 4
+	}
+	waitthread trigs 4 local.td
+	println "^~^~^ FGTOUR triggers done"
+	waitthread men "coop_fgCls_" (float (getcvar "coop_fgManDwell"))
+	println "^~^~^ FGTOUR phase1 done"
+	while (getcvar "coop_fgGo2" != "1")
+	{
+		wait 0.5
+	}
+	if (getcvar "mapname" == "coop_fl_1_1")
+	{
+		waitthread nest
+	}
+	else
+	{
+		waitthread trigs 73 6
+		waitthread men "coop_fgCls2_" (float (getcvar "coop_fgManDwell2"))
+	}
+	println "^~^~^ FGTOUR done"
+end
+
+trigs local.code local.dwell:
+	if (level.fl_trig_n == NIL)
+	{
+		end
+	}
+	for (local.t = 1; local.t <= level.fl_trig_n; local.t++)
+	{
+		if (level.fl_trig_code[local.t] != local.code)
+		{
+			continue
+		}
+		local.p = $player[1]
+		if (local.p == NULL)
+		{
+			end
+		}
+		local.p.origin = level.fl_trig[local.t] + ( 0 0 8 )
+		println ("^~^~^ FGTOUR trig " + local.t + " code " + local.code + " at " + level.fl_trig[local.t] + " t " + level.time)
+		wait local.dwell
+	}
+end
+
+men local.pre local.dwell:
+	if (local.dwell <= 0)
+	{
+		local.dwell = 20
+	}
+	local.n = 0
+	local.stops = NIL
+	for (local.i = 1; local.i <= 1200; local.i++)
+	{
+		if (level.fl_axis[local.i] == NIL)
+		{
+			continue
+		}
+		local.c = level.fl_axis_cls[local.i]
+		if (getcvar (local.pre + local.c) != "1")
+		{
+			continue
+		}
+		local.e = level.fl_axisEnt[local.i]
+		if (local.e == NULL || local.e == NIL)
+		{
+			continue
+		}
+		local.o = local.e.origin
+		local.near = 0
+		for (local.k = 1; local.k <= local.n; local.k++)
+		{
+			if (vector_length (local.stops[local.k] - local.o) < 500)
+			{
+				local.near = 1
+			}
+		}
+		if (local.near == 1)
+		{
+			continue
+		}
+		local.n++
+		local.stops[local.n] = local.o
+		local.p = $player[1]
+		if (local.p == NULL)
+		{
+			end
+		}
+		local.f = angles_toforward ( 0 local.e.angles[1] 0 )
+		local.p.origin = local.o + local.f * 300 + ( 0 0 16 )
+		println ("^~^~^ FGTOUR man rec " + level.fl_axis_rec[local.i] + " cls " + local.c + " ent " + local.e.entnum + " at " + local.o + " t " + level.time)
+		if (getcvar ("coop_fgHit_" + local.c) == "1")
+		{
+			// a light hit half way: the class's own hit machine (balcony: b1 906)
+			wait (local.dwell * 0.5)
+			if (local.e != NULL && (isalive local.e))
+			{
+				println ("^~^~^ FGTOUR hit ent " + local.e.entnum + " health " + local.e.health + " t " + level.time)
+				local.e damage $player[1] 1 $player[1] (local.e.origin + ( 0 0 48 )) ( 0 0 -1 ) ( 0 0 1 ) 0 0 6 4
+			}
+			wait (local.dwell * 0.5)
+		}
+		else
+		{
+			wait local.dwell
+		}
+	}
+end
+
+// the 1_1 nest: in front of gun 1 at 700u, the crew sees him
+nest:
+	local.g = NIL
+	if (level.fl_mgGun != NIL)
+	{
+		local.g = level.fl_mgGun[1]
+	}
+	if (local.g == NIL || local.g == NULL)
+	{
+		println "^~^~^ FGTOUR no nest gun"
+		end
+	}
+	local.p = $player[1]
+	local.f = angles_toforward ( 0 local.g.angles[1] 0 )
+	local.p.origin = local.g.origin + local.f * 700 + ( 0 0 8 )
+	println ("^~^~^ FGTOUR nest at " + local.g.origin + " player " + local.p.origin + " t " + level.time)
+	wait (float (getcvar "coop_fgNestDwell"))
+	waitthread hitrole "A" 1
+	wait 10
+	waitthread hitrole "C" 1
+	wait 10
+	waitthread hitrole "G" 9999
+	println ("^~^~^ FGTOUR gunner killed t " + level.time)
+	wait 45
+	waitthread hitrole "G" 9999
+	wait 15
+	waitthread hitrole "A" 9999
+	waitthread hitrole "C" 9999
+	wait 10
+end
+
+hitrole local.r local.d:
+	if (level.fm_crewn == NIL)
+	{
+		end
+	}
+	if (level.fm_crewn[1] == NIL)
+	{
+		end
+	}
+	for (local.k = 1; local.k <= level.fm_crewn[1]; local.k++)
+	{
+		local.e = level.fm_crew[1][local.k]
+		if (local.e == NULL || local.e == NIL)
+		{
+			continue
+		}
+		if (!(isalive local.e) || local.e.fm_role != local.r)
+		{
+			continue
+		}
+		println ("^~^~^ FGTOUR damage role " + local.r + " ent " + local.e.entnum + " by " + local.d + " health " + local.e.health + " t " + level.time)
+		local.e damage $player[1] local.d $player[1] (local.e.origin + ( 0 0 48 )) ( 0 0 -1 ) ( 0 0 1 ) 0 0 6 4
+		end
+	}
+end

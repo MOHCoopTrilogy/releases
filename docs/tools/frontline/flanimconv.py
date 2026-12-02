@@ -330,6 +330,23 @@ def hit_ok(emt, ci, prm):
     return bool(fr) and abs(fr[-1][1]["z"] - fr[0][1]["z"]) < 0.12
 
 
+# [flgroups 2026-12-01] the pose states the port puts a man in besides stand 1 / crouch 4 / prone 8: 0 (standing out of
+# combat: b1 idle 1, alert 16, curious 60 ... set m29.f38 = 0), 6 (knees) and the after-effect chain poses of the 909
+# family (AN26: 3, 5, 9, 11-15, 18, 38, 41, 44). A hit variant drawn only in those states plays from there; after it
+# 908 sends event 31 (f38 unchanged: b0's next clip) or, hit before (f40), 909 goes on with the chain (FIDELITY AN30)
+HIT_POSES = (0, 3, 5, 6, 9, 11, 12, 13, 14, 15, 18, 38, 41, 44)
+
+
+def hit_pose_ok(emt, prm):
+    """[flgroups] an 8300 variant drawn in one of HIT_POSES that a bullet takes (W5 0 or bit 6), whatever height it
+    ends at"""
+    W = struct.unpack_from("<9I", emt.d, prm + 4)
+    mask = W[2] | (W[3] << 32)
+    if not any(mask >> n & 1 for n in HIT_POSES):
+        return False
+    return not (W[5] and not (W[5] & 0x40))
+
+
 def death_params(emt, prm):
     W = struct.unpack_from("<9I", emt.d, prm + 4)
     return W[0], W[2], W[3], W[4], W[5], W[8]
@@ -719,6 +736,8 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
             rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
         fd[aid] = alias
         ex.setdefault("fsm%d" % aid, '\tlevel.fl_fsm_a[%d] = "%s"' % (aid, alias))
+        # [flgroups 2026-12-01] every FSM clip's length (the MG crew driver waits on it; the gunner's burst range)
+        ex.setdefault("fsmt%d" % aid, '\tlevel.fl_fsm_t[%d] = %.3f' % (aid, info["secs"]))
         if move:
             ex.setdefault('t"%s"' % alias, '\tlevel.fl_mv_t["%s"] = %.3f' % (alias, info["secs"]))
     return rows
@@ -808,7 +827,17 @@ FSM = {
     "LeaningTableNazi": ('1_3', (1372, 3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008,)),
     "SoldierA_Balcony": ('1_3', (14218, 14219, 14220, 14221, 14222, 14223, 14323, 14346, 14347, 14348, 14349, 14350, 14351, 14353,
             14354, 14355, 14356, 14357, 14358, 14359, 14360, 14361, 14362, 14363, 14364, 14365, 14366, 14367,
-            14368, 14369, 14370, 14371, 14372, 14373, 14374, 14375, 14376, 14377,)),
+            14368, 14369, 14370, 14371, 14372, 14373, 14374, 14375, 14376, 14377, 14378, 14379, 14380, 14381,
+            14382, 14383, 14384, 14386, 14388, 14389, 14390, 14391, 14392, 14393,)),
+    "SoldierA_MachineGunNest": ('1_1', (750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763,
+            764, 765, 766, 767, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778,
+            779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792,
+            794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 808, 810,
+            811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 824,
+            825, 826, 827, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839,
+            840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 854,
+            855, 856, 857, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870,
+            871, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2972,)),
     "SoldierA_Roamer": ('1_1 1_3', (862, 864, 866, 14113, 14114, 14115, 14116, 14117, 14118, 14119, 14120, 14121, 14122, 14130,
             14131, 14134, 14135, 14146, 14147,)),
     "SoldierB_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
@@ -1021,7 +1050,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             kind = 1 if aid == 8300 else 0
             for ci, _w, prm in a["variants"]:
                 ae_ = struct.unpack_from("<9I", emt.d, prm + 4)[6:8] if prm else (0, 0)
-                if kind == 1 and not hit_ok(emt, ci, prm) and not (ae_[0] and os.environ.get("FL_FSM", "1") == "1"):
+                hp_ = os.environ.get("FL_HITPOSE", "1") == "1" and hit_pose_ok(emt, prm)
+                if kind == 1 and not hit_ok(emt, ci, prm) and not (ae_[0] and os.environ.get("FL_FSM", "1") == "1") \
+                        and not hp_:
                     continue
                 alias = ("fl_h%d" if kind else "fl_d%d") % ci
                 path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
