@@ -1175,6 +1175,8 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         try:
             import flpfx
             flpfx.build(L, X, files, level, sp["pfx_bytype"], lines, log)
+            import flnativefx               # [discfx] the world transform for the native effects (flprops.byofx)
+            flnativefx.X = X
         except Exception as e_:         # never fail the conversion: the stock stand-ins stay
             log("flpfx: skipped (%s)" % e_)
     # ---- [decodeaudit 2026-11-22] the locked doors (RemoteFakeDoorTrigger) ----
