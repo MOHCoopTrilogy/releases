@@ -735,7 +735,7 @@ remaining strikes, a red under-glow beacon on the binoc pickup, radio chatter ro
 
 **Squad ATTACK marker, aim + order voice / lips (squadatk, 2026-12-01)** - `BUILT-UNVERIFIED` (branches squadatk*, not deployed). Attack marker = a red shield badge over the target + an orange disc on him (cgame
 `CG_SqDrawAtkMark`, art `gen_squad_atk_icons.py`); waits for the server's ATTACK preview; older cgame / no art /
-`coop_sqAtkMark 0` = the ring. Attack order fixes: game.dll keeps the ordered target (no enemy flip-flop, `coop_sqOrderHold`),
+`coop_sqAtkMark 0` = the ring. Attack order fixes: target hold `coop_sqOrderHold` (default off: A/B cut hits/min),
 men take a cover node with a line to him first (`coop_sqAtkLine`); Dying Breath allies aim x0.54 miss share (`coop_eaAllyAim`,
 FIDELITY C67b). Order shouts: the user's 12 takes, 5 orders (`my_*` pools, `coop_sqvOwn`), 3 s shared cooldown, 36 m falloff;
 mouth moves via game.dll `coop_playertalk` (slot 12, face clips `gen_squad_talk.py`, `coop_mod/sqlip.scr`, `sv_hzmPlayerTalk`).
