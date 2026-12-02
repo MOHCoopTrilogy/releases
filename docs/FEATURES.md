@@ -227,7 +227,7 @@ Proof and per-spot traces: `docs/proposals/alarm_snipers_2026-10-18/README.md`. 
 
 Composure/stress scalar and sprint-to-slide: moved verbatim to [`archive/features-dated-2026-08.md`](archive/features-dated-2026-08.md) (2026-12-01); both still ship.
 
-**Blast shrapnel** - `STAGED` (engine `shrapnel-eng`, mod `shrapnel-mod`, 2026-12-01, not merged). After the stock
+**Blast shrapnel** - `MERGED-UNVERIFIED` (post95-eng + hotfix-1.10.53, 2026-12-02; not deployed). After the stock
 `RadiusDamage` (unchanged) every grenade, rocket, shell and script blast throws server-side fragment traces (24 grenade /
 36 shell spray + Poisson-aimed traces at each man in reach): cover stops them, a man in the open can be hit past the
 blast radius, located damage with falloff via `Entity::Damage`, wall pocks via stock `CGM_BULLET_6`. Vehicles only ping. Off on disc
@@ -725,7 +725,7 @@ remaining strikes, a red under-glow beacon on the binoc pickup, radio chatter ro
 
 **Signal smoke stripping German grenades** - `SHIPPED-VERIFIED`, see `archive/features-dated-2026-08.md`.
 
-**Squad ATTACK marker, aim + order voice / lips (squadatk, 2026-12-01)** - `BUILT-UNVERIFIED` (branches squadatk*, not deployed). Attack marker = a red shield badge over the target + an orange disc on him (cgame
+**Squad ATTACK marker, aim + order voice / lips (squadatk, 2026-12-01)** - `MERGED-UNVERIFIED` (post95-eng + hotfix-1.10.53, 2026-12-02; not deployed). Attack marker = a red shield badge over the target + an orange disc on him (cgame
 `CG_SqDrawAtkMark`, art `gen_squad_atk_icons.py`); waits for the server's ATTACK preview; older cgame / no art /
 `coop_sqAtkMark 0` = the ring. Attack order fixes: target hold `coop_sqOrderHold` (default off: A/B cut hits/min),
 men take a cover node with a line to him first (`coop_sqAtkLine`); Dying Breath allies aim x0.54 miss share (`coop_eaAllyAim`,
