@@ -225,21 +225,13 @@ Proof and per-spot traces: `docs/proposals/alarm_snipers_2026-10-18/README.md`. 
 <a name="movement"></a>
 ## Player movement & combat
 
-**Composure/stress scalar + perturbation** — `SHIPPED-UNVERIFIED`. `CoopWFeelStress()` 0..1 from
-suppression .45, health .25, stamina .18, speed .12; x0.85 crouched, x0.60 breath-held; spikes 9/s,
-bleeds 0.8/s. Reads `r_ppHealthFrac`, **not** raw `STAT_HEALTH` — sidestepping vehicles hijacking it
-and DBNO's `healthonly 9999`. Part F (08-24): breathing takes **max**(health-deficit, stress) — max,
-not sum, since health is already an input — ADS damping releases as you get rattled, and an
-irrational third harmonic stops the hands settling twice in one spot.
-`coop_wfeelStress`, `coop_stressBreathAds`, mirror `coop_wfeelStressCur`.
+Composure/stress scalar and sprint-to-slide: moved verbatim to [`archive/features-dated-2026-08.md`](archive/features-dated-2026-08.md) (2026-12-01); both still ship.
 
-**Sprint-to-slide** — `SHIPPED-UNVERIFIED` (2026-08-24). Sprint + hold crouch: speed decays
-quadratically to a crouch-walk over `coop_slideTime`. **Speed change ONLY** — no bbox surgery, no
-forced `PMF_DUCKED`, because holding crouch IS the trigger so `PM_CheckDuck` owns the hull as for any
-crouch; that is what stops it wedging anyone in geometry. Applied right after the crouch multiplier —
-the penalty a slide exists to carry you through. Costs stamina + cooldown, so it cannot out-run
-sprinting. `coop_slide`, `coop_slideSpeed` 1.9, `coop_slideTime` 0.75, `coop_slideCooldown` 1.2,
-`coop_slideStamina` 0.55. `Player::TickSlide`.
+**Blast shrapnel** - `STAGED` (engine `shrapnel-eng`, mod `shrapnel-mod`, 2026-12-01, not merged). After the stock
+`RadiusDamage` (unchanged) every grenade, rocket, shell and script blast throws server-side fragment traces (24 grenade /
+36 shell spray + Poisson-aimed traces at each man in reach): cover stops them, a man in the open can be hit past the
+blast radius, located damage with falloff via `Entity::Damage`, wall pocks via stock `CGM_BULLET_6`. Off on disc
+missions and m3l1a/b. `coop_shrapnel` 1, `coop_shrapnelDbg`. `weaputils.cpp CoopShrapnelBurst`.
 
 **Quick grenade** — `SHIPPED-UNVERIFIED` (2026-08-24). `bind g "+coopnade"`: tap to throw without
 hand-selecting, hold to charge (further) and cook. **A sequencer, not a mechanic** — distance
