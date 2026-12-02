@@ -527,6 +527,36 @@ COVER3 = {
     "crouch_peekright": ("dd6b3677", "7f3c431d", False, None),
     "crouch_peekright2hide": ("b7a57489", "b7a57489", False, None),
 }
+# [ealeft 2026-12-01] what the cover graph's operators really are (H:/hzm_work/ealeft/tools/statedump.py: the tree of
+# each state; the Lua selectors by luasel.py). The tables above read every two- / three-clip state as "SMG clip, rifle
+# clip" [PROV]; for these states that was wrong:
+#  * CROUCH / STAND (the hide holds) and the peeks (CROUCH-PEEK-OVER / LEFT / RIGHT, STAND-PEEK-LEFT / RIGHT) are a
+#    RandomOperator over 3-4 clips for every man (incl. 0.17 s glances and, for the stand peeks, the 1.27 s look the
+#    STATIC wall_peek rows use): written as a MOHAA 'random' alias group ea_cv[2|3]_<group>_<what>1..N, so the stem the
+#    cover script plays picks one each time. The WeightedOperand weights read 0.0 for all: an equal pick [PROV].
+#  * the *-FIRE-SINGLESHOT states are Sel:GetWeaponType() -> operand 1 = a SEQUENCE of two clips (the 0.33 s burst, then
+#    a 0.97 s follow-through), operand 2 = one 0.10 s clip. GetWeaponType 1 = SMG: the same selector's operand 1 in
+#    CROUCH-RELOAD / NONCOVER-STAND-RELOAD is the reload with the PPSh drum samples (event c48b56a3 = SCR #342, between the
+#    player PPSh reload's #341 / #343) and the 3.30 s SMG length. So the SMG plays burst + follow-through (its shots on the
+#    burst's frames, COVER_SHOTS), the rifle the 0.10 s shot (one shot); the old rows gave the rifle the SMG's
+#    follow-through. EA_COVERFIX=0 = the old rows.
+COVER_FIX_ON = os.environ.get("EA_COVERFIX", "1") == "1"
+COVER_RAND = {    # what: (family, [clips], loop)
+    "crouch_hide": ("cv", ["87d7bf5f", "3a457e3f", "bdbe97ea"], True),
+    "stand_hide": ("cv", ["dfc09831", "052e963c", "bccc11a6"], True),
+    "crouch_peek": ("cv", ["60e4e648", "397a6287", "5045db0f"], False),
+    "stand_peekleft": ("cv2", ["91fb82fb", "3aa690ff", "1cd53577", "699c3539"], False),
+    "stand_peekright": ("cv2", ["c634e7a7", "ca8eb070", "7196c3a3", "dec320dd"], False),
+    "crouch_peekleft": ("cv3", ["8aa4532b", "8f146392", "39632cd4"], False),
+    "crouch_peekright": ("cv3", ["dd6b3677", "7f3c431d", "5420da00"], False),
+}
+COVER_FIXFIRE = {  # what: (family, [SMG sequence], rifle clip)
+    "crouch_fire": ("cv", ["955ecce3", "652fda80"], "37a54b9d"),
+    "stand_leftfire": ("cv", ["e93cee74", "c4eb6f81"], "6941ec8f"),
+    "stand_rightfire": ("cv", ["0b75310a", "ef3dbfc1"], "d8cbd6fe"),
+    "crouch_leftfire": ("cv3", ["436eb50c", "2a95e291"], "0b7db032"),
+    "crouch_rightfire": ("cv3", ["a1276a72", "014332d1"], "baf78a43"),
+}
 COVER3_HIDE = {"crouch": "87d7bf5f", "stand": "dfc09831"}   # the hide pose an exit is turned to start in
 COVER3_MOVE = {}    # level -> {what: (travel units, seconds)} of the enter / exit clips, for the map data script
 
@@ -539,6 +569,35 @@ TURNS = {
     "crouch_l45": "d82f2758", "crouch_l90": "1debad9a", "crouch_l180": "22d69566",
     "crouch_r45": "5ec3fad2", "crouch_r90": "9b077010", "crouch_r180": "2f3d1385",
 }
+
+# [ealeft 2026-12-01] the INJURED turns. Each NONCOVER-STAND-TURN-*-AIM state picks by CheckHealthState(): its Lua
+# (H:/hzm_work/ealeft/tools/luasel.py) returns 1 when GetHealthState() == 1, else 2. Operand 1 is the healthy set (the idle
+# tree's operand 2 holds the states named noncover-injured-stand-*: FS3), so operand 2 = injured. The health update
+# (DEFAULT.XBE 0x16be0, EA_PROGRESS AGONY): above 70 % of his health a man is state 0, at or under it 1 (or agony 2 under
+# 30 %) [PROV: the GetHealthState native's mapping is not traced; injured = at or under 70 % of the health he had a second
+# after his spawn, as eatactic.scr reads it]. The crouch turns have one clip each (no injured branch). One clip serves the
+# 90 and the 180 of a side on the disc (as here: the engine turns him the whole way over the clip).
+TURNS_INJ = {"stand_l45": "00672f9c", "stand_l90": "c5a3a55e", "stand_l180": "c5a3a55e",
+             "stand_r45": "868bf216", "stand_r90": "434f78d4", "stand_r180": "434f78d4"}
+# [ealeft] NONCOVER_CROUCH_RELOAD (fixed-fire graph 9930d76b): by GetWeaponType, operand 1 = SMG (0f4e75f5, 3.30 s, the SMG
+# stand reload's length and its e28f188f event), 2 = rifle (a4cbdc0f, 2.77 s, the rifle's 92e5ec00): a crouched man reloads
+# crouched (anim/reload.scr, flag ea_crl). Their own sound events ride along (_anim_sounds).
+CROUCH_RELOAD = {"smg": "0f4e75f5", "rifle": "a4cbdc0f"}
+# [ealeft] the injured grenade release: NONCOVER-STAND-THROW-RELEASE / NONCOVER_CROUCH_THROW_RELEASE operand 2 (655d342b,
+# 1.33 s; operand 1 797b12c5 is grenade_throw). The grenade leaves at frame 1, as STATIC_EVENTS has it for the healthy
+# release: the two share the wrist profile (right wrist 5.7 / 5.6 m/s at frames 0 / 1 here, 6.7 / 5.4 on the healthy one,
+# the next peak the rearm at frame 19-20; H:/hzm_work/ealeft/tools/wrist.py).
+THROW_INJ = "655d342b"
+# [ealeft] the MELEE LIFT (item 3): the Melee graph ec116c43 plays MELEE_START (babcdfea, 0.40 s: the gun drawn back, its
+# sound event 4c15eb56 at frame 6) and then MELEE_RELEASE (8ba0d304, the swing) - the old <group>_butt row was the swing
+# alone. ea_melee = the two chained (convert_chain: the lift's last frame dropped), its sound on the lift's frame; played by
+# anim/attack.scr for a disc soldier (flag ea_mel), the blow at the lift's length + the swing's old 0.38 s
+# (level.ea_meleet). MELEE_ENTER_AIM_A / _CLOSE_AIM_A (0.07 / 0.43 s entries from the aim pose) are not used: what picks
+# them (the distance to the target?) is not decoded.
+MELEE_CHAIN = ["babcdfea", "8ba0d304"]
+MELEE_LIFT_S = 0.0      # filled by build(): the lift's length in the chained clip (s), for the map data script
+LAST_BANK_CLIPS = {}    # filled by build(): {clip: seconds} of the TURNS_INJ clips, for the map data script
+
 
 # [eatactic round 2] the Agony tactic (agony_tactic.cpp, DEFAULT.XBE 0x281f0; health state 0x16be0): a man hit at or
 # under 30 % of his health falls into agony and lies there (AGONY_IDLE) until a hit kills him. Clips from the fixed-fire
@@ -687,7 +746,10 @@ def _anim_sounds(stream, level, rows, rowclip, log=print):
         return 0
     lv, n = level.replace("_", ""), 0
     for i, h in sorted(rowclip.items()):
-        evs = [(fr, c) for fr, c in cs.get(h, ()) if eadiscsfx.anim_event_ok(SND_EVENTS.get(c))]
+        # [ealeft] a chained row: [(clip, first frame of that clip in the chain), ...] - each clip's events moved by its start
+        parts = h if isinstance(h, list) else [(h, 0)]
+        evs = [(fr + off, c) for hh, off in parts for fr, c in cs.get(hh, ())
+               if eadiscsfx.anim_event_ok(SND_EVENTS.get(c))]
         if not evs:
             continue
         cmd = ""
@@ -851,6 +913,8 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
         done = {}
         for grp, wi in COVER_GROUPS.items():
             for what, (hs, hr, loop) in list(COVER.items()) + [(k, v) for k, v in COVER2.items() if os.environ.get("EA_COVER2", "1") == "1"]:
+                if COVER_FIX_ON and (what in COVER_FIXFIRE or what in COVER_RAND):
+                    continue                    # [ealeft] written below, from the graph's own operators
                 h = int((hs, hr)[wi], 16)
                 if h not in bank.clips:
                     continue
@@ -876,6 +940,8 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             mv = COVER3_MOVE.setdefault(level, {})
             for grp, wi in COVER_GROUPS.items():
                 for what, (hs, hr, loop, turn) in COVER3.items():
+                    if COVER_FIX_ON and (what in COVER_FIXFIRE or what in COVER_RAND):
+                        continue                # [ealeft] written below
                     hx = (hs, hr)[wi]
                     h = int(hx, 16)
                     if h not in bank.clips:
@@ -901,6 +967,42 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                     if what.endswith("fire"):
                         blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d fire\n" % fr for fr in COVER_SHOTS[grp]) + "\t\t}\n\t}"
                     rows.append("ea_cv3_%s_%s\t\tanim/%s.skc%s" % (grp, what, fn, blk))
+        # [ealeft] the cover states whose operator the old tables misread (COVER_FIXFIRE / COVER_RAND)
+        if COVER_FIX_ON:
+            def _cvfile(hx, loop):
+                path = "models/human/ea_%s/anim/cvx_%s.skc" % (level, hx)
+                if path not in files:
+                    skc, _ = convert_clip(bank, bank.clip(int(hx, 16)), skel, bones)
+                    if loop:
+                        skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+                    files[path] = skc
+                return "cvx_%s" % hx
+            for grp, wi in COVER_GROUPS.items():
+                for what, (fam, clips, loop) in COVER_RAND.items():
+                    if fam == "cv3" and os.environ.get("EA_COVER3", "1") != "1":
+                        continue
+                    ok = [hx for hx in clips if int(hx, 16) in bank.clips]
+                    for n, hx in enumerate(ok):
+                        rows.append("ea_%s_%s_%s%d\t\tanim/%s.skc\trandom" % (fam, grp, what, n + 1, _cvfile(hx, loop)))
+                        rowclip[len(rows) - 1] = int(hx, 16)
+                for what, (fam, smg, rifle) in COVER_FIXFIRE.items():
+                    if fam == "cv3" and os.environ.get("EA_COVER3", "1") != "1":
+                        continue
+                    if wi == 0:
+                        if any(int(hx, 16) not in bank.clips for hx in smg):
+                            continue
+                        fn = "cvx_%s" % "_".join(smg)
+                        path = "models/human/ea_%s/anim/%s.skc" % (level, fn)
+                        if path not in files:
+                            files[path], _ = convert_chain(bank, smg, skel, bones)
+                        shots = COVER_SHOTS[grp]
+                    else:
+                        if int(rifle, 16) not in bank.clips:
+                            continue
+                        fn = _cvfile(rifle, False)
+                        shots = (0,)
+                    blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d fire\n" % fr for fr in shots) + "\t\t}\n\t}"
+                    rows.append("ea_%s_%s_%s\t\tanim/%s.skc%s" % (fam, grp, what, fn, blk))
         for what, hx in TURNS.items():
             h = int(hx, 16)
             if h not in bank.clips:
@@ -917,6 +1019,51 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
             files["models/human/ea_%s/anim/ag_%s.skc" % (level, what)] = skc
             rows.append("ea_ag_%s\t\tanim/ag_%s.skc" % (what, what))
+    # [ealeft 2026-12-01] injured turns, crouch reloads, the injured throw release, the melee lift (EA_EALEFT=0: none)
+    global MELEE_LIFT_S
+    MELEE_LIFT_S = 0.0
+    LAST_BANK_CLIPS.clear()
+    if os.environ.get("EA_EALEFT", "1") == "1":
+        for hx in TURNS_INJ.values():
+            if int(hx, 16) in bank.clips:
+                LAST_BANK_CLIPS[int(hx, 16)] = bank.clip(int(hx, 16))["duration"]
+        for what, hx in TURNS_INJ.items():
+            h = int(hx, 16)
+            if h not in bank.clips:
+                continue
+            fn = "turni_%s" % hx
+            path = "models/human/ea_%s/anim/%s.skc" % (level, fn)
+            if path not in files:
+                files[path], _ = convert_clip(bank, bank.clip(h), skel, bones, unturn=True)
+            rows.append("ea_turni_%s\t\tanim/%s.skc" % (what, fn))
+        for grp, hx in CROUCH_RELOAD.items():
+            h = int(hx, 16)
+            if h not in bank.clips:
+                continue
+            skc, _ = convert_clip(bank, bank.clip(h), skel, bones)
+            files["models/human/ea_%s/anim/crl_%s.skc" % (level, grp)] = skc
+            # the stand reload's stock event block (the rifle's hand swap), moved to the same point of this clip, as the
+            # STATIC stand reloads have it; its stock 'sound' line goes in _anim_sounds (the disc's events replace it)
+            blk = ""
+            if stock is not None:
+                st_alias = "kar98_reload" if grp == "rifle" else "mp40_reload"
+                path, _f = _stock_alias(stock, st_alias)
+                nf0 = _stock_frames(stock("models/human/animation/" + path)) if path else 0
+                blk = _stock_block(stock, st_alias, _stock_frames(skc) / float(nf0) if nf0 else 1.0)
+            rows.append("ea_crl_%s\t\tanim/crl_%s.skc%s" % (grp, grp, ("\n" + blk) if blk else ""))
+            rowclip[len(rows) - 1] = h
+        h = int(THROW_INJ, 16)
+        if h in bank.clips:
+            skc, _ = convert_clip(bank, bank.clip(h), skel, bones)
+            files["models/human/ea_%s/anim/thri_release.skc" % level] = skc
+            rows.append("ea_thri_release\t\tanim/thri_release.skc\n" + STATIC_EVENTS["grenade_throw"])
+            rowclip[len(rows) - 1] = h
+        if all(int(hx, 16) in bank.clips for hx in MELEE_CHAIN):
+            skc, starts = convert_chain(bank, MELEE_CHAIN, skel, bones)
+            files["models/human/ea_%s/anim/mel_chain.skc" % level] = skc
+            rows.append("ea_melee\t\tanim/mel_chain.skc")
+            rowclip[len(rows) - 1] = [(int(hx, 16), starts[i]) for i, hx in enumerate(MELEE_CHAIN)]
+            MELEE_LIFT_S = starts[1] / 30.0
     _anim_sounds(stream, level, rows, rowclip, log)
     log("eaanimconv: %d clips -> models/human/ea_%s/anim" % (len(rows), level))
     return "animations\n{\n\t$path models/human/ea_%s\n%s\n}\n" % (level, "\n".join("\t" + r for r in rows))

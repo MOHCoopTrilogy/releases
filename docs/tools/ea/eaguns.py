@@ -418,6 +418,198 @@ for _k, _hs in {
 }.items():
     _k = _k.replace("_r4", "")
     EVENTS[_k] = EVENTS.get(_k, []) + [_h for _h in _hs if _h not in EVENTS.get(_k, [])]
+# [ealeft 2026-12-01] the SHELL CASING of every player shot. EA plays it as one LAYER of the gun's own fire event (a random one
+# of 2-3 mono samples, Delay Min..Max in the record); eaguns left it out as a "world sound". Read with
+# H:/hzm_work/ealeft/tools/casescan.py (each gun's fire events, layer by layer, fields by name): {key: (event, layer)}. At
+# conversion the layer's records are read from that level's Audio.ubr and laid into every baked variant at the event's
+# onset in that variant + the layer's delay (the delay fit above: d -> 85 + 11 d ms, the middle of Min..Max) - variant k
+# takes record k mod n (C108's rule). The Mosin 1891 / PU have no casing layer in their fire event (their bolt event
+# carries one: not a shot). DEVIATIONS (FIDELITY): the casing sits in the shot's clip at the gun, not where the brass
+# lands; an automatic gun's body stops the previous shot's clip at each shot (stopaliaschannel), so in a burst only the
+# last shot's casing is heard (the disc plays one per round); MOHAA's own bounce clink of the ejected tempmodel stays.
+CASINGS = {
+    "ea_SMG_PPSH": (0xb0e30b14, 2), "ea_rifle_m1": (0x2cf5ecd1, 4), "ea_mg_bar": (0xf78cd964, 8),
+    "ea_smg_thompson": (0xc3240e7b, 2), "ea_rifle_enfieldScoped": (0x84d7e9de, 6), "ea_rifle_shotgun": (0x4a8b953e, 7),
+    "ea_rifle_gewehr": (0xaa38b44b, 6), "ea_mg_stg": (0xc308c973, 2), "ea_rifle_m1Scoped": (0x2cf5ecd1, 4),
+    "ea_smg_mp40": (0xdf6f23d7, 2), "ea_rifle_karabiner": (0x0cae9f2b, 5), "ea_PISTOL_45auto": (0x48530188, 3),
+    "ea_rifle_gewehrScoped": (0x2467d0b8, 7), "ea_smg_mp28": (0x9052cc3d, 3), "ea_smg_sten": (0x68223dff, 5),
+}
+# [ealeft 2026-12-01] the player HANDS' own sound events (C107 d): the hand graph of each gun the player holds on 1_11
+# (PlayerWeapons\<gun>\<x>Hands.aso in the 1_11 stream) carries 12-byte records [u16 frame][f0ca][event][0] ahead of
+# the state they belong to (the reload records' layout). Per state, every event's SCR-bank layers at frame / 30 s + the
+# layer's delay (fit above), variant k = record k mod n of each layer (C108), a layer under 50 % chance left out (as the
+# static guns). They play through GLOBAL aliases dgh_<stub>_<state> (ubersound file in this pak), started by the mod's
+# weapon state hooks (coop_mod/weaponstate.scr: raise, lower, sight in / out, melee) - not tiki-local: the MOHAA view
+# hands play these moments from the shared hands model, which a converted gun's tik cannot reach. Not ported (no MOHAA
+# moment): Fidget, Death, the M1 Bazooka's SightIn / SightOut and Melee (MOHAA's bazooka has neither), the stick
+# grenade's Melee, the G 43's Melee (MOHAA has no G 43 butt stroke). Loudness-matched to the stock moment's wav.
+HAND_LEVEL = "1_11"
+HAND_GRAPHS = {"ea_rifle_gewehr": "GewehrHands.aso", "ea_SMG_PPSH": "PPSHHands.aso", "ea_smg_mp40": "MP40Hands.aso",
+               "ea_misc_M1bazooka": "M1BazookaHands.aso", "ea_grenade_stick": "StickHands.aso"}
+HAND_STATES = {      # disc state -> (our name, base wav for the loudness match, soundparms: random baked = 0)
+    "Raise": ("raise", "sound/weapons/foley/SMGForward1.wav", "0.9 0.0 1.0 0.0 160 1000 item"),
+    "Lower": ("lower", "sound/characters/body_mvmtgear_04.wav", "0.7 0.0 1.0 0.0 160 1000 item"),
+    "SightIn": ("sightin", "sound/weapons/foley/SMGForward1.wav", "0.9 0.0 1.0 0.0 160 1000 item"),
+    "SightOut": ("sightout", "sound/weapons/foley/SMGForward1.wav", "0.9 0.0 1.0 0.0 160 1000 item"),
+    "Melee": ("melee", "sound/weapons/foley/PistolWhip1.wav", "1.0 0.0 1.0 0.0 250 1000 auto"),
+}
+HAND_SKIP = {("ea_misc_M1bazooka", "SightIn"), ("ea_misc_M1bazooka", "SightOut"), ("ea_misc_M1bazooka", "Melee"),
+             ("ea_grenade_stick", "Melee"), ("ea_rifle_gewehr", "Melee")}
+HANDS_FILE = "ubersound/zz_byo_guns_ea_hands.scr"
+_CAS_DONE = []
+
+
+def ubr_records(ubr):
+    """every Audio.ubr record as a dict (fields read by name; the unnamed ones by their CRC32 ids, C108)"""
+    nf, nr, st = struct.unpack_from("<III", ubr, 16)
+    off = {}
+    for i in range(nf):
+        c, t, o = struct.unpack_from("<III", ubr, 32 + 12 * i)
+        off[c] = (t, o)
+    crc = lambda n: zlib.crc32(n.encode()) & 0xffffffff
+    want = {"alias": crc("Alias"), "bank": 0x7fff5f24, "slot": 0xbc1069ff, "layer": 0xc016bada, "chance": 0x32b69800,
+            "dmin": crc("Delay Min"), "dmax": crc("Delay Max")}
+    if any(c not in off for c in want.values()):
+        return []
+    base = 32 + 12 * nf
+    out = []
+    for r in range(nr):
+        rs = base + r * st
+        if rs + st > len(ubr):
+            break
+        d = {}
+        for k, c in want.items():
+            t, o = off[c]
+            d[k] = ubr[rs + o] if t in (0, 1) else struct.unpack_from("<H" if t == 2 else "<I", ubr, rs + o)[0]
+        out.append(d)
+    return out
+
+
+def _delay_ms(r):
+    d = (r["dmin"] + r["dmax"]) / 2.0
+    return 0 if d <= 0 else int(round(85 + 11 * d))
+
+
+def _layers(recs, ev):
+    """{layer: [records]} of one event's SCR-bank records"""
+    L = {}
+    for r in recs:
+        if r["alias"] == ev and r["bank"] == 0x40000000:
+            L.setdefault(r["layer"], []).append(r)
+    return L
+
+
+def add_casings(disc, report=None):
+    """[ealeft] the casing layer into every baked fire variant of the CASINGS guns (SOUNDS rows, in place; once per process)"""
+    if _CAS_DONE:
+        return
+    _CAS_DONE.append(1)
+    ubrs = {}
+    for k, (ev, ly) in CASINGS.items():
+        rows = SOUNDS.get(k, {})
+        fire = [a for a in rows if a.endswith(("_fire", "_silenced"))]
+        if not fire:
+            continue
+        lv, vs = rows[fire[0]]
+        if lv not in ubrs:
+            try:
+                ubrs[lv] = ubr_records(disc.read(_snd_dir(lv) + "AUDIO.UBR"))
+            except Exception:
+                ubrs[lv] = []
+        L = _layers(ubrs[lv], ev)
+        cas = L.get(ly)
+        if not cas:
+            continue
+        other = {r["slot"]: _delay_ms(r) for l2, rr in L.items() if l2 != ly for r in rr}
+        if len(vs) < len(cas):          # every casing take gets a variant (a one-variant gun: 1 -> 2-3 clips)
+            vs = [vs[i % len(vs)] for i in range(len(cas))]
+        new = []
+        for i, v in enumerate(vs):
+            on = [ms - other[s] for s, ms in v if s in other]
+            onset = max(0, min(on)) if on else 0
+            r = cas[i % len(cas)]
+            new.append(list(v) + [(r["slot"], onset + _delay_ms(r))])
+        rows[fire[0]] = (lv, new)
+        if ev not in EVENTS.setdefault(k, []):
+            EVENTS[k].append(ev)
+        if report is not None:
+            report.setdefault("_casings", {})[k] = [v[-1] for v in new]
+
+
+def hand_refs(disc):
+    """[ealeft] {key: {state: [snd_ref, ...]}} from the 1_11 hand graphs' sound records (see HAND_GRAPHS)"""
+    import re
+    import eachar
+    d = level_stream(disc, HAND_LEVEL)
+    recs = ubr_records(disc.read(_snd_dir(HAND_LEVEL) + "AUDIO.UBR"))
+    out = {}
+    for p, cid, typ, sz in eachar._chunks(d):
+        if typ != 0x4f888d9c:
+            continue
+        c = d[p:p + sz]
+        m = re.search(rb"([ -~]{3,120}\.aso)", c)
+        gname = m.group(1).decode().split("\\")[-1] if m else ""
+        key = next((k for k, g in HAND_GRAPHS.items() if g.lower() == gname.lower()), None)
+        if key is None:
+            continue
+        names = [(x.start(), x.group().decode()) for x in re.finditer(rb"[A-Za-z][A-Za-z0-9_]{2,60}(?=\0)", c)
+                 if x.group() not in (b"ASOb", b"LuaP")]
+        evs = {}
+        i = 0
+        while i < len(c) - 12:
+            if c[i + 2:i + 4] == b"\xf0\xca" and c[i + 8:i + 12] == b"\0\0\0\0":
+                fr, _t, a, _z = struct.unpack_from("<HHII", c, i)
+                st = next((n for o, n in names if o > i), "?")       # a state's records come BEFORE its name
+                if a and st in HAND_STATES and (key, st) not in HAND_SKIP and (fr, a) not in evs.get(st, []):
+                    evs.setdefault(st, []).append((fr, a))
+                i += 12
+            else:
+                i += 1
+        for st, es in evs.items():
+            lays = [(fr, a, _layers(recs, a)) for fr, a in sorted(es)]
+            lays = [(fr, a, L) for fr, a, L in lays if L]
+            if not lays:
+                continue
+            n = min(6, max(len(rr) for _f, _a, L in lays for rr in L.values()))
+            vs = []
+            for k in range(n):
+                v = []
+                for fr, a, L in lays:
+                    for ly in sorted(L):
+                        r = L[ly][k % len(L[ly])]
+                        if r["chance"] < 50:
+                            continue
+                        v.append((r["slot"], int(round(fr * 1000.0 / 30.0)) + _delay_ms(r)))
+                if v and v not in vs:
+                    vs.append(v)
+            if vs:
+                out.setdefault(key, {})[st] = [snd_ref(HAND_LEVEL, v, [a for _f, a, _L in lays]) for v in vs]
+    return out
+
+
+def hand_files(key, snd, refs):
+    """-> ({pak path: wav}, [global alias lines]) for one gun's hand states, loudness-matched with flgunfit.sound_files"""
+    import flgunfit
+    stub = stub_of(key)
+    sv, bv = flgunfit.SOUNDS.get(key), dict(flgunfit.BASE_SND)
+    try:
+        flgunfit.SOUNDS[key] = {}
+        for st, rs in refs.items():
+            nm, bw, parms = HAND_STATES[st]
+            a = "dgh_%s_%s" % (stub, nm)
+            flgunfit.SOUNDS[key][a] = rs
+            flgunfit.BASE_SND[a] = (bw, parms)
+        files, lines = flgunfit.sound_files(key, stub, snd)
+    finally:
+        if sv is None:
+            flgunfit.SOUNDS.pop(key, None)
+        else:
+            flgunfit.SOUNDS[key] = sv
+        flgunfit.BASE_SND.clear()
+        flgunfit.BASE_SND.update(bv)
+    return files, [l.strip().replace(flgunfit.MAPS, 'always') for l in lines]
+
+
 BASE_SND = {
     "ppsh41_snd_fire": ("sound/weapons/fire/wpnfire_PPSH_SMG02.wav", "1.82 0.01 0.95 0.1 480 8000 weapon"),
     "LeeEnfield_fire": ("sound/weapons/fire/LeeEnfield_fire.wav", "1.7 0.1 1.0 0.0 400 8000 weapon"),
@@ -722,22 +914,41 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     import flgunfit
     import flgunsight
     opts = opts or {}
+    disc = flcore.Disc(image)
+    report_rl = {}
+    if os.environ.get("EA_CASINGS", "1") == "1":
+        try:                            # [ealeft] the casing layer of each shot into the fire variants (before register)
+            add_casings(disc, report_rl)
+        except Exception as e:
+            progress(step="guns_sounds", skipped="casings: %s" % e)
     register()
     flgunvfs.setup(mohaa, home)
-    report_rl = {}
     try:                                # [rlsync] the reload stages onto the base anim's frames
         retime_reloads(flgunvfs, report_rl)
     except Exception as e:              # never fails the conversion: the disc timing stays
         progress(step="guns_sounds", skipped="reload retime: %s" % e)
-    disc = flcore.Disc(image)
+    hands = {}
+    if os.environ.get("EA_HANDS", "1") == "1":
+        try:                            # [ealeft] the player hands' raise / lower / sight / melee events
+            hands = hand_refs(disc)
+        except Exception as e:
+            progress(step="guns_sounds", skipped="hands: %s" % e)
     guns = DiscGuns(disc)
     specs = flgunsight.load_specs(opts.get("specs"))
     tmp = tempfile.mkdtemp(prefix="eaguns_")
     files, rows, report = {}, [], dict(report_rl)
+    hand_lines = []
     try:
         keys = opts.get("keys", KEYS)
-        refs = sorted({r for k in keys for v in flgunfit.SOUNDS.get(k, {}).values() for r in (v if isinstance(v, list) else [v])})
+        refs = sorted({r for k in keys for v in flgunfit.SOUNDS.get(k, {}).values() for r in (v if isinstance(v, list) else [v])}
+                      | {r for k in keys for rs in hands.get(k, {}).values() for r in rs})
         snd = decode_sounds(disc, refs, tmp, opts.get("vgm"))
+        for k in keys:
+            if k in hands:
+                hf, hl = hand_files(k, snd, hands[k])
+                files.update(hf)
+                hand_lines += hl
+                report.setdefault("_hands", {})[k] = sorted(hands[k])
         if refs and not snd:
             progress(step="guns_sounds", skipped="no vgmstream: the base sounds stay")
         for k in keys:
@@ -759,6 +970,10 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
         return {}, report
     files[ROWS_FILE] = ("// HZM coop discguns: converted on this PC (sight rows of the fitted European Assault meshes)\n"
                         + "\n".join(sorted(rows, key=lambda r: r.split()[1])) + "\n").encode()
+    if hand_lines:
+        files[HANDS_FILE] = ("// HZM coop discguns: converted on this PC - the European Assault player hands' own sound events\n"
+                             "// (raise / lower / sight in / out / melee), played by coop_mod/weaponstate.scr\n"
+                             + "\n".join(sorted(hand_lines)) + "\n").encode()
     if opts.get("upscale", True):
         try:
             import flgunup
