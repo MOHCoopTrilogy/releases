@@ -28,6 +28,32 @@ ENTRIES = [
      "fix": "fl_mg_man starts rec 35 as role A (b0 85 rules, family 999) and rec 34 as role C (b0 106, family 1196); "
             "read start states from codedecode fl_actor_attrs (attr 7), never from the names",
      "tags": ["frontline", "fl_1_1", "mg-nest", "start-state", "attr7", "flgroups"]},
+    {"error_message": "flgroups run b1 (1_3, every start trigger crossed): 2232 'Script Error : unknown animation fl_c14000 / "
+                      "fl_w14127 ...' on late-spawned disc men; 'Skeletor CacheData, Cache full, can't load ...skc' x616",
+     "file": "docs/tools/frontline/flanimconv.py",
+     "root_cause": "the session-wide skeletor cache holds MAX_TIKI_ALIASES = 8192 distinct .skc (tiki_files.cpp "
+                   "SkeletorCacheLoadData); disc clips are retargeted per body (1_3: 11 bodies, ~620 clips each, 6863 "
+                   ".skc) on top of the stock human set. The hit-pose variants (+62 per body) pushed it over once the "
+                   "trigger-crossing run had spawned every body, and the men loaded after that lost ALL their disc clips. "
+                   "The flbulk count (6139) was already near the cap: earlier tours never spawned every body",
+     "fix": "FL_HITPOSE defaults to 0 (the 67 pose-state hit variants stay unconverted); any further per-body clip "
+            "growth on 1_3 needs the cache raised (exe) or clips shared across bodies",
+     "tags": ["frontline", "fl_1_3", "skeletor", "cache", "tiki", "engine-limit", "flgroups"]},
+    {"error_message": "flgroups: a game.dll build script and the running game test both used heavy.py agent name "
+                      "'flgroups': acquire printed 'already held' and the build ran during the test; its release freed "
+                      "the lock the test still needed (another agent then took it)",
+     "file": "H:/hzm_work/flgroups/tools/buildeng.sh",
+     "root_cause": "heavy.py treats a second acquire by the same agent name as already held, and release by name drops "
+                   "the hold regardless of which script took it",
+     "fix": "each concurrent script of one round takes the lock under its own agent name (flgroupseng for the build)",
+     "tags": ["test-harness", "heavy-lock", "flgroups"]},
+    {"error_message": "flgroups run a1 (1_1): the nest gunner never played his family's clips on the turret (no FLCREWSEEN "
+                      "for him until his death)",
+     "file": "hzm-mohaa-coop-mod/anim/mg42_idle.scr",
+     "root_cause": "the first crewgun call ran family 1102's entry, which plays no clip, so it returned NIL and the script "
+                   "jumped to the stock idle loop for good",
+     "fix": "a NIL from crewgun plays one stock idle cycle and asks the family again",
+     "tags": ["frontline", "fl_1_1", "mg-nest", "anim-script", "flgroups"]},
 ]
 
 raw = open(P, "rb").read()

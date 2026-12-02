@@ -1050,7 +1050,10 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             kind = 1 if aid == 8300 else 0
             for ci, _w, prm in a["variants"]:
                 ae_ = struct.unpack_from("<9I", emt.d, prm + 4)[6:8] if prm else (0, 0)
-                hp_ = os.environ.get("FL_HITPOSE", "1") == "1" and hit_pose_ok(emt, prm)
+                # OFF by default (flgroups run b1): + 62 clips per 1_3 body pushed the session's skeletor cache past
+                # MAX_TIKI_ALIASES (8192 distinct .skc, tiki_files.cpp SkeletorCacheLoadData 'Cache full') once the
+                # trigger-crossing run had spawned every body: later men lost ALL their disc clips. FL_HITPOSE=1 = on
+                hp_ = os.environ.get("FL_HITPOSE", "0") == "1" and hit_pose_ok(emt, prm)
                 if kind == 1 and not hit_ok(emt, ci, prm) and not (ae_[0] and os.environ.get("FL_FSM", "1") == "1") \
                         and not hp_:
                     continue

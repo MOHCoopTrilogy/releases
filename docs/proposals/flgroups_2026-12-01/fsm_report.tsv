@@ -1,0 +1,43 @@
+key	levels	ok	nids	ids	why	notes
+EnemyCornerAmbush_Left_1	1_3	OK	2	14160 14172		
+EnemyCornerAmbush_Left_1000	1_3	OK	2	2835 2836		SENDEVENTSELF(31, 0) dropped
+EnemyCornerAmbush_Right_1	1_3	OK	2	14153 14169		
+EnemyCornerAmbush_Right_1000	1_3	OK	2	2833 2834		SENDEVENTSELF(31, 0) dropped
+EnemyLowObjAmbush_1	1_3	OK	6	2951 2952 2953 14453 14481 14482		
+EnemyLowObjAmbush_1005	1_3	OK	2	2954 2955		SENDEVENTSELF(31, 0) dropped
+InterrogationOfficer_1000	1_1	OK	1	903		
+InterrogationOfficer_998	1_1	OK	2	900 904		
+InterrogationOfficer_999	1_1	OK	1	900		
+LeaningTableNazi_1	1_3	OK	10	1372 3000 3001 3002 3003 3004 3005 3006 3007 3008		SENDEVENTSELF(35, 16) dropped; state 1 watcher ignored (its exit condition is not decoded; the man leaves the family when MOHAA's AI leaves the situation)
+SoldierA_Balcony_1	1_3	OK	31	14346 14347 14348 14349 14350 14351 14353 14354 14355 14356 14357 14358 14359 14360 14361 14362 14363 14364 14365 14366 14367 14368 14369 14370 14371 14372 14373 14374 14375 14376 14377		SETGRAVITY(0) dropped
+SoldierA_Balcony_16	1_3	OK	31	14346 14347 14348 14349 14350 14351 14353 14354 14355 14356 14357 14358 14359 14360 14361 14362 14363 14364 14365 14366 14367 14368 14369 14370 14371 14372 14373 14374 14375 14376 14377		SETGRAVITY(0) dropped
+SoldierA_Balcony_227	1_3	NO	3	14102 14123 14124	call SoldierA_Roamer:b1:L0272(); name GETOBJINFO; op 'call SoldierA_Roamer:b1:L0307()'; op 'setstate call L0513(1091, 1093)'	AISENDFLAG(2, 1, 0) dropped; SENDEVENTSELF(31, (m73 - m72)) dropped; state 1088 on event 125 ignored
+SoldierA_Balcony_60	1_3	OK	7	14218 14219 14220 14221 14222 14223 14323		SENDEVENTSELF(31, 0) dropped; state 60 on event 125 ignored; state 60 on event 33 ignored
+SoldierA_Balcony_906	1_3	OK	15	8300 14378 14379 14380 14381 14382 14383 14384 14386 14388 14389 14390 14391 14392 14393		SENDEVENTSELF(37, 14) dropped; play arg3 bi_62(); state 906 on event 109 ignored
+SoldierA_Balcony_957	1_3	NO	4	14378 14379 14380 14381	op 'ACTORAIMFORWARD(0)'; op 'ACTORAIMFORWARD(1)'; op 'DISABLECOLLISION()'	SENDEVENTSELF(31, 0) dropped; SENDEVENTSELF(37, 14) dropped; SETGRAVITY(0) dropped; state 1096 on event 252 ignored; state 1097 on event 133 ignored
+SoldierA_MachineGunNest_1102	1_1	OK	52	755 756 757 758 759 760 761 762 769 776 777 784 785 786 787 788 794 799 800 801 802 810 814 817 818 823 826 827 839 840 841 842 843 847 848 849 857 860 861 864 865 868 870 2963 2964 2965 2966 2967 2968 2969 2970 2972		ATTACHTOWAYPOINT dropped; DETACHFROMWAYPOINT dropped; MMGPoint occupancy (SENDEVENT 218) dropped; RESETMMG dropped; bi_3d dropped; bi_3e dropped; bi_3f dropped; bi_41 dropped; bi_6f() taken as 0; bi_fd dropped; bi_fe dropped; bi_ff dropped; record write m29.f33 dropped; state 1102 on event 1 ignored; state 1102 on event 125 ignored; state 1102 on event 226 ignored; state 1102 on event 227 ignored; state 1102 on event 245 ignored; state 1141 on event 125 ignored; state 1165 on event 167 ignored; state 1178 on event 125 ignored; state 1178 on event 167 ignored
+SoldierA_MachineGunNest_1196	1_1	OK	82	755 756 757 758 759 760 761 762 763 769 770 771 776 777 778 779 784 785 786 787 788 789 790 791 792 794 799 800 801 802 803 804 805 810 814 815 816 817 818 819 820 823 824 826 827 834 835 836 837 838 839 840 841 842 843 845 847 848 849 850 851 852 856 857 860 861 862 863 864 865 868 869 870 2963 2964 2965 2966 2967 2968 2969 2970 2972		ATTACHTOWAYPOINT dropped; DETACHFROMWAYPOINT dropped; MMGPoint occupancy (SENDEVENT 218) dropped; RESETMMG dropped; bi_3d dropped; bi_3e dropped; bi_3f dropped; bi_41 dropped; bi_6f() taken as 0; bi_fd dropped; bi_fe dropped; bi_ff dropped; record write m29.f33 dropped; state 1102 on event 1 ignored; state 1102 on event 125 ignored; state 1102 on event 226 ignored; state 1102 on event 227 ignored; state 1102 on event 245 ignored; state 1141 on event 125 ignored; state 1165 on event 167 ignored; state 1178 on event 125 ignored; state 1178 on event 167 ignored; state 1196 on event 226 ignored; state 1196 on event 227 ignored; state 1226 on event 1 ignored; state 1229 on event 1 ignored; state 1233 on event 167 ignored; state 1242 on event 125 ignored; state 1242 on event 167 ignored
+SoldierA_MachineGunNest_998	1_1	OK	3	860 861 868		SENDEVENTSELF(109, 10) dropped; m29.f16 (target) taken as 0; state 998 on event 110 ignored
+SoldierA_MachineGunNest_999	1_1	OK	92	750 751 752 753 754 755 756 757 758 759 760 761 762 764 765 766 767 769 772 773 774 775 776 777 780 781 782 783 784 785 786 787 788 794 795 796 797 798 799 800 801 802 808 810 811 812 813 814 817 818 821 822 823 825 826 827 829 830 831 832 833 839 840 841 842 843 844 846 847 848 849 854 855 857 860 861 864 865 866 867 868 870 871 2963 2964 2965 2966 2967 2968 2969 2970 2972		ATTACHTOWAYPOINT dropped; DETACHFROMWAYPOINT dropped; MMGPoint occupancy (SENDEVENT 218) dropped; RESETMMG dropped; bi_3d dropped; bi_3e dropped; bi_3f dropped; bi_41 dropped; bi_6f() taken as 0; bi_fd dropped; bi_fe dropped; bi_ff dropped; record write m29.f33 dropped; state 1057 on event 1 ignored; state 1061 on event 1 ignored; state 1062 on event 1 ignored; state 1066 on event 1 ignored; state 1071 on event 167 ignored; state 1085 on event 125 ignored; state 1085 on event 167 ignored; state 1102 on event 1 ignored; state 1102 on event 125 ignored; state 1102 on event 226 ignored; state 1102 on event 227 ignored; state 1102 on event 245 ignored; state 1141 on event 125 ignored; state 1165 on event 167 ignored; state 1178 on event 125 ignored; state 1178 on event 167 ignored; state 999 on event 226 ignored; state 999 on event 227 ignored
+SoldierA_Roamer_909	1_1,1_3	OK	19	862 864 866 14113 14114 14115 14116 14117 14118 14119 14120 14121 14122 14130 14131 14134 14135 14146 14147		AISENDFLAG(2, 1, 0) dropped; GETOBJINFO(27) (a test on his target, not decoded) taken as 0; SENDEVENTSELF(31, 0) dropped; bi_6f() taken as 0; m29.f16 (target) taken as 0; m29.f29 (target) taken as 0; m48 is set outside the family: taken as 0
+SoldierB_Roamer_1	1_1,1_3	OK	8	1907 1908 1909 1910 14337 14340 14341 14342		
+SoldierB_Roamer_16	1_1,1_3	OK	27	1900 1912 1913 1914 1915 1916 1917 1918 1919 1920 1921 1922 1923 1924 1925 14328 14329 14330 14331 14332 14333 14334 14335 14336 14338 14339 14343		SENDEVENTSELF(31, 0) dropped; state 16 on event 33 ignored
+SoldierC_Roamer_1	1_1,1_3	OK	13	1907 1908 1909 1910 14346 14347 14348 14349 14350 14351 14352 14353 14354		
+SoldierC_Roamer_16	1_1,1_3	OK	25	1900 1912 1913 1914 1915 1916 1917 1918 1919 1920 1921 1922 1923 1924 1925 14355 14356 14357 14358 14359 14360 14361 14362 14363 14364		SENDEVENTSELF(31, 0) dropped; state 16 on event 33 ignored
+Soldier_SayGetOutOfTheOpen_1017	1_1	OK	1	14228		SENDEVENTSELF(31, 0) dropped
+Soldier_SayIncoming_1017	1_1	OK	1	14228		SENDEVENTSELF(31, 0) dropped
+Soldier_SayPlanesAbove_1017	1_1	OK	1	14228		SENDEVENTSELF(31, 0) dropped
+Soldier_SayTheyreAfterTheTanks_1017	1_1	OK	1	14228		SENDEVENTSELF(31, 0) dropped
+Talk_Generic_1010	1_3	OK	2	6065 6066		SENDEVENTSELF(35, 16) dropped
+Talk_Generic_1015	1_3	OK	8	6058 6059 6060 6061 6062 6063 6064 6070		
+Talk_Generic_1027	1_3	OK	2	6067 6068		SENDEVENTSELF(35, 16) dropped
+Talk_Generic_998	1_3	OK	8	6051 6052 6053 6054 6055 6056 6057 6069		
+TransHangout_SoldierListener1_1	1_1	OK	7	14419 14420 14421 14422 14423 14424 14425		
+TransHangout_SoldierTalker1_1	1_1	OK	11	14397 14398 14399 14400 14401 14402 14403 14404 14405 14406 14407		SENDMESSAGE(113, 0) dropped; SENDMESSAGE(114, 0) dropped; SENDMESSAGE(115, 0) dropped
+Worker_Soldier_Hammer_1	1_3	OK	15	2419 2420 2421 2422 2423 2424 2425 2426 2427 2428 2429 2430 2431 2432 2433		
+Worker_Soldier_Hammer_60	1_3	OK	3	2870 2873 2892		
+Worker_Soldier_ScrewDriver_1	1_3	OK	11	2381 2434 2435 2436 2437 2438 2439 2440 2441 2442 2443		
+Worker_Soldier_ScrewDriver_60	1_3	OK	3	2872 2875 2893		
+Worker_Soldier_WallPanel_1	1_3	OK	15	2404 2405 2406 2407 2408 2409 2410 2411 2412 2413 2414 2415 2416 2417 2418		
+Worker_Soldier_WallPanel_60	1_3	OK	2	2871 2874		
+Worker_Supervisor_1	1_3	OK	22	2382 2383 2384 2385 2386 2387 2388 2389 2390 2391 2392 2393 2394 2395 2396 2397 2398 2399 2400 2401 2402 2403		

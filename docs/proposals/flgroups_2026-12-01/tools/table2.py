@@ -30,7 +30,7 @@ newids = collections.defaultdict(set)
 for k, f in fs.items():
     if f["ok"] and (f["cls"], f["root"]) in NEW:
         for lv in f["levels"]:
-            newids[lv].update(f["ids"])
+            newids[lv].update(i_ for i_ in f["ids"] if i_ not in (8300, 8301))
 
 # seen: anim ids and hit / death aliases played in the logs, per level (the log's map name)
 seen_id = collections.defaultdict(set)
@@ -70,7 +70,9 @@ for lv in ("1_1", "1_3"):
         elif aid == 8300 and st != "WIRED" and ci in hp:
             ok, states = hp[ci]
             if ok:
-                st, why = "WIRED", "hit variant of pose state(s) %s the port now draws in (AN30)" % ",".join(map(str, states))
+                st, why = ("NOT WIRED", "decoded (AN30): hit variant of pose state(s) %s, which the port draws in; "
+                           "converted only with FL_HITPOSE=1 - off: the engine's skeletor cache (8192 .skc) overflows "
+                           "on a full run" % ",".join(map(str, states)))
             else:
                 st, why = ("NOT DECODED", "hit variant drawn only in pose state(s) %s: no ported machine puts a man in "
                            "them (the knock-down chain 818-875 / 888-905 and the other unported families set them)"

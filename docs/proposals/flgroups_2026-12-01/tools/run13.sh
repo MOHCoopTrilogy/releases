@@ -7,7 +7,7 @@ python -I /h/hzm_work/screen_slot.py acquire flgroups 30 "flgroups FL groups 1_3
 TAG=${1:-b1}
 FG_CLS="SoldierA_Balcony Talk_Generic Worker_Soldier_Hammer Worker_Soldier_ScrewDriver Worker_Soldier_WallPanel Worker_Supervisor LeaningTableNazi SoldierB_Roamer SoldierC_Roamer" \
 FG_CLS2="SoldierA_Balcony LeaningTableNazi EnemyCornerAmbush_Left EnemyCornerAmbush_Right EnemyLowObjAmbush" \
-FG_HIT="SoldierA_Balcony" FG_TRIG=4 FG_MAN=12 FG_MAN2=${FG_MAN2:-40} FG_T1=1100 FG_T2=700 \
+FG_HIT="SoldierA_Balcony" FG_TRIG=4 FG_MAN=${FG_MAN:-12} FG_MAN2=${FG_MAN2:-40} FG_T1=1100 FG_T2=700 \
   timeout 1900 python -u -I tools/grouptest.py $TAG 1_3 > out/test_$TAG.out 2>&1; echo rc=$? >> out/test_$TAG.out
 python -I /h/hzm_work/screen_slot.py release flgroups
 python -I /h/hzm_work/anvil/tools/heavy.py release flgroups | tail -1
