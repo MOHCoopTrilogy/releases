@@ -13,19 +13,19 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `main` |
-| HEAD | `a003122d 2026-12-01 HISTORY: v1.10.94 built and smoked (not published)` |
-| commits | 1,933 |
+| HEAD | `1db8455d 2026-12-01 v1.10.95 release prep: renderer_opengl2 c7421ca3 (post94-eng 4c0b68dc) in gfx_flip_gate.json, absence gate PASS stamp for converter 1.10.95.1 (paks H:\hzm_work\rel1095\verify\paks), HISTORY line (built + smoked, not published)` |
+| commits | 1,946 |
 | remotes | origin https://github.com/MOHCoopTrilogy/releases.git |
-| **uncommitted** | **5222 modified, 2235 untracked** |
-| unstaged diff | 5216 files changed, 20915 insertions(+), 1492491 deletions(-) |
+| **uncommitted** | **5216 modified, 2229 untracked** |
+| unstaged diff | 5210 files changed, 20378 insertions(+), 1492411 deletions(-) |
 
-> Working tree is dirty. Everything in those 7457 files exists only here - a `git checkout` destroys it with no restore point.
+> Working tree is dirty. Everything in those 7445 files exists only here - a `git checkout` destroys it with no restore point.
 
 <details><summary>commits per month (all history)</summary>
 
 | month | commits |
 |---|---:|
-| 2026-12 | 7 |
+| 2026-12 | 20 |
 | 2026-11 | 1174 |
 | 2026-10 | 421 |
 | 2026-09 | 120 |
@@ -34,10 +34,23 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1933)
+### Commits since 2026-01-01 (1946)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `1db8455d` | 2026-12-01 | joncurry94-tech | v1.10.95 release prep: renderer_opengl2 c7421ca3 (post94-eng 4c0b68dc) in gfx_flip_gate.json, absence gate PASS stamp for convert… |
+| `1a67d772` | 2026-12-01 | joncurry94-tech | HZMCONV_VERSION 1.10.95.1 (v1.10.95: disc gun reload sounds on the reload frames, EA NPC fire layers, Anchor & Anvil crate pocket… |
+| `1b37cf58` | 2026-12-01 | joncurry94-tech | Frontline converter + FIDELITY (flgaps): balcony death clips (death_balcony_intro / loop / outtro, fl_balcd), pistol dive set 223… |
+| `f7c2e887` | 2026-12-01 | joncurry94-tech | EA converter (eagaps): the original's animation sound events, Audio.ubr FalloffType, per-record chance |
+| `a97400be` | 2026-12-01 | joncurry94-tech | Disc converters + FIDELITY (animgaps-14): EA cover enter / exit / crouch-corner / side-peek clips (eaanimconv COVER3 -> ea_cv3_*,… |
+| `42fbe495` | 2026-12-01 | joncurry94-tech | Frontline converter: turn-fire variants, stand attack moves, alert / curious idles, cover-point clips, 0xca13 kit rattle, record… |
+| `0caa87e2` | 2026-12-01 | joncurry94-tech | FL 1_3 crate pocket: coop spawns hidden from every guard (FIDELITY TR15, bug-11964) |
+| `4b1fbacd` | 2026-12-01 | joncurry94-tech | disc guns: reload sounds on the base reload anim's frames (FL 8 guns / EA 9 guns); EA NPC fire plays every layer per shot |
+| `603ed3cf` | 2026-12-01 | joncurry94-tech | FIDELITY: EA FS2 reload rhythm fixed (shot-count metric vs real reloads, restart guard; mod 7549be026), FL AN7 (f) own-grenade fl… |
+| `441c5046` | 2026-12-01 | joncurry94-tech | smokefire: route check result + living fire moved into the mod tree (PLAN 6b r7); Phase 2 capture QA - fire mask on fireball card… |
+| `0db54b85` | 2026-12-01 | joncurry94-tech | manifest 1.10.94 |
+| `823e4af2` | 2026-12-01 | joncurry94-tech | smokefire 6b route check: firespread route rules (allies immune + ignore badplaces, door/ladder/use no-fire volumes, blocked reas… |
+| `30beb685` | 2026-12-01 | joncurry94-tech | docgen: regenerate for v1.10.94 |
 | `a003122d` | 2026-12-01 | joncurry94-tech | HISTORY: v1.10.94 built and smoked (not published) |
 | `b42ccbdd` | 2026-12-01 | joncurry94-tech | absence gate PASS for converter 1.10.94.1 (digest dc23d05d, root e0d6ebc1 sources, all three missions, paks H:/hzm_work/rel1094/v… |
 | `2004efc5` | 2026-12-01 | joncurry94-tech | gfx flip gate: v1.10.94 renderer_opengl2 f9c9e35b (rel-1.10.94-engine 23e9cfc3, release smoke build) |
@@ -1977,8 +1990,8 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `hotfix-1.10.53` |
-| HEAD | `6114a8768 2026-11-30 v1.10.94 version + What's New card (squad ghosts, running blood, grenade kick/throw-back, The Bridge, disc fidelity, update together); call-site guards: fl_walk only calls fl_animeng.scr on sv_hzmFlStop 1 and Dying Breath only calls ea_animeng.scr on sv_hzmDiscAnim 1, so an older game.dll never compiles those files` |
-| commits | 3,261 |
+| HEAD | `4e6ec437d 2026-12-01 v1.10.95 version + What's New card (living fire, fire char, grenade throw finish, reload restart guard + P38, badplace crash fix, disc moves / deaths / cover, disc reload sounds, Anchor & Anvil crate pocket, disc re-convert); call-site guard: ea_cover.scr enterplay only calls fl_animeng.scr::flstop on sv_hzmFlStop 1 (bug-11943 pattern), so an older game.dll never compiles that file` |
+| commits | 3,267 |
 | remotes | org https://github.com/MOHCoopTrilogy/hzm-mohaa-coop-mod.git, origin https://github.com/HaZardModding/hzm-mohaa-coop-mod |
 | **uncommitted** | **0 modified, 0 untracked** |
 
@@ -1986,6 +1999,7 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 | month | commits |
 |---|---:|
+| 2026-12 | 6 |
 | 2026-11 | 827 |
 | 2026-10 | 727 |
 | 2026-09 | 116 |
@@ -2029,10 +2043,16 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1912)
+### Commits since 2026-01-01 (1918)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `4e6ec437d` | 2026-12-01 | joncurry94 | v1.10.95 version + What's New card (living fire, fire char, grenade throw finish, reload restart guard + P38, badplace crash fix,… |
+| `df79a6274` | 2026-12-01 | joncurry94 | FL disc soldiers (flgaps): balcony men fall with the disc's state-957 clips and scream (bark event 9), pistol dive back (2234-223… |
+| `f180b7033` | 2026-12-01 | joncurry94 | Disc soldiers (animgaps-14): FL deaths by the disc's own damage type per gun (XBE-traced bullet / projectile T tables, L084f clas… |
+| `e33e0f107` | 2026-12-01 | joncurry94 | FL disc soldiers: turn-and-fire, stand attack moves, cover-point cycle, alert / curious idles, and the turret think on the disc g… |
+| `7549be026` | 2026-12-01 | joncurry94 | AI reload: P38 reloads (retail 'walter p38' typo, bug-11948); a cut reload no longer starts over within 2 s (restart guard in ani… |
+| `08a0db2e6` | 2026-12-01 | joncurry94 | Living fire (smokefire 6b) in the mod tree: coop_mod/firespread.scr + firespread_breaks.scr + wind.scr, threaded from main.scr (w… |
 | `6114a8768` | 2026-11-30 | joncurry94 | v1.10.94 version + What's New card (squad ghosts, running blood, grenade kick/throw-back, The Bridge, disc fidelity, update toget… |
 | `757b3b2a0` | 2026-11-30 | joncurry94 | FL disc soldiers throw with the disc's own chain: anim/grenadethrow.scr + grenadetoss.scr (pak0 copies) play anim/fl_walk.scr::th… |
 | `22406b5da` | 2026-11-30 | joncurry94 | Dying Breath: the Panzer callout (10267 DestroyPanzer / PanzerInBuilding on a tank waking, ea_bark_tank) removed - no level recor… |

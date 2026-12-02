@@ -58,4 +58,4 @@ The authored files carry judgement, so they cannot be generated - but they can s
 | `docs/SOURCE_OF_TRUTH.md` | 35 KB | 40 KB | ok |
 | `docs/TRAPS.md` | 70 KB | 70 KB | ok |
 
-Input fingerprint of this generation: `10b7a5608f8fda2aed3f2e3cb65f9821576044944371226455f4d5f8968e6a73`
+Input fingerprint of this generation: `47f52ec6165a42a844772d0c82be12ca5f85b9910a51d19e9cbee0dd974ed50b`
