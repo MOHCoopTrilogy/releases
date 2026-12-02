@@ -6,7 +6,7 @@
      Regenerates automatically on Stop via .wolf/hooks/stop.js
      ============================================================ -->
 # Fix ledger (generated from `.wolf/buglog.json`)
-**5296** entries. `buglog.json` is the one OpenWolf artifact that never rotted, because it is keyed, schema'd and one-entry-per-event. This ledger is a read-only view of it - fix the buglog, not this file.
+**5303** entries. `buglog.json` is the one OpenWolf artifact that never rotted, because it is keyed, schema'd and one-entry-per-event. This ledger is a read-only view of it - fix the buglog, not this file.
 
 **Reading an entry in isolation is unsafe.** The schema has no `superseded_by` and no `status`, so a later entry can silently reverse an earlier one. Always check `FIX_INDEX.md` for the full history of the file first.
 
@@ -20,7 +20,7 @@
 | 2026-09 | 1030 |
 | 2026-10 | 900 |
 | 2026-11 | 1704 |
-| 2026-12 | 72 |
+| 2026-12 | 79 |
 
 ## Chronological
 Signals are keyword matches on the entry text, not a status field - `R` revert language, `V` verification language, `P` pending/untested language. An entry can carry several. They are hints for where to look, never a verdict.
@@ -5317,6 +5317,13 @@ Signals are keyword matches on the entry text, not a status field - `R` revert l
 | `bug-12007` | 2026-12-01 | `openmohaa-hzm code/fgame/actor.cpp (coop_sqOrderHold)` | - | A/B: the attack-order target hold (bug-11998 fix) cut the squad's hits per minute instead of raising them | coop_sqOrderHold defaults to 0 (engine squadatk-eng e419aa5f); the line-cover pick, the ally aim and the take-list fix stay on. |
 | `bug-12008` | 2026-12-02 | `H:/hzm_work/rel1095/smoke/smoke95.py (harness); no game file` | R | bug-11991 retracted: the Anchor & Anvil crate-pocket 'snag' was the release smoke harness, not the crates. The scripted player stopped between legs a… | No game change. Proof on the RELEASE converter 1.10.95.1 pak: 11 scripted routes (the 5 earlier ones plus 6 rubbing along the south row, the east col… |
 | `bug-12009` | 2026-12-02 | `openmohaa-hzm code/tiki/tiki_shared.h (MAX_TIKI_ALIASES), code/tiki/t…` | - | v1.10.95 release check: skeletor animation cache overflow ('Skeletor CacheData, Cache full', MAX_TIKI_ALIASES 8192, exe-only static cache) reported b… | Not changed for v1.10.95: release binaries + release paks, flgroups tour (H:/hzm_work/rel1095/cache/cachetest.py): 0 Cache full, 0 unknown animation,… |
+| `bug-12021` | 2026-12-02 | `openmohaa-hzm/code/tiki/tiki_shared.h` | V | Skeletor CacheData, Cache full on Anchor & Anvil with the flgroups converter (and 'unknown animation fl_w*/fl_m*' Script Errors by the thousand in th… | post95-eng bc74999d: MAX_TIKI_ALIASES 16384 + static_assert that it fits dtikianim_t::m_aliases (short). Exe-only (omohtiki / omohskeletor link into… |
+| `bug-12022` | 2026-12-02 | `docs/tools/frontline/flnativefx.py` | - | user QA: on Sealed Orders at night the discfx dirt bullet impact is a dark, almost solid ball | HIT_OFF holds both templates back: no hitsfx line, the stock MOHAA impact plays (root 6f2bfdad). Stills after: H:/hzm_work/post95/out/fx/coop_fl_1_1_… |
+| `bug-12023` | 2026-12-02 | `openmohaa-hzm/code/cgame/cg_parsemsg.cpp` | - | user QA: Anchor & Anvil, firing point blank at a crate draws a large soft white square (thought to be the discfx muzzle puff or LightSplinter) | none yet (open, outside discfx); evidence H:/hzm_work/post95/out/fxab/ab_sheet.jpg |
+| `bug-12024` | 2026-12-02 | `H:/hzm_work/post95/tools/sq95.py` | - | post95 harness: test wrapper imported the wrong voice_test.py (main() missing 'map' and 'tag') and the -I interpreter could not import PIL | load H:/hzm_work/squadatk/voice_test.py by explicit path (importlib) and append the user site-packages |
+| `bug-12025` | 2026-12-02 | `hzm-mohaa-coop-mod/anim/fl_animeng.scr` | - | v1.10.96 gate audit: anim/fl_animeng.scr held both coop_flstop (game.dll since v1.10.94) and the new coop_nofacewall (post95-eng only); an unknown co… | coop_nofacewall moved to its own anim/fl_nofacewall.scr; coop_fl_1_3.scr's balcony call (sv_hzmFlNoDfw guard) points at it (mod aa0e94fa7). Swept the… |
+| `bug-12026` | 2026-12-02 | `docs/tools/byoaudit/absence_gate.json` | - | v1.10.96 absence gate FAIL on coop_ea_1_11 spawn: axis 51 (BR_NPCSpawnPoint_GermanWave1_2_01) LATE 69s - the third man waited 69 s for a spot no play… | re-ran absence_gate.py run --maps coop_ea_1_11 --no-draw (first walk kept in H:/hzm_work/rel1096/ea_walk_try1), then report --stamp over all three ma… |
+| `bug-12027` | 2026-12-02 | `build.ps1` | - | v1.10.96 release build would repack zzzzzz_co-op_hzm_mod_assets_snd.pk3 (631 MB re-download for every player) for the 12 generated squad order shouts… | release recipe step (H:/hzm_work/rel1096/squadsnd.py): before build.ps1 the 12 wavs are added to the assets_tey side pak (split_tex carries existing… |
 | `bug-535` |  | `coop_mod/helmet.scr` | - | Attached helmets (helmet switcher) land on the SIDE of the head | Use the engine `attach` event with use_angles=0 (world-upright, follows head POSITION only) via a spawned script_model + entity lifecycle mgmt. World… |
 | `bug-536` |  | `coop_mod/cover.scr` | - | Deployed sandbag not recognized as crouch cover after height raised to 64u | Set collision to 54u: < 58 (cover function recognizes it) AND covers a crouched body (protected while in cover). Pop up to shoot = exposed by design. |
 | `bug-537` |  | `coop_mod/challenges.scr` | - | Challenge completion popup re-shows already-unlocked challenges when a new one completes | Persistent coop_chalTShown high-water mark; each title shown exactly once. |

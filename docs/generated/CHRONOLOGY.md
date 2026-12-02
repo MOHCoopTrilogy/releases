@@ -13,8 +13,8 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `main` |
-| HEAD | `7a0143fb 2026-12-02 FL FIDELITY FX3b: post95 look check - dirt / grass plume impacts held back (listed deviation), the point-blank crate square traced to the muzzle-flash light, not discfx; FEATURES: shrapnel and squad attack merged (unverified, not deployed)` |
-| commits | 1,974 |
+| HEAD | `ec6d0876 2026-12-02 HISTORY: v1.10.96 Hot Metal built + smoked (not published); the v1.10.95 line folded to PUBLISHED to stay inside the 30 KB budget` |
+| commits | 1,978 |
 | remotes | origin https://github.com/MOHCoopTrilogy/releases.git |
 | **uncommitted** | **5216 modified, 2229 untracked** |
 | unstaged diff | 5210 files changed, 20378 insertions(+), 1492411 deletions(-) |
@@ -25,7 +25,7 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 | month | commits |
 |---|---:|
-| 2026-12 | 48 |
+| 2026-12 | 52 |
 | 2026-11 | 1174 |
 | 2026-10 | 421 |
 | 2026-09 | 120 |
@@ -34,10 +34,14 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1974)
+### Commits since 2026-01-01 (1978)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `ec6d0876` | 2026-12-02 | joncurry94-tech | HISTORY: v1.10.96 Hot Metal built + smoked (not published); the v1.10.95 line folded to PUBLISHED to stay inside the 30 KB budget |
+| `155bb83a` | 2026-12-02 | joncurry94-tech | v1.10.96 release prep: renderer da4678be (post95-eng bc74999d build) registered in gfx_flip_gate.json; absence gate PASS on conve… |
+| `05bb2012` | 2026-12-02 | joncurry94-tech | HISTORY: post-1.10.95 integration merged (not deployed) |
+| `54fe5f3b` | 2026-12-02 | joncurry94-tech | docgen: regenerate after the post-1.10.95 integration (coop_shrapnel seed, server settings, buglog 12010-12020) |
 | `7a0143fb` | 2026-12-02 | joncurry94-tech | FL FIDELITY FX3b: post95 look check - dirt / grass plume impacts held back (listed deviation), the point-blank crate square trace… |
 | `772589c2` | 2026-12-02 | joncurry94-tech | EA FIDELITY U3: the AI-vs-AI damage halving on Their Dying Breath removed (user 2026-12-02 "Remove it"), allies at full damage =… |
 | `09ef9bb5` | 2026-12-02 | joncurry94-tech | HZMCONV_VERSION 1.10.96.1 (post-1.10.95 integration: flbulk / flgroups class machines + MG crews + groups, disc lip-sync, discfx… |
@@ -2018,8 +2022,8 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `hotfix-1.10.53` |
-| HEAD | `bef600249 2026-12-02 Their Dying Breath: no AI-vs-AI damage halving any more (user 2026-12-02 "Remove it": the partisans' aim is fixed by coop_eaAllyAim, so allies deal full damage as on the disc; EA FIDELITY U3). Sealed Orders' x0.5 / x0.3 and aihandler.scr's opt-in unchanged` |
-| commits | 3,280 |
+| HEAD | `f3674936b 2026-12-02 v1.10.96 version + What's New card (shrapnel, squad attack badge, order shouts + lips, attack cover with a line, Dying Breath partisans, disc lip-sync, Sealed Orders MG crews / soldier moves, disc impacts + muzzle puff, disc re-convert)` |
+| commits | 3,282 |
 | remotes | org https://github.com/MOHCoopTrilogy/hzm-mohaa-coop-mod.git, origin https://github.com/HaZardModding/hzm-mohaa-coop-mod |
 | **uncommitted** | **0 modified, 0 untracked** |
 
@@ -2027,7 +2031,7 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 | month | commits |
 |---|---:|
-| 2026-12 | 19 |
+| 2026-12 | 21 |
 | 2026-11 | 827 |
 | 2026-10 | 727 |
 | 2026-09 | 116 |
@@ -2071,10 +2075,12 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1931)
+### Commits since 2026-01-01 (1933)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `f3674936b` | 2026-12-02 | joncurry94 | v1.10.96 version + What's New card (shrapnel, squad attack badge, order shouts + lips, attack cover with a line, Dying Breath par… |
+| `aa0e94fa7` | 2026-12-02 | joncurry94 | v1.10.96 gate: coop_nofacewall in its own file (anim/fl_nofacewall.scr). It sat in anim/fl_animeng.scr beside coop_flstop, so a v… |
 | `bef600249` | 2026-12-02 | joncurry94 | Their Dying Breath: no AI-vs-AI damage halving any more (user 2026-12-02 "Remove it": the partisans' aim is fixed by coop_eaAllyA… |
 | `ebc535419` | 2026-12-02 | joncurry94 | Merge lipsync-mod into hotfix-1.10.53 (post-1.10.95 integration) |
 | `749c715f0` | 2026-12-02 | joncurry94 | Merge flgroups-mod into hotfix-1.10.53 (post-1.10.95 integration) |

@@ -10,10 +10,10 @@ This file replaces `.wolf/anatomy.md`. The difference that matters: anatomy.md w
 
 | metric | value |
 |---|---:|
-| files in the workspace | 1,136,126 |
+| files in the workspace | 1,136,128 |
 | bytes | 121.1 GB |
-| files in project scope (indexed per-file) | 116,272 |
-| source files (per-file rows with line counts) | 26,585 |
+| files in project scope (indexed per-file) | 116,274 |
+| source files (per-file rows with line counts) | 26,586 |
 
 Skipped directories (never descended, anywhere): `.claude`, `.cmake`, `.git`, `.idea`, `.vs`, `.wolf`, `CMakeFiles`, `__pycache__`, `build_out`, `dist`, `node_modules`, `obj`.
 
@@ -25,7 +25,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | area | files | size | indexed per-file | what it is |
 |---|---:|---:|---|---|
 | `docs` | 74,721 | 42347.4 MB | **yes** | this documentation set (authored + generated) |
-| `hzm-mohaa-coop-mod` | 27,174 | 15522.7 MB | **yes** | **the mod** - scripts, cfg, ui, tiks, assets |
+| `hzm-mohaa-coop-mod` | 27,175 | 15523.1 MB | **yes** | **the mod** - scripts, cfg, ui, tiks, assets |
 | `hzm-mod-attic` | 17,780 | 502.1 MB | no - reference | scratch working copy of the mod (per-feature worktree) |
 | `hzm-mod-benchfix` | 17,754 | 423.0 MB | no - reference | scratch working copy of the mod (per-feature worktree) |
 | `hzm-mod-engrave` | 15,476 | 420.2 MB | no - reference | scratch working copy of the mod (per-feature worktree) |
@@ -191,7 +191,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `_hd_sky` | 237 | 1512.5 MB | **yes** |  |
 | `_research` | 175 | 143.6 MB | **yes** | regression rig, audits, plans - `_research/regression/` is the one working automated verification system |
 | `manifests` | 174 | 3.3 MB | **yes** | release manifests consumed by the auto-updater |
-| `<root>` | 154 | 161.9 MB | **yes** | release pipeline: `build.ps1`, `publish_release.ps1`, pk3 build artifacts |
+| `<root>` | 155 | 161.9 MB | **yes** | release pipeline: `build.ps1`, `publish_release.ps1`, pk3 build artifacts |
 | `_gl2test_home` | 149 | 26.4 MB | **yes** |  |
 | `_hd_m3l1a` | 145 | 305.8 MB | **yes** |  |
 | `_hd_discstock` | 115 | 132.1 MB | **yes** |  |
@@ -1632,11 +1632,11 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `.pre_upscale_nobuild` | 86,388 |
 | `.h` | 83,725 |
 | `.c` | 64,742 |
-| `.scr` | 63,056 |
+| `.scr` | 63,057 |
 | `.jpg` | 61,359 |
 | `.cpp` | 41,195 |
 | `.txt` | 17,402 |
-| `.md` | 13,295 |
+| `.md` | 13,296 |
 | `.urc` | 12,903 |
 | `.obj` | 11,402 |
 | `.tga` | 10,924 |
@@ -1672,7 +1672,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | directory | files | size | top extensions |
 |---|---:|---:|---|
 | `--help` | 25 | 6.55 MB | .tga×25 |
-| `.` | 154 | 161.94 MB | .md×63, .log×24, .txt×16, .ps1×15 |
+| `.` | 155 | 161.94 MB | .md×64, .log×24, .txt×16, .ps1×15 |
 | `.harness_queue` | 2,009 | 0.23 MB | .done×2007, .json×2 |
 | `_backups` | 1 | 0.02 MB | .bak×1 |
 | `_backups/cmake_stash` | 27 | 64.09 MB | .dll×12, .pdb×12, .map×3 |
@@ -4294,7 +4294,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-eng-snipers2/misc/cmake` | 1 | 0.01 MB | .cmake×1 |
 | `hzm-eng-snipers2/misc/linux` | 4 | 0.00 MB | .in×3, .xml×1 |
 | `hzm-eng-snipers2/misc/setup/windows/app` | 4 | 0.01 MB | .wxs×2, .wixproj×1, .wxl×1 |
-| `hzm-mohaa-coop-mod` | 74 | 9799.21 MB | .pk3×35, .txt×12, .jpg×10, .cfg×5 |
+| `hzm-mohaa-coop-mod` | 74 | 9799.89 MB | .pk3×35, .txt×12, .jpg×10, .cfg×5 |
 | `hzm-mohaa-coop-mod/__MACOSX/models` | 1 | 0.00 MB | .ds_store×1 |
 | `hzm-mohaa-coop-mod/__MACOSX/models/player` | 1 | 0.00 MB | .ds_store×1 |
 | `hzm-mohaa-coop-mod/__MACOSX/scripts` | 1 | 0.00 MB | .ds_store×1 |
@@ -4344,7 +4344,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/_terrain_pack/textures/mohtest` | 4 | 6.29 MB | .dds×4 |
 | `hzm-mohaa-coop-mod/_terrain_pack/textures/wilderness` | 13 | 24.29 MB | .dds×13 |
 | `hzm-mohaa-coop-mod/alienx` | 3 | 0.08 MB | .scr×3 |
-| `hzm-mohaa-coop-mod/anim` | 38 | 0.99 MB | .scr×38 |
+| `hzm-mohaa-coop-mod/anim` | 39 | 0.99 MB | .scr×39 |
 | `hzm-mohaa-coop-mod/cmpatch` | 6 | 0.01 MB | .txt×6 |
 | `hzm-mohaa-coop-mod/coop_mod` | 289 | 9.16 MB | .scr×281, .st×3, .txt×3, .cfg×2 |
 | `hzm-mohaa-coop-mod/coop_mod/alias` | 2 | 0.03 MB | .cfg×1, .scr×1 |
@@ -4903,7 +4903,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/textures/mohmenu/Slideshow/Berlin` | 14 | 7.76 MB | .jpg×14 |
 | `hzm-mohaa-coop-mod/textures/mohmenu/Slideshow/Normandy` | 18 | 8.19 MB | .jpg×18 |
 | `hzm-mohaa-coop-mod/textures/mohmenu/coop` | 3 | 2.22 MB | .tga×3 |
-| `hzm-mohaa-coop-mod/textures/mohmenu/coop_sr_reward` | 412 | 51.16 MB | .tga×412 |
+| `hzm-mohaa-coop-mod/textures/mohmenu/coop_sr_reward` | 412 | 50.88 MB | .tga×412 |
 | `hzm-mohaa-coop-mod/textures/mohmenu/dmloading` | 71 | 49.97 MB | .jpg×68, .tga×3 |
 | `hzm-mohaa-coop-mod/textures/mohmenu/dmloading/briefing` | 6 | 2.13 MB | .jpg×6 |
 | `hzm-mohaa-coop-mod/textures/mohmenu/levelbriefing` | 50 | 471.86 MB | .tga×50 |
@@ -16134,7 +16134,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `basebuild.scr` | 1,964 | 68.5 KB | Notes: The base build script will work on any map, and will need player input... |
 | `hud.scr` | 82 | 3.6 KB |  |
 
-### `hzm-mohaa-coop-mod/anim/` — 38 source files
+### `hzm-mohaa-coop-mod/anim/` — 39 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -16154,9 +16154,10 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `ea_animeng.scr` | 13 | 0.8 KB | ea_animeng.scr - [animgaps-3, 2026-11-30] the calls into game.dll commands only the anim-eng engine build has |
 | `ea_animtest.scr` | 177 | 8.1 KB | ea_animtest.scr - [animgaps-3, 2026-11-30] DEV ONLY (coop_dev 1 + coop_eaAnimTest 1, thread from maps/coop_ea… |
 | `ea_cover.scr` | 460 | 20.7 KB | ea_cover.scr - [eatactic 2026-11-24] the Dying Breath (EA disc 1_11) cover point, on the original's own clips. |
-| `fl_animeng.scr` | 21 | 1.2 KB | fl_animeng.scr - [animgaps-7, 2026-11-30] the calls into game.dll commands only the anim-eng engine build has |
+| `fl_animeng.scr` | 13 | 0.9 KB | fl_animeng.scr - [animgaps-7, 2026-11-30] the calls into game.dll commands only the anim-eng engine build has |
 | `fl_death.scr` | 526 | 14.2 KB | anim/fl_death.scr - [animgaps-7 2026-11-30] a Frontline disc soldier's own death (FL FIDELITY AN3). |
 | `fl_fsm.scr` | 20,364 | 594.1 KB | anim/fl_fsm.scr - GENERATED by docs/proposals/flbulk_2026-12-01/tools/flfsm.py from the user's own |
+| `fl_nofacewall.scr` | 14 | 1.0 KB | fl_nofacewall.scr - [flgroups 2026-12-01; v1.10.96 gate] the call into game.dll's coop_nofacewall, which only… |
 | `fl_walk.scr` | 3,351 | 93.6 KB | anim/fl_walk.scr [animgaps-6 2026-11-30] - Frontline disc soldiers walk / run their own walk set (FL FIDELITY… |
 | `grenadekick.scr` | 91 | 2.8 KB | grenadekick.scr |
 | `grenademartyr.scr` | 31 | 0.9 KB | Grenade martyr |
