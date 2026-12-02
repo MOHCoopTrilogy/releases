@@ -496,6 +496,12 @@ def build(L, level, mohaa_base, files, lines, log=print, db=None):
     fx.append("")
     files["scripts/%s.shader" % O.pre] = ("// GENERATED on this PC by the European Assault converter (eabyofx)\n\n"
                                           + "\n".join(O.sh)).encode("latin-1")
+    # [discfx 2026-12-01, FIDELITY FX1] bullet impacts: the .cdb type table's own particle system per surface (eanativefx)
+    try:
+        import eanativefx
+        fx += eanativefx.build(L, level, files, U, log)
+    except Exception as e:      # never fails the conversion: the stock impacts stay
+        log("eanativefx: skipped (%s)" % e)
     files["fx/byo/coop_ea_%s.fxmap" % level] = ("\n".join(fx) + "\n").encode("latin-1")
     log("eabyofx: %d player flashes, %d AI tiks, %d lights, %d decals -> fx/byo/coop_ea_%s.fxmap" % (
         summary["flash"], summary["ai"], summary["dlight"], summary["decal"], level))

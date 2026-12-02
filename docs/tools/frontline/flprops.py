@@ -895,10 +895,22 @@ def byofx(L, level, mohaa_base, files, npc_flash, spec=None, log=print):
             rad, mode, cols, ints = bl
             half = cols[:max(1, len(cols) // 2)]
             c = [sum(x[i] for x in half) / len(half) for i in range(3)]
-            lines.append("fxlight bazookaexp_base %.3f %.3f %.3f %.0f %.3f" % (c[0], c[1], c[2], rad * SCALE,
-                                                                             len(cols) * LIGHT_STEP_S))
+            # [discfx 2026-12-01] 9bce1511 is spawned by the blast function 0x96fe0 itself (0x970c9), which the grenade
+            # and the rocket share (one projectile class, vtable 0x138e40): the grenade's blast takes the same light
+            for blast_ in ("bazookaexp_base", "grenexp_base"):
+                lines.append("fxlight %s %.3f %.3f %.3f %.0f %.3f" % (blast_, c[0], c[1], c[2], rad * SCALE,
+                                                                     len(cols) * LIGHT_STEP_S))
     except Exception as e:      # never fails the conversion: the stock lights stay
         log("flprops: light templates skipped (%s)" % e)
+
+    # [discfx 2026-12-01, FIDELITY FX2] the effects the disc's game code plays itself: blasts, per-material bullet impacts,
+    # the muzzle puff (flnativefx; X = flpack's world transform, set when flpfx ran)
+    try:
+        import flnativefx
+        if flnativefx.X is not None:
+            lines += flnativefx.build(L, flnativefx.X, files, level, mohaa_base, log)
+    except Exception as e:      # never fails the conversion: the stock effects stay
+        log("flnativefx: skipped (%s)" % e)
 
     name = "fx/byo/coop_fl_%s.fxmap" % level
     files[name] = ("\n".join(lines) + "\n").encode("latin-1")
