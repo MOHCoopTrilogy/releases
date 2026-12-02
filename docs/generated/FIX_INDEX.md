@@ -8,7 +8,7 @@
 # Fix index by file and tag (generated)
 The single addition `buglog.json` most needs and does not have: **file -> ordered bug ids**. Reading one entry tells you what changed once; reading the ordered list tells you the file's current net state. Consult this before touching any file that appears here.
 
-4,584 distinct file paths, 7,451 distinct tags.
+4,611 distinct file paths, 7,466 distinct tags.
 
 ## Files with the most history
 
@@ -16,7 +16,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 |---|---:|---|
 | `hzm-mohaa-coop-mod/maps/m3l1a/coopified.scr` | 150 | `bug-2187` `bug-2195` `bug-2196` `bug-2200` `bug-2205` `bug-2208` `bug-2209` `bug-2211` `bug-2213` `bug-2215` `bug-2216` `bug-2219` `bug-2220` `bug-2231` `bug-2232` `bug-2235` `bug-2244` `bug-2246` `bug-2248` `bug-2251` `bug-2252` `bug-2253` `bug-2254` `bug-2255` `bug-2256` `bug-2257` `bug-2258` `bug-2259` `bug-2260` `bug-2261` `bug-2262` `bug-2264` `bug-2265` `bug-2266` `bug-2268` `bug-2272` `bu… |
 | `hzm-mohaa-coop-mod/maps/coop_ea_1_11.scr` | 81 | `bug-eap-counters` `bug-eap-friendly` `bug-eap-ownernull` `bug-eap-aikills` `bug-eap-officerrestart` `bug-eap-artyalias` `bug-11002` `bug-11005` `bug-11007` `bug-11008` `bug-11039` `bug-11041` `bug-11042` `bug-11043` `bug-11044` `bug-11047` `bug-11050` `bug-11054` `bug-11055` `bug-11056` `bug-11067` `bug-11068` `bug-11069` `bug-11071` `bug-11073` `bug-11074` `bug-11075` `bug-11076` `bug-11081` `b… |
-| `hzm-mohaa-coop-mod/maps/coop_fl_1_1.scr` | 65 | `bug-10946` `bug-10947` `bug-10948` `bug-10949` `bug-10953` `bug-10967` `bug-10970` `bug-10972` `bug-10973` `bug-10978` `bug-11016` `bug-11017` `bug-11020` `bug-11025` `bug-11027` `bug-11036` `bug-11037` `bug-11060` `bug-11062` `bug-11063` `bug-11077` `bug-11078` `bug-11079` `bug-11087` `bug-11088` `bug-11093` `bug-11094` `bug-11153` `bug-11154` `bug-11155` `bug-11156` `bug-11157` `bug-11158` `bu… |
+| `hzm-mohaa-coop-mod/maps/coop_fl_1_1.scr` | 66 | `bug-10946` `bug-10947` `bug-10948` `bug-10949` `bug-10953` `bug-10967` `bug-10970` `bug-10972` `bug-10973` `bug-10978` `bug-11016` `bug-11017` `bug-11020` `bug-11025` `bug-11027` `bug-11036` `bug-11037` `bug-11060` `bug-11062` `bug-11063` `bug-11077` `bug-11078` `bug-11079` `bug-11087` `bug-11088` `bug-11093` `bug-11094` `bug-11153` `bug-11154` `bug-11155` `bug-11156` `bug-11157` `bug-11158` `bu… |
 | `openmohaa-hzm/code/cgame/cg_view.c` | 59 | `bug-074` `bug-105` `bug-110` `bug-168` `bug-165` `bug-lean-ads-wrong-branch` `bug-229` `bug-015` `bug-022` `bug-026` `bug-071` `bug-296` `bug-256` `bug-288` `bug-289` `bug-303` `bug-308` `bug-321` `bug-327` `bug-329` `bug-270` `bug-271` `bug-1290` `bug-1306` `bug-1502` `bug-1508` `bug-1547` `bug-1942` `bug-1983` `bug-1984` `bug-1985` `bug-1998` `bug-2004` `bug-2005` `bug-2012` `bug-2016` `bug-20… |
 | `openmohaa-hzm/code/fgame/player.cpp` | 54 | `bug-164` `bug-221` `bug-319` `bug-379` `bug-380` `bug-463` `bug-947` `bug-1291` `bug-1292` `bug-1324` `bug-1560` `bug-1565` `bug-1638` `bug-1712` `bug-1978` `bug-2086` `bug-2101` `bug-2102` `bug-2104` `bug-2105` `bug-2107` `bug-2108` `bug-2110` `bug-2111` `bug-2112` `bug-2124` `bug-2128` `bug-2129` `bug-2130` `bug-2136` `bug-2137` `bug-2139` `bug-2146` `bug-2152` `bug-2155` `bug-2157` `bug-2158`… |
 | `hzm-mohaa-coop-mod/maps/m6l2a.scr` | 47 | `bug-1715` `bug-1716` `bug-1717` `bug-1718` `bug-1719` `bug-1721` `bug-1740` `bug-1741` `bug-1742` `bug-1744` `bug-1746` `bug-1747` `bug-1748` `bug-1749` `bug-1750` `bug-1751` `bug-1752` `bug-1753` `bug-1754` `bug-1755` `bug-1756` `bug-1757` `bug-1758` `bug-1759` `bug-1760` `bug-1761` `bug-1762` `bug-1763` `bug-1764` `bug-1765` `bug-1766` `bug-1767` `bug-1768` `bug-1769` `bug-1770` `bug-1774` `bu… |
@@ -227,6 +227,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `assets/models/weapons/welrod/*` | 1 | `bug-3654` |
 | `assets/textures/models/weapons/Beretta/It_W_Beretta.dds` | 1 | `bug-3678` |
 | `assets/textures/models/weapons/welrod/*.tga` | 1 | `bug-3654` |
+| `atkStay)` | 1 | `bug-11999` |
 | `atlas.py` | 1 | `bug-10629` |
 | `attic_stage.py)` | 1 | `bug-4195` |
 | `auto-fit layout)` | 1 | `bug-2757` |
@@ -360,6 +361,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `cg_view.c (branch scopehold-engine` | 1 | `bug-10286` |
 | `cg_view.c (CG_CalcFov r_weaponshiftx/y)` | 1 | `bug-3225` |
 | `cg_viewmodelanim.c` | 1 | `bug-10305` |
+| `cgame cg_coopsquad.c` | 1 | `bug-12001` |
 | `cgame CG_HzmArmory_f` | 1 | `bug-3162` |
 | `cgame cg_hzmscope.c` | 1 | `bug-4391` |
 | `cgame cg_local.h/cg_servercmds.c/cg_drawtools.cpp` | 1 | `bug-2923` |
@@ -515,6 +517,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `code/server/sv_main.c` | 1 | `bug-3910` |
 | `code/sys/sys_main.c` | 1 | `bug-10281` |
 | `code/sys/sys_win32.c (branch dawn-eng)` | 1 | `bug-11399` |
+| `code/tiki/tiki_files.cpp SkeletorCacheLoadData` | 1 | `bug-12009` |
 | `code/uilib/uiwidget.h` | 1 | `bug-2941` |
 | `code/uilib/uiwinman.cpp` | 2 | `bug-4077` `bug-4169` |
 | `code/uilib/uiwinman.cpp (engine rel-1.10.38-engine)` | 1 | `bug-11286` |
@@ -551,7 +554,8 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `coop_ensureInArray)` | 1 | `bug-1810` |
 | `coop_fg42_irons}*.tik (16) + fg42/coop_fg42_fire.skc` | 1 | `bug-4261` |
 | `coop_fl_1_1 converted collision (docs/tools/frontline converter)` | 1 | `bug-11465` |
-| `coop_fl_1_3.scr` | 2 | `bug-11795` `bug-11796` |
+| `coop_fl_1_1.scr` | 1 | `bug-12010` |
+| `coop_fl_1_3.scr` | 3 | `bug-11795` `bug-11796` `bug-12010` |
 | `coop_flvo` | 1 | `bug-1141` |
 | `coop_grenade_lob_loop)` | 1 | `bug-3975` |
 | `coop_headbeam.tik` | 1 | `bug-2946` |
@@ -1319,7 +1323,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `docs/tools/ea/ea_levels.json (path_nodes_extra)` | 1 | `bug-11534` |
 | `docs/tools/ea/ea_queue_run.py (branch ea-tools)` | 1 | `bug-10680` |
 | `docs/tools/ea/ea_shots.py` | 2 | `bug-eap-shotslate` `bug-eap-shotscoop` |
-| `docs/tools/ea/eaanimconv.py` | 7 | `bug-11211` `bug-11391` `bug-11806` `bug-11811` `bug-11812` `bug-11971` `bug-11976` |
+| `docs/tools/ea/eaanimconv.py` | 9 | `bug-11211` `bug-11391` `bug-11806` `bug-11811` `bug-11812` `bug-11971` `bug-11976` `bug-12017` `bug-12019` |
 | `docs/tools/ea/eaanimconv.py (STATIC overrides)` | 1 | `bug-11241` |
 | `docs/tools/ea/eabarks.py` | 5 | `bug-11890` `bug-11892` `bug-11897` `bug-11927` `bug-11915` |
 | `docs/tools/ea/eabyofx.py` | 4 | `bug-11722` `bug-11744` `bug-11745` `bug-11746` |
@@ -1336,7 +1340,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `docs/tools/ea/eafx.py (observation only` | 1 | `bug-11671` |
 | `docs/tools/ea/eafx.py (Sprites.shader)` | 1 | `bug-11207` |
 | `docs/tools/ea/eagraph.py` | 1 | `bug-11807` |
-| `docs/tools/ea/eaguns.py` | 5 | `bug-11363` `bug-11379` `bug-11403` `bug-11813` `bug-11961` |
+| `docs/tools/ea/eaguns.py` | 6 | `bug-11363` `bug-11379` `bug-11403` `bug-11813` `bug-11961` `bug-12018` |
 | `docs/tools/ea/eamovies.py` | 1 | `bug-10803` |
 | `docs/tools/ea/eanativefx.py` | 1 | `bug-11986` |
 | `docs/tools/ea/eanav.py` | 2 | `bug-11458` `bug-11459` |
@@ -1394,7 +1398,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `docs/tools/frontline/fl_levels.json (route_widen)` | 1 | `bug-flp-routestair` |
 | `docs/tools/frontline/fl_texmap.json` | 1 | `bug-11553` |
 | `docs/tools/frontline/flanim.py` | 1 | `bug-11424` |
-| `docs/tools/frontline/flanimconv.py` | 8 | `bug-11879` `bug-11917` `bug-11930` `bug-11931` `bug-11933` `bug-11937` `bug-11938` `bug-11979` |
+| `docs/tools/frontline/flanimconv.py` | 9 | `bug-11879` `bug-11917` `bug-11930` `bug-11931` `bug-11933` `bug-11937` `bug-11938` `bug-11979` `bug-12014` |
 | `docs/tools/frontline/flanimconv.py (TAG_HOLD)` | 1 | `bug-11935` |
 | `docs/tools/frontline/flanimconv.py convert_clip` | 1 | `bug-11922` |
 | `docs/tools/frontline/flanimconv.py HANDLING` | 2 | `bug-11924` `bug-11918` |
@@ -1433,6 +1437,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `docs/tools/frontline/flgunsight.py` | 2 | `bug-11427` `bug-11607` |
 | `docs/tools/frontline/flharness.py` | 1 | `bug-10635` |
 | `docs/tools/frontline/flhd.py` | 2 | `bug-10974` `bug-11554` |
+| `docs/tools/frontline/fllip.py` | 1 | `bug-12010` |
 | `docs/tools/frontline/flmovies.py` | 2 | `bug-10677` `bug-10803` |
 | `docs/tools/frontline/flnativefx.py` | 1 | `bug-11985` |
 | `docs/tools/frontline/flnavlink.py` | 2 | `bug-11710` `bug-11735` |
@@ -1726,6 +1731,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `flaudio.py` | 1 | `bug-11797` |
 | `flaudio.py (bark_slots` | 1 | `bug-11478` |
 | `flaudio.py (vehicle_loops)` | 1 | `bug-11479` |
+| `flchar.py` | 1 | `bug-12010` |
 | `flcliff.py` | 1 | `bug-10924` |
 | `flconvert.py` | 7 | `bug-10847` `bug-10848` `bug-10865` `bug-10888` `bug-10923` `bug-11115` `bug-11212` |
 | `flconvert.py (branch ea-tools)` | 1 | `bug-10668` |
@@ -1735,7 +1741,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `flfix2 flpack.py (_vehicle_engines)` | 1 | `bug-11479` |
 | `flgunfit.py` | 3 | `bug-11607` `bug-11808` `bug-11961` |
 | `flgunrl.py (new)` | 1 | `bug-11961` |
-| `flpack.py` | 6 | `bug-10645` `bug-10850` `bug-11212` `bug-11421` `bug-11796` `bug-11797` |
+| `flpack.py` | 7 | `bug-10645` `bug-10850` `bug-11212` `bug-11421` `bug-11796` `bug-11797` `bug-12010` |
 | `flpack.py (both copies)` | 1 | `bug-10803` |
 | `flpack.py/flscene.py` | 1 | `bug-10849` |
 | `flroutes.py (carve wall_top) (branch flfix2)` | 1 | `bug-11143` |
@@ -1902,6 +1908,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `H:/hzm_work/decodeaudit/collide6/tools/shots.py (harness)` | 2 | `bug-11888` `bug-11901` |
 | `H:/hzm_work/decodeaudit/collide7/tools/xref7b.sh (harness)` | 1 | `bug-11904` |
 | `H:/hzm_work/decodeaudit/exact/ea_audit.py` | 2 | `bug-11893` `bug-11898` |
+| `H:/hzm_work/decodeaudit/exact/ea_audit.py (and the ealeft private copy)` | 1 | `bug-12020` |
 | `H:/hzm_work/decodeaudit/exact/fl_audit.py` | 2 | `bug-11818` `bug-11980` |
 | `H:/hzm_work/decodeaudit/exact/fl_audit.py (private audit)` | 1 | `bug-11809` |
 | `H:/hzm_work/decodeaudit/fl/r100/HOMES.lock` | 1 | `bug-11533` |
@@ -1979,6 +1986,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `H:/hzm_work/flfix2_wt/docs/tools/frontline/flpack.py (_pfx_lifts)` | 1 | `bug-11480` |
 | `H:/hzm_work/flfix2_wt/docs/tools/frontline/flpack.py (bark_sets)` | 1 | `bug-11478` |
 | `H:/hzm_work/flfix2_wt/docs/tools/frontline/flpit.py (new)` | 1 | `bug-11115` |
+| `H:/hzm_work/flgroups/tools/buildeng.sh` | 1 | `bug-12015` |
 | `H:/hzm_work/flpolish/fix2/coop5.py` | 2 | `bug-11029` `bug-11038` |
 | `H:/hzm_work/flpolish/fix2/coopfinal.py` | 1 | `bug-11018` |
 | `H:/hzm_work/flpolish/fix2/r16/slotrun.py (new)` | 1 | `bug-11151` |
@@ -1986,6 +1994,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `H:/hzm_work/flpolish/live17/live17.patch.py` | 1 | `bug-11385` |
 | `H:/hzm_work/frontline_study/scratch (gpurun.sh / batch11.sh)` | 1 | `bug-10660` |
 | `H:/hzm_work/frontline_tools/ffmpeg_src/build.sh (tracked copy docs/tools/frontline/ffmpeg_build.sh)` | 1 | `bug-10743` |
+| `H:/hzm_work/lipsync/audit/fl_audit.py (private audit copy` | 1 | `bug-12011` |
 | `H:/hzm_work/ref_xemu/tools/fb.py` | 1 | `bug-11440` |
 | `H:/hzm_work/ref_xemu/tools/gdbc.py` | 1 | `bug-11857` |
 | `H:/hzm_work/ref_xemu/tools/ref.py` | 1 | `bug-11856` |
@@ -1994,6 +2003,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `H:/hzm_work/rel1037/split_tex.py` | 1 | `bug-4453` |
 | `H:/hzm_work/rel1037/split_tex.py (used by build.ps1)` | 1 | `bug-11779` |
 | `H:/hzm_work/rel1037/split_tex.py (via build.ps1 HZM_SPLIT_TEX=1)` | 1 | `bug-10472` |
+| `H:/hzm_work/rel1095/smoke/smoke95.py (harness)` | 1 | `bug-12008` |
 | `H:/hzm_work/sceneanim_client (test client setup` | 1 | `bug-10466` |
 | `H:/hzm_work/screen_slot.py` | 1 | `bug-11708` |
 | `H:/hzm_work/screen_slot.py (behaviour)` | 1 | `bug-11929` |
@@ -2003,6 +2013,8 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `H:/hzm_work/sfvs_build (merged test build)` | 1 | `bug-11774` |
 | `H:/hzm_work/smokefire_eng/code/cgame/cg_tempmodels.cpp (smokefire-eng c981fcaf)` | 1 | `bug-11703` |
 | `H:/hzm_work/sqcover-eng code/fgame/actor.cpp` | 1 | `bug-11644` |
+| `H:/hzm_work/squadatk/atk_test.py` | 1 | `bug-12004` |
+| `H:/hzm_work/squadatk/patch_fg_enemylog.py` | 1 | `bug-12003` |
 | `H:/hzm_work/squadcmd/bot_fire.py (harness)` | 1 | `bug-11317` |
 | `H:/hzm_work/squadcmd/sqc_run.sh (harness)` | 1 | `bug-11625` |
 | `H:/hzm_work/squadcmd/sqtest.py` | 2 | `bug-11237` `bug-11639` |
@@ -2078,9 +2090,11 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `hzm-mohaa-coop-mod coop_mod/mp_ops.scr` | 1 | `bug-10826` |
 | `hzm-mohaa-coop-mod coop_mod/mp_ops.scr (obj_nodes)` | 1 | `bug-10910` |
 | `hzm-mohaa-coop-mod coop_mod/mp_ops.scr (tdm_watch)` | 1 | `bug-10909` |
+| `hzm-mohaa-coop-mod coop_mod/sqlip.scr` | 1 | `bug-12005` |
 | `hzm-mohaa-coop-mod coop_reload/c96_reload.skc` | 1 | `bug-3390` |
 | `hzm-mohaa-coop-mod HD skybox pack (zzzzzz_hd_skybox.pk3` | 1 | `bug-2583` |
 | `hzm-mohaa-coop-mod hzm-mod-flak (airstrike-flak-next): coop_mod/aircraft.scr` | 1 | `bug-4123` |
+| `hzm-mohaa-coop-mod maps/coop_fl_lip.scr` | 1 | `bug-12010` |
 | `hzm-mohaa-coop-mod models/fx/coop_artery.tik + assets + coop_defaults.cfg (coop-wip 01e9f201)` | 1 | `bug-3524` |
 | `hzm-mohaa-coop-mod scripts/hzm_engrave.shader (engrave_wood` | 1 | `bug-10837` |
 | `hzm-mohaa-coop-mod textsweep-next` | 1 | `bug-4097` |
@@ -2102,9 +2116,10 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `hzm-mohaa-coop-mod/anim/ea_animtest.scr` | 1 | `bug-11872` |
 | `hzm-mohaa-coop-mod/anim/ea_cover.scr` | 1 | `bug-11993` |
 | `hzm-mohaa-coop-mod/anim/fl_death.scr` | 1 | `bug-11969` |
-| `hzm-mohaa-coop-mod/anim/fl_walk.scr` | 8 | `bug-11879` `bug-11916` `bug-11917` `bug-11943` `bug-11949` `bug-11970` `bug-11972` `bug-11977` |
+| `hzm-mohaa-coop-mod/anim/fl_walk.scr` | 9 | `bug-11879` `bug-11916` `bug-11917` `bug-11943` `bug-11949` `bug-11970` `bug-11972` `bug-11977` `bug-12012` |
 | `hzm-mohaa-coop-mod/anim/grenadethrow.scr` | 1 | `bug-11931` |
 | `hzm-mohaa-coop-mod/anim/grenadetoss.scr` | 1 | `bug-11947` |
+| `hzm-mohaa-coop-mod/anim/mg42_idle.scr` | 1 | `bug-12016` |
 | `hzm-mohaa-coop-mod/anim/overattack.scr` | 2 | `bug-11353` `bug-11461` |
 | `hzm-mohaa-coop-mod/anim/reload.scr` | 7 | `bug-3431` `bug-eap-ppshreload` `bug-11448` `bug-11923` `bug-11948` `bug-11958` `bug-11959` |
 | `hzm-mohaa-coop-mod/anim/reload.scr + fl_walk.scr::handling` | 1 | `bug-11918` |
@@ -2381,6 +2396,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `hzm-mohaa-coop-mod/coop_mod/spawnlocations.scr` | 5 | `bug-552` `bug-874` `bug-1859` `bug-2044` `bug-4190` |
 | `hzm-mohaa-coop-mod/coop_mod/sqghost.scr` | 3 | `bug-11874` `bug-11875` `bug-11877` |
 | `hzm-mohaa-coop-mod/coop_mod/squadcmd.scr` | 10 | `bug-11236` `bug-11332` `bug-11339` `bug-11406` `bug-11407` `bug-11408` `bug-11622` `bug-11623` `bug-11780` `bug-11876` |
+| `hzm-mohaa-coop-mod/coop_mod/squadcmd.scr (atkMan` | 2 | `bug-11999` `bug-12006` |
 | `hzm-mohaa-coop-mod/coop_mod/start_server.cfg` | 4 | `bug-1326` `bug-2671` `bug-3017` `bug-3104` |
 | `hzm-mohaa-coop-mod/coop_mod/stormlight.scr (new)` | 1 | `bug-3222` |
 | `hzm-mohaa-coop-mod/coop_mod/surrender.scr` | 2 | `bug-1958` `bug-2088` |
@@ -2464,7 +2480,8 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `hzm-mohaa-coop-mod/maps/briefing/briefinge1.scr` | 1 | `bug-1259` |
 | `hzm-mohaa-coop-mod/maps/co_lobby2.bsp` | 1 | `bug-2960` |
 | `hzm-mohaa-coop-mod/maps/coop_ea_1_11.scr` | 81 | `bug-eap-counters` `bug-eap-friendly` `bug-eap-ownernull` `bug-eap-aikills` `bug-eap-officerrestart` `bug-eap-artyalias` `bug-11002` `bug-11005` `bug-11007` `bug-11008` `bug-11039` `bug-11041` `bug-11042` `bug-11043` `bug-11044` `bug-11047` `bug-11050` `bug-11054` `bug-11055` `bug-11056` `bug-11067` `bug-11068` `bug-11069` `bug-11071` `bug-11073` `bug-11074` `bug-11075` `bug-11076` `bug-11081` `bug-11082` `bug-11090` `bug-11091` `bug-11101` `bug-11104` `bug-11107` `bug-11121` `bug-11122` `bug-11123` `bug-11124` `bug-11125` `bug-11126` `bug-11152` `bug-11174` `bug-11190` `bug-11198` `bug-11205… |
-| `hzm-mohaa-coop-mod/maps/coop_fl_1_1.scr` | 65 | `bug-10946` `bug-10947` `bug-10948` `bug-10949` `bug-10953` `bug-10967` `bug-10970` `bug-10972` `bug-10973` `bug-10978` `bug-11016` `bug-11017` `bug-11020` `bug-11025` `bug-11027` `bug-11036` `bug-11037` `bug-11060` `bug-11062` `bug-11063` `bug-11077` `bug-11078` `bug-11079` `bug-11087` `bug-11088` `bug-11093` `bug-11094` `bug-11153` `bug-11154` `bug-11155` `bug-11156` `bug-11157` `bug-11158` `bug-11159` `bug-11095` `bug-11097` `bug-11098` `bug-11099` `bug-11100` `bug-11102` `bug-11103` `bug-11110` `bug-11111` `bug-11112` `bug-11113` `bug-11170` `bug-11197` `bug-11231` `bug-11266` `bug-11287`… |
+| `hzm-mohaa-coop-mod/maps/coop_ea_1_11.scr (ea_arch_apply)` | 1 | `bug-11997` |
+| `hzm-mohaa-coop-mod/maps/coop_fl_1_1.scr` | 66 | `bug-10946` `bug-10947` `bug-10948` `bug-10949` `bug-10953` `bug-10967` `bug-10970` `bug-10972` `bug-10973` `bug-10978` `bug-11016` `bug-11017` `bug-11020` `bug-11025` `bug-11027` `bug-11036` `bug-11037` `bug-11060` `bug-11062` `bug-11063` `bug-11077` `bug-11078` `bug-11079` `bug-11087` `bug-11088` `bug-11093` `bug-11094` `bug-11153` `bug-11154` `bug-11155` `bug-11156` `bug-11157` `bug-11158` `bug-11159` `bug-11095` `bug-11097` `bug-11098` `bug-11099` `bug-11100` `bug-11102` `bug-11103` `bug-11110` `bug-11111` `bug-11112` `bug-11113` `bug-11170` `bug-11197` `bug-11231` `bug-11266` `bug-11287`… |
 | `hzm-mohaa-coop-mod/maps/coop_fl_1_1.scr (fl_bridge_snipers` | 1 | `bug-11466` |
 | `hzm-mohaa-coop-mod/maps/coop_fl_1_1.scr (fl_tank_engine` | 1 | `bug-11479` |
 | `hzm-mohaa-coop-mod/maps/coop_fl_1_1.scr (fl_tower_gunner` | 1 | `bug-11469` |
@@ -2642,6 +2659,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `hzm-mohaa-coop-mod/scripts/coop_scopeglass.shader` | 1 | `bug-10984` |
 | `hzm-mohaa-coop-mod/scripts/coop_searchlights.shader (new)` | 1 | `bug-2962` |
 | `hzm-mohaa-coop-mod/scripts/coop_skins.shader / coop_clip_skins.shader (generated by docs/tools/gen_skins.py` | 1 | `bug-3397` |
+| `hzm-mohaa-coop-mod/scripts/coop_squad.shader (reverted)` | 1 | `bug-12001` |
 | `hzm-mohaa-coop-mod/scripts/coop_sunflare.shader (NEW - data-only fix` | 1 | `bug-1207` |
 | `hzm-mohaa-coop-mod/scripts/coop_teamselect.shader` | 1 | `bug-2813` |
 | `hzm-mohaa-coop-mod/scripts/coop_wallblood.shader` | 1 | `bug-11739` |
@@ -2816,6 +2834,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `lightall_vp.glsl)` | 1 | `bug-gl2-texgen` |
 | `likely NOT the true origin)` | 1 | `bug-1167` |
 | `line ~427)` | 1 | `bug-2961` |
+| `lineSpotF)` | 1 | `bug-12006` |
 | `live_graphics_settings P3 costs)` | 1 | `bug-3062` |
 | `lkfin.cfg` | 1 | `bug-3920` |
 | `loadout_hostSeed) + itemhandler.scr (spawnInventory) + helmet.scr (armory_skin_set)` | 1 | `bug-3208` |
@@ -3030,7 +3049,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `models/human/new_generic_human.tik:343` | 1 | `bug-1487` |
 | `models/player/*.tik` | 2 | `bug-1521` `bug-10672` |
 | `models/player/allied_Airborne*.tik x8` | 1 | `bug-922` |
-| `models/player/base/anims_shared.txt` | 4 | `bug-306` `bug-431` `bug-2099` `bug-3367` |
+| `models/player/base/anims_shared.txt` | 5 | `bug-306` `bug-431` `bug-2099` `bug-3367` `bug-12005` |
 | `models/player/base/anims_shared.txt (coop_cover_throw_*)` | 1 | `bug-10561` |
 | `models/player/base/anims_shared.txt (coop_reload_dp28)` | 1 | `bug-3371` |
 | `models/statweapons/30cal.tik (retail)` | 1 | `bug-3562` |
@@ -3090,6 +3109,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `no code change)` | 2 | `bug-2098` `bug-10369` |
 | `no engine edit)` | 1 | `bug-1207` |
 | `no engine or mod change` | 1 | `bug-11615` |
+| `no game file` | 1 | `bug-12008` |
 | `no geometry change)` | 1 | `bug-eap-cellarview` |
 | `no mod files touched)` | 1 | `bug-1357` |
 | `no Release PDB` | 1 | `bug-2666` |
@@ -3186,6 +3206,8 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `openmohaa-hzm code/cgame/cg_commands.cpp (smokefire-eng)` | 1 | `bug-11670` |
 | `openmohaa-hzm code/cgame/cg_commands.cpp + cg_tempmodels.cpp` | 1 | `bug-eap-stockfx` |
 | `openmohaa-hzm code/cgame/cg_consolecmds.c (wheel)` | 1 | `bug-11700` |
+| `openmohaa-hzm code/cgame/cg_coopsquad.c` | 1 | `bug-12002` |
+| `openmohaa-hzm code/cgame/cg_coopsquad.c (CG_SqPlaceUpdate)` | 1 | `bug-12000` |
 | `openmohaa-hzm code/cgame/cg_demoedit.c` | 1 | `bug-11701` |
 | `openmohaa-hzm code/cgame/cg_demoedit.c (CG_DemoEdReset_f)` | 1 | `bug-10541` |
 | `openmohaa-hzm code/cgame/cg_demopip.c CG_DemoPipDraw2D` | 1 | `bug-10427` |
@@ -3236,7 +3258,9 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `openmohaa-hzm code/client/cl_uistd.cpp + cl_engrave.cpp` | 1 | `bug-10829` |
 | `openmohaa-hzm code/client/snd_openal_new.cpp` | 1 | `bug-10459` |
 | `openmohaa-hzm code/fgame/actor.cpp (Actor::GrenadeNotification)` | 1 | `bug-11957` |
+| `openmohaa-hzm code/fgame/actor.cpp (Actor::UpdateEnemyInternal)` | 1 | `bug-11998` |
 | `openmohaa-hzm code/fgame/actor.cpp (branch ffline-eng` | 1 | `bug-10564` |
+| `openmohaa-hzm code/fgame/actor.cpp (coop_sqOrderHold)` | 1 | `bug-12007` |
 | `openmohaa-hzm code/fgame/actor.cpp (squadghost-eng ec9acb46)` | 1 | `bug-11878` |
 | `openmohaa-hzm code/fgame/actor_badplace.cpp` | 1 | `bug-11960` |
 | `openmohaa-hzm code/fgame/actor_grenade.cpp (anim-eng)` | 1 | `bug-11817` |
@@ -3249,7 +3273,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `openmohaa-hzm code/fgame/bg_slidemove.cpp (branch capsule-eng) + docs/tools/frontline/flconvert.py` | 1 | `bug-11376` |
 | `openmohaa-hzm code/fgame/g_coopsync.cpp` | 1 | `bug-3906` |
 | `openmohaa-hzm code/fgame/g_coopsync.cpp (G_CoopSync_OnWrite / G_CoopSync_Frame)` | 1 | `bug-3907` |
-| `openmohaa-hzm code/fgame/player.cpp` | 1 | `bug-10587` |
+| `openmohaa-hzm code/fgame/player.cpp` | 2 | `bug-10587` `bug-12005` |
 | `openmohaa-hzm code/fgame/player.cpp (CoopBlindfireAllowShot` | 1 | `bug-10407` |
 | `openmohaa-hzm code/fgame/player.cpp (CoopCoverBodyYaw` | 1 | `bug-10413` |
 | `openmohaa-hzm code/fgame/player.cpp (CoopCoverThrowSolve)` | 1 | `bug-10563` |
@@ -3299,6 +3323,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `openmohaa-hzm code/server/sv_main.c (SV_CmdQueueReport)` | 1 | `bug-11792` |
 | `openmohaa-hzm code/skeletor (skelChannelList_s::NumChannels) - caller unknown` | 1 | `bug-11793` |
 | `openmohaa-hzm code/skeletor/skeletorbones.cpp` | 1 | `bug-11254` |
+| `openmohaa-hzm code/tiki/tiki_shared.h (MAX_TIKI_ALIASES)` | 1 | `bug-12009` |
 | `openmohaa-hzm code/tiki/tiki_skel.cpp (box block check)` | 1 | `bug-11794` |
 | `openmohaa-hzm fgame bg_slidemove/bg_pmove/g_mmove/player.cpp` | 1 | `bug-10863` |
 | `openmohaa-hzm fgame/worldspawn.cpp` | 1 | `bug-eap-fogceiling` |
@@ -3921,6 +3946,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `per-patch light direction) + tr_light.c R_LightDirForPoint` | 1 | `bug-3007` |
 | `phase_old)` | 1 | `bug-3169` |
 | `pistolbake.py` | 1 | `bug-3593` |
+| `planAttack` | 1 | `bug-11999` |
 | `player placement` | 1 | `bug-3909` |
 | `player.cpp` | 12 | `bug-920` `bug-2120` `bug-2125` `bug-2126` `bug-2127` `bug-2132` `bug-2133` `bug-2134` `bug-2135` `bug-2143` `bug-2623` `bug-3520` |
 | `player.cpp (CoopCoverFace)` | 1 | `bug-10374` |
@@ -3963,6 +3989,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `playerSpawnEvent + skipTeamAndWeaponSelect)` | 1 | `bug-3269` |
 | `plus cc_static_line / cc_desert_fox / cc_enemy_mine)` | 1 | `bug-1596` |
 | `PM_Friction)` | 1 | `bug-11464` |
+| `port to decodeaudit/exact)` | 1 | `bug-12011` |
 | `possibly the menu the co-op lobby shows on a dedicated server` | 1 | `bug-3914` |
 | `ppk` | 2 | `bug-4124` `bug-4132` |
 | `ppsh_smg.tik` | 1 | `bug-10882` |
@@ -4667,7 +4694,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `1_3` | 32 | `bug-11259` `bug-11264` `bug-11267` `bug-11268` `bug-11271` `bug-11272` `bug-11515` `bug-11516` `bug-11517` `bug-11518` `bug-11519` `bug-11520` `bug-11536` `bug-11537` `bug-11538` `bug-11540` `bug-11542` `bug-11552` `bug-11553` `bug-11554` `bug-11561` `bug-11568` `bug-11569` `bug-11577` `bug-11578` `bug-11579` `bug-11600` `bug-11736` `bug-11768` `bug-11769` `bug-11881` `bug-11964` |
 | `2-player` | 1 | `bug-1660` |
 | `21:9` | 4 | `bug-10437` `bug-10870` `bug-3332` `bug-4415` |
-| `2d` | 5 | `bug-10265` `bug-1144` `bug-1147` `bug-3510` `bug-gl2-introfade` |
+| `2d` | 6 | `bug-10265` `bug-1144` `bug-1147` `bug-12001` `bug-3510` `bug-gl2-introfade` |
 | `2d-3d-interleave` | 1 | `bug-gl2-viewmodel-over-menu` |
 | `2d-draw` | 2 | `bug-gl2-compass` `bug-gl2-hudsegments` |
 | `2d-shader` | 1 | `bug-3462` |
@@ -4691,7 +4718,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `8-bit` | 1 | `bug-3083` |
 | `@3x` | 2 | `bug-1182` `bug-1185` |
 | `_meipass` | 1 | `bug-11427` |
-| `a-b` | 1 | `bug-3134` |
+| `a-b` | 2 | `bug-12007` `bug-3134` |
 | `a-b-test` | 1 | `bug-2054` |
 | `a-setting-is-a-promise` | 3 | `bug-10528` `bug-2929` `bug-2936` |
 | `a/b` | 1 | `bug-3171` |
@@ -4714,7 +4741,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `acceptance-test-added` | 1 | `bug-2068` |
 | `access-violation` | 3 | `bug-1062` `bug-1565` `bug-2292` |
 | `accessibility` | 1 | `bug-3108` |
-| `accuracy` | 7 | `bug-1851` `bug-1881` `bug-1950` `bug-2106` `bug-2791` `bug-2840` `bug-2851` |
+| `accuracy` | 8 | `bug-11997` `bug-1851` `bug-1881` `bug-1950` `bug-2106` `bug-2791` `bug-2840` `bug-2851` |
 | `aces` | 1 | `bug-3223` |
 | `acne` | 1 | `bug-1164` |
 | `acquire` | 1 | `bug-2922` |
@@ -4841,7 +4868,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `alarmveh` | 4 | `bug-10331` `bug-10419` `bug-10434` `bug-4393` |
 | `albedo` | 1 | `bug-10549` |
 | `alert-scan` | 2 | `bug-1945` `bug-1955` |
-| `alias` | 53 | `bug-10412` `bug-10431` `bug-10461` `bug-10476` `bug-10584` `bug-10601` `bug-10802` `bug-10803` `bug-10963` `bug-11397` `bug-116` `bug-11614` `bug-11621` `bug-1548` `bug-1697` `bug-1857` `bug-1863` `bug-1956` `bug-2001` `bug-2198` `bug-2232` `bug-2248` `bug-2277` `bug-2280` `bug-2296` `bug-2299` `bug-2316` `bug-2387` `bug-2394` `bug-2401` `bug-2430` `bug-2431` `bug-2436` `bug-2494` `bug-2505` `bu… |
+| `alias` | 54 | `bug-10412` `bug-10431` `bug-10461` `bug-10476` `bug-10584` `bug-10601` `bug-10802` `bug-10803` `bug-10963` `bug-11397` `bug-116` `bug-11614` `bug-11621` `bug-12018` `bug-1548` `bug-1697` `bug-1857` `bug-1863` `bug-1956` `bug-2001` `bug-2198` `bug-2232` `bug-2248` `bug-2277` `bug-2280` `bug-2296` `bug-2299` `bug-2316` `bug-2387` `bug-2394` `bug-2401` `bug-2430` `bug-2431` `bug-2436` `bug-2494` `b… |
 | `alias-audit` | 1 | `bug-1921` |
 | `alias-load-filter` | 1 | `bug-2461` |
 | `alias-map-filter` | 2 | `bug-10398` `bug-10415` |
@@ -4910,11 +4937,12 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `analysis-error` | 1 | `bug-1564` |
 | `analyze` | 1 | `bug-1222` |
 | `anchor` | 2 | `bug-11414` `bug-895` |
-| `anchor-and-anvil` | 13 | `bug-11662` `bug-11663` `bug-11664` `bug-11674` `bug-11720` `bug-11721` `bug-11860` `bug-11887` `bug-11900` `bug-11905` `bug-11940` `bug-11941` `bug-11991` |
+| `anchor-and-anvil` | 14 | `bug-11662` `bug-11663` `bug-11664` `bug-11674` `bug-11720` `bug-11721` `bug-11860` `bug-11887` `bug-11900` `bug-11905` `bug-11940` `bug-11941` `bug-11991` `bug-12008` |
 | `anchor-anvil` | 4 | `bug-11512` `bug-11513` `bug-11514` `bug-11523` |
 | `anchors` | 4 | `bug-10710` `bug-10714` `bug-10719` `bug-10981` |
 | `angles` | 4 | `bug-10263` `bug-11165` `bug-11327` `bug-2542` |
 | `anim` | 17 | `bug-10643` `bug-10657` `bug-11037` `bug-11353` `bug-11459` `bug-11461` `bug-11585` `bug-1162` `bug-2197` `bug-2233` `bug-2235` `bug-2240` `bug-2498` `bug-3982` `bug-4123` `bug-854` `bug-blastreact-2` |
+| `anim-cache` | 1 | `bug-12009` |
 | `anim-commands` | 1 | `bug-3756` |
 | `anim-eng` | 5 | `bug-11817` `bug-11852` `bug-11871` `bug-11906` `bug-11916` |
 | `anim-event` | 1 | `bug-1256` |
@@ -4925,6 +4953,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `anim-quality` | 1 | `bug-3446` |
 | `anim-rate` | 1 | `bug-3372` |
 | `anim-root-delta` | 1 | `bug-2311` |
+| `anim-script` | 2 | `bug-12012` `bug-12016` |
 | `anim-script-restart` | 1 | `bug-11977` |
 | `anim-scripts` | 3 | `bug-1646` `bug-1948` `bug-1960` |
 | `anim_noaction` | 1 | `bug-2109` |
@@ -4932,7 +4961,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `animal` | 1 | `bug-4433` |
 | `animate` | 3 | `bug-1553` `bug-3452` `bug-3981` |
 | `animated-pose` | 1 | `bug-905` |
-| `animation` | 109 | `bug-10330` `bug-10372` `bug-10391` `bug-10406` `bug-10431` `bug-10470` `bug-10484` `bug-10485` `bug-10501` `bug-10561` `bug-10615` `bug-10645` `bug-10675` `bug-10683` `bug-10782` `bug-10812` `bug-11154` `bug-11209` `bug-11211` `bug-11216` `bug-11218` `bug-11241` `bug-11254` `bug-11280` `bug-11283` `bug-11285` `bug-11299` `bug-11424` `bug-11806` `bug-11807` `bug-11811` `bug-11812` `bug-1187` `bug… |
+| `animation` | 111 | `bug-10330` `bug-10372` `bug-10391` `bug-10406` `bug-10431` `bug-10470` `bug-10484` `bug-10485` `bug-10501` `bug-10561` `bug-10615` `bug-10645` `bug-10675` `bug-10683` `bug-10782` `bug-10812` `bug-11154` `bug-11209` `bug-11211` `bug-11216` `bug-11218` `bug-11241` `bug-11254` `bug-11280` `bug-11283` `bug-11285` `bug-11299` `bug-11424` `bug-11806` `bug-11807` `bug-11811` `bug-11812` `bug-1187` `bug… |
 | `animation-alias` | 1 | `bug-381` |
 | `animation-lod` | 1 | `bug-3497` |
 | `animation-weight` | 1 | `bug-2115` |
@@ -5030,7 +5059,8 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `attachtohand` | 2 | `bug-10372` `bug-3311` |
 | `attachtoholster` | 1 | `bug-379` |
 | `attachturretslot` | 1 | `bug-1429` |
-| `attack-order` | 2 | `bug-11623` `bug-11875` |
+| `attack-marker` | 3 | `bug-12000` `bug-12001` `bug-12002` |
+| `attack-order` | 6 | `bug-11623` `bug-11875` `bug-11998` `bug-11999` `bug-12006` `bug-12007` |
 | `attack.scr` | 8 | `bug-11491` `bug-11653` `bug-11966` `bug-1922` `bug-1954` `bug-2240` `bug-2662` `bug-3492` |
 | `attackentity` | 1 | `bug-1647` |
 | `attackplayer` | 6 | `bug-1479` `bug-1615` `bug-1700` `bug-1808` `bug-3195` `bug-3303` |
@@ -5038,15 +5068,16 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `attackprimary` | 1 | `bug-10952` |
 | `attic` | 86 | `bug-10318` `bug-10319` `bug-10435` `bug-10436` `bug-10437` `bug-10438` `bug-10439` `bug-10441` `bug-10442` `bug-10449` `bug-10467` `bug-10468` `bug-10469` `bug-10490` `bug-10499` `bug-10500` `bug-10501` `bug-10502` `bug-10504` `bug-10534` `bug-10535` `bug-10536` `bug-10538` `bug-10549` `bug-10550` `bug-10637` `bug-10638` `bug-10639` `bug-10652` `bug-10653` `bug-10654` `bug-10655` `bug-10656` `bu… |
 | `attic-main` | 5 | `bug-4425` `bug-4426` `bug-4427` `bug-4428` `bug-4429` |
+| `attr7` | 1 | `bug-12013` |
 | `attract-node` | 1 | `bug-2826` |
 | `attractive-node` | 2 | `bug-2821` `bug-2880` |
 | `attractivenode` | 1 | `bug-2677` |
 | `attribution` | 3 | `bug-11312` `bug-1868` `bug-719` |
 | `attribution-corrected` | 2 | `bug-1473` `bug-1474` |
-| `audio` | 154 | `bug-10351` `bug-10352` `bug-10353` `bug-10459` `bug-10461` `bug-10493` `bug-10678` `bug-10692` `bug-10697` `bug-10805` `bug-10874` `bug-10911` `bug-10930` `bug-10950` `bug-10951` `bug-11003` `bug-11149` `bug-11157` `bug-11158` `bug-11186` `bug-11250` `bug-11257` `bug-11258` `bug-11366` `bug-1138` `bug-11434` `bug-11463` `bug-11476` `bug-11515` `bug-11524` `bug-11536` `bug-11784` `bug-11795` `bug… |
+| `audio` | 155 | `bug-10351` `bug-10352` `bug-10353` `bug-10459` `bug-10461` `bug-10493` `bug-10678` `bug-10692` `bug-10697` `bug-10805` `bug-10874` `bug-10911` `bug-10930` `bug-10950` `bug-10951` `bug-11003` `bug-11149` `bug-11157` `bug-11158` `bug-11186` `bug-11250` `bug-11257` `bug-11258` `bug-11366` `bug-1138` `bug-11434` `bug-11463` `bug-11476` `bug-11515` `bug-11524` `bug-11536` `bug-11784` `bug-11795` `bug… |
 | `audio-capture` | 1 | `bug-11730` |
 | `audio-duck` | 1 | `bug-3490` |
-| `audit` | 43 | `bug-11172` `bug-11250` `bug-11265` `bug-11471` `bug-11809` `bug-11816` `bug-11818` `bug-11823` `bug-11842` `bug-11890` `bug-11893` `bug-11898` `bug-11980` `bug-1288` `bug-1290` `bug-1399` `bug-1885` `bug-1886` `bug-1888` `bug-1993` `bug-1994` `bug-2033` `bug-2203` `bug-2428` `bug-2550` `bug-2582` `bug-2647` `bug-2672` `bug-2765` `bug-2906` `bug-3306` `bug-3325` `bug-4150` `bug-4153` `bug-4210b`… |
+| `audit` | 45 | `bug-11172` `bug-11250` `bug-11265` `bug-11471` `bug-11809` `bug-11816` `bug-11818` `bug-11823` `bug-11842` `bug-11890` `bug-11893` `bug-11898` `bug-11980` `bug-12011` `bug-12020` `bug-1288` `bug-1290` `bug-1399` `bug-1885` `bug-1886` `bug-1888` `bug-1993` `bug-1994` `bug-2033` `bug-2203` `bug-2428` `bug-2550` `bug-2582` `bug-2647` `bug-2672` `bug-2765` `bug-2906` `bug-3306` `bug-3325` `bug-4150`… |
 | `audit-artifact` | 1 | `bug-11630` |
 | `audit-caught` | 1 | `bug-1900` |
 | `audit-correction` | 2 | `bug-2098` `bug-3371` |
@@ -5063,7 +5094,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `authored-vs-generated` | 1 | `bug-2166` |
 | `authoring` | 1 | `bug-2203` |
 | `authoring-tool` | 1 | `bug-1397` |
-| `auto-cover` | 3 | `bug-10388` `bug-1622` `bug-1635` |
+| `auto-cover` | 4 | `bug-10388` `bug-12008` `bug-1622` `bug-1635` |
 | `auto-cover-crouch-only` | 1 | `bug-2055` |
 | `auto-define` | 1 | `bug-2978` |
 | `auto-detected` | 120 | `bug-001` `bug-002` `bug-003` `bug-004` `bug-005` `bug-006` `bug-007` `bug-008` `bug-009` `bug-010` `bug-011` `bug-012` `bug-013` `bug-014` `bug-015` `bug-016` `bug-017` `bug-018` `bug-019` `bug-023` `bug-024` `bug-025` `bug-026` `bug-027` `bug-028` `bug-029` `bug-030` `bug-031` `bug-032` `bug-033` `bug-034` `bug-035` `bug-036` `bug-037` `bug-038` `bug-039` `bug-040` `bug-041` `bug-042` `bug-043`… |
@@ -5116,7 +5147,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `baked-vs-live` | 1 | `bug-534` |
 | `balance` | 18 | `bug-10882` `bug-11155` `bug-1174` `bug-1215` `bug-1287` `bug-1514` `bug-1733` `bug-1806` `bug-1829` `bug-1833` `bug-1834` `bug-2441` `bug-2442` `bug-2703` `bug-2704` `bug-2740` `bug-2743` `bug-2826` |
 | `balance-change` | 1 | `bug-2109` |
-| `balcony` | 1 | `bug-11979` |
+| `balcony` | 2 | `bug-11979` `bug-12012` |
 | `balconyguy` | 1 | `bug-1212` |
 | `ballistics` | 2 | `bug-2095` `bug-2096` |
 | `ban` | 1 | `bug-2678` |
@@ -5401,7 +5432,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `bug-report` | 1 | `bug-3486` |
 | `buglog` | 4 | `bug-1227` `bug-2399` `bug-4088` `bug-buglog-dataloss` |
 | `bugreport` | 1 | `bug-10281` |
-| `build` | 71 | `bug-020` `bug-089` `bug-10266` `bug-10269` `bug-10299` `bug-10335` `bug-10355` `bug-10367` `bug-10539` `bug-10708` `bug-10732` `bug-10835` `bug-10836` `bug-11013` `bug-11182` `bug-11183` `bug-11252` `bug-11328` `bug-11508` `bug-11532` `bug-11563` `bug-11635` `bug-11740` `bug-11774` `bug-11779` `bug-11781` `bug-11944` `bug-11981` `bug-11987` `bug-11988` `bug-1240` `bug-1724` `bug-1796` `bug-1798`… |
+| `build` | 72 | `bug-020` `bug-089` `bug-10266` `bug-10269` `bug-10299` `bug-10335` `bug-10355` `bug-10367` `bug-10539` `bug-10708` `bug-10732` `bug-10835` `bug-10836` `bug-11013` `bug-11182` `bug-11183` `bug-11252` `bug-11328` `bug-11508` `bug-11532` `bug-11563` `bug-11635` `bug-11740` `bug-11774` `bug-11779` `bug-11781` `bug-11944` `bug-11981` `bug-11987` `bug-11988` `bug-12003` `bug-1240` `bug-1724` `bug-1796… |
 | `build-blocker` | 1 | `bug-10777` |
 | `build-break` | 3 | `bug-11247` `bug-2137` `bug-2315` |
 | `build-chain` | 2 | `bug-10752` `bug-10753` |
@@ -5438,7 +5469,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `button_coopwalk` | 1 | `bug-164` |
 | `button_run` | 3 | `bug-110` `bug-2920` `bug-319` |
 | `buttons` | 1 | `bug-1712` |
-| `byo` | 144 | `bug-10599` `bug-10661` `bug-10711` `bug-10712` `bug-10742` `bug-10743` `bug-10744` `bug-10757` `bug-10773` `bug-10774` `bug-10775` `bug-10776` `bug-10779` `bug-10783` `bug-10784` `bug-10787` `bug-10801` `bug-10802` `bug-10803` `bug-10825` `bug-10834` `bug-10845` `bug-10846` `bug-10847` `bug-10848` `bug-10849` `bug-10850` `bug-10851` `bug-10862` `bug-10863` `bug-10864` `bug-10865` `bug-10866` `bu… |
+| `byo` | 147 | `bug-10599` `bug-10661` `bug-10711` `bug-10712` `bug-10742` `bug-10743` `bug-10744` `bug-10757` `bug-10773` `bug-10774` `bug-10775` `bug-10776` `bug-10779` `bug-10783` `bug-10784` `bug-10787` `bug-10801` `bug-10802` `bug-10803` `bug-10825` `bug-10834` `bug-10845` `bug-10846` `bug-10847` `bug-10848` `bug-10849` `bug-10850` `bug-10851` `bug-10862` `bug-10863` `bug-10864` `bug-10865` `bug-10866` `bu… |
 | `byo-disc` | 4 | `bug-11628` `bug-11879` `bug-11937` `bug-eap-stockfx` |
 | `byoaudit` | 8 | `bug-10852` `bug-10896` `bug-11018` `bug-11029` `bug-11269` `bug-11273` `bug-11473` `bug-11768` |
 | `byoclient` | 6 | `bug-10952` `bug-11038` `bug-11160` `bug-11251` `bug-11828` `bug-11984` |
@@ -5452,7 +5483,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `c47` | 1 | `bug-1848` |
 | `c56` | 1 | `bug-11485` |
 | `c96` | 12 | `bug-1894` `bug-1897` `bug-1905` `bug-3293` `bug-3390` `bug-3434` `bug-3655` `bug-3735` `bug-3875` `bug-3876` `bug-4041` `bug-4042` |
-| `cache` | 4 | `bug-10663` `bug-11392` `bug-11689` `bug-3170` |
+| `cache` | 5 | `bug-10663` `bug-11392` `bug-11689` `bug-12014` `bug-3170` |
 | `cache-scope` | 2 | `bug-1229` `bug-1230` |
 | `caching` | 1 | `bug-2683` |
 | `cadence` | 3 | `bug-10898` `bug-1843` `bug-1856` |
@@ -5550,7 +5581,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `cg_nature` | 2 | `bug-1383` `bug-3881` |
 | `cg_predict` | 1 | `bug-316` |
 | `cg_view` | 6 | `bug-1158` `bug-1290` `bug-168` `bug-1942` `bug-229` `bug-3395` |
-| `cgame` | 247 | `bug-022` `bug-071` `bug-074` `bug-10279` `bug-10286` `bug-10288` `bug-10303` `bug-10336` `bug-10396` `bug-10403` `bug-10416` `bug-10479` `bug-10496` `bug-105` `bug-10565` `bug-10587` `bug-10740` `bug-10801` `bug-10877` `bug-10878` `bug-10894` `bug-10936` `bug-10986` `bug-110` `bug-11171` `bug-11247` `bug-11280` `bug-11310` `bug-11333` `bug-11337` `bug-11349` `bug-11351` `bug-11369` `bug-11404` `… |
+| `cgame` | 250 | `bug-022` `bug-071` `bug-074` `bug-10279` `bug-10286` `bug-10288` `bug-10303` `bug-10336` `bug-10396` `bug-10403` `bug-10416` `bug-10479` `bug-10496` `bug-105` `bug-10565` `bug-10587` `bug-10740` `bug-10801` `bug-10877` `bug-10878` `bug-10894` `bug-10936` `bug-10986` `bug-110` `bug-11171` `bug-11247` `bug-11280` `bug-11310` `bug-11333` `bug-11337` `bug-11349` `bug-11351` `bug-11369` `bug-11404` `… |
 | `cgame-bridge` | 1 | `bug-3080` |
 | `cgame-only` | 2 | `bug-2010` `bug-2014` |
 | `cgame-pdb` | 1 | `bug-932b` |
@@ -5865,7 +5896,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `conversion` | 3 | `bug-1022` `bug-1023` `bug-11770` |
 | `convert` | 7 | `bug-1972` `bug-1973` `bug-2088` `bug-2091` `bug-3468` `bug-4015` `bug-4017` |
 | `converted-map` | 1 | `bug-11275` |
-| `converter` | 185 | `bug-10599` `bug-10602` `bug-10633` `bug-10642` `bug-10667` `bug-10668` `bug-10677` `bug-10683` `bug-10686` `bug-10803` `bug-10845` `bug-10846` `bug-10847` `bug-10848` `bug-10962` `bug-10965` `bug-10976` `bug-10995` `bug-11015` `bug-11019` `bug-11024` `bug-11026` `bug-11028` `bug-11034` `bug-11035` `bug-11057` `bug-11058` `bug-11059` `bug-11064` `bug-11065` `bug-11066` `bug-11072` `bug-11080` `bu… |
+| `converter` | 186 | `bug-10599` `bug-10602` `bug-10633` `bug-10642` `bug-10667` `bug-10668` `bug-10677` `bug-10683` `bug-10686` `bug-10803` `bug-10845` `bug-10846` `bug-10847` `bug-10848` `bug-10962` `bug-10965` `bug-10976` `bug-10995` `bug-11015` `bug-11019` `bug-11024` `bug-11026` `bug-11028` `bug-11034` `bug-11035` `bug-11057` `bug-11058` `bug-11059` `bug-11064` `bug-11065` `bug-11066` `bug-11072` `bug-11080` `bu… |
 | `convfx` | 4 | `bug-11670` `bug-11686` `bug-11703` `bug-eap-stockfx` |
 | `convoy` | 2 | `bug-1435` `bug-240` |
 | `cook` | 1 | `bug-10855` |
@@ -6022,7 +6053,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `corner-check` | 1 | `bug-2986` |
 | `corner-rounding` | 1 | `bug-2956` |
 | `corners` | 2 | `bug-2914` `bug-3027` |
-| `corpse` | 19 | `bug-096` `bug-100` `bug-10541` `bug-10543` `bug-11096` `bug-11776` `bug-1229` `bug-1256` `bug-1321` `bug-1882` `bug-1974` `bug-1975` `bug-2802` `bug-2806` `bug-2809` `bug-2917` `bug-3983` `bug-836` `bug-849` |
+| `corpse` | 20 | `bug-096` `bug-100` `bug-10541` `bug-10543` `bug-11096` `bug-11776` `bug-12000` `bug-1229` `bug-1256` `bug-1321` `bug-1882` `bug-1974` `bug-1975` `bug-2802` `bug-2806` `bug-2809` `bug-2917` `bug-3983` `bug-836` `bug-849` |
 | `corpse-budget` | 1 | `bug-3483` |
 | `corpses` | 2 | `bug-1230` `bug-2510` |
 | `correction` | 2 | `bug-2439` `bug-3273` |
@@ -6046,7 +6077,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `counters` | 1 | `bug-1599` |
 | `counts` | 1 | `bug-2222` |
 | `coupling` | 1 | `bug-1734` |
-| `cover` | 93 | `bug-10357` `bug-10358` `bug-10359` `bug-10360` `bug-10361` `bug-10363` `bug-10368` `bug-10369` `bug-10372` `bug-10373` `bug-10374` `bug-10387` `bug-10388` `bug-10389` `bug-10390` `bug-10391` `bug-10394` `bug-10406` `bug-10407` `bug-10408` `bug-10413` `bug-10414` `bug-10430` `bug-10431` `bug-10465` `bug-10546` `bug-10547` `bug-10548` `bug-10561` `bug-10562` `bug-10563` `bug-11212` `bug-11213` `bu… |
+| `cover` | 96 | `bug-10357` `bug-10358` `bug-10359` `bug-10360` `bug-10361` `bug-10363` `bug-10368` `bug-10369` `bug-10372` `bug-10373` `bug-10374` `bug-10387` `bug-10388` `bug-10389` `bug-10390` `bug-10391` `bug-10394` `bug-10406` `bug-10407` `bug-10408` `bug-10413` `bug-10414` `bug-10430` `bug-10431` `bug-10465` `bug-10546` `bug-10547` `bug-10548` `bug-10561` `bug-10562` `bug-10563` `bug-11212` `bug-11213` `bu… |
 | `cover-blown` | 1 | `bug-1677` |
 | `cover-bone` | 1 | `bug-3391` |
 | `cover-nodes` | 3 | `bug-11622` `bug-11638` `bug-1812` |
@@ -6073,7 +6104,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `crate-blindfire` | 1 | `bug-3492` |
 | `crate-carriers` | 1 | `bug-2317` |
 | `crate-cover` | 1 | `bug-2071` |
-| `crate-pocket` | 1 | `bug-11991` |
+| `crate-pocket` | 2 | `bug-11991` `bug-12008` |
 | `crates` | 4 | `bug-11900` `bug-2284` `bug-3482` `bug-4449` |
 | `crawl` | 3 | `bug-11384` `bug-2103` `bug-431` |
 | `crc` | 2 | `bug-11890` `bug-11891` |
@@ -6254,13 +6285,13 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `declaration` | 1 | `bug-10355` |
 | `declaration-order` | 1 | `bug-3037` |
 | `declutter` | 1 | `bug-3426` |
-| `decode` | 27 | `bug-11176` `bug-11184` `bug-11223` `bug-11224` `bug-11235` `bug-11248` `bug-11250` `bug-11257` `bug-11258` `bug-11439` `bug-11474` `bug-11478` `bug-11519` `bug-11733` `bug-11746` `bug-11807` `bug-11833` `bug-11866` `bug-11867` `bug-11882` `bug-11909` `bug-11910` `bug-11924` `bug-11931` `bug-11932` `bug-11970` `bug-11974` |
+| `decode` | 28 | `bug-11176` `bug-11184` `bug-11223` `bug-11224` `bug-11235` `bug-11248` `bug-11250` `bug-11257` `bug-11258` `bug-11439` `bug-11474` `bug-11478` `bug-11519` `bug-11733` `bug-11746` `bug-11807` `bug-11833` `bug-11866` `bug-11867` `bug-11882` `bug-11909` `bug-11910` `bug-11924` `bug-11931` `bug-11932` `bug-11970` `bug-11974` `bug-12019` |
 | `decode-audit` | 3 | `bug-11418` `bug-11419` `bug-11435` |
 | `decode-audit-11` | 1 | `bug-11484` |
 | `decode-audit-18` | 1 | `bug-11483` |
 | `decode-audit-20` | 1 | `bug-11488` |
 | `decode-tool` | 1 | `bug-11481` |
-| `decodeaudit` | 7 | `bug-11421` `bug-11422` `bug-11423` `bug-11424` `bug-11425` `bug-11784` `bug-11980` |
+| `decodeaudit` | 8 | `bug-11421` `bug-11422` `bug-11423` `bug-11424` `bug-11425` `bug-11784` `bug-11980` `bug-12020` |
 | `decoded` | 2 | `bug-11025` `bug-11028` |
 | `decoder` | 2 | `bug-600` `bug-601` |
 | `decompile` | 1 | `bug-021` |
@@ -6415,7 +6446,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `disable_ai` | 2 | `bug-123` `bug-1682` |
 | `disarm` | 2 | `bug-2661` `bug-3051` |
 | `disarmed-actor` | 1 | `bug-2046` |
-| `disc` | 7 | `bug-11381` `bug-11382` `bug-11541` `bug-11682` `bug-11852` `bug-11985` `bug-11986` |
+| `disc` | 8 | `bug-11381` `bug-11382` `bug-11541` `bug-11682` `bug-11852` `bug-11985` `bug-11986` `bug-12010` |
 | `disc-character` | 3 | `bug-11133` `bug-11142` `bug-11168` |
 | `disc-map` | 4 | `bug-11236` `bug-11333` `bug-11344` `bug-11876` |
 | `disc-maps` | 2 | `bug-11204` `bug-11375` |
@@ -6471,7 +6502,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `dm_manager` | 3 | `bug-2681` `bug-2683` `bug-2700` |
 | `dm_playermodel` | 2 | `bug-801` `bug-803` |
 | `dmbox` | 1 | `bug-261` |
-| `dmf` | 1 | `bug-11285` |
+| `dmf` | 2 | `bug-11285` `bug-12011` |
 | `dmflags` | 3 | `bug-10993` `bug-2732` `bug-3269` |
 | `dmteam` | 2 | `bug-10608` `bug-10636` |
 | `do-not-ship` | 1 | `bug-3736` |
@@ -6578,7 +6609,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `dxgi` | 1 | `bug-3536` |
 | `dxt1` | 7 | `bug-11150` `bug-1295` `bug-2183` `bug-2938` `bug-2984` `bug-2985` `bug-2994` |
 | `dxt5` | 1 | `bug-2953` |
-| `dying-breath` | 99 | `bug-11039` `bug-11040` `bug-11041` `bug-11042` `bug-11043` `bug-11044` `bug-11047` `bug-11049` `bug-11050` `bug-11052` `bug-11053` `bug-11054` `bug-11055` `bug-11056` `bug-11067` `bug-11068` `bug-11069` `bug-11070` `bug-11071` `bug-11072` `bug-11073` `bug-11074` `bug-11075` `bug-11076` `bug-11081` `bug-11082` `bug-11089` `bug-11090` `bug-11091` `bug-11092` `bug-11096` `bug-11101` `bug-11104` `bu… |
+| `dying-breath` | 100 | `bug-11039` `bug-11040` `bug-11041` `bug-11042` `bug-11043` `bug-11044` `bug-11047` `bug-11049` `bug-11050` `bug-11052` `bug-11053` `bug-11054` `bug-11055` `bug-11056` `bug-11067` `bug-11068` `bug-11069` `bug-11070` `bug-11071` `bug-11072` `bug-11073` `bug-11074` `bug-11075` `bug-11076` `bug-11081` `bug-11082` `bug-11089` `bug-11090` `bug-11091` `bug-11092` `bug-11096` `bug-11101` `bug-11104` `bu… |
 | `dyingbreath` | 1 | `bug-11285` |
 | `dynamic-ai` | 2 | `bug-1103` `bug-1104` |
 | `dynamic-light` | 1 | `bug-11198` |
@@ -6601,7 +6632,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `e3l4_arena` | 1 | `bug-1426` |
 | `e4` | 1 | `bug-3327` |
 | `e5` | 1 | `bug-4196` |
-| `ea` | 159 | `bug-10661` `bug-10666` `bug-10667` `bug-10668` `bug-10677` `bug-10678` `bug-10679` `bug-10680` `bug-10681` `bug-10682` `bug-10683` `bug-10685` `bug-10686` `bug-10687` `bug-10688` `bug-10689` `bug-10690` `bug-10691` `bug-10692` `bug-10693` `bug-10694` `bug-10695` `bug-10962` `bug-10963` `bug-10976` `bug-11133` `bug-11134` `bug-11135` `bug-11142` `bug-11168` `bug-11169` `bug-11172` `bug-11173` `bu… |
+| `ea` | 160 | `bug-10661` `bug-10666` `bug-10667` `bug-10668` `bug-10677` `bug-10678` `bug-10679` `bug-10680` `bug-10681` `bug-10682` `bug-10683` `bug-10685` `bug-10686` `bug-10687` `bug-10688` `bug-10689` `bug-10690` `bug-10691` `bug-10692` `bug-10693` `bug-10694` `bug-10695` `bug-10962` `bug-10963` `bug-10976` `bug-11133` `bug-11134` `bug-11135` `bug-11142` `bug-11168` `bug-11169` `bug-11172` `bug-11173` `bu… |
 | `ea-converter` | 11 | `bug-10999` `bug-11000` `bug-11001` `bug-11003` `bug-11004` `bug-11006` `bug-11045` `bug-11046` `bug-11048` `bug-11051` `bug-11703` |
 | `ea-mission` | 89 | `bug-11002` `bug-11005` `bug-11007` `bug-11008` `bug-11039` `bug-11040` `bug-11041` `bug-11042` `bug-11043` `bug-11044` `bug-11047` `bug-11049` `bug-11050` `bug-11052` `bug-11053` `bug-11054` `bug-11055` `bug-11056` `bug-11067` `bug-11068` `bug-11069` `bug-11070` `bug-11071` `bug-11072` `bug-11073` `bug-11074` `bug-11075` `bug-11076` `bug-11081` `bug-11082` `bug-11089` `bug-11090` `bug-11091` `bu… |
 | `ea-r1` | 1 | `bug-601` |
@@ -6613,6 +6644,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `eachar` | 5 | `bug-11133` `bug-11142` `bug-11168` `bug-11169` `bug-11284` |
 | `eagaps` | 3 | `bug-11974` `bug-11975` `bug-11976` |
 | `eala` | 1 | `bug-1468` |
+| `ealeft` | 4 | `bug-12017` `bug-12018` `bug-12019` `bug-12020` |
 | `eapolish` | 24 | `bug-eap-aikills` `bug-eap-artyalias` `bug-eap-cellarview` `bug-eap-counters` `bug-eap-dbnames` `bug-eap-fogceiling` `bug-eap-friendly` `bug-eap-fxangles` `bug-eap-fxhalfsize` `bug-eap-fxleafcull` `bug-eap-longclip` `bug-eap-musicfade` `bug-eap-musicmap` `bug-eap-officerrestart` `bug-eap-ownernull` `bug-eap-portclash` `bug-eap-ppshreload` `bug-eap-shotscoop` `bug-eap-shotslate` `bug-eap-sobdark`… |
 | `eaprops` | 5 | `bug-11232` `bug-11235` `bug-11240` `bug-11245` `bug-11284` |
 | `early-end` | 1 | `bug-1743` |
@@ -6632,7 +6664,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `edited-many-times` | 1 | `bug-3663` |
 | `edited-more-than-twice` | 1 | `bug-3694` |
 | `editor-range` | 1 | `bug-1353` |
-| `ef_dead` | 1 | `bug-780` |
+| `ef_dead` | 2 | `bug-12000` `bug-780` |
 | `ef_linkangles` | 2 | `bug-3210` `bug-3219` |
 | `ef_unarmed` | 3 | `bug-2049` `bug-2066` `bug-2067` |
 | `effects` | 8 | `bug-11438` `bug-11453` `bug-11985` `bug-11986` `bug-1294` `bug-2215` `bug-2217` `bug-2219` |
@@ -6675,13 +6707,14 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `enemies-remaining` | 1 | `bug-3485` |
 | `enemy-count` | 1 | `bug-3522` |
 | `enemy-only` | 1 | `bug-2111` |
+| `enemy-switch` | 1 | `bug-11998` |
 | `enemy-target` | 1 | `bug-1104` |
 | `energy-injection` | 1 | `bug-1981` |
 | `enfield` | 1 | `bug-3838` |
 | `engage-distance` | 1 | `bug-2989` |
 | `engagement` | 1 | `bug-2884` |
 | `engagement-distance` | 1 | `bug-2096` |
-| `engine` | 303 | `bug-059` `bug-073` `bug-074` `bug-10367` `bug-10443` `bug-10444` `bug-10446` `bug-10447` `bug-10459` `bug-10471` `bug-10475` `bug-10504` `bug-10520` `bug-10528` `bug-10537` `bug-10559` `bug-10564` `bug-10568` `bug-10575` `bug-10587` `bug-10596` `bug-1062` `bug-10638` `bug-10693` `bug-10747` `bug-10754` `bug-10760` `bug-10763` `bug-10801` `bug-10827` `bug-10862` `bug-10863` `bug-10869` `bug-10874… |
+| `engine` | 306 | `bug-059` `bug-073` `bug-074` `bug-10367` `bug-10443` `bug-10444` `bug-10446` `bug-10447` `bug-10459` `bug-10471` `bug-10475` `bug-10504` `bug-10520` `bug-10528` `bug-10537` `bug-10559` `bug-10564` `bug-10568` `bug-10575` `bug-10587` `bug-10596` `bug-1062` `bug-10638` `bug-10693` `bug-10747` `bug-10754` `bug-10760` `bug-10763` `bug-10801` `bug-10827` `bug-10862` `bug-10863` `bug-10869` `bug-10874… |
 | `engine-actor.cpp` | 1 | `bug-1212` |
 | `engine-already-covers` | 1 | `bug-1693` |
 | `engine-behavior` | 1 | `bug-052` |
@@ -6699,7 +6732,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `engine-getter` | 1 | `bug-2601` |
 | `engine-guard` | 2 | `bug-11943` `bug-1465` |
 | `engine-hook` | 3 | `bug-2597` `bug-2598` `bug-846` |
-| `engine-limit` | 1 | `bug-3905` |
+| `engine-limit` | 3 | `bug-12009` `bug-12014` `bug-3905` |
 | `engine-limits` | 8 | `bug-1137` `bug-1192` `bug-1193` `bug-1194` `bug-1195` `bug-1196` `bug-1197` `bug-1198` |
 | `engine-limits-audit` | 2 | `bug-1168` `bug-1187` |
 | `engine-mod-skew` | 1 | `bug-10583` |
@@ -6790,7 +6823,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `esrgan` | 10 | `bug-11131` `bug-11134` `bug-11135` `bug-11243` `bug-11246` `bug-1129` `bug-11553` `bug-2533` `bug-3374` `bug-3375` |
 | `esrgan-artifacts` | 1 | `bug-1185` |
 | `euro-assault` | 2 | `bug-11811` `bug-11812` |
-| `european-assault` | 52 | `bug-10661` `bug-10743` `bug-10744` `bug-10802` `bug-10995` `bug-11188` `bug-11232` `bug-11233` `bug-11234` `bug-11235` `bug-11236` `bug-11238` `bug-11240` `bug-11243` `bug-11245` `bug-11248` `bug-11250` `bug-11293` `bug-11316` `bug-11361` `bug-11362` `bug-11363` `bug-11364` `bug-11367` `bug-11414` `bug-11541` `bug-11596` `bug-11599` `bug-11622` `bug-11636` `bug-11637` `bug-11638` `bug-11643` `bu… |
+| `european-assault` | 55 | `bug-10661` `bug-10743` `bug-10744` `bug-10802` `bug-10995` `bug-11188` `bug-11232` `bug-11233` `bug-11234` `bug-11235` `bug-11236` `bug-11238` `bug-11240` `bug-11243` `bug-11245` `bug-11248` `bug-11250` `bug-11293` `bug-11316` `bug-11361` `bug-11362` `bug-11363` `bug-11364` `bug-11367` `bug-11414` `bug-11541` `bug-11596` `bug-11599` `bug-11622` `bug-11636` `bug-11637` `bug-11638` `bug-11643` `bu… |
 | `ev-getter` | 1 | `bug-2548` |
 | `ev_getter` | 1 | `bug-910` |
 | `ev_setter` | 3 | `bug-2205` `bug-2417` `bug-2608` |
@@ -6895,7 +6928,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `false-negative` | 10 | `bug-1064` `bug-1066` `bug-1068` `bug-1564` `bug-1610` `bug-2396` `bug-2406` `bug-2410` `bug-3033` `bug-3507` |
 | `false-negative-check` | 1 | `bug-2081` |
 | `false-pass` | 3 | `bug-3253` `bug-3878` `bug-4151` |
-| `false-positive` | 31 | `bug-10280` `bug-10775` `bug-10808` `bug-10815` `bug-1221` `bug-1222` `bug-1290` `bug-1329` `bug-1445` `bug-1496` `bug-1523` `bug-1559` `bug-1601` `bug-1673` `bug-1994` `bug-2102` `bug-2240` `bug-2421` `bug-2422` `bug-2427` `bug-2428` `bug-2582` `bug-2995` `bug-3046` `bug-3049` `bug-3325` `bug-3410` `bug-3547` `bug-3685` `bug-eap-cellarview` `bug-flp-progcrouch` |
+| `false-positive` | 32 | `bug-10280` `bug-10775` `bug-10808` `bug-10815` `bug-12008` `bug-1221` `bug-1222` `bug-1290` `bug-1329` `bug-1445` `bug-1496` `bug-1523` `bug-1559` `bug-1601` `bug-1673` `bug-1994` `bug-2102` `bug-2240` `bug-2421` `bug-2422` `bug-2427` `bug-2428` `bug-2582` `bug-2995` `bug-3046` `bug-3049` `bug-3325` `bug-3410` `bug-3547` `bug-3685` `bug-eap-cellarview` `bug-flp-progcrouch` |
 | `false-premise` | 1 | `bug-2129` |
 | `false-segfault` | 1 | `bug-021` |
 | `false-soft-lock` | 1 | `bug-1549` |
@@ -6936,7 +6969,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `fg42-irons` | 3 | `bug-3769` `bug-3771` `bug-3772` |
 | `fg42hd` | 14 | `bug-10609` `bug-10610` `bug-10611` `bug-10617` `bug-10618` `bug-10619` `bug-10620` `bug-10621` `bug-10624` `bug-10625` `bug-10626` `bug-10627` `bug-10629` `bug-10630` |
 | `fgame` | 42 | `bug-10877` `bug-10992` `bug-11306` `bug-11310` `bug-11611` `bug-1217` `bug-135` `bug-164` `bug-1974` `bug-1988` `bug-2221` `bug-2560` `bug-2566` `bug-2568` `bug-2574` `bug-2620` `bug-2695` `bug-2947` `bug-2948` `bug-2955` `bug-2956` `bug-2957` `bug-2958` `bug-2959` `bug-2964` `bug-3095` `bug-3362` `bug-3370` `bug-3388` `bug-3393` `bug-3400` `bug-3422` `bug-3520` `bug-3526` `bug-3851` `bug-3852`… |
-| `fidelity` | 77 | `bug-1016` `bug-11043` `bug-11050` `bug-11051` `bug-11068` `bug-11075` `bug-11081` `bug-11115` `bug-11128` `bug-11210` `bug-11212` `bug-11253` `bug-11257` `bug-11258` `bug-11262` `bug-11345` `bug-11371` `bug-11403` `bug-11419` `bug-11421` `bug-11422` `bug-11425` `bug-11430` `bug-11432` `bug-11463` `bug-11479` `bug-11482` `bug-11505` `bug-11511` `bug-11529` `bug-11586` `bug-11589` `bug-11609` `bug… |
+| `fidelity` | 78 | `bug-1016` `bug-11043` `bug-11050` `bug-11051` `bug-11068` `bug-11075` `bug-11081` `bug-11115` `bug-11128` `bug-11210` `bug-11212` `bug-11253` `bug-11257` `bug-11258` `bug-11262` `bug-11345` `bug-11371` `bug-11403` `bug-11419` `bug-11421` `bug-11422` `bug-11425` `bug-11430` `bug-11432` `bug-11463` `bug-11479` `bug-11482` `bug-11505` `bug-11511` `bug-11529` `bug-11586` `bug-11589` `bug-11609` `bug… |
 | `field` | 1 | `bug-10716` |
 | `field-name` | 1 | `bug-1362` |
 | `field-report` | 1 | `bug-2908` |
@@ -7017,8 +7050,8 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `fixes2` | 2 | `bug-11150` `bug-11171` |
 | `fixrendercommandlist` | 2 | `bug-1136` `bug-1139` |
 | `fl` | 2 | `bug-11397` `bug-11411` |
-| `fl_1_1` | 10 | `bug-11432` `bug-11433` `bug-11434` `bug-11466` `bug-11467` `bug-11468` `bug-11469` `bug-11614` `bug-11709` `bug-11710` |
-| `fl_1_3` | 11 | `bug-11428` `bug-11430` `bug-11439` `bug-11441` `bug-11473` `bug-11474` `bug-11475` `bug-11476` `bug-11490` `bug-11614` `bug-11930` |
+| `fl_1_1` | 12 | `bug-11432` `bug-11433` `bug-11434` `bug-11466` `bug-11467` `bug-11468` `bug-11469` `bug-11614` `bug-11709` `bug-11710` `bug-12013` `bug-12016` |
+| `fl_1_3` | 13 | `bug-11428` `bug-11430` `bug-11439` `bug-11441` `bug-11473` `bug-11474` `bug-11475` `bug-11476` `bug-11490` `bug-11614` `bug-11930` `bug-12012` `bug-12014` |
 | `fl_immobile` | 2 | `bug-3324` `bug-379` |
 | `fl_levels` | 1 | `bug-11291` |
 | `fl_npt` | 1 | `bug-11605` |
@@ -7039,15 +7072,16 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `flashnode1` | 1 | `bug-092` |
 | `flat-look` | 1 | `bug-3892` |
 | `flbulk` | 3 | `bug-11994` `bug-11995` `bug-11996` |
-| `flchar` | 4 | `bug-11214` `bug-11219` `bug-11285` `bug-11664` |
+| `flchar` | 5 | `bug-11214` `bug-11219` `bug-11285` `bug-11664` `bug-12010` |
 | `flchatter` | 9 | `bug-1203` `bug-1276` `bug-3385` `bug-3387` `bug-775` `bug-837` `bug-839` `bug-842` `bug-taunt-intro` |
 | `flclear` | 1 | `bug-11268` |
 | `flconvert` | 1 | `bug-11769` |
 | `flesh-gate` | 1 | `bug-795` |
 | `flfix2` | 1 | `bug-11262` |
 | `flgaps` | 4 | `bug-11977` `bug-11978` `bug-11979` `bug-11980` |
+| `flgroups` | 5 | `bug-12012` `bug-12013` `bug-12014` `bug-12015` `bug-12016` |
 | `flhd` | 2 | `bug-10979` `bug-11554` |
-| `flicker` | 5 | `bug-2049` `bug-2066` `bug-2067` `bug-230` `bug-2905` |
+| `flicker` | 6 | `bug-12002` `bug-2049` `bug-2066` `bug-2067` `bug-230` `bug-2905` |
 | `flip` | 5 | `bug-11142` `bug-2129` `bug-2718` `bug-2745` `bug-3347` |
 | `flip-timing` | 1 | `bug-2123` |
 | `flip-window` | 2 | `bug-2125` `bug-2126` |
@@ -7178,7 +7212,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `fringe` | 1 | `bug-11246` |
 | `front-sight` | 1 | `bug-10629` |
 | `frontend-gate` | 1 | `bug-3009` |
-| `frontline` | 410 | `bug-10599` `bug-10600` `bug-10601` `bug-10602` `bug-10603` `bug-10604` `bug-10605` `bug-10606` `bug-10612` `bug-10613` `bug-10615` `bug-10622` `bug-10623` `bug-10631` `bug-10632` `bug-10633` `bug-10634` `bug-10642` `bug-10643` `bug-10644` `bug-10645` `bug-10657` `bug-10658` `bug-10659` `bug-10660` `bug-10667` `bug-10675` `bug-10676` `bug-10677` `bug-10678` `bug-10679` `bug-10682` `bug-10683` `bu… |
+| `frontline` | 417 | `bug-10599` `bug-10600` `bug-10601` `bug-10602` `bug-10603` `bug-10604` `bug-10605` `bug-10606` `bug-10612` `bug-10613` `bug-10615` `bug-10622` `bug-10623` `bug-10631` `bug-10632` `bug-10633` `bug-10634` `bug-10642` `bug-10643` `bug-10644` `bug-10645` `bug-10657` `bug-10658` `bug-10659` `bug-10660` `bug-10667` `bug-10675` `bug-10676` `bug-10677` `bug-10678` `bug-10679` `bug-10682` `bug-10683` `bu… |
 | `frontline-converter` | 1 | `bug-10999` |
 | `frost` | 1 | `bug-1158` |
 | `frozen` | 1 | `bug-3827` |
@@ -7469,7 +7503,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `gunners` | 1 | `bug-2405` |
 | `gunphys` | 9 | `bug-3580` `bug-3624` `bug-3631` `bug-3644` `bug-3647` `bug-3653` `bug-3660` `bug-3721` `bug-3866` |
 | `guns` | 9 | `bug-11556` `bug-11680` `bug-11783` `bug-11808` `bug-11810` `bug-11813` `bug-11814` `bug-11815` `bug-11961` |
-| `guntarget` | 1 | `bug-1504` |
+| `guntarget` | 2 | `bug-11997` `bug-1504` |
 | `gurgle` | 2 | `bug-836` `bug-849` |
 | `h` | 2 | `bug-019` `bug-860` |
 | `h9` | 1 | `bug-2624` |
@@ -7507,7 +7541,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `hardening` | 2 | `bug-2207` `bug-2970` |
 | `harmful-setting` | 1 | `bug-3118` |
 | `harmonic` | 1 | `bug-2984` |
-| `harness` | 380 | `bug-10264` `bug-10269` `bug-10273` `bug-10274` `bug-10318` `bug-10334` `bug-10337` `bug-10350` `bug-10352` `bug-10362` `bug-10409` `bug-10421` `bug-10423` `bug-10443` `bug-10455` `bug-10478` `bug-10482` `bug-10484` `bug-10489` `bug-10503` `bug-10525` `bug-10550` `bug-10551` `bug-10573` `bug-10583` `bug-10598` `bug-10621` `bug-10628` `bug-10635` `bug-1064` `bug-10646` `bug-1066` `bug-10660` `bug-… |
+| `harness` | 382 | `bug-10264` `bug-10269` `bug-10273` `bug-10274` `bug-10318` `bug-10334` `bug-10337` `bug-10350` `bug-10352` `bug-10362` `bug-10409` `bug-10421` `bug-10423` `bug-10443` `bug-10455` `bug-10478` `bug-10482` `bug-10484` `bug-10489` `bug-10503` `bug-10525` `bug-10550` `bug-10551` `bug-10573` `bug-10583` `bug-10598` `bug-10621` `bug-10628` `bug-10635` `bug-1064` `bug-10646` `bug-1066` `bug-10660` `bug-… |
 | `harness-artifact` | 1 | `bug-3479` |
 | `harness-gap` | 3 | `bug-1063` `bug-10860` `bug-4450` |
 | `harness-limit` | 1 | `bug-2096` |
@@ -7575,7 +7609,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `heathaze` | 3 | `bug-1151` `bug-4215` `bug-4217` |
 | `heatmap` | 3 | `bug-2865` `bug-2867` `bug-2870` |
 | `heavy-lane` | 65 | `bug-3588` `bug-3589` `bug-3590` `bug-3591` `bug-3597` `bug-3619` `bug-3620` `bug-3621` `bug-3622` `bug-3623` `bug-3646` `bug-3647` `bug-3648` `bug-3649` `bug-3667` `bug-3668` `bug-3669` `bug-3670` `bug-3671` `bug-3672` `bug-3673` `bug-3674` `bug-3676` `bug-3681` `bug-3696` `bug-3697` `bug-3698` `bug-3717` `bug-3727` `bug-3728` `bug-3729` `bug-3730` `bug-3731` `bug-3732` `bug-3755` `bug-3756` `bu… |
-| `heavy-lock` | 4 | `bug-11555` `bug-11560` `bug-4267` `bug-4417` |
+| `heavy-lock` | 5 | `bug-11555` `bug-11560` `bug-12015` `bug-4267` `bug-4417` |
 | `heavybake` | 1 | `bug-3646` |
 | `hedge` | 3 | `bug-11059` `bug-11162` `bug-11199` |
 | `hedgehog` | 1 | `bug-2495` |
@@ -7592,7 +7626,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `helmetobject` | 1 | `bug-614` |
 | `helmets` | 3 | `bug-1543` `bug-2085` `bug-2761` |
 | `helper` | 1 | `bug-2255` |
-| `heredoc` | 65 | `bug-10266` `bug-10324` `bug-10522` `bug-10665` `bug-10732` `bug-10844` `bug-10881` `bug-10983` `bug-11013` `bug-11183` `bug-11245` `bug-11247` `bug-11253` `bug-11302` `bug-11390` `bug-11400` `bug-11532` `bug-11562` `bug-11632` `bug-11645` `bug-11672` `bug-11688` `bug-11770` `bug-11880` `bug-11899` `bug-11908` `bug-11971` `bug-11987` `bug-11995` `bug-1381` `bug-2081` `bug-3002` `bug-3279` `bug-32… |
+| `heredoc` | 66 | `bug-10266` `bug-10324` `bug-10522` `bug-10665` `bug-10732` `bug-10844` `bug-10881` `bug-10983` `bug-11013` `bug-11183` `bug-11245` `bug-11247` `bug-11253` `bug-11302` `bug-11390` `bug-11400` `bug-11532` `bug-11562` `bug-11632` `bug-11645` `bug-11672` `bug-11688` `bug-11770` `bug-11880` `bug-11899` `bug-11908` `bug-11971` `bug-11987` `bug-11995` `bug-12003` `bug-1381` `bug-2081` `bug-3002` `bug-3… |
 | `heredoc-mangling` | 1 | `bug-331` |
 | `hero-fit` | 1 | `bug-10621` |
 | `hero-prop` | 1 | `bug-3260` |
@@ -7667,7 +7701,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `hovercommand` | 1 | `bug-2764` |
 | `hrrtm` | 1 | `bug-095` |
 | `htr` | 1 | `bug-2675` |
-| `hud` | 132 | `bug-088` `bug-1001` `bug-10265` `bug-10292` `bug-10368` `bug-10369` `bug-10371` `bug-10375` `bug-10396` `bug-10473` `bug-10479` `bug-10496` `bug-10517` `bug-10519` `bug-10958` `bug-10987` `bug-10994` `bug-11067` `bug-11201` `bug-11229` `bug-11351` `bug-11404` `bug-11413` `bug-1147` `bug-11701` `bug-1185` `bug-1364` `bug-138` `bug-139` `bug-1402` `bug-1457` `bug-152` `bug-1522` `bug-1588` `bug-15… |
+| `hud` | 133 | `bug-088` `bug-1001` `bug-10265` `bug-10292` `bug-10368` `bug-10369` `bug-10371` `bug-10375` `bug-10396` `bug-10473` `bug-10479` `bug-10496` `bug-10517` `bug-10519` `bug-10958` `bug-10987` `bug-10994` `bug-11067` `bug-11201` `bug-11229` `bug-11351` `bug-11404` `bug-11413` `bug-1147` `bug-11701` `bug-1185` `bug-12001` `bug-1364` `bug-138` `bug-139` `bug-1402` `bug-1457` `bug-152` `bug-1522` `bug-1… |
 | `hud-declutter` | 2 | `bug-3542` `bug-3553` |
 | `hud-fade` | 10 | `bug-10369` `bug-1661` `bug-1668` `bug-1871` `bug-253` `bug-254` `bug-255` `bug-2555` `bug-2559` `bug-261` |
 | `hud-hint` | 1 | `bug-2720` |
@@ -8061,6 +8095,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `line-endings` | 14 | `bug-10742` `bug-11291` `bug-11785` `bug-11819` `bug-11933` `bug-1363` `bug-1600` `bug-2081` `bug-2399` `bug-2422` `bug-2453` `bug-3438` `bug-3819` `bug-3821` |
 | `line-layout` | 1 | `bug-293` |
 | `line-length` | 1 | `bug-10455` |
+| `line-of-fire` | 1 | `bug-11999` |
 | `linear-copy` | 1 | `bug-3067` |
 | `linecheck` | 1 | `bug-1269` |
 | `link` | 2 | `bug-10335` `bug-4135` |
@@ -8074,6 +8109,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `lintel` | 1 | `bug-11462` |
 | `linux` | 3 | `bug-10281` `bug-10308` `bug-10312` |
 | `lip-steps` | 1 | `bug-11187` |
+| `lipsync` | 3 | `bug-12005` `bug-12010` `bug-12011` |
 | `listen` | 2 | `bug-11702` `bug-1673` |
 | `listen-host` | 2 | `bug-2808` `bug-2816` |
 | `listen-only` | 1 | `bug-2460` |
@@ -8193,6 +8229,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `lowpass` | 1 | `bug-2444` |
 | `lru-steal` | 1 | `bug-780` |
 | `lstsq` | 1 | `bug-10664` |
+| `lsyn` | 1 | `bug-12010` |
 | `lt-pato` | 1 | `bug-1899` |
 | `lufs` | 1 | `bug-4269` |
 | `luger` | 2 | `bug-3656` `bug-3738` |
@@ -8442,7 +8479,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `metric` | 3 | `bug-3157` `bug-3158` `bug-3292` |
 | `metric-flaw` | 1 | `bug-1053` |
 | `mg` | 8 | `bug-10559` `bug-10570` `bug-11113` `bug-3688` `bug-3689` `bug-3690` `bug-3691` `bug-3692` |
-| `mg-nest` | 3 | `bug-11094` `bug-11170` `bug-11651` |
+| `mg-nest` | 5 | `bug-11094` `bug-11170` `bug-11651` `bug-12013` `bug-12016` |
 | `mg42` | 81 | `bug-091` `bug-1026` `bug-10307` `bug-10416` `bug-10462` `bug-10510` `bug-10608` `bug-10919` `bug-10920` `bug-10970` `bug-10978` `bug-11015` `bug-11024` `bug-11041` `bug-11070` `bug-11089` `bug-11090` `bug-11104` `bug-11107` `bug-11124` `bug-11152` `bug-11211` `bug-11216` `bug-11217` `bug-11283` `bug-11285` `bug-11292` `bug-11295` `bug-11318` `bug-11319` `bug-11329` `bug-11373` `bug-11467` `bug-1… |
 | `mg42_active` | 4 | `bug-1572` `bug-1580` `bug-1841` `bug-1951` |
 | `mg42init` | 1 | `bug-1845` |
@@ -8559,7 +8596,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `more-blood` | 1 | `bug-780` |
 | `morfuscript` | 1 | `bug-943` |
 | `morlang` | 8 | `bug-1069` `bug-1105` `bug-1690` `bug-1715` `bug-1717` `bug-1725` `bug-1830` `bug-1838` |
-| `morph` | 3 | `bug-1214` `bug-2641` `bug-3059` |
+| `morph` | 6 | `bug-12005` `bug-12010` `bug-12011` `bug-1214` `bug-2641` `bug-3059` |
 | `morpheus` | 8 | `bug-10515` `bug-11233` `bug-1497` `bug-2185` `bug-2335` `bug-2603` `bug-2608` `bug-402` |
 | `morpheus-switch-limit` | 1 | `bug-2762` |
 | `morpheus-syntax` | 1 | `bug-1751` |
@@ -9125,6 +9162,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `partially-fixed` | 1 | `bug-1477` |
 | `partially-verified` | 3 | `bug-1784` `bug-2558` `bug-4212` |
 | `particles` | 25 | `bug-10931` `bug-11061` `bug-11184` `bug-11196` `bug-11207` `bug-11228` `bug-11244` `bug-11281` `bug-11432` `bug-11433` `bug-11480` `bug-11518` `bug-11584` `bug-11668` `bug-11671` `bug-11703` `bug-11720` `bug-11721` `bug-11736` `bug-11756` `bug-1190` `bug-eap-fxangles` `bug-eap-fxhalfsize` `bug-eap-fxleafcull` `bug-eap-stockfx` |
+| `partisan` | 1 | `bug-11997` |
 | `partisans` | 1 | `bug-11962` |
 | `partly-fixed` | 1 | `bug-11367` |
 | `pass1-confirmed` | 14 | `bug-1477` `bug-1478` `bug-1479` `bug-1480` `bug-1481` `bug-1482` `bug-1483` `bug-1484` `bug-1485` `bug-1486` `bug-1487` `bug-1488` `bug-1489` `bug-1490` |
@@ -9135,7 +9173,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `patch` | 4 | `bug-10983` `bug-11291` `bug-11400` `bug-3022` |
 | `patch-anchor` | 1 | `bug-1421` |
 | `patch-border` | 2 | `bug-3007` `bug-3061` |
-| `patch-script` | 1 | `bug-3695` |
+| `patch-script` | 2 | `bug-12003` `bug-3695` |
 | `patch-tooling` | 2 | `bug-3002` `bug-3037` |
 | `path` | 12 | `bug-10263` `bug-10386` `bug-11423` `bug-11592` `bug-11603` `bug-11604` `bug-11605` `bug-11606` `bug-1905` `bug-3165` `bug-3218` `bug-eap-tankstuck` |
 | `path-bug` | 1 | `bug-2030` |
@@ -9273,7 +9311,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `plant` | 1 | `bug-2654` |
 | `plastic` | 1 | `bug-10319` |
 | `playback` | 2 | `bug-10330` `bug-10392` |
-| `player` | 12 | `bug-10484` `bug-10485` `bug-10659` `bug-11615` `bug-11894` `bug-2092` `bug-2247` `bug-2547` `bug-2609` `bug-2802` `bug-3042` `bug-3752` |
+| `player` | 13 | `bug-10484` `bug-10485` `bug-10659` `bug-11615` `bug-11894` `bug-12005` `bug-2092` `bug-2247` `bug-2547` `bug-2609` `bug-2802` `bug-3042` `bug-3752` |
 | `player-animation` | 1 | `bug-381` |
 | `player-array` | 6 | `bug-1023` `bug-121` `bug-1257` `bug-1267` `bug-1473` `bug-1479` |
 | `player-cap` | 1 | `bug-2729` |
@@ -9612,7 +9650,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `r_updateposeinternal` | 1 | `bug-gl2-invisible-friendly-actor` |
 | `r_uselod` | 1 | `bug-3483` |
 | `r_weaponznear` | 1 | `bug-10649` |
-| `race` | 39 | `bug-1001` `bug-10346` `bug-10478` `bug-10480` `bug-10569` `bug-10575` `bug-10827` `bug-10957` `bug-11279` `bug-11383` `bug-11560` `bug-11825` `bug-11836` `bug-11856` `bug-1293` `bug-1373` `bug-1458` `bug-1460` `bug-1461` `bug-1462` `bug-1469` `bug-1492` `bug-1498` `bug-1684` `bug-1706` `bug-1726` `bug-2124` `bug-2188` `bug-2804` `bug-2816` `bug-2940` `bug-2943` `bug-300` `bug-3688` `bug-4439` `b… |
+| `race` | 40 | `bug-1001` `bug-10346` `bug-10478` `bug-10480` `bug-10569` `bug-10575` `bug-10827` `bug-10957` `bug-11279` `bug-11383` `bug-11560` `bug-11825` `bug-11836` `bug-11856` `bug-12006` `bug-1293` `bug-1373` `bug-1458` `bug-1460` `bug-1461` `bug-1462` `bug-1469` `bug-1492` `bug-1498` `bug-1684` `bug-1706` `bug-1726` `bug-2124` `bug-2188` `bug-2804` `bug-2816` `bug-2940` `bug-2943` `bug-300` `bug-3688` `… |
 | `race-condition` | 9 | `bug-1270` `bug-133` `bug-1512` `bug-1516` `bug-1517` `bug-1808` `bug-1836` `bug-2305` `bug-2310` |
 | `rack` | 7 | `bug-10536` `bug-10538` `bug-10549` `bug-10755` `bug-10761` `bug-10772` `bug-10810` |
 | `radar` | 1 | `bug-2177` |
@@ -9639,7 +9677,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `ramp` | 6 | `bug-11187` `bug-11202` `bug-11428` `bug-2306` `bug-2477` `bug-2515` |
 | `ramsey` | 2 | `bug-1924` `bug-1949` |
 | `random` | 1 | `bug-3723` |
-| `random-alias` | 4 | `bug-2214` `bug-2240` `bug-2498` `bug-3492` |
+| `random-alias` | 5 | `bug-12017` `bug-2214` `bug-2240` `bug-2498` `bug-3492` |
 | `random-chatter` | 1 | `bug-1201` |
 | `random-jumping` | 1 | `bug-2889` |
 | `random-pool` | 1 | `bug-260` |
@@ -9781,7 +9819,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `rejected-fix` | 1 | `bug-2180` |
 | `relative-origin` | 1 | `bug-1470` |
 | `release` | 48 | `bug-10451` `bug-10472` `bug-10514` `bug-10745` `bug-10746` `bug-10747` `bug-10748` `bug-10749` `bug-10956` `bug-10959` `bug-11208` `bug-11263` `bug-11282` `bug-11370` `bug-11427` `bug-11455` `bug-11543` `bug-11777` `bug-11779` `bug-11781` `bug-11782` `bug-11943` `bug-11944` `bug-11945` `bug-1635` `bug-1805` `bug-2500` `bug-2579` `bug-2610` `bug-2952` `bug-3058` `bug-3072` `bug-3161` `bug-3193` `… |
-| `release-1.10.95` | 3 | `bug-11991` `bug-11992` `bug-11993` |
+| `release-1.10.95` | 5 | `bug-11991` `bug-11992` `bug-11993` `bug-12008` `bug-12009` |
 | `release-audit` | 2 | `bug-2017` `bug-2018` |
 | `release-blocker` | 2 | `bug-11112` `bug-3160` |
 | `release-blocking` | 1 | `bug-11239` |
@@ -10348,7 +10386,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `sfx-slider` | 1 | `bug-1556` |
 | `sfx-vs-originemitter` | 1 | `bug-2477` |
 | `sfx_t` | 1 | `bug-1163` |
-| `shader` | 82 | `bug-092` `bug-095` `bug-10321` `bug-10383` `bug-10436` `bug-10524` `bug-10529` `bug-10555` `bug-10665` `bug-10668` `bug-10677` `bug-10768` `bug-10769` `bug-10837` `bug-10841` `bug-10883` `bug-10984` `bug-11207` `bug-11240` `bug-11242` `bug-1130` `bug-11300` `bug-11334` `bug-11398` `bug-11548` `bug-11751` `bug-11753` `bug-11757` `bug-1191` `bug-1207` `bug-1242` `bug-1249` `bug-1424` `bug-143` `bu… |
+| `shader` | 83 | `bug-092` `bug-095` `bug-10321` `bug-10383` `bug-10436` `bug-10524` `bug-10529` `bug-10555` `bug-10665` `bug-10668` `bug-10677` `bug-10768` `bug-10769` `bug-10837` `bug-10841` `bug-10883` `bug-10984` `bug-11207` `bug-11240` `bug-11242` `bug-1130` `bug-11300` `bug-11334` `bug-11398` `bug-11548` `bug-11751` `bug-11753` `bug-11757` `bug-1191` `bug-12001` `bug-1207` `bug-1242` `bug-1249` `bug-1424` `… |
 | `shader-binding` | 1 | `bug-2085` |
 | `shader-clone` | 1 | `bug-11062` |
 | `shader-collapse` | 1 | `bug-11011` |
@@ -10524,7 +10562,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `skeletal` | 9 | `bug-10655` `bug-1184` `bug-1187` `bug-1209` `bug-1213` `bug-1214` `bug-1228` `bug-3488` `bug-gl2-invisible-live-enemies-prepass-pose` |
 | `skeletal-actor` | 2 | `bug-gl2-invisible-friendly-actor` `bug-gl2-invisible-friendly-actor-2nd` |
 | `skeleton` | 8 | `bug-11133` `bug-11206` `bug-11323` `bug-11922` `bug-2085` `bug-295` `bug-3228` `bug-3242` |
-| `skeletor` | 6 | `bug-11254` `bug-11255` `bug-11793` `bug-1803` `bug-2292` `bug-2481` |
+| `skeletor` | 8 | `bug-11254` `bug-11255` `bug-11793` `bug-12009` `bug-12014` `bug-1803` `bug-2292` `bug-2481` |
 | `skelmodel` | 1 | `bug-854` |
 | `skin` | 16 | `bug-11363` `bug-1308` `bug-1595` `bug-3208` `bug-3799` `bug-3915` `bug-3919` `bug-4131` `bug-666` `bug-683` `bug-715` `bug-755` `bug-759` `bug-787` `bug-801` `bug-803` |
 | `skin-cache` | 2 | `bug-3483` `bug-3491` |
@@ -10731,8 +10769,9 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `spritegridlighting` | 2 | `bug-10524` `bug-11551` |
 | `sprites` | 6 | `bug-11549` `bug-11572` `bug-1193` `bug-2242` `bug-2594` `bug-fx1025-1` |
 | `spritescale` | 1 | `bug-11545` |
+| `sqattack` | 1 | `bug-11998` |
 | `sqrt` | 1 | `bug-3383` |
-| `squad` | 19 | `bug-10523` `bug-10564` `bug-10850` `bug-11008` `bug-11043` `bug-11098` `bug-11198` `bug-11315` `bug-11316` `bug-11332` `bug-11333` `bug-11337` `bug-11339` `bug-11340` `bug-11866` `bug-1693` `bug-1815` `bug-4122` `bug-4123` |
+| `squad` | 26 | `bug-10523` `bug-10564` `bug-10850` `bug-11008` `bug-11043` `bug-11098` `bug-11198` `bug-11315` `bug-11316` `bug-11332` `bug-11333` `bug-11337` `bug-11339` `bug-11340` `bug-11866` `bug-11997` `bug-11998` `bug-11999` `bug-12000` `bug-12004` `bug-12006` `bug-12007` `bug-1693` `bug-1815` `bug-4122` `bug-4123` |
 | `squad-bonus` | 1 | `bug-1870` |
 | `squad-brain` | 2 | `bug-1105` `bug-3322` |
 | `squad-commands` | 5 | `bug-11236` `bug-11237` `bug-11874` `bug-11875` `bug-11876` |
@@ -10740,7 +10779,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `squad-objective` | 2 | `bug-11321` `bug-11609` |
 | `squad-pathfinding` | 1 | `bug-123` |
 | `squadcmd` | 7 | `bug-11236` `bug-11406` `bug-11407` `bug-11408` `bug-11622` `bug-11623` `bug-11780` |
-| `squadghost` | 5 | `bug-11874` `bug-11875` `bug-11876` `bug-11877` `bug-11878` |
+| `squadghost` | 6 | `bug-11874` `bug-11875` `bug-11876` `bug-11877` `bug-11878` `bug-12002` |
 | `squadmate` | 1 | `bug-gl2-invisible-friendly-actor` |
 | `squads` | 4 | `bug-11070` `bug-11104` `bug-11140` `bug-11222` |
 | `square` | 1 | `bug-138` |
@@ -10815,6 +10854,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `standoff` | 2 | `bug-2202` `bug-4276` |
 | `stars` | 1 | `bug-3027` |
 | `start-solid` | 1 | `bug-1882` |
+| `start-state` | 1 | `bug-12013` |
 | `start_server` | 2 | `bug-1261` `bug-2671` |
 | `start_server.cfg` | 1 | `bug-333` |
 | `startfiring` | 1 | `bug-1572` |
@@ -10953,7 +10993,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `sunflare` | 1 | `bug-1207` |
 | `sunrays` | 1 | `bug-1207` |
 | `super-messy` | 1 | `bug-796` |
-| `superseded` | 2 | `bug-2349` `bug-2726` |
+| `superseded` | 3 | `bug-12007` `bug-2349` `bug-2726` |
 | `superseded-fix` | 1 | `bug-1561` |
 | `supersedes-1608` | 1 | `bug-1620` |
 | `supersedes-1753` | 2 | `bug-1759` `bug-1760` |
@@ -11018,6 +11058,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `sync` | 5 | `bug-11961` `bug-3904` `bug-3905` `bug-3907` `bug-538` |
 | `syntax` | 1 | `bug-1913` |
 | `syntax-check` | 1 | `bug-3150` |
+| `sys.path` | 1 | `bug-12020` |
 | `sys_main` | 1 | `bug-1064` |
 | `systematic-debugging` | 1 | `bug-229` |
 | `systemic` | 4 | `bug-1461` `bug-1669` `bug-1679` `bug-1688` |
@@ -11126,7 +11167,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `terrain-shell` | 1 | `bug-2302` |
 | `tess-stream` | 1 | `bug-3483` |
 | `tessellation` | 1 | `bug-10728` |
-| `test` | 20 | `bug-10264` `bug-10322` `bug-10350` `bug-10478` `bug-11215` `bug-11426` `bug-11429` `bug-11436` `bug-11473` `bug-11535` `bug-11688` `bug-11693` `bug-11824` `bug-11828` `bug-11829` `bug-11870` `bug-11925` `bug-11984` `bug-3230` `bug-3384` |
+| `test` | 21 | `bug-10264` `bug-10322` `bug-10350` `bug-10478` `bug-11215` `bug-11426` `bug-11429` `bug-11436` `bug-11473` `bug-11535` `bug-11688` `bug-11693` `bug-11824` `bug-11828` `bug-11829` `bug-11870` `bug-11925` `bug-11984` `bug-12004` `bug-3230` `bug-3384` |
 | `test-1025` | 2 | `bug-4406` `bug-4407` |
 | `test-artifact` | 2 | `bug-11967` `bug-3902` |
 | `test-cfg` | 1 | `bug-2982` |
@@ -11137,7 +11178,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `test-driver` | 1 | `bug-3980` |
 | `test-environment` | 1 | `bug-3057` |
 | `test-flaw` | 1 | `bug-3860` |
-| `test-harness` | 37 | `bug-10466` `bug-10961` `bug-10964` `bug-11055` `bug-11056` `bug-11074` `bug-11233` `bug-11234` `bug-11240` `bug-11241` `bug-11251` `bug-11272` `bug-11290` `bug-1143` `bug-11475` `bug-11490` `bug-11533` `bug-11685` `bug-11687` `bug-11690` `bug-11707` `bug-11715` `bug-11719` `bug-11755` `bug-11759` `bug-11865` `bug-11939` `bug-11946` `bug-11967` `bug-11973` `bug-11989` `bug-11994` `bug-11996` `bug… |
+| `test-harness` | 38 | `bug-10466` `bug-10961` `bug-10964` `bug-11055` `bug-11056` `bug-11074` `bug-11233` `bug-11234` `bug-11240` `bug-11241` `bug-11251` `bug-11272` `bug-11290` `bug-1143` `bug-11475` `bug-11490` `bug-11533` `bug-11685` `bug-11687` `bug-11690` `bug-11707` `bug-11715` `bug-11719` `bug-11755` `bug-11759` `bug-11865` `bug-11939` `bug-11946` `bug-11967` `bug-11973` `bug-11989` `bug-11994` `bug-11996` `bug… |
 | `test-hook` | 2 | `bug-10525` `bug-10573` |
 | `test-infra` | 6 | `bug-10362` `bug-11639` `bug-3341` `bug-3342` `bug-3343` `bug-3345` |
 | `test-install` | 7 | `bug-11151` `bug-3169` `bug-3500` `bug-4267` `bug-4398` `bug-4400` `bug-4419` |
@@ -11249,7 +11290,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `tik-data-disabled` | 1 | `bug-616` |
 | `tik-parsing` | 1 | `bug-586` |
 | `tik-setsize` | 1 | `bug-942` |
-| `tiki` | 95 | `bug-020` `bug-072` `bug-10330` `bug-10439` `bug-10524` `bug-10536` `bug-10643` `bug-10645` `bug-10648` `bug-10655` `bug-10672` `bug-10802` `bug-11169` `bug-11228` `bug-11232` `bug-11245` `bug-11313` `bug-11546` `bug-11547` `bug-11550` `bug-11558` `bug-11595` `bug-11658` `bug-11764` `bug-11767` `bug-11771` `bug-11793` `bug-11794` `bug-1190` `bug-11963` `bug-1203` `bug-1216` `bug-1228` `bug-1244`… |
+| `tiki` | 97 | `bug-020` `bug-072` `bug-10330` `bug-10439` `bug-10524` `bug-10536` `bug-10643` `bug-10645` `bug-10648` `bug-10655` `bug-10672` `bug-10802` `bug-11169` `bug-11228` `bug-11232` `bug-11245` `bug-11313` `bug-11546` `bug-11547` `bug-11550` `bug-11558` `bug-11595` `bug-11658` `bug-11764` `bug-11767` `bug-11771` `bug-11793` `bug-11794` `bug-1190` `bug-11963` `bug-12014` `bug-12017` `bug-1203` `bug-1216… |
 | `tiki-frame-event` | 1 | `bug-1199` |
 | `tiki-includes` | 4 | `bug-2274` `bug-2275` `bug-2278` `bug-3196` |
 | `tiki-init-ordering` | 1 | `bug-2339` |
@@ -11414,6 +11455,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `tug-of-war` | 2 | `bug-2698` `bug-2704` |
 | `tuning` | 21 | `bug-10989` `bug-10990` `bug-1176` `bug-1200` `bug-1268` `bug-2230` `bug-2356` `bug-2384` `bug-2489` `bug-2510` `bug-2535` `bug-2999` `bug-3008` `bug-3177` `bug-3802` `bug-4016` `bug-747` `bug-817` `bug-828` `bug-863` `bug-blastreact-4` |
 | `tunnel` | 1 | `bug-11384` |
+| `turn` | 1 | `bug-12012` |
 | `turn-clips` | 2 | `bug-11636` `bug-11637` |
 | `turndone` | 1 | `bug-1368` |
 | `turret` | 64 | `bug-054` `bug-091` `bug-10416` `bug-10421` `bug-10510` `bug-1053` `bug-10570` `bug-10919` `bug-11041` `bug-11112` `bug-11152` `bug-11153` `bug-11216` `bug-11283` `bug-11285` `bug-11294` `bug-11295` `bug-11312` `bug-11467` `bug-11469` `bug-1208` `bug-1255` `bug-1258` `bug-1265` `bug-1435` `bug-1481` `bug-1552` `bug-1553` `bug-1569` `bug-1570` `bug-1841` `bug-1843` `bug-1850` `bug-1851` `bug-1920`… |
@@ -11763,7 +11805,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `viewmodel` | 89 | `bug-10336` `bug-105` `bug-106` `bug-10649` `bug-107` `bug-10706` `bug-10721` `bug-10722` `bug-10984` `bug-11153` `bug-11300` `bug-11304` `bug-1140` `bug-1144` `bug-11815` `bug-168` `bug-1888` `bug-1901` `bug-1983` `bug-1984` `bug-1985` `bug-1999` `bug-2003` `bug-2005` `bug-2007` `bug-2010` `bug-2012` `bug-2014` `bug-2016` `bug-2048` `bug-2049` `bug-2066` `bug-2067` `bug-2069` `bug-2142` `bug-245… |
 | `viewmodel-desync` | 1 | `bug-1706` |
 | `viewmodelanim` | 4 | `bug-072` `bug-074` `bug-3755` `bug-3825` |
-| `viewpos` | 6 | `bug-1710` `bug-1752` `bug-1784` `bug-1787` `bug-1859` `bug-895` |
+| `viewpos` | 7 | `bug-12008` `bug-1710` `bug-1752` `bug-1784` `bug-1787` `bug-1859` `bug-895` |
 | `vignette` | 8 | `bug-1290` `bug-2294` `bug-2466` `bug-2468` `bug-3049` `bug-gl2-dbnofx` `bug-gl2-suppressfx` `bug-lowhealth-scene-dependent` |
 | `vignette-budget` | 1 | `bug-2253` |
 | `vignettes` | 2 | `bug-2214` `bug-2235` |
@@ -11783,7 +11825,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `vm_anim` | 2 | `bug-074` `bug-168` |
 | `vm_offset` | 1 | `bug-3226` |
 | `vo` | 17 | `bug-10411` `bug-1201` `bug-1202` `bug-1203` `bug-1288` `bug-1302` `bug-1475` `bug-1496` `bug-2297` `bug-2307` `bug-2316` `bug-2321` `bug-2324` `bug-2342` `bug-2344` `bug-3385` `bug-600` |
-| `voice` | 9 | `bug-11073` `bug-11092` `bug-11101` `bug-11106` `bug-11113` `bug-11127` `bug-11861` `bug-11913` `bug-11928` |
+| `voice` | 10 | `bug-11073` `bug-11092` `bug-11101` `bug-11106` `bug-11113` `bug-11127` `bug-11861` `bug-11913` `bug-11928` `bug-12005` |
 | `voice-spam` | 1 | `bug-1808` |
 | `voice-wheel` | 1 | `bug-2176` |
 | `voicebank` | 3 | `bug-2434` `bug-2474` `bug-2511` |
@@ -12003,7 +12045,7 @@ The single addition `buglog.json` most needs and does not have: **file -> ordere
 | `workflow-verified` | 3 | `bug-1368` `bug-1369` `bug-1377` |
 | `working-tree` | 3 | `bug-10451` `bug-10472` `bug-11626` |
 | `workparty` | 2 | `bug-2265` `bug-2284` |
-| `worktree` | 8 | `bug-10702` `bug-10780` `bug-10815` `bug-10817` `bug-10918` `bug-4147` `bug-4148` `bug-4191` |
+| `worktree` | 9 | `bug-10702` `bug-10780` `bug-10815` `bug-10817` `bug-10918` `bug-12020` `bug-4147` `bug-4148` `bug-4191` |
 | `world` | 1 | `bug-10272` |
 | `world-clip` | 1 | `bug-4397` |
 | `world-geometry` | 2 | `bug-11900` `bug-1396` |

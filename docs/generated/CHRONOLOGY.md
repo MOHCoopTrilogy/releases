@@ -13,8 +13,8 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `main` |
-| HEAD | `1db8455d 2026-12-01 v1.10.95 release prep: renderer_opengl2 c7421ca3 (post94-eng 4c0b68dc) in gfx_flip_gate.json, absence gate PASS stamp for converter 1.10.95.1 (paks H:\hzm_work\rel1095\verify\paks), HISTORY line (built + smoked, not published)` |
-| commits | 1,946 |
+| HEAD | `7a0143fb 2026-12-02 FL FIDELITY FX3b: post95 look check - dirt / grass plume impacts held back (listed deviation), the point-blank crate square traced to the muzzle-flash light, not discfx; FEATURES: shrapnel and squad attack merged (unverified, not deployed)` |
+| commits | 1,974 |
 | remotes | origin https://github.com/MOHCoopTrilogy/releases.git |
 | **uncommitted** | **5216 modified, 2229 untracked** |
 | unstaged diff | 5210 files changed, 20378 insertions(+), 1492411 deletions(-) |
@@ -25,7 +25,7 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 | month | commits |
 |---|---:|
-| 2026-12 | 20 |
+| 2026-12 | 48 |
 | 2026-11 | 1174 |
 | 2026-10 | 421 |
 | 2026-09 | 120 |
@@ -34,11 +34,39 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1946)
+### Commits since 2026-01-01 (1974)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `7a0143fb` | 2026-12-02 | joncurry94-tech | FL FIDELITY FX3b: post95 look check - dirt / grass plume impacts held back (listed deviation), the point-blank crate square trace… |
+| `772589c2` | 2026-12-02 | joncurry94-tech | EA FIDELITY U3: the AI-vs-AI damage halving on Their Dying Breath removed (user 2026-12-02 "Remove it"), allies at full damage =… |
+| `09ef9bb5` | 2026-12-02 | joncurry94-tech | HZMCONV_VERSION 1.10.96.1 (post-1.10.95 integration: flbulk / flgroups class machines + MG crews + groups, disc lip-sync, discfx… |
+| `6f2bfdad` | 2026-12-02 | joncurry94-tech | flnativefx: hold back the SmallPlume_A / _B bullet impacts (dirt / grass) - opaque near-black dirt-clod sprites, 42-57 from one p… |
+| `a5ed1954` | 2026-12-02 | joncurry94-tech | Merge lipsync (post-1.10.95 integration) |
+| `2b142ad7` | 2026-12-02 | joncurry94-tech | Merge flgroups (post-1.10.95 integration) |
+| `d7c4f554` | 2026-12-02 | joncurry94-tech | Merge discfx (post-1.10.95 integration) |
+| `2fc609ef` | 2026-12-02 | joncurry94-tech | Merge ealeft (post-1.10.95 integration) |
+| `ba70256e` | 2026-12-02 | joncurry94-tech | Merge squadatk (post-1.10.95 integration) |
+| `e33cadb8` | 2026-12-02 | joncurry94-tech | Merge shrapnel-root (post-1.10.95 integration) |
+| `06aaf65c` | 2026-12-02 | joncurry94-tech | manifest 1.10.95 |
+| `552d17f7` | 2026-12-01 | joncurry94-tech | HISTORY v1.10.95: crate pocket snag retracted (harness + auto cover, bug-12008), anim cache tours clean (bug-12009) |
+| `c35ad48c` | 2026-12-01 | joncurry94-tech | FEATURES: the attack order's target hold is off by default (A/B) |
+| `004989d5` | 2026-12-01 | joncurry94-tech | squadatk docs + asset tools: FEATURES entry (attack badge, attack-order fixes, Dying Breath ally aim, order shouts + lips), EA FI… |
+| `8637e28b` | 2026-12-01 | joncurry94-tech | lipsync: FIDELITY LS9 (run-time proof of the LSYN link on the emulator, in-game on/off close-up), test harness + audit patch kept… |
+| `a664997b` | 2026-12-01 | joncurry94-tech | FL FIDELITY AN28-AN32 (MG-nest crew machines, balcony hit machine + landing event 133, hit variants by pose state, Talk_Generic n… |
+| `4717f68e` | 2026-12-01 | joncurry94-tech | docgen: regenerate for v1.10.95 |
 | `1db8455d` | 2026-12-01 | joncurry94-tech | v1.10.95 release prep: renderer_opengl2 c7421ca3 (post94-eng 4c0b68dc) in gfx_flip_gate.json, absence gate PASS stamp for convert… |
+| `67385015` | 2026-12-01 | joncurry94-tech | Frontline converter (lipsync): the disc characters' own lip-sync - LSYN bank blocks -> class-1010 streams as fll<id>.skc on nativ… |
+| `a16ec551` | 2026-12-01 | joncurry94-tech | Frontline converter (flgroups): MG-nest crew + balcony hit machine clips in the FSM table, FSM clip lengths (fl_fsm_t), hit varia… |
+| `3c383508` | 2026-12-01 | joncurry94-tech | EA FIDELITY: ealeft round (EL1-EL8: injured turns / throw, crouch reload, melee lift, cover operators, hand sounds, casings, ceme… |
+| `79f96e92` | 2026-12-01 | joncurry94-tech | FL FIDELITY AN24-AN27 (class machines, balcony grids, hit after-effects, the not-converted list); flbulk clip tables, transpiler… |
+| `452b5cca` | 2026-12-01 | joncurry94-tech | EA converter (ealeft): random cover members <what>01..0N (alias search), stand peeks keep ea_cv_, hand aliases keep their maps li… |
+| `a0937d56` | 2026-12-01 | joncurry94-tech | FIDELITY (discfx): FL FX2 -> FX3 native effects + per-material impacts decoded and wired; EA FX1 impacts per collision type; in-g… |
+| `568b9bd5` | 2026-12-01 | joncurry94-tech | FEATURES: shrapnel - vehicles only ping |
+| `06a1b924` | 2026-12-01 | joncurry94-tech | EA converter (ealeft): player hand sounds, shell casings, injured turns / throw, crouch reloads, melee lift, cover operators |
+| `d8e2df78` | 2026-12-01 | joncurry94-tech | Disc converters (discfx): the disc's own native effects - FL blasts / per-material bullet impacts / muzzle puff, EA impacts per c… |
+| `a95a6d5c` | 2026-12-01 | joncurry94-tech | Frontline converter (flbulk): disc class animation machines (FSM clips per placed class), balcony grids 14123-14125, throw turns… |
+| `add19503` | 2026-12-01 | joncurry94-tech | docs: blast shrapnel recorded STAGED in FEATURES (composure + slide records moved verbatim to the archive for budget); coop_shrap… |
 | `1a67d772` | 2026-12-01 | joncurry94-tech | HZMCONV_VERSION 1.10.95.1 (v1.10.95: disc gun reload sounds on the reload frames, EA NPC fire layers, Anchor & Anvil crate pocket… |
 | `1b37cf58` | 2026-12-01 | joncurry94-tech | Frontline converter + FIDELITY (flgaps): balcony death clips (death_balcony_intro / loop / outtro, fl_balcd), pistol dive set 223… |
 | `f7c2e887` | 2026-12-01 | joncurry94-tech | EA converter (eagaps): the original's animation sound events, Audio.ubr FalloffType, per-record chance |
@@ -1990,8 +2018,8 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 | | |
 |---|---|
 | branch | `hotfix-1.10.53` |
-| HEAD | `4e6ec437d 2026-12-01 v1.10.95 version + What's New card (living fire, fire char, grenade throw finish, reload restart guard + P38, badplace crash fix, disc moves / deaths / cover, disc reload sounds, Anchor & Anvil crate pocket, disc re-convert); call-site guard: ea_cover.scr enterplay only calls fl_animeng.scr::flstop on sv_hzmFlStop 1 (bug-11943 pattern), so an older game.dll never compiles that file` |
-| commits | 3,267 |
+| HEAD | `bef600249 2026-12-02 Their Dying Breath: no AI-vs-AI damage halving any more (user 2026-12-02 "Remove it": the partisans' aim is fixed by coop_eaAllyAim, so allies deal full damage as on the disc; EA FIDELITY U3). Sealed Orders' x0.5 / x0.3 and aihandler.scr's opt-in unchanged` |
+| commits | 3,280 |
 | remotes | org https://github.com/MOHCoopTrilogy/hzm-mohaa-coop-mod.git, origin https://github.com/HaZardModding/hzm-mohaa-coop-mod |
 | **uncommitted** | **0 modified, 0 untracked** |
 
@@ -1999,7 +2027,7 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 | month | commits |
 |---|---:|
-| 2026-12 | 6 |
+| 2026-12 | 19 |
 | 2026-11 | 827 |
 | 2026-10 | 727 |
 | 2026-09 | 116 |
@@ -2043,10 +2071,23 @@ Three separate repositories. The mod and the engine are **nested repos with thei
 
 </details>
 
-### Commits since 2026-01-01 (1918)
+### Commits since 2026-01-01 (1931)
 
 | sha | date | author | subject |
 |---|---|---|---|
+| `bef600249` | 2026-12-02 | joncurry94 | Their Dying Breath: no AI-vs-AI damage halving any more (user 2026-12-02 "Remove it": the partisans' aim is fixed by coop_eaAllyA… |
+| `ebc535419` | 2026-12-02 | joncurry94 | Merge lipsync-mod into hotfix-1.10.53 (post-1.10.95 integration) |
+| `749c715f0` | 2026-12-02 | joncurry94 | Merge flgroups-mod into hotfix-1.10.53 (post-1.10.95 integration) |
+| `9940faec3` | 2026-12-02 | joncurry94 | Merge ealeft-mod into hotfix-1.10.53 (post-1.10.95 integration) |
+| `52a707dd7` | 2026-12-02 | joncurry94 | Merge squadatk-mod into hotfix-1.10.53 (post-1.10.95 integration) |
+| `a5b7eb682` | 2026-12-02 | joncurry94 | Merge shrapnel-mod into hotfix-1.10.53 (post-1.10.95 integration) |
+| `be231c0dd` | 2026-12-01 | joncurry94 | squadatk: squad ATTACK fixes, Dying Breath ally aim, the user's order shouts + mouth movement - maps/coop_ea_1_11.scr ea_arch_app… |
+| `678e7e987` | 2026-12-01 | joncurry94 | FL disc groups (flgroups): MG gunner asks his family again after a NIL (no stock loop for good), turn-repeat guard for any man wh… |
+| `be85df8fb` | 2026-12-01 | joncurry94 | FL lip-sync: coop_fl_lip.scr says each disc line's own mouth clip in the speaker's say slot with his line (cues, interrogation of… |
+| `b7e722a98` | 2026-12-01 | joncurry94 | FL disc groups (flgroups): the Sealed Orders MG-nest crew's own machines (b1 999 lead / 1102 gunner / 1196 feeder, event-driven:… |
+| `011bcde75` | 2026-12-01 | joncurry94 | Their Dying Breath hooks (ealeft): injured turns / throw, crouched reload, melee lift, rifle cover shot gap, disc hand sounds |
+| `ebec4a691` | 2026-12-01 | joncurry94 | FL class animation machines (anim/fl_fsm.scr generated from the disc behaviour scripts): SoldierB / C, balcony idle / alert / cur… |
+| `960f14564` | 2026-12-01 | joncurry94 | coop_defaults.cfg: seed coop_shrapnel 1 (blast fragments, engine-only; an older game.dll ignores it) |
 | `4e6ec437d` | 2026-12-01 | joncurry94 | v1.10.95 version + What's New card (living fire, fire char, grenade throw finish, reload restart guard + P38, badplace crash fix,… |
 | `df79a6274` | 2026-12-01 | joncurry94 | FL disc soldiers (flgaps): balcony men fall with the disc's state-957 clips and scream (bark event 9), pistol dive back (2234-223… |
 | `f180b7033` | 2026-12-01 | joncurry94 | Disc soldiers (animgaps-14): FL deaths by the disc's own damage type per gun (XBE-traced bullet / projectile T tables, L084f clas… |
