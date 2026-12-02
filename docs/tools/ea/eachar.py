@@ -895,6 +895,13 @@ def build(stream, level, mohaa_base, files, lines, log=print):
             # engine's stop envelope (anim/idle.scr / runto_inopen.scr through coop_flstop)
             for _w, (_d, _t) in sorted(eaanimconv.COVER3_MOVE.get(level, {}).items()):
                 lines.append('\tlevel.ea_cv3d["%s"] = %.1f\n\tlevel.ea_cv3t["%s"] = %.3f' % (_w, _d * 0.52, _w, _t))
+            # [ealeft] the melee blow time on the chained lift + swing (anim/attack.scr), the injured turns' lengths
+            # (coop_mod/eatactic.scr turns: the engine turns him over the clip)
+            if eaanimconv.MELEE_LIFT_S > 0:
+                lines.append('\tlevel.ea_meleet = %.3f' % (eaanimconv.MELEE_LIFT_S + 0.38))
+            for _w, _hx in sorted(eaanimconv.TURNS_INJ.items()):
+                if int(_hx, 16) in eaanimconv.LAST_BANK_CLIPS:
+                    lines.append('\tlevel.ea_turnit["%s"] = %.3f' % (_w, eaanimconv.LAST_BANK_CLIPS[int(_hx, 16)]))
         except Exception as e:     # never fail the conversion: the characters keep the stock animations only
             log("eachar: animations skipped (%s)" % e)
     if JAW_NAME in bidx:
