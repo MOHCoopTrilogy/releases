@@ -839,6 +839,30 @@ def _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, vep, log):
             log("vehicle engine", ve["name"], kind, "slot", slot, "stream", live[slot], f"{flaudio.wav_seconds(dst):.1f} s")
 
 
+def _lip_alias(level, bank, stream):
+    """[lipsync] the lip clip alias (fll<id>) of a bank sample, or None: flchar.build read every LSYN block of the
+    level's banks and made the clips the level's emt has (flchar.LIP_INFO)"""
+    try:
+        import flchar
+        li = flchar.LIP_INFO.get(level)
+    except Exception:
+        return None
+    if not li:
+        return None
+    lid = li["banks"].get(bank.lower(), {}).get(stream)
+    ci = li["clips"].get(lid) if lid is not None else None
+    return ci[0] if ci else None
+
+
+def _lip_on(level):
+    """[lipsync] the level has lip clips: every bark variant then gets a name of its own, with or without a clip"""
+    try:
+        import flchar
+        return bool(flchar.LIP_INFO.get(level))
+    except Exception:
+        return False
+
+
 def _oneshots(disc, L, level, X, vgm, files, lines, ali, tmp, d, osp, log):
     """[flfix2 round 20] LoadOneShotSound areas (entering one loads bank 11LOAD<n>, n = record word 14 = the class's
     attr 2): the bank's clips are the area's AI combat barks and pain sounds, both sides. Which clip is which situation
@@ -898,6 +922,14 @@ def _oneshots(disc, L, level, X, vgm, files, lines, ali, tmp, d, osp, log):
                 # 2048-entry sound index table (later sounds - the scripted disc lines - played silent); now a clip takes
                 # its index when it is first played
                 ali.append(f'alias {pre}{bank}_{key}{j} {rel} soundparms 1.0 0.1 1.0 0.05 {dist_} dialog loaded maps "coop_fl"')
+                # [lipsync] the same clip under a name of its own (a trailing letter: playsound X1 would also draw X10..19)
+                # with its mouth animation, so the script can pick the variant itself and say its lip clip with it
+                lip_ = _lip_alias(level, osp["bank"].format(n=bank), k)
+                if _lip_on(level):      # every variant (a sample with no LSYN moves no mouth, as on the disc)
+                    ali.append(f'alias {pre}{bank}_{key}_v{j}x {rel} soundparms 1.0 0.1 1.0 0.05 {dist_} dialog loaded maps "coop_fl"')
+                    lines.append(f'\tlevel.fl_os_v[{bank}]["{key}"][{j}] = "{pre}{bank}_{key}_v{j}x"')
+                    if lip_:
+                        lines.append(f'\tlevel.fl_os_lip[{bank}]["{key}"][{j}] = "{lip_}"')
             if j:
                 nb += j
                 lines.append(f'\tlevel.fl_os_alias[{bank}]["{key}"] = "{pre}{bank}_{key}"')
@@ -1158,6 +1190,9 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         lines.append(f'\tlevel.fl_cue_sub["{key}"] = {scr_str(sub)}')
         lines.append(f'\tlevel.fl_cue_who["{key}"] = {scr_str(spk)}')
         lines.append(f'\tlevel.fl_cue_len["{key}"] = {flaudio.wav_seconds(path):.2f}')
+        lip_ = _lip_alias(level, sp["dialogue_bank"], sp["cues"][key])
+        if lip_:            # [lipsync] the line's own mouth animation (its sample's LSYN block -> fllip clip)
+            lines.append(f'\tlevel.fl_cue_lip["{key}"] = "{lip_}"')
     # ---- [flfix2 round 17] ambience beds + fire loops (TRACE_ambience.md) ----
     amb = sp.get("ambience")
     if amb:

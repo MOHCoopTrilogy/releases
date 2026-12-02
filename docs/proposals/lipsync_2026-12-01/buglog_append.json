@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bug-LIPSYNC-1",
+    "timestamp": "2026-12-01T21:00:00-06:00",
+    "error_message": "user: the Frontline disc characters' own dialogue mouth animation is missing in Sealed Orders / Anchor & Anvil (heads keep the base shape; class-1010 streams 'not converted', what picks each stream not decoded)",
+    "file": "docs/tools/frontline/fllip.py, flchar.py, flpack.py; hzm-mohaa-coop-mod maps/coop_fl_lip.scr, coop_fl_1_1.scr, coop_fl_1_3.scr",
+    "root_cause": "the line -> stream link lives in the bank sample header: an 'LSYN' user block (u32 size 12, u32 animation id) handed to XBE 0x7fcb0 when the sample starts -> 0x66240 pending lip id on the PLAYSOUND caller -> the character's morph player (char+0x37e0). Stream = no-SKEL eMotion clip, pose entries slot = e & 0x3f, weight = (e >> 6)/512 - 0.5 (0x37ab0), lerped at 15/s. MOHAA already has vertex morphs (skd numMorphTargets, skc channels named after the targets, stock heads head1-8.skd), but only on a tik's second+ skelmodel (RB_SkelMesh mesh > 0)",
+    "fix": "converter: fllip reads every LSYN of the level's ScrBnk / Load banks and writes fll<id>.skc (disc poses at 15/s, channels flm01..flm10/12, looped + 0.4 s closed tail) + fl_lip.tik include; flchar puts the head in its own chr_<h>_head.skd with the mouth targets as native morphs (deltas re-posed exactly, offset = delta / (w0 x 1000)); flpack writes level.fl_cue_lip / fl_os_v / fl_os_lip. Mod: coop_fl_lip.scr says the clip in the speaker's say slot in the frame his line starts and stops it at the clip's end with fllip_rest; barks pick their variant in script so the clip matches. No engine change. coop_flLip 0 = off",
+    "tags": ["frontline", "lipsync", "morph", "LSYN", "flchar", "converter", "disc"],
+    "related_bugs": ["bug-11254", "bug-11255", "bug-1214"],
+    "occurrences": 1,
+    "last_seen": "2026-12-01T21:00:00-06:00"
+  },
+  {
+    "id": "bug-LIPSYNC-2",
+    "timestamp": "2026-12-01T21:20:00-06:00",
+    "error_message": "exact audit credited the whole head .dmf (UHM1_1.dmf, 1.64 MB) as C although only the base shape + head shapes reached the game (the 37 morph targets were one row)",
+    "file": "H:/hzm_work/lipsync/audit/fl_audit.py (private audit copy; port to decodeaudit/exact)",
+    "root_cause": "dmf.character rows are per file and C on any member read; the morph targets were not separable",
+    "fix": "uhm_split: base / each target's position, uv and palette blocks as its own unit - mouth targets C when the converted head .skd declares flmNN, head shapes C when a placed definition uses them (else NA), the empty target NA, eyes / brows / expressions D; class-1010 lip clips walked (no SKEL) and credited from the trace (fllip.lip_frames), NA when no LSYN of the level names them",
+    "tags": ["audit", "frontline", "dmf", "morph", "lipsync"],
+    "related_bugs": ["bug-LIPSYNC-1"],
+    "occurrences": 1,
+    "last_seen": "2026-12-01T21:20:00-06:00"
+  }
+]

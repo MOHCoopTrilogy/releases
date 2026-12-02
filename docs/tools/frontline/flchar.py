@@ -56,6 +56,13 @@ EULER_ORDER = "yzx"
 # second int (0-11) is not an expression at rest (most Germans would scream: 10 -> 26). User approved 2026-11-15
 # (MORPH_headshape_all20_v1).
 HEAD_SHAPES = True
+# [lipsync 2026-12-01] the disc's own lip-sync (fllip.py): the head goes in its own .skd carrying the mouth morph
+# targets the level's lip streams drive (head targets 1-10, 12), and every character tik includes the level's lip clips.
+# LIP_TARGETS is set by build() from the level's streams; empty = no morphs (the head stays in the body .skd as before)
+LIP = True
+LIP_TARGETS = []
+from fllip import CHAN, MORPH_UNIT  # noqa: E402
+LIP_INFO = {}              # level -> {lip animation id: (alias, seconds)} (flpack writes the line -> clip tables)
 
 # the character definitions whose own models have passed the client sheet QA (front, side, back, face, run, fire,
 # crouch, no breaks). Every other Frontline character keeps the stock model in game until the user approves its sheet.
@@ -496,9 +503,11 @@ def _subdivide(V, N, W, uv, tris, k):
     return V2, N2, W2, uv2, T2
 
 
-def _weld(V, N, W, uv, tris):
-    """the strips repeat every shared vertex: weld equal position + uv + weights, so smoothing sees one surface"""
-    key, remap, V2, N2, W2, uv2 = {}, [], [], [], [], []
+def _weld(V, N, W, uv, tris, M=None):
+    """the strips repeat every shared vertex: weld equal position + uv + weights, so smoothing sees one surface.
+    M (lipsync): per-vertex morph deltas, carried with the vertex (a strip repeat is the same disc vertex, same deltas);
+    when given, the welded M is returned as a sixth value"""
+    key, remap, V2, N2, W2, uv2, M2 = {}, [], [], [], [], [], []
     for i in range(len(V)):
         kk = (tuple(round(c, 3) for c in V[i]), round(uv[i][0], 5), round(uv[i][1], 5),
               tuple((bn, round(w, 3)) for bn, w in W[i]))
@@ -508,12 +517,16 @@ def _weld(V, N, W, uv, tris):
             N2.append(N[i])
             W2.append(W[i])
             uv2.append(uv[i])
+            if M is not None:
+                M2.append(M[i])
         else:
             j = key[kk]
             N2[j] = _add(N2[j], N[i])
         remap.append(key[kk])
     N2 = [_norm(n) for n in N2]
     T2 = [tuple(remap[x] for x in t) for t in tris]
+    if M is not None:
+        return V2, N2, W2, uv2, [t for t in T2 if len(set(t)) == 3], M2
     return V2, N2, W2, uv2, [t for t in T2 if len(set(t)) == 3]
 
 
@@ -532,6 +545,12 @@ def character_surfaces(defn, files, tpk, L=None):
             k = 28 + defn["ints"][0]
             if k < len(d["meshes"]) and d["meshes"][k]["kind"] == 259:
                 shape = [p for _pal, P, _U in d["meshes"][k]["batches"] for p in P]
+        # [lipsync] the mouth targets' deltas (dmf mesh k = head target k, vertex for vertex with the base head)
+        lipd = {}
+        if fname == defn["head"]:
+            for k in LIP_TARGETS:
+                if k < len(d["meshes"]) and d["meshes"][k]["kind"] == 259:
+                    lipd[k] = [p for _pal, P, _U in d["meshes"][k]["batches"] for p in P]
         for mi, me in enumerate(d["meshes"]):
             if me["kind"] == 259:          # morph targets: only the definition's head shape is applied (HEAD_SHAPES)
                 continue
@@ -541,6 +560,7 @@ def character_surfaces(defn, files, tpk, L=None):
                 # pack carries): not drawn - an untextured surface would show the engine's default shader
                 continue
             V, N, W, UV, T = [], [], [], [], []
+            MV = [] if (lipd and me["kind"] == 167) else None
             vi = 0
             for pal, P, U in me["batches"]:
                 base = len(V)
@@ -548,10 +568,13 @@ def character_surfaces(defn, files, tpk, L=None):
                     p0 = p
                     if shape is not None and me["kind"] == 167 and vi < len(shape):
                         p = tuple(p[c] + shape[vi][c] for c in range(3)) + tuple(p[3:6])
-                    vi += 1
                     a, b, w = d["wts"][pal[min(int(round(u[2] / 3.0)), len(pal) - 1)]]
                     w = max(0.0, min(1.0, w / 4096.0))
                     J, R = B[d["names"][a]]
+                    if MV is not None:          # the delta in disc model space (bone A's bind rotation, as the vertex)
+                        MV.append({k: _mv(R, dl[vi][:3]) for k, dl in lipd.items()
+                                   if vi < len(dl) and max(abs(c) for c in dl[vi][:3]) > 1e-6})
+                    vi += 1
                     V.append(_add(_mv(R, p[:3]), J))
                     if me["kind"] == 167:
                         head_pairs.append((_add(_mv(R, p0[:3]), J), V[-1]))
@@ -560,7 +583,7 @@ def character_surfaces(defn, files, tpk, L=None):
                     W.append([(d["names"][a], w)] + ([(d["names"][b], 1.0 - w)] if w < 1.0 else []))
                     UV.append((u[0], u[1]))
                 T += [(base + x, base + y, base + z) for x, y, z in strip_tris([tuple(p[:3]) for p in P])]
-            out.append((V, N, W, UV, T, tn, fname == defn["body"] and mi == 0))
+            out.append((V, N, W, UV, T, tn, fname == defn["body"] and mi == 0) + ((MV,) if MV is not None else ()))
     if defn.get("hat") and L is not None and "head" in skl["attach"]:
         bi, A, At = skl["attach"]["head"]
         J, R = B[skl["names"][bi]]
@@ -644,14 +667,21 @@ def posed(surfs, B, pose):
     """the surfaces re-posed onto the stock skeleton, MOHAA model space cm, weights on Bip01 bones"""
     T, s = repose(B, pose)
     out = []
-    for V, N, W, uv, tris, tex, smooth in surfs:
-        V2, N2, W2 = [], [], []
-        for x0, n0, wl in zip(V, N, W):
+    for surf in surfs:
+        V, N, W, uv, tris, tex, smooth = surf[:7]
+        M = surf[7] if len(surf) > 7 else None      # [lipsync] per-vertex morph deltas (disc model space)
+        V2, N2, W2, M2 = [], [], [], []
+        for i, (x0, n0, wl) in enumerate(zip(V, N, W)):
             x, n = to_moh(x0, s), (n0[1], -n0[0], n0[2])
             acc, nacc, tw, merged = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 0.0, {}
+            xm = {k: to_moh(_add(x0, dm), s) for k, dm in M[i].items()} if M is not None else {}
+            dacc = {k: (0.0, 0.0, 0.0) for k in xm}
             for bn, w in wl:
                 t = T.get(bn) or T["Hip"]
-                acc = _add(acc, _mul(_xf(t, x), w))
+                px = _xf(t, x)
+                acc = _add(acc, _mul(px, w))
+                for k, x1 in xm.items():        # the same re-pose of the displaced point: exact, the map is affine
+                    dacc[k] = _add(dacc[k], _mul(_sub(_xf(t, x1), px), w))
                 nacc = _add(nacc, _mul(_mv(t[2], n), w))
                 tw += w
                 bip = FL_TO_BIP.get(bn, "Bip01 Pelvis")
@@ -660,21 +690,30 @@ def posed(surfs, B, pose):
             V2.append(_mul(acc, 1.0 / tw))
             N2.append(_norm(nacc))
             W2.append(sorted(((bn, w / tw) for bn, w in merged.items()), key=lambda q: -q[1]))
-        out.append((V2, N2, W2, uv, tris, tex, smooth))
+            if M is not None:
+                M2.append({k: _mul(v, 1.0 / tw) for k, v in dacc.items()})
+        out.append((V2, N2, W2, uv, tris, tex, smooth) + ((M2,) if M is not None else ()))
     return out, s
 
 
-def skd(label, surfs, bone_block, nbones, bidx, smooth=SMOOTH):
-    """SKD v5 bytes and [(surface, texture)]"""
+def skd(label, surfs, bone_block, nbones, bidx, smooth=SMOOTH, targets=()):
+    """SKD v5 bytes and [(surface, texture)]. targets (lipsync): the head morph targets k this .skd declares (named
+    fllip.CHAN); a surface with per-vertex deltas (8th field) writes them as the vertex's morph pairs"""
     J = {nm: (p, _axes(*a)) for nm, (p, a) in POSE.items()}
+    tix = {k: i for i, k in enumerate(targets)}
     blobs, names = [], []
-    for k, (V, N, W, uv, tris, tex, sm) in enumerate(surfs):
+    for k, surf in enumerate(surfs):
+        V, N, W, uv, tris, tex, sm = surf[:7]
+        M = surf[7] if len(surf) > 7 and tix else None
         out_t = []
         for t in tris:          # each triangle faces the way the disc's own normals say (MOHAA: (e1 x e2) outward)
             fn = _cross(_sub(V[t[1]], V[t[0]]), _sub(V[t[2]], V[t[0]]))
             out_t.append(t if _dot(fn, _add(_add(N[t[0]], N[t[1]]), N[t[2]])) >= 0 else (t[0], t[2], t[1]))
-        V, N, W, uv, out_t = _weld(V, N, W, list(uv), out_t)
-        if sm and smooth:
+        if M is not None:
+            V, N, W, uv, out_t, M = _weld(V, N, W, list(uv), out_t, M)
+        else:
+            V, N, W, uv, out_t = _weld(V, N, W, list(uv), out_t)
+        if sm and smooth and M is None:
             V, N, W, uv, out_t = _subdivide(V, N, W, uv, out_t, smooth)
         chunks, cur, cmap = [], [], {}
         for t in out_t:
@@ -694,8 +733,14 @@ def skd(label, surfs, bone_block, nbones, bidx, smooth=SMOOTH):
             for j in order:
                 bp, ax = J[W[j][0][0]]
                 nn = N[j]
+                mp = sorted((tix[t_], d_) for t_, d_ in M[j].items() if t_ in tix) if M is not None else []
                 vb += struct.pack("<3f2f2i", _dot(nn, ax[0]), _dot(nn, ax[1]), _dot(nn, ax[2]), uv[j][0], uv[j][1],
-                                  len(W[j]), 0)
+                                  len(W[j]), len(mp))
+                # [lipsync] the engine adds weight x offset to the FIRST weight's bone-space point and scales the sum by
+                # that weight (SkelWeightMorphGetXyz): offset = delta in that bone's frame / (its weight x MORPH_UNIT)
+                w0 = max(W[j][0][1], 1e-3)
+                for ti_, dm in mp:
+                    vb += struct.pack("<i3f", ti_, *(_dot(dm, ax[c]) / (w0 * MORPH_UNIT) for c in range(3)))
                 for bn, w in W[j]:
                     bp, ax = J[bn]
                     dv = _sub(V[j], bp)
@@ -714,10 +759,13 @@ def skd(label, surfs, bone_block, nbones, bidx, smooth=SMOOTH):
             blobs.append(hdr + tb + bytes(vb) + struct.pack("<%di" % nV, *range(nV)) + struct.pack("<%di" % nV,
                                                                                                     *([0] * nV)))
     body = b"".join(blobs)
-    total = 148 + len(bone_block) + len(body)
+    mnames = b"".join((CHAN % k).encode() + bytes(1) for k in targets)      # [lipsync] the morph target names
+    ofs_m = 148 + len(bone_block) + len(body)
+    total = ofs_m + len(mnames)
     head = struct.pack("<4si64s5i10i4i", b"SKMD", 5, ("fl_" + label).encode()[:63].ljust(64, b"\0"), len(blobs),
-                       nbones, 148, 148 + len(bone_block), total, *([0] * 10), 0, total, 0, total)
-    return head + bone_block + body, names
+                       nbones, 148, 148 + len(bone_block), total, *([0] * 10), 0, total, len(targets),
+                       ofs_m if targets else total)
+    return head + bone_block + body + mnames, names
 
 
 def actor_chars(L):
@@ -736,8 +784,29 @@ def actor_chars(L):
     return out
 
 
+def level_lip_ids(L, level):
+    """[lipsync] every lip-sync id the level's voiced bank samples name ({bank file: {stream: id}}): the script bank
+    and the area one-shot (bark) banks - the only banks whose samples carry an LSYN block"""
+    import fllip
+    disc = getattr(L, "disc", None)
+    if disc is None:
+        return {}
+    d = "DATA/%s/%s/" % (level.split("_")[0], level)
+    out = {}
+    for nm in ["%sScrBnk.abk" % level.replace("_", "")] + ["%sLoad%d.abk" % (level.replace("_", ""), k)
+                                                           for k in range(1, 13)]:
+        try:
+            m = fllip.bank_lsyn(disc.read(d + nm))
+        except (KeyError, OSError):
+            continue
+        if m:
+            out[nm.lower()] = m
+    return out
+
+
 def build(L, level, mohaa_base, files, log=print):
     """write every placed character's own model into the converted pak; returns data-script lines"""
+    global LIP_TARGETS
     if not mohaa_base:
         return []
     sk = _stock_bones(mohaa_base)
@@ -751,6 +820,22 @@ def build(L, level, mohaa_base, files, log=print):
         return []
     defs = chardefs(lfc)
     lines, shader, made = [], [], 0
+    # [lipsync] the disc's lip-sync clips (fllip.py) and the head targets they drive; none -> no morphs, no include
+    LIP_TARGETS, lip_inc = [], ""
+    if LIP and L.files.get("emt_%s.emt" % level):
+        try:
+            import fllip
+            banks = level_lip_ids(L, level)
+            ids = sorted({i for m in banks.values() for i in m.values()})
+            tg, info, lip_lines = fllip.build(L.files["emt_%s.emt" % level], level, ids, files, log)
+            if tg:
+                LIP_TARGETS = tg
+                LIP_INFO[level] = {"clips": info, "banks": banks}
+                lines += lip_lines
+                lip_inc = "$include models/human/fl_%s/fl_lip.tik\n" % level
+        except Exception as e_:         # never fail the conversion: no mouth movement
+            log("flchar: lip-sync skipped (%s)" % e_)
+            LIP_TARGETS = []
     tdir = "textures/fl_%s_chr" % level
     written = set()
     for h, (team, classes) in sorted(actor_chars(L).items()):
@@ -761,14 +846,23 @@ def build(L, level, mohaa_base, files, log=print):
             surfs, B = character_surfaces(defn, L.files, tpk, L)
             ps, s = posed(surfs, B, {nm: (p, _axes(*a)) for nm, (p, a) in POSE.items()})
             label = "chr_" + h
-            data, names = skd(label, ps, bone_block, nbones, bidx)
+            # [lipsync] the head (the surfaces carrying morph deltas) in its own .skd: the engine morphs every skelmodel
+            # of a tik but the first (RB_SkelMesh `mesh > 0`)
+            hs = [q for q in ps if len(q) > 7]
+            data, names = skd(label, [q for q in ps if len(q) <= 7], bone_block, nbones, bidx)
+            hdata, hnames = skd(label + "_head", hs, bone_block, nbones, bidx, targets=LIP_TARGETS) if hs else (None, [])
         except Exception as e:          # never fail the conversion: the character keeps the stock model
             log("flchar: %s skipped (%s)" % (h, e))
             continue
         mdir = "models/human/fl_%s" % level
         files["%s/%s.skd" % (mdir, label)] = data
+        if hdata:
+            files["%s/%s_head.skd" % (mdir, label)] = hdata
         tik_surf = []
-        for sn, tex in names:
+        for sn, tex in names + [("@skelmodel", None)] + hnames if hdata else names:
+            if sn == "@skelmodel":
+                tik_surf.append("\tskelmodel %s_head.skd\n" % label)
+                continue
             if isinstance(tex, tuple):            # a hat draw: its own SHPX image
                 im = L.texture(tex[1]) if tex[1] else None
                 key = tex[1].replace(".msh@", "_").replace(".", "_").lower() if tex[1] else None
@@ -824,6 +918,11 @@ def build(L, level, mohaa_base, files, log=print):
                             lines.append('\tlevel.fl_dth_tik["%s"] = 1' % tp_)
         except Exception as e_:         # never fail the conversion: the man keeps the stock clips
             log("flchar: %s animations skipped (%s)" % (h, e_))
+        if hdata and lip_inc:       # [lipsync] the level's lip clips (fll<id>, said in the say slot) on his morph head
+            tik = tik.replace("$include models/human/new_generic_human.tik",
+                              lip_inc + "$include models/human/new_generic_human.tik", 1)
+            for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
+                lines.append('\tlevel.fl_lip_tik["%s"] = 1' % tp_)
         tikp = "models/human/fl_%s_%s.tik" % (level, label)
         files[tikp] = tik.encode()
         lines.append('\tlevel.fl_chr_tik["%s"] = "%s"' % (h, tikp))
