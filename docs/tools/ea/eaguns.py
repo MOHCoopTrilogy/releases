@@ -337,15 +337,27 @@ def retime_reloads(vfs, report=None):
     the disc's timing."""
     import flgunfit
     import flgunrl
-    for k, labels in RELOAD_LABELS.items():
-        if k not in RELOADS or k not in G:
+    for k in RELOADS:
+        labels = RELOAD_LABELS.get(k)
+        if k not in G:
             continue
         bt = vfs.read("models/weapons/byo/body/%s.txt" % (G[k].get("body") or stub_of(k)))
         if not bt:
             continue
         body = bt.decode("latin-1")
         for alias, (lv, vs) in RELOADS[k].items():
-            if not alias.endswith(RELOAD_WHOLE):
+            # [gunsync 2026-12-03] one clip per reload row (frontline/flgunrl.per_row): the labelled whole reloads staged
+            # onto each row's own frames, every other reload slot moved along the row's anchors from its calm twin
+            rep = {} if report is not None else None
+            lb = labels if labels and alias.endswith(RELOAD_WHOLE) else None
+            for ra, (_row, new, how) in flgunrl.per_row(vfs, body, alias, vs, lb, report=rep).items():
+                flgunfit.SOUNDS.setdefault(k, {})[ra] = [snd_ref(lv, v, EVENTS.get(k)) for v in new]
+                flgunfit.ROW_BASE[ra] = alias
+                if how != "calm":
+                    flgunfit.TIMED.add((k, ra))
+            if rep:
+                report.setdefault("_gunsync", {}).update({"%s %s" % (k, a): v for a, v in rep.items()})
+            if not labels or not alias.endswith(RELOAD_WHOLE):
                 continue
             ev = flgunrl.events(vfs, body, alias)
             new = [flgunrl.retime(v, labels, ev) if len(v) == len(labels) else None for v in vs]

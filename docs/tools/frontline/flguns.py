@@ -355,8 +355,23 @@ def retime_stages(sounds, vfs, report=None):
         if not bt:
             continue
         body = bt.decode("latin-1")
+        # [gunsync] one clip per reload row, from the disc's own parts (a body that names a sound per row; an older body
+        # has none, and the calm pass below is all there is)
         for alias, ref in list(rows.items()):
-            if not isinstance(ref, str) or ref not in REF_LABELS:
+            if not isinstance(ref, str) or "|" not in ref:
+                continue
+            lv, b = ref.split("|")
+            parts = [tuple(int(x) for x in tok.split("@")) for tok in b.split("+")]
+            rep = {} if report is not None else None
+            for ra, (_row, new, how) in flgunrl.per_row(vfs, body, alias, [parts], REF_LABELS.get(ref), report=rep).items():
+                rows[ra] = "%s|%s" % (lv, "+".join("%d@%d" % p for p in new[0]))
+                flgunfit.ROW_BASE[ra] = alias
+                if how != "calm":
+                    flgunfit.TIMED.add((key, ra))
+            if rep:
+                report.setdefault("_gunsync", {}).update({"%s %s" % (key, k): v for k, v in rep.items()})
+        for alias, ref in list(rows.items()):
+            if alias in flgunfit.ROW_BASE or not isinstance(ref, str) or ref not in REF_LABELS:
                 continue
             lv, b = ref.split("|")
             parts = [tuple(int(x) for x in tok.split("@")) for tok in b.split("+")]
