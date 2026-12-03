@@ -303,6 +303,68 @@ def _build_balcony(emt, level, skl, B, bones, files, label, log):
     return rows
 
 
+# [flbehav 2026-12-03] SoldierA_Roamer's grenade reactions (b0 46-52 -> b1 818 / 824 / 830 / 852 / 865; FIDELITY AN34),
+# one motion clip per reaction (convert_seq: the clips back to back, travel in the deltas) for the stock grenade thinks'
+# anim/grenadereturn.scr / grenadekick.scr / grenademartyr.scr. {alias: (ids, {server cmd: (clip index, disc event)})}:
+#   fl_gr_ret8 = b1 818 (in place, magazine gun): 2273 pick-up (0xc80a = in hand, event 167) + 2268 throw (0xc804)
+#   fl_gr_ret  = b1 824 (in place, other guns):   2272 pick-up + 2264 throw
+#   fl_gr_retl = b1 840-844 (after the run, class 6 / 7): 2261 pick-up, 2262, 2264 throw, 2277 rearm (turn 14096 left out)
+#   fl_gr_retr = b1 845-849 (after the run, the L01d6 roll): 2265 pick-up, 2266, 2268 throw, 2278 (turn left out)
+#   fl_gr_ret0 = b1 839 (after the run, else): 2260 (pick-up at 0xc80a; on its end bi_19(0) lets go - its release frame
+#                is not an 0xc804: the 0xc810 mark is taken [PROV])
+#   fl_gr_kick = b1 862: 2269 (0xc804 = event 125 -> bi_f4(4, grenade, 192f), the kick)
+#   fl_gr_dive7 / fl_gr_dive8 / fl_gr_dive = b1 866-869: 60 % 2257 (8: 2258) gun to the off hand, then 2250 the dive
+#                (bi_49 blend 0.1); fl_gr_lie = b1 870: 2251 looped (he lies on it, f38 8)
+GRENADE = {"fl_gr_ret8": ((2273, 2268), {"attachgrenade": (0, 0xc80a), "detachgrenade": (1, 0xc804)}),
+           "fl_gr_ret": ((2272, 2264), {"attachgrenade": (0, 0xc80a), "detachgrenade": (1, 0xc804)}),
+           "fl_gr_retl": ((2261, 2262, 2264, 2277), {"attachgrenade": (0, 0xc80a), "detachgrenade": (2, 0xc804)}),
+           "fl_gr_retr": ((2265, 2266, 2268, 2278), {"attachgrenade": (0, 0xc80a), "detachgrenade": (2, 0xc804)}),
+           "fl_gr_ret0": ((2260,), {"attachgrenade": (0, 0xc80a), "detachgrenade": (0, 0xc810)}),
+           "fl_gr_kick": ((2269,), {"detachgrenade": (0, 0xc804)}),
+           "fl_gr_dive7": ((2257, 2250), {}), "fl_gr_dive8": ((2258, 2250), {}), "fl_gr_dive": ((2250,), {}),
+           "fl_gr_lie": ((2251,), "loop")}
+
+
+def _build_grenade(emt, level, skl, B, bones, files, label, log):
+    rows = []
+    for alias, (ids, ev) in GRENADE.items():
+        if any(i not in emt.anims for i in ids):
+            return []
+    for alias, (ids, ev) in GRENADE.items():
+        path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+        cis = [emt.anims[i]["variants"][0][0] for i in ids]
+        srv = []
+        try:
+            if ev == "loop":
+                skc, fr_ = convert_clip(emt, cis[0], skl, B, bones, keep_root=True, aid=ids[0])
+                skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+            else:
+                skc, info = convert_seq(emt, cis, skl, B, bones, 0.0, aid=ids[0])
+                # the frame of a disc event in the joined clip: each later clip's first pose is dropped (convert_seq)
+                base, off = [], 0
+                for ci in cis:
+                    base.append(off)
+                    off += len(emt.frames(ci)) - 1
+                for cmd, (k, code) in ev.items():
+                    ft = emt.clip_info(cis[k])["frame_time"]
+                    ts = [t_ for kind_, v_, t_ in emt.events(cis[k]) if kind_ == "op" and v_[0] == code][:1]
+                    if not ts:
+                        raise ValueError("%s: clip %d has no 0x%x" % (alias, ids[k], code))
+                    srv.append("\t\t\t%d %s" % (min(info["n"] - 1, base[k] + int(round(ts[0] / ft))), cmd))
+        except Exception as e:
+            log("flanimconv: %s skipped (%s)" % (alias, e))
+            return []
+        if path not in files:
+            files[path] = skc
+        if srv:
+            rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tserver\n\t\t{\n%s\n\t\t}\n\t}" % (alias, label, alias,
+                                                                                     "\n".join(srv)))
+        else:
+            rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+    EXTRA_LINES.setdefault(level, {})["gren"] = "\tlevel.fl_gr_ok = 1"
+    return rows
+
+
 # [animgaps-7 2026-11-30] the walk-set starts and stops (FIDELITY AN1 c): L03f2 m15 778 / 781 -> 782 / 785 (2248 /
 # 14209 walk start), 779 / 780 -> 783 / 784 (2168 / 14127 run start); m18 797 / 800 (2165 / 14211 walk stop), 798 /
 # 799 (2169 / 14126 run stop). Written as one-shot motion clips fl_w<id> (convert_motion); MOVE_INFO[level][id] =
@@ -1039,6 +1101,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
         # [flgaps] the balcony death (SoldierA_Balcony state 957) for the engine's balcony-killed machine
         if os.environ.get("FL_BALCONY", "1") == "1":
             rows += _build_balcony(emt, level, skl, B, bones, files, label, log)
+        # [flbehav 2026-12-03] the grenade reactions (b1 818-870) for the stock grenade thinks (FIDELITY AN34)
+        if os.environ.get("FL_GRENADE", "1") == "1":
+            rows += _build_grenade(emt, level, skl, B, bones, files, label, log)
     # [animgaps-7] the disc deaths (8301 variants) as fl_d<clip> (FIDELITY AN3); FL_DEATH=0: none
     if os.environ.get("FL_DEATH", "1") == "1":
         dd = DEATH_DONE.setdefault(level, [])
