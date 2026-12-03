@@ -80,7 +80,7 @@ def clip_heading(bank, clip, skel, t):
 
 
 def convert_clip(bank, clip, skel, bones, fps=30.0, root_motion=True, yaw=0.0, fwd=0.0, lat=0.0, objtag=None,
-                 unturn=False):
+                 unturn=False, yaw_end=None):
     """MOHAA .skc bytes of one EA clip for the stock human skeleton (bones = mohskel.read_skd_bones of the stock skd);
     yaw (degrees, about the model origin) turns the whole clip - the gunner clips are turned so the gun hands point
     straight ahead, since the engine yaws a gunner with his turret (actor_machinegunner.cpp ThinkHoldGun_TurretGun).
@@ -115,6 +115,12 @@ def convert_clip(bank, clip, skel, bones, fps=30.0, root_motion=True, yaw=0.0, f
         if unturn:
             k_ = min(1.0, f / float(nf - 1)) if nf > 1 else 1.0
             a_ = math.radians(yaw - turn * k_)
+            Rz = [[math.cos(a_), -math.sin(a_), 0.0], [math.sin(a_), math.cos(a_), 0.0], [0.0, 0.0, 1.0]]
+        elif yaw_end is not None:
+            # [ealoco] the turn taken out at an even rate (as unturn) but by a given angle, and NO pelvis drift removed:
+            # the caller moves the travel into the frame deltas (_loco_moves)
+            k_ = min(1.0, f / float(nf - 1)) if nf > 1 else 1.0
+            a_ = math.radians(yaw + (yaw_end - yaw) * k_)
             Rz = [[math.cos(a_), -math.sin(a_), 0.0], [math.sin(a_), math.cos(a_), 0.0], [0.0, 0.0, 1.0]]
         rows = {}
         for m, e in PRIMARY.items():
@@ -785,6 +791,255 @@ def _anim_sounds(stream, level, rows, rowclip, log=print):
     return n
 
 
+# [ealoco 2026-12-03] the Locomotion graph (abebe588, Locomotion.aso): its 94 states have NO transition table (nT = 0,
+# unlike CoverPoint.aso) and no selector - the engine's locomotion planner (DEFAULT.XBE HighResLocomotionPlanning.cpp /
+# LocomotionBank.cpp; state names CRC-hashed, no string in the XBE) asks for a state by name. What each state is, is read
+# off the graph's own entries instead: every clip carries SET CORE POSE (c811) at frame 0 and where it changes - 51 =
+# stand alert, 21 = stand aim, 722 = run / walk, 721 = run / walk aiming forward (e.g. RUN_TRANS_FROM_STAND_ALERT 51 ->
+# 722 at frame 10, RUN_TRANS_TO_STAND_ALERT 722 -> 51 at frame 8) - and off the clips themselves (H:/hzm_work/ealoco/
+# tools/locomeasure.py: body facing = hip heading less the stance's own twist, read off the reference clips below; the
+# pelvis travel): *_LINEAR_START_TRANS_FROM_STAND_* = from standing, the first strides of a leg that leaves 0 / 90 /
+# 180 degrees off his facing, turning into it (L90: +90 deg, 57u, 0.73 s); *_LINEAR_END_TRANS_TO_STAND_* = the last
+# strides of a leg, ending turned 0 / 90 / 180 off the run (R90: -90 deg, 68u, 0.60 s); STAND_*_STEP_* = a 27-38u step
+# with no turn; WALK_TRANS_TO_RUN / FROM_RUN = the switch between the two cycles. {state: (family, what)}; the alias is
+# ea_lo_<family>_<what> (files lo_*). Kinds: start = written unturned (the engine turns him over the clip, as TURNS),
+# stop = written with its turn (the man's yaw takes it at the end: anim/ea_loco.scr, as the cover run-ins), step = no
+# turn (his yaw held), switch = unturned. Not mapped here: the turns in motion (RUN_TURN_*_90, RUN_AIM_*_TURN_*, the
+# *_LINEAR_*_TRANS_FROM_RUN / _TO_RUN pairs: they bend the path itself, and a MOHAA anim script never sees the path's
+# next corner), RUN_VAR1-4 and the *_PHASE_ADJUST states (what picks them is engine code, not decoded) - FIDELITY C121
+LOCO_REF = {"alert": ("RUN_TRANS_FROM_STAND_ALERT", 0.0), "aim": ("RUN_AIM_FORWARD_TRANS_FROM_STAND_AIM", 0.0),
+            "run": ("RUN", 0.0), "runaim": ("RUN_AIM_FORWARD", 0.0), "walk": ("WALK", 0.0),
+            "walkaim": ("WALK_AIM_FORWARD", 0.0)}
+_LB = (("c", ""), ("l90", "TURN_LEFT_90_LINEAR_"), ("r90", "TURN_RIGHT_90_LINEAR_"), ("l180", "TURN_LEFT_180_LINEAR_"),
+       ("r180", "TURN_RIGHT_180_LINEAR_"))
+LOCO_MOVES = {}     # state name -> (kind, alias stem, start pose, end pose)
+for _fam, _mvn, _st, _pose in (("run", "RUN", "ALERT", "alert"), ("runaim", "RUN_AIM_FORWARD", "AIM", "aim"),
+                              ("walk", "WALK", "ALERT", "alert"), ("walkaim", "WALK_AIM_FORWARD", "AIM", "aim")):
+    for _b, _t in _LB:
+        if _b == "c":
+            LOCO_MOVES["%s_TRANS_FROM_STAND_%s" % (_mvn, _st)] = ("start", "%s_start_c" % _fam, _pose, _fam)
+            LOCO_MOVES["%s_TRANS_TO_STAND_%s" % (_mvn, _st)] = ("stop", "%s_stop_c" % _fam, _fam, _pose)
+        else:
+            LOCO_MOVES["%s_%sSTART_TRANS_FROM_STAND_%s" % (_mvn, _t, _st)] = ("start", "%s_start_%s" % (_fam, _b), _pose, _fam)
+            LOCO_MOVES["%s_%sEND_TRANS_TO_STAND_%s" % (_mvn, _t, _st)] = ("stop", "%s_stop_%s" % (_fam, _b), _fam, _pose)
+for _st, _pose in (("ALERT", "alert"), ("AIM", "aim")):
+    for _d, _w in (("FWD", "f"), ("BCK", "b"), ("LFT", "l"), ("RHT", "r")):
+        LOCO_MOVES["STAND_%s_STEP_%s" % (_st, _d)] = ("step", "%s_step_%s" % (_pose, _w), _pose, _pose)
+LOCO_MOVES["WALK_TRANS_TO_RUN"] = ("switch", "walk2run", "walk", "run")
+LOCO_MOVES["WALK_TRANS_FROM_RUN"] = ("switch", "run2walk", "run", "walk")
+LOCO_MOVE = {}      # level -> {alias: (travel world units, seconds, turn deg)} for the map data script (level.ea_lod / lotm / lotn)
+
+
+def _wrap(a):
+    return (a + 540.0) % 360.0 - 180.0
+
+
+def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
+    """[ealoco] write LOCO_MOVES from the level's Locomotion graph (states looked up by NAME, their clip from the graph)"""
+    import struct
+    import eagraph
+    g = None
+    for gid, gg in eagraph.graphs(stream).items():
+        if any(s["name"] == "RUN_TRANS_FROM_STAND_ALERT" for s in gg.states):
+            g = gg
+            break
+    if g is None:
+        return
+    clip = {}
+    for s in g.states:
+        cl = eagraph.clips_of(g.node(s["tree"]))
+        if len(cl) == 1 and cl[0] in bank.clips:
+            clip[s["name"]] = cl[0]
+    off = {}
+    for k, (st, t) in LOCO_REF.items():
+        if st not in clip:
+            return
+        off[k] = clip_heading(bank, bank.clip(clip[st]), skel, t)
+    mv = LOCO_MOVE.setdefault(level, {})
+    n0 = len(rows)
+    for st, (kind, what, p0, p1) in sorted(LOCO_MOVES.items()):
+        if st not in clip:
+            continue
+        cl = bank.clip(clip[st])
+        du = cl["duration"]
+        f0 = _wrap(clip_heading(bank, cl, skel, 0.0) - off[p0])        # his facing at the first frame (+ = left)
+        f1 = _wrap(clip_heading(bank, cl, skel, du) - off[p1])         # and at the last
+        turn = _wrap(f1 - f0)
+        if what.endswith("l180") and turn < 0:
+            turn += 360.0
+        if what.endswith("r180") and turn > 0:
+            turn -= 360.0
+        if kind == "step":
+            turn = 0.0
+        rot = -f0           # the first frame square on the actor's forward
+        yaw_end = rot - turn if kind in ("start", "switch") else rot
+        _, frs = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot, yaw_end=yaw_end)
+        if len(frs) < 2:
+            continue
+        # the travel into the frame deltas. The engine moves an actor on a path ALONG the path by each delta's length
+        # (MovePath), never back or sideways, so the delta is the clip's pelvis travel projected on its own net
+        # travel line (clamped at 0: a man pivoting back before he runs off stands his ground instead of sliding on);
+        # the pelvis and the feet keep the rest (the sway, the step aside) over the moving root. With the turn taken
+        # out at an even rate (start / switch), the root line turns with the model frame: un-turned first.
+        nf = len(frs)
+        kk = [min(1.0, f / float(nf - 1)) for f in range(nf)]
+
+        def _rz(v, a):
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            return (v[0] * c - v[1] * s_, v[0] * s_ + v[1] * c)
+        tdel = (yaw_end - rot) if kind in ("start", "switch") else 0.0      # = -turn for those, 0 for the rest
+        pf = [_rz((ch["Bip01 pos"][0], ch["Bip01 pos"][1]), -tdel * kk[f]) for f, ch in enumerate(frs)]
+        ux, uy = pf[-1][0] - pf[0][0], pf[-1][1] - pf[0][1]
+        ul = math.hypot(ux, uy)
+        ux, uy = (ux / ul, uy / ul) if ul > 1e-3 else (1.0, 0.0)
+        sc = [0.0]
+        for f in range(1, nf):
+            sc.append(sc[-1] + max(0.0, (pf[f][0] - pf[f - 1][0]) * ux + (pf[f][1] - pf[f - 1][1]) * uy))
+        out, deltas = [], []
+        for f, ch in enumerate(frs):
+            dx, dy = _rz((ux * sc[f], uy * sc[f]), tdel * kk[f])
+            c2 = dict(ch)
+            for name, v in ch.items():
+                if name == "Bip01 pos" or name.endswith(" Foot pos"):
+                    c2[name] = (v[0] - dx, v[1] - dy, v[2], v[3])
+            out.append(c2)
+            if f + 1 < nf:
+                mx, my = _rz((ux, uy), tdel * kk[f])
+                deltas.append((mx * (sc[f + 1] - sc[f]), my * (sc[f + 1] - sc[f]), 0.0))
+        deltas.append((0.0, 0.0, 0.0))
+        dist = sc[-1] * 0.52
+        chans = list(out[0].keys())
+        order = [b[0] for b in bones]
+        chans.sort(key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
+        fn = "lo_%s" % what
+        files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = mohskel.write_skc(1.0 / 30.0, chans, out, deltas=deltas)
+        steps = "\tautosteps_walk" if what.startswith(("walk", "run2walk", "alert_step", "aim_step")) else "\tautosteps_run"
+        rows.append("ea_%s\t\tanim/%s.skc%s" % (fn, fn, steps))
+        mv["ea_" + fn] = (dist, du, turn)
+        if kind == "stop" and abs(turn) > 1.0:
+            # the stop's last pose seen from his NEW yaw (= rotated back by the turn): played with no blend right after the
+            # yaw takes the turn (anim/ea_loco.scr::stopplay), so nothing moves on screen at the switch
+            _, fh = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot - turn)
+            last = dict(fh[-1])
+            ex, ey = _rz((ux * sc[-1], uy * sc[-1]), -turn)    # the root's travel, seen from his new yaw (rot - turn)
+            for name, v in fh[-1].items():
+                if name == "Bip01 pos" or name.endswith(" Foot pos"):
+                    last[name] = (v[0] - ex, v[1] - ey, v[2], v[3])
+            hn = "lo_%s_hold" % what
+            files["models/human/ea_%s/anim/%s.skc" % (level, hn)] = mohskel.write_skc(1.0 / 30.0, chans, [last, last])
+            rows.append("ea_%s\t\tanim/%s.skc" % (hn, hn))
+        log("eaanimconv: ealoco %-58s -> ea_%s: facing %+.0f -> %+.0f, turn %+.0f, %.0fu in %.2f s" % (
+            st, fn, f0, f1, turn, dist, du))
+    log("eaanimconv: ealoco locomotion moves: %d aliases" % (len(rows) - n0))
+
+
+# [ealoco 2026-12-03] the cover graph's DIRECT moves (CoverPoint.aso 6c9b378b transition table: from core pose, to core
+# pose, CRC32 of the state that plays it; eagraph.Graph.core_poses names them). The table holds a move for EVERY pair of
+# poses; our cover script (anim/ea_cover.scr) plays the ones it has a decision for: leaving cover from whatever pose he
+# holds (<pose>_TO_cover_stand_exit_center / left / right, the exit picked as COVER3's by the run's direction), the
+# run-in straight into the aim when he arrives with a line (cover_stand_enter_<c/l/r>_TO_crouch_aim_over at a low
+# node, _TO_stand_aim_left / right at a corner), and the peek that finds a line going straight into the aim on that
+# side, the aim that loses it straight into the peek (crouch_peek_over <-> crouch_aim_over, crouch / stand
+# peek_left <-> aim_left, peek_right <-> aim_right). Each state's tree (a sequence of clips) is written as ONE clip
+# (convert_chain: the travel in the frame deltas), turned so its first frame sits on the hold clip our script plays
+# for the pose it leaves (as the COVER3 exits; a run-in is written as it is, as the COVER3 run-ins). Aliases
+# ea_cvd_<from>_<to> (core pose numbers), the pair in level.ea_cvd["<from>|<to>"] (the graph's own pose names).
+CVD_HOLD = {"crouch_hide": "87d7bf5f", "stand_hide": "dfc09831", "crouch_aim_over": "aa21d88f",
+            "stand_aim_left": "cdf5cd51", "stand_aim_right": "f4fb9515", "crouch_aim_left": "5a1e2804",
+            "crouch_aim_right": "fdce5170", "crouch_peek_over": "60e4e648", "stand_peek_left": "91fb82fb",
+            "stand_peek_right": "c634e7a7", "crouch_peek_left": "8aa4532b", "crouch_peek_right": "dd6b3677"}
+CVD_SIDE = (("crouch_peek_over", "crouch_aim_over"), ("crouch_peek_left", "crouch_aim_left"),
+            ("crouch_peek_right", "crouch_aim_right"), ("stand_peek_left", "stand_aim_left"),
+            ("stand_peek_right", "stand_aim_right"))
+CVD_MOVE = {}       # level -> {"from|to": (alias, travel world units, seconds, end-pose mismatch deg)}
+
+
+def _cvd_want(a, b):
+    if a in CVD_HOLD and a not in ("crouch_hide", "stand_hide") and b in ("cover_stand_exit_center", "cover_stand_exit_left",
+                                                                          "cover_stand_exit_right"):
+        return True
+    if a in ("cover_stand_enter_center", "cover_stand_enter_left", "cover_stand_enter_right") and b in (
+            "crouch_aim_over", "stand_aim_left", "stand_aim_right"):
+        return True
+    return (a, b) in CVD_SIDE or (b, a) in CVD_SIDE
+
+
+_HD = {}
+
+
+def _hand_dir(bank, skel, bones, h, yaw, last):
+    """direction (deg, model space) of the hands' midpoint about the chest on a clip's first / last frame"""
+    k = (h, yaw, last)
+    if k not in _HD:
+        _, frs = convert_clip(bank, bank.clip(h), skel, bones, yaw=yaw)
+        T = mohskel.fk(bones, frs[-1] if last else frs[0])
+        r, l = T["Bip01 R Hand"][3], T["Bip01 L Hand"][3]
+        p = T["Bip01 Spine2"][3] if "Bip01 Spine2" in T else T["Bip01 Pelvis"][3]
+        _HD[k] = math.degrees(math.atan2((r[1] + l[1]) / 2 - p[1], (r[0] + l[0]) / 2 - p[0]))
+    return _HD[k]
+
+
+def _cover_direct(stream, level, bank, skel, bones, files, rows, log=print):
+    import zlib
+    import eagraph
+    g = None
+    for gid, gg in eagraph.graphs(stream).items():
+        cp = gg.core_poses()
+        if 101 in cp and 1 in cp:
+            g = gg
+            break
+    if g is None:
+        return
+    byh = {zlib.crc32(st["name"].encode("latin-1")) & 0xffffffff: st for st in g.states if st["name"]}
+    mv = CVD_MOVE.setdefault(level, {})
+    hold = {k: int(v, 16) for k, v in CVD_HOLD.items() if int(v, 16) in bank.clips}
+    skipped = []
+    for fr, to, h, _z in g.transitions:
+        a, b = cp.get(fr), cp.get(to)
+        if not a or not b or not _cvd_want(a, b) or h not in byh:
+            continue
+        t = g.node(byh[h]["tree"])
+        op = (t or {}).get("op") or {}
+        if eagraph.selectors_of(t) or op.get("kind") not in (None, "SequenceOperator"):
+            if (t or {}).get("kind") != "AnimationOperation":
+                skipped.append(byh[h]["name"])
+                continue
+        hs = [c for c in eagraph.clips_of(t)]
+        if not hs or any(c not in bank.clips for c in hs):
+            skipped.append(byh[h]["name"])
+            continue
+        # the turn: of 0 / +-90 / 180, the one that puts the hands' direction (about the chest, frame 0) on the hold of the
+        # pose it leaves, and the last frame's on the hold of the pose it reaches (the hips read a crouched twist as a
+        # turn: crouch_aim_over_TO_crouch_peek_over +62 by the hips, 0 by the hands). A run-in stays as it is (COVER3)
+        yaw, err = 0.0, 0.0
+        if a in hold:
+            best = None
+            for y in (0.0, 90.0, -90.0, 180.0):
+                e0 = abs(_wrap(_hand_dir(bank, skel, bones, hs[0], y, False) - _hand_dir(bank, skel, bones, hold[a], 0.0, False)))
+                e1 = abs(_wrap(_hand_dir(bank, skel, bones, hs[-1], y, True) - _hand_dir(bank, skel, bones, hold[b], 0.0, False))) if b in hold else 0.0
+                if best is None or e0 + e1 < best[0]:
+                    best = (e0 + e1, y)
+            yaw = best[1]
+        if b in hold:
+            err = _wrap(_hand_dir(bank, skel, bones, hs[-1], yaw, True) - _hand_dir(bank, skel, bones, hold[b], 0.0, False))
+        alias = "ea_cvd_%d_%d" % (fr, to)
+        skc, _ = convert_chain(bank, ["%08x" % c for c in hs], skel, bones, yaw=yaw)
+        files["models/human/ea_%s/anim/cvd_%d_%d.skc" % (level, fr, to)] = skc
+        rows.append("%s		anim/cvd_%d_%d.skc" % (alias, fr, to))
+        dist, du = 0.0, 0.0
+        for c in hs:
+            _, frs = convert_clip(bank, bank.clip(c), skel, bones, yaw=yaw)
+            p0, p1 = frs[0]["Bip01 pos"], frs[-1]["Bip01 pos"]
+            dist += math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * 0.52
+            du += bank.clip(c)["duration"]
+        mv["%s|%s" % (a, b)] = (alias, dist, du, err)
+        log("eaanimconv: ealoco cover %-58s -> %s: %d clip(s), turned %+.0f, end off the %s hold %+.0f deg, %.0fu %.2f s" % (
+            byh[h]["name"], alias, len(hs), yaw, b, err, dist, du))
+    if skipped:
+        log("eaanimconv: ealoco cover direct moves not written (a selector / random operand or a clip not in the bank): %s"
+            % ", ".join(sorted(skipped)))
+
+
 def build(stream, level, skd_bytes, files, log=print, stock=None):
     """write the clip sets as models/human/ea_<level>/anim/*.skc; returns the tik 'animations' block text"""
     import struct
@@ -1132,6 +1387,13 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 rowclip[len(rows) - 1] = h
             log("eaanimconv: cover reactions (graph %08x): %d aliases, %d clips" % (
                 cr["graph"], len(rows) - n0, len([k for k in files if "/anim/cvr_" in k and "/ea_%s/" % level in k])))
+    # [ealoco 2026-12-03] the Locomotion graph's starts, stops, steps and walk / run switches (LOCO_MOVES). EA_LOCO2=0: none
+    if os.environ.get("EA_LOCO2", "1") == "1":
+        try:
+            _loco_moves(stream, level, bank, skel, bones, files, rows, log)
+            _cover_direct(stream, level, bank, skel, bones, files, rows, log)
+        except Exception as e:      # never fail the conversion: the men keep the stock start / stop
+            log("eaanimconv: locomotion moves skipped (%s)" % e)
     _anim_sounds(stream, level, rows, rowclip, log)
     log("eaanimconv: %d clips -> models/human/ea_%s/anim" % (len(rows), level))
     return "animations\n{\n\t$path models/human/ea_%s\n%s\n}\n" % (level, "\n".join("\t" + r for r in rows))

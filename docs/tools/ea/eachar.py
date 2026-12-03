@@ -897,6 +897,15 @@ def build(stream, level, mohaa_base, files, lines, log=print):
                 lines.append('\tlevel.ea_cv3d["%s"] = %.1f\n\tlevel.ea_cv3t["%s"] = %.3f' % (_w, _d * 0.52, _w, _t))
             # [ealeft] the melee blow time on the chained lift + swing (anim/attack.scr), the injured turns' lengths
             # (coop_mod/eatactic.scr turns: the engine turns him over the clip)
+            # [ealoco 2026-12-03] the locomotion starts / stops / steps: travel (world units), length, turn, for the
+            # engine's stop envelope and the yaw the stop leaves him on (anim/ea_loco.scr)
+            for _w, (_d, _t, _n) in sorted(eaanimconv.LOCO_MOVE.get(level, {}).items()):
+                lines.append('\tlevel.ea_lod["%s"] = %.1f\n\tlevel.ea_lotm["%s"] = %.3f\n\tlevel.ea_lotn["%s"] = %.1f' % (
+                    _w, _d, _w, _t, _w, _n))
+            # [ealoco] the cover graph's direct moves this pak carries (anim/ea_cover.scr: level.ea_cvd["<from>|<to>"])
+            for _w, (_al, _d, _t, _e) in sorted(eaanimconv.CVD_MOVE.get(level, {}).items()):
+                lines.append('\tlevel.ea_cvd["%s"] = "%s"\n\tlevel.ea_cvdd["%s"] = %.1f\n\tlevel.ea_cvdt["%s"] = %.3f' % (
+                    _w, _al, _al, _d, _al, _t))
             if eaanimconv.MELEE_LIFT_S > 0:
                 lines.append('\tlevel.ea_meleet = %.3f' % (eaanimconv.MELEE_LIFT_S + 0.38))
             # [eaanim 2026-12-02] the cover hit / death reaction stems this pak carries (anim/ea_cover.scr plays only these)
