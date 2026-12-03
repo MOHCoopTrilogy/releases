@@ -1,5 +1,5 @@
 diff --git a/anim/ea_cover.scr b/anim/ea_cover.scr
-index 7eb8672b4..c736ebceb 100644
+index 7eb8672b4..e48b85091 100644
 --- a/anim/ea_cover.scr
 +++ b/anim/ea_cover.scr
 @@ -34,6 +34,7 @@ over:{
@@ -133,7 +133,7 @@ index 7eb8672b4..c736ebceb 100644
  	self waittill flaggedanimdone
  	if( !self ){ end }
  	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side )
-@@ -446,9 +463,139 @@ crouchcorner local.g local.side:{
+@@ -446,9 +463,150 @@ crouchcorner local.g local.side:{
  	}
  	if( !self ){ end }
  	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side + "2hide" )
@@ -270,6 +270,17 @@ index 7eb8672b4..c736ebceb 100644
 +	}
 +}end 1
 +
++// [eaanim r4] 1 = the ground under the death's end point (the pelvis' own, level.ea_cvrd) lies within 6u of his feet,
++// whatever lies on the way (ea_death_pick's last-but-one fallback: he does not hang over an edge)
++cvrlevel local.a:{
++	if( level.ea_cvrd == NIL ){ end 1 }
++	local.v = level.ea_cvrd[local.a]
++	if( local.v == NIL ){ end 1 }
++	local.e = self.origin + ( 0 0 20 ) + ( ( angles_toforward ( 0 self.angles[1] 0 ) ) * local.v[0] ) + ( ( angles_toleft ( 0 self.angles[1] 0 ) ) * local.v[1] )
++	local.g = trace local.e ( local.e - ( 0 0 64 ) ) 1
++	if( local.g[2] < self.origin[2] - 6 || local.g[2] > self.origin[2] + 6 ){ end 0 }
++}end 1
++
  //[ealeft 2026-12-01] the gap after a cover shot. The disc's rifle cover shot is one 0.10 s clip (eaanimconv COVER_FIXFIRE,
  //cvx rows; the SMG's is the burst + its 0.97 s follow-through), so a rifleman holds the aim for the rest of his gun's
  //interval (the disc NPC rifles' FireRate 60 rounds a minute = 1.0 s, FIDELITY C80a) - the old rows gave him 0.97 s of the
@@ -374,7 +385,7 @@ index ffc1f42da..f7c779f53 100644
  	}
  	local.last = self.health
 diff --git a/maps/coop_ea_1_11.scr b/maps/coop_ea_1_11.scr
-index b5d96f0f8..390db4439 100644
+index b5d96f0f8..38f4f4dfa 100644
 --- a/maps/coop_ea_1_11.scr
 +++ b/maps/coop_ea_1_11.scr
 @@ -2335,6 +2335,15 @@ ea_free_floor local.p:{
@@ -425,7 +436,7 @@ index b5d96f0f8..390db4439 100644
  	if( level.ea_dev == 1 ){ println( "^~^~^ EADEATH " + self.entnum + " " + local.st + " loc " + local.loc + " (" + local.z + ") side " + local.side + " -> " + local.r ) }
  }end local.r
  
-@@ -2421,7 +2439,72 @@ ea_dth_tables:{
+@@ -2421,7 +2439,88 @@ ea_dth_tables:{
  	waitthread ea_dth_add "crouch_rleg" "ea_death_crouch_front_3"
  	waitthread ea_dth_add "crouch_groin" "ea_death_crouch_front_4"
  	waitthread ea_dth_add "crouch_groin" "ea_death_crouch_front_3"
@@ -455,8 +466,12 @@ index b5d96f0f8..390db4439 100644
 +//ragdolls and never pass through a crate; ours play a clip whose pelvis travels up to 150u. A death plays only when a
 +//12u box from his origin (20u up) to the clip's pelvis end and furthest point is clear (anim/ea_cover.scr::cvrfits,
 +//level.ea_cvrd / ea_cvrm from the converter's DEATH_TRAVEL). Else, from a random start: another clear death of his
-+//hit-location row (local.key), then of the family (fam_<f1>, then fam_<f2>); none clear: the shortest of all those
-+//tried (least pelvis travel). A pak without the travel tables (level.ea_cvrd unset): the pick unchanged
++//hit-location row (local.key), then of the family (fam_<f1>, then fam_<f2>), then [eaanim r4, coordinator 2026-12-03]
++//of any stance (fam_stand / fam_crouch: a crouching man may take a standing death and the other way round; not for a
++//prone man); none clear: the first one tried whose end lies on ground level with his feet (within 6u, any travel:
++//anim/ea_cover.scr::cvrlevel - k11 m4 on a wall top took the shortest and lay with his legs in the air past its edge);
++//none of those either: the shortest of all those tried (least pelvis travel). A pak without the travel tables
++//(level.ea_cvrd unset): the pick unchanged
 +ea_dth_clear local.r local.key local.f1 local.f2:{
 +	if( level.ea_cvrd == NIL || local.r == "" || local.r == NIL ){ end local.r }
 +	if( level.ea_cvrd[local.r] == NIL ){ end local.r }
@@ -464,11 +479,16 @@ index b5d96f0f8..390db4439 100644
 +	local.best = local.r
 +	local.bl = vector_length ( level.ea_cvrm[local.r] )
 +	local.got = ""
-+	for( local.t = 1; local.t <= 3; local.t++ ){
++	local.lev = ""
++	if( ( waitthread anim/ea_cover.scr::cvrlevel local.r ) == 1 ){ local.lev = local.r }
++	for( local.t = 1; local.t <= 5; local.t++ ){
 +		if( local.got != "" ){ break }
 +		local.k = local.key
 +		if( local.t == 2 ){ local.k = local.f1 }
 +		if( local.t == 3 ){ local.k = local.f2 }
++		if( local.t == 4 ){ local.k = "stand" }
++		if( local.t == 5 ){ local.k = "crouch" }
++		if( local.t >= 4 && ( local.f1 == "prone" || local.k == local.f1 || local.k == local.f2 ) ){ continue }
 +		if( local.t > 1 && local.k != "" ){ local.k = "fam_" + local.k }
 +		if( local.k == "" ){ continue }
 +		local.n = level.ea_dthN[local.k]
@@ -482,6 +502,9 @@ index b5d96f0f8..390db4439 100644
 +				local.got = local.c
 +				break
 +			}
++			if( local.lev == "" ){
++				if( ( waitthread anim/ea_cover.scr::cvrlevel local.c ) == 1 ){ local.lev = local.c }
++			}
 +			local.l = vector_length ( level.ea_cvrm[local.c] )
 +			if( local.l < local.bl ){
 +				local.bl = local.l
@@ -490,6 +513,10 @@ index b5d96f0f8..390db4439 100644
 +		}
 +	}
 +	local.how = "clear"
++	if( local.got == "" && local.lev != "" ){
++		local.got = local.lev
++		local.how = "none clear, level ground"
++	}
 +	if( local.got == "" ){
 +		local.got = local.best
 +		local.how = "none clear, shortest"
