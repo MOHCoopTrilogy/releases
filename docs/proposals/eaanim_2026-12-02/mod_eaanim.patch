@@ -1,0 +1,528 @@
+diff --git a/anim/ea_cover.scr b/anim/ea_cover.scr
+index 7eb8672b4..e48b85091 100644
+--- a/anim/ea_cover.scr
++++ b/anim/ea_cover.scr
+@@ -34,6 +34,7 @@ over:{
+ 	local.home = self.origin
+ 	local.homeYa = self.angles[1]
+ 	self setmotionanim ( "ea_cv_" + local.g + "_crouch_hide" )
++	waitthread cvrp "crouch_hide"
+ 	self.blendtime = 0.25
+ 	self.position = crouch
+ 	self.flags["ea_cvPose"] = "crouch"
+@@ -57,6 +58,7 @@ over:{
+ 			if( !self ){ end }
+ 		}else if( local.see == 1 && self.roundsinclip > 0 ){
+ 			self setmotionanim ( "ea_cv_" + local.g + "_crouch_hide2aim" )
++			waitthread cvrp "crouch_aim_over"
+ 			self waittill flaggedanimdone
+ 			if( !self ){ end }
+ 			self setmotionanim ( "ea_cv_" + local.g + "_crouch_aim" )
+@@ -74,6 +76,7 @@ over:{
+ 			}
+ 			if( !self ){ end }
+ 			self setmotionanim ( "ea_cv_" + local.g + "_crouch_aim2hide" )
++			waitthread cvrp "crouch_hide"
+ 			self waittill flaggedanimdone
+ 		}else{
+ 			//[animgaps-14] the peek over, or (cv3) round the left / right side - one of the three at random [PROV: the
+@@ -82,12 +85,14 @@ over:{
+ 			if( level.ea_anim != NIL && level.ea_anim["cv3"] == 1 ){ local.pk = randomint 3 }
+ 			if( local.pk == 0 ){
+ 				self setmotionanim ( "ea_cv_" + local.g + "_crouch_hide2peek" )
++				waitthread cvrp "crouch_peek_over"
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 				self setmotionanim ( "ea_cv_" + local.g + "_crouch_peek" )
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 				self setmotionanim ( "ea_cv_" + local.g + "_crouch_peek2hide" )
++				waitthread cvrp "crouch_hide"
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 			}else{
+@@ -95,12 +100,14 @@ over:{
+ 				if( local.pk == 2 ){ local.ps = "right" }
+ 				if( level.coop_eaTacLogOn == 1 ){ println( "^~^~^ EACV3 " + self.entnum + " peek " + local.ps + " t " + level.time ) }
+ 				self setmotionanim ( "ea_cv3_" + local.g + "_crouch_hide2peek" + local.ps )
++				waitthread cvrp ( "crouch_peek_" + local.ps )
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 				self setmotionanim ( "ea_cv3_" + local.g + "_crouch_peek" + local.ps )
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 				self setmotionanim ( "ea_cv3_" + local.g + "_crouch_peek" + local.ps + "2hide" )
++				waitthread cvrp "crouch_hide"
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 			}
+@@ -118,6 +125,7 @@ over:{
+ 			if( !self ){ end }
+ 		}
+ 		self setmotionanim ( "ea_cv_" + local.g + "_crouch_hide" )
++		waitthread cvrp "crouch_hide"
+ 		self.flags["ea_cvT"] = level.time
+ 		wait ( 1.4 + randomfloat 1.2 )
+ 	}
+@@ -178,6 +186,7 @@ corner local.side:{
+ 	waitthread entered
+ 	local.pos = self.origin
+ 	self setmotionanim ( "ea_cv_" + local.g + "_stand_hide" )
++	waitthread cvrp "stand_hide"
+ 	self.blendtime = 0.25
+ 	self.position = stand
+ 	self.flags["ea_cvPose"] = "stand"
+@@ -195,12 +204,14 @@ corner local.side:{
+ 		//stepping out to an empty aim - when this pak carries the peek set (cv2)
+ 		if( local.see == 0 && level.ea_anim != NIL && level.ea_anim["cv2"] == 1 ){
+ 			self setmotionanim ( "ea_cv_" + local.g + "_stand_hide2peek" + local.side )
++			waitthread cvrp ( "stand_peek_" + local.side )
+ 			self waittill flaggedanimdone
+ 			if( !self ){ end }
+ 			self setmotionanim ( "ea_cv_" + local.g + "_stand_peek" + local.side )
+ 			self waittill flaggedanimdone
+ 			if( !self ){ end }
+ 			self setmotionanim ( "ea_cv_" + local.g + "_stand_peek" + local.side + "2hide" )
++			waitthread cvrp "stand_hide"
+ 			self waittill flaggedanimdone
+ 			if( !self ){ end }
+ 			if( self.roundsinclip <= 0 || self.needreload == 1 ){
+@@ -208,11 +219,13 @@ corner local.side:{
+ 				if( !self ){ end }
+ 			}
+ 			self setmotionanim ( "ea_cv_" + local.g + "_stand_hide" )
++			waitthread cvrp "stand_hide"
+ 			self.flags["ea_cvT"] = level.time
+ 			wait ( 1.4 + randomfloat 1.2 )
+ 			continue
+ 		}
+ 		self setmotionanim ( "ea_cv_" + local.g + "_stand_hide2" + local.side )
++		waitthread cvrp ( "stand_aim_" + local.side )
+ 		self waittill flaggedanimdone
+ 		if( !self ){ end }
+ 		self setmotionanim ( "ea_cv_" + local.g + "_stand_" + local.side )
+@@ -234,6 +247,7 @@ corner local.side:{
+ 		}
+ 		if( !self ){ end }
+ 		self setmotionanim ( "ea_cv_" + local.g + "_stand_" + local.side + "2hide" )
++		waitthread cvrp "stand_hide"
+ 		self waittill flaggedanimdone
+ 		if( !self ){ end }
+ 		if( self.roundsinclip <= 0 || self.needreload == 1 ){
+@@ -241,6 +255,7 @@ corner local.side:{
+ 			if( !self ){ end }
+ 		}
+ 		self setmotionanim ( "ea_cv_" + local.g + "_stand_hide" )
++		waitthread cvrp "stand_hide"
+ 		self.flags["ea_cvT"] = level.time
+ 		wait ( 1.4 + randomfloat 1.2 )
+ 	}
+@@ -249,6 +264,7 @@ corner local.side:{
+ // the original's reload in cover (CROUCH-RELOAD / STAND-RELOAD), then the stock clip refill (reload.scr, upper body off)
+ reloadin local.g local.pose:{
+ 	self setmotionanim ( "ea_cv_" + local.g + "_" + local.pose + "_reload" )
++	waitthread cvrp ( local.pose + "_hide" )
+ 	self waittill flaggedanimdone
+ 	if( !self ){ end }
+ 	if( self.maxroundsinclip != NIL ){ self.roundsinclip = self.maxroundsinclip }
+@@ -429,6 +445,7 @@ crouchside local.ya:{
+ crouchcorner local.g local.side:{
+ 	if( level.coop_eaTacLogOn == 1 ){ println( "^~^~^ EACV3 " + self.entnum + " crouch corner " + local.side + " t " + level.time ) }
+ 	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_hide2" + local.side )
++	waitthread cvrp ( "crouch_aim_" + local.side )
+ 	self waittill flaggedanimdone
+ 	if( !self ){ end }
+ 	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side )
+@@ -446,9 +463,150 @@ crouchcorner local.g local.side:{
+ 	}
+ 	if( !self ){ end }
+ 	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side + "2hide" )
++	waitthread cvrp "crouch_hide"
+ 	self waittill flaggedanimdone
+ }end
+ 
++//=========================================================================
++// [eaanim 2026-12-02] the cover point's own hit and death reactions (CoverPoint.aso HIT_REACT / DEATH_REACT, picked by
++// the man's core pose: useCorrectCoverReaction; converter eagraph.cover_reactions -> ea_cvr_* in the disc character
++// tiks, level.ea_anim["cvr"] / level.ea_cvr[stem]; FIDELITY C116). coop_eaCoverReact 0 = the stand / crouch hit and
++// death clips as before
++//=========================================================================
++
++// the core pose he holds now, in the original's own names (eagraph.core_poses: crouch_hide, crouch_peek_left / right /
++// over, crouch_aim_left / right / over, stand_hide, stand_peek_left / right, stand_aim_left / right). A move between two
++// poses sets the pose it goes to as it starts [PROV: the original switches at the clip's c811 frame]
++cvrp local.p:{
++	self.flags["ea_cvrP"] = local.p
++	self.flags["ea_cvrT"] = level.time
++}end
++
++// 1 = he holds a cover pose this moment (set in the last 8 s, on his cover spot) and this pak has the reactions
++cvrin:{
++	if( level.ea_anim == NIL || level.ea_cvr == NIL ){ end 0 }
++	if( level.ea_anim["cvr"] != 1 || getcvar "coop_eaCoverReact" == "0" ){ end 0 }
++	if( self.flags["ea_cv"] != 1 || self.flags["ea_cvrP"] == NIL || self.flags["ea_cvrT"] == NIL || self.flags["ea_cvPos"] == NIL ){ end 0 }
++	if( level.time - self.flags["ea_cvrT"] > 8 ){ end 0 }
++	if( vector_length ( self.origin - self.flags["ea_cvPos"] ) > 48 ){ end 0 }
++}end 1
++
++// the reaction operand by hit location (playCorrectCoverBodyReact: the original's locations 1-3 -> a, 4-13 -> b,
++// 14-21 -> c, others b). Ours by body part: head / helmet / neck a, the legs and feet c, the rest b [PROV: the two
++// numberings are matched by body part, the original's location table is not decoded]
++cvrband local.loc:{
++	local.k = "b"
++	if( local.loc == NIL ){ end local.k }
++	if( local.loc == 0 || local.loc == 1 || local.loc == 2 ){ local.k = "a" }
++	if( local.loc == 9 || local.loc == 10 || local.loc == 13 || local.loc == 14 || local.loc == 17 || local.loc == 18 ){ local.k = "c" }
++}end local.k
++
++// the first of the stems this pak has: <base><k>, then <base>b, then <base>a; "" when none
++cvrstem local.base local.k:{
++	if( level.ea_cvr[( local.base + local.k )] == 1 ){ end ( local.base + local.k ) }
++	if( level.ea_cvr[( local.base + "b" )] == 1 ){ end ( local.base + "b" ) }
++	if( level.ea_cvr[( local.base + "a" )] == 1 ){ end ( local.base + "a" ) }
++}end ""
++
++// anim/pain.scr::PainStand -> here while cvrin: the hit reaction at his pose, on his cover spot (as cornerleftpain
++// keeps the corner); 1 = played
++cvrpain:{
++	local.loc = NIL
++	if( self.fact != NIL ){ local.loc = self.fact.location }
++	local.k = waitthread cvrband local.loc
++	local.a = waitthread cvrstem ( "ea_cvr_" + self.flags["ea_cvrP"] + "_hit" ) local.k
++	if( local.a == "" ){ end 0 }
++	if( level.ea_dev == 1 ){ println( "^~^~^ EACVR " + self.entnum + " hit " + self.flags["ea_cvrP"] + " loc " + local.loc + " -> " + local.a ) }
++	local.pos = self.origin
++	self setmotionanim local.a
++	self waittill flaggedanimdone
++	if( self ){ self.origin = local.pos }
++}end 1
++
++// maps/coop_ea_1_11.scr::ea_death_pick -> here while cvrin: the death at his pose ("" = none). A blast (location -1)
++// plays DEATH_REACT_EXPLOSION; the stand aims pick by playCorrectCoverDeath (GetRigHasFullVisibility('left') == 0 -> a,
++// else b): at a left corner his left is the open side (b), at a right corner it is not (a) [PROV: the rig's visibility
++// test is native; the corner side stands in for it]; every other pose by hit location as the hits
++cvrdeath:{
++	local.loc = NIL
++	if( self.fact != NIL ){ local.loc = self.fact.location }
++	if( local.loc == ( 0 - 1 ) ){
++		if( level.ea_cvr["ea_cvr_explode"] == 1 ){ end "ea_cvr_explode" }
++		end ""
++	}
++	local.p = self.flags["ea_cvrP"]
++	local.k = waitthread cvrband local.loc
++	if( local.p == "stand_aim_left" ){ local.k = "b" }
++	if( local.p == "stand_aim_right" ){ local.k = "a" }
++	local.a = waitthread cvrstem ( "ea_cvr_" + local.p + "_death" ) local.k
++	//[eaanim r2] the original's cover deaths carry the body 0.4-1.6 m: one whose path (its end, and its furthest point)
++	//is not clear from his cover spot is not played - the pose's other cover death if that one is clear, else the
++	//open-ground deaths (ea_death_pick's own tree); FIDELITY C116 (e)
++	if( local.a != "" ){
++		local.ok = waitthread cvrfits local.a
++		if( local.ok != 1 ){
++			local.a2 = ""
++			for( local.j = 1; local.j <= 3; local.j++ ){
++				if( local.a2 != "" ){ break }
++				local.c = "ea_cvr_" + local.p + "_death" + ( waitthread cvrletter local.j )
++				if( local.c != local.a && level.ea_cvr[local.c] == 1 ){
++					if( ( waitthread cvrfits local.c ) == 1 ){ local.a2 = local.c }
++				}
++			}
++			if( level.ea_dev == 1 ){ println( "^~^~^ EACVR " + self.entnum + " death " + local.a + " blocked -> " + local.a2 ) }
++			local.a = local.a2
++		}
++	}
++	if( level.ea_dev == 1 ){ println( "^~^~^ EACVR " + self.entnum + " death " + local.p + " loc " + local.loc + " -> " + local.a ) }
++}end local.a
++
++cvrletter local.j:{
++	local.r = "a"
++	if( local.j == 2 ){ local.r = "b" }
++	if( local.j == 3 ){ local.r = "c" }
++}end local.r
++
++// 1 = the death's pelvis path is clear from his cover spot: a 12u box at 20u up, from his origin to the clip's end and
++// to its furthest point (level.ea_cvrd / ea_cvrm: x his forward, y his left, world units; a pak without them: 1).
++// [eaanim r3] each point is carried 24u further along its own line: the head and shoulders lie past the pelvis in the
++// direction of the fall (k8 m1: pelvis 51u clear of a wall at 66u, head 72u out, inside it). And the ground under the
++// clip's end (the pelvis' own point) must lie no more than 12u below his feet: the clips lie on a flat floor and do not
++// drop (k9 m4: a man on a low wall's top fell back past its edge and lay in the air, pelvis 23u over the ground), nor
++// more than 6u above them: they do not climb either (k10 m1: a 89u fall onto ground 8u higher sank his hips into it)
++cvrfits local.a:{
++	if( level.ea_cvrd == NIL ){ end 1 }
++	if( level.ea_cvrd[local.a] == NIL ){ end 1 }
++	local.fw = angles_toforward ( 0 self.angles[1] 0 )
++	local.lf = angles_toleft ( 0 self.angles[1] 0 )
++	local.o = self.origin + ( 0 0 20 )
++	for( local.k = 1; local.k <= 2; local.k++ ){
++		local.v = level.ea_cvrd[local.a]
++		if( local.k == 2 ){ local.v = level.ea_cvrm[local.a] }
++		if( local.v == NIL ){ continue }
++		local.p = local.o + ( local.fw * local.v[0] ) + ( local.lf * local.v[1] )
++		local.ln = vector_length ( local.p - local.o )
++		if( local.ln > 1 ){ local.p = local.p + ( ( local.p - local.o ) * ( 24 / local.ln ) ) }
++		if( !( sighttrace local.o local.p 1 ( -6 -6 -6 ) ( 6 6 6 ) ) ){ end 0 }
++		if( local.k == 1 ){
++			local.e = local.o + ( local.fw * local.v[0] ) + ( local.lf * local.v[1] )
++			local.g = trace local.e ( local.e - ( 0 0 64 ) ) 1
++			if( local.g[2] < self.origin[2] - 12 ){ end 0 }
++			if( local.g[2] > self.origin[2] + 6 ){ end 0 }
++		}
++	}
++}end 1
++
++// [eaanim r4] 1 = the ground under the death's end point (the pelvis' own, level.ea_cvrd) lies within 6u of his feet,
++// whatever lies on the way (ea_death_pick's last-but-one fallback: he does not hang over an edge)
++cvrlevel local.a:{
++	if( level.ea_cvrd == NIL ){ end 1 }
++	local.v = level.ea_cvrd[local.a]
++	if( local.v == NIL ){ end 1 }
++	local.e = self.origin + ( 0 0 20 ) + ( ( angles_toforward ( 0 self.angles[1] 0 ) ) * local.v[0] ) + ( ( angles_toleft ( 0 self.angles[1] 0 ) ) * local.v[1] )
++	local.g = trace local.e ( local.e - ( 0 0 64 ) ) 1
++	if( local.g[2] < self.origin[2] - 6 || local.g[2] > self.origin[2] + 6 ){ end 0 }
++}end 1
++
+ //[ealeft 2026-12-01] the gap after a cover shot. The disc's rifle cover shot is one 0.10 s clip (eaanimconv COVER_FIXFIRE,
+ //cvx rows; the SMG's is the burst + its 0.97 s follow-through), so a rifleman holds the aim for the rest of his gun's
+ //interval (the disc NPC rifles' FireRate 60 rounds a minute = 1.0 s, FIDELITY C80a) - the old rows gave him 0.97 s of the
+diff --git a/anim/pain.scr b/anim/pain.scr
+index d666dbffe..43f38114c 100644
+--- a/anim/pain.scr
++++ b/anim/pain.scr
+@@ -49,6 +49,17 @@ PainStand:
+ 
+ 	self.blendtime = 0.4
+ 	self.deathhandler = anim/killed.scr
++	//[eaanim 2026-12-02] a Their Dying Breath soldier hit while he holds a cover pose plays the original's own cover hit
++	//reaction for that pose and hit location (anim/ea_cover.scr::cvrpain; EA FIDELITY C116; coop_eaCoverReact 0 = off)
++	if (self.flags["ea_cvrP"] != NIL)
++	{
++		local.cin = waitthread anim/ea_cover.scr::cvrin
++		if (local.cin == 1)
++		{
++			local.cdone = waitthread anim/ea_cover.scr::cvrpain
++			if (local.cdone == 1) { end }
++		}
++	}
+ 
+ 	//[animgaps-7 2026-11-30] a Frontline disc soldier flinches with the disc's own hit reaction (anim 8300 variants
+ 	//that end in the pose they start in; the disc selector, anim/fl_death.scr::pickhit; FL FIDELITY AN3)
+diff --git a/coop_mod/eatactic.scr b/coop_mod/eatactic.scr
+index ffc1f42da..f7c779f53 100644
+--- a/coop_mod/eatactic.scr
++++ b/coop_mod/eatactic.scr
+@@ -223,7 +223,13 @@ actor:{
+ 		if( local.mine == 1 && self.flags["ea_cvT"] != NIL && level.time - self.flags["ea_cvT"] < 4 ){ local.mine = 0 }
+ 		if( local.mine == 1 ){
+ 			local.want = "cover"
+-			if( level.coop_eaTacCov == 1 ){
++			//[eaanim 2026-12-02] a list with no CoverPointTactic (the Green_*_NoCover archetypes' list, Tactic_DeathFromAbove):
++			//he never takes cover - the next tactic in his list, FixedFire (FIDELITY C115)
++			local.tl = waitthread tacticlist
++			if( local.tl != "" ){
++				if( ( waitthread coop_mod/main.scr::containsText local.tl " CoverPointTactic " 0 ) != 1 ){ local.want = "fixed" }
++			}
++			if( local.want == "cover" && level.coop_eaTacCov == 1 ){
+ 				local.ns = waitthread coop_mod/sqeng.scr::nodes self.origin 520 96 1
+ 				if( local.ns == NIL ){ local.want = "fixed" }
+ 				else if( local.ns.size < 1 ){ local.want = "fixed" }
+@@ -245,6 +251,44 @@ actor:{
+ 	}
+ }end
+ 
++// [eaanim 2026-12-02, decode audit gap 5] the tactic list this man fights by now (level.ea_tl, converter eadefs.tactics:
++// the tactic names in priority order between spaces; "" = this pak has no lists). The squad objective he is on overrides
++// his archetype's list (SquadObjective_New word 23: level.ea_so_tl, the objective level.ea_soOn[squad] of his squad, or
++// its first); otherwise his archetype's TacticList (level.ea_ar_tl). Cached per squad and objective
++tacticlist:{
++	if( level.ea_tl == NIL ){ end "" }
++	local.r = ""
++	local.a = self.flags["ea_arch"]
++	if( local.a != NIL && level.ea_ar_tl != NIL && level.ea_ar_tl[local.a] != NIL ){ local.r = level.ea_tl[ level.ea_ar_tl[local.a] ] }
++	local.i = self.flags["ea_sp"]
++	if( local.i == NIL || level.ea_so_tl == NIL || level.ea_sp_sq == NIL ){
++		if( local.r == NIL ){ local.r = "" }
++		end local.r
++	}
++	local.sq = level.ea_sp_sq[local.i]
++	if( local.sq == NIL || local.sq == "" ){
++		if( local.r == NIL ){ local.r = "" }
++		end local.r
++	}
++	local.on = 1
++	if( level.ea_soOn != NIL && level.ea_soOn[local.sq] != NIL ){ local.on = level.ea_soOn[local.sq] }
++	local.key = local.sq + "#" + local.on
++	local.c = NIL
++	if( level.ea_tlC != NIL ){ local.c = level.ea_tlC[local.key] }
++	if( local.c == NIL ){
++		local.c = "-"
++		for( local.k = 1; local.k <= level.ea_so_n; local.k++ ){
++			if( level.ea_so_sq[local.k] == local.sq && level.ea_so_num[local.k] == local.on && level.ea_so_tl[local.k] != NIL ){
++				if( level.ea_tl[ level.ea_so_tl[local.k] ] != NIL ){ local.c = level.ea_tl[ level.ea_so_tl[local.k] ] }
++				break
++			}
++		}
++		level.ea_tlC[local.key] = local.c
++	}
++	if( local.c != "-" ){ local.r = local.c }
++	if( local.r == NIL ){ local.r = "" }
++}end local.r
++
+ // [round 2, QA failure 2026-11-24: two partisans standing inside each other over a body] a man standing still with
+ // another living disc soldier's body inside his own (closer than 24u) steps out of it: the later one of the pair (the
+ // higher entnum) slides 44u away from the other, along a free line, under whatever he is playing (coop_coverslide: the
+@@ -313,7 +357,12 @@ agony:{
+ 	local.hp0 = self.health
+ 	if( local.hp0 <= 0 ){ end }
+ 	local.chr = self.flags["ea_chr"]
+-	if( local.chr != NIL ){
++	//[eaanim 2026-12-02] the man's own tactic list decides (decode audit gap 5, FIDELITY C115): Tactic_Nemesis,
++	//Tactic_DeathFromAbove and Tactic_AmbientICS have no AgonyTactic. A pak without the lists: the Nemesis by name, as before
++	local.tl = waitthread tacticlist
++	if( local.tl != "" ){
++		if( ( waitthread coop_mod/main.scr::containsText local.tl " AgonyTactic " 0 ) != 1 ){ end }
++	}else if( local.chr != NIL ){
+ 		if( local.chr == "Nemesis_WaffenSScommander" || local.chr == "Nemesis" ){ end }
+ 	}
+ 	local.last = self.health
+diff --git a/maps/coop_ea_1_11.scr b/maps/coop_ea_1_11.scr
+index b5d96f0f8..38f4f4dfa 100644
+--- a/maps/coop_ea_1_11.scr
++++ b/maps/coop_ea_1_11.scr
+@@ -2335,6 +2335,15 @@ ea_free_floor local.p:{
+ ea_death_pick:{
+ 	local.r = ""
+ 	if( self.fact == NIL ){ end local.r }
++	//[eaanim 2026-12-02] killed while he holds a cover pose: the cover point's own death for that pose (CoverPoint.aso
++	//DEATH_REACT / DEATH_REACT_EXPLOSION, anim/ea_cover.scr::cvrdeath; FIDELITY C116; coop_eaCoverReact 0 = off)
++	if( self.flags["ea_cvrP"] != NIL ){
++		local.cin = waitthread anim/ea_cover.scr::cvrin
++		if( local.cin == 1 ){
++			local.r = waitthread anim/ea_cover.scr::cvrdeath
++			if( local.r != "" ){ end local.r }
++		}
++	}
+ 	if( level.ea_dthTab != 1 ){ waitthread ea_dth_tables }
+ 	local.yaw = self GetLocalYawFromVector self.fact.direction
+ 	local.m45 = 0 - 45
+@@ -2346,6 +2355,7 @@ ea_death_pick:{
+ 	local.loc = self.fact.location
+ 	if( local.loc == ( 0 - 1 ) ){
+ 		local.r = "ea_death_explosion_" + local.side + "_1"
++		local.r = waitthread ea_dth_clear local.r "" "explosion" "stand"
+ 		if( level.ea_dev == 1 ){ println( "^~^~^ EADEATH " + self.entnum + " yaw " + int( local.yaw ) + " blast -> " + local.r ) }
+ 		end local.r
+ 	}
+@@ -2355,6 +2365,7 @@ ea_death_pick:{
+ 	if( local.pos == "prone" || local.pos == "floor" ){
+ 		local.r = "ea_death_prone_2"
+ 		if( local.loc == 0 || local.loc == 1 || local.loc == 2 ){ local.r = "ea_death_prone_1" }
++		local.r = waitthread ea_dth_clear local.r "" "prone" ""
+ 		if( level.ea_dev == 1 ){ println( "^~^~^ EADEATH " + self.entnum + " prone loc " + local.loc + " -> " + local.r ) }
+ 		end local.r
+ 	}
+@@ -2376,7 +2387,14 @@ ea_death_pick:{
+ 	local.r = level.ea_dth[ ( local.key + "#" + ( 1 + ( randomint local.n ) ) ) ]
+ 	//the flung pair: the original's core pose 700-799, a man killed while RUNNING (the clips throw him 3-4.5 m on);
+ 	//the second standing tree is the player's Rally mode, which co-op does not have, so the first serves throughout
+-	if( local.st == "stand" && self.flags["ea_spd"] != NIL && self.flags["ea_spd"] > 150 ){ local.r = "ea_death_stand_back_flung_" + ( 1 + ( randomint 2 ) ) }
++	local.fk = local.key
++	local.f1 = local.st
++	if( local.st == "stand" && self.flags["ea_spd"] != NIL && self.flags["ea_spd"] > 150 ){
++		local.r = "ea_death_stand_back_flung_" + ( 1 + ( randomint 2 ) )
++		local.fk = "flung"
++		local.f1 = "stand"
++	}
++	local.r = waitthread ea_dth_clear local.r local.fk local.f1 ""
+ 	if( level.ea_dev == 1 ){ println( "^~^~^ EADEATH " + self.entnum + " " + local.st + " loc " + local.loc + " (" + local.z + ") side " + local.side + " -> " + local.r ) }
+ }end local.r
+ 
+@@ -2421,7 +2439,88 @@ ea_dth_tables:{
+ 	waitthread ea_dth_add "crouch_rleg" "ea_death_crouch_front_3"
+ 	waitthread ea_dth_add "crouch_groin" "ea_death_crouch_front_4"
+ 	waitthread ea_dth_add "crouch_groin" "ea_death_crouch_front_3"
+-}end
++	//[eaanim r3] the families ea_dth_clear falls back through: the stance's own deaths (the original's whole tree for that
++	//stance), the blasts, the prone pair, the flung pair (prone_3 is the agony bleed-out: not a fallback)
++	for( local.k = 1; local.k <= 9; local.k++ ){ waitthread ea_dth_add "fam_stand" ( "ea_death_stand_front_" + local.k ) }
++	for( local.k = 1; local.k <= 7; local.k++ ){ waitthread ea_dth_add "fam_stand" ( "ea_death_stand_back_" + local.k ) }
++	for( local.k = 1; local.k <= 3; local.k++ ){ waitthread ea_dth_add "fam_stand" ( "ea_death_stand_left_" + local.k ) }
++	waitthread ea_dth_add "fam_stand" "ea_death_stand_right_1"
++	waitthread ea_dth_add "fam_stand" "ea_death_vehicle_front_1"
++	waitthread ea_dth_add "fam_stand" "ea_death_vehicle_back_1"
++	for( local.k = 1; local.k <= 4; local.k++ ){ waitthread ea_dth_add "fam_crouch" ( "ea_death_crouch_front_" + local.k ) }
++	waitthread ea_dth_add "fam_crouch" "ea_death_crouch_back_1"
++	waitthread ea_dth_add "fam_crouch" "ea_death_crouch_right_1"
++	waitthread ea_dth_add "fam_prone" "ea_death_prone_1"
++	waitthread ea_dth_add "fam_prone" "ea_death_prone_2"
++	waitthread ea_dth_add "flung" "ea_death_stand_back_flung_1"
++	waitthread ea_dth_add "flung" "ea_death_stand_back_flung_2"
++	waitthread ea_dth_add "fam_explosion" "ea_death_explosion_front_1"
++	waitthread ea_dth_add "fam_explosion" "ea_death_explosion_back_1"
++	waitthread ea_dth_add "fam_explosion" "ea_death_explosion_left_1"
++	waitthread ea_dth_add "fam_explosion" "ea_death_explosion_right_1"
++}end
++
++//[eaanim r3, coordinator 2026-12-03] the clear-path pick for every EA death (FIDELITY C118). The disc's bodies are
++//ragdolls and never pass through a crate; ours play a clip whose pelvis travels up to 150u. A death plays only when a
++//12u box from his origin (20u up) to the clip's pelvis end and furthest point is clear (anim/ea_cover.scr::cvrfits,
++//level.ea_cvrd / ea_cvrm from the converter's DEATH_TRAVEL). Else, from a random start: another clear death of his
++//hit-location row (local.key), then of the family (fam_<f1>, then fam_<f2>), then [eaanim r4, coordinator 2026-12-03]
++//of any stance (fam_stand / fam_crouch: a crouching man may take a standing death and the other way round; not for a
++//prone man); none clear: the first one tried whose end lies on ground level with his feet (within 6u, any travel:
++//anim/ea_cover.scr::cvrlevel - k11 m4 on a wall top took the shortest and lay with his legs in the air past its edge);
++//none of those either: the shortest of all those tried (least pelvis travel). A pak without the travel tables
++//(level.ea_cvrd unset): the pick unchanged
++ea_dth_clear local.r local.key local.f1 local.f2:{
++	if( level.ea_cvrd == NIL || local.r == "" || local.r == NIL ){ end local.r }
++	if( level.ea_cvrd[local.r] == NIL ){ end local.r }
++	if( ( waitthread anim/ea_cover.scr::cvrfits local.r ) == 1 ){ end local.r }
++	local.best = local.r
++	local.bl = vector_length ( level.ea_cvrm[local.r] )
++	local.got = ""
++	local.lev = ""
++	if( ( waitthread anim/ea_cover.scr::cvrlevel local.r ) == 1 ){ local.lev = local.r }
++	for( local.t = 1; local.t <= 5; local.t++ ){
++		if( local.got != "" ){ break }
++		local.k = local.key
++		if( local.t == 2 ){ local.k = local.f1 }
++		if( local.t == 3 ){ local.k = local.f2 }
++		if( local.t == 4 ){ local.k = "stand" }
++		if( local.t == 5 ){ local.k = "crouch" }
++		if( local.t >= 4 && ( local.f1 == "prone" || local.k == local.f1 || local.k == local.f2 ) ){ continue }
++		if( local.t > 1 && local.k != "" ){ local.k = "fam_" + local.k }
++		if( local.k == "" ){ continue }
++		local.n = level.ea_dthN[local.k]
++		if( local.n == NIL || local.n < 1 ){ continue }
++		local.s = randomint local.n
++		for( local.j = 0; local.j < local.n; local.j++ ){
++			local.c = level.ea_dth[ ( local.k + "#" + ( 1 + ( ( local.s + local.j ) % local.n ) ) ) ]
++			if( local.c == NIL || local.c == local.r ){ continue }
++			if( level.ea_cvrd[local.c] == NIL ){ continue }
++			if( ( waitthread anim/ea_cover.scr::cvrfits local.c ) == 1 ){
++				local.got = local.c
++				break
++			}
++			if( local.lev == "" ){
++				if( ( waitthread anim/ea_cover.scr::cvrlevel local.c ) == 1 ){ local.lev = local.c }
++			}
++			local.l = vector_length ( level.ea_cvrm[local.c] )
++			if( local.l < local.bl ){
++				local.bl = local.l
++				local.best = local.c
++			}
++		}
++	}
++	local.how = "clear"
++	if( local.got == "" && local.lev != "" ){
++		local.got = local.lev
++		local.how = "none clear, level ground"
++	}
++	if( local.got == "" ){
++		local.got = local.best
++		local.how = "none clear, shortest"
++	}
++	if( level.ea_dev == 1 ){ println( "^~^~^ EADTHCLR " + self.entnum + " " + local.r + " blocked -> " + local.got + " (" + local.how + "; shortest " + local.best + " " + int( local.bl ) + ")" ) }
++}end local.got
+ 
+ ea_dth_add local.key local.clip:{
+ 	if( level.ea_dthN[local.key] == NIL ){ level.ea_dthN[local.key] = 0 }

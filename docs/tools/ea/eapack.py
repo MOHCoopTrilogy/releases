@@ -972,6 +972,15 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     import eadefs
     _dd = eadefs.read(L.stream)
     _arch = sorted({eavm.base(r.s(18)) for r in db.of("NPCSpawnPoint") if (r.s(18) or "").lower().endswith(".xdd")})
+    # [eaanim 2026-12-02, decode audit gap 5] the level's tactic lists (eadefs.tactics): level.ea_tl[<list>] = the tactic
+    # names in priority order, space separated with a space at each end (a containsText test finds " CoverPointTactic ");
+    # level.ea_ar_tl[<archetype>] = its list; level.ea_so_tl[n] (eavm) = a squad objective's override. Read by
+    # coop_mod/eatactic.scr (eaanim-mod): a man whose list has no CoverPointTactic never takes cover, no AgonyTactic never
+    # falls into agony, no GrenadeReactionsTactic never kicks / throws back a grenade (FIDELITY C115). EA_TACTICS=0: none
+    _tacs = eadefs.tactics(L.stream) if os.environ.get("EA_TACTICS", "1") == "1" else {}
+    for _tid, (_tn, _tl) in sorted(_tacs.items(), key=lambda t: t[1][0]):
+        lines.append(f'\tlevel.ea_tl["{_tn}"] = " {" ".join(_tl)} "')
+    log("eadefs: %d tactic lists: %s" % (len(_tacs), ", ".join(v[0] for v in _tacs.values())))
     for a in _arch:
         x = _dd["ArchetypeType"].get(eadefs.crc(a))
         if not x:
@@ -981,6 +990,10 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
         lines.append(f'\tlevel.ea_ar_tier["{a}"] = {int(x.get(eadefs.F_TIER, 0))}')
         lines.append(f'\tlevel.ea_ar_react["{a}"] = {float(x.get(eadefs.F_REACT, 0.0)):.2f}')
         lines.append(f'\tlevel.ea_ar_range["{a}"] = {float(x.get(eadefs.F_RANGE, 0.0)) * 48:.0f}')
+        # [eaanim] the archetype's TacticList (field 6af953f6 -> a TacticsListType block)
+        _tl = x.get(eadefs.F_TACTICLIST)
+        if isinstance(_tl, int) and _tl in _tacs:
+            lines.append(f'\tlevel.ea_ar_tl["{a}"] = "{_tacs[_tl][0]}"')
     _disc = [eadefs.bullet_damage(_dd, w, "PlayerWeaponType") for w in eadefs.OUR_KIT]
     if all(_disc):
         _k, _rng = eadefs.hp_scale(50, [d_[0] for d_ in _disc], list(eadefs.OUR_KIT.values()))
@@ -1142,11 +1155,11 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     eabyofx.build(L, level, mohaa_base, files, lines, log=log, db=db)
     # [dbfix] which disc clip families this pak carries ([animgaps-2] gr_: grenade kick / throw-back, aimrun_: run aiming aside) (eaanimconv: models/human/<level>/anim/<family>_*.skc), so the map
     # script only plays a family the player's own conversion has (an older BYO pak: retail anims, no unknown-animation stall)
-    _fams = {"mmg": "mmg_", "mmgp": "mmgp_", "mmgc": "mmgc_", "death": "death_", "cv": "cv_", "turn": "turn_", "ag": "ag_", "gr": "gr_", "aimrun": "aimrun_", "cv2": "cv2_", "cv3": "cv3_", "turni": "turni_", "crl": "crl_", "thri": "thri_", "mel": "mel_", "cvx": "cvx_"}   # mmgp_: the pole MG42's crew set (eaprops, 47216ebc); mmgc_: the crouched gunner behind a low pole gun (b2b4f179); [eatactic] cv_ / turn_: cover-point and turn clips (eaanimconv COVER / TURNS)
+    _fams = {"cvr": "cvr_", "mmg": "mmg_", "mmgp": "mmgp_", "mmgc": "mmgc_", "death": "death_", "cv": "cv_", "turn": "turn_", "ag": "ag_", "gr": "gr_", "aimrun": "aimrun_", "cv2": "cv2_", "cv3": "cv3_", "turni": "turni_", "crl": "crl_", "thri": "thri_", "mel": "mel_", "cvx": "cvx_"}   # mmgp_: the pole MG42's crew set (eaprops, 47216ebc); mmgc_: the crouched gunner behind a low pole gun (b2b4f179); [eatactic] cv_ / turn_: cover-point and turn clips (eaanimconv COVER / TURNS)
     _anims = [k.split("/")[-1].lower() for k in files if "/anim/" in k and k.lower().endswith(".skc")]
     for fk_, pre_ in _fams.items():
         lines.append(f'\tlevel.ea_anim["{fk_}"] = {1 if any(n.startswith(pre_) for n in _anims) else 0}')
-    lines.append(f'\tlevel.ea_anim["ics"] = {1 if any(not n.startswith(("mmg_", "mmgp_", "mmgc_", "death_", "cv_", "turn_", "ag_", "gr_", "aimrun_", "cv2_", "cv3_", "turni_", "crl_", "thri_", "mel_", "cvx_")) for n in _anims) else 0}')
+    lines.append(f'\tlevel.ea_anim["ics"] = {1 if any(not n.startswith(("cvr_", "mmg_", "mmgp_", "mmgc_", "death_", "cv_", "turn_", "ag_", "gr_", "aimrun_", "cv2_", "cv3_", "turni_", "crl_", "thri_", "mel_", "cvx_")) for n in _anims) else 0}')
     lines += [f"\tlevel.ea_axis_n = {na}", f"\tlevel.ea_ally_n = {nl}", "\tlevel.ea_data_ok = 1", "}end", ""]
     files[f"maps/coop_ea_{level}_data.scr"] = "\n".join(lines).encode("latin-1")
     if mohaa_base:

@@ -83,6 +83,43 @@ OUR_KIT = {"PlayerGewehr": 50.0, "PlayerPPSH": 24.0}
 NPC_AXIS = {"NpcWpn_Gewehr": 50.0, "NpcWpn_mp40": 24.0}
 
 
+# [eaanim 2026-12-02, decode audit gap 5] TacticsListType (8 blocks on 1_11, 412 bytes): the definition-block layout
+# above with ONE field, CRC32 "Tactic" (9860cdd2), type 8 = a list of refs: u32 byte size, then n x u32 CRC32 of a tactic
+# class name, highest priority first. The block id is CRC32 of the list's own name; the names are the .xdd file names
+# the records point at (SquadObjective_New word 23: ".../Tactics/CreativeTactics/Global/Tactic_Default_with_StayOnMMG
+# .xdd"); the tactic names are DEFAULT.XBE class strings, every one matched by CRC32 (tactic_manager / *_tactic.cpp):
+TACTIC_NAMES = ("TacticHitReaction AgonyTactic AmbientICSTactic GrenadeReactionsTactic MMGTactic CloseCombatTactic "
+                "CoverPointTactic FixedFireTactic DeathFromAboveTactic StayOnMMGTactic TacticPathFinder "
+                "TacticVehiclePathFinder FixedFireIdleTactic HotSpotTactic PersuePlayerTactic LocomotionICSTactic "
+                "DistanceBasedLocomotionICSTactic StandAndFireICSTactic").split()
+TACTIC_LISTS = ("Tactic_Default Tactic_Nemesis Tactic_DeathFromAbove Tactic_Default_with_StayOnMMG Tactic_StayOnMMGOnly "
+                "Tactic_AmbientICS Tactic_Vehicle_Default").split()
+F_TACTIC, F_TACTICLIST, C_TACTICS = 0x9860cdd2, 0x6af953f6, 0x62a6c8d3
+
+
+def tactics(stream):
+    """{list id: (list name or '%08x', [tactic names, highest priority first])} - every TacticsListType block. One list
+    (8ce61862, the Green_*_NoCover archetypes' TacticList) has no recovered name: its contents are Tactic_Default's less
+    CoverPointTactic"""
+    names = {crc(n): n for n in TACTIC_NAMES}
+    lnames = {crc(n): n for n in TACTIC_LISTS}
+    out = {}
+    pat = re.compile(re.escape(struct.pack("<I", C_TACTICS)))
+    for m in pat.finditer(stream):
+        o = m.start() - 4
+        if o < 0 or o % 4:
+            continue
+        ident, cls, size, _u, n = struct.unpack_from("<5I", stream, o)
+        if n != 1 or not (20 < size < 0x1000):
+            continue
+        h, t, sz = struct.unpack_from("<3I", stream, o + 20)
+        if h != F_TACTIC or sz % 4 or sz > size:
+            continue
+        ids = struct.unpack_from("<%dI" % (sz // 4), stream, o + 32)
+        out[ident] = (lnames.get(ident, "%08x" % ident), [names.get(x, "%08x" % x) for x in ids])
+    return out
+
+
 def crc(name):
     return zlib.crc32(name.encode()) & 0xffffffff
 

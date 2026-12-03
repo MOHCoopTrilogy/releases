@@ -600,6 +600,14 @@ THROW_INJ = "655d342b"
 MELEE_CHAIN = ["babcdfea", "8ba0d304"]
 MELEE_LIFT_S = 0.0      # filled by build(): the lift's length in the chained clip (s), for the map data script
 LAST_BANK_CLIPS = {}    # filled by build(): {clip: seconds} of the TURNS_INJ clips, for the map data script
+CVR_ALIASES = []        # [eaanim] filled by build(): the cover-reaction stems written (level.ea_cvr: the script plays only these)
+CVR_TRAVEL = {}         # [eaanim r2] stem -> ((end x, y), (furthest x, y)): the pelvis position over the ground (from the model origin) of a cover
+#                         death in world units, x = the man's forward, y = his left (level.ea_cvrd / ea_cvrm: the script
+#                         plays it only when a trace from his cover spot to both points is clear - FIDELITY C116 (e))
+DEATH_TRAVEL = {}       # [eaanim r3] the same for every open-ground death (ea_death_<kind>_<n>): maps/coop_ea_1_11.scr::
+#                         ea_death_pick plays a death only when its pelvis path is clear from where he stands, else another
+#                         of its family that is clear, else the family's shortest (the disc's bodies are ragdolls and never
+#                         pass through a crate - FIDELITY C118)
 
 
 # [eatactic round 2] the Agony tactic (agony_tactic.cpp, DEFAULT.XBE 0x281f0; health state 0x16be0): a man hit at or
@@ -806,6 +814,10 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
         files["models/human/ea_%s/anim/%s.skc" % (level, alias)] = skc
         rows.append("ea_%s\t\tanim/%s.skc" % (alias, alias))
         rowclip[len(rows) - 1] = h
+        if alias.startswith("death_") and frs:
+            # [eaanim r3] the pelvis over the ground from the model origin (as CVR_TRAVEL): end and furthest point
+            d = [(f["Bip01 pos"][0] * 0.52, f["Bip01 pos"][1] * 0.52) for f in frs]
+            DEATH_TRAVEL["ea_" + alias] = (d[-1], max(d, key=lambda v: v[0] * v[0] + v[1] * v[1]))
     # the idle, aim and fire grids list their points in the same order: all three take the idle clip's label
     idle = [int(x, 16) for x in MMG_GRID["idle"][0].split()]
     lab = [aim_label(bank, skel, h) if h in bank.clips else None for h in idle]
@@ -898,6 +910,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 fn = "hit_%s" % alias.lower()
                 files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
                 rows.append("%s\t\tanim/%s.skc%s" % (alias, fn, ("\t" + flags) if flags else ""))
+    DEATH_TRAVEL.clear()
     for kind, hs in DEATHS.items():
         for n, hx in enumerate(hs.split()):
             put("death_%s_%d" % (kind, n + 1), int(hx, 16), False)
@@ -1067,6 +1080,58 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             rows.append("ea_melee\t\tanim/mel_chain.skc")
             rowclip[len(rows) - 1] = [(int(hx, 16), starts[i]) for i, hx in enumerate(MELEE_CHAIN)]
             MELEE_LIFT_S = starts[1] / 30.0
+    # [eaanim 2026-12-02] the cover point's own hit and death reactions (eagraph.cover_reactions: CoverPoint.aso
+    # HIT_REACT / DEATH_REACT by the man's core pose, then by hit location / the rig's open side). Aliases, named with
+    # the graph's own pose names: ea_cvr_<pose>_hit<a|b|c> (playCorrectCoverBodyReact operand: a = head / neck, b =
+    # body, c = legs), ea_cvr_<pose>_death<a|b> (b = the open side for the stand aims), ea_cvr_explode (random pair).
+    # Played by anim/ea_cover.scr (painhandler while he holds a cover pose) and maps/coop_ea_1_11.scr::ea_death_pick
+    # (eaanim-mod; level.ea_anim["cvr"]; FIDELITY C116). EA_CVR=0: none
+    if os.environ.get("EA_CVR", "1") == "1":
+        import eagraph
+        cr = eagraph.cover_reactions(stream)
+        CVR_ALIASES.clear()
+        CVR_TRAVEL.clear()
+        trav = {}
+        if cr:
+            def _cvr(h):
+                path = "models/human/ea_%s/anim/cvr_%08x.skc" % (level, h)
+                if path not in files:
+                    files[path], frs = convert_clip(bank, bank.clip(h), skel, bones)
+                    # the pelvis over the ground from the MODEL origin (= the actor's origin, his cover spot): the
+                    # hold pose's own lean out of a corner counts too
+                    d = [(f["Bip01 pos"][0] * 0.52, f["Bip01 pos"][1] * 0.52) for f in frs]
+                    trav[h] = (d[-1], max(d, key=lambda v: v[0] * v[0] + v[1] * v[1]))
+                return "cvr_%08x" % h
+            n0 = len(rows)
+            for kind in ("hit", "death"):
+                for pose, (sel, ops) in sorted(cr[kind].items()):
+                    for oi, clips in enumerate(ops):
+                        ok = [h for h in clips if h in bank.clips]
+                        stem = "ea_cvr_%s_%s%s" % (pose, kind, "abc"[oi])
+                        if ok:
+                            CVR_ALIASES.append(stem)
+                            if kind == "death":
+                                for h in ok:
+                                    _cvr(h)
+                                # a random pair: the member that travels furthest stands for both
+                                CVR_TRAVEL[stem] = max((trav[h] for h in ok), key=lambda t: t[1][0] ** 2 + t[1][1] ** 2)
+                        if len(ok) == 1:
+                            rows.append("%s\t\tanim/%s.skc" % (stem, _cvr(ok[0])))
+                            rowclip[len(rows) - 1] = ok[0]
+                        for k, h in enumerate(ok if len(ok) > 1 else ()):
+                            rows.append("%s%02d\t\tanim/%s.skc\trandom" % (stem, k + 1, _cvr(h)))
+                            rowclip[len(rows) - 1] = h
+            ok = [h for h in cr["explosion"] if h in bank.clips]
+            if ok:
+                CVR_ALIASES.append("ea_cvr_explode")
+                for h in ok:
+                    _cvr(h)
+                CVR_TRAVEL["ea_cvr_explode"] = max((trav[h] for h in ok), key=lambda t: t[1][0] ** 2 + t[1][1] ** 2)
+            for k, h in enumerate(ok):
+                rows.append("ea_cvr_explode%02d\t\tanim/%s.skc\trandom" % (k + 1, _cvr(h)))
+                rowclip[len(rows) - 1] = h
+            log("eaanimconv: cover reactions (graph %08x): %d aliases, %d clips" % (
+                cr["graph"], len(rows) - n0, len([k for k in files if "/anim/cvr_" in k and "/ea_%s/" % level in k])))
     _anim_sounds(stream, level, rows, rowclip, log)
     log("eaanimconv: %d clips -> models/human/ea_%s/anim" % (len(rows), level))
     return "animations\n{\n\t$path models/human/ea_%s\n%s\n}\n" % (level, "\n".join("\t" + r for r in rows))
