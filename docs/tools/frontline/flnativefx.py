@@ -26,7 +26,7 @@ Decoded from the player's own DEFAULT.XBE (H:/hzm_work/discfx/tools: hashrefs.py
     on the converted collision shader textures/common/fl_coll_m<m>* (flconvert). DEVIATION (listed, FIDELITY FX3):
     MOHAA plays an impact for every bullet, the disc only for the player's (and for bit-0 materials).
   * Muzzle puff: 0x655af, the firing gun's own template (+0x3524), MuzzlePuff when it has none, every shot unless
-    the byte 0x1b9635 is set. -> fxmap muzzlesfx (every volley). MuzzlePuff_MG (0x64221, the mounted MG42 when its
+    the byte 0x1b9635 is set. -> fxmap muzzlesfx (every volley; OFF since FX3e, MUZZLE_DISC). MuzzlePuff_MG (0x64221, the mounted MG42 when its
     user is not the player) is not split out: MOHAA's bullet event does not tell a turret from a hand gun.
   * Not wired (FIDELITY FX3): BulletHit / Bullet_Sparks_One / _Two (0x6de40: a player bullet on an object of that
     class - 30 % BulletHit, then twice 65 % One else Two), EnemyHit (0x58657, a player bullet on a soldier: the mod's
@@ -56,6 +56,7 @@ BLAST_MAP = dict([("grenexp_base", GRENADE_BASE), ("bazookaexp_base", GRENADE_BA
 #   (discfx stills coop_fl_1_1 zoom_muzzle.jpg). Needs the emulator's frame of a bullet in dirt before it comes back.
 HIT_OFF = ("SmallPlume_A", "SmallPlume_B")
 HIT_DISC = False    # [user 2026-12-02] the disc's bullet impacts off, the mod's own everywhere (FX3d)
+MUZZLE_DISC = False  # [user 2026-12-03] the disc's muzzle puff off for EVERY shooter (enemies too), the mod's own smoke (FX3e)
 X = None        # flpack.build sets the world transform here (flconvert.Xform: .s units per metre, .m mirror)
 LIGHT_STUB = ["\t\tsfx blockdlight 300 0.3", "\t\t(", "\t\t\tcolor 1.0 0.8 0.6", "\t\t)"]
 
@@ -221,7 +222,10 @@ def build(L, X, files, level, mohaa_base, log=print):
                 log("flnativefx: material %d's impact template %08x has no sprite here; the stock impact stays" % (i, h))
 
     # the muzzle puff
-    p = part("MuzzlePuff", True)
+    # [user 2026-12-03 "it appears that they still fire obnoxious smoke"] no muzzlesfx line: every shooter (own first-person
+    # shots already skipped it, FX3c) keeps the mod's own muzzle smoke (cgame CG_HzmByoMuzzleSfx -2), as FX3d did for the
+    # impacts (FL FIDELITY FX3e, user ruling). MUZZLE_DISC = True brings the disc's MuzzlePuff back.
+    p = part("MuzzlePuff", True) if MUZZLE_DISC else None
     if p:
         rel = "models/fx/fl_%s_muzzlepuff.tik" % level
         files[rel] = _sfx_tik([p], "native muzzle puff 0x655af: MuzzlePuff").encode("latin-1")
