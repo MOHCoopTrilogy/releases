@@ -1,0 +1,341 @@
+diff --git a/anim/ea_cover.scr b/anim/ea_cover.scr
+index 7eb8672b4..5741c5a30 100644
+--- a/anim/ea_cover.scr
++++ b/anim/ea_cover.scr
+@@ -34,6 +34,7 @@ over:{
+ 	local.home = self.origin
+ 	local.homeYa = self.angles[1]
+ 	self setmotionanim ( "ea_cv_" + local.g + "_crouch_hide" )
++	waitthread cvrp "crouch_hide"
+ 	self.blendtime = 0.25
+ 	self.position = crouch
+ 	self.flags["ea_cvPose"] = "crouch"
+@@ -57,6 +58,7 @@ over:{
+ 			if( !self ){ end }
+ 		}else if( local.see == 1 && self.roundsinclip > 0 ){
+ 			self setmotionanim ( "ea_cv_" + local.g + "_crouch_hide2aim" )
++			waitthread cvrp "crouch_aim_over"
+ 			self waittill flaggedanimdone
+ 			if( !self ){ end }
+ 			self setmotionanim ( "ea_cv_" + local.g + "_crouch_aim" )
+@@ -74,6 +76,7 @@ over:{
+ 			}
+ 			if( !self ){ end }
+ 			self setmotionanim ( "ea_cv_" + local.g + "_crouch_aim2hide" )
++			waitthread cvrp "crouch_hide"
+ 			self waittill flaggedanimdone
+ 		}else{
+ 			//[animgaps-14] the peek over, or (cv3) round the left / right side - one of the three at random [PROV: the
+@@ -82,12 +85,14 @@ over:{
+ 			if( level.ea_anim != NIL && level.ea_anim["cv3"] == 1 ){ local.pk = randomint 3 }
+ 			if( local.pk == 0 ){
+ 				self setmotionanim ( "ea_cv_" + local.g + "_crouch_hide2peek" )
++				waitthread cvrp "crouch_peek_over"
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 				self setmotionanim ( "ea_cv_" + local.g + "_crouch_peek" )
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 				self setmotionanim ( "ea_cv_" + local.g + "_crouch_peek2hide" )
++				waitthread cvrp "crouch_hide"
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 			}else{
+@@ -95,12 +100,14 @@ over:{
+ 				if( local.pk == 2 ){ local.ps = "right" }
+ 				if( level.coop_eaTacLogOn == 1 ){ println( "^~^~^ EACV3 " + self.entnum + " peek " + local.ps + " t " + level.time ) }
+ 				self setmotionanim ( "ea_cv3_" + local.g + "_crouch_hide2peek" + local.ps )
++				waitthread cvrp ( "crouch_peek_" + local.ps )
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 				self setmotionanim ( "ea_cv3_" + local.g + "_crouch_peek" + local.ps )
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 				self setmotionanim ( "ea_cv3_" + local.g + "_crouch_peek" + local.ps + "2hide" )
++				waitthread cvrp "crouch_hide"
+ 				self waittill flaggedanimdone
+ 				if( !self ){ end }
+ 			}
+@@ -118,6 +125,7 @@ over:{
+ 			if( !self ){ end }
+ 		}
+ 		self setmotionanim ( "ea_cv_" + local.g + "_crouch_hide" )
++		waitthread cvrp "crouch_hide"
+ 		self.flags["ea_cvT"] = level.time
+ 		wait ( 1.4 + randomfloat 1.2 )
+ 	}
+@@ -178,6 +186,7 @@ corner local.side:{
+ 	waitthread entered
+ 	local.pos = self.origin
+ 	self setmotionanim ( "ea_cv_" + local.g + "_stand_hide" )
++	waitthread cvrp "stand_hide"
+ 	self.blendtime = 0.25
+ 	self.position = stand
+ 	self.flags["ea_cvPose"] = "stand"
+@@ -195,12 +204,14 @@ corner local.side:{
+ 		//stepping out to an empty aim - when this pak carries the peek set (cv2)
+ 		if( local.see == 0 && level.ea_anim != NIL && level.ea_anim["cv2"] == 1 ){
+ 			self setmotionanim ( "ea_cv_" + local.g + "_stand_hide2peek" + local.side )
++			waitthread cvrp ( "stand_peek_" + local.side )
+ 			self waittill flaggedanimdone
+ 			if( !self ){ end }
+ 			self setmotionanim ( "ea_cv_" + local.g + "_stand_peek" + local.side )
+ 			self waittill flaggedanimdone
+ 			if( !self ){ end }
+ 			self setmotionanim ( "ea_cv_" + local.g + "_stand_peek" + local.side + "2hide" )
++			waitthread cvrp "stand_hide"
+ 			self waittill flaggedanimdone
+ 			if( !self ){ end }
+ 			if( self.roundsinclip <= 0 || self.needreload == 1 ){
+@@ -208,11 +219,13 @@ corner local.side:{
+ 				if( !self ){ end }
+ 			}
+ 			self setmotionanim ( "ea_cv_" + local.g + "_stand_hide" )
++			waitthread cvrp "stand_hide"
+ 			self.flags["ea_cvT"] = level.time
+ 			wait ( 1.4 + randomfloat 1.2 )
+ 			continue
+ 		}
+ 		self setmotionanim ( "ea_cv_" + local.g + "_stand_hide2" + local.side )
++		waitthread cvrp ( "stand_aim_" + local.side )
+ 		self waittill flaggedanimdone
+ 		if( !self ){ end }
+ 		self setmotionanim ( "ea_cv_" + local.g + "_stand_" + local.side )
+@@ -234,6 +247,7 @@ corner local.side:{
+ 		}
+ 		if( !self ){ end }
+ 		self setmotionanim ( "ea_cv_" + local.g + "_stand_" + local.side + "2hide" )
++		waitthread cvrp "stand_hide"
+ 		self waittill flaggedanimdone
+ 		if( !self ){ end }
+ 		if( self.roundsinclip <= 0 || self.needreload == 1 ){
+@@ -241,6 +255,7 @@ corner local.side:{
+ 			if( !self ){ end }
+ 		}
+ 		self setmotionanim ( "ea_cv_" + local.g + "_stand_hide" )
++		waitthread cvrp "stand_hide"
+ 		self.flags["ea_cvT"] = level.time
+ 		wait ( 1.4 + randomfloat 1.2 )
+ 	}
+@@ -249,6 +264,7 @@ corner local.side:{
+ // the original's reload in cover (CROUCH-RELOAD / STAND-RELOAD), then the stock clip refill (reload.scr, upper body off)
+ reloadin local.g local.pose:{
+ 	self setmotionanim ( "ea_cv_" + local.g + "_" + local.pose + "_reload" )
++	waitthread cvrp ( local.pose + "_hide" )
+ 	self waittill flaggedanimdone
+ 	if( !self ){ end }
+ 	if( self.maxroundsinclip != NIL ){ self.roundsinclip = self.maxroundsinclip }
+@@ -429,6 +445,7 @@ crouchside local.ya:{
+ crouchcorner local.g local.side:{
+ 	if( level.coop_eaTacLogOn == 1 ){ println( "^~^~^ EACV3 " + self.entnum + " crouch corner " + local.side + " t " + level.time ) }
+ 	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_hide2" + local.side )
++	waitthread cvrp ( "crouch_aim_" + local.side )
+ 	self waittill flaggedanimdone
+ 	if( !self ){ end }
+ 	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side )
+@@ -446,9 +463,85 @@ crouchcorner local.g local.side:{
+ 	}
+ 	if( !self ){ end }
+ 	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side + "2hide" )
++	waitthread cvrp "crouch_hide"
+ 	self waittill flaggedanimdone
+ }end
+ 
++//=========================================================================
++// [eaanim 2026-12-02] the cover point's own hit and death reactions (CoverPoint.aso HIT_REACT / DEATH_REACT, picked by
++// the man's core pose: useCorrectCoverReaction; converter eagraph.cover_reactions -> ea_cvr_* in the disc character
++// tiks, level.ea_anim["cvr"] / level.ea_cvr[stem]; FIDELITY C116). coop_eaCoverReact 0 = the stand / crouch hit and
++// death clips as before
++//=========================================================================
++
++// the core pose he holds now, in the original's own names (eagraph.core_poses: crouch_hide, crouch_peek_left / right /
++// over, crouch_aim_left / right / over, stand_hide, stand_peek_left / right, stand_aim_left / right). A move between two
++// poses sets the pose it goes to as it starts [PROV: the original switches at the clip's c811 frame]
++cvrp local.p:{
++	self.flags["ea_cvrP"] = local.p
++	self.flags["ea_cvrT"] = level.time
++}end
++
++// 1 = he holds a cover pose this moment (set in the last 8 s, on his cover spot) and this pak has the reactions
++cvrin:{
++	if( level.ea_anim == NIL || level.ea_cvr == NIL ){ end 0 }
++	if( level.ea_anim["cvr"] != 1 || getcvar "coop_eaCoverReact" == "0" ){ end 0 }
++	if( self.flags["ea_cv"] != 1 || self.flags["ea_cvrP"] == NIL || self.flags["ea_cvrT"] == NIL || self.flags["ea_cvPos"] == NIL ){ end 0 }
++	if( level.time - self.flags["ea_cvrT"] > 8 ){ end 0 }
++	if( vector_length ( self.origin - self.flags["ea_cvPos"] ) > 48 ){ end 0 }
++}end 1
++
++// the reaction operand by hit location (playCorrectCoverBodyReact: the original's locations 1-3 -> a, 4-13 -> b,
++// 14-21 -> c, others b). Ours by body part: head / helmet / neck a, the legs and feet c, the rest b [PROV: the two
++// numberings are matched by body part, the original's location table is not decoded]
++cvrband local.loc:{
++	local.k = "b"
++	if( local.loc == NIL ){ end local.k }
++	if( local.loc == 0 || local.loc == 1 || local.loc == 2 ){ local.k = "a" }
++	if( local.loc == 9 || local.loc == 10 || local.loc == 13 || local.loc == 14 || local.loc == 17 || local.loc == 18 ){ local.k = "c" }
++}end local.k
++
++// the first of the stems this pak has: <base><k>, then <base>b, then <base>a; "" when none
++cvrstem local.base local.k:{
++	if( level.ea_cvr[( local.base + local.k )] == 1 ){ end ( local.base + local.k ) }
++	if( level.ea_cvr[( local.base + "b" )] == 1 ){ end ( local.base + "b" ) }
++	if( level.ea_cvr[( local.base + "a" )] == 1 ){ end ( local.base + "a" ) }
++}end ""
++
++// anim/pain.scr::PainStand -> here while cvrin: the hit reaction at his pose, on his cover spot (as cornerleftpain
++// keeps the corner); 1 = played
++cvrpain:{
++	local.loc = NIL
++	if( self.fact != NIL ){ local.loc = self.fact.location }
++	local.k = waitthread cvrband local.loc
++	local.a = waitthread cvrstem ( "ea_cvr_" + self.flags["ea_cvrP"] + "_hit" ) local.k
++	if( local.a == "" ){ end 0 }
++	if( level.ea_dev == 1 ){ println( "^~^~^ EACVR " + self.entnum + " hit " + self.flags["ea_cvrP"] + " loc " + local.loc + " -> " + local.a ) }
++	local.pos = self.origin
++	self setmotionanim local.a
++	self waittill flaggedanimdone
++	if( self ){ self.origin = local.pos }
++}end 1
++
++// maps/coop_ea_1_11.scr::ea_death_pick -> here while cvrin: the death at his pose ("" = none). A blast (location -1)
++// plays DEATH_REACT_EXPLOSION; the stand aims pick by playCorrectCoverDeath (GetRigHasFullVisibility('left') == 0 -> a,
++// else b): at a left corner his left is the open side (b), at a right corner it is not (a) [PROV: the rig's visibility
++// test is native; the corner side stands in for it]; every other pose by hit location as the hits
++cvrdeath:{
++	local.loc = NIL
++	if( self.fact != NIL ){ local.loc = self.fact.location }
++	if( local.loc == ( 0 - 1 ) ){
++		if( level.ea_cvr["ea_cvr_explode"] == 1 ){ end "ea_cvr_explode" }
++		end ""
++	}
++	local.p = self.flags["ea_cvrP"]
++	local.k = waitthread cvrband local.loc
++	if( local.p == "stand_aim_left" ){ local.k = "b" }
++	if( local.p == "stand_aim_right" ){ local.k = "a" }
++	local.a = waitthread cvrstem ( "ea_cvr_" + local.p + "_death" ) local.k
++	if( level.ea_dev == 1 ){ println( "^~^~^ EACVR " + self.entnum + " death " + local.p + " loc " + local.loc + " -> " + local.a ) }
++}end local.a
++
+ //[ealeft 2026-12-01] the gap after a cover shot. The disc's rifle cover shot is one 0.10 s clip (eaanimconv COVER_FIXFIRE,
+ //cvx rows; the SMG's is the burst + its 0.97 s follow-through), so a rifleman holds the aim for the rest of his gun's
+ //interval (the disc NPC rifles' FireRate 60 rounds a minute = 1.0 s, FIDELITY C80a) - the old rows gave him 0.97 s of the
+diff --git a/anim/pain.scr b/anim/pain.scr
+index d666dbffe..43f38114c 100644
+--- a/anim/pain.scr
++++ b/anim/pain.scr
+@@ -49,6 +49,17 @@ PainStand:
+ 
+ 	self.blendtime = 0.4
+ 	self.deathhandler = anim/killed.scr
++	//[eaanim 2026-12-02] a Their Dying Breath soldier hit while he holds a cover pose plays the original's own cover hit
++	//reaction for that pose and hit location (anim/ea_cover.scr::cvrpain; EA FIDELITY C116; coop_eaCoverReact 0 = off)
++	if (self.flags["ea_cvrP"] != NIL)
++	{
++		local.cin = waitthread anim/ea_cover.scr::cvrin
++		if (local.cin == 1)
++		{
++			local.cdone = waitthread anim/ea_cover.scr::cvrpain
++			if (local.cdone == 1) { end }
++		}
++	}
+ 
+ 	//[animgaps-7 2026-11-30] a Frontline disc soldier flinches with the disc's own hit reaction (anim 8300 variants
+ 	//that end in the pose they start in; the disc selector, anim/fl_death.scr::pickhit; FL FIDELITY AN3)
+diff --git a/coop_mod/eatactic.scr b/coop_mod/eatactic.scr
+index ffc1f42da..f7c779f53 100644
+--- a/coop_mod/eatactic.scr
++++ b/coop_mod/eatactic.scr
+@@ -223,7 +223,13 @@ actor:{
+ 		if( local.mine == 1 && self.flags["ea_cvT"] != NIL && level.time - self.flags["ea_cvT"] < 4 ){ local.mine = 0 }
+ 		if( local.mine == 1 ){
+ 			local.want = "cover"
+-			if( level.coop_eaTacCov == 1 ){
++			//[eaanim 2026-12-02] a list with no CoverPointTactic (the Green_*_NoCover archetypes' list, Tactic_DeathFromAbove):
++			//he never takes cover - the next tactic in his list, FixedFire (FIDELITY C115)
++			local.tl = waitthread tacticlist
++			if( local.tl != "" ){
++				if( ( waitthread coop_mod/main.scr::containsText local.tl " CoverPointTactic " 0 ) != 1 ){ local.want = "fixed" }
++			}
++			if( local.want == "cover" && level.coop_eaTacCov == 1 ){
+ 				local.ns = waitthread coop_mod/sqeng.scr::nodes self.origin 520 96 1
+ 				if( local.ns == NIL ){ local.want = "fixed" }
+ 				else if( local.ns.size < 1 ){ local.want = "fixed" }
+@@ -245,6 +251,44 @@ actor:{
+ 	}
+ }end
+ 
++// [eaanim 2026-12-02, decode audit gap 5] the tactic list this man fights by now (level.ea_tl, converter eadefs.tactics:
++// the tactic names in priority order between spaces; "" = this pak has no lists). The squad objective he is on overrides
++// his archetype's list (SquadObjective_New word 23: level.ea_so_tl, the objective level.ea_soOn[squad] of his squad, or
++// its first); otherwise his archetype's TacticList (level.ea_ar_tl). Cached per squad and objective
++tacticlist:{
++	if( level.ea_tl == NIL ){ end "" }
++	local.r = ""
++	local.a = self.flags["ea_arch"]
++	if( local.a != NIL && level.ea_ar_tl != NIL && level.ea_ar_tl[local.a] != NIL ){ local.r = level.ea_tl[ level.ea_ar_tl[local.a] ] }
++	local.i = self.flags["ea_sp"]
++	if( local.i == NIL || level.ea_so_tl == NIL || level.ea_sp_sq == NIL ){
++		if( local.r == NIL ){ local.r = "" }
++		end local.r
++	}
++	local.sq = level.ea_sp_sq[local.i]
++	if( local.sq == NIL || local.sq == "" ){
++		if( local.r == NIL ){ local.r = "" }
++		end local.r
++	}
++	local.on = 1
++	if( level.ea_soOn != NIL && level.ea_soOn[local.sq] != NIL ){ local.on = level.ea_soOn[local.sq] }
++	local.key = local.sq + "#" + local.on
++	local.c = NIL
++	if( level.ea_tlC != NIL ){ local.c = level.ea_tlC[local.key] }
++	if( local.c == NIL ){
++		local.c = "-"
++		for( local.k = 1; local.k <= level.ea_so_n; local.k++ ){
++			if( level.ea_so_sq[local.k] == local.sq && level.ea_so_num[local.k] == local.on && level.ea_so_tl[local.k] != NIL ){
++				if( level.ea_tl[ level.ea_so_tl[local.k] ] != NIL ){ local.c = level.ea_tl[ level.ea_so_tl[local.k] ] }
++				break
++			}
++		}
++		level.ea_tlC[local.key] = local.c
++	}
++	if( local.c != "-" ){ local.r = local.c }
++	if( local.r == NIL ){ local.r = "" }
++}end local.r
++
+ // [round 2, QA failure 2026-11-24: two partisans standing inside each other over a body] a man standing still with
+ // another living disc soldier's body inside his own (closer than 24u) steps out of it: the later one of the pair (the
+ // higher entnum) slides 44u away from the other, along a free line, under whatever he is playing (coop_coverslide: the
+@@ -313,7 +357,12 @@ agony:{
+ 	local.hp0 = self.health
+ 	if( local.hp0 <= 0 ){ end }
+ 	local.chr = self.flags["ea_chr"]
+-	if( local.chr != NIL ){
++	//[eaanim 2026-12-02] the man's own tactic list decides (decode audit gap 5, FIDELITY C115): Tactic_Nemesis,
++	//Tactic_DeathFromAbove and Tactic_AmbientICS have no AgonyTactic. A pak without the lists: the Nemesis by name, as before
++	local.tl = waitthread tacticlist
++	if( local.tl != "" ){
++		if( ( waitthread coop_mod/main.scr::containsText local.tl " AgonyTactic " 0 ) != 1 ){ end }
++	}else if( local.chr != NIL ){
+ 		if( local.chr == "Nemesis_WaffenSScommander" || local.chr == "Nemesis" ){ end }
+ 	}
+ 	local.last = self.health
+diff --git a/maps/coop_ea_1_11.scr b/maps/coop_ea_1_11.scr
+index b5d96f0f8..85ed9a19e 100644
+--- a/maps/coop_ea_1_11.scr
++++ b/maps/coop_ea_1_11.scr
+@@ -2335,6 +2335,15 @@ ea_free_floor local.p:{
+ ea_death_pick:{
+ 	local.r = ""
+ 	if( self.fact == NIL ){ end local.r }
++	//[eaanim 2026-12-02] killed while he holds a cover pose: the cover point's own death for that pose (CoverPoint.aso
++	//DEATH_REACT / DEATH_REACT_EXPLOSION, anim/ea_cover.scr::cvrdeath; FIDELITY C116; coop_eaCoverReact 0 = off)
++	if( self.flags["ea_cvrP"] != NIL ){
++		local.cin = waitthread anim/ea_cover.scr::cvrin
++		if( local.cin == 1 ){
++			local.r = waitthread anim/ea_cover.scr::cvrdeath
++			if( local.r != "" ){ end local.r }
++		}
++	}
+ 	if( level.ea_dthTab != 1 ){ waitthread ea_dth_tables }
+ 	local.yaw = self GetLocalYawFromVector self.fact.direction
+ 	local.m45 = 0 - 45

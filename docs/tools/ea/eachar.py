@@ -899,6 +899,9 @@ def build(stream, level, mohaa_base, files, lines, log=print):
             # (coop_mod/eatactic.scr turns: the engine turns him over the clip)
             if eaanimconv.MELEE_LIFT_S > 0:
                 lines.append('\tlevel.ea_meleet = %.3f' % (eaanimconv.MELEE_LIFT_S + 0.38))
+            # [eaanim 2026-12-02] the cover hit / death reaction stems this pak carries (anim/ea_cover.scr plays only these)
+            for _a in eaanimconv.CVR_ALIASES:
+                lines.append('\tlevel.ea_cvr["%s"] = 1' % _a)
             for _w, _hx in sorted(eaanimconv.TURNS_INJ.items()):
                 if int(_hx, 16) in eaanimconv.LAST_BANK_CLIPS:
                     lines.append('\tlevel.ea_turnit["%s"] = %.3f' % (_w, eaanimconv.LAST_BANK_CLIPS[int(_hx, 16)]))

@@ -1,0 +1,77 @@
+--- /h/hzm_work/easpeech/exact/ea_audit.py	2026-12-02 20:10:38.630705500 -0600
++++ ea_audit.py	2026-12-02 20:40:38.147704900 -0600
+@@ -22,7 +22,7 @@
+ import zlib
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+-sys.path.insert(0, r"H:\hzm_work\wt_easpeech\docs\tools\ea")
++sys.path.insert(0, r"H:\hzm_work\wt_eaanim\docs\tools\ea")
+ sys.path.insert(1, HERE)
+ import common  # noqa: E402
+ from common import row  # noqa: E402
+@@ -671,7 +671,9 @@
+     "RuntimeRigExitDefinitionType": ("U", 1, "L", None, "rig exit animations: type name only (CRC), layout not decoded"),
+     "RuntimeRigTemplateType": ("U", 1, "L", None, "rig templates: not decoded"),
+     "RuntimeRigCollectionType": ("NA", 0, "", None, "rig collections (index of the rig instances)"),
+-    "TacticsListType": ("U", 1, "M", None, "AI tactics lists (Tactic_Vehicle_Default etc.): not decoded"),
++    "TacticsListType": ("C", 1, "", r"def tactics|F_TACTICLIST", "AI tactics lists: decoded (eadefs.tactics: the tactic "
++                        "names in priority order, 8 lists); level.ea_tl / ea_ar_tl / ea_so_tl, read by eatactic.scr "
++                        "(cover / agony by list; FIDELITY C115)"),
+     "RagdollConstraintInfoType": ("U", 1, "L", None, "ragdoll physics; MOHAA death animations instead"),
+     "RagdollRigidBodyInfoType": ("U", 1, "L", None, "ragdoll physics; MOHAA death animations instead"),
+     "RagdollDefinitionType": ("U", 1, "L", None, "ragdoll physics"),
+@@ -877,6 +879,30 @@
+             add(f, uid, "chunk", tn, "%08x" % cid, sz, k, 1, "" if k == "C" else "L",
+                 "field CRCs in code: %d of %d" % (len(hitf), len(fields)), "definition block (eadefs layout)", frac=frac)
+             continue
++    # [eaanim 2026-12-02, gap 3] an animation state graph, one row per graph: its decoded structure (eagraph.Graph.coverage:
++    # header, state / transition tables, every reachable node's decoded fields) times the share of its states the
++    # converter takes a clip from (P, frac = both), D when it takes none (player rigs: first-person arms and guns)
++    if tn == "FileTypeAnimationGraph":
++        import eagraph
++        g_ = eagraph.Graph(d, p, sz, cid)
++        cvb_, _sz = g_.coverage()
++        st_ = [st for st in g_.states if st["tree"]]
++        used_ = [st for st in st_ if any(c_ in clip_used for c_ in eagraph.clips_of(g_.node(st["tree"])))]
++        m_ = re.search(rb"([ -~]{3,120}\.aso)", c0)
++        gn_ = m_.group(1).decode().replace(chr(92), "/").split("/")[-1] if m_ else "%08x" % cid
++        ev_ = anchor(r"def coverage|def core_poses|cover_reactions\(", T)
++        if used_ and ev_:
++            fr_ = round((cvb_ / float(sz)) * (len(used_) / float(len(st_))), 3)
++            add(f, uid, "chunk", tn, "%08x" % cid, sz, "P", 1, "M", "A " + ev_,
++                "%s: decoded %d of %d bytes (eagraph.coverage); the converter carries clips of %d of %d states" % (
++                    gn_, cvb_, sz, len(used_), len(st_)), frac=fr_)
++        else:
++            add(f, uid, "chunk", tn, "%08x" % cid, sz, "D", 1, "M", "A " + ev_ if ev_ else "K",
++                "%s: decoded %d of %d bytes (eagraph.coverage); no clip of it is converted (%s)" % (
++                    gn_, cvb_, sz, "player rig: MOHAA view arms" if "Hands" in gn_ or gn_ in (
++                        "MP40.aso", "PPSH.aso", "Gewehr.aso", "M1Bazooka.aso", "Stick.aso", "MG42.aso", "Spine.aso")
++                    else "state graph not used on this level"))
++        continue
+     rule = RULES.get(tn) or RULES.get(hx)
+     if rule:
+         k, vis, imp, rx, note = rule
+--- /h/hzm_work/easpeech/exact/common.py	2026-12-02 20:09:39.560881800 -0600
++++ common.py	2026-12-02 20:40:17.451171700 -0600
+@@ -28,8 +28,8 @@
+ 
+ COLS = ["game", "level", "file", "member", "kind", "type", "uid", "bytes", "instances", "cls", "frac", "visible",
+         "impact", "evidence", "note"]
+-FL_TOOLS = r"H:\hzm_work\wt_easpeech\docs\tools\frontline"
+-EA_TOOLS = r"H:\hzm_work\wt_easpeech\docs\tools\ea"
++FL_TOOLS = r"H:\hzm_work\wt_eaanim\docs\tools\frontline"
++EA_TOOLS = r"H:\hzm_work\wt_eaanim\docs\tools\ea"
+ FL_ISO = r"H:\hzm_work\frontline_study\Medal of Honor - Frontline (USA).iso"
+ EA_ISO = r"H:\hzm_work\ea_study\disc\Medal of Honor - European Assault (USA).iso"
+ HERE = os.path.dirname(os.path.abspath(__file__))
+--- /h/hzm_work/easpeech/exact/ea_trace.py	2026-12-02 20:09:39.562880800 -0600
++++ ea_trace.py	2026-12-02 20:40:17.466188400 -0600
+@@ -16,7 +16,7 @@
+ import sys
+ import time
+ 
+-sys.path.insert(0, r"H:\hzm_work\wt_easpeech\docs\tools\ea")
++sys.path.insert(0, r"H:\hzm_work\wt_eaanim\docs\tools\ea")
+ sys.path.append(r"C:\Users\curry\AppData\Roaming\Python\Python314\site-packages")
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ sys.path.insert(1, HERE)

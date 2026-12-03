@@ -267,6 +267,12 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f"\tlevel.ea_so_num[{n}] = {int(m.group(2))}")
         L(f"\tlevel.ea_so_pos[{n}] = ( {q[0]:.0f} {q[1]:.0f} {q[2] + 24:.0f} )")
         L(f"\tlevel.ea_so_grp[{n}] = {gid(g) if g else chr(34) * 2}")
+        # [eaanim 2026-12-02, decode audit gap 5] the objective's Tactics (word 23, a TacticsListType .xdd): the list its
+        # squad fights by while the objective holds (Tactic_StayOnMMGOnly on the MG squads, Tactic_DeathFromAbove on the
+        # tower, Tactic_AmbientICS on the scene squads ...); eapack writes the lists themselves (level.ea_tl)
+        _tsv = r.s(23) if len(r.w) > 23 else ""
+        if _tsv and _tsv.lower().endswith(".xdd") and "Tactic" in _tsv:
+            L(f'\tlevel.ea_so_tl[{n}] = {S(base(_tsv))}')
         # 0.7.38: on ObjectiveReached (a member inside the objective's sphere, radius w16 in m) the original sends every
         # message of w47 to the target list w27 (code-decode agent: DEFAULT.XBE 0x1ce30 -> 0x1ccf0). Here: the group run
         # just before the message run (the inline lists after the fixed words); 20 objectives on 1_11, e.g. the railgun
