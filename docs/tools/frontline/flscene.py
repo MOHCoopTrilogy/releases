@@ -285,6 +285,41 @@ def projgen(e):
             "pause": (f(34), f(35)), "proj": w[37] if len(w) > 37 and cls else 0, "sound": "MG42Sound" in cls}
 
 
+def weapbul_sheet(data):
+    """[wirewpn 2026-12-03, exact-audit dat.weapbul] the whole weapbul_<skill>.dat sheet (CODE_FINDINGS_fl_1_1_audit.md 1c;
+    codedecode fl_weapbul.py): u32 x3 = counts of weapons / hitscan bullets / projectiles, then tagged records
+    (u16 tag, u16 index): tag 1 weapon 84 B, tag 2 bullet 68 B, tag 3 projectile 80 B, interleaved.
+      weapon  +4 u32 definition hash | +8 u16 clip | +0xa u16 refire interval (ticks, 60 Hz) | +0xc f32 f3 | +0x10 u16
+              bullet / projectile index | +0x12 u16 hitscan | +0x14 u16 pellets | +0x16 u16 max ammo | +0x18 char[48]
+              mesh | +0x48 f32 spread (rad) | +0x4c u16 ammo type | +0x4e u16 auto | +0x50 f32 f4
+      bullet  +0x34 f32 damage (hit points; the player has 100, a soldier attr 22's 6..24)
+      projectile +0x44 f32 damage, +0x48 f32 blast radius (m), +0x4c u16 life (ticks)
+    -> {"w": {hash: weapon}, "b": {index: bullet}, "p": {index: projectile}}; {} when the sheet does not parse"""
+    size = {1: 84, 2: 68, 3: 80}
+    try:
+        nw, nb, np_ = struct.unpack_from("<3I", data, 0)
+        o, W, B, P = 12, {}, {}, {}
+        while o + 4 <= len(data):
+            t, ix = struct.unpack_from("<HH", data, o)
+            r = data[o:o + size[t]]
+            if t == 1:
+                h, clip, itv, f3, bul, hs, pel, mx = struct.unpack_from("<IHHfHHHH", r, 4)
+                spr, at, auto, f4 = struct.unpack_from("<fHHf", r, 72)
+                W[h] = {"i": ix, "clip": clip, "interval": itv, "bullet": bul, "hitscan": hs, "pellets": pel,
+                        "max": mx, "mesh": r[24:72].split(b"\0")[0].decode("latin-1"), "spread": spr, "auto": auto}
+            elif t == 2:
+                B[ix] = {"damage": struct.unpack_from("<f", r, 52)[0]}
+            elif t == 3:
+                dmg, rad = struct.unpack_from("<2f", r, 68)
+                P[ix] = {"damage": dmg, "radius": rad, "life": struct.unpack_from("<H", r, 76)[0]}
+            o += size[t]
+        if (len(W), len(B), len(P)) != (nw, nb, np_):
+            return {}
+        return {"w": W, "b": B, "p": P}
+    except (struct.error, KeyError):
+        return {}
+
+
 def weapbul(data):
     """[flfix2 round 22] weapbul_<skill>.dat -> {definition hash: entry name}: each entry ends with its mesh name, and
     the definition hash sits 5 words before it (cross-checked: 0xb975b217 = the enemy MP40 the jeep generators and

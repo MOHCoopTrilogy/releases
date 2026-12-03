@@ -34,6 +34,9 @@ CLASSES = ("ArchetypeType", "EnemyWeaponType", "PlayerWeaponType", "ProjectileBu
            "DropItemTableType", "StaticObjectType")
 F = {k: zlib.crc32(k.encode()) & 0xffffffff for k in CLASSES}
 F_DMG, F_HEAD, F_BULLET = 0x1664515a, 0xc49152de, 0x40cfd4c1
+# [wirewpn 2026-12-03] a thrown / launched weapon's ThrownBulletType: typed ref aeb8f060 (RUS1_PlayerStick, PlayerM1bazooka,
+# the NPC sticks and the tank gun carry it where the hitscan guns carry 40cfd4c1); BlastRadius in metres
+F_THROWN, F_BLAST = 0xaeb8f060, 0xd28ac85f
 F_HP, F_TIER, F_REACT, F_RANGE = 0xc514d0a5, 0x080cf4ed, 0x6a3361d5, 0x6f3410f9
 
 

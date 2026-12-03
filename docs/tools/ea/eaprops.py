@@ -996,6 +996,44 @@ def split_setup(t):
     return None
 
 
+# [wirewpn 2026-12-03] the disc's damage is in hit points against the player's 100 (Frontline: CODE_FINDINGS_fl_1_1_audit
+# 1c; European Assault: FIDELITY C47 / C56). A co-op player has coop_health hit points - 750 when the server keeps the
+# default (coop_defaults.cfg; Hardcore caps it at 250) - so an AI round that takes 5 % of a disc player takes 5 % of ours:
+# damage x 750 / 100. Written into the AI-only copies at conversion time (a tik's stats cannot follow a server cvar)
+PLAYER_HP_DISC = 100.0
+PLAYER_HP_COOP = 750.0
+_NUM = r"-?\d+(?:\.\d+)?"
+
+
+def tik_stat(text, key, mode="dm"):
+    """the value of `<mode> <key> <n>` (or a plain `<key> <n>`) in a tik's text, None when absent"""
+    m = re.search(r"(?mi)^[ \t]*%s[ \t]+%s[ \t]+(%s)" % (re.escape(mode), re.escape(key), _NUM), text)
+    if not m:
+        m = re.search(r"(?mi)^[ \t]*%s[ \t]+(%s)" % (re.escape(key), _NUM), text)
+    return float(m.group(1)) if m else None
+
+
+def disc_gun_stats(text, st):
+    """[wirewpn 2026-12-03] write the disc weapon's numbers into an AI-only gun tik: st = {"firedelay": s,
+    "bulletdamage": hp, "bulletspread": units, "clipsize": n, "bulletcount": n} (any subset). Every game mode's line is
+    set (sp / dm / realism / sprealism / dmrealism, or the plain key); "<mode> secondary <key>" (the melee) is left alone;
+    a spread line's four numbers all become the one value (an AI fires at the mean of min and max: TRAPS, turrets).
+    -> (text, {key: lines changed})"""
+    n = {}
+    for k, v in st.items():
+        if v is None:
+            continue
+        val = ("%g" % round(v, 3)) if isinstance(v, float) else str(v)
+        if k == "bulletspread":
+            rx = r"(?mi)^([ \t]*(?:\w+[ \t]+)?bulletspread[ \t]+)%s(?:[ \t]+%s){1,3}" % (_NUM, _NUM)
+            rep = lambda m, val=val: m.group(1) + " ".join([val] * 4)      # noqa: E731
+        else:
+            rx = r"(?mi)^([ \t]*(?:(?!secondary\b)\w+[ \t]+)?%s[ \t]+)%s" % (re.escape(k), _NUM)
+            rep = lambda m, val=val: m.group(1) + val      # noqa: E731
+        text, n[k] = re.subn(rx, rep, text)
+    return text, n
+
+
 def ai_gun_copy(text, stub, note):
     """the AI-only copy (str) of a stock gun tik's text on the disc setup of byo stub `stub`; None when the tik has no
     plain setup block or carries $include lines (the include-only grenade tiks)"""
