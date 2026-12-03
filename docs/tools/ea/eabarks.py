@@ -154,8 +154,8 @@ def build(L, level, vgm, files, lines, log=print, db=None):
                 pass
         return banks[nm]
 
-    def take(r):
-        k = (r["bank"], r["idx"])
+    def take(r, only=None):
+        k = (r["bank"], r["idx"], only)
         if k in cache:
             return cache[k]
         cache[k] = None
@@ -173,7 +173,7 @@ def build(L, level, vgm, files, lines, log=print, db=None):
                     ok = _run(vgm, ["-o", dst, src])
         else:
             # a level-section bank mask (e.g. 0xa = L2 | L4): the take sits in whichever of those banks the level has
-            for bit in sorted(b for b in BANKFILE if r["bank"] & b):
+            for bit in sorted(b for b in BANKFILE if r["bank"] & b and (only is None or b == only)):
                 p = bankpath(bit)
                 if p and _run(vgm, ["-s", str(r["idx"] + 1), "-i", "-o", dst, p]) and os.path.exists(dst):
                     ok = True
@@ -205,6 +205,16 @@ def build(L, level, vgm, files, lines, log=print, db=None):
                 if not t or not t[0]:
                     continue
                 outs.append((t, r))
+                # [easpeech 2026-12-02, decode gap 2] a level-section bank MASK (0xa = L2 | L4) names one slot in EACH of
+                # its banks: DEFAULT.XBE 0x1b1840 plays the take of the first LOADED bank, and L1..L6 are area banks the
+                # SoundVarietyAsyncTriggers stream in and out, so in an L4 area the L4 take is the one heard. MOHAA has
+                # no area banks: every distinct take of the mask joins the pool (FIDELITY C110). EA_BARK_ALLBANKS=0 = old
+                if r["bank"] != 0x80000000 and os.environ.get("EA_BARK_ALLBANKS", "1") != "0":
+                    bits = sorted(b for b in BANKFILE if r["bank"] & b and b != 0x40000000)
+                    for bit in bits[1:]:
+                        t2 = take(r, bit)
+                        if t2 and t2[0] and all(t2[0] != o_[0][0] for o_ in outs):
+                            outs.append((t2, r))
             if not outs:
                 log("eabarks: nothing decoded for", name)
                 continue
