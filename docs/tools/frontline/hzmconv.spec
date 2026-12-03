@@ -5,7 +5,8 @@
 import os
 HERE = os.path.abspath(".")
 mods = ["flconvert", "flcore", "flbsp", "flpack", "flseam", "flgeom", "flvis", "flaudio", "shpx", "xdvdfs", "viv",
-        "flmovies", "flupscale", "flhd", "flchar", "flcharup", "flcover", "flanim", "flanimconv", "mohskel", "flnavlink", "flshot"]
+        "flmovies", "flupscale", "flhd", "flchar", "flcharup", "flcover", "flanim", "flanimconv", "mohskel", "flnavlink", "flshot",
+        "fllip", "flface"]   # [flface] the head morph modules (imported lazily by flchar)
 # [discguns] the disc guns stage (flguns.py and its helpers) + pickle (flgunskc14's Huffman tree cache)
 mods += ["flguns", "flgunfit", "flgunsight", "flgunup", "flgunvfs", "flgungeo", "flgunskd", "flgunskc14", "pickle"]
 # [v1.10.69] stdlib the European Assault modules (docs/tools/ea, shipped as source in _internal/ea) use beyond Frontline's

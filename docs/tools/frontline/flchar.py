@@ -63,6 +63,10 @@ LIP = True
 LIP_TARGETS = []
 from fllip import CHAN, MORPH_UNIT  # noqa: E402
 LIP_INFO = {}              # level -> {lip animation id: (alias, seconds)} (flpack writes the line -> clip tables)
+# [flface 2026-12-02] the disc's faces (flface.py): the head also carries the targets the game's character code writes
+# (expressions 12-24, eyes 13, the breathing mouth 1 / 6 / 9) and every character tik includes the level's face clips
+# (flf*, played by maps/coop_fl_face.scr as the actor's face layer, engine coop_faceanim). False = mouth only, as before
+FACE = True
 
 # the character definitions whose own models have passed the client sheet QA (front, side, back, face, run, fire,
 # crouch, no breaks). Every other Frontline character keeps the stock model in game until the user approves its sheet.
@@ -836,6 +840,16 @@ def build(L, level, mohaa_base, files, log=print):
         except Exception as e_:         # never fail the conversion: no mouth movement
             log("flchar: lip-sync skipped (%s)" % e_)
             LIP_TARGETS = []
+    face_inc = ""
+    if FACE:
+        try:
+            import flface
+            LIP_TARGETS = sorted(set(LIP_TARGETS) | set(flface.targets()))
+            face_inc, face_lines = flface.build(level, LIP_TARGETS, files, log)
+            lines += face_lines
+        except Exception as e_:         # never fail the conversion: no face
+            log("flchar: faces skipped (%s)" % e_)
+            face_inc = ""
     tdir = "textures/fl_%s_chr" % level
     written = set()
     for h, (team, classes) in sorted(actor_chars(L).items()):
@@ -930,6 +944,11 @@ def build(L, level, mohaa_base, files, log=print):
                               lip_inc + "$include models/human/new_generic_human.tik", 1)
             for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
                 lines.append('\tlevel.fl_lip_tik["%s"] = 1' % tp_)
+        if hdata and face_inc:      # [flface] the level's face clips (flf*, the actor's face layer) on his morph head
+            tik = tik.replace("$include models/human/new_generic_human.tik",
+                              face_inc + "$include models/human/new_generic_human.tik", 1)
+            for tp_ in ("models/human/fl_%s_%s.tik" % (level, label), "models/human/fl_%s_%s_fade.tik" % (level, label)):
+                lines.append(chr(9) + 'level.fl_face_tik["%s"] = 1' % tp_)
         tikp = "models/human/fl_%s_%s.tik" % (level, label)
         files[tikp] = tik.encode()
         lines.append('\tlevel.fl_chr_tik["%s"] = "%s"' % (h, tikp))
