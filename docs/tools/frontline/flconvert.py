@@ -469,6 +469,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     debug_ids = {}
 
     water_keys = set()
+    water_flat = []     # [flplay98] the flat drawn water triangles (world), for fl_levels "water_drawn_volume"
 
     def tex_shader(key):
         if key in tex_names:
@@ -716,6 +717,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         sh = tex_shader(m["tex"])
         P = [X(v) for v in m["verts"]]
         tris = [wind(a, b, c, flip_render) for a, b, c in m["tris"]]
+        if m["tex"] in water_keys:
+            for a, b, c in tris:
+                n_ = face_normal(P[a], P[b], P[c])
+                if n_ and abs(n_[2]) >= 0.9:          # not the vertical sheets on the pen walls (bug-12035)
+                    water_flat.append((P[a], P[b], P[c]))
         # vertex normals
         acc = [[0.0, 0.0, 0.0] for _ in P]
         for a, b, c in tris:
@@ -1549,6 +1555,25 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             if B.add_prism(wsh, a3, b3, c3, thickness=157.0, centered=False) is not None:
                 nwv += 1
     stats["water_volume_brushes"] = nwv
+    # [flplay98 2026-12-03, user: "no water effects when i shoot the water by the sub"] fl_levels "water_drawn_volume": a
+    # level whose water has no material-15 volume (1_3's sub pens: only a material-2 SmallSplash sheet that shots pass,
+    # with nothing under it) gets the same water slab under every flat DRAWN water triangle, top on the surface, the
+    # spec's depth down. A bullet crossing the surface then hits CONTENTS_WATER in the cgame tracer (MASK_SHOT_FLUID): the
+    # mod's stock water splash, sound and bubble trail, as on stock maps. Absent = none (1_1 unchanged)
+    wdv_ = float(flpack.spec(level).get("water_drawn_volume") or 0)
+    nwd = 0
+    if WATER_SHADER and wdv_ > 0:
+        wsh = B.shader("textures/common/fl_water_vol", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | SURF_PUDDLE,
+                       CONTENTS_WATER | CONTENTS_TRANSLUCENT)
+        for a3, b3, c3 in water_flat:
+            ux, uy = b3[0] - a3[0], b3[1] - a3[1]
+            vx, vy = c3[0] - a3[0], c3[1] - a3[1]
+            if ux * vy - uy * vx < 0:
+                b3, c3 = c3, b3                       # normal up: the slab lies under the surface
+            if B.add_prism(wsh, a3, b3, c3, thickness=wdv_, centered=False) is not None:
+                nwd += 1
+        stats["water_drawn_volume_brushes"] = nwd
+        stats["water_drawn_tris"] = len(water_flat)
     # [sogate3] a cap / column an AI box hits on a disc link (nav_ai_pass) is player clip only: bullets pass it as before
     for k_b, (lo_, hi_) in enumerate(list(caps) + list(colboxes)):
         nm_b = "cap" if k_b < len(caps) else "column"
