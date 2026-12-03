@@ -902,7 +902,8 @@ def build(stream, level, mohaa_base, files, lines, log=print):
             # [eaanim 2026-12-02] the cover hit / death reaction stems this pak carries (anim/ea_cover.scr plays only these)
             for _a in eaanimconv.CVR_ALIASES:
                 lines.append('\tlevel.ea_cvr["%s"] = 1' % _a)
-            for _a, ((_ex, _ey), (_mx, _my)) in sorted(eaanimconv.CVR_TRAVEL.items()):
+            # [eaanim r3] and every open-ground death's (ea_death_pick: the clear-path pick, FIDELITY C118)
+            for _a, ((_ex, _ey), (_mx, _my)) in sorted(list(eaanimconv.CVR_TRAVEL.items()) + list(eaanimconv.DEATH_TRAVEL.items())):
                 lines.append('\tlevel.ea_cvrd["%s"] = ( %.1f %.1f 0 )\n\tlevel.ea_cvrm["%s"] = ( %.1f %.1f 0 )' % (_a, _ex, _ey, _a, _mx, _my))
             for _w, _hx in sorted(eaanimconv.TURNS_INJ.items()):
                 if int(_hx, 16) in eaanimconv.LAST_BANK_CLIPS:

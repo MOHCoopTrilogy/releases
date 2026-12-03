@@ -1,5 +1,5 @@
 diff --git a/anim/ea_cover.scr b/anim/ea_cover.scr
-index 7eb8672b4..00746930c 100644
+index 7eb8672b4..c736ebceb 100644
 --- a/anim/ea_cover.scr
 +++ b/anim/ea_cover.scr
 @@ -34,6 +34,7 @@ over:{
@@ -133,7 +133,7 @@ index 7eb8672b4..00746930c 100644
  	self waittill flaggedanimdone
  	if( !self ){ end }
  	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side )
-@@ -446,9 +463,126 @@ crouchcorner local.g local.side:{
+@@ -446,9 +463,139 @@ crouchcorner local.g local.side:{
  	}
  	if( !self ){ end }
  	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side + "2hide" )
@@ -241,7 +241,12 @@ index 7eb8672b4..00746930c 100644
 +}end local.r
 +
 +// 1 = the death's pelvis path is clear from his cover spot: a 12u box at 20u up, from his origin to the clip's end and
-+// to its furthest point (level.ea_cvrd / ea_cvrm: x his forward, y his left, world units; a pak without them: 1)
++// to its furthest point (level.ea_cvrd / ea_cvrm: x his forward, y his left, world units; a pak without them: 1).
++// [eaanim r3] each point is carried 24u further along its own line: the head and shoulders lie past the pelvis in the
++// direction of the fall (k8 m1: pelvis 51u clear of a wall at 66u, head 72u out, inside it). And the ground under the
++// clip's end (the pelvis' own point) must lie no more than 12u below his feet: the clips lie on a flat floor and do not
++// drop (k9 m4: a man on a low wall's top fell back past its edge and lay in the air, pelvis 23u over the ground), nor
++// more than 6u above them: they do not climb either (k10 m1: a 89u fall onto ground 8u higher sank his hips into it)
 +cvrfits local.a:{
 +	if( level.ea_cvrd == NIL ){ end 1 }
 +	if( level.ea_cvrd[local.a] == NIL ){ end 1 }
@@ -253,7 +258,15 @@ index 7eb8672b4..00746930c 100644
 +		if( local.k == 2 ){ local.v = level.ea_cvrm[local.a] }
 +		if( local.v == NIL ){ continue }
 +		local.p = local.o + ( local.fw * local.v[0] ) + ( local.lf * local.v[1] )
++		local.ln = vector_length ( local.p - local.o )
++		if( local.ln > 1 ){ local.p = local.p + ( ( local.p - local.o ) * ( 24 / local.ln ) ) }
 +		if( !( sighttrace local.o local.p 1 ( -6 -6 -6 ) ( 6 6 6 ) ) ){ end 0 }
++		if( local.k == 1 ){
++			local.e = local.o + ( local.fw * local.v[0] ) + ( local.lf * local.v[1] )
++			local.g = trace local.e ( local.e - ( 0 0 64 ) ) 1
++			if( local.g[2] < self.origin[2] - 12 ){ end 0 }
++			if( local.g[2] > self.origin[2] + 6 ){ end 0 }
++		}
 +	}
 +}end 1
 +
@@ -361,7 +374,7 @@ index ffc1f42da..f7c779f53 100644
  	}
  	local.last = self.health
 diff --git a/maps/coop_ea_1_11.scr b/maps/coop_ea_1_11.scr
-index b5d96f0f8..85ed9a19e 100644
+index b5d96f0f8..390db4439 100644
 --- a/maps/coop_ea_1_11.scr
 +++ b/maps/coop_ea_1_11.scr
 @@ -2335,6 +2335,15 @@ ea_free_floor local.p:{
@@ -380,3 +393,109 @@ index b5d96f0f8..85ed9a19e 100644
  	if( level.ea_dthTab != 1 ){ waitthread ea_dth_tables }
  	local.yaw = self GetLocalYawFromVector self.fact.direction
  	local.m45 = 0 - 45
+@@ -2346,6 +2355,7 @@ ea_death_pick:{
+ 	local.loc = self.fact.location
+ 	if( local.loc == ( 0 - 1 ) ){
+ 		local.r = "ea_death_explosion_" + local.side + "_1"
++		local.r = waitthread ea_dth_clear local.r "" "explosion" "stand"
+ 		if( level.ea_dev == 1 ){ println( "^~^~^ EADEATH " + self.entnum + " yaw " + int( local.yaw ) + " blast -> " + local.r ) }
+ 		end local.r
+ 	}
+@@ -2355,6 +2365,7 @@ ea_death_pick:{
+ 	if( local.pos == "prone" || local.pos == "floor" ){
+ 		local.r = "ea_death_prone_2"
+ 		if( local.loc == 0 || local.loc == 1 || local.loc == 2 ){ local.r = "ea_death_prone_1" }
++		local.r = waitthread ea_dth_clear local.r "" "prone" ""
+ 		if( level.ea_dev == 1 ){ println( "^~^~^ EADEATH " + self.entnum + " prone loc " + local.loc + " -> " + local.r ) }
+ 		end local.r
+ 	}
+@@ -2376,7 +2387,14 @@ ea_death_pick:{
+ 	local.r = level.ea_dth[ ( local.key + "#" + ( 1 + ( randomint local.n ) ) ) ]
+ 	//the flung pair: the original's core pose 700-799, a man killed while RUNNING (the clips throw him 3-4.5 m on);
+ 	//the second standing tree is the player's Rally mode, which co-op does not have, so the first serves throughout
+-	if( local.st == "stand" && self.flags["ea_spd"] != NIL && self.flags["ea_spd"] > 150 ){ local.r = "ea_death_stand_back_flung_" + ( 1 + ( randomint 2 ) ) }
++	local.fk = local.key
++	local.f1 = local.st
++	if( local.st == "stand" && self.flags["ea_spd"] != NIL && self.flags["ea_spd"] > 150 ){
++		local.r = "ea_death_stand_back_flung_" + ( 1 + ( randomint 2 ) )
++		local.fk = "flung"
++		local.f1 = "stand"
++	}
++	local.r = waitthread ea_dth_clear local.r local.fk local.f1 ""
+ 	if( level.ea_dev == 1 ){ println( "^~^~^ EADEATH " + self.entnum + " " + local.st + " loc " + local.loc + " (" + local.z + ") side " + local.side + " -> " + local.r ) }
+ }end local.r
+ 
+@@ -2421,7 +2439,72 @@ ea_dth_tables:{
+ 	waitthread ea_dth_add "crouch_rleg" "ea_death_crouch_front_3"
+ 	waitthread ea_dth_add "crouch_groin" "ea_death_crouch_front_4"
+ 	waitthread ea_dth_add "crouch_groin" "ea_death_crouch_front_3"
+-}end
++	//[eaanim r3] the families ea_dth_clear falls back through: the stance's own deaths (the original's whole tree for that
++	//stance), the blasts, the prone pair, the flung pair (prone_3 is the agony bleed-out: not a fallback)
++	for( local.k = 1; local.k <= 9; local.k++ ){ waitthread ea_dth_add "fam_stand" ( "ea_death_stand_front_" + local.k ) }
++	for( local.k = 1; local.k <= 7; local.k++ ){ waitthread ea_dth_add "fam_stand" ( "ea_death_stand_back_" + local.k ) }
++	for( local.k = 1; local.k <= 3; local.k++ ){ waitthread ea_dth_add "fam_stand" ( "ea_death_stand_left_" + local.k ) }
++	waitthread ea_dth_add "fam_stand" "ea_death_stand_right_1"
++	waitthread ea_dth_add "fam_stand" "ea_death_vehicle_front_1"
++	waitthread ea_dth_add "fam_stand" "ea_death_vehicle_back_1"
++	for( local.k = 1; local.k <= 4; local.k++ ){ waitthread ea_dth_add "fam_crouch" ( "ea_death_crouch_front_" + local.k ) }
++	waitthread ea_dth_add "fam_crouch" "ea_death_crouch_back_1"
++	waitthread ea_dth_add "fam_crouch" "ea_death_crouch_right_1"
++	waitthread ea_dth_add "fam_prone" "ea_death_prone_1"
++	waitthread ea_dth_add "fam_prone" "ea_death_prone_2"
++	waitthread ea_dth_add "flung" "ea_death_stand_back_flung_1"
++	waitthread ea_dth_add "flung" "ea_death_stand_back_flung_2"
++	waitthread ea_dth_add "fam_explosion" "ea_death_explosion_front_1"
++	waitthread ea_dth_add "fam_explosion" "ea_death_explosion_back_1"
++	waitthread ea_dth_add "fam_explosion" "ea_death_explosion_left_1"
++	waitthread ea_dth_add "fam_explosion" "ea_death_explosion_right_1"
++}end
++
++//[eaanim r3, coordinator 2026-12-03] the clear-path pick for every EA death (FIDELITY C118). The disc's bodies are
++//ragdolls and never pass through a crate; ours play a clip whose pelvis travels up to 150u. A death plays only when a
++//12u box from his origin (20u up) to the clip's pelvis end and furthest point is clear (anim/ea_cover.scr::cvrfits,
++//level.ea_cvrd / ea_cvrm from the converter's DEATH_TRAVEL). Else, from a random start: another clear death of his
++//hit-location row (local.key), then of the family (fam_<f1>, then fam_<f2>); none clear: the shortest of all those
++//tried (least pelvis travel). A pak without the travel tables (level.ea_cvrd unset): the pick unchanged
++ea_dth_clear local.r local.key local.f1 local.f2:{
++	if( level.ea_cvrd == NIL || local.r == "" || local.r == NIL ){ end local.r }
++	if( level.ea_cvrd[local.r] == NIL ){ end local.r }
++	if( ( waitthread anim/ea_cover.scr::cvrfits local.r ) == 1 ){ end local.r }
++	local.best = local.r
++	local.bl = vector_length ( level.ea_cvrm[local.r] )
++	local.got = ""
++	for( local.t = 1; local.t <= 3; local.t++ ){
++		if( local.got != "" ){ break }
++		local.k = local.key
++		if( local.t == 2 ){ local.k = local.f1 }
++		if( local.t == 3 ){ local.k = local.f2 }
++		if( local.t > 1 && local.k != "" ){ local.k = "fam_" + local.k }
++		if( local.k == "" ){ continue }
++		local.n = level.ea_dthN[local.k]
++		if( local.n == NIL || local.n < 1 ){ continue }
++		local.s = randomint local.n
++		for( local.j = 0; local.j < local.n; local.j++ ){
++			local.c = level.ea_dth[ ( local.k + "#" + ( 1 + ( ( local.s + local.j ) % local.n ) ) ) ]
++			if( local.c == NIL || local.c == local.r ){ continue }
++			if( level.ea_cvrd[local.c] == NIL ){ continue }
++			if( ( waitthread anim/ea_cover.scr::cvrfits local.c ) == 1 ){
++				local.got = local.c
++				break
++			}
++			local.l = vector_length ( level.ea_cvrm[local.c] )
++			if( local.l < local.bl ){
++				local.bl = local.l
++				local.best = local.c
++			}
++		}
++	}
++	local.how = "clear"
++	if( local.got == "" ){
++		local.got = local.best
++		local.how = "none clear, shortest"
++	}
++	if( level.ea_dev == 1 ){ println( "^~^~^ EADTHCLR " + self.entnum + " " + local.r + " blocked -> " + local.got + " (" + local.how + "; shortest " + local.best + " " + int( local.bl ) + ")" ) }
++}end local.got
+ 
+ ea_dth_add local.key local.clip:{
+ 	if( level.ea_dthN[local.key] == NIL ){ level.ea_dthN[local.key] = 0 }

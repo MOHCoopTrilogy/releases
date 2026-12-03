@@ -604,6 +604,10 @@ CVR_ALIASES = []        # [eaanim] filled by build(): the cover-reaction stems w
 CVR_TRAVEL = {}         # [eaanim r2] stem -> ((end x, y), (furthest x, y)): the pelvis position over the ground (from the model origin) of a cover
 #                         death in world units, x = the man's forward, y = his left (level.ea_cvrd / ea_cvrm: the script
 #                         plays it only when a trace from his cover spot to both points is clear - FIDELITY C116 (e))
+DEATH_TRAVEL = {}       # [eaanim r3] the same for every open-ground death (ea_death_<kind>_<n>): maps/coop_ea_1_11.scr::
+#                         ea_death_pick plays a death only when its pelvis path is clear from where he stands, else another
+#                         of its family that is clear, else the family's shortest (the disc's bodies are ragdolls and never
+#                         pass through a crate - FIDELITY C118)
 
 
 # [eatactic round 2] the Agony tactic (agony_tactic.cpp, DEFAULT.XBE 0x281f0; health state 0x16be0): a man hit at or
@@ -810,6 +814,10 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
         files["models/human/ea_%s/anim/%s.skc" % (level, alias)] = skc
         rows.append("ea_%s\t\tanim/%s.skc" % (alias, alias))
         rowclip[len(rows) - 1] = h
+        if alias.startswith("death_") and frs:
+            # [eaanim r3] the pelvis over the ground from the model origin (as CVR_TRAVEL): end and furthest point
+            d = [(f["Bip01 pos"][0] * 0.52, f["Bip01 pos"][1] * 0.52) for f in frs]
+            DEATH_TRAVEL["ea_" + alias] = (d[-1], max(d, key=lambda v: v[0] * v[0] + v[1] * v[1]))
     # the idle, aim and fire grids list their points in the same order: all three take the idle clip's label
     idle = [int(x, 16) for x in MMG_GRID["idle"][0].split()]
     lab = [aim_label(bank, skel, h) if h in bank.clips else None for h in idle]
@@ -902,6 +910,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 fn = "hit_%s" % alias.lower()
                 files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
                 rows.append("%s\t\tanim/%s.skc%s" % (alias, fn, ("\t" + flags) if flags else ""))
+    DEATH_TRAVEL.clear()
     for kind, hs in DEATHS.items():
         for n, hx in enumerate(hs.split()):
             put("death_%s_%d" % (kind, n + 1), int(hx, 16), False)
