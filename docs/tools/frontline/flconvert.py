@@ -1329,6 +1329,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # flags bit 0 (accessor 0xa9a30: the non-solid / clip class; the engine's ray test at 0x95a5a..0x95a7c treats a hit on
     # one as clear) become player + monster clip, so they stop players and AI but not bullets. Absent = none (1_1)
     NOSHOT_MATS_ = set(int(m_) for m_ in (flpack.spec(level).get("clip_noshot_mats") or []))
+    # [flplay98 2026-12-03] fl_levels "water_mats": collision materials that ARE the water surface (1_3: material 2, impact
+    # template SmallSplash, the volume-flagged sheet 2u over the pens' drawn water that keeps players out). Its brushes
+    # stay solid as before and also get CONTENTS_WATER + the puddle surface, so a bullet that lands on it makes the mod's
+    # stock water splash and sound (cgame CG_MakeBulletHole: contents & CONTENTS_WATER) instead of a dry default puff
+    WATER_MATS_ = set(int(m_) for m_ in (flpack.spec(level).get("water_mats") or []))
     # [audio13 7b] "glass" (SURF_GLASS, surfaceflags.h): 1_3's window panes (material 12, ImpBnk surface 3), so a bullet
     # on them plays the disc's glass impact through snd_bh_glass (fl_levels "impacts"); 1_1 uses none
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
@@ -1393,6 +1398,9 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         if NOSHOT_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and not (tag & COLL_VOLUME) and (tag & 0x7FF) in NOSHOT_MATS_:
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
+        if WATER_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and (tag & 0x7FF) in WATER_MATS_:
+            return B.shader("textures/common/fl_coll_" + nm + "_water", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | SURF_PUDDLE
+                            | sf_, flbsp.CONTENTS_SOLID | CONTENTS_WATER)
         return B.shader("textures/common/fl_coll_" + nm, flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, flbsp.CONTENTS_SOLID)
     # [anvil data13 hotfix] fl_levels "clip_cut": [[lo, hi], ...] map-unit boxes in which ALL collision is removed (floors
     # too, unlike headroom carve_extra). 1_3: the stacked fire-escape flights to the cache roof - each landing's edge
