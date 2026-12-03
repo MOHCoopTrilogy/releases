@@ -73,6 +73,7 @@ fs.ROOT, fs.MOD, fs.ENG = ROOT, MOD, ENG
 
 PFX_URC = [os.path.join(MOD, "ui", "coop_postfx%s.urc" % ("" if i == 1 else i)) for i in range(1, 5)]
 ADV_URC = os.path.join(MOD, "ui", "advanced_graphics.urc")
+GLASS_URC = os.path.join(MOD, "ui", "coop_glass.urc")
 FX_CFG = os.path.join(MOD, "coop_mod", "cfg", "coop_fxdefaults.cfg")
 GFX_CFG = os.path.join(MOD, "coop_mod", "cfg", "coop_gfxdefaults.cfg")
 DEFAULTS_CFG = os.path.join(MOD, "coop_defaults.cfg")
@@ -112,14 +113,37 @@ def opt_extra(o):
 LIGHTNING = P("cg_hzmLightningMode", ["cg_hzmLightningMode"],
               [("Normal", 1), ("Reduced flashing", 2), ("Off (thunder only)", 0)], 1)
 
+# [2026-11-13, user-approved water extras 3/5/6] three rows on Post-FX ATMOSPHERE (WATER & REFLECTIONS): soft shore edges + shore foam
+# (r_hzmWaterShore), impact / rain rings + boat wakes (r_hzmWaterRipples), caustics (r_hzmWaterCaustics). renderergl2
+# tr_hzm_water.c registers each flags 0, default "-1" = AUTO = HZM_WATERFX_AUTO (1, on). Seeded -1 like WATER (TRAPS T7).
+# Live, no restart. Omaha's water too since 2026-11-13 (user-approved; caustics stay off there). gl1: no effect.
+WSHORE = P("r_hzmWaterShore", ["r_hzmWaterShore"], [("Off", 0), ("On", 1)], -1, aliases=[(-1, "On (default)")])
+WRIPPLE = P("r_hzmWaterRipples", ["r_hzmWaterRipples"], [("Off", 0), ("On", 1)], -1, aliases=[(-1, "On (default)")])
+# caustics: AUTO is OFF in the engine (HZM_WATERFX_CAUSTICS_AUTO 0) until a sunlit map proves the look
+WCAUSTIC = P("r_hzmWaterCaustics", ["r_hzmWaterCaustics"], [("Off", 0), ("On", 1)], -1, aliases=[(-1, "Off (default)")])
 # [2026-11-11, docs/proposals/reflections_2026-11-11] REAL REFLECTIONS. r_hzmReflect (renderergl2/tr_hzm_reflect.c) is
-# flags 0, default "-1" = AUTO = 1. 1 = window glass and bright metal show the real street / room (cubemap probes baked
+# flags 0, default "-1" = AUTO. 1 = window glass and bright metal show the real street / room (cubemap probes baked
 # at map load, nothing rendered per frame). 2 = plus one mirrored view a frame for the nearest pane (not the
 # water: r_hzmWaterPlanar is separate), which is what shows the player's own body and other soldiers; it costs a second, half-size scene
 # render while a pane is in range. Seeded -1 like WATER / WET (TRAPS T7). On the Post-FX ATMOSPHERE page: the Advanced Graphics sheet has no free row. Off <-> on applies at the next map load (the
 # probes are baked there); Real <-> Real + You is live. gl1: no effect. Omaha is excluded in the engine by map name.
+# [2026-12-03, user: "It should be on real plus you by default"] AUTO (-1) now resolves to 2 = Real + You in the engine
+# (R_HZM_ReflectLevel, and cgame's mirror-body gate), so every profile still on -1 gets it; the readout says so.
 REFLECT = P("r_hzmReflect", ["r_hzmReflect"], [("Off", 0), ("Real", 1), ("Real + You", 2)], -1,
-            aliases=[(-1, "Real (default)")])
+            aliases=[(-1, "Real + You (default)")])
+
+# [2026-12-03, bug: "I don't see a real reflections setting in that menu"] The rows below lived ONLY on Post-FX page 3
+# (coop_postfx3), which is reached through Video Options - and since v1.10.44 the Classic main menu that led there is
+# gone (autoexec forces the Remastered room + 3D attic). The option RADIOS (gen_menu_radio.py) are every player's
+# OPTIONS now, and their EFFECTS radio was rendered before these rows existed (2026-10-25), with no free cell left.
+# So the same rows also get a sheet of their own, coop_glass, opened by the REFLECTIONS key on the GRAPHICS radio
+# (flat room and 3D attic). One table: both sheets list WATER_REFLECT_ITEMS.
+WATER_REFLECT_ITEMS = [
+    ("Reflect", "pulldown", "Real Reflections", "r_hzmReflect", REFLECT),
+    ("WShore", "pulldown", "Shore Foam", "r_hzmWaterShore", WSHORE),
+    ("WRipple", "pulldown", "Ripples & Wakes", "r_hzmWaterRipples", WRIPPLE),
+    ("WCaustic", "pulldown", "Caustics", "r_hzmWaterCaustics", WCAUSTIC),
+]
 
 PFX_PAGES = [
     ("coop_postfx", "POST-PROCESSING", "IMAGE", "coop_postfx2", None, [
@@ -184,9 +208,9 @@ PFX_PAGES = [
         (1, "SUN", [
             ("SunShadow", "toggle", "Sun Shadows *", "r_sunShadows", T(1)),
         ]),
-        (1, "REFLECTIONS", [
-            ("Reflect", "pulldown", "Real Reflections", "r_hzmReflect", REFLECT),
-        ]),
+        # [2026-11-13] water extras join this section: Advanced Graphics has no room left under WATER & WEATHER (both columns
+        # end at the footer), and a section of their own here would cross this page's footer by its header
+        (1, "WATER & REFLECTIONS", list(WATER_REFLECT_ITEMS)),
     ]),
     ("coop_postfx4", "POST-PROCESSING", "COMBAT", None, "coop_postfx3", [
         (0, "COMBAT FEEDBACK", [
@@ -249,6 +273,24 @@ FPS = P("com_maxfps", ["com_maxfps"],
 # verdict, the default), Centred keeps the 4:3 board in proportion. Re-read when the menus realign, i.e. at the
 # next map load or video restart (client/cl_ui.cpp UI_ResolutionChange -> RealignMenus); the subtitle says so.
 MENU = P("ui_menuCenter", ["ui_menuCenter"], [("Stretched", 0), ("Centred", 1)], 0)
+
+# [2026-09-28, menu room remaster] MENU STYLE = ui_menuRoom, read by ui/main.urc's twin labels
+# (enabledcvar "ui_menuRoom" / "!ui_menuRoom"): Remastered (the 3D rebuild of the Breakthrough attic, the user's
+# default) or Classic (the 2002 art). Captioned "Menu Style" because the same row is to switch the whole remastered
+# menu theme, not just the room (2026-09-29). Live: swaps the moment the row changes, no restart.
+ROOM = P("ui_menuRoom", ["ui_menuRoom"], [("Classic", 0), ("Remastered", 1)], 1)
+# [v1.10.44, mod d389c5bef / 170ddbb93 - hand edits to the output, folded back in here 2026-12-03] the Classic main menu is
+# gone ("it breaks and does not let you go back to the new 3d menu"): the row still READS Classic but no longer offers
+# it, and DEFAULTS also puts the 3D attic back (the same two seeds and comments as coop_defaults.cfg).
+ROOM["hidden"] = (0,)
+ROOM["radio_cmd"] = {0: "seta ui_menuRoom 1; seta ui_atticMain 1"}     # the VIDEO radio's Classic position (gen_menu_theme.pd_popups)
+ROOM["defaults_extra"] = [
+    "// 3D attic + radio shelf behind the OPTIONS door (menus3d pk3); 0 = the flat radio room. Classic (ui_menuRoom 0) never uses it.",
+    "seta ui_menu3d 1",
+    "// The 3D attic AS the main menu (needs the menus3d pk3 + Remastered ui_menuRoom 1): 1 = on by default (user 2026-10-28), "
+    "0 = the flat main menu. MENU STYLE -> Classic switches it off.",
+    "seta ui_atticMain 1",
+]
 
 # [bug-3121 / G7] CURVE DETAIL as the vanilla list's four values (advancedoptions.urc curve detail list, 20/10/4/3).
 # r_subdivisions is a max curve error: LOWER is finer, and 2 is the engine floor (renderergl2/tr_init.c:2118), so
@@ -343,7 +385,7 @@ PRESET_FX_VALUES = [
 PRESET_VIDEO_VALUES = [
     ("r_picmip",                   1,     None,   None,   0),
 ]
-PRESET_SKIP = ("com_maxfps", "r_swapInterval", "ui_menuCenter", "r_hzmFrameGen", PRESET_CVAR)
+PRESET_SKIP = ("com_maxfps", "r_swapInterval", "ui_menuCenter", "ui_menuRoom", "r_hzmFrameGen", PRESET_CVAR)
 # CVAR_LATCH cvars a preset can change: the VIDEO panel must carry a hidden watcher Label for each, or its APPLY
 # (ui_checkrestart -> Menu::CheckRestart, uilib/uimenu.cpp:407) cannot see that a reload is due.
 PRESET_LATCHED = ("r_ext_max_anisotropy", "r_subdivisions", "r_ppSSAO", "r_ppDoF", "r_sunShadows", "r_softParticles",
@@ -367,6 +409,7 @@ ADV_SECTIONS = [
         ("Vsync", "toggle", "VSync", "r_swapInterval", T(1)),
         ("Fps", "pulldown", "Frame Rate Limit", "com_maxfps", FPS),
         ("MenuLay", "pulldown", "Menu Layout", "ui_menuCenter", MENU),
+        ("MenuRoom", "pulldown", "Menu Style", "ui_menuRoom", ROOM),
         # [bug-3483] here, not under GEOMETRY & EFFECTS: that column has no room left above the footer rule
         ("ModelLod", "pulldown", "Model Detail", "r_lodscale", LOD),
         # [user 2026-10-11: "Off by default option for now"] frame generation prototype (renderergl2 tr_hzm_framegen.c):
@@ -424,7 +467,7 @@ VANILLA_DEFAULTS = [
 # ui_console is unseeded and its engine default 0 disables the console key: a DEFAULT press must not lock a player
 # out of the console, so it is the player's, like the view.
 DEFAULT_EXCLUDE = ("r_mode", "r_customwidth", "r_customheight", "r_fullscreen", "r_desktopfullscreen", "r_noborder",
-                   "ui_displaymode", "fov", "ui_console",
+                   "ui_displaymode", "fov", "ui_console", "ui_menuRoom",
                    "coop_gfxRecommended",      # [bug-3484] read-only, set by the engine at launch
                    # [bug-3536] the Video panel's memory gauge (docs/tools/gen_vram_panel.py): read-only lines the
                    # renderer publishes, nothing a DEFAULT press could or should set
@@ -500,6 +543,8 @@ def lay_graphics(sections, colx, top, colw, t_pitch=None, s_pitch=None):
                      '\tselmenushader "MENU" "textures/mohmenu/trans_click"']
             for o in spec["options"]:
                 lab, val = o[0], o[1]
+                if val in spec.get("hidden", ()):
+                    continue        # still in the readout above, no longer offered
                 verb = "set" if is_test(spec) else "seta"
                 cmds = ["%s %s %s" % (verb, cv, fs.num(val)) for cv in spec["set_cvars"]]
                 if opt_extra(o):
@@ -675,6 +720,19 @@ def sheet_pfx(page, idx, total):
     return rows, ordered(chrome, g, footer, buttons), PAPER_BOX
 
 
+def sheet_glass():
+    """coop_glass: the WATER & REFLECTIONS rows on a sheet of their own, opened from the GRAPHICS radio (see
+    WATER_REFLECT_ITEMS). It sits on top of the radio, so its one button is a plain CLOSE (popmenu 0): the radio's own
+    BACK / APPLY stay in charge of the visit."""
+    subtitle = "Applies live.  Off <-> Real takes effect at the next map load."
+    chrome = base_chrome("GRAPHICS", "REFLECTIONS & WATER", "GLASS & WATER", subtitle)
+    sections = [(0, "REFLECTIONS", WATER_REFLECT_ITEMS[:1]), (1, "WATER", WATER_REFLECT_ITEMS[1:])]
+    rows, g = lay_graphics(sections, COLX, TOP, COLW)
+    footer = [fs.label("footRule", (44, FOOT_Y, 552, 1), bg=fs.RULE)]
+    buttons = foot_buttons([("closeBtn", "CLOSE", PFX_BACK, "popmenu 0", 508, 88)])
+    return rows, ordered(chrome, g, footer, buttons), PAPER_BOX
+
+
 # ---------------------------------------------------------------- VIDEO MEMORY block (plan section 4, P2.1)
 # The renderer (renderergl2/tr_hzm_vram.c) publishes ROM cvars; this block only shows them. Everything is gated on
 # r_vramCardMB > 0, which the renderer leaves at 0 while the feature is dormant (r_hzmVramBar) or the card size is
@@ -820,7 +878,7 @@ def sheet_adv():
         rows, g = lay_graphics(ADV_SECTIONS, COLX, TOP, COLW, t_pitch=T_PITCH - 2, s_pitch=fs.S_PITCH - 2)
         footer = [fs.label("footRule", (44, FOOT_Y, 552, 1), bg=fs.RULE)] + vram_block()
     else:
-        rows, g = lay_graphics(ADV_SECTIONS, COLX, TOP, COLW)
+        rows, g = lay_graphics(ADV_SECTIONS, COLX, TOP, COLW, t_pitch=T_PITCH - 2, s_pitch=fs.S_PITCH - 2)
         footer = [fs.label("footRule", (44, FOOT_Y, 552, 1), bg=fs.RULE)]
     specs = [
         ("defaultsBtn", "DEFAULTS", PFX_APPLY, "exec coop_mod/cfg/coop_gfxdefaults.cfg", 44, 92),
@@ -874,6 +932,11 @@ ADV_INTRO = """\
 // auto-issues vid_restart; bug-1145). [user 2026-09-14] restyled to match ui/coop_settings.urc.
 // [2026-09-27 graphics menu Phase 1, bug-3117/3119/3120/3121] Draw Distance, Overbright, Tex Intensity gone;
 // Anti-Aliasing = Off / Smooth edges until the gfx MSAA flip; Frame Rate Limit and Menu Layout added."""
+
+
+GLASS_INTRO = """// HZM coop - REFLECTIONS & WATER: real reflections (r_hzmReflect) and the water extras on a sheet of their own.
+// Opened from the GRAPHICS option radio's REFLECTIONS key (flat radio room and 3D attic); the same rows are on
+// Post-FX page 3 (coop_postfx3). Controls write their cvar live; CLOSE returns to the radio."""
 
 
 # ---------------------------------------------------------------- defaults resolution (coop_defaults = truth)
@@ -1078,6 +1141,7 @@ def emit_defaults(header_lines, cvars, seeds, pinned_page=None):
             ex = pulldown_extra_for(spec, val)
             if ex:
                 L.append(ex)
+            L += spec.get("defaults_extra", [])
     if pinned_page:
         L += [""] + pinned_lines(pinned_page, seeds)
     L += ["", 'print "Graphics settings restored to defaults.\\n"']
@@ -1206,8 +1270,20 @@ def registered_cvars():
     return names
 
 
-def script_read_cvars():
+def urc_read_cvars():
+    """Cvars a menu gates on (`enabledcvar "a !b c>=N"`): the UI reads them every frame, so they are live wires."""
     hits = set()
+    tok = re.compile(r'(?m)^\s*enabledcvar\s+"([^"]*)"')
+    for f in os.listdir(os.path.join(MOD, "ui")):
+        if f.endswith(".urc"):
+            for m in tok.finditer(fs.rd(os.path.join(MOD, "ui", f))):
+                for t in m.group(1).split():
+                    hits.add(re.split(r"[<>=!]", t.lstrip("!"))[0])
+    return hits
+
+
+def script_read_cvars():
+    hits = set(urc_read_cvars())
     getc = re.compile(r'getcvar\s*\(?\s*"?([A-Za-z_][\w]*)')
     for d, _dirs, files in os.walk(os.path.join(MOD, "coop_mod")):
         for f in files:
@@ -1228,10 +1304,13 @@ def render_all():
         sheets[name] = (widgets, paper)
     rows, adv_widgets, adv_paper = sheet_adv()
     sheets["advanced_graphics"] = (adv_widgets, adv_paper)
+    _rows, glass_widgets, glass_paper = sheet_glass()
+    sheets["coop_glass"] = (glass_widgets, glass_paper)
     files = {}
     for i, page in enumerate(PFX_PAGES):
         files[PFX_URC[i]] = emit_menu(page[0], PFX_INTRO, sheets[page[0]][0])
     files[ADV_URC] = emit_menu("advanced_graphics", ADV_INTRO, sheets["advanced_graphics"][0])
+    files[GLASS_URC] = emit_menu("coop_glass", GLASS_INTRO, sheets["coop_glass"][0])
     files[FX_CFG] = emit_defaults(FX_HEADER, pfx_cvars_ordered(), seeds, pinned_page="fx")
     files[GFX_CFG] = emit_defaults(GFX_HEADER, adv_cvars_ordered(), seeds, pinned_page="gfx")
     for lab, val, fname in PRESET_NAMES:
