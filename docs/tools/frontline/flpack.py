@@ -894,6 +894,10 @@ def _oneshots(disc, L, level, X, vgm, files, lines, ali, tmp, d, osp, log):
         if bank in banks:
             continue
         abk = disc.read(d + osp["bank"].format(n=bank))
+        # [flanvil 2026-12-02] each clip plays at its own set's pitch / volume from the bank's AEMS graph (module 15
+        # barks, 14 one-shots: pitch 08.01 3900..4400 = 0.952 + 0.122 random, volume = the sender's level, no random;
+        # flaudio.aems_set_params) - it was a hand 1.0 0.1 1.0 0.05. FL_AEMS_PARMS=0: the old values (FIDELITY S40)
+        sp_ = flaudio.stream_params(abk, (15, 14)) if os.environ.get("FL_AEMS_PARMS", "1") == "1" else {}
         bnk, _ents = flaudio.bnk_entries(abk)
         # [decodeaudit r100, barks] fl_levels oneshots "dist" {bank | "*": [min, max]}: the bark graph's distance -> volume
         # table 099d per bank (11Load1: falls almost linearly to 0 at 39 m; 11Load2-9: full to 10 m, 0 at 70 m)
@@ -921,12 +925,12 @@ def _oneshots(disc, L, level, X, vgm, files, lines, ali, tmp, d, osp, log):
                 # [discbot 2026-11-15] 'alias', not 'aliascache': the 349 one-shot clips were registered at load and filled the
                 # 2048-entry sound index table (later sounds - the scripted disc lines - played silent); now a clip takes
                 # its index when it is first played
-                ali.append(f'alias {pre}{bank}_{key}{j} {rel} soundparms 1.0 0.1 1.0 0.05 {dist_} dialog loaded maps "coop_fl"')
+                ali.append(f'alias {pre}{bank}_{key}{j} {rel} soundparms {flaudio.set_soundparms(sp_[k]) if k in sp_ else "1.0 0.1 1.0 0.05"} {dist_} dialog loaded maps "coop_fl"')
                 # [lipsync] the same clip under a name of its own (a trailing letter: playsound X1 would also draw X10..19)
                 # with its mouth animation, so the script can pick the variant itself and say its lip clip with it
                 lip_ = _lip_alias(level, osp["bank"].format(n=bank), k)
                 if _lip_on(level):      # every variant (a sample with no LSYN moves no mouth, as on the disc)
-                    ali.append(f'alias {pre}{bank}_{key}_v{j}x {rel} soundparms 1.0 0.1 1.0 0.05 {dist_} dialog loaded maps "coop_fl"')
+                    ali.append(f'alias {pre}{bank}_{key}_v{j}x {rel} soundparms {flaudio.set_soundparms(sp_[k]) if k in sp_ else "1.0 0.1 1.0 0.05"} {dist_} dialog loaded maps "coop_fl"')
                     lines.append(f'\tlevel.fl_os_v[{bank}]["{key}"][{j}] = "{pre}{bank}_{key}_v{j}x"')
                     if lip_:
                         lines.append(f'\tlevel.fl_os_lip[{bank}]["{key}"][{j}] = "{lip_}"')
@@ -951,6 +955,11 @@ def _impacts(disc, level, files, ali, tmp, d, vgm, imp, log):
     abk = disc.read(d + imp["bank"])
     live = set(flaudio.bnk_live_streams(abk).values())
     bnk_path = os.path.join(tmp, "imp.bnk")
+    # [flanvil 2026-12-02] each sample at its own set's pitch / volume (ImpBnk module 3 by surface, 5 the fly-by): the
+    # graph's 08.01 ranges (stone 3900..4400, wood / metal 3600..4800, 3500..5000 / 6500; fly-by 3500..5500) and the
+    # 08.01 volume range 15000..32000 (fly-by 5000..16000) the sets multiply in; fl_levels 'pitch' / 'pitch_rand' was
+    # one hand value for all. FL_AEMS_PARMS=0: the old values (FIDELITY S40)
+    sp_ = flaudio.stream_params(abk, (3, 5)) if os.environ.get("FL_AEMS_PARMS", "1") == "1" else {}
     with open(bnk_path, "wb") as f:
         f.write(abk[abk.find(b"BNKl"):])
     done, skip = {}, []
@@ -972,7 +981,8 @@ def _impacts(disc, level, files, ali, tmp, d, vgm, imp, log):
             if not done[st]:
                 continue
             j += 1
-            ali.append(f'aliascache {fam}{j} {done[st]} soundparms 1.0 0.0 {imp.get("pitch", 0.95)} {imp.get("pitch_rand", 0.12)} '
+            parms_ = flaudio.set_soundparms(sp_[st]) if st in sp_ else f'1.0 0.0 {imp.get("pitch", 0.95)} {imp.get("pitch_rand", 0.12)}'
+            ali.append(f'aliascache {fam}{j} {done[st]} soundparms {parms_} '
                        f'{imp.get("min", 720)} {imp.get("max", 2976)} auto loaded maps "coop_fl"')
         if j:
             skip.append(fam)

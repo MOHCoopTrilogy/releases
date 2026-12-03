@@ -1053,7 +1053,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 # OFF by default (flgroups run b1): + 62 clips per 1_3 body pushed the session's skeletor cache past
                 # MAX_TIKI_ALIASES (8192 distinct .skc, tiki_files.cpp SkeletorCacheLoadData 'Cache full') once the
                 # trigger-crossing run had spawned every body: later men lost ALL their disc clips. FL_HITPOSE=1 = on
-                hp_ = os.environ.get("FL_HITPOSE", "0") == "1" and hit_pose_ok(emt, prm)
+                # [flanvil 2026-12-02] ON by default: the exe's cache is 16384 since v1.10.96 (engine bc74999d, bug-12021);
+                # FL_HITPOSE=0 = off (FIDELITY AN33)
+                hp_ = os.environ.get("FL_HITPOSE", "1") == "1" and hit_pose_ok(emt, prm)
                 if kind == 1 and not hit_ok(emt, ci, prm) and not (ae_[0] and os.environ.get("FL_FSM", "1") == "1") \
                         and not hp_:
                     continue

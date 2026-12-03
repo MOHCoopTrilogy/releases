@@ -1,0 +1,338 @@
+//=========================================================================
+// hzm_flfight.scr - [flanvil 2026-12-03] TEST ONLY (overlay of H:\hzm_work\flanvil, never in the mod pak).
+// Real disc Germans (maps/coop_fl_1_3.scr::fl_spawn_axis of unused Roamer records, moved to a clear spot in front of
+// the player) hit by the player through the engine's damage event (MOD_BULLET, a hit location, the direction from the
+// player) -> Actor pain -> anim/pain.scr -> anim/fl_death.scr::pickhit, exactly the live path. developer 1 prints
+// FLDEATH (pose, state, alias) and FLAFTER (chain) lines. ^~^~^ FLFT lines for the harness.
+//   testthread anim/hzm_flfight.scr setup <dist> <cam side dist>   then   men <n>
+//   testthread anim/hzm_flfight.scr hits <secs> <gap>          (round-robin; a man in a chain is hit again first)
+//   testthread anim/hzm_flfight.scr h20 <tries>                (fresh out-of-combat man, hit in the head from behind)
+//   testthread anim/hzm_flfight.scr stagger                    (AI off, the listed clips side-on to their travel)
+//   testthread anim/hzm_flfight.scr calib                      (alias calibration series for the audio capture)
+//=========================================================================
+
+setup:{
+	local.side = 220
+	while( $player == NULL ){ wait 1 }
+	local.pl = $player[1]
+	local.p0 = local.pl.origin
+	local.yaw = NIL
+	local.dl[1] = 300
+	local.dl[2] = 260
+	local.dl[3] = 360
+	local.dl[4] = 220
+	local.dl[5] = 180
+	local.dl[6] = 220
+	local.dl[7] = 180
+	for( local.di = 1; local.di <= 7 && local.yaw == NIL; local.di++ ){
+		local.dist = local.dl[local.di]
+		if( local.di >= 6 ){ local.side = 150 }
+		for( local.a = 0; local.a < 360; local.a += 15 ){
+			local.sg = waitthread clear local.p0 local.a local.dist local.side
+			if( local.sg != 0 ){
+				local.yaw = local.a
+				break
+			}
+		}
+	}
+	// no room where the player stands (Sealed Orders starts indoors): stand him on a Roamer record's own spot and look again
+	for( local.r = 1; local.r <= level.fl_axis_n && local.yaw == NIL; local.r++ ){
+		if( level.fl_axis_cls[local.r] != "SoldierB_Roamer" && level.fl_axis_cls[local.r] != "SoldierA_Roamer" && level.fl_axis_cls[local.r] != "SoldierC_Roamer" ){ continue }
+		local.p0 = level.fl_axis[local.r]
+		for( local.a = 0; local.a < 360 && local.yaw == NIL; local.a += 15 ){
+			local.sg = waitthread clear local.p0 local.a 260 220
+			if( local.sg != 0 ){
+				local.yaw = local.a
+				local.dist = 260
+				local.side = 220
+				local.pl.origin = local.p0
+				println( "^~^~^ FLFT moved player to record " + local.r )
+			}
+		}
+	}
+	println( "^~^~^ FLFT dist " + local.dist )
+	if( local.yaw == NIL ){
+		println "^~^~^ FLFT none (no clear spot)"
+		end
+	}
+	local.side = local.side * local.sg
+	level.ff_yaw = local.yaw
+	level.ff_p0 = local.p0
+	local.f = angles_toforward ( 0 local.yaw 0 )
+	local.l = angles_toleft ( 0 local.yaw 0 )
+	level.ff_at = local.p0 + local.f * local.dist
+	level.ff_cam = level.ff_at + local.l * local.side + ( 0 0 46 )
+	level.ff_n = 0
+	level.ff_recs = 0
+	for( local.i = 1; local.i <= level.fl_axis_n; local.i++ ){
+		local.c = level.fl_axis_cls[local.i]
+		if( local.c != "SoldierA_Roamer" && local.c != "SoldierB_Roamer" ){ continue }
+		if( level.fl_axisEnt[local.i] != NIL ){ continue }
+		if( level.fl_axis_path[local.i] != NIL ){ continue }
+		if( level.fl_axis_ambush[local.i] == 1 ){ continue }
+		level.ff_recs++
+		level.ff_rec[level.ff_recs] = local.i
+	}
+	println( "^~^~^ FLFT setup cam=" + level.ff_cam + " at=" + level.ff_at + " p0=" + level.ff_p0 + " yaw " + local.yaw + " records " + level.ff_recs )
+}end
+
+men:{
+	local.n = 3
+	local.f = angles_toforward ( 0 level.ff_yaw 0 )
+	local.l = angles_toleft ( 0 level.ff_yaw 0 )
+	for( local.k = 1; local.k <= local.n && local.k < level.ff_recs; local.k++ ){
+		local.o = level.ff_at + local.f * ( ( local.k - ( local.n + 1 ) * 0.5 ) * 90 ) + local.l * ( ( ( local.k % 2 ) * 2 - 1 ) * 30 )
+		local.e = waitthread mkman level.ff_rec[local.k] local.o
+		if( local.e == NULL ){ continue }
+		level.ff_n++
+		level.ff_e[level.ff_n] = local.e
+		level.ff_last[level.ff_n] = 0
+		println( "^~^~^ FLFT man " + level.ff_n + " ent " + local.e.entnum + " rec " + level.ff_rec[local.k] + " " + level.fl_axis_cls[level.ff_rec[local.k]] + " model " + local.e.model )
+	}
+	println( "^~^~^ FLFT men " + level.ff_n )
+}end
+
+clearmen:{
+	for( local.j = 1; local.j <= level.ff_n; local.j++ ){
+		if( level.ff_e[local.j] != NULL ){ level.ff_e[local.j] remove }
+	}
+	level.ff_n = 0
+	println "^~^~^ FLFT men cleared"
+}end
+
+mkman local.i local.o:{
+	level.fl_axis[local.i] = local.o
+	level.fl_axisEnt[local.i] = NIL
+	waitthread maps/coop_fl_1_3.scr::fl_spawn_axis local.i
+	local.e = level.fl_axisEnt[local.i]
+	if( local.e == NIL || local.e == NULL ){ end NULL }
+	// the coop pain handler keeps the real hp script-side (coop_mod/aihandler.scr initialisePainVars): raise THAT one,
+	// never the engine health (a changed engine health detaches the handler, bug-1733 path)
+	local.e thread bighp
+}end local.e
+
+bighp:{
+	local.t = 0
+	while( self != NULL && ( isalive self ) && self.flags["coop_aiBufferVal"] == NIL && local.t < 40 ){
+		wait 0.1
+		local.t++
+	}
+	if( self == NULL || !( isalive self ) ){ end }
+	while( self != NULL && ( isalive self ) ){
+		if( self.flags["coop_actorActualHealth"] == NIL || self.flags["coop_actorActualHealth"] < 50000 ){
+			self.flags["coop_actorActualHealth"] = 100000
+			self.flags["coop_woundedMaxHp"] = 100000
+		}
+		wait 0.5
+	}
+}end
+
+keephp:{
+	while( self != NULL && ( isalive self ) ){
+		if( self.health < 90000 ){ self.health = 100000 }
+		wait 0.5
+	}
+}end
+
+// one bullet hit on local.e from the player: location local.loc (-1 = random), direction local.dir (NIL = from the player)
+hit local.e local.loc local.dir:{
+	local.pl = $player[1]
+	if( local.loc < 0 ){ local.loc = randomint 19 }
+	if( local.dir == NIL ){ local.dir = vector_normalize ( local.e.origin - local.pl.origin ) }
+	local.pos = local.e.origin + ( 0 0 44 )
+	local.ae = local.e.fm_aeon
+	if( local.ae == NIL ){ local.ae = 0 }
+	local.f38 = local.e.fm_f38
+	if( local.f38 == NIL ){ local.f38 = "-" }
+	local.en = 0
+	if( local.e.enemy != NIL ){ if( local.e.enemy != NULL ){ local.en = 1 } }
+	local.ps = local.e.position
+	if( local.ps == NIL ){ local.ps = "-" }
+	println( "^~^~^ FLFTHIT ent " + local.e.entnum + " pos " + local.ps + " aeon " + local.ae + " f38 " + local.f38 + " loc " + local.loc + " enemy " + local.en + " t " + level.time )
+	local.e damage local.pl 20 local.pl local.pos local.dir ( 0 0 0 ) 0 0 18 local.loc
+}end
+
+hits:{
+	local.secs = 120
+	local.gap = 0.6
+	local.t1 = level.time + local.secs
+	local.k = 1
+	// the first half with the Thompson (a bullet of type 6: the selector's bit 6), the second with the M1 Garand (type 5)
+	waitthread arm "smg"
+	local.armed = "smg"
+	while( level.time < local.t1 ){
+		if( local.armed == "smg" && level.time > local.t1 - local.secs * 0.5 ){
+			waitthread arm "rifle"
+			local.armed = "rifle"
+		}
+		local.pick = NIL
+		for( local.j = 1; local.j <= level.ff_n; local.j++ ){
+			local.e = level.ff_e[local.j]
+			if( local.e == NULL || !( isalive local.e ) ){ continue }
+			if( local.e.fm_aeon == 1 && level.time - level.ff_last[local.j] > 1.6 ){
+				local.pick = local.j
+				break
+			}
+		}
+		if( local.pick == NIL ){
+			for( local.j = 1; local.j <= level.ff_n; local.j++ ){
+				local.k++
+				if( local.k > level.ff_n ){ local.k = 1 }
+				local.e = level.ff_e[local.k]
+				if( local.e != NULL && ( isalive local.e ) ){
+					local.pick = local.k
+					break
+				}
+			}
+		}
+		if( local.pick != NIL ){
+			level.ff_last[local.pick] = level.time
+			thread hit level.ff_e[local.pick] ( 0 - 1 ) NIL
+		}
+		wait local.gap
+	}
+	println "^~^~^ FLFT hits done"
+}end
+
+arm local.cls:{
+	local.pl = $player[1]
+	if( local.cls == "smg" ){ local.pl give models/weapons/thompsonsmg.tik }
+	else{ local.pl give models/weapons/m1_garand.tik }
+	waitframe
+	local.pl useweaponclass local.cls
+	wait 1.2
+	local.w = local.pl getactiveweap 0
+	local.wm = "-"
+	if( local.w != NULL && local.w != NIL ){ local.wm = local.w.model }
+	println( "^~^~^ FLFT armed " + local.cls + " " + local.wm )
+}end
+
+// fl_h20 (state 0, head from behind, force 1 / 2): a fresh man out of combat each try, standing side-on so his travel
+// (44 deg left of his facing) crosses the view; the harness stops at the try that drew fl_h20
+h20:{
+	local.tries = 30
+	local.pl = $player[1]
+	local.r = level.ff_rec[level.ff_recs]
+	local.f = angles_toforward ( 0 level.ff_yaw 0 )
+	local.l = angles_toleft ( 0 level.ff_yaw 0 )
+	local.o = level.ff_at - local.l * 45 - local.f * 40
+	waitthread arm "smg"
+	for( local.t = 1; local.t <= local.tries; local.t++ ){
+		if( getcvar "ff_stop" == "1" ){ break }
+		local.e = waitthread mkman local.r local.o
+		if( local.e == NULL ){
+			println "^~^~^ FLFT h20 spawn failed"
+			break
+		}
+		local.e.angles = ( 0 ( level.ff_yaw + 46 ) 0 )
+		wait 3
+		local.e.angles = ( 0 ( level.ff_yaw + 46 ) 0 )
+		wait 0.3
+		println( "^~^~^ FLFT h20 try " + local.t + " ent " + local.e.entnum + " t " + level.time )
+		waitthread hit local.e 0 ( angles_toforward ( 0 ( level.ff_yaw + 46 ) 0 ) )
+		wait 9
+		println( "^~^~^ FLFT h20 end " + local.t + " t " + level.time )
+		if( getcvar "ff_stop" == "1" ){ break }
+		local.e remove
+		level.fl_axisEnt[local.r] = NIL
+		wait 0.5
+	}
+	println "^~^~^ FLFT h20 done"
+}end
+
+// the long stagger clips, AI off, each turned so its travel crosses the view (heading = its travel angle from facing)
+stagger:{
+	local.f = angles_toforward ( 0 level.ff_yaw 0 )
+	local.l = angles_toleft ( 0 level.ff_yaw 0 )
+	local.tik = getcvar "ff_tik"
+@STAGGER@
+	for( local.i = 1; local.i <= local.n; local.i++ ){
+		local.e = spawn local.tik
+		local.yaw = level.ff_yaw + 90 - local.h[local.i]
+		local.e.origin = level.ff_at - local.l * local.ox[local.i]
+		local.e.angles = ( 0 local.yaw 0 )
+		local.e droptofloor
+		local.e exec global/disable_ai.scr
+		local.e.health = 5000
+		local.e nodamage
+		wait 1.2
+		println( "^~^~^ FLFT stag case " + local.i + " " + local.c[local.i] + " t " + level.time )
+		local.e anim local.c[local.i]
+		local.e.ff_feet = 1
+		local.e thread feet local.c[local.i]
+		wait local.d[local.i]
+		local.e.ff_feet = 0
+		println( "^~^~^ FLFT stag end " + local.i + " " + local.c[local.i] + " t " + level.time )
+		wait 1.0
+		local.e remove
+		wait 0.3
+	}
+	println "^~^~^ FLFT stag done"
+}end
+
+// the feet in the world every server frame while the clip plays (the planted-foot drift is measured from these)
+feet local.a:{
+	local.k = 0
+	while( self != NULL && self.ff_feet == 1 ){
+		local.lf = self gettagposition "Bip01 L Foot"
+		local.rf = self gettagposition "Bip01 R Foot"
+		println( "^~^~^ FLFT feet " + local.a + " " + local.k + " L " + local.lf + " R " + local.rf + " o " + self.origin )
+		local.k++
+		waitframe
+	}
+}end
+
+// the audio calibration series: each alias from a script_origin at a set distance in front of the player, 0.9 s apart,
+// 2.5 s of silence between groups (the harness slices the WAV by these gaps)
+calib:{
+	local.pl = $player[1]
+	local.v = level.ff_at - local.pl.origin
+	local.v[2] = 0
+	local.f = vector_normalize local.v
+	local.ang = vector_toangles local.f
+	local.l = angles_toleft ( 0 local.ang[1] 0 )
+	local.s = spawn script_origin
+@CALIB@
+	for( local.g = 1; local.g <= local.n; local.g++ ){
+		local.s.origin = local.pl.origin + ( 0 0 60 ) + local.f * local.dd[local.g] + local.l * 20
+		println( "^~^~^ FLFT calib group " + local.g + " " + local.a[local.g] + " dist " + local.dd[local.g] + " t " + level.time )
+		for( local.r = 1; local.r <= local.cnt; local.r++ ){
+			local.s playsound local.a[local.g]
+			wait 0.9
+		}
+		wait 2.5
+	}
+	local.s remove
+	println "^~^~^ FLFT calib done"
+}end
+
+// a flat open strip local.dist ahead (the men stand along it) and a camera spot local.side to its left or right that
+// sees it: returns 1 (left) / -1 (right) / 0
+clear local.p local.a local.dist local.side:{
+	local.pg = trace ( local.p + ( 0 0 60 ) ) ( local.p - ( 0 0 200 ) )
+	local.p = local.pg
+	local.eye = local.p + ( 0 0 48 )
+	local.f = angles_toforward ( 0 local.a 0 )
+	local.l = angles_toleft ( 0 local.a 0 )
+	local.t = local.p + local.f * local.dist
+	if( ( sighttrace local.eye ( local.t + ( 0 0 48 ) ) 1 ( -16 -16 -16 ) ( 16 16 16 ) ) != 1 ){ end 0 }
+	for( local.s = 0; local.s <= 240; local.s += 60 ){
+		for( local.u = 0; local.u <= 120; local.u += 60 ){
+			local.q = local.t + local.f * ( local.s - 120 ) + local.l * ( local.u - 60 )
+			local.g = trace ( local.q + ( 0 0 60 ) ) ( local.q - ( 0 0 200 ) )
+			if( abs( local.g[2] - local.p[2] ) > 20 ){ end 0 }
+		}
+	}
+	for( local.sg = 1; local.sg >= ( 0 - 1 ); local.sg -= 2 ){
+		local.c = local.t + local.l * ( local.side * local.sg )
+		local.g = trace ( local.c + ( 0 0 60 ) ) ( local.c - ( 0 0 200 ) )
+		if( abs( local.g[2] - local.p[2] ) <= 20 ){
+			local.ok = 1
+			for( local.s = 0; local.s <= 240; local.s += 120 ){
+				if( ( sighttrace ( local.c + ( 0 0 54 ) ) ( local.t + local.f * ( local.s - 120 ) + ( 0 0 40 ) ) 1 ( -8 -8 -8 ) ( 8 8 8 ) ) != 1 ){ local.ok = 0 }
+			}
+			if( ( sighttrace ( local.c + ( 0 0 30 ) ) ( local.c + ( 0 0 30 ) - local.l * ( 60 * local.sg ) ) 1 ( -16 -16 -16 ) ( 16 16 16 ) ) != 1 ){ local.ok = 0 }
+			if( local.ok == 1 ){ end local.sg }
+		}
+	}
+}end 0
