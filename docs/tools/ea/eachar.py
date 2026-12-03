@@ -902,6 +902,9 @@ def build(stream, level, mohaa_base, files, lines, log=print):
             for _w, (_d, _t, _n) in sorted(eaanimconv.LOCO_MOVE.get(level, {}).items()):
                 lines.append('\tlevel.ea_lod["%s"] = %.1f\n\tlevel.ea_lotm["%s"] = %.3f\n\tlevel.ea_lotn["%s"] = %.1f' % (
                     _w, _d, _w, _t, _w, _n))
+            # [ealoco-eng] a turn in motion's straight-on travel before the path corner (anim/ea_loco.scr::turnwatch)
+            for _w, _p in sorted(eaanimconv.LOCO_PRE.get(level, {}).items()):
+                lines.append('\tlevel.ea_lopre["%s"] = %.1f' % (_w, _p))
             # [ealoco] the cover graph's direct moves this pak carries (anim/ea_cover.scr: level.ea_cvd["<from>|<to>"])
             for _w, (_al, _d, _t, _e) in sorted(eaanimconv.CVD_MOVE.get(level, {}).items()):
                 lines.append('\tlevel.ea_cvd["%s"] = "%s"\n\tlevel.ea_cvdd["%s"] = %.1f\n\tlevel.ea_cvdt["%s"] = %.3f' % (

@@ -804,9 +804,9 @@ def _anim_sounds(stream, level, rows, rowclip, log=print):
 # with no turn; WALK_TRANS_TO_RUN / FROM_RUN = the switch between the two cycles. {state: (family, what)}; the alias is
 # ea_lo_<family>_<what> (files lo_*). Kinds: start = written unturned (the engine turns him over the clip, as TURNS),
 # stop = written with its turn (the man's yaw takes it at the end: anim/ea_loco.scr, as the cover run-ins), step = no
-# turn (his yaw held), switch = unturned. Not mapped here: the turns in motion (RUN_TURN_*_90, RUN_AIM_*_TURN_*, the
-# *_LINEAR_*_TRANS_FROM_RUN / _TO_RUN pairs: they bend the path itself, and a MOHAA anim script never sees the path's
-# next corner), RUN_VAR1-4 and the *_PHASE_ADJUST states (what picks them is engine code, not decoded) - FIDELITY C121
+# turn (his yaw held), switch = unturned, turn = a turn in motion at a path corner (below). Not mapped here: RUN_AIM_LEFT /
+# RIGHT_TURN_*, the *_LINEAR_*_TRANS_FROM_RUN / _TO_RUN pairs, RUN_VAR1-4 and the *_PHASE_ADJUST states (what picks them
+# is the planner's native code, not decoded) - FIDELITY C121
 LOCO_REF = {"alert": ("RUN_TRANS_FROM_STAND_ALERT", 0.0), "aim": ("RUN_AIM_FORWARD_TRANS_FROM_STAND_AIM", 0.0),
             "run": ("RUN", 0.0), "runaim": ("RUN_AIM_FORWARD", 0.0), "walk": ("WALK", 0.0),
             "walkaim": ("WALK_AIM_FORWARD", 0.0)}
@@ -827,7 +827,15 @@ for _st, _pose in (("ALERT", "alert"), ("AIM", "aim")):
         LOCO_MOVES["STAND_%s_STEP_%s" % (_st, _d)] = ("step", "%s_step_%s" % (_pose, _w), _pose, _pose)
 LOCO_MOVES["WALK_TRANS_TO_RUN"] = ("switch", "walk2run", "walk", "run")
 LOCO_MOVES["WALK_TRANS_FROM_RUN"] = ("switch", "run2walk", "run", "walk")
+# [ealoco-eng 2026-12-03] the turns in motion at a path corner (FIDELITY C121): kind turn = written WITH its turn (his
+# yaw held over it, then it takes the turn: the stop recipe), the travel laid on an L - straight on to the corner, then
+# off to the side - since the engine carries him along the path's sharp corner (MovePath), not the original's arc.
+# anim/ea_loco.scr::turnwatch starts one level.ea_lopre (the L's first leg) before the corner (game.dll nextcorner)
+for _fam, _mvn in (("run", "RUN"), ("runaim", "RUN_AIM_FORWARD")):
+    LOCO_MOVES["%s_TURN_LEFT_90" % _mvn] = ("turn", "%s_turn_l90" % _fam, _fam, _fam)
+    LOCO_MOVES["%s_TURN_RIGHT_90" % _mvn] = ("turn", "%s_turn_r90" % _fam, _fam, _fam)
 LOCO_MOVE = {}      # level -> {alias: (travel world units, seconds, turn deg)} for the map data script (level.ea_lod / lotm / lotn)
+LOCO_PRE = {}       # level -> {alias: world units straight on before the corner} (kind turn: level.ea_lopre)
 
 
 def _wrap(a):
@@ -893,17 +901,40 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
         ul = math.hypot(ux, uy)
         ux, uy = (ux / ul, uy / ul) if ul > 1e-3 else (1.0, 0.0)
         sc = [0.0]
-        for f in range(1, nf):
-            sc.append(sc[-1] + max(0.0, (pf[f][0] - pf[f - 1][0]) * ux + (pf[f][1] - pf[f - 1][1]) * uy))
+        if kind == "turn":
+            # the L: forward (the first frame's facing, +x) for the net forward travel, then to the turn's side; the
+            # travel along it frame by frame (each step projected on the L's leg it is on)
+            lf = max(0.0, pf[-1][0] - pf[0][0])
+            ls = 1.0 if turn > 0 else -1.0
+
+            def _lpt(s_):
+                return (min(s_, lf), ls * max(0.0, s_ - lf))
+            for f in range(1, nf):
+                # the nearest point of the L (relative to the first frame), never going back along it
+                qx, qy = pf[f][0] - pf[0][0], (pf[f][1] - pf[0][1]) * ls
+                s1, e1 = min(max(qx, 0.0), lf), (qx - min(max(qx, 0.0), lf)) ** 2 + qy ** 2
+                s2, e2 = lf + max(qy, 0.0), (qx - lf) ** 2 + (qy - max(qy, 0.0)) ** 2
+                sc.append(max(sc[-1], s1 if e1 <= e2 else s2))
+            LOCO_PRE.setdefault(level, {})["ea_lo_" + what] = lf * 0.52
+        else:
+            for f in range(1, nf):
+                sc.append(sc[-1] + max(0.0, (pf[f][0] - pf[f - 1][0]) * ux + (pf[f][1] - pf[f - 1][1]) * uy))
         out, deltas = [], []
         for f, ch in enumerate(frs):
-            dx, dy = _rz((ux * sc[f], uy * sc[f]), tdel * kk[f])
+            if kind == "turn":
+                dx, dy = _lpt(sc[f])
+            else:
+                dx, dy = _rz((ux * sc[f], uy * sc[f]), tdel * kk[f])
             c2 = dict(ch)
             for name, v in ch.items():
                 if name == "Bip01 pos" or name.endswith(" Foot pos"):
                     c2[name] = (v[0] - dx, v[1] - dy, v[2], v[3])
             out.append(c2)
             if f + 1 < nf:
+                if kind == "turn":
+                    p0_, p1_ = _lpt(sc[f]), _lpt(sc[f + 1])
+                    deltas.append((p1_[0] - p0_[0], p1_[1] - p0_[1], 0.0))
+                    continue
                 mx, my = _rz((ux, uy), tdel * kk[f])
                 deltas.append((mx * (sc[f + 1] - sc[f]), my * (sc[f + 1] - sc[f]), 0.0))
         deltas.append((0.0, 0.0, 0.0))
@@ -916,12 +947,15 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
         steps = "\tautosteps_walk" if what.startswith(("walk", "run2walk", "alert_step", "aim_step")) else "\tautosteps_run"
         rows.append("ea_%s\t\tanim/%s.skc%s" % (fn, fn, steps))
         mv["ea_" + fn] = (dist, du, turn)
-        if kind == "stop" and abs(turn) > 1.0:
+        if kind in ("stop", "turn") and abs(turn) > 1.0:
             # the stop's last pose seen from his NEW yaw (= rotated back by the turn): played with no blend right after the
             # yaw takes the turn (anim/ea_loco.scr::stopplay), so nothing moves on screen at the switch
             _, fh = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot - turn)
             last = dict(fh[-1])
             ex, ey = _rz((ux * sc[-1], uy * sc[-1]), -turn)    # the root's travel, seen from his new yaw (rot - turn)
+            if kind == "turn":
+                ex, ey = _lpt(sc[-1])
+                ex, ey = _rz((ex, ey), -turn)
             for name, v in fh[-1].items():
                 if name == "Bip01 pos" or name.endswith(" Foot pos"):
                     last[name] = (v[0] - ex, v[1] - ey, v[2], v[3])
