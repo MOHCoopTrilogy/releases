@@ -309,20 +309,41 @@ def ambience(L, level, db, X, vgm, files, lines, log=print):
             off, sz, _nm = ents[i]
             if ast[off:off + 4] != b"SCHl":
                 continue
-            src, dst = os.path.join(tmp, "a.hab"), os.path.join(tmp, "a.wav")
-            with open(src, "wb") as f:
-                f.write(ast[off:off + sz])
-            r_ = subprocess.run([vgm, "-o", dst, src], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
-            if r_.returncode != 0 or not os.path.exists(dst):
-                log("eapack: ambience stream not decoded", ev_name)
-                continue
-            with wave.open(dst, "rb") as w:
-                ch, rate, sw = w.getnchannels(), w.getframerate(), w.getsampwidth()
-                pcm = array.array("h", w.readframes(w.getnframes())) if sw == 2 else None
-            os.remove(dst)
+            # [easpeech 2026-12-02, decode gap 1] every ambience bed is packed as two members <hash>_0 / <hash>_1 (the
+            # event's record names _0 only). Three of the level's four beds carry _1 as a byte-identical copy of _0;
+            # Amb_Cemetery's _1 is a second take (57.6 s vs 44.9 s). The loop is _0 then that second take, so both
+            # reach the game (FIDELITY C111: the original's take order is not traced). EA_AMB_TAKE2=0 = _0 only
+            takes_ = [(off, sz)]
+            if (os.environ.get("EA_AMB_TAKE2", "1") != "0" and i + 1 < len(ents) and _nm.endswith("_0.hab")
+                    and ents[i + 1][2] == _nm[:-6] + "_1.hab"):
+                o2, s2, _n2 = ents[i + 1]
+                if s2 > 0 and ast[o2:o2 + 4] == b"SCHl" and ast[o2:o2 + s2] != ast[off:off + sz]:
+                    takes_.append((o2, s2))
+                    log("eapack: ambience", ev_name, "second take", _n2, s2, "bytes")
+            pcm, ch, rate = None, None, None
+            for (o_t, s_t) in takes_:
+                src, dst = os.path.join(tmp, "a.hab"), os.path.join(tmp, "a.wav")
+                with open(src, "wb") as f:
+                    f.write(ast[o_t:o_t + s_t])
+                r_ = subprocess.run([vgm, "-o", dst, src], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    creationflags=(0x08000000 | 0x00000040) if os.name == "nt" else 0)
+                if r_.returncode != 0 or not os.path.exists(dst):
+                    log("eapack: ambience stream not decoded", ev_name)
+                    break
+                with wave.open(dst, "rb") as w:
+                    ch_t, rate_t, sw = w.getnchannels(), w.getframerate(), w.getsampwidth()
+                    pcm_t = array.array("h", w.readframes(w.getnframes())) if sw == 2 else None
+                os.remove(dst)
+                if pcm_t is None or (pcm is not None and (ch_t, rate_t) != (ch, rate)):
+                    log("eapack: ambience take skipped (format)", ev_name, ch_t, rate_t)
+                    break
+                if pcm is None:
+                    pcm, ch, rate = pcm_t, ch_t, rate_t
+                else:
+                    pcm.extend(pcm_t)
             if pcm is None:
                 continue
+            dst = os.path.join(tmp, "a.wav")
             # mono, half rate (mean of the 2 * channels samples of each frame pair): a small loaded loop
             step = 2 * ch
             out = array.array("h", (sum(pcm[k:k + step]) // step for k in range(0, len(pcm) - step + 1, step)))
@@ -497,8 +518,10 @@ def sounddefs(L, level, db, vgm, files, lines, log=print, extra=()):
     import struct
     import subprocess
     import tempfile
+    import eavm
     hashes = sorted(set("%08x" % r.u(30) for r in db.of("SoundDefTrigger")
-                        if "GERMANPA" not in r.name.upper() and len(r.w) > 30 and r.u(30))
+                        if ("GERMANPA" not in r.name.upper() or (len(r.w) > 30 and r.u(30) in eavm.PA_SD))
+                        and len(r.w) > 30 and r.u(30))
                     # [0.7.52, gap 3] the effects packages' own PlaySound steps (word 16 = the owning package's name,
                     # word 20 = the sound definition)
                     | set("%08x" % r.u(20) for r in db.of("Action_PlaySound")
@@ -925,6 +948,22 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     def ground_pt(q):
         g = grid.ground(q[0], q[1], q[2] + 48, q[2] - 160)
         return (q[0], q[1], g + 2) if g is not None else None
+    # [easpeech 2026-12-02, decode gap 2] the loudspeaker points whose own sound is a bank sample (not a speech stream):
+    # eavm lists them with the other SoundDefTriggers, sounddefs() decodes them (JA_GERMANPA_DIALOG01 = Radio_LP)
+    import os
+    eavm.PA_SD = set()
+    if os.environ.get("EA_PA_BANKSND", "1") != "0":
+        try:
+            import eadiscsfx
+            _pev = eadiscsfx.ubr_events(L.disc.read(f"DATA/{level.split('_')[0]}/{level}/SOUND/Audio.ubr"))
+            for _r in db.of("SoundDefTrigger"):
+                if "GERMANPA" in _r.name.upper() and len(_r.w) > 30 and _r.u(30):
+                    _recs = _pev.get(_r.u(30)) or []
+                    if _recs and all(_x["bank"] != 0x80000000 for _x in _recs):
+                        eavm.PA_SD.add(_r.u(30))
+                        log("eapack: loudspeaker point %s plays its own bank sound %08x" % (_r.name, _r.u(30)))
+        except Exception as _e:
+            log("eapack: loudspeaker bank sounds not read", _e)
     vm = eavm.build(db, X, strict_spot, ground_pt, text, lines, log)
     # [0.7.53, decode audit gap 4] the archetypes' hit points, skill tier, reaction and fighting distance, and the
     # weapons' per-hit damage, from the level's own definition blocks (eadefs.py; field meanings [PROV]). Health is

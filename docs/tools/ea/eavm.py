@@ -42,6 +42,10 @@ ITEMS = {"medkit": "health", "revive": "health", "rus1_playerstick": "grenade", 
          "playerppsh": "ppsh", "playergewehr": "g43", "document": "document"}
 
 
+# [easpeech] Audio.ubr event ids of GERMANPA SoundDefTriggers whose sound is a bank sample (eapack sets it before build)
+PA_SD = set()
+
+
 def base(s):
     return (s or "").replace("\\", "/").split("/")[-1].rsplit(".", 1)[0]
 
@@ -918,7 +922,12 @@ def build(db, X, spot, ground, text, lines, log=print):
     # TRACE_ea_sounds.md), looping flag (word 23), one-shot by message (words 25-26), group list (31: count, 32..) ----
     n = 0
     for r in db.of("SoundDefTrigger"):
-        if "GERMANPA" in r.name.upper() or r.pos == (0.0, 0.0, 0.0) or len(r.w) < 31:
+        # [easpeech 2026-12-02, decode gap 2] a GERMANPA point whose own sound definition is a BANK sample, not a speech
+        # stream (PA_SD, filled by eapack from Audio.ubr: JA_GERMANPA_DIALOG01 = Radio_LP, the looping radio, L4 #15)
+        # plays it like any other SoundDefTrigger (sphere, loop flag, group; FIDELITY C113); the PA list keeps the point too
+        if "GERMANPA" in r.name.upper() and not (len(r.w) > 30 and r.u(30) in PA_SD):
+            continue
+        if r.pos == (0.0, 0.0, 0.0) or len(r.w) < 31:
             continue
         n += 1
         q0, q1 = X((0.0, 0.0, 0.0)), X((1.0, 0.0, 0.0))

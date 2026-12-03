@@ -77,6 +77,19 @@ NPC_FIRE = [("ea_npcfire_mp40", ["WpnFire_NPC_MP40"], "mix", "mp40_snd_fire"),
             # [sndround8c-2] the Panzer IV's cannon (crc 97bcc1f3): the level's own cannon tik (eaprops) names it in place
             # of the stock tank_snd_fire, its 'fire' animation's sound and stopaliaschannel (EA_NPC_FIRE=0 = stock)
             ("ea_npcfire_panzer", ["WpnFire_NPC_Veh_Panzer_IV_Cannon"], "mix", "tank_snd_fire")]
+# [easpeech 2026-12-02, decode gap 2] the player's pick-up sounds, played by DEFAULT.XBE's pick-up handler (0x1188xx-
+# 0x1196xx) and its player sound event switch 0x117220 by alias CRC (no name recovered; "#crc" = the event id):
+#   66d59ce7 (event 16): health taken - 0x11901f adds the canteen's health, plays it and shows Canteen_Used
+#            "Received health" (else HealthFull) -> MOHAA's health pick-up alias med_canteen (item_25_healthbox, which
+#            the disc canteen pick-up and the dead men's health drops use)
+#   78d1df3d (events 14 / 15): ammo / weapon taken - 0x118e5f plays it when ammo was added (else AmmoFull /
+#            GrenadeAmmoFull), 0x118b8f on a weapon pick-up -> the stock pick-up pools the bridge declares
+#            (snd_pickup = ammo boxes, <gun>_snd_pickup / _snd_pickup_ammo = weapons and their ammo)
+# Not here (no MOHAA mechanism, FIDELITY C112): 1b22bb19 medkit to inventory (event 19, MedkitPickedUp), 017b24ad
+# revive kit (event 17, RevivesFull), 09c18245 / 71082b2b medkit used (events 20 / 22). EA_PICKUP_SFX=0 = stock
+PICKUP_HEALTH = ("med_canteen", ["#66d59ce7"], "pool")
+PICKUP_AMMO_EV = "#78d1df3d"
+PICKUP_AMMO_RX = r"(?:[a-z0-9]+_)?snd_pickup(?:_ammo)?"
 # the tiks that fire an NPC_FIRE pool besides the AI gun copies: (path template, stem) - every token of the stock alias
 NPC_FIRE_TIKS = [("models/vehicles/ea_%s_panzer_cannon.tik", "ea_npcfire_panzer")]
 PARMS_FROM = {t[0]: t[3] for t in NPC_FIRE}
@@ -98,6 +111,9 @@ ANIM_NEEDED = {}
 
 
 def crc(s):
+    """CRC32 of an event name; "#xxxxxxxx" = an event id given as it stands (an alias with no recovered name)"""
+    if s.startswith("#"):
+        return int(s[1:], 16)
     return zlib.crc32(s.encode()) & 0xffffffff
 
 
@@ -260,7 +276,15 @@ def build(L, level, vgm, files, bridge, log=print):
     lines, done = [], set()
     try:
         _npc = [] if os.environ.get("EA_NPC_FIRE", "1") == "0" else [t[:3] for t in NPC_FIRE]
-        for stem, cands, kind in TARGETS + _npc:
+        _pick = []
+        if os.environ.get("EA_PICKUP_SFX", "1") != "0":
+            import re as _re
+            _pick.append(PICKUP_HEALTH)
+            _stems = sorted({m.group(1).lower() for m in _re.finditer(
+                r"(?im)^\s*(?:alias|aliascache)\s+(" + PICKUP_AMMO_RX + r")\s", bridge or "")})
+            _stems = sorted(set(_stems) | {"coop_snd_pickup_ammo"})   # the mod engine's fallback for an ammo take
+            _pick += [(st_, [PICKUP_AMMO_EV], "pool") for st_ in _stems]
+        for stem, cands, kind in TARGETS + _npc + _pick:
             name = next((c for c in cands if crc(c) in ev), None)
             if not name:
                 log("eadiscsfx: no disc event for", stem, cands)
@@ -344,6 +368,8 @@ def build(L, level, vgm, files, bridge, log=print):
             pk = max(float(np.abs(a).max()) for a, _, _ in outs) or 1.0
             for k, (a, p, s_) in enumerate(outs):
                 rel = f"sound/ea/{level}/sfx_{stem}_{k + 1:02d}.wav"
+                if name.startswith("#"):        # [easpeech] one file per disc event: the pick-up stems share theirs
+                    rel = f"sound/ea/{level}/sfx_ev{name[1:]}_{k + 1:02d}.wav"   # (one sound index, not one per gun)
                 files[rel] = _write_wav(a * (0.89 / pk))
                 an = stem if k == 0 else "%s#%d" % (stem, k + 1)
                 lines.append(f'aliascache {an} {rel} soundparms {vol:.2f} {vrnd:.2f} {max(0.3, p - s_ / 2):.3f} {s_:.3f} '
