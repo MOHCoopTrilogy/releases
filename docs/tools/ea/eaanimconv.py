@@ -601,6 +601,9 @@ MELEE_CHAIN = ["babcdfea", "8ba0d304"]
 MELEE_LIFT_S = 0.0      # filled by build(): the lift's length in the chained clip (s), for the map data script
 LAST_BANK_CLIPS = {}    # filled by build(): {clip: seconds} of the TURNS_INJ clips, for the map data script
 CVR_ALIASES = []        # [eaanim] filled by build(): the cover-reaction stems written (level.ea_cvr: the script plays only these)
+CVR_TRAVEL = {}         # [eaanim r2] stem -> ((end x, y), (furthest x, y)): the pelvis position over the ground (from the model origin) of a cover
+#                         death in world units, x = the man's forward, y = his left (level.ea_cvrd / ea_cvrm: the script
+#                         plays it only when a trace from his cover spot to both points is clear - FIDELITY C116 (e))
 
 
 # [eatactic round 2] the Agony tactic (agony_tactic.cpp, DEFAULT.XBE 0x281f0; health state 0x16be0): a man hit at or
@@ -1078,11 +1081,17 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
         import eagraph
         cr = eagraph.cover_reactions(stream)
         CVR_ALIASES.clear()
+        CVR_TRAVEL.clear()
+        trav = {}
         if cr:
             def _cvr(h):
                 path = "models/human/ea_%s/anim/cvr_%08x.skc" % (level, h)
                 if path not in files:
-                    files[path], _ = convert_clip(bank, bank.clip(h), skel, bones)
+                    files[path], frs = convert_clip(bank, bank.clip(h), skel, bones)
+                    # the pelvis over the ground from the MODEL origin (= the actor's origin, his cover spot): the
+                    # hold pose's own lean out of a corner counts too
+                    d = [(f["Bip01 pos"][0] * 0.52, f["Bip01 pos"][1] * 0.52) for f in frs]
+                    trav[h] = (d[-1], max(d, key=lambda v: v[0] * v[0] + v[1] * v[1]))
                 return "cvr_%08x" % h
             n0 = len(rows)
             for kind in ("hit", "death"):
@@ -1092,6 +1101,11 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                         stem = "ea_cvr_%s_%s%s" % (pose, kind, "abc"[oi])
                         if ok:
                             CVR_ALIASES.append(stem)
+                            if kind == "death":
+                                for h in ok:
+                                    _cvr(h)
+                                # a random pair: the member that travels furthest stands for both
+                                CVR_TRAVEL[stem] = max((trav[h] for h in ok), key=lambda t: t[1][0] ** 2 + t[1][1] ** 2)
                         if len(ok) == 1:
                             rows.append("%s\t\tanim/%s.skc" % (stem, _cvr(ok[0])))
                             rowclip[len(rows) - 1] = ok[0]
@@ -1101,6 +1115,9 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             ok = [h for h in cr["explosion"] if h in bank.clips]
             if ok:
                 CVR_ALIASES.append("ea_cvr_explode")
+                for h in ok:
+                    _cvr(h)
+                CVR_TRAVEL["ea_cvr_explode"] = max((trav[h] for h in ok), key=lambda t: t[1][0] ** 2 + t[1][1] ** 2)
             for k, h in enumerate(ok):
                 rows.append("ea_cvr_explode%02d\t\tanim/%s.skc\trandom" % (k + 1, _cvr(h)))
                 rowclip[len(rows) - 1] = h

@@ -1,5 +1,5 @@
 diff --git a/anim/ea_cover.scr b/anim/ea_cover.scr
-index 7eb8672b4..5741c5a30 100644
+index 7eb8672b4..00746930c 100644
 --- a/anim/ea_cover.scr
 +++ b/anim/ea_cover.scr
 @@ -34,6 +34,7 @@ over:{
@@ -133,7 +133,7 @@ index 7eb8672b4..5741c5a30 100644
  	self waittill flaggedanimdone
  	if( !self ){ end }
  	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side )
-@@ -446,9 +463,85 @@ crouchcorner local.g local.side:{
+@@ -446,9 +463,126 @@ crouchcorner local.g local.side:{
  	}
  	if( !self ){ end }
  	self setmotionanim ( "ea_cv3_" + local.g + "_crouch_" + local.side + "2hide" )
@@ -213,8 +213,49 @@ index 7eb8672b4..5741c5a30 100644
 +	if( local.p == "stand_aim_left" ){ local.k = "b" }
 +	if( local.p == "stand_aim_right" ){ local.k = "a" }
 +	local.a = waitthread cvrstem ( "ea_cvr_" + local.p + "_death" ) local.k
++	//[eaanim r2] the original's cover deaths carry the body 0.4-1.6 m: one whose path (its end, and its furthest point)
++	//is not clear from his cover spot is not played - the pose's other cover death if that one is clear, else the
++	//open-ground deaths (ea_death_pick's own tree); FIDELITY C116 (e)
++	if( local.a != "" ){
++		local.ok = waitthread cvrfits local.a
++		if( local.ok != 1 ){
++			local.a2 = ""
++			for( local.j = 1; local.j <= 3; local.j++ ){
++				if( local.a2 != "" ){ break }
++				local.c = "ea_cvr_" + local.p + "_death" + ( waitthread cvrletter local.j )
++				if( local.c != local.a && level.ea_cvr[local.c] == 1 ){
++					if( ( waitthread cvrfits local.c ) == 1 ){ local.a2 = local.c }
++				}
++			}
++			if( level.ea_dev == 1 ){ println( "^~^~^ EACVR " + self.entnum + " death " + local.a + " blocked -> " + local.a2 ) }
++			local.a = local.a2
++		}
++	}
 +	if( level.ea_dev == 1 ){ println( "^~^~^ EACVR " + self.entnum + " death " + local.p + " loc " + local.loc + " -> " + local.a ) }
 +}end local.a
++
++cvrletter local.j:{
++	local.r = "a"
++	if( local.j == 2 ){ local.r = "b" }
++	if( local.j == 3 ){ local.r = "c" }
++}end local.r
++
++// 1 = the death's pelvis path is clear from his cover spot: a 12u box at 20u up, from his origin to the clip's end and
++// to its furthest point (level.ea_cvrd / ea_cvrm: x his forward, y his left, world units; a pak without them: 1)
++cvrfits local.a:{
++	if( level.ea_cvrd == NIL ){ end 1 }
++	if( level.ea_cvrd[local.a] == NIL ){ end 1 }
++	local.fw = angles_toforward ( 0 self.angles[1] 0 )
++	local.lf = angles_toleft ( 0 self.angles[1] 0 )
++	local.o = self.origin + ( 0 0 20 )
++	for( local.k = 1; local.k <= 2; local.k++ ){
++		local.v = level.ea_cvrd[local.a]
++		if( local.k == 2 ){ local.v = level.ea_cvrm[local.a] }
++		if( local.v == NIL ){ continue }
++		local.p = local.o + ( local.fw * local.v[0] ) + ( local.lf * local.v[1] )
++		if( !( sighttrace local.o local.p 1 ( -6 -6 -6 ) ( 6 6 6 ) ) ){ end 0 }
++	}
++}end 1
 +
  //[ealeft 2026-12-01] the gap after a cover shot. The disc's rifle cover shot is one 0.10 s clip (eaanimconv COVER_FIXFIRE,
  //cvx rows; the SMG's is the burst + its 0.97 s follow-through), so a rifleman holds the aim for the rest of his gun's
