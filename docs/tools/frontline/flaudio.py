@@ -354,6 +354,99 @@ def aems_table(abk, node):
     return {lo + x: vals[min(n - 1, x * n // span)] for x in range(span)}
 
 
+def aems_set_params(abk, module):
+    """[flanvil 2026-12-02, exact audit gap abk.aems] the pitch / volume a sample set node of an AEMS module plays at,
+    read from its own graph instead of a hand value: port 0 = pitch (0x1000 = 1.0), port 2 = volume (32767 = 1.0).
+    Node kinds read (as vehicle_params reads them): 08.01 a uniform random range (lo, hi), 14.00 a constant, 0d.0N a
+    product of its inputs / 32767, 0b.0N a sum of its inputs, 09.0N the pause switch (input 1 while the game runs).
+    01.00 = a sender's argument: 1.0 for volume (the sender's level), unknown for pitch -> the set keeps None; 1e.01 =
+    a table over an argument (the distance -> volume tables: MOHAA's own min / max distance falloff stands for them,
+    as the bark / impact aliases already do) -> neutral 1.0.
+    -> {set node: {"slots": [BNK slots], "pitch": (lo, hi) or None, "vol": (lo, hi) or None,
+                   "vol_arg": bool (a sender's argument scales it)}}"""
+    g = aems_graph(abk, module)
+    if not g:
+        return {}
+    feeds = {}
+    for k, nd in g.items():
+        for outs in nd["out"]:
+            for port, dst in outs:
+                feeds.setdefault((dst, port), []).append(k)
+
+    def val(n, scale, depth=0, use_arg=False):
+        """-> ((lo, hi), arg) or (None, arg); scale = the unit (4096 pitch, 32767 volume)"""
+        if depth > 6:
+            return None, False
+        nd = g[n]
+        t, inl = nd["type"], nd["inl"]
+        ins = [feeds.get((n, p), []) for p in range(16)]
+        if t == (8, 1):
+            return ((inl[0], inl[1]) if len(inl) >= 2 else None), False
+        if t[0] == 0x14:
+            return ((inl[0], inl[0]) if inl else None), False
+        if t == (1, 0):
+            return ((scale, scale) if use_arg else None), True
+        if t == (0x1E, 1):
+            return (scale, scale), False
+        if t[0] == 0x09:
+            src = ins[1]
+            return val(src[0], scale, depth + 1, use_arg) if src else (None, False)
+        if t[0] in (0x0D, 0x0B):
+            lo, hi, arg = (1.0, 1.0, False) if t[0] == 0x0D else (0.0, 0.0, False)
+            for srcs in ins:
+                for s in srcs:
+                    r, a = val(s, scale, depth + 1, use_arg)
+                    if r is None:
+                        return None, arg or a
+                    arg = arg or a
+                    if t[0] == 0x0D:
+                        lo, hi = lo * r[0] / scale, hi * r[1] / scale
+                    else:
+                        lo, hi = lo + r[0], hi + r[1]
+            if t[0] == 0x0D:
+                return (lo * scale, hi * scale), arg
+            return (lo, hi), arg
+        return None, False
+
+    out = {}
+    for k, nd in g.items():
+        if nd["type"] != (4, 0x0B):
+            continue
+        p0, v2 = feeds.get((k, 0), []), feeds.get((k, 2), [])
+        pr, _a = val(p0[0], 4096) if p0 else (None, False)
+        vr, va = val(v2[0], 32767, use_arg=True) if v2 else (None, False)
+        out[k] = {"slots": aems_set_slots(abk, nd),
+                  "pitch": (pr[0] / 4096.0, pr[1] / 4096.0) if pr else None,
+                  "vol": (max(0.0, vr[0] / 32767.0), max(0.0, vr[1] / 32767.0)) if vr else None,
+                  "vol_arg": va}
+    return out
+
+
+def stream_params(abk, modules):
+    """[flanvil] 1-based vgmstream stream -> the aems_set_params entry of the first set (modules in order) holding its
+    BNK slot. A slot in two sets of one module with different parameters keeps the first (none on 1_1 / 1_3: the sets
+    that share slots share their pitch / volume nodes)."""
+    live = bnk_live_streams(abk)
+    out = {}
+    for m in modules:
+        for _k, p in sorted(aems_set_params(abk, m).items()):
+            for sl in p["slots"]:
+                st = live.get(sl)
+                if st and st not in out:
+                    out[st] = p
+    return out
+
+
+def set_soundparms(p, vol_default=1.0, pitch_default=(1.0, 1.0)):
+    """aems_set_params entry -> MOHAA 'volume volumeRandom pitch pitchRandom' (snd_dma_new.cpp: base + random() * mod,
+    the AEMS 08.01 range is uniform lo..hi)"""
+    vl, vh = (p or {}).get("vol") or (vol_default, vol_default)
+    pl, ph = (p or {}).get("pitch") or pitch_default
+    vl, vh = min(vl, vh), max(vl, vh)
+    pl, ph = min(pl, ph), max(pl, ph)
+    return "%.3f %.3f %.3f %.3f" % (vl, vh - vl, pl, ph - pl)
+
+
 def bark_slots(abk, module=15, event_param=0x968, events=range(1, 11)):
     """[decodeaudit 2026-11-23, gap 5] the AI bark module of an 11LOAD bank (EventSystem module 15; sent by the soldier
     classes' voice behaviour 2, L0040: AEMSEVENT block {15, event, speaker type, GETSOUNDINFO(0,2), (1,2), 0}).

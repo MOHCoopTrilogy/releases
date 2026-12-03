@@ -1,0 +1,74 @@
+//=========================================================================
+// hzm_flhit.scr - [flanvil 2026-12-02] TEST ONLY (overlay of H:\hzm_work\flanvil, never in the mod pak).
+// testthread anim/hzm_flhit.scr main  (sv_cheats 1, developer 1). On a clear flat spot near the player: one disc body
+// (cvar coop_flHitTik) per clip, side-on to the camera, AI off, plays one of the hit variants FL_HITPOSE adds (the
+// list below is written by flhit_test.py from the converted pak), then holds 0.8 s. ^~^~^ FLHTEST setup|case|end|done|none
+//=========================================================================
+
+main:{
+	while( $player == NULL ){ wait 1 }
+	local.pl = $player[1]
+	local.tik = getcvar "coop_flHitTik"
+	local.p0 = local.pl.origin + ( 0 0 0 )
+	local.yaw = NIL
+	for( local.a = 0; local.a < 360; local.a += 15 ){
+		local.ok = waitthread clear local.p0 local.a
+		if( local.ok == 1 ){
+			local.yaw = local.a
+			break
+		}
+	}
+	if( local.yaw == NIL ){
+		println "^~^~^ FLHTEST none (no clear spot)"
+		end
+	}
+	local.f = angles_toforward ( 0 local.yaw 0 )
+	local.r = angles_toleft ( 0 local.yaw 0 )
+	local.at = local.p0 + local.f * 260
+	local.cam = local.at + local.r * 150 + ( 0 0 46 )
+	println( "^~^~^ FLHTEST setup cam=" + local.cam + " at=" + local.at )
+	while( getcvar "coop_flWalkGo" != "1" ){ wait 0.5 }
+@LIST@
+	for( local.i = 1; local.i <= local.n; local.i++ ){
+		local.e = spawn local.tik
+		local.e.origin = local.at
+		local.e.angles = ( 0 ( local.yaw - 90 ) 0 )
+		local.e droptofloor
+		local.e exec global/disable_ai.scr
+		local.e.health = 5000
+		local.e nodamage
+		wait 1.2
+		local.o0 = local.e.origin
+		println( "^~^~^ FLHTEST case " + local.i + " " + local.c[local.i] + " t " + level.time )
+		iprintlnbold_noloc( local.i + " " + local.c[local.i] )
+		local.e anim local.c[local.i]
+		local.t0 = level.time
+		wait local.d[local.i]
+		println( "^~^~^ FLHTEST end " + local.i + " " + local.c[local.i] + " secs " + ( level.time - local.t0 ) + " moved " + vector_length ( local.e.origin - local.o0 ) )
+		wait 1.0
+		if( local.e != NULL ){ local.e remove }
+		wait 0.3
+	}
+	println "^~^~^ FLHTEST done"
+}end
+
+animdone_flag:{
+	self.fh_done = 0
+	self waittill animdone
+	self.fh_done = 1
+}end
+
+clear local.p local.a:{
+	local.eye = local.p + ( 0 0 48 )
+	local.f = angles_toforward ( 0 local.a 0 )
+	local.l = angles_toleft ( 0 local.a 0 )
+	local.t = local.p + local.f * 260
+	if( ( sighttrace local.eye ( local.t + ( 0 0 48 ) ) 1 ( -16 -16 -16 ) ( 16 16 16 ) ) != 1 ){ end 0 }
+	for( local.s = 0; local.s <= 300; local.s += 75 ){
+		local.q = local.t + local.l * ( local.s - 150 )
+		local.g = trace ( local.q + ( 0 0 60 ) ) ( local.q - ( 0 0 200 ) )
+		if( abs( local.g[2] - local.p[2] ) > 12 ){ end 0 }
+	}
+	local.c = local.t + local.l * 150 + ( 0 0 46 )
+	if( ( sighttrace ( local.t + ( 0 0 40 ) ) local.c 1 ( -8 -8 -8 ) ( 8 8 8 ) ) != 1 ){ end 0 }
+}end 1
