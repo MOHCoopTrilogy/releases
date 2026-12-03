@@ -363,6 +363,7 @@ handle, `tr_model.cpp:50-51`, so bounded by model count not frame rate).
 
 <a name="unverified"></a>
 ## Awaiting playtest — `SHIPPED-UNVERIFIED`
+- **FL disc faces (flface, branches flface / flface-mod / flface-eng, not merged)**: expressions, blinks, breathing on the disc heads (FIDELITY FC1-13). Close-up QA only (H:/hzm_work/flface/out/t3); the AI-driven state changes in a real fight and Anchor & Anvil in game are unseen; the dead jeep crew keep blinking, as on the disc.
 
 The full list is [FEATURES.md](FEATURES.md). These are the ones someone consciously stopped short on:
 
