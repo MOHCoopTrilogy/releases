@@ -93,6 +93,7 @@ PICKUP_AMMO_RX = r"(?:[a-z0-9]+_)?snd_pickup(?:_ammo)?"
 # the tiks that fire an NPC_FIRE pool besides the AI gun copies: (path template, stem) - every token of the stock alias
 NPC_FIRE_TIKS = [("models/vehicles/ea_%s_panzer_cannon.tik", "ea_npcfire_panzer")]
 PARMS_FROM = {t[0]: t[3] for t in NPC_FIRE}
+FAR = {}           # [eagunbass] NPC fire stems build() split: {stem: the far pool's channel}; npc_fire_retarget adds its line
 NVAR = {"step": 8, "mix": 6}
 # [eagaps 2026-12-01] field names recovered by CRC32 against Audio.ubr's own field table (H:/hzm_work/decodeaudit/snd/
 # eagaps/ubrall.py): 7fff5f24 "Bank Type", bc1069ff "Slot Num", 32b69800 "Percent Chance", ff3a7b97 "Category",
@@ -163,6 +164,48 @@ def merge_sets(sets):
     if len(sets) < 2 or len(seen) != len(set(seen)):
         return sets
     return {min(sets): {ln: recs for s in sets.values() for ln, recs in s.items()}}
+
+
+def _far_split(layers, sample):
+    """[eagunbass 2026-12-03] the layer numbers of an NPC shot that go in its second pool, <stem>_far (empty = no split).
+    Every layer of a disc event has its OWN FalloffStart / FalloffEnd: WpnFire_NPC_MP40's thump (scr #232, 87 % of its
+    energy under 250 Hz) and boom (#313/#314) end at 25 m, its bright tail (#315-318, centroid 2.3 kHz) at 45 m; the
+    PPSh thump at 15 m, boom 35 m, tail 60 m. MOHAA gives one sample one falloff, so the baked shot carried the boom as
+    far as the tail: at 20-25 m the original is 7-25 % low end, the one-sample pool 54 % ('bass heavy when they shoot
+    at me', user 2026-12-03). Two pools on two channels: the split of the layers into two groups whose falloff spans
+    differ least from each layer's own (start and end distance, metres, weighted by the layer's energy); the group
+    that reaches farther (end, then start) is the far one. A layer's records share one falloff on 1_11. Engine falloff
+    is linear from min to max (AL_LINEAR_DISTANCE_CLAMPED); the disc's FalloffType curve is not decoded [PROV].
+    EA_NPC_FIRE_SPLIT=0 = one pool (the old shot)."""
+    import itertools
+    import numpy as np
+    if os.environ.get("EA_NPC_FIRE_SPLIT", "1") == "0" or len(layers) < 2:
+        return set()
+    span = {ln: (min(r["fstart"] for r in rs), max(r["fend"] for r in rs)) for ln, rs in layers.items()}
+    if len(set(span.values())) < 2:
+        return set()
+    w = {}
+    for ln, rs in layers.items():
+        e = []
+        for r in rs:
+            a = sample(r["bank"], r["idx"])
+            if a is not None:
+                e.append(float((a ** 2).sum()) * ((r["vmin"] + r["vmax"]) / 200.0) ** 2)
+        w[ln] = (sum(e) / len(e)) if e else 0.0
+    tot = sum(w.values()) or 1.0
+    lns = sorted(layers)
+    best = None
+    for n in range(1, len(lns)):
+        for g in itertools.combinations(lns, n):
+            cost = 0.0
+            for grp in (set(g), set(lns) - set(g)):
+                s0, e0 = min(span[x][0] for x in grp), max(span[x][1] for x in grp)
+                cost += sum(w[x] / tot * (abs(span[x][0] - s0) + abs(span[x][1] - e0)) for x in grp)
+            if best is None or cost < best[0] - 1e-9:
+                best = (cost, set(g))
+    a, b = best[1], set(lns) - best[1]
+    reach = lambda grp: (max(span[x][1] for x in grp), max(span[x][0] for x in grp))   # noqa: E731
+    return a if reach(a) > reach(b) else b
 
 
 def _read_wav(p):
@@ -274,6 +317,7 @@ def build(L, level, vgm, files, bridge, log=print):
         return cache[k]
 
     lines, done = [], set()
+    FAR.clear()
     try:
         _npc = [] if os.environ.get("EA_NPC_FIRE", "1") == "0" else [t[:3] for t in NPC_FIRE]
         _pick = []
@@ -305,6 +349,11 @@ def build(L, level, vgm, files, bridge, log=print):
                 allr = [r for s in sets.values() for ly in s.values() for r in ly]   # (the PPSh crack 3-15 m, tail 4-60 m)
                 mind = max(16, int(min(r["fstart"] for r in allr) * 48))
                 maxd = max(mind + 64, int(max(r["fend"] for r in allr) * 48))
+            # [eagunbass] the layers that carry farther go in their own pool (<stem>_far): one baked sample has ONE
+            # falloff, so the close-range boom used to carry as far as the tail (see _far_split)
+            far = _far_split(sets[sorted(sets)[0]], sample) if stem in PARMS_FROM and len(sets) == 1 and kind == "mix" \
+                else set()
+            split = []       # per variant: (near array, far array), same offsets as the combined mix
             outs = []        # (wav array, alias pitch, alias pitch rand)
             if kind in ("loop", "pool", "equip"):
                 if kind == "equip":
@@ -354,18 +403,41 @@ def build(L, level, vgm, files, bridge, log=print):
                         if a is None or v <= 0:
                             continue
                         a = _pitch(a, (r["pmin"] + r["pmax"]) / 2.0 / 4096.0 / pm) * v
-                        parts.append((int((r["dmin"] + r["dmax"]) / 2.0 * 0.01 * SR), a))
+                        parts.append((int((r["dmin"] + r["dmax"]) / 2.0 * 0.01 * SR), a, ln_))
                     if not parts:
                         continue
-                    n = max(o + len(a) for o, a in parts)
-                    m = np.zeros(n)
-                    for o, a in parts:
+                    n = max(o + len(a) for o, a, _l in parts)
+                    m, mn, mf = np.zeros(n), np.zeros(n), np.zeros(n)
+                    for o, a, ln_ in parts:
                         m[o:o + len(a)] += a
+                        (mf if ln_ in far else mn)[o:o + len(a)] += a
                     outs.append((m, pm, spread * pm))
+                    split.append((mn, mf))
             if not outs:
                 log("eadiscsfx: nothing decoded for", stem, name)
                 continue
             pk = max(float(np.abs(a).max()) for a, _, _ in outs) or 1.0
+            if far:
+                # [eagunbass] both pools share the combined mix's normalisation, so near + far = the old one-sample shot
+                # sample for sample where both are at full gain; each keeps its own layers' FalloffStart..End
+                lay = sets[sorted(sets)[0]]
+                fr = [r for ln_ in far for r in lay[ln_]]
+                nr = [r for ln_ in lay if ln_ not in far for r in lay[ln_]]
+                mind = max(16, int(min(r["fstart"] for r in nr) * 48))
+                maxd = max(mind + 64, int(max(r["fend"] for r in nr) * 48))
+                fmin = max(16, int(min(r["fstart"] for r in fr) * 48))
+                fmax = max(fmin + 64, int(max(r["fend"] for r in fr) * 48))
+                fch = "weaponidle" if chan == "weapon" else chan   # its own channel: the near shot must not cut it
+                FAR[stem] = fch
+                for k, ((a, p, s_), (_mn, mf)) in enumerate(zip(outs, split)):
+                    rel = f"sound/ea/{level}/sfx_{stem}_far_{k + 1:02d}.wav"
+                    files[rel] = _write_wav(mf * (0.89 / pk))
+                    an = stem + "_far" if k == 0 else "%s_far#%d" % (stem, k + 1)
+                    lines.append(f'aliascache {an} {rel} soundparms {vol:.2f} {vrnd:.2f} {max(0.3, p - s_ / 2):.3f} '
+                                 f'{s_:.3f} {fmin} {fmax} {fch} loaded maps "coop_ea"')
+                outs = [(mn, p, s_) for (_a, p, s_), (mn, _mf) in zip(outs, split)]
+                log("eadiscsfx:", stem, "split: layers", sorted(set(lay) - far), "near", mind, maxd, "| layers",
+                    sorted(far), "far", fmin, fmax, fch)
             for k, (a, p, s_) in enumerate(outs):
                 rel = f"sound/ea/{level}/sfx_{stem}_{k + 1:02d}.wav"
                 if name.startswith("#"):        # [easpeech] one file per disc event: the pick-up stems share theirs
@@ -488,6 +560,8 @@ def npc_fire_retarget(files, level, done, log=print):
         for stem, _c, _k, stock in NPC_FIRE:
             if stem in done:
                 t = re.sub(r"(?i)(\bsound\s+)%s\b" % re.escape(stock), lambda m, s_=stem: m.group(1) + s_, t)
+        for stem in FAR:
+            t = _add_far(t, stem)
         if t != t0:
             files[rel] = t.encode("latin-1")
             n += 1
@@ -499,11 +573,31 @@ def npc_fire_retarget(files, level, done, log=print):
             continue
         t = files[rel].decode("latin-1")
         t2 = re.sub(r"(?i)\b%s\b" % re.escape(stock[stem]), stem, t)
+        if stem in FAR:
+            t2 = _add_far(t2, stem)
         if t2 != t:
             files[rel] = t2.encode("latin-1")
             n += 1
             log("eadiscsfx: %s fires the disc's %s" % (rel, stem))
     return n
+
+
+_CHANNELS = ("auto", "local", "weapon", "voice", "item", "body", "dialog", "dialog_secondary", "weaponidle", "menu")
+
+
+def _add_far(t, stem):
+    """[eagunbass] after every tik line that plays <stem> ('entry sound ea_npcfire_mp40', the cannon's 'first sound
+    ea_npcfire_panzer weapon 1.0 ...') the same line playing <stem>_far, on the far pool's channel when the line names
+    one. Idempotent: '<stem>_far' never matches '<stem>' + a word boundary."""
+    import re
+
+    def rep(m):
+        toks = m.group(3).split()
+        if toks and toks[0].lower() in _CHANNELS:
+            toks[0] = FAR[stem]
+        eol = "\r" if m.group(3).endswith("\r") else ""
+        return m.group(0) + "\n" + m.group(1) + m.group(2) + " " + stem + "_far" + "".join(" " + x for x in toks) + eol
+    return re.sub(r"(?im)^([ \t]*)(\S+[ \t]+sound)[ \t]+%s\b([^\n]*)$" % re.escape(stem), rep, t)
 
 
 def drop_pools(bridge, stems):
