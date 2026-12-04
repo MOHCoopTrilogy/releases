@@ -180,6 +180,9 @@ Row-by-row evidence and the four rules for writing a probe:
   that does nothing makes the whole options screen read as fake: pull a feature, pull its control.
   Check with `docs/tools/audit_menu_cvars.py`, and verify its findings against source before deleting
   (its first run called 8 live controls dead).
+- **Settings live as PARTS on the option radios** (12-03: *"not a fan of a separate button for
+  reflections, build it into the radio like the other settings"*): a knob, toggle with lamp or select
+  on a radio face (a new page if no cell is free, rendered in the same style) - never a key or a sheet.
 - **Disc-mission fidelity calls are the user's** (11-23): every deviation is offered as a choice with
   its mechanism (e.g. the U-boat sinking arms on opening the case; the officer's planned per-map policy
   - both approved). Audio picks are made by ear: put candidates on a page or send the files.
