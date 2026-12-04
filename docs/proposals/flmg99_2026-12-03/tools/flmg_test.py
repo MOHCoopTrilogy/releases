@@ -26,7 +26,7 @@ T.EA = "coop_fl_%s" % LV
 T.SRV_PORT, T.CL_PORT = 13771, 13772
 PAK = os.path.join(ROOT, os.environ.get("FM_CONV", "conv"), "zzzz_coop_fl_%s.pk3" % LV)
 OUT = os.path.join(ROOT, "out", "test_%s_%s" % (TAG, LV))
-FILES = ["anim/fl_mg.scr", "anim/fl_mgeng.scr", "anim/mg42_idle.scr", "anim/mg42_shoot.scr", "maps/coop_fl_1_3.scr"]
+FILES = ["anim/fl_mg.scr", "anim/fl_mgeng.scr", "anim/fl_mgseat.scr", "anim/mg42_idle.scr", "anim/mg42_shoot.scr", "maps/coop_fl_1_3.scr"]
 KEEP = r"FLMG|FLMT|FLSET fx13 mg|FLSET mg|FLCREW|Couldn't compile|Script Error|unknown anim|Couldn't find|FLMSG"
 
 
@@ -118,6 +118,7 @@ def run13(srv, c, log):
 
 def run11(srv, c, log):
     srv.rcon("set coop_mtCam %s" % os.environ.get("FM_CAM", "0"))
+    srv.rcon("set coop_mtDist %s" % os.environ.get("FM_DIST", "700"))
     T.cstep(c, ["testthread anim/hzm_flmg.scr nest11"])
     m = srv.wait(r"\^~\^~\^ FLMT (setup[^\n]*|none[^\n]*)", 90, clients=(c,))
     print("setup", m.group(0) if m else None)

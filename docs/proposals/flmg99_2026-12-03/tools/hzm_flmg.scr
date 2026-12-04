@@ -120,7 +120,19 @@ killg:{
 		local.m attackplayer
 		println( "^~^~^ FLMT staged ent " + local.m.entnum + " at " + local.m.origin )
 	}
-	wait 0.5
+	// the survivor keeps hunting the player (one attackplayer did not always stick: t19 'enemy none')
+	for( local.r = 0; local.r < 10; local.r++ ){
+		for( local.j = 1; local.j <= 2; local.j++ ){
+			local.m = level.mt_e[local.j]
+			if( local.m == NIL || local.m == NULL || local.m == local.e ){ continue }
+			if( !( isalive local.m ) ){ continue }
+			if( local.m.enemy == NULL || local.m.enemy == NIL ){
+				local.m favoriteenemy $player[1]
+				local.m attackplayer
+			}
+		}
+		wait 0.5
+	}
 	local.e damage $player[1] 99999 $player[1] ( local.e.origin + ( 0 0 48 ) ) ( 0 0 -1 ) ( 0 0 1 ) 0 0 6 4
 }end
 
@@ -129,7 +141,9 @@ nest11:{
 	local.g = level.fl_mgGun[1]
 	thread maps/coop_fl_1_1.scr::fl_grp_start 65611 "flmgtest"
 	local.f = angles_toforward ( 0 local.g.angles[1] 0 )
-	local.o = waitthread ground ( local.g.origin + local.f * 700 )
+	local.dd = 700
+	if( getcvar "coop_mtDist" != "" ){ local.dd = float ( getcvar "coop_mtDist" ) }
+	local.o = waitthread ground ( local.g.origin + local.f * local.dd )
 	$player[1].origin = local.o + ( 0 0 4 )
 	if( getcvar "coop_mtCam" == "1" ){ thread deckcam local.g local.g.angles[1] }
 	local.t = 0
@@ -174,7 +188,7 @@ watchmen:{
 			local.gg = level.fl_mgGun[level.mt_k]
 			local.gs = "none"
 			if( local.gg != NULL ){ local.gs = "" + local.gg.origin + " ang " + local.gg.angles + " model " + local.gg.model }
-			println( "^~^~^ FLMT watch " + local.j + " ent " + local.e.entnum + " at " + local.e.origin + " enemy " + local.en + " cansee " + local.cs + " flmg_s " + local.ms + " gun " + local.gs )
+			println( "^~^~^ FLMT watch " + local.j + " ent " + local.e.entnum + " at " + local.e.origin + " enemy " + local.en + " cansee " + local.cs + " flmg_s " + local.ms + " think " + local.e.thinkstate + " ti " + local.e.type_idle + " ta " + local.e.type_attack + " wg " + local.e.weapongroup + " gun " + local.gs )
 		}
 	}
 }end

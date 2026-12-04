@@ -23,16 +23,17 @@ ENTRIES = [
          fix="parameters through rcon cvars (coop_mtK / coop_mtDeg / coop_mtDist), regexes anchored on '\\^~\\^~\\^ FLMT', "
              "srv.wait given a start offset so a later wait cannot match an earlier line",
          tags=["test-harness", "testthread", "flmg99"]),
-    dict(error_message="Frontline disc MG gunner (Anchor & Anvil gun 3, and the stock path before it) stands ~40u "
-                       "behind the converted gun model holding his own weapon: on film he never touches the gun",
+    dict(error_message="Frontline disc MG gunner (Anchor & Anvil gun 3) stood ~55u behind the gun holding his own rifle, "
+                       "no gun clips (no FLMGSEEN), never seated",
          file="hzm-mohaa-coop-mod/anim/fl_mg.scr",
-         root_cause="the engine seats every AI gunner at the stock 62.4u seat made for mg42_gun.tik; the FL gun model "
-                    "and the disc clips' hand positions differ, and the disc gunner carries the gun (226/227) which "
-                    "MOHAA does not",
-         fix="OPEN (cosmetic, FIDELITY AN44 (d)): apply the EA recipe - turretseat <back> <down> from a separate file "
-             "(maps/coop_ea_1_11.scr ea_mmg_seatset / coop_ea_1_11_seat.scr) measured from the clips' hands, and holster "
-             "his weapon while on the gun",
-         tags=["frontline", "fl_1_3", "mg", "turretseat", "open", "flmg99"]),
+         root_cause="the mount clip is played with `anim`; that think ends a frame after the clip and resets type_idle to "
+                    "idle, so the machinegunner think (mg42_idle / mg42_shoot, the engine seat, Holster) never ran (t18: ti idle "
+                    "/ ta machinegunner). Separately the engine's seat trace never lands on the 1_3 deck and the stock 62.4u seat "
+                    "does not fit the disc clips' hands",
+         fix="type_idle machinegunner re-asserted 0.2 s after the mount and every gun cycle; turretseat fitted per gunner from "
+             "both hands in his clip (anim/fl_mgseat.scr, own file), held on it by script, weaponless on the gun (flmg99-mod "
+             "4c4d7eee2); t20: crouched with the hands on the firing gun; n2: Sealed Orders nest seated and firing on the marks",
+         tags=["frontline", "fl_1_3", "fl_1_1", "mg", "turretseat", "type_idle", "anim-think", "flmg99"]),
 ]
 
 raw = open(FN, "rb").read()
