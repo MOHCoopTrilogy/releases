@@ -1195,7 +1195,7 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
     # [eawire99 2026-12-03] the fixed-fire idle steps / reactions / stand reloads this pak carries (eaanimconv FI_IDLE /
     # FRX / SRL; anim/attack.scr, pain.scr, reload.scr play a family only when its flag is set)
     _an99 = [k.split("/")[-1].lower() for k in files if "/anim/" in k and k.lower().endswith(".skc")]
-    for fk_, pre_ in (("fi", "fi_"), ("frx", "frx_"), ("srl", "srl_")):
+    for fk_, pre_ in (("fi", "fi_"), ("frx", "frx_"), ("srl", "srl_"), ("fs", "fs_"), ("cvt", "cvt_"), ("mmgt", "mmg_death_tower")):
         lines.append(f'\tlevel.ea_anim["{fk_}"] = {1 if any(n.startswith(pre_) for n in _an99) else 0}')
     # [standins r8 2026-11-29] the disc's own muzzle flashes (the AI copies above, the mounted MG42s, the player guns),
     # muzzle lights and impact decals: eabyofx.py, fx/byo/coop_ea_<level>.fxmap for the client (1_11 only)
