@@ -1,0 +1,1682 @@
+{
+ "video": {
+  "pages": [
+   {
+    "title": "DISPLAY",
+    "sections": [
+     {
+      "title": "DISPLAY",
+      "items": [
+       {
+        "key": "Res",
+        "label": "Resolution",
+        "cvar": "r_customwidth",
+        "kind": "window",
+        "res": true
+       },
+       {
+        "key": "DMode",
+        "label": "Display Mode",
+        "cvar": "ui_displaymode",
+        "kind": "select",
+        "gcv": "ui_displaymode",
+        "positions": [
+         [
+          "Windowed",
+          "seta ui_displaymode 0; set r_fullscreen 0; set r_noborder 0",
+          "0"
+         ],
+         [
+          "Borderless Window",
+          "seta ui_displaymode 1; set r_fullscreen 1; set r_desktopfullscreen 1",
+          "1"
+         ],
+         [
+          "Exclusive Fullscreen",
+          "seta ui_displaymode 2; set r_fullscreen 1; set r_desktopfullscreen 0",
+          "2"
+         ]
+        ]
+       },
+       {
+        "key": "Vsync",
+        "label": "VSync",
+        "cvar": "r_swapInterval",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Fps",
+        "label": "Frame Rate Limit",
+        "cvar": "com_maxfps",
+        "kind": "window",
+        "res": false
+       },
+       {
+        "key": "MenuLay",
+        "label": "Menu Layout",
+        "cvar": "ui_menuCenter",
+        "kind": "select",
+        "gcv": "ui_menuCenter",
+        "positions": [
+         [
+          "Stretched",
+          "seta ui_menuCenter 0",
+          "0"
+         ],
+         [
+          "Centred",
+          "seta ui_menuCenter 1",
+          "1"
+         ]
+        ]
+       },
+       {
+        "key": "MenuRoom",
+        "label": "Menu Style",
+        "cvar": "ui_menuRoom",
+        "kind": "select",
+        "gcv": "ui_menuRoom",
+        "positions": [
+         [
+          "Classic",
+          "seta ui_menuRoom 1; seta ui_atticMain 1",
+          "0"
+         ],
+         [
+          "Remastered",
+          "seta ui_menuRoom 1",
+          "1"
+         ]
+        ]
+       },
+       {
+        "key": "ModelLod",
+        "label": "Model Detail",
+        "cvar": "r_lodscale",
+        "kind": "select",
+        "gcv": "r_lodscale",
+        "positions": [
+         [
+          "Full",
+          "seta r_lodscale 28 ; seta r_lodcap 1 ; set r_uselod 0 ; alias coop_lodRestore set r_uselod 0",
+          "28"
+         ],
+         [
+          "Reduced",
+          "seta r_lodscale 24 ; seta r_lodcap 1 ; set r_uselod 1 ; alias coop_lodRestore set r_uselod 1",
+          "24"
+         ],
+         [
+          "Low",
+          "seta r_lodscale 5 ; seta r_lodcap 0.35 ; set r_uselod 1 ; alias coop_lodRestore set r_uselod 1",
+          "5"
+         ]
+        ]
+       },
+       {
+        "key": "FrameGen",
+        "label": "Frame Generation (beta)",
+        "cvar": "r_hzmFrameGen",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "PICTURE",
+    "sections": [
+     {
+      "title": "PICTURE",
+      "items": [
+       {
+        "key": "Preset",
+        "label": "Quality Preset",
+        "cvar": "coop_gfxPreset",
+        "kind": "select",
+        "gcv": "coop_gfxPreset",
+        "positions": [
+         [
+          "Low",
+          "seta coop_gfxPreset 1 ; exec coop_mod/cfg/gfx_preset_low.cfg",
+          "1"
+         ],
+         [
+          "Medium",
+          "seta coop_gfxPreset 2 ; exec coop_mod/cfg/gfx_preset_medium.cfg",
+          "2"
+         ],
+         [
+          "High",
+          "seta coop_gfxPreset 3 ; exec coop_mod/cfg/gfx_preset_high.cfg",
+          "3"
+         ],
+         [
+          "Ultra",
+          "seta coop_gfxPreset 4 ; exec coop_mod/cfg/gfx_preset_ultra.cfg",
+          "4"
+         ]
+        ]
+       },
+       {
+        "key": "Rec",
+        "label": "Best for this PC",
+        "cvar": "",
+        "kind": "action",
+        "cmd": "vstr coop_gfxRecCmd",
+        "title": "RECOMMENDED"
+       },
+       {
+        "key": "Picmip",
+        "label": "Texture Quality",
+        "cvar": "r_picmip",
+        "kind": "select",
+        "gcv": "r_picmip",
+        "positions": [
+         [
+          "Low",
+          "set r_picmip 2",
+          "2"
+         ],
+         [
+          "Medium",
+          "set r_picmip 1",
+          "1"
+         ],
+         [
+          "High",
+          "set r_picmip 0",
+          "0"
+         ]
+        ]
+       },
+       {
+        "key": "TexMode",
+        "label": "Texture Filter",
+        "cvar": "r_texturemode",
+        "kind": "window",
+        "res": false
+       },
+       {
+        "key": "Gamma",
+        "label": "Brightness",
+        "cvar": "r_gamma",
+        "kind": "knob",
+        "lo": 0.5,
+        "hi": 3.0,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "DARK",
+        "capR": "BRIGHT"
+       },
+       {
+        "key": "Fov",
+        "label": "Field of View",
+        "cvar": "fov",
+        "kind": "knob",
+        "lo": 80.0,
+        "hi": 160.0,
+        "step": 2.0,
+        "stype": "integer",
+        "capL": "NARROW",
+        "capR": "WIDE"
+       }
+      ]
+     },
+     {
+      "title": "WORLD",
+      "items": [
+       {
+        "key": "Decals",
+        "label": "Wall Decals",
+        "cvar": "cg_marks_add",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Weather",
+        "label": "Weather Effects",
+        "cvar": "cg_rain",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "graphics": {
+  "pages": [
+   {
+    "title": "LIGHTING",
+    "sections": [
+     {
+      "title": "TEXTURES & LIGHTING",
+      "items": [
+       {
+        "key": "Aniso",
+        "label": "Anisotropic Filter",
+        "cvar": "r_ext_texture_filter_anisotropic",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "AnisoLvl",
+        "label": "Aniso Level",
+        "cvar": "r_ext_max_anisotropy",
+        "kind": "knob",
+        "lo": 2.0,
+        "hi": 16.0,
+        "step": 2.0,
+        "stype": "integer",
+        "capL": "2x",
+        "capR": "16x"
+       },
+       {
+        "key": "Sun",
+        "label": "Draw Sun",
+        "cvar": "r_drawSun",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Flare",
+        "label": "Lamp Glow",
+        "cvar": "r_flares",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "FDL",
+        "label": "Fast Dlights (old renderer only)",
+        "cvar": "r_fastdlights",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "GroundVar",
+        "label": "Ground Variety",
+        "cvar": "r_groundVariety",
+        "kind": "select",
+        "gcv": "r_groundVariety",
+        "positions": [
+         [
+          "Off",
+          "seta r_groundVariety 0",
+          "0"
+         ],
+         [
+          "Subtle",
+          "seta r_groundVariety 1",
+          "1"
+         ],
+         [
+          "Full",
+          "seta r_groundVariety 2",
+          "2"
+         ]
+        ]
+       },
+       {
+        "key": "FullEnt",
+        "label": "Full Entity Lighting",
+        "cvar": "r_fastentlight",
+        "kind": "toggle",
+        "invert": true,
+        "extra": []
+       },
+       {
+        "key": "DynLight",
+        "label": "Real Dynamic Lighting",
+        "cvar": "r_dynamiclight",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "GEOMETRY",
+    "sections": [
+     {
+      "title": "GEOMETRY & EFFECTS",
+      "items": [
+       {
+        "key": "MSAA",
+        "label": "Anti-Aliasing",
+        "cvar": "r_msaa",
+        "kind": "select",
+        "gcv": "r_msaa",
+        "positions": [
+         [
+          "Auto",
+          "seta r_msaa -1",
+          "-1"
+         ],
+         [
+          "Off",
+          "seta r_msaa 0",
+          "0"
+         ],
+         [
+          "2x",
+          "seta r_msaa 2",
+          "2"
+         ],
+         [
+          "4x",
+          "seta r_msaa 4",
+          "4"
+         ],
+         [
+          "8x",
+          "seta r_msaa 8",
+          "8"
+         ]
+        ]
+       },
+       {
+        "key": "AA",
+        "label": "Edge Smoothing",
+        "cvar": "r_ppFXAA",
+        "kind": "select",
+        "gcv": "r_ppFXAA",
+        "positions": [
+         [
+          "Off",
+          "seta r_ppFXAA 0",
+          "0"
+         ],
+         [
+          "Smooth edges",
+          "seta r_ppFXAA 1",
+          "1"
+         ]
+        ]
+       },
+       {
+        "key": "Curve",
+        "label": "Curve Detail",
+        "cvar": "r_subdivisions",
+        "kind": "select",
+        "gcv": "r_subdivisions",
+        "positions": [
+         [
+          "Lowest",
+          "seta r_subdivisions 20",
+          "20"
+         ],
+         [
+          "Low",
+          "seta r_subdivisions 10",
+          "10"
+         ],
+         [
+          "Medium",
+          "seta r_subdivisions 4",
+          "4"
+         ],
+         [
+          "High",
+          "seta r_subdivisions 3",
+          "3"
+         ]
+        ]
+       },
+       {
+        "key": "Shadow",
+        "label": "Soldier Shadows",
+        "cvar": "cg_shadows",
+        "kind": "select",
+        "gcv": "cg_shadows",
+        "positions": [
+         [
+          "Off",
+          "seta cg_shadows 0",
+          "0"
+         ],
+         [
+          "On",
+          "seta cg_shadows 2",
+          "2"
+         ]
+        ]
+       },
+       {
+        "key": "FxDet",
+        "label": "Effect Detail",
+        "cvar": "cg_effectdetail",
+        "kind": "knob",
+        "lo": 0.2,
+        "hi": 1.0,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "SPARSE",
+        "capR": "FULL"
+       },
+       {
+        "key": "FxMax",
+        "label": "Max Effects",
+        "cvar": "cg_max_tempmodels",
+        "kind": "knob",
+        "lo": 256.0,
+        "hi": 4096.0,
+        "step": 128.0,
+        "stype": "integer",
+        "capL": "LOW",
+        "capR": "MAX"
+       },
+       {
+        "key": "Marks",
+        "label": "Decal Count",
+        "cvar": "cg_marks_max",
+        "kind": "knob",
+        "lo": 64.0,
+        "hi": 1024.0,
+        "step": 64.0,
+        "stype": "integer",
+        "capL": "FEW",
+        "capR": "MANY"
+       },
+       {
+        "key": "Footprint",
+        "label": "Footprints",
+        "cvar": "cg_footprints",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Terrain",
+        "label": "Terrain Detail",
+        "cvar": "ter_error",
+        "kind": "select",
+        "gcv": "ter_error",
+        "positions": [
+         [
+          "Low Detail",
+          "set ter_error 10; set ter_maxlod 3; set ter_maxtris 16384",
+          "10"
+         ],
+         [
+          "Medium Detail",
+          "set ter_error 9; set ter_maxlod 4; set ter_maxtris 16384",
+          "9"
+         ],
+         [
+          "High Detail",
+          "set ter_error 7; set ter_maxlod 5; set ter_maxtris 16384",
+          "7"
+         ],
+         [
+          "Max Detail",
+          "set ter_error 4; set ter_maxlod 6; set ter_maxtris 24576",
+          "4"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "title": "WATER & WEATHER",
+      "items": [
+       {
+        "key": "Water",
+        "label": "Water Reflections",
+        "cvar": "r_hzmWater",
+        "kind": "select",
+        "gcv": "r_hzmWater",
+        "positions": [
+         [
+          "Off",
+          "seta r_hzmWater 0",
+          "0"
+         ],
+         [
+          "On",
+          "seta r_hzmWater 1",
+          "1"
+         ]
+        ]
+       },
+       {
+        "key": "Wet",
+        "label": "Wet in Rain",
+        "cvar": "r_hzmWet",
+        "kind": "select",
+        "gcv": "r_hzmWet",
+        "positions": [
+         [
+          "Off",
+          "seta r_hzmWet 0",
+          "0"
+         ],
+         [
+          "On",
+          "seta r_hzmWet 1",
+          "1"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "REFLECTIONS",
+    "sections": [
+     {
+      "title": "GLASS & METAL",
+      "items": [
+       {
+        "key": "Reflect",
+        "label": "Real Reflections",
+        "cvar": "r_hzmReflect",
+        "kind": "select",
+        "gcv": "r_hzmReflect",
+        "positions": [
+         [
+          "Off",
+          "seta r_hzmReflect 0",
+          "0"
+         ],
+         [
+          "Real",
+          "seta r_hzmReflect 1",
+          "1"
+         ],
+         [
+          "Real + You",
+          "seta r_hzmReflect 2",
+          "2"
+         ]
+        ],
+        "auto": [
+         [
+          "-1",
+          2
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "title": "WATER",
+      "items": [
+       {
+        "key": "WShore",
+        "label": "Shore Foam",
+        "cvar": "r_hzmWaterShore",
+        "kind": "toggle",
+        "pd": true,
+        "on": "r_hzmWaterShore!=0",
+        "off": "r_hzmWaterShore==0",
+        "on_cmd": "seta r_hzmWaterShore 1",
+        "off_cmd": "seta r_hzmWaterShore 0"
+       },
+       {
+        "key": "WRipple",
+        "label": "Ripples & Wakes",
+        "cvar": "r_hzmWaterRipples",
+        "kind": "toggle",
+        "pd": true,
+        "on": "r_hzmWaterRipples!=0",
+        "off": "r_hzmWaterRipples==0",
+        "on_cmd": "seta r_hzmWaterRipples 1",
+        "off_cmd": "seta r_hzmWaterRipples 0"
+       },
+       {
+        "key": "WCaustic",
+        "label": "Caustics",
+        "cvar": "r_hzmWaterCaustics",
+        "kind": "toggle",
+        "pd": true,
+        "on": "r_hzmWaterCaustics==1",
+        "off": "r_hzmWaterCaustics!=1",
+        "on_cmd": "seta r_hzmWaterCaustics 1",
+        "off_cmd": "seta r_hzmWaterCaustics 0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "effects": {
+  "pages": [
+   {
+    "title": "IMAGE",
+    "sections": [
+     {
+      "title": "POST-PROCESSING",
+      "items": [
+       {
+        "key": "Master",
+        "label": "Post-Processing",
+        "cvar": "r_postProcess",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     },
+     {
+      "title": "BLOOM",
+      "items": [
+       {
+        "key": "Bloom",
+        "label": "Bloom",
+        "cvar": "r_ppBloom",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "BloomMode",
+        "label": "Exposure-Aware",
+        "cvar": "r_ppBloomMode",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "BloomThr",
+        "label": "Threshold",
+        "cvar": "r_ppBloomThreshold",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 1.0,
+        "step": 0.02,
+        "stype": "float",
+        "capL": "DARK",
+        "capR": "BRIGHT"
+       },
+       {
+        "key": "BloomInt",
+        "label": "Intensity",
+        "cvar": "r_ppBloomIntensity",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 3.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "SUBTLE",
+        "capR": "STRONG"
+       },
+       {
+        "key": "BloomKnee",
+        "label": "Soft Knee",
+        "cvar": "r_ppBloomKnee",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 0.5,
+        "step": 0.02,
+        "stype": "float",
+        "capL": "HARD",
+        "capR": "SOFT"
+       }
+      ]
+     },
+     {
+      "title": "SHARPEN & AA",
+      "items": [
+       {
+        "key": "Sharpen",
+        "label": "Sharpen",
+        "cvar": "r_ppSharpen",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "SharpAmt",
+        "label": "Sharpen Amt",
+        "cvar": "r_ppSharpenAmount",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 1.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       }
+      ]
+     },
+     {
+      "title": "RESOLUTION",
+      "items": [
+       {
+        "key": "RScale",
+        "label": "Render Scale *",
+        "cvar": "r_renderScale",
+        "kind": "knob",
+        "lo": 0.5,
+        "hi": 2.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "PERF",
+        "capR": "SSAA"
+       },
+       {
+        "key": "Upscale",
+        "label": "FSR Upscale",
+        "cvar": "r_upscaleFilter",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "FSRSharp",
+        "label": "FSR Sharpness",
+        "cvar": "r_fsrSharpness",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 1.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "SOFT",
+        "capR": "CRISP"
+       },
+       {
+        "key": "SoftPart",
+        "label": "Soft Particles *",
+        "cvar": "r_softParticles",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "COLOR & AO",
+    "sections": [
+     {
+      "title": "COLOR GRADE",
+      "items": [
+       {
+        "key": "Tone",
+        "label": "Tonemap (ACES)",
+        "cvar": "r_ppTonemap",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Exp",
+        "label": "Exposure",
+        "cvar": "r_ppExposure",
+        "kind": "knob",
+        "lo": 0.2,
+        "hi": 2.0,
+        "step": 0.02,
+        "stype": "float",
+        "capL": "DARK",
+        "capR": "BRIGHT"
+       },
+       {
+        "key": "Con",
+        "label": "Contrast",
+        "cvar": "r_ppContrast",
+        "kind": "knob",
+        "lo": 0.5,
+        "hi": 1.5,
+        "step": 0.02,
+        "stype": "float",
+        "capL": "FLAT",
+        "capR": "PUNCHY"
+       },
+       {
+        "key": "Sat",
+        "label": "Saturation",
+        "cvar": "r_ppSaturation",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.02,
+        "stype": "float",
+        "capL": "GRAY",
+        "capR": "VIVID"
+       },
+       {
+        "key": "Temp",
+        "label": "Temperature",
+        "cvar": "r_ppTemp",
+        "kind": "knob",
+        "lo": -0.3,
+        "hi": 0.3,
+        "step": 0.02,
+        "stype": "float",
+        "capL": "COOL",
+        "capR": "WARM"
+       },
+       {
+        "key": "Grade",
+        "label": "Grade Preset",
+        "cvar": "r_ppGrade",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 4.0,
+        "step": 1.0,
+        "stype": "integer",
+        "capL": "OFF",
+        "capR": "BLEACH"
+       },
+       {
+        "key": "MapGrade",
+        "label": "Per-Map Grade",
+        "cvar": "r_ppMapGradeOn",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     },
+     {
+      "title": "AMBIENT OCCLUSION",
+      "items": [
+       {
+        "key": "SSAO",
+        "label": "Ambient Occ. *",
+        "cvar": "r_ppSSAO",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "SRad",
+        "label": "AO Radius",
+        "cvar": "r_ppSSAORadius",
+        "kind": "knob",
+        "lo": 2.0,
+        "hi": 48.0,
+        "step": 1.0,
+        "stype": "float",
+        "capL": "TIGHT",
+        "capR": "WIDE"
+       },
+       {
+        "key": "SInt",
+        "label": "AO Intensity",
+        "cvar": "r_ppSSAOIntensity",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 3.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       },
+       {
+        "key": "SBias",
+        "label": "AO Bias",
+        "cvar": "r_ppSSAOBias",
+        "kind": "knob",
+        "lo": 0.1,
+        "hi": 4.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       },
+       {
+        "key": "SDA",
+        "label": "AO Edge-Aware",
+        "cvar": "r_ppSSAODepthAware",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "WEATHER & LENS",
+    "sections": [
+     {
+      "title": "ATMOSPHERE",
+      "items": [
+       {
+        "key": "Heat",
+        "label": "Heat Haze",
+        "cvar": "r_ppHeatHaze",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "HeatAmt",
+        "label": "Heat Amount",
+        "cvar": "r_ppHeatAmount",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       },
+       {
+        "key": "Rain",
+        "label": "Rain On Lens",
+        "cvar": "r_ppRainDrops",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "RainAmt",
+        "label": "Rain Amount",
+        "cvar": "r_ppRainAmount",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "LIGHT",
+        "capR": "HEAVY"
+       },
+       {
+        "key": "Uw",
+        "label": "Underwater FX",
+        "cvar": "r_ppUnderwaterFx",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Lightning",
+        "label": "Lightning",
+        "cvar": "cg_hzmLightningMode",
+        "kind": "select",
+        "gcv": "cg_hzmLightningMode",
+        "positions": [
+         [
+          "Normal",
+          "seta cg_hzmLightningMode 1",
+          "1"
+         ],
+         [
+          "Reduced flashing",
+          "seta cg_hzmLightningMode 2",
+          "2"
+         ],
+         [
+          "Off (thunder only)",
+          "seta cg_hzmLightningMode 0",
+          "0"
+         ]
+        ]
+       },
+       {
+        "key": "MuzR",
+        "label": "Muzzle Radius",
+        "cvar": "r_ppMuzzleRadius",
+        "kind": "knob",
+        "lo": 0.02,
+        "hi": 0.6,
+        "step": 0.02,
+        "stype": "float",
+        "capL": "SMALL",
+        "capR": "BIG"
+       }
+      ]
+     },
+     {
+      "title": "DEPTH OF FIELD",
+      "items": [
+       {
+        "key": "DoF",
+        "label": "Depth of Field *",
+        "cvar": "r_ppDoF",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "DFoc",
+        "label": "Focus (0=auto)",
+        "cvar": "r_ppDoFFocus",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 4000.0,
+        "step": 25.0,
+        "stype": "float",
+        "capL": "NEAR",
+        "capR": "FAR"
+       },
+       {
+        "key": "DRng",
+        "label": "Sharp Range",
+        "cvar": "r_ppDoFRange",
+        "kind": "knob",
+        "lo": 100.0,
+        "hi": 4000.0,
+        "step": 50.0,
+        "stype": "float",
+        "capL": "THIN",
+        "capR": "DEEP"
+       },
+       {
+        "key": "DInt",
+        "label": "Blur Amount",
+        "cvar": "r_ppDoFIntensity",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 1.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       }
+      ]
+     },
+     {
+      "title": "SUN",
+      "items": [
+       {
+        "key": "SunShadow",
+        "label": "Sun Shadows *",
+        "cvar": "r_sunShadows",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "FEEDBACK",
+    "sections": [
+     {
+      "title": "COMBAT FEEDBACK",
+      "items": [
+       {
+        "key": "LowHP",
+        "label": "Low-Health FX",
+        "cvar": "r_ppLowHealth",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "LowStart",
+        "label": "Onset",
+        "cvar": "r_ppLowHealthStart",
+        "kind": "knob",
+        "lo": 0.05,
+        "hi": 1.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "LATE",
+        "capR": "EARLY"
+       },
+       {
+        "key": "LowBeat",
+        "label": "Heartbeat",
+        "cvar": "r_ppLowHealthBeat",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 1.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "STEADY",
+        "capR": "THROB"
+       },
+       {
+        "key": "LowAmt",
+        "label": "Strength",
+        "cvar": "r_ppLowHealthAmount",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "SUBTLE",
+        "capR": "STRONG"
+       }
+      ]
+     },
+     {
+      "title": "SUPPRESSION & HITS",
+      "items": [
+       {
+        "key": "Supp",
+        "label": "Suppression FX",
+        "cvar": "r_ppSuppression",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "SuppAmt",
+        "label": "Suppress Str",
+        "cvar": "r_ppSuppressAmount",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       },
+       {
+        "key": "HitBlood",
+        "label": "On-Hit Blood",
+        "cvar": "r_ppHitBlood",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "HitAmt",
+        "label": "Blood Str",
+        "cvar": "r_ppHitAmount",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       }
+      ]
+     },
+     {
+      "title": "CINEMATIC",
+      "items": [
+       {
+        "key": "Chrom",
+        "label": "Chromatic Ab.",
+        "cvar": "r_ppChromaticAberration",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "ChromAmt",
+        "label": "Chromatic Amt",
+        "cvar": "r_ppChromaticAberrationAmount",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       },
+       {
+        "key": "Grain",
+        "label": "Film Grain",
+        "cvar": "r_ppFilmGrain",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "GrainAmt",
+        "label": "Grain Amount",
+        "cvar": "r_ppFilmGrainAmount",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.05,
+        "stype": "float",
+        "capL": "LOW",
+        "capR": "HIGH"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "controls": {
+  "pages": [
+   {
+    "title": "CONTROLS",
+    "sections": [
+     {
+      "title": "MOUSE",
+      "items": [
+       {
+        "key": "Sens",
+        "kind": "knob",
+        "label": "Mouse Speed",
+        "cvar": "sensitivity",
+        "lo": 1.0,
+        "hi": 20.0,
+        "step": 1.0,
+        "stype": "float",
+        "capL": "SLOW",
+        "capR": "FAST"
+       },
+       {
+        "key": "Invert",
+        "kind": "toggle",
+        "label": "Invert Mouse",
+        "cvar": "m_invert_pitch",
+        "invert": false,
+        "extra": [
+         "checked_command \"set m_pitch -0.022\"",
+         "unchecked_command \"set m_pitch 0.022\""
+        ]
+       },
+       {
+        "key": "Filter",
+        "kind": "toggle",
+        "label": "Mouse Smoothing",
+        "cvar": "m_filter",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Run",
+        "kind": "toggle",
+        "label": "Always Run",
+        "cvar": "cl_run",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     },
+     {
+      "title": "GAMEPAD IN GAME",
+      "items": [
+       {
+        "key": "PadAuto",
+        "kind": "key",
+        "label": "AUTO",
+        "cvar": "",
+        "lit": "in_padGame<0",
+        "inverses": [
+         "in_padGame>=0"
+        ],
+        "cmd": "in_gamepad 1 ; in_padGame -1 ; in_joystickUseAnalog 1",
+        "sound": "sound/menu/apply.wav"
+       },
+       {
+        "key": "PadOff",
+        "kind": "key",
+        "label": "OFF",
+        "cvar": "",
+        "lit": "in_padGame>=0 in_padGame<1",
+        "inverses": [
+         "in_padGame<0",
+         "in_padGame>0"
+        ],
+        "cmd": "in_padGame 0",
+        "sound": "sound/menu/back.wav"
+       },
+       {
+        "key": "PadOn",
+        "kind": "key",
+        "label": "ON",
+        "cvar": "",
+        "lit": "in_padGame>0",
+        "inverses": [
+         "in_padGame<=0"
+        ],
+        "cmd": "in_gamepad 1 ; in_padGame 1 ; in_joystickUseAnalog 1",
+        "sound": "sound/menu/apply.wav"
+       }
+      ]
+     },
+     {
+      "title": "AIM ASSIST",
+      "items": [
+       {
+        "key": "AAOn",
+        "kind": "key",
+        "label": "ON",
+        "cvar": "",
+        "lit": "coop_aimAssist",
+        "inverses": [
+         "!coop_aimAssist"
+        ],
+        "cmd": "seta coop_aimAssist 1",
+        "sound": "sound/menu/apply.wav"
+       },
+       {
+        "key": "AAOff",
+        "kind": "key",
+        "label": "OFF",
+        "cvar": "",
+        "lit": "!coop_aimAssist",
+        "inverses": [
+         "coop_aimAssist"
+        ],
+        "cmd": "seta coop_aimAssist 0",
+        "sound": "sound/menu/back.wav"
+       }
+      ]
+     },
+     {
+      "title": "LOOK SPEED",
+      "items": [
+       {
+        "key": "LookSlow",
+        "kind": "action",
+        "label": "SLOW",
+        "cvar": "",
+        "cmd": "seta coop_padLookScale 0.6",
+        "title": "SLOW",
+        "sound": "sound/menu/apply.wav"
+       },
+       {
+        "key": "LookNorm",
+        "kind": "action",
+        "label": "NORMAL",
+        "cvar": "",
+        "cmd": "seta coop_padLookScale 1.0",
+        "title": "NORMAL",
+        "sound": "sound/menu/apply.wav"
+       },
+       {
+        "key": "LookFast",
+        "kind": "action",
+        "label": "FAST",
+        "cvar": "",
+        "cmd": "seta coop_padLookScale 1.6",
+        "title": "FAST",
+        "sound": "sound/menu/apply.wav"
+       }
+      ]
+     },
+     {
+      "title": "GAMEPAD AIM",
+      "items": [
+       {
+        "key": "Aim",
+        "kind": "action",
+        "label": "AIM / SENSITIVITY",
+        "cvar": "",
+        "cmd": "pushmenu coop_padaim",
+        "title": "AIM / SENSITIVITY",
+        "sound": "sound/menu/apply.wav"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "gameplay": {
+  "pages": [
+   {
+    "title": "FIELD",
+    "sections": [
+     {
+      "title": "VISUAL EFFECTS",
+      "items": [
+       {
+        "key": "Smoke",
+        "label": "Muzzle Smoke",
+        "cvar": "coop_smokeWhip",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Tracer",
+        "label": "Tracer Width",
+        "cvar": "cg_tracerGlow",
+        "kind": "knob",
+        "lo": 1.0,
+        "hi": 3.0,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "STOCK",
+        "capR": "THICK"
+       },
+       {
+        "key": "Ragdoll",
+        "label": "Ragdoll Bodies",
+        "cvar": "coop_ragdoll",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     },
+     {
+      "title": "CAMERA & WEAPON",
+      "items": [
+       {
+        "key": "CamMotion",
+        "label": "Camera Motion",
+        "cvar": "coop_camMotion",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 2.0,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "STEADY",
+        "capR": "STRONG"
+       },
+       {
+        "key": "HeadBob",
+        "label": "Enhanced Head Bob",
+        "cvar": "cg_headbob",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "FreeAim",
+        "label": "Free Aim",
+        "cvar": "cg_freeAim",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Downed1P",
+        "label": "Downed View: 1st Person",
+        "cvar": "cg_dbnoForceFirstPerson",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Inertia",
+        "label": "Weapon Inertia",
+        "cvar": "cg_weaponLag",
+        "kind": "knob",
+        "lo": 0.0,
+        "hi": 1.5,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "OFF",
+        "capR": "HEAVY"
+       },
+       {
+        "key": "Lower",
+        "label": "Lower Gun: Sprint/Crawl",
+        "cvar": "cg_sprintLower",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Feel",
+        "label": "Weapon Motion",
+        "cvar": "coop_weaponFeel",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Inspect",
+        "label": "Idle Weapon Inspect",
+        "cvar": "coop_idleInspect",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "HUD & SCREEN",
+    "sections": [
+     {
+      "title": "HUD & FEEDBACK",
+      "items": [
+       {
+        "key": "HitMarker",
+        "label": "Hit Markers",
+        "cvar": "coop_hitMarker",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "DmgDir",
+        "label": "Damage Direction",
+        "cvar": "coop_dmgIndicator",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Stamina",
+        "label": "Stamina Gauge",
+        "cvar": "coop_staminaArc",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Compass",
+        "label": "Modern Compass",
+        "cvar": "coop_compassBar",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "HudFade",
+        "label": "Auto-Hide HUD",
+        "cvar": "coop_hudFade",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "HudTime",
+        "label": "Hide HUD After",
+        "cvar": "coop_hudFadeTime",
+        "kind": "knob",
+        "lo": 2.0,
+        "hi": 15.0,
+        "step": 1.0,
+        "stype": "integer",
+        "capL": "2 SEC",
+        "capR": "15 SEC"
+       },
+       {
+        "key": "HideObj",
+        "label": "Hide Objective Cards",
+        "cvar": "coop_hideObjCards",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       }
+      ]
+     },
+     {
+      "title": "SCREEN",
+      "items": [
+       {
+        "key": "Console",
+        "label": "Console",
+        "cvar": "ui_console",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Subtitles",
+        "label": "Subtitles",
+        "cvar": "g_subtitle",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "WeapBar",
+        "label": "Weapons Bar",
+        "cvar": "ui_weaponsbar",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "Xhair",
+        "label": "Crosshair",
+        "cvar": "ui_crosshair",
+        "kind": "toggle",
+        "invert": false,
+        "extra": []
+       },
+       {
+        "key": "XhairSz",
+        "label": "Crosshair Size",
+        "cvar": "cg_crosshairSize",
+        "kind": "knob",
+        "lo": 0.5,
+        "hi": 2.5,
+        "step": 0.1,
+        "stype": "float",
+        "capL": "SMALL",
+        "capR": "LARGE"
+       },
+       {
+        "key": "ViewModel",
+        "label": "View Model",
+        "cvar": "cg_drawviewmodel",
+        "kind": "select",
+        "gcv": "cg_drawviewmodel",
+        "positions": [
+         [
+          "None",
+          "set cg_drawviewmodel 0",
+          "0"
+         ],
+         [
+          "Gun Only",
+          "set cg_drawviewmodel 1",
+          "1"
+         ],
+         [
+          "Full",
+          "set cg_drawviewmodel 2",
+          "2"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

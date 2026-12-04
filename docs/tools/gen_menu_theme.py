@@ -321,8 +321,8 @@ def station_pages(seeds, engdef):
         secs = []
         for col, title, items in page[5]:
             # [2026-12-03] WATER & REFLECTIONS (added to Post-FX page 3 on 2026-11-11/13, after this radio's art was
-            # rendered with every cell of that page in use) is the GRAPHICS radio's REFLECTIONS key instead: it opens
-            # gen_menu_graphics' coop_glass sheet (gen_menu_radioset.build_set)
+            # rendered with every cell of that page in use) is the GRAPHICS radio's third page, REFLECTIONS, instead
+            # (gen_menu_radioset.water_page)
             if title == "WATER & REFLECTIONS":
                 continue
             items = [it for it in items if it[3] != "r_ppFXAA"]

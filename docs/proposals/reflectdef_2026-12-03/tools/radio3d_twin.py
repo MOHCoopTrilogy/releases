@@ -52,6 +52,25 @@ def transform(r, s, shelf, block):
     return s.replace("\nresource\n", "\n" + block + "resource\n", 1)
 
 
+def add_pages(r, block, flat):
+    """make_stage3 writes 8 fade-in overlay labels per radio page (rov_<c|s>_<page>_<1..4>, shader hzm_rdov_<r>_p<page>),
+    page after page. A page the new flat menu has and the shipped twin does not (2026-12-03: GRAPHICS page 3,
+    REFLECTIONS) gets the last page's 8 labels with the page index swapped - same rects, alphas and fade steps."""
+    have = sorted({int(k) for k in re.findall(r'name "rov_c_(\d+)_1"', block)})
+    want = sorted({int(k) for k in re.findall(r"hzm_rd_bd_rs_%s_p(\d+)_c" % r, flat)})
+    last = have[-1]
+    labs = re.findall(r'resource\nLabel\n\{\n\tname "rov_[cs]_%d_\d".*?\n\}\n' % last, block, flags=re.S)
+    assert len(labs) == 8, len(labs)
+    for k in want:
+        if k in have:
+            continue
+        block += "".join(lb.replace("rov_c_%d_" % last, "rov_c_%d_" % k).replace("rov_s_%d_" % last, "rov_s_%d_" % k)
+                         .replace("hzm_rdov_%s_p%d" % (r, last), "hzm_rdov_%s_p%d" % (r, k))
+                         .replace("ui_hzmRadPage==%d" % last, "ui_hzmRadPage==%d" % k) for lb in labs)
+        print("overlay labels: page %d added (from page %d)" % (k, last))
+    return block
+
+
 def main():
     r, old2, twin, new2, out = sys.argv[1:6]
     t = rd(twin)
@@ -62,7 +81,7 @@ def main():
         print("\n".join(list(difflib.unified_diff(t.splitlines(), proof.splitlines(), lineterm="", n=1))[:40]))
         raise SystemExit("the transform does not reproduce the shipped twin from the old flat menu - stop")
     print("proof: old flat menu -> shipped twin, byte-identical")
-    open(out, "w", encoding="latin-1", newline="\n").write(transform(r, rd(new2), shelf, block))
+    open(out, "w", encoding="latin-1", newline="\n").write(transform(r, rd(new2), shelf, add_pages(r, block, rd(new2))))
     print("wrote", out)
 
 

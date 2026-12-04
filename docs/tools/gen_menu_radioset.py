@@ -85,6 +85,46 @@ def controls_items():
                                                 {"title": "GAMEPAD AIM", "items": aim}]}]
 
 
+def water_page():
+    """[2026-12-03, user: "I'm not a fan of a separate button for reflections build it into the radio like the other
+    settings"] GRAPHICS page 3, REFLECTIONS: real reflections + the water extras (gen_menu_graphics.WATER_REFLECT_ITEMS,
+    the same table Post-FX page 3 lists). Their rows are pulldowns whose AUTO value (-1, the shipped seed, TRAPS T7) is
+    not one of the picks, so on this page:
+      - an Off/On pulldown is a TOGGLE with a lamp, built from buttons that write the pick commands; AUTO lights the lamp
+        iff its readout alias says On (shore foam, ripples: on; caustics: off), so the lamp always tells the truth;
+      - a longer pulldown is a SELECT whose AUTO value rests on the detent its alias names (r_hzmReflect -1 =
+        "Real + You (default)" -> the Real + You detent), and a click on the knob steps on from there."""
+    W = T.gmg.WATER_REFLECT_ITEMS
+    page = {"title": "REFLECTIONS", "sections": [{"title": "GLASS & METAL", "items": [norm_item(it) for it in W[:1]]},
+                                                 {"title": "WATER", "items": [norm_item(it) for it in W[1:]]}]}
+    for sec in page["sections"]:
+        for d in sec["items"]:
+            assert d["kind"] == "select", d["key"]
+            spec = d["_spec"]
+            (av, alab), = spec["aliases"]
+            av, base = T.fs.num(av), alab.replace(" (default)", "")
+            pos = d["positions"]
+            if [p_[0] for p_ in pos] == ["Off", "On"] and [p_[2] for p_ in pos] == ["0", "1"]:
+                cv = d.pop("gcv")
+                d.pop("positions")
+                assert base in ("On", "Off"), (d["key"], alab)
+                on, off = ("%s!=0" % cv, "%s==0" % cv) if base == "On" else ("%s==1" % cv, "%s!=1" % cv)
+                d.update(kind="toggle", pd=True, on=on, off=off, on_cmd=pos[1][1], off_cmd=pos[0][1])
+            else:
+                j = [p_[0] for p_ in pos].index(base)
+                d["auto"] = [[av, j]]
+    return page
+
+
+def defaults_extra(radio):
+    """the GRAPHICS radio's DEFAULTS also resets its REFLECTIONS page (rows outside the GRAPHICS station table, so not in
+    coop_wr_graphicsdefaults.cfg): each row back to its coop_defaults.cfg seed"""
+    if radio != "graphics":
+        return ""
+    seeds = T.gmg.defaults_seeds()
+    return "".join(" ; seta %s %s" % (it[3], seeds[it[3]]) for it in T.gmg.WATER_REFLECT_ITEMS)
+
+
 _PAGES = {}
 
 
@@ -98,7 +138,7 @@ def set_pages():
     def pg(title, secs):
         return {"title": title, "sections": [{"title": t, "items": [norm_item(it) for it in items]} for _c, t, items in secs]}
     _PAGES.update({"video": [pg("DISPLAY", [s for s in V if s[1] == "DISPLAY"]), pg("PICTURE", [s for s in V if s[1] != "DISPLAY"])],
-                   "graphics": [pg("LIGHTING", G[:1]), pg("GEOMETRY", G[1:])],
+                   "graphics": [pg("LIGHTING", G[:1]), pg("GEOMETRY", G[1:]), water_page()],
                    "effects": [pg(t, secs) for _i, t, secs in P["EFFECTS"]],
                    "controls": controls_items(),
                    "gameplay": [pg(t, secs) for _i, t, secs in P["GAMEPLAY"]]})
@@ -166,13 +206,22 @@ def build_set(radio):
                            "stepsize " + T.fs.num(it["step"])]
                     W_.append(T.W(n + "Sl", "Slider", bc_rect(lay_, c["c"][0], c["c"][1], 56, 30), fg=WHITE, bg=CLEAR, shader=none, gate=gp, raw=raw))
                 elif k == "toggle":
-                    on_g, off_g = ("!" + cv, cv) if it.get("invert") else (cv, "!" + cv)
+                    if it.get("pd"):
+                        on_g, off_g = it["on"], it["off"]
+                    else:
+                        on_g, off_g = ("!" + cv, cv) if it.get("invert") else (cv, "!" + cv)
                     W_.append(art(n + "TOn", _rect80(lay_, c["c"]), "rs_%s_tog_on" % radio, T.gate(gp, on_g)))
                     W_.append(art(n + "TOff", _rect80(lay_, c["c"]), "rs_%s_tog_off" % radio, T.gate(gp, off_g)))
                     W_.append(art(n + "LOn", _rect80(lay_, c["lamp"], 40), "rs_%s_lamp_on" % radio, T.gate(gp, on_g)))
                     W_.append(art(n + "LOff", _rect80(lay_, c["lamp"], 40), "rs_%s_lamp_off" % radio, T.gate(gp, off_g)))
-                    raw = ['linkcvar "%s"' % cv, 'checked_shader "%s"' % T.fs.ROW_SHADER, 'unchecked_shader "%s"' % T.fs.ROW_SHADER] + list(it.get("extra", []))
-                    W_.append(T.W(n + "Cb", "CheckBox", bc_box(lay_, *c["cell"]), fg=WHITE, bg=CLEAR, gate=gp, raw=raw))
+                    if it.get("pd"):
+                        # a pulldown row (water_page): one button per state, each writing the other pick
+                        for bn, bg_, bcmd in (("BOn", off_g, it["on_cmd"]), ("BOff", on_g, it["off_cmd"])):
+                            W_.append(T.W(n + bn, "Button", bc_box(lay_, *c["cell"]), fg=CLEAR, bg=CLEAR, gate=T.gate(gp, bg_),
+                                          raw=['clicksound "sound/menu/scroll.wav"', 'stuffcommand "%s"' % bcmd]))
+                    else:
+                        raw = ['linkcvar "%s"' % cv, 'checked_shader "%s"' % T.fs.ROW_SHADER, 'unchecked_shader "%s"' % T.fs.ROW_SHADER] + list(it.get("extra", []))
+                        W_.append(T.W(n + "Cb", "CheckBox", bc_box(lay_, *c["cell"]), fg=WHITE, bg=CLEAR, gate=gp, raw=raw))
                 elif k == "key":
                     lit = it["lit"]
                     W_.append(art(n + "TOn", _rect80(lay_, c["c"]), "rs_%s_tog_on" % radio, T.gate(gp, lit)))
@@ -198,10 +247,17 @@ def build_set(radio):
                         nxt = it["positions"][(j + 1) % npos][1]
                         W_.append(T.W("%sPS%d" % (n, j), "Button", bc_rect(lay_, c["c"][0], c["c"][1], 30, 30), fg=CLEAR, bg=CLEAR, gate=gv,
                                       raw=['clicksound "sound/menu/scroll.wav"', 'stuffcommand "%s"' % nxt]))
+                    # water_page: an AUTO value whose readout alias names a position rests on that position's detent
+                    for av, j in it.get("auto", []):
+                        ga = T.gate(gp, "%s==%s" % (gcv, av))
+                        W_.append(art("%sPA%d" % (n, j), _rect80(lay_, c["c"]), "rs_%s_sel_%d" % (radio, (c["positions"][j]["angle"] + 60) // 15), ga))
+                        W_.append(T.W("%sPSA%d" % (n, j), "Button", bc_rect(lay_, c["c"][0], c["c"][1], 30, 30), fg=CLEAR, bg=CLEAR, gate=ga,
+                                      raw=['clicksound "sound/menu/scroll.wav"', 'stuffcommand "%s"' % it["positions"][(j + 1) % npos][1]]))
                     # a value no position stamps (a preset's custom value, an engine 'auto'): the knob rests on the unmarked
                     # detent above the first legend, and a click on it steps to the first position
                     used = {p_["angle"] for p_ in c["positions"]}
-                    gnone = T.gate(gp, " ".join("%s!=%s" % (gcv, v) for _l, _c, v in it["positions"]))
+                    gnone = T.gate(gp, " ".join(["%s!=%s" % (gcv, v) for _l, _c, v in it["positions"]] +
+                                                ["%s!=%s" % (gcv, av) for av, _j in it.get("auto", [])]))
                     if -60 not in used:
                         W_.append(art(n + "PX", _rect80(lay_, c["c"]), "rs_%s_sel_0" % radio, gnone))
                     W_.append(T.W(n + "PSX", "Button", bc_rect(lay_, c["c"][0], c["c"][1], 30, 30), fg=CLEAR, bg=CLEAR, gate=gnone,
@@ -228,12 +284,8 @@ def build_set(radio):
             W_.append(T.W(pre + "bindlist" + lay_, "FakkBindList", bc_box(lay_, bx + 8, by + 22, bw - 16, bh - 30), title="BindList", fg=(0, 0, 0, 1),
                           gate=g, raw=["bindheaderfix 1", "filename ui/hzm_bind.scr"]))
     W_ += key_button(pre + "Back", (8, 448, 96, 24), "BACK", R.exit_zoom(radio) + "popmenu 1", "", sound="sound/menu/back.wav")
-    if radio == "graphics":
-        # [2026-12-03, user: "I don't see a real reflections setting in that menu"] real reflections + the water extras
-        # have no cell on any radio face (rendered 2026-10-25, before those rows existed): this key opens their sheet,
-        # gen_menu_graphics' coop_glass (CLOSE returns here). Generic key art, so no re-render.
-        W_ += key_button(pre + "Glass", (132, 448, 112, 24), "REFLECTIONS", "pushmenu coop_glass", "", sound="sound/menu/apply.wav")
-    W_ += key_button(pre + "Defaults", (272, 448, 96, 24), "DEFAULTS", T.defaults_cmd(DEFAULTS_TAB[radio]), "", sound="sound/menu/apply.wav")
+    W_ += key_button(pre + "Defaults", (272, 448, 96, 24), "DEFAULTS", T.defaults_cmd(DEFAULTS_TAB[radio]) + defaults_extra(radio), "",
+                     sound="sound/menu/apply.wav")
     W_ += key_button(pre + "Apply", (536, 448, 96, 24), "APPLY", "ui_checkrestart; " + R.exit_zoom(radio) + "popmenu 0", "", primary=True, sound="sound/menu/apply.wav")
     return W_
 

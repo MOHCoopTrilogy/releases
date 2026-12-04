@@ -73,7 +73,6 @@ fs.ROOT, fs.MOD, fs.ENG = ROOT, MOD, ENG
 
 PFX_URC = [os.path.join(MOD, "ui", "coop_postfx%s.urc" % ("" if i == 1 else i)) for i in range(1, 5)]
 ADV_URC = os.path.join(MOD, "ui", "advanced_graphics.urc")
-GLASS_URC = os.path.join(MOD, "ui", "coop_glass.urc")
 FX_CFG = os.path.join(MOD, "coop_mod", "cfg", "coop_fxdefaults.cfg")
 GFX_CFG = os.path.join(MOD, "coop_mod", "cfg", "coop_gfxdefaults.cfg")
 DEFAULTS_CFG = os.path.join(MOD, "coop_defaults.cfg")
@@ -136,8 +135,9 @@ REFLECT = P("r_hzmReflect", ["r_hzmReflect"], [("Off", 0), ("Real", 1), ("Real +
 # (coop_postfx3), which is reached through Video Options - and since v1.10.44 the Classic main menu that led there is
 # gone (autoexec forces the Remastered room + 3D attic). The option RADIOS (gen_menu_radio.py) are every player's
 # OPTIONS now, and their EFFECTS radio was rendered before these rows existed (2026-10-25), with no free cell left.
-# So the same rows also get a sheet of their own, coop_glass, opened by the REFLECTIONS key on the GRAPHICS radio
-# (flat room and 3D attic). One table: both sheets list WATER_REFLECT_ITEMS.
+# So the same rows are also the GRAPHICS radio's third page, REFLECTIONS (gen_menu_radioset.water_page: a select knob
+# + three toggles with lamps; flat room and 3D attic). [user: no separate button or sheet - settings are parts on the
+# radios.] One table: both list WATER_REFLECT_ITEMS.
 WATER_REFLECT_ITEMS = [
     ("Reflect", "pulldown", "Real Reflections", "r_hzmReflect", REFLECT),
     ("WShore", "pulldown", "Shore Foam", "r_hzmWaterShore", WSHORE),
@@ -720,19 +720,6 @@ def sheet_pfx(page, idx, total):
     return rows, ordered(chrome, g, footer, buttons), PAPER_BOX
 
 
-def sheet_glass():
-    """coop_glass: the WATER & REFLECTIONS rows on a sheet of their own, opened from the GRAPHICS radio (see
-    WATER_REFLECT_ITEMS). It sits on top of the radio, so its one button is a plain CLOSE (popmenu 0): the radio's own
-    BACK / APPLY stay in charge of the visit."""
-    subtitle = "Applies live.  Off <-> Real takes effect at the next map load."
-    chrome = base_chrome("GRAPHICS", "REFLECTIONS & WATER", "GLASS & WATER", subtitle)
-    sections = [(0, "REFLECTIONS", WATER_REFLECT_ITEMS[:1]), (1, "WATER", WATER_REFLECT_ITEMS[1:])]
-    rows, g = lay_graphics(sections, COLX, TOP, COLW)
-    footer = [fs.label("footRule", (44, FOOT_Y, 552, 1), bg=fs.RULE)]
-    buttons = foot_buttons([("closeBtn", "CLOSE", PFX_BACK, "popmenu 0", 508, 88)])
-    return rows, ordered(chrome, g, footer, buttons), PAPER_BOX
-
-
 # ---------------------------------------------------------------- VIDEO MEMORY block (plan section 4, P2.1)
 # The renderer (renderergl2/tr_hzm_vram.c) publishes ROM cvars; this block only shows them. Everything is gated on
 # r_vramCardMB > 0, which the renderer leaves at 0 while the feature is dormant (r_hzmVramBar) or the card size is
@@ -932,11 +919,6 @@ ADV_INTRO = """\
 // auto-issues vid_restart; bug-1145). [user 2026-09-14] restyled to match ui/coop_settings.urc.
 // [2026-09-27 graphics menu Phase 1, bug-3117/3119/3120/3121] Draw Distance, Overbright, Tex Intensity gone;
 // Anti-Aliasing = Off / Smooth edges until the gfx MSAA flip; Frame Rate Limit and Menu Layout added."""
-
-
-GLASS_INTRO = """// HZM coop - REFLECTIONS & WATER: real reflections (r_hzmReflect) and the water extras on a sheet of their own.
-// Opened from the GRAPHICS option radio's REFLECTIONS key (flat radio room and 3D attic); the same rows are on
-// Post-FX page 3 (coop_postfx3). Controls write their cvar live; CLOSE returns to the radio."""
 
 
 # ---------------------------------------------------------------- defaults resolution (coop_defaults = truth)
@@ -1304,13 +1286,10 @@ def render_all():
         sheets[name] = (widgets, paper)
     rows, adv_widgets, adv_paper = sheet_adv()
     sheets["advanced_graphics"] = (adv_widgets, adv_paper)
-    _rows, glass_widgets, glass_paper = sheet_glass()
-    sheets["coop_glass"] = (glass_widgets, glass_paper)
     files = {}
     for i, page in enumerate(PFX_PAGES):
         files[PFX_URC[i]] = emit_menu(page[0], PFX_INTRO, sheets[page[0]][0])
     files[ADV_URC] = emit_menu("advanced_graphics", ADV_INTRO, sheets["advanced_graphics"][0])
-    files[GLASS_URC] = emit_menu("coop_glass", GLASS_INTRO, sheets["coop_glass"][0])
     files[FX_CFG] = emit_defaults(FX_HEADER, pfx_cvars_ordered(), seeds, pinned_page="fx")
     files[GFX_CFG] = emit_defaults(GFX_HEADER, adv_cvars_ordered(), seeds, pinned_page="gfx")
     for lab, val, fname in PRESET_NAMES:
