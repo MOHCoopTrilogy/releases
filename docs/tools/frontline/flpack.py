@@ -1503,6 +1503,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             nmp = lists.get("MMGPoint", 0) + 1
             lists["MMGPoint"] = nmp
             lines.append(f'	level.fl_mmg[{nmp}] = {o}')
+            # [flmg99] the gun type m45 = GETWAYPOINTINFO(point, 1, 6) (XBE 0x22a50 case 6): 2 when word 28 has bit 4,
+            # else 1 - which clip set the Roamer gun machine plays (anim/fl_mg.scr, FIDELITY AN44)
+            w28_ = flscene.words(e)[28] if len(flscene.words(e)) > 28 else 8
+            lines.append(f'\tlevel.fl_mmg_t[{nmp}] = {2 if w28_ & 4 else 1}')
         elif cls == "MountedMachineGun":
             nm += 1
             lines.append(f'\tlevel.fl_mg[{nm}] = {o}')
