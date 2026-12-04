@@ -447,6 +447,72 @@ def set_soundparms(p, vol_default=1.0, pitch_default=(1.0, 1.0)):
     return "%.3f %.3f %.3f %.3f" % (vl, vh - vl, pl, ph - pl)
 
 
+def foley_sets(abk, module=6, main_set=0x86A, gate=0x897, base=0x891, extra_set=0x1CBF, extra_table=0x1CCA,
+               extra_select=0x1CCB, dist_table=0x881):
+    """[flwire99 2026-12-03, exact audit gap abk.sample GunBnk] AEMS module 6 of <l>GunBnk = the soldiers' in-clip
+    weapon-handling foley (sender: clip op c806 n -> {6, n + 0x65, az, dist * 3}; r100 senders FINDINGS module 6).
+    Read from the bank's own graph, both levels share the node ids:
+      main   set 0x86a, open for the events table 0x897 passes (1 = 101..150), index = event - const 0x891 (102) = n - 1
+      extra  set 0x1cbf, index = the input of the 5-way select 0x1ccb that table 0x1cca[event] names (an 08.01 random
+             range lo..hi or a 14.00 constant); both sets feed the 17.02 mixer, so a c806 n plays both picks
+      falloff table 0x881 (128 entries over 0..32767, the input = metres x 256 x 3): its first entry is the level at the
+             gun, its first 0 the distance the foley dies at
+    -> {"sets": {n: [1-based vgmstream streams, live only]}, "vol0": gain at the gun 0..1, "max_m": metres to silence,
+        "params": aems_set_params entry of the main set (pitch range)}"""
+    g = aems_graph(abk, module)
+    if not g:
+        return {"sets": {}}
+    byid = {nd["id"]: k for k, nd in g.items()}
+    if any(x not in byid for x in (main_set, gate, base, extra_set, extra_table, extra_select)):
+        return {"sets": {}}
+    live = bnk_live_streams(abk)
+    feeds = {}
+    for k, nd in g.items():
+        for outs in nd["out"]:
+            for port, dst in outs:
+                feeds.setdefault((dst, port), []).append(k)
+    main = aems_set_slots(abk, g[byid[main_set]])
+    extra = aems_set_slots(abk, g[byid[extra_set]])
+    gt = aems_table(abk, g[byid[gate]])
+    et = aems_table(abk, g[byid[extra_table]])
+    off = g[byid[base]]["inl"][0]
+    sel = byid[extra_select]
+
+    def pick(port):
+        """indices into the extra set that select input `port` gives"""
+        for s in feeds.get((sel, port), []):
+            nd = g[s]
+            if nd["type"] == (8, 1) and len(nd["inl"]) >= 2:
+                return list(range(nd["inl"][0], nd["inl"][1] + 1))
+            if nd["type"][0] == 0x14 and nd["inl"]:
+                return [nd["inl"][0]]
+        return []
+
+    sets = {}
+    for ev in sorted(set(gt) | set(et)):
+        n = ev - 0x65
+        if n < 1:
+            continue
+        st = []
+        if gt.get(ev) and 0 <= ev - off < len(main):
+            st.append(live.get(main[ev - off]))
+        st += [live.get(extra[i]) for i in pick(et.get(ev, -1)) if 0 <= i < len(extra)]
+        st = [x for x in st if x]
+        if st:
+            sets[n] = st
+    vol0, max_m = 1.0, None
+    if dist_table in byid:
+        to, cnt, lo, hi, es = g[byid[dist_table]]["inl"][:5]
+        H = abk[:abk.find(b"BNKl")]
+        vals = list(H[to:to + cnt]) if es == 1 else list(struct.unpack_from("<%dh" % cnt, H, to))
+        vol0 = max(0.0, vals[0] / 32767.0) if vals else 1.0
+        z = next((i for i, v in enumerate(vals) if v <= 0), None)
+        if z is not None:
+            max_m = z * (hi - lo + 1) / float(cnt) / (256.0 * 3)
+    prm = aems_set_params(abk, module).get(byid[main_set])
+    return {"sets": sets, "vol0": vol0, "max_m": max_m, "params": prm}
+
+
 def bark_slots(abk, module=15, event_param=0x968, events=range(1, 11)):
     """[decodeaudit 2026-11-23, gap 5] the AI bark module of an 11LOAD bank (EventSystem module 15; sent by the soldier
     classes' voice behaviour 2, L0040: AEMSEVENT block {15, event, speaker type, GETSOUNDINFO(0,2), (1,2), 0}).

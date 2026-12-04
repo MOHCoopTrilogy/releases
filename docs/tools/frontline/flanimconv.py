@@ -55,12 +55,19 @@ def step_cmd(op, arg):
 # _anim_sounds writes the alias fl<l>_anim<n>); c806 n = AEMS module 6 of GunBnk (event n + 0x65 -> BNK slot 66 + n, the
 # soldiers' weapon-handling foley) - written only for the n in foley (the caller's live slots), since an empty slot
 # plays nothing on the disc. On 1_1 the converted clips carry one: 6507 frame 0 c80f 2 (the gunner's line)
+# [flwire99 2026-12-03] the foley alias is fl<l>_foley<NN>, two digits: MOHAA's random pick takes every alias that
+# STARTS with the played name (fl11_foley1 would also draw fl11_foley14). FOLEY_USED[level] = the n a converted clip
+# carries, for flpack._foley_sounds (only those become aliases)
+FOLEY_USED = {}
+
+
 def snd_cmd(level, op, n, foley=()):
     pre = "fl%s" % level.replace("_", "")
     if op == 0xc80f:
         return "sound %s_anim%d" % (pre, n)
     if op == 0xc806 and n in foley:
-        return "sound %s_foley%d" % (pre, n)
+        FOLEY_USED.setdefault(level, set()).add(n)
+        return "sound %s_foley%02d" % (pre, n)
     return None
 
 

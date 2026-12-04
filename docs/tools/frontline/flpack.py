@@ -963,7 +963,20 @@ def _impacts(disc, level, files, ali, tmp, d, vgm, imp, log):
     with open(bnk_path, "wb") as f:
         f.write(abk[abk.find(b"BNKl"):])
     done, skip = {}, []
-    for fam, streams in sorted(imp["families"].items()):
+    fams = dict(imp["families"])
+    # [flwire99 2026-12-03, exact audit gap abk.sample <l>ImpBnk; FL FIDELITY S37] the grenade bounce: module 3 event 4
+    # (sender 0x6ec37, every surface) -> sample set 0x7f6, read from the bank's graph (1_1 slots 25 / 26 -> stream 10 /
+    # empty, 1_3 9 / 10 -> 2 / empty). It replaces the three stock families the grenade tiks name (bouncesound /
+    # _metal / _hard; _water stays stock: the disc has no water bounce). FL_GRENBOUNCE=0: stock
+    if os.environ.get("FL_GRENBOUNCE", "1") == "1":
+        gb = [nd for nd in flaudio.aems_graph(abk, 3).values() if nd["id"] == 0x7F6 and nd["type"] == (4, 0x0B)]
+        lv_ = flaudio.bnk_live_streams(abk)
+        gst = [lv_[s] for s in (flaudio.aems_set_slots(abk, gb[0]) if gb else []) if s in lv_]
+        if gst:
+            for fam in ("grenade_bounce_soft", "grenade_bounce_metal", "grenade_bounce_hard"):
+                fams.setdefault(fam, gst)
+        log("impacts: grenade bounce set 0x7f6 ->", gst or "none")
+    for fam, streams in sorted(fams.items()):
         j = 0
         for st in streams:
             if st not in live:
@@ -1140,6 +1153,42 @@ def _anim_sounds(disc, L, level, files, ali, tmp, d, vgm, sp, log):
         log("anim sounds: c80f", n, "row", row, "->", pre + str(n))
 
 
+def _foley_sounds(disc, level, files, ali, tmp, d, vgm, log):
+    """[flwire99 2026-12-03, exact audit gap abk.sample <l>GunBnk; FL FIDELITY S36] the clip op c806 n (the soldiers'
+    reload / bolt / holster handling) plays GunBnk module 6 (flaudio.foley_sets, read from the bank's graph): one alias
+    fl<l>_foley<NN> per n a converted clip carries (flanimconv.FOLEY_USED, filled while flchar built the bodies), its
+    samples as numbered variants (the disc's random pick), pitch from the set's own 08.01 range, volume = the falloff
+    table's level at the gun (0.51), silent at the table's first 0 (15.7 m; 48 u a metre as the AI gun fire)."""
+    import flanimconv
+    used = sorted(flanimconv.FOLEY_USED.get(level, ()))
+    if not used:
+        return
+    bank = f"{level.replace('_', '')}GunBnk.abk"
+    abk = disc.read(d + bank)
+    fs = flaudio.foley_sets(abk)
+    bnk_path = os.path.join(tmp, "foley.bnk")
+    with open(bnk_path, "wb") as f:
+        f.write(abk[abk.find(b"BNKl"):])
+    pl, ph = (fs.get("params") or {}).get("pitch") or (1.0, 1.0)
+    vol = fs.get("vol0", 1.0)
+    mx = int(round((fs.get("max_m") or 15.0) * 48))
+    pre = f"fl{level.replace('_', '')}_foley"
+    for n in used:
+        sts = fs["sets"].get(n, [])
+        for k, st in enumerate(sts, 1):
+            rel = f"sound/fl/{level}/gun/gun{st:02d}.wav"
+            if rel not in files:
+                dst = os.path.join(tmp, f"foley{st}.wav")
+                if not flaudio.vgm_decode(vgm, bnk_path, dst, st):
+                    log("foley: GunBnk stream", st, "not decoded")
+                    continue
+                files[rel] = flaudio.wav_mono(dst)
+            sfx = "_%d" % k if len(sts) > 1 else ""
+            ali.append(f'aliascache {pre}{n:02d}{sfx} {rel} soundparms {vol:.2f} 0.0 {pl:.3f} {ph - pl:.3f} 48 {mx} '
+                       f'auto loaded maps "coop_fl"')
+        log("foley: c806", n, "-> GunBnk streams", sts)
+
+
 def bark_sets(abk, events):
     """[decodeaudit 2026-11-23, gap 5] the bank's clips per situation as the ORIGINAL groups them: the AI bark module
     (EventSystem module 15) maps event k -> a sample range per voice family (flaudio.bark_slots); fl_levels "events"
@@ -1240,7 +1289,9 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     # ---- [decodeaudit r100, senders 2] the sounds the converted clips play (c80f -> <l>animSnd.som) ----
     if sp.get("anim_sounds"):
         _anim_sounds(disc, L, level, files, ali, tmp, d, vgm, sp, log)
-    files[f"ubersound/fl_{level}.scr"] = ("// GENERATED on this PC by the Frontline converter\n" + "\n".join(map_scoped(ali, level))
+    # ---- [flwire99 2026-12-03] the soldiers' weapon-handling foley the converted clips play (c806 -> GunBnk module 6) ----
+    _foley_sounds(disc, level, files, ali, tmp, d, vgm, log)
+    files[f"ubersound/fl_{level}.scr"] =("// GENERATED on this PC by the Frontline converter\n" + "\n".join(map_scoped(ali, level))
                                           + "\n").encode()
 
     # [flsteps 2026-11-24] one bridge PER LEVEL (own file name, own map token): the shared ubersound/fl_aliasbridge.scr
