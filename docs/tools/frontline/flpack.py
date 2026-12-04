@@ -1956,8 +1956,15 @@ AI_GUNS["1_3"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [8]}
 # [sndwire100 2026-12-04, fltrace99 x/r3_nest, FIDELITY S41] 1_1's nest fire = weapon sound 27 -> 11GunBnk slot 26 =
 # stream 10 (traced: 300 sends in 80 s at the nest, MountedMachineGun 283 + ProjectileGenerator rec 471). Written into
 # the DISC turret copy (fl_1_1_mg42.tik) only: Sealed Orders' nests run the STOCK HD MG42 (user choice B, v1.10.86 -
-# coop_fl_1_1.scr never spawns the disc copy), so the stock nest sound is unchanged until the user says otherwise
+# coop_fl_1_1.scr never spawns the disc copy); the stock nest gets the same shot through the "nest" copy below
 AI_GUNS["1_1"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [10]}
+# [sndwire100 2026-12-04, FIDELITY S46; user: "Sure it can replace as long as it's synced."] the same disc shot on the
+# STOCK HD nest gun coop_fl_1_1.scr fl_mgs spawns: a copy of this install's mg42_gun.tik (+ its _viewmodel.tik, which
+# TurretGun::P_CreateViewModel finds by name when a player mounts it) whose fire anim's per-round stopaliaschannel +
+# sound lines name the disc shot instead of mg42_gun_snd_fire - one cut of the single shot per round, as the stock
+# gun does, so no loop and no second (HD) fire sound. -> level.fl_nest_tik. FL_NESTSND=0: the stock nest sound
+AI_GUNS["1_1"]["nest"] = {"tik": "models/statweapons/mg42_gun.tik", "alias": "mg42_gun_snd_fire", "body": [10],
+                          "name": "coop_fl11_mg42nest"}
 
 
 # [standins r7 2026-11-29] the AI copies flash with the level's own muzzleNPC.msh (flprops.muzzle_npc). Every live tagspawn
@@ -2204,6 +2211,37 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
             for k, rel in enumerate(body, 1):
                 ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
         log("ai guns: mounted MG42", rel_t, "fire lines", nsub, "body", tg["body"], "decoded", len(body))
+    ng = spec.get("nest")
+    if ng and os.environ.get("FL_NESTSND", "1") != "0":
+        body = [r for r in (sample(st) for st in ng["body"]) if r]
+        fire = f"{pre}_mg42_fire"
+        made = []
+        for src, suf in ((ng["tik"], ""), (ng["tik"][:-4] + "_viewmodel.tik", "_viewmodel")):
+            tik = eaprops.effective_file(mohaa_base, src)
+            if not tik or not body:
+                log("ai guns: nest", src, "in install" if tik else "not in this install", "disc shot decoded", len(body))
+                made = []
+                break
+            t = tik.decode("latin-1").replace("\r\n", "\n")
+            t, nsub = _re.subn(r"(?im)^([ \t]*entry[ \t]+(?:stopaliaschannel|sound)[ \t]+)" + _re.escape(ng["alias"]) +
+                               r"[ \t]*$", lambda m: m.group(1) + fire, t)
+            if not nsub:
+                log("ai guns: nest", src, "has no", ng["alias"], "line; the nest keeps the stock fire")
+                made = []
+                break
+            hd, nl_, rest = t.partition("\n")
+            t = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: a copy of " + src + " (this install's "
+                 "own) whose per-round fire sound is the disc's MG42 shot (FIDELITY S46)\n" + rest)
+            made.append((f"models/statweapons/{ng['name']}{suf}.tik", t, nsub))
+        for rel, t, nsub in made:
+            files[rel] = t.encode("latin-1")
+            log("ai guns: nest MG42", rel, "fire lines", nsub, "body", ng["body"])
+        if made:
+            lines.append(f'\tlevel.fl_nest_tik = "{made[0][0]}"')
+            have = {a.split()[1] for a in ali}
+            for k, rel in enumerate(body, 1):
+                if f"{fire}{k}" not in have:
+                    ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
     return ali
 
 def _actor_ai(e, side, n):
