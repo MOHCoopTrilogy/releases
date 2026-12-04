@@ -1,0 +1,204 @@
+//=========================================================================
+// hzm_flmg.scr - [flmg99 2026-12-03] TEST ONLY (overlay of H:\hzm_work\flmg99, never in the mod pak).
+//   testthread anim/hzm_flmg.scr gun13 <k> <deg>   Anchor & Anvil: two real disc Germans behind gun k's MMGPoint, the
+//                                                   player <deg> off the gun's facing at 650u: the claim rule runs one
+//                                                   to the gun (anim/fl_mg.scr)
+//   testthread anim/hzm_flmg.scr side13 <k> <deg>   the player moves to <deg> off the facing (the b0 25 leave)
+//   testthread anim/hzm_flmg.scr killg <k>          the gun's current gunner killed (MOD_BULLET from the player)
+//   testthread anim/hzm_flmg.scr nest11             Sealed Orders: the MG-nest crew group (65611) started, the player
+//                                                   700u in front of gun 1
+//   testthread anim/hzm_flmg.scr nestkill <role>    the nest man of role G / A / C killed
+// ^~^~^ FLMT lines for the harness (cam=(..) at=(..))
+//=========================================================================
+
+pt13 local.k:{
+	local.g = level.fl_mgGun[local.k]
+	local.pt = NIL
+	local.bd = 150
+	for( local.j = 1; local.j <= 3; local.j++ ){
+		if( local.j == 1 ){ local.q = ( 2258 ( 0 - 3091 ) ( 0 - 192 ) ) }
+		if( local.j == 2 ){ local.q = ( ( 0 - 6 ) ( 0 - 3071 ) ( 0 - 178 ) ) }
+		if( local.j == 3 ){ local.q = ( ( 0 - 6859 ) ( 0 - 4236 ) ( 0 - 46 ) ) }
+		local.d = local.q - local.g.origin
+		local.d = vector_length ( local.d[0] local.d[1] 0 )
+		if( local.d < local.bd ){
+			local.bd = local.d
+			local.pt = local.q
+		}
+	}
+}end local.pt
+
+ground local.o:{
+	local.p = trace ( local.o + ( 0 0 64 ) ) ( local.o - ( 0 0 400 ) ) 1
+}end local.p
+
+ground2 local.o local.z:{
+	local.s = local.o
+	local.s[2] = local.z + 40
+	local.p = trace local.s ( local.s - ( 0 0 120 ) ) 1
+}end local.p
+
+gun13:{
+	local.k = int ( getcvar "coop_mtK" )
+	local.deg = float ( getcvar "coop_mtDeg" )
+	while( $player == NULL ){ wait 1 }
+	if( local.k <= 2 ){ level.fl_grpStarted[65559] = 1 }
+	local.t = 0
+	while( ( level.fl_mgGun == NIL || level.fl_mgGun[local.k] == NIL || level.fl_mgGun[local.k] == NULL ) && local.t < 30 ){
+		wait 0.5
+		local.t = local.t + 0.5
+	}
+	local.g = level.fl_mgGun[local.k]
+	if( local.g == NIL || local.g == NULL ){
+		println "^~^~^ FLMT none (no gun)"
+		end
+	}
+	local.pt = waitthread pt13 local.k
+	local.yaw = level.fl_mg_yaw[local.k]
+	level.mt_k = local.k
+	level.mt_pt = local.pt
+	level.mt_yaw = local.yaw
+	waitthread side local.k local.deg
+	// two unused Roamer records, made 300u behind the point
+	local.f = angles_toforward ( 0 local.yaw 0 )
+	local.l = angles_toleft ( 0 local.yaw 0 )
+	local.n = 0
+	for( local.i = 1; local.i <= level.fl_axis_n && local.n < 2; local.i++ ){
+		local.c = level.fl_axis_cls[local.i]
+		if( local.c != "SoldierA_Roamer" && local.c != "SoldierB_Roamer" ){ continue }
+		if( level.fl_axisEnt[local.i] != NIL || level.fl_axis_path[local.i] != NIL || level.fl_axis_ambush[local.i] == 1 ){ continue }
+		local.o = waitthread ground2 ( local.pt - local.f * 30 + local.l * ( ( local.n * 2 - 1 ) * 70 ) ) local.pt[2]
+		if( local.o[2] < local.pt[2] - 60 ){ local.o = waitthread ground2 ( local.pt + local.l * ( ( local.n * 2 - 1 ) * 50 ) ) local.pt[2] }
+		level.fl_axis[local.i] = local.o
+		waitthread maps/coop_fl_1_3.scr::fl_spawn_axis local.i
+		local.e = level.fl_axisEnt[local.i]
+		if( local.e == NIL || local.e == NULL ){ continue }
+		local.n++
+		level.mt_e[local.n] = local.e
+		local.e favoriteenemy $player[1]
+		local.e attackplayer
+		level.mt_o[local.n] = local.o
+		println( "^~^~^ FLMT man " + local.n + " ent " + local.e.entnum + " rec " + local.i + " " + local.c + " at " + local.e.origin )
+	}
+	thread watchmen
+	if( getcvar "coop_mtCam" == "1" ){ thread deckcam local.g local.yaw }
+	println( "^~^~^ FLMT setup gun " + local.k + " cam=" + level.mt_cam + " at=" + ( local.g.origin + ( 0 0 10 ) ) + " men " + local.n + " yaw " + local.yaw )
+}end
+
+side13:{
+	local.k = int ( getcvar "coop_mtK" )
+	local.deg = float ( getcvar "coop_mtDeg" )
+	waitthread side local.k local.deg
+}end
+
+side local.k local.deg:{
+	local.pt = level.mt_pt
+	local.g = level.fl_mgGun[local.k]
+	local.f = angles_toforward ( 0 ( level.mt_yaw + local.deg ) 0 )
+	local.dd = 650
+	if( getcvar "coop_mtDist" != "" ){ local.dd = float ( getcvar "coop_mtDist" ) }
+	local.o = waitthread ground ( local.g.origin + local.f * local.dd )
+	$player[1].origin = local.o + ( 0 0 4 )
+	level.mt_cam = local.o + ( 0 0 58 )
+	println( "^~^~^ FLMT side " + local.deg + " cam=" + level.mt_cam + " at=" + ( local.g.origin + ( 0 0 10 ) ) )
+}end
+
+killg:{
+	local.k = int ( getcvar "coop_mtK" )
+	local.e = $( "fl_mg" + local.k + "_gunner" )
+	if( local.e == NULL || !( isalive local.e ) ){
+		println "^~^~^ FLMT kill none"
+		end
+	}
+	println( "^~^~^ FLMT kill ent " + local.e.entnum + " t " + level.time )
+	// staging: the other man back at his start spot near the point (attackplayer had him charge off), still hunting
+	for( local.j = 1; local.j <= 2; local.j++ ){
+		local.m = level.mt_e[local.j]
+		if( local.m == NIL || local.m == NULL || local.m == local.e ){ continue }
+		if( !( isalive local.m ) ){ continue }
+		local.m.origin = level.mt_o[local.j]
+		local.m attackplayer
+		println( "^~^~^ FLMT staged ent " + local.m.entnum + " at " + local.m.origin )
+	}
+	wait 0.5
+	local.e damage $player[1] 99999 $player[1] ( local.e.origin + ( 0 0 48 ) ) ( 0 0 -1 ) ( 0 0 1 ) 0 0 6 4
+}end
+
+nest11:{
+	while( $player == NULL ){ wait 1 }
+	local.g = level.fl_mgGun[1]
+	thread maps/coop_fl_1_1.scr::fl_grp_start 65611 "flmgtest"
+	local.f = angles_toforward ( 0 local.g.angles[1] 0 )
+	local.o = waitthread ground ( local.g.origin + local.f * 700 )
+	$player[1].origin = local.o + ( 0 0 4 )
+	if( getcvar "coop_mtCam" == "1" ){ thread deckcam local.g local.g.angles[1] }
+	local.t = 0
+	while( local.t < 60 ){
+		if( level.fm_crewn != NIL ){
+			if( level.fm_crewn[1] != NIL ){
+				if( level.fm_crewn[1] >= 3 ){ break }
+			}
+		}
+		wait 1
+		local.t++
+	}
+	println( "^~^~^ FLMT setup nest cam=" + ( local.o + ( 0 0 58 ) ) + " at=" + ( local.g.origin + ( 0 0 10 ) ) + " t " + level.time )
+}end
+
+nestkill:{
+	local.r = getcvar "coop_mtRole"
+	if( level.fm_crewn == NIL ){ end }
+	for( local.k = 1; local.k <= level.fm_crewn[1]; local.k++ ){
+		local.e = level.fm_crew[1][local.k]
+		if( local.e == NULL || local.e == NIL ){ continue }
+		if( !( isalive local.e ) || local.e.fm_role != local.r ){ continue }
+		println( "^~^~^ FLMT nestkill " + local.r + " ent " + local.e.entnum + " t " + level.time )
+		local.e damage $player[1] 99999 $player[1] ( local.e.origin + ( 0 0 48 ) ) ( 0 0 -1 ) ( 0 0 1 ) 0 0 6 4
+		end
+	}
+}end
+
+watchmen:{
+	for( local.r = 0; local.r < 40; local.r++ ){
+		wait 3
+		for( local.j = 1; local.j <= 2; local.j++ ){
+			local.e = level.mt_e[local.j]
+			if( local.e == NIL || local.e == NULL ){ continue }
+			if( !( isalive local.e ) ){ continue }
+			local.en = "none"
+			if( local.e.enemy != NULL && local.e.enemy != NIL ){ local.en = local.e.enemy.entnum }
+			local.cs = 0
+			if( local.e cansee $player[1] 360 5000 ){ local.cs = 1 }
+			local.ms = "nil"
+			if( local.e.flmg_s != NIL ){ local.ms = local.e.flmg_s }
+			local.gg = level.fl_mgGun[level.mt_k]
+			local.gs = "none"
+			if( local.gg != NULL ){ local.gs = "" + local.gg.origin + " ang " + local.gg.angles + " model " + local.gg.model }
+			println( "^~^~^ FLMT watch " + local.j + " ent " + local.e.entnum + " at " + local.e.origin + " enemy " + local.en + " cansee " + local.cs + " flmg_s " + local.ms + " gun " + local.gs )
+		}
+	}
+}end
+
+// a scripted camera on the deck beside the gun (the e2l2 cinematic recipe), so the film shows the crew up close while the
+// player stays the gun's target in front of it
+deckcam local.g local.yaw:{
+	local.f = angles_toforward ( 0 local.yaw 0 )
+	local.l = angles_toleft ( 0 local.yaw 0 )
+	local.c = spawn camera targetname "flmt_cam"
+	local.c notsolid
+	local.p = local.g.origin + local.l * 170 + local.f * 120 + ( 0 0 30 )
+	local.c.origin = local.p
+	local.c.angles = vector_toangles ( local.g.origin + ( 0 0 ( 0 - 20 ) ) - local.p )
+	cuecamera local.c
+	println( "^~^~^ FLMT cam at " + local.p )
+}end
+
+// diagnostic: the gun hidden for 3 s (which object in the film is the turret)
+hidegun:{
+	local.g = level.fl_mgGun[level.mt_k]
+	println( "^~^~^ FLMT hide gun t " + level.time )
+	local.g hide
+	wait 3
+	local.g show
+	println( "^~^~^ FLMT show gun t " + level.time )
+}end
