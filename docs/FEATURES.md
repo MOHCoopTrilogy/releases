@@ -186,6 +186,8 @@ kick/return chain suppressed. Fixed to `.lengthSquared()` (256u blast radius).
 *Anchor:* `fgame/actor.cpp:10361`; `actor_grenade.cpp:393/401/408/423`.
 **Landing prediction** (v1.10.99, bug-12102, `SHIPPED-UNVERIFIED` on stock maps): `Actor::GrenadeNotification` timed the fall with dz^2/g, not 2dz/g, so a grenade seen in the thrower's hand "landed" 500-2300u off and every man fled far; now t = v/g + sqrt((v/g)^2 + 2dz/g) - returns, kicks and dives happen on every map.
 
+**Frontline MG crews** (v1.10.99, bug-12112-12114, `SHIPPED-UNVERIFIED`): A&A Roamers man the guns (`anim/fl_mg.scr`, game.dll `coop_flmgshot`), SO nest fires on 784's marks. FIDELITY AN44/45; off: `coop_flMgGun 0`.
+
 **AI prone/crouch postures** — `OPEN`, globally disabled **on purpose**. `aipronechance` /
 `aicrouchchance` are engine-reserved read-only stubs, and the crouch routine
 `AttackLongRangeCrouch`→`AttackCrouchDodge` spins into "Command overflow. Possible infinite loop" =
