@@ -123,3 +123,143 @@ def retime(parts, labels, ev):
         if l0 != l1 and t1 < t0:
             return None
     return out or None
+
+
+# ---------------------------------------------------------------------------------------------------------------- gunsync
+# [gunsync 2026-12-03] user: "thompson from frontline still is not in sync". The rlsync pass above times ONE clip per alias
+# on the calm rows, but one alias is played at the entry of up to nine rows: hip / aimed, loaded / empty, and the stress
+# (`_s`, the calm clip time-scaled x0.8) and mishap (`_m`, stress plus a second try at the magazine) rows Player::
+# CoopReloadPick plays in a fight (stress >= 0.3: most reloads under fire). On the Frontline Thompson's stress row the
+# magazine seats 300 ms and the bolt 367-467 ms before its sound; the calm hip / aimed bolts sit 2 frames either side of
+# their median; a loaded hip reload sharing the empty clip (BAR, P38, Hi-Standard) heard a rack the anim never shows.
+#
+# The shipped body (gen_disc_stubs.py, ROW_ALIAS) now names a sound per row: `<alias>_g<row code>[_s|_m]`, with the stock
+# wav behind each name, so every row can carry its own clip. Here each row's clip is the disc's stages laid onto THAT
+# row's frames: magazine out / in from the surface toggles of the server row the variant plays (`reload` / `reload_s` /
+# `reload_m`: the server hides and shows the magazine on those frames whichever client row is shown), the bolt from the
+# row's own skc. A row whose clip has no labelled stages (one-stage reloads: the M1 clip, the rockets, the split bolt
+# rifles' start) gets the calm row's clip moved along the row's own anchors (piecewise linear: out, in, bolt, the end).
+ROW_RX = re.compile(r"^reload(_ads)?(_empty|_loaded)?(_s|_m)?$")
+
+
+def row_code(row):
+    """reload -> r, reload_empty -> e, reload_ads_empty -> ae, reload_ads_loaded -> al; `_s` / `_m` stay a separate `_x`
+    (the engine's random pick takes every alias that goes on from the name with anything but `_`: `_ge` must never be a
+    prefix of a sibling name without one)"""
+    m = ROW_RX.match(row)
+    if not m:
+        return None
+    toks = [t for t in (m.group(1), m.group(2)) if t]
+    code = "".join(t[1] for t in toks) or "r"
+    return code + (m.group(3) or "")
+
+
+def row_alias(alias, row):
+    """the per-row sound name of `alias` on `row` (gen_disc_stubs.ROW_ALIAS writes the same)"""
+    return "%s_g%s" % (alias, row_code(row))
+
+
+def body_rows(body):
+    """-> {row: (the alias it plays, the base alias)} for the reload rows of a per-row body; {} for an older body"""
+    out = {}
+    for n, (_skc, txt) in anim_blocks(body).items():
+        if not ROW_RX.match(n):
+            continue
+        m = re.search(r"(?mi)^\s*entry\s+sound\s+(\S+)", txt)
+        if not m:
+            continue
+        suf = "_g" + row_code(n)
+        if m.group(1).endswith(suf):
+            out[n] = (m.group(1), m.group(1)[:-len(suf)])
+    return out
+
+
+def calm_twin(row):
+    return row[:-2] if row.endswith(("_s", "_m")) else row
+
+
+def row_events(vfs, body, row):
+    """-> {"out", "in", "bolt", "len"} (each when the base shows it) of ONE row: magazine out / in from the surface
+    toggles of the server row its variant plays (a magazine bone's first move when earlier), the bolt from the row's own
+    skc, "len" the row's length"""
+    path = re.search(r"(?m)^\$path\s+(\S+)", body)
+    path = path.group(1) if path else ""
+    blocks = anim_blocks(body)
+    var = row[-2:] if row.endswith(("_s", "_m")) else ""
+    tog = blocks.get("reload" + var) or blocks.get("reload")
+    ev = {}
+    if tog:
+        s = _skc(vfs, "%s/%s" % (path, tog[0]))
+        ft = s["frametime"] if s else 1.0 / 30
+        hide = re.search(r"(?m)^\s*(\d+)\s+surface\s+\S+\s+\+nodraw", tog[1])
+        show = re.search(r"(?m)^\s*(\d+)\s+surface\s+\S+\s+-nodraw", tog[1])
+        if hide and show and int(hide.group(1)) < int(show.group(1)):
+            ev["out"], ev["in"] = int(hide.group(1)) * ft, int(show.group(1)) * ft
+            k = _onset(s, lambda b: "clip" in b) if s else None
+            if k is not None and k < int(hide.group(1)):
+                ev["out"] = k * ft
+    if row in blocks:
+        s = _skc(vfs, "%s/%s" % (path, blocks[row][0]))
+        if s:
+            k = _bolt_onset(s)
+            if k is not None:
+                ev["bolt"] = k * s["frametime"]
+            ev["len"] = len(s["frames"]) * s["frametime"]
+    return ev
+
+
+def warp(parts, ev_from, ev_to):
+    """parts [(sample, ms)] timed on one row -> the same parts on another row, time mapped piecewise linearly through
+    the anchors both rows have (0, out, in, bolt, the end); None when there is nothing to map through"""
+    a = [(0.0, 0.0)] + sorted((ev_from[k] * 1000.0, ev_to[k] * 1000.0) for k in ("out", "in", "bolt", "len")
+                              if k in ev_from and k in ev_to)
+    if len(a) < 2:
+        return None
+    a2 = [a[0]]
+    for p in a[1:]:                     # monotone in both: an anchor that runs backwards on either row is dropped
+        if p[0] > a2[-1][0] and p[1] > a2[-1][1]:
+            a2.append(p)
+    if len(a2) < 2:
+        return None
+
+    def f(t):
+        for (x0, y0), (x1, y1) in zip(a2, a2[1:]):
+            if t <= x1:
+                return y0 + (t - x0) * (y1 - y0) / (x1 - x0)
+        (x0, y0), (x1, y1) = a2[-2], a2[-1]
+        return y1 + (t - x1) * (y1 - y0) / (x1 - x0)
+    return [(s, max(0, int(round(f(ms))))) for s, ms in parts]
+
+
+def per_row(vfs, body, alias, variants, labels=None, calm=None, report=None):
+    """the clip of every row of a per-row body that plays `alias`'s row name.
+    variants  [[(sample, ms)], ...] the disc's parts (one list per random take), in the disc clip's time
+    labels    a stage label per part ("out" / "in" / "bolt"): each row gets retime() onto its own events
+    calm      {row: [[(sample, ms)], ...]} for rows not retimed: the clip the CALM twin row plays (default: the variants
+              as given), warped onto the row
+    -> {row alias: (row, [[(sample, ms)], ...], how)} how = "staged" / "warped" / "calm"; {} for an older body"""
+    out = {}
+    for row, (ra, base) in sorted(body_rows(body).items()):
+        if base != alias:
+            continue
+        ev = row_events(vfs, body, row)
+        new, how = None, None
+        if labels:
+            new = [retime(v, labels, ev) if len(v) == len(labels) else None for v in variants]
+            how = "staged" if all(new) else None
+        if not how:
+            twin = calm_twin(row)
+            src = (calm or {}).get(twin) or variants
+            if twin == row:
+                new, how = src, "calm"
+            else:
+                ev0 = row_events(vfs, body, twin)
+                new = [warp(v, ev0, ev) for v in src]
+                how = "warped" if all(new) else None
+        if not how:
+            new, how = variants, "calm"
+        out[ra] = (row, new, how)
+        if report is not None:
+            report[ra] = {"row": row, "how": how, "parts": ["+".join("%d@%d" % p for p in v) for v in new],
+                          "events_s": {k: round(v, 3) for k, v in ev.items()}}
+    return out

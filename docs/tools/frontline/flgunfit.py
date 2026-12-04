@@ -192,6 +192,25 @@ def _active_rms(a):
 # .retime_reloads): played at pitch 1.0 with no random pitch, or the stock alias's 0.95 + 0.1 random would stretch a 2 s
 # reload by up to 0.1 s and pull the bolt off its frame
 TIMED = set()
+# [gunsync 2026-12-03] per-row reload sound name (flgunrl.row_alias, the body's `<alias>_g<row>`) -> the alias it stands in for
+# (its BASE_SND row: the same stock wav for the loudness match, the same soundparms)
+ROW_BASE = {}
+
+
+def fill_rows(key, body):
+    """[gunsync] every per-row name of the body whose base alias this gun overrides gets a clip: the base alias's own when
+    no row clip was made (a raw disc stream, a slot the stage pass did not reach). A per-row name left out would fall to
+    the body's stock line - the disc sound would be lost on that row."""
+    import flgunrl
+    snd = SOUNDS.get(key)
+    if not snd or not body:
+        return
+    for _row, (ra, base) in flgunrl.body_rows(body).items():
+        if base in snd and ra not in snd:
+            snd[ra] = snd[base]
+            ROW_BASE[ra] = base
+            if (key, base) in TIMED:
+                TIMED.add((key, ra))
 
 
 def sound_files(key, stub, snd_paths):
@@ -201,11 +220,12 @@ def sound_files(key, stub, snd_paths):
     goes on with "_" is not in the pick) - all at ONE gain (the first variant's match), so their relative level stays the
     disc's; a list with a clip missing keeps the base sound for that slot."""
     files, lines = {}, []
+    seen = {}                                  # [gunsync] wav bytes -> pak path: per-row clips that came out the same
     for alias, idx in SOUNDS.get(key, {}).items():
         refs = idx if isinstance(idx, list) else [idx]
         if not refs or any(r not in snd_paths for r in refs):
             continue
-        bpath, parms = BASE_SND[alias]
+        bpath, parms = BASE_SND[alias] if alias in BASE_SND else BASE_SND[ROW_BASE[alias]]
         if (key, alias) in TIMED:
             p_ = parms.split()
             parms = " ".join([p_[0], p_[1], "1.0", "0.0"] + p_[4:])
@@ -233,11 +253,17 @@ def sound_files(key, stub, snd_paths):
             w.writeframes(np.clip(a, -32768, 32767).astype("<i2").tobytes())
             w.close()
             name = alias if len(refs) == 1 else "%s%d" % (alias, n + 1)
+            if alias in ROW_BASE and n == 0:
+                # [gunsync] a per-row name is also defined by the body (its stock line): the first take keeps the plain
+                # name (read first, it wins over the body's), the others join the random pick as <name>2..
+                name = alias
             p = "sound/weapons/byo/%s/%s.wav" % (stub, name)
             if len(p) > 63:      # MAX_QPATH 64 with the NUL: a longer name is refused at load ("Sound name too long",
                 # the grenade pulls / sniper reload singles, 2026-11-22) - the alias keeps its name, the file a short one
                 p = "sound/weapons/byo/%s/s%08x.wav" % (stub, zlib.crc32(name.encode()) & 0xffffffff)
-            files[p] = out.getvalue()
+            wb = out.getvalue()
+            p = seen.setdefault(wb, p)
+            files[p] = wb
             lines.append("\t\taliascache %s %s soundparms %s loaded %s" % (name, p, parms, MAPS))
     return files, lines
 
@@ -743,6 +769,7 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
            "// shipped stub at the same path; the body below is the shipped one (same anims, tags, stats).",
            "setup", "{", "\tscale %s" % _fmt(base["scale"]), "\tpath %s" % mdir, "\tskelmodel %s.skd" % stub] + sl + \
           ["}", ""]
+    fill_rows(key, (vfs.read("models/weapons/byo/body/%s.txt" % body) or b"").decode("latin-1"))     # [gunsync]
     sf, al = sound_files(key, stub, snd_paths)
     files.update(sf)
     if al:

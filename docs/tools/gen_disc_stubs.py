@@ -35,7 +35,7 @@ import glob
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MOD = os.path.join(ROOT, "hzm-mohaa-coop-mod")
+MOD = os.environ.get("HZM_MOD") or os.path.join(ROOT, "hzm-mohaa-coop-mod")     # HZM_MOD: a mod worktree
 GAME = os.environ.get("HZM_GAME", r"G:/mohaa-gl2")
 GAMEDIRS = ("main", "mainta", "maintt")
 
@@ -232,6 +232,8 @@ def make(stub, base, display, rank, opts=None):
         body, n = silence_flash(body)
         if not n:
             raise SystemExit("%s: silenced, but no muzzle flash frame command found" % base)
+    body, rl = row_sounds(body)         # [gunsync] one sound name per reload row
+    body = add_client_lines(body, rl)
     hdr = HEADER + ("BODY of the NEW gun %s on the rig of models/weapons/%s.tik\n" % (display, base) if opts.get("new") else
                     "Shared BODY of the disc-gun variants of models/weapons/%s.tik\n" % base if bodyname == base else
                     "BODY of the disc-gun variant %s of models/weapons/%s.tik\n" % (display, base)) + \
@@ -410,6 +412,104 @@ def disc_table():
                       '\tlevel.coop_skinFinName[%d] = "%s"' % (f, DISC_FIDNAME.get(f, chip))]
     L += rows + new + ["}end", ""]
     return "\r\n".join(L)
+
+
+# [gunsync 2026-12-03] ONE SOUND NAME PER RELOAD ROW. A base body plays one reload alias at the entry of up to nine rows (hip /
+# aimed, loaded / empty, calm / stress `_s` / mishap `_m`), and a converted disc gun can only override an alias, never a
+# row (a TIKI anim block defined twice is not a reliable override, bug-11963). So the body names each reload row's sound
+# `<alias>_g<row code>[_s|_m]` (frontline/flgunrl.row_alias: reload r, reload_empty e, reload_ads_empty ae,
+# reload_ads_loaded al) and defines every such name in its init client block with the stock clip behind the old alias:
+# the stub sounds exactly as before, and a converted tik's own aliascache of the same name (read first) wins, timed to
+# that row's frames. `_s` / `_m` stay behind a `_` because the engine's random pick takes every alias that goes on from
+# the name with anything else.
+ROW_RX = re.compile(r"^reload(_ads)?(_empty|_loaded)?(_s|_m)?$")
+ROW_MAPS = 'always maps "m e t dm lib obj train c b"'
+
+
+def row_alias(alias, row):
+    m = ROW_RX.match(row)
+    code = "".join(t[1] for t in (m.group(1), m.group(2)) if t) or "r"
+    return "%s_g%s%s" % (alias, code, m.group(3) or "")
+
+
+_UBER = None
+
+
+def uber_defs(alias):
+    """the effective ubersound aliascache lines of `alias` (and of numbered random takes alias1..): [(name, wav, parms)]"""
+    global _UBER
+    if _UBER is None:
+        effective("x")
+        _UBER = []
+        for low, (p, n) in sorted(_IDX.items()):
+            if low.startswith("ubersound/") and low.endswith(".scr"):
+                _UBER += zipfile.ZipFile(p).read(n).decode("latin-1").splitlines()
+    rx = re.compile(r"(?i)^\s*aliascache\s+(%s\d*)\s+(\S+)\s+soundparms\s+((?:\S+\s+){6}\S+)(.*)$" % re.escape(alias))
+    hits = {}
+    for ln in _UBER:
+        m = rx.match(ln.split("//")[0])
+        if m:
+            dm = re.search(r'maps\s+"[^"]*\bdm\b', m.group(4)) is not None
+            # the multiplayer definition (maps "... dm ...") wins over the single-player one; else the last one read
+            if m.group(1).lower() not in hits or dm or not hits[m.group(1).lower()][3]:
+                hits[m.group(1).lower()] = (m.group(1), m.group(2), " ".join(m.group(3).split()), dm)
+    return [h[:3] for _k, h in sorted(hits.items())]
+
+
+def row_sounds(body):
+    """-> (body with every reload row's entry sound renamed per row, [aliascache lines for the new names])"""
+    spans = []
+    for m in re.finditer(r"(?m)^[ \t]*(\w+)[ \t]+\S+\.skc[^\n]*\n\s*\{", body):
+        if not ROW_RX.match(m.group(1)):
+            continue
+        i, depth = m.end() - 1, 0
+        for j in range(i, len(body)):
+            if body[j] == "{":
+                depth += 1
+            elif body[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+        spans.append((m.end(), j, m.group(1)))
+    new, lines, last, done = [], [], 0, {}
+    for a, b, row in spans:
+        blk = body[a:b]
+
+        def sub(mm, row=row):
+            alias = mm.group(2)
+            na = row_alias(alias, row)
+            if len(na) >= 40:
+                raise SystemExit("row alias too long (MAX_ALIAS_NAME_LENGTH 40): %s" % na)
+            done.setdefault(na, alias)
+            return mm.group(1) + na
+        blk = re.sub(r"(?mi)^([^/\n]*\bentry\s+sound\s+)(\S+)", sub, blk)
+        new += [body[last:a], blk]
+        last = b
+    new.append(body[last:])
+    body2 = "".join(new)
+    for na, alias in sorted(done.items()):
+        local = re.findall(r"(?mi)^[^/\n]*\baliascache\s+(%s\d*)\s+(\S+)\s+soundparms\s+((?:\S+\s+){6}\S+)" % re.escape(alias),
+                           body)
+        defs = [(n, w, " ".join(p.split())) for n, w, p in local] or uber_defs(alias)
+        if not defs:
+            raise SystemExit("row alias %s: no definition of %s in the body or ubersound" % (na, alias))
+        for n, w, p in defs:
+            lines.append("\t\taliascache %s%s %s soundparms %s loaded %s // [gunsync] %s on this row" % (
+                na, n[len(alias):], w, p, ROW_MAPS, n))
+    return body2, lines
+
+
+def add_client_lines(body, lines):
+    """the lines at the top of the body's init { client { } } block (the first client block before `animations`)"""
+    if not lines:
+        return body
+    cut = re.search(r"(?mi)^\s*animations\b", body)
+    head = body[:cut.start()] if cut else body
+    m = re.search(r"(?mi)^\s*client\s*\{[ \t]*\r?\n", head)
+    if not m:
+        raise SystemExit("row sounds: no init client block")
+    return body[:m.end()] + "\t\t// [gunsync] one sound per reload row (gen_disc_stubs.row_sounds): the stock clip\n" + \
+        "\n".join(lines) + "\n" + body[m.end():]
 
 
 def main(mode):
