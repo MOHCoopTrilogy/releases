@@ -945,7 +945,10 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
         fn = "lo_%s" % what
         files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = mohskel.write_skc(1.0 / 30.0, chans, out, deltas=deltas)
         steps = "\tautosteps_walk" if what.startswith(("walk", "run2walk", "alert_step", "aim_step")) else "\tautosteps_run"
-        rows.append("ea_%s\t\tanim/%s.skc%s" % (fn, fn, steps))
+        # [bug-12103] one-shots: without dontrepeate (TAF_NOREPEAT) a start/stop/step/turn clip LOOPS, so an ended stop
+        # restarts during idle's 0.5 s blend and slides him 31-76u past his path end (the coop stop envelope only
+        # zeroes the motion of non-repeat clips). The _hold rows stay looping (a held pose).
+        rows.append("ea_%s\t\tanim/%s.skc%s\tdontrepeate" % (fn, fn, steps))
         mv["ea_" + fn] = (dist, du, turn)
         if kind in ("stop", "turn") and abs(turn) > 1.0:
             # the stop's last pose seen from his NEW yaw (= rotated back by the turn): played with no blend right after the
