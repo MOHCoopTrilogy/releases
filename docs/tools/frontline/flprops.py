@@ -268,6 +268,31 @@ def _pickups(L, level, mohaa_base, files, lines, log):
             continue        # a soldier's dropped health is the small kind (25)
         if n > drop.get(dk, ("", 0))[1]:
             drop[dk] = (k, n)
+    # [flwire99 2026-12-03, exact audit gap msh MedicinalCanteen.msh (1_3); FL FIDELITY S38] a soldier's dropped health
+    # is the pickup his record's death-drop hash names (attr 23, u32 at 0x90: 0x598e4105 = zlib.crc32("MedicinalCanteen"),
+    # flpack.DEATH_DROP), the same name -> mesh rule as a StartPowerup record (pickup_mesh): MedicinalCanteen.msh on both
+    # levels. It was the level's most-placed small health pickup (1_3: MedicinalCanteen_German, the Health10 records;
+    # 1_1: the most-placed of canteen / medkit). FL_DROPMESH=0: the old pick
+    if os.environ.get("FL_DROPMESH", "1") == "1":
+        import zlib
+        names = {zlib.crc32(n_.rsplit(".", 1)[0].encode("latin-1")) & 0xffffffff: n_
+                 for n_ in L.files if n_.lower().endswith(".msh")}
+        hk = {h: names[h] for h, kd in flpack.DEATH_DROP.items() if kd == "health" and h in names}
+        cnt = {}
+        for e in L.entities():
+            r_ = e.get("raw", b"")
+            if len(r_) >= 0x94 and struct.unpack_from("<I", r_, 0x90)[0] in hk:
+                h_ = struct.unpack_from("<I", r_, 0x90)[0]
+                cnt[h_] = cnt.get(h_, 0) + 1
+        if cnt:
+            h_ = max(cnt, key=cnt.get)
+            msh = hk[h_]
+            k = pickup_key("h25", msh)
+            if ("h25", msh) not in want:
+                tik, bone, ang = PICK_STOCK["h25"]
+                _small(L, level, mohaa_base, files, lines, log, k, {"mesh": msh, "tik": tik, "bone": (bone, ang)})
+            drop["health"] = (k, cnt[h_])
+            log("flprops: death-drop health = %s (%d soldier records)" % (msh, cnt[h_]))
     for dk, (k, n) in sorted(drop.items()):
         lines.append('\tlevel.fl_pk_drop["%s"] = "%s"' % (dk, k))
 

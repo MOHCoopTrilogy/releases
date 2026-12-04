@@ -808,6 +808,27 @@ def level_lip_ids(L, level):
     return out
 
 
+_FOLEY_NS = {}
+
+
+def _foley_ns(L, level, log=print):
+    """[flwire99 2026-12-03, exact audit gap abk.sample <l>GunBnk] the c806 n whose GunBnk module-6 foley is live on
+    this level (flaudio.foley_sets); flanimconv writes `sound fl<l>_foley<NN>` only for these, flpack._foley_sounds the
+    aliases. FL_FOLEY=0: none (the clips stay silent, as before)"""
+    if os.environ.get("FL_FOLEY", "1") != "1":
+        return ()
+    if level not in _FOLEY_NS:
+        import flaudio
+        try:
+            ns = tuple(sorted(flaudio.foley_sets(L.disc.read("DATA/%s/%s/%sGunBnk.abk" % (
+                level.split("_")[0], level, level.replace("_", ""))))["sets"]))
+        except Exception as e:      # never fails the conversion: the clips stay silent
+            log("flchar: foley skipped (%s)" % e)
+            ns = ()
+        _FOLEY_NS[level] = ns
+    return _FOLEY_NS[level]
+
+
 def build(L, level, mohaa_base, files, log=print):
     """write every placed character's own model into the converted pak; returns data-script lines"""
     global LIP_TARGETS
@@ -917,6 +938,7 @@ def build(L, level, mohaa_base, files, log=print):
                 ablk = flanimconv.build(L.files["emt_%s.emt" % level], level, read_skl(L.files[defn["skl"]]), B,
                                         bytes(72) + struct.pack("<3i", 0, nbones, 84) + bone_block, files,
                                         defn["body"].lower().rsplit(".", 1)[0], log,
+                                        foley=_foley_ns(L, level, log),     # [flwire99] GunBnk module 6
                                         classes=sorted(set(classes)))    # [flbulk] the class machines' clips (FSM)
                 if ablk:
                     tik = tik.replace("$include models/human/new_generic_human.tik",
