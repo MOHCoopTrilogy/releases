@@ -1936,6 +1936,47 @@ def _disc_flash(t, model):
     return "\n".join(out), n_set, n_off
 
 
+# [wirewpn 2026-12-03, exact-audit dat.weapbul; FIDELITY WP1] the weapbul entry each AI copy takes its numbers from: the
+# NPC-held entry of that gun (an ENEMY* mesh, or the one the soldier records name - the default KAR98 5760e46d, the
+# MP40 b975b217 the generators and Roamers fire, the P38 1e78ab5f, the Panzerschreck a2401755; the allies' Garand
+# 5623e8f2 and Thompson e1f06306). The bazooka has no NPC entry on the sheet: its copy keeps the stock numbers
+AI_WEAPBUL = {"mauser kar 98k": 0x5760e46d, "mp40": 0xb975b217, "walther p38": 0x1e78ab5f, "m1 garand": 0x5623e8f2,
+              "thompson": 0xe1f06306, "stg 44": 0x12b546f4, "shotgun": 0x21136a7d, "bar": 0xe058ce20,
+              "g 43": 0x751c43a8, "springfield '03 sniper": 0x92ba0807, "colt 45": 0xecfd861e,
+              "panzerschreck": 0xa2401755}
+AI_WEAPBUL_SHEET = "weapbul_medium.dat"     # the mod's own skill scaling sits on top (easy / hard sheets not applied)
+SPREAD_SIGMA = 0.5      # [PROV] the disc's spread taken as a uniform cone of that half-angle: one axis' sigma = r / 2
+
+
+def _weapbul_stats(sheet, name, t, log):
+    """-> ({tik key: value}, AI-vs-AI factor or None, note) for AI copy `name` from the decoded sheet; ({}, None, why)"""
+    import eaprops
+    h = AI_WEAPBUL.get(name)
+    w = sheet.get("w", {}).get(h) if h else None
+    if not w:
+        return {}, None, "no weapbul entry"
+    st = {"firedelay": round(w["interval"] / 60.0, 3), "clipsize": w["clip"]}
+    rng = eaprops.tik_stat(t, "bulletrange") or 4000.0
+    st["bulletspread"] = round(SPREAD_SIGMA * math.tan(w["spread"]) * rng, 1)
+    fac, note = None, "weapbul W%d %08x %s" % (w["i"], h, w["mesh"])
+    if w["hitscan"]:
+        b = sheet.get("b", {}).get(w["bullet"])
+        if b and b["damage"] > 0:
+            old = eaprops.tik_stat(t, "bulletdamage")
+            st["bulletdamage"] = round(b["damage"] * eaprops.PLAYER_HP_COOP / eaprops.PLAYER_HP_DISC, 2)
+            if old and st["bulletdamage"] > 0:
+                fac = round(old / st["bulletdamage"], 4)       # AI-vs-AI keeps the copy's old per-hit damage
+            note += " B%d %g hp" % (w["bullet"], b["damage"])
+        if w["pellets"] > 1:
+            st["bulletcount"] = w["pellets"]
+    else:
+        st.pop("bulletspread")      # a projectile gun: the spread line is the stock launcher's own
+        p = sheet.get("p", {}).get(w["bullet"])
+        if p:
+            note += " P%d %g hp radius %g m (blast not applied: the stock projectile)" % (w["bullet"], p["damage"], p["radius"])
+    return st, fac, note
+
+
 def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L=None):
     """[decodeaudit r100 guns] AI_GUNS: the disc's GunBnk samples as fl<l>_<key>_fire1 / _tail<n> (maps "coop_fl"), the
     AI-only tik copies (on the disc meshes, [standins]) and level.fl_gun_tik / fl_gun_ai / fl_gun_pick. carried (the
@@ -1974,6 +2015,10 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
 
     parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}' if spec.get("bank") else ""
     flash = None
+    sheet = None
+    if L is not None:
+        sheet = flscene.weapbul_sheet(L.files.get(AI_WEAPBUL_SHEET, b"")) or None
+        log("ai guns: %s %s" % (AI_WEAPBUL_SHEET, "%d weapons" % len(sheet["w"]) if sheet else "not decoded: stock numbers"))
     if L is not None:
         try:
             import flprops
@@ -2027,6 +2072,16 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 note += "; the flash is the level's " + MUZ_NOTE
                 flashed = True
             log("ai guns:", name, "flash blocks", nf, "commented", nc)
+        # [wirewpn 2026-12-03, FIDELITY WP1] the disc's own numbers for this gun (weapbul_medium): refire, clip, spread and
+        # per-hit damage (x player hit points 750 / 100). The soldier's script health and the mod's AI-vs-AI damage keep
+        # the copy's old per-hit damage (level.coop_aiGunVsAi, coop_mod/aihandler.scr). FL_WEAPBUL=0: the stock numbers
+        wst, wfac, wnote = ({}, None, "off") if os.environ.get("FL_WEAPBUL", "1") == "0" or sheet is None else \
+            _weapbul_stats(sheet, name, t, log)
+        statted = False
+        if wst:
+            t, wn = eaprops.disc_gun_stats(t, wst)
+            statted = any(wn.values())
+            log("ai guns:", name, "disc numbers", wnote, wst, "lines", wn)
         out, look = None, "stock mesh"
         if g.get("stub"):
             out = eaprops.ai_gun_copy(t, g["stub"], "GENERATED on this PC by the Frontline converter: an AI-only copy of "
@@ -2040,7 +2095,7 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                                   + g["tik"] + " on the level's own " + g["msh"] + "; " + note + "\nsetup", 1)
                 look = "level mesh " + g["msh"]
         if out is None:
-            if not nsub and not flashed:
+            if not nsub and not flashed and not statted:
                 continue        # nothing of the disc's to carry: the stock gun as it is
             hd, nl_, rest = t.partition("\n")      # the TIKI header stays the first line
             out = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: an AI-only copy of " + g["tik"] +
@@ -2049,6 +2104,13 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         files[rel] = out.encode("latin-1")
         lines.append(f'\tlevel.fl_gun_tik["{name}"] = "{rel}"')
         lines.append(f'\tlevel.fl_gun_ai["{g["tik"]}"] = "{rel}"')
+        if statted:
+            nm_ = _re.search(r'(?mi)^\s*name\s+"([^"]+)"', out)
+            for n_ in sorted({nm_.group(1), nm_.group(1).lower()} if nm_ else ()):     # string keys are case-sensitive
+                if wst.get("clipsize"):
+                    lines.append('\tlevel.coop_discAiClip["%s"] = %d' % (n_, wst["clipsize"]))
+                if wfac:
+                    lines.append('\tlevel.coop_aiGunVsAi["%s"] = %s' % (n_, wfac))
         if g.get("stub") or g.get("pick"):     # [standins] pick: the player gun a dead man drops (the Kar98: byo kar98_fl)
             pk = g.get("stub") or g["pick"]
             import flgunfit

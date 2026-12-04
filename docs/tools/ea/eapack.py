@@ -1044,6 +1044,49 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
         if bd:
             lines.append(f'\tlevel.ea_wd_dmg["{w}"] = {bd[0]:g}')
             log("eadefs: %s per-hit damage %g (head x%g)" % (w, bd[0], bd[1] or 1))
+    # [wirewpn 2026-12-03, exact-audit string.en; FIDELITY C126] a scripted line a scene rig's OWN animation speaks: an
+    # AnimationOperation sound record (eagraph.clip_sounds, tag caf0) whose event is the CRC32 of a subtitle key. The
+    # anim sound pass (eaanimconv._anim_sounds) takes bank samples only, so a speech event there was never played and its
+    # subtitle never shown. 1_11: the Nemesis' NemesisOrders ACTION (clip 2e44b951, frame 1) = 10283a_GENEM_NowYouDie.
+    # level.ea_icsSay["ea_ics_<rig>_<n>"] = key, ea_icsSayT = s into the clip; the map's ea_ics_loop says it (ea_say:
+    # the voice from the speaker + the subtitle). EA_ICS_SAY=0: off
+    import os
+    import zlib
+    if os.environ.get("EA_ICS_SAY", "1") != "0":
+        try:
+            import eagraph
+            import eaanimconv
+            _cs = eagraph.clip_sounds(L.stream)
+            _kc = {zlib.crc32(k.encode()) & 0xffffffff: k for k in text}
+            for _rig, _sts in sorted(eaanimconv.SCENES_STATES.items()):
+                for _n, _tok in enumerate(_sts.split(), 1):
+                    for _fr, _ev in _cs.get(int(_tok.split(":")[0], 16), ()):
+                        if _ev in _kc:
+                            _al = "ea_ics_%s_%d" % (_rig, _n)
+                            lines.append(f'\tlevel.ea_icsSay["{_al}"] = "{_kc[_ev]}"')
+                            lines.append(f'\tlevel.ea_icsSayT["{_al}"] = {_fr / 30.0:.2f}')
+                            _q = text[_kc[_ev]].replace(chr(34), "'")
+                            lines.append(f'\tlevel.ea_say["{_kc[_ev]}"] = "{_q}"')
+                            log("eapack: scene %s speaks %s at frame %d" % (_al, _kc[_ev], _fr))
+        except Exception as e:      # never fails the conversion: the scene stays silent as before
+            log("eapack: scene speech skipped (%s)" % e)
+    # [wirewpn 2026-12-03, exact-audit ThrownBulletType; FIDELITY C124] the blasts' own damage and radius: a weapon's
+    # ThrownBulletType (its typed ref aeb8f060; Damage 1664515a, BlastRadius d28ac85f in m, names by CRC32). Keyed as the
+    # map's projectile classes (ea_proj_cls) x who fired it: "grenade_player" = RUS1_PlayerStick, "grenade_ai" =
+    # NpcWpn_StickGrenade (the partisans' RUS1 stick is the same 100 / 6 m), "bazooka_hit_player" = PlayerM1bazooka,
+    # "tank_hit_ai" = the tank gun's shell (EnemyWeaponType 60f9f857, name not recovered; its VFXScript is the tank
+    # shell's package, C56). The map (ea_proj_boom) hands them to the engine per blast (coop_blastDamage / Radius)
+    _tb = {"grenade_player": eadefs.crc("RUS1_PlayerStick"), "grenade_ai": eadefs.crc("NpcWpn_StickGrenade"),
+           "bazooka_hit_player": eadefs.crc("PlayerM1bazooka"), "tank_hit_ai": 0x60f9f857}
+    for _k, _wid in sorted(_tb.items()):
+        _w = _dd["PlayerWeaponType"].get(_wid) or _dd["EnemyWeaponType"].get(_wid) or {}
+        _t = _dd["ThrownBulletType"].get(_w.get(eadefs.F_THROWN))
+        if not _t or not isinstance(_t.get(eadefs.F_DMG), float):
+            log("eadefs: thrown %s not decoded" % _k)
+            continue
+        lines.append(f'\tlevel.ea_tb_dmg["{_k}"] = {_t[eadefs.F_DMG]:g}')
+        lines.append(f'\tlevel.ea_tb_rad["{_k}"] = {float(_t.get(eadefs.F_BLAST, 0.0) or 0.0) * 48:.0f}')
+        log("eadefs: thrown %s damage %g radius %g m" % (_k, _t[eadefs.F_DMG], _t.get(eadefs.F_BLAST, 0.0) or 0.0))
     nvoice = 0
     if vgm:
         # [sndround6] + the lines DEFAULT.XBE plays itself, by alias name (ea_levels "engine_voices", FIDELITY C81: the
@@ -1215,6 +1258,15 @@ AI_GUN_LEVELS = ("1_11",)     # the converted missions that use them (the others
 # level.coop_discAiClip, anim/reload.scr). Damage stays the tik's: the shots-to-kill parity (ea_hpScale, C56) is built
 # on our 50 / 24 (eadefs NPC_AXIS), the disc's 30 would break it
 AI_GUN_DISC = {"g43irons": "NpcWpn_Gewehr"}
+# [wirewpn 2026-12-03, exact-audit EnemyWeaponType; FIDELITY C132] the German MP40 too (NpcWpn_mp40: 50eb9816 0.1 s in a
+# burst, magazine 32), and both German guns now carry the disc bullet's per-hit damage against the PLAYER: Damage
+# (ProjectileBulletType 1664515a, field name by CRC) x 750 / 100 (eaprops.PLAYER_HP_*; the disc player has 100, C47).
+# Against another actor the copy keeps its old per-hit damage (level.coop_aiGunVsAi = old / new, aihandler.scr), so the
+# C56 shots-to-kill parity of the partisans and squad is untouched. Only Germans fire these two at a player; the
+# allies' PPSh copy carries no disc damage (it never hits a player). The Nemesis' NpcWpn_NEM_mp40 (40) shares the MP40
+# copy and fires the Germans' 16 (DEVIATION, C132). EA_WEAPDMG=0: the tik's damage as before
+AI_GUN_DISC["mp40"] = "NpcWpn_mp40"
+AI_GUN_DMG = ("g43irons", "mp40")
 
 
 def _ai_disc_stats(L, key):
@@ -1238,6 +1290,15 @@ def _ai_disc_stats(L, key):
         out["firedelay"] = round(w[0x50eb9816], 3)
     if isinstance(w.get(0x32a20f02), int) and 1 <= w[0x32a20f02] <= 100:
         out["clipsize"] = w[0x32a20f02]
+    import os
+    if key in AI_GUN_DMG and os.environ.get("EA_WEAPDMG", "1") != "0":
+        try:
+            import eaprops
+            bd = eadefs.bullet_damage(eadefs.read(L.stream), AI_GUN_DISC[key])
+        except Exception:
+            bd = None
+        if bd and isinstance(bd[0], float) and bd[0] > 0:
+            out["bulletdamage"] = round(bd[0] * eaprops.PLAYER_HP_COOP / eaprops.PLAYER_HP_DISC, 2)
     return out
 
 
@@ -1258,12 +1319,16 @@ def _ai_guns(level, mohaa_base, files, lines, log=print, L=None):
             log("eapack ai guns:", tik, "has no plain setup block; stock")
             continue
         st = _ai_disc_stats(L, key)
-        for k_, v_ in st.items():     # every mode's line ("sp / dm / realism firedelay", plain "clipsize")
-            out = re.sub(r"(?mi)^([ \t]*(?:\w+[ \t]+)?%s[ \t]+)[\d.]+" % k_, lambda m, v_=v_: m.group(1) + str(v_), out)
-        if st.get("clipsize"):
-            nm = re.search(r'(?mi)^\s*name\s+"([^"]+)"', out)
-            for n_ in sorted({nm.group(1), nm.group(1).lower()} if nm else ()):     # string keys are case-sensitive
+        old_dmg = eaprops.tik_stat(out, "bulletdamage")
+        # every mode's line ("sp / dm / realism firedelay", plain "clipsize"; [wirewpn] eaprops.disc_gun_stats, which
+        # also leaves "<mode> secondary <key>" - the melee - alone)
+        out, _n = eaprops.disc_gun_stats(out, st)
+        nm = re.search(r'(?mi)^\s*name\s+"([^"]+)"', out)
+        for n_ in sorted({nm.group(1), nm.group(1).lower()} if nm else ()):     # string keys are case-sensitive
+            if st.get("clipsize"):
                 lines.append('\tlevel.coop_discAiClip["%s"] = %d' % (n_, st["clipsize"]))
+            if st.get("bulletdamage") and old_dmg:
+                lines.append('\tlevel.coop_aiGunVsAi["%s"] = %s' % (n_, round(old_dmg / st["bulletdamage"], 4)))
         if st:
             log("eapack ai guns:", key, "the disc's", AI_GUN_DISC[key], st)
         rel = "models/weapons/coop_%s_%s.tik" % (pre, key)
