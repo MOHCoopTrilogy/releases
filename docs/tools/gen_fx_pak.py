@@ -101,6 +101,18 @@ REPAIRS = [
     ("models/emitters/barracks_explosion.tik", "Pak0.pk3", "478eaa4af3decb668eb37c98042b6c89", [(127, "\t\t(", "\t\t)")]),
     # retail: a stray ")" after the third originspawn closes the animation's frame block early (e2l1 glider flak)
     ("models/fx/exp_flak_near_moving.tik", "pak1.pk3", "cde66d987cad17f89770b08a3b8a79dc", [(67, "\t\t\t)", "")]),
+    # [bug-12101] zzzzzzzz_hd_fxfix blew the three bh_water_ring.spr ripples of the water hit up 8-18x (lite 0.15/0.12/0.09
+    # -> 1.15/2.12/0.9, hard 0.3/0.27/0.24 -> the same) and doubled them. The ring art is 32x32 and touches its border, so
+    # at that size the additive quad's cut-off ring and edge bleed read as hard square edges from close above (every map's
+    # water, first seen in the coop_fl_1_3 sub pen). Restore the retail Pak0 ring count and scales; the HD plume stays
+    ("models/fx/bh_water_lite.tik", "zzzzzzzz_hd_fxfix.pk3", "7b361de0f6bd78192187ca9bac729d92",
+     [(68, "\t\t\tcount 2", "\t\t\tcount 1"), (70, "\t\t\tscale 1.15", "\t\t\tscale 0.15"),
+      (82, "\t\t\tcount 2", "\t\t\tcount 1"), (84, "\t\t\tscale 2.12", "\t\t\tscale 0.12"),
+      (96, "\t\t\tcount 2", "\t\t\tcount 1"), (98, "\t\t\tscale 0.9", "\t\t\tscale 0.09")]),
+    ("models/fx/bh_water_hard.tik", "zzzzzzzz_hd_fxfix.pk3", "bee5decaafaa161c721ba2dca97e4240",
+     [(68, "\t\t\tcount 2", "\t\t\tcount 1"), (70, "\t\t\tscale 1.15", "\t\t\tscale 0.3"),
+      (82, "\t\t\tcount 2", "\t\t\tcount 1"), (84, "\t\t\tscale 2.12", "\t\t\tscale 0.27"),
+      (96, "\t\t\tcount 2", "\t\t\tcount 1"), (98, "\t\t\tscale 0.9", "\t\t\tscale 0.24")]),
 ]
 
 
