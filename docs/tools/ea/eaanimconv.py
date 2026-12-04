@@ -620,6 +620,63 @@ AGONY = {
     "hit": ("7e4aef91", False), "getup": ("12726837", False),
 }
 
+# [eawire99 2026-12-03] the rest of the fixed-fire graph 9930d76b's open-ground set (FIDELITY C127-C129; trees read by
+# eagraph, H:/hzm_work/eawire99/tools/tree2.py):
+# FI_IDLE: the IDLE STEP between two shots (anim/attack.scr::EaShotPause already waits one clip's length; this plays the
+# clip). NONCOVER-STAND-IDLE = CheckHealthState(): operand 1 (healthy) ChooseNewAimPose() of two Random sets, the 5th
+# member of each a ChooseNewAimPose (keep the set's first clip / a 0.02 s pose hold: the first clip is taken, as
+# EaShotPause has it); operand 2 (injured) Random(1e44ea75, a913220c). NONCOVER_CROUCH_IDLE = ChooseNewAimPose() of
+# two sets the same way. Order = EaShotPause's duration lists (each clip's own length matches its slot).
+# Written as MOHAA's setactionanim triple ea_fi_<clip> / _up / _down: the original's idles carry no vertical aim (the
+# disc aims the spine procedurally: not decoded), so _up / _down are the same clip with the spine pitched +-FI_PITCH
+# degrees (FI_SPINE: 10 / 30 / 100 % at the three spine bones) - the engine blends them by the target's pitch over -60..60
+FI_IDLE = {
+    "stand": [["240c8be0", "5ff14307", "c84253b5", "6a039512", "240c8be0"],
+              ["982e0d67", "ab33cbe4", "37f69f45", "1ae050d1", "982e0d67"]],
+    "injured": [["1e44ea75", "a913220c"]],
+    "crouch": [["5b67f4dd", "209a3c3a", "5b67f4dd"],
+               ["327c561f", "ab9cde5c", "0161909c", "11db1d25", "327c561f"]],
+}
+FI_PITCH = 60.0
+# FRX: the open-ground hit reactions HITS left out. HIT_REACT = ChooseHitReaction(): operand 1 (stand) and 3 (crouch)
+# by GetHitLocation() over 21 bands, bands 2-3 = 09b76935 (stand) / fc9327c4 (crouch), the two the old map had no
+# MOHAA location for (band 1 = the head clip 579d6c72 / 94855a6c: bands 2-3 = the neck, as C116 (a) reads 1-3 as head /
+# helmet / neck); operand 2 = Random(c7b52273, 5ebc73c9) 0.50 s, no location: the injured stand (the operand order of
+# CheckHealthState(), agony = operand 4) [PROV: ChooseHitReaction's Lua is not decoded]
+FRX = {"neck_stand": "09b76935", "neck_crouch": "fc9327c4", "inj": ["c7b52273", "5ebc73c9"]}
+# SRL: NONCOVER-STAND-RELOAD = CheckHealthState(): healthy GetWeaponType() 1 (SMG) 70250ac8 (STATIC mp40_reload),
+# 2 (rifle) Random(d427e00d (STATIC kar98_reload), 0b9b327a 1.67 s); injured 4a6d6b5d (3.10 s) for both
+SRL = {"rifle2": ("0b9b327a", "kar98_reload"), "inj_smg": ("4a6d6b5d", "mp40_reload"),
+       "inj_rifle": ("4a6d6b5d", "kar98_reload")}
+FI_SPINE = (("Bip01 Spine", 0.1), ("Bip01 Spine1", 0.3), ("Bip01 Spine2", 1.0))   # model-space shares: the chest takes
+#   most of it (the stock aim_up60 / _down60 move the head 11-14u; these 20-25u at the clip scale)
+
+
+def pitch_frames(frames, bones, deg, fps=30.0):
+    """[eawire99] .skc bytes of converted frames with the upper body pitched deg about the model's lateral axis (+ = the
+    chest and gun up): each spine bone's model-space rotation turned by its share of deg, its children unchanged locally"""
+    a_ = math.radians(deg)
+    order = [b[0] for b in bones]
+    out = []
+    for ch in frames:
+        G = mohskel.fk(bones, ch)
+        nch = dict(ch)
+        newg = {}
+        by = {b[0]: b for b in bones}
+        for nm, share in FI_SPINE:
+            if nm + " rot" not in ch or nm not in by:
+                continue
+            c, s = math.cos(a_ * share), math.sin(a_ * share)
+            R = [[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]]     # row vectors: x (forward) tips towards z (up)
+            g = _mm(G[nm][:3], R)
+            newg[nm] = g
+            par = by[nm][1]
+            P = newg.get(par, G[par][:3] if par in G else [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]])
+            nch[nm + " rot"] = mohskel.rows_to_quat(_mm(g, _tr(P)))
+        out.append(nch)
+    chans = sorted(out[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
+    return mohskel.write_skc(1.0 / fps, chans, out)
+
 
 def aim_label(bank, skel, h):
     """'r<deg>_z<cm>' / 'l<deg>_z<cm>' of a gunner clip's first frame: the hands' yaw about the chest and their height"""
@@ -1080,6 +1137,60 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             rows.append("ea_melee\t\tanim/mel_chain.skc")
             rowclip[len(rows) - 1] = [(int(hx, 16), starts[i]) for i, hx in enumerate(MELEE_CHAIN)]
             MELEE_LIFT_S = starts[1] / 30.0
+    # [eawire99 2026-12-03] the fixed-fire idle steps (fi_), the neck / injured hit reactions (frx_) and the stand reload
+    # variants (srl_): FI_IDLE / FRX / SRL (FIDELITY C127-C129). EA_FIXEDFIRE=0: none
+    if os.environ.get("EA_FIXEDFIRE", "1") == "1":
+        nfi = 0
+        for sets in FI_IDLE.values():
+            for st in sets:
+                for hx in st:
+                    h = int(hx, 16)
+                    fn = "fi_%s" % hx
+                    path = "models/human/ea_%s/anim/%s.skc" % (level, fn)
+                    if h not in bank.clips or path in files:
+                        continue
+                    skc, frs = convert_clip(bank, bank.clip(h), skel, bones)
+                    files[path] = skc
+                    rows.append("ea_fi_%s\t\tanim/%s.skc" % (hx, fn))
+                    rowclip[len(rows) - 1] = h
+                    for sfx, sg in (("_up", 1.0), ("_down", -1.0)):
+                        files["models/human/ea_%s/anim/%s%s.skc" % (level, fn, sfx)] = pitch_frames(frs, bones, sg * FI_PITCH)
+                        rows.append("ea_fi_%s%s\t\tanim/%s%s.skc" % (hx, sfx, fn, sfx))
+                    nfi += 1
+        for what, hx in FRX.items():
+            for k, h_ in enumerate(hx if isinstance(hx, list) else [hx]):
+                h = int(h_, 16)
+                if h not in bank.clips:
+                    continue
+                fn = "frx_%s" % h_
+                path = "models/human/ea_%s/anim/%s.skc" % (level, fn)
+                if path not in files:
+                    files[path], _ = convert_clip(bank, bank.clip(h), skel, bones)
+                if isinstance(hx, list):
+                    rows.append("ea_frx_%s%02d\t\tanim/%s.skc\trandom" % (what, k + 1, fn))
+                else:
+                    rows.append("ea_frx_%s\t\tanim/%s.skc" % (what, fn))
+                rowclip[len(rows) - 1] = h
+        for what, (hx, st_alias) in SRL.items():
+            h = int(hx, 16)
+            if h not in bank.clips:
+                continue
+            fn = "srl_%s" % hx
+            path = "models/human/ea_%s/anim/%s.skc" % (level, fn)
+            if path not in files:
+                files[path], _ = convert_clip(bank, bank.clip(h), skel, bones)
+            skc = files[path]
+            # the stock reload's event block (sound, the rifle's hand swap) moved to the same point of this clip, as the
+            # STATIC and crouch reloads have it; the disc's own sound events go in _anim_sounds
+            blk = ""
+            if stock is not None:
+                sp, _f = _stock_alias(stock, st_alias)
+                nf0 = _stock_frames(stock("models/human/animation/" + sp)) if sp else 0
+                blk = _stock_block(stock, st_alias, _stock_frames(skc) / float(nf0) if nf0 else 1.0)
+            rows.append("ea_srl_%s\t\tanim/%s.skc%s" % (what, fn, ("\n" + blk) if blk else ""))
+            rowclip[len(rows) - 1] = h
+        log("eaanimconv: fixed-fire idle steps %d (+ _up / _down at %+.0f deg), reactions %d, stand reloads %d" % (
+            nfi, FI_PITCH, len([k for k in files if "/anim/frx_" in k]), len([k for k in files if "/anim/srl_" in k])))
     # [eaanim 2026-12-02] the cover point's own hit and death reactions (eagraph.cover_reactions: CoverPoint.aso
     # HIT_REACT / DEATH_REACT by the man's core pose, then by hit location / the rig's open side). Aliases, named with
     # the graph's own pose names: ea_cvr_<pose>_hit<a|b|c> (playCorrectCoverBodyReact operand: a = head / neck, b =
