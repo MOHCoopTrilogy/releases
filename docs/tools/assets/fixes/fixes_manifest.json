@@ -2608,5 +2608,749 @@
   },
   "textures/coop_barricade/plank.tga": {
     "new": "True"
+  },
+  "textures/mohmenu/hzm_theme/bd_rbc_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rbc_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rbc_w.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rr_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rr_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rr_w.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_controls_p0_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_controls_p0_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_controls_w.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_p0_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_p0_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_p1_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_p1_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_p2_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_p2_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_p3_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_p3_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_effects_w.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_gameplay_p0_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_gameplay_p0_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_gameplay_p1_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_gameplay_p1_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_gameplay_w.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_graphics_p0_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_graphics_p0_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_graphics_p1_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_graphics_p1_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_graphics_p2_c.jpg": {
+    "new": true,
+    "why": "reflectdef (v1.10.99): GRAPHICS radio page 3 REFLECTIONS backdrop (NEW stem; ships in the menus3d pak, art source kept here as for the other radio backdrops)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_graphics_p2_s.jpg": {
+    "new": true,
+    "why": "reflectdef (v1.10.99): GRAPHICS radio page 3 REFLECTIONS backdrop (NEW stem; ships in the menus3d pak, art source kept here as for the other radio backdrops)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_graphics_w.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_video_p0_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_video_p0_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_video_p1_c.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_video_p1_s.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/bd_rs_video_w.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/btn.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/btn_h.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/btn_pri.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/btn_pri_h.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_bandA_0.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_bandA_1.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_bandA_2.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_bandA_3.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_bandB_0.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_bandB_1.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_bandB_2.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_glass.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_00.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_01.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_02.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_03.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_04.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_05.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_06.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_07.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_08.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_09.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_knob_10.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_lamp_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_lamp_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_00.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_01.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_02.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_03.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_04.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_05.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_06.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_07.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_08.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_09.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_needle_10.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_none.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_tog_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rbc_tog_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rr_hot1.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rr_hot2.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rr_hot3.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rr_hot4.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rr_hot5.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rr_hot6.jpg": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_00.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_01.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_02.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_03.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_04.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_05.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_06.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_07.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_08.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_09.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_knob_10.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_lamp_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_lamp_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_tog_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_controls_tog_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_00.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_01.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_02.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_03.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_04.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_05.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_06.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_07.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_08.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_09.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_knob_10.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_lamp_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_lamp_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_sel_0.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_sel_1.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_sel_2.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_sel_3.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_sel_4.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_sel_5.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_sel_6.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_sel_7.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_tog_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_effects_tog_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_00.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_01.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_02.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_03.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_04.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_05.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_06.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_07.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_08.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_09.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_knob_10.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_lamp_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_lamp_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_sel_0.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_sel_2.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_sel_3.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_sel_4.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_sel_5.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_sel_6.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_tog_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_gameplay_tog_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_00.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_01.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_02.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_03.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_04.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_05.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_06.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_07.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_08.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_09.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_knob_10.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_lamp_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_lamp_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_0.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_1.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_2.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_3.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_4.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_5.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_6.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_7.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_sel_8.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_tog_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_graphics_tog_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_00.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_01.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_02.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_03.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_04.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_05.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_06.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_07.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_08.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_09.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_knob_10.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_lamp_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_lamp_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_sel_0.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_sel_1.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_sel_2.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_sel_3.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_sel_4.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_sel_5.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_sel_6.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_sel_7.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_tog_off.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
+  },
+  "textures/mohmenu/hzm_theme/rs_video_tog_on.tga": {
+    "new": true,
+    "why": "radios-ship: the option radios + radio room art (NEW stems; fixes pak so the 1.3 GB assets_tex pak stays unchanged)"
   }
 }
