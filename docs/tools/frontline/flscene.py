@@ -291,7 +291,7 @@ def weapbul_sheet(data):
     (u16 tag, u16 index): tag 1 weapon 84 B, tag 2 bullet 68 B, tag 3 projectile 80 B, interleaved.
       weapon  +4 u32 definition hash | +8 u16 clip | +0xa u16 refire interval (ticks, 60 Hz) | +0xc f32 f3 | +0x10 u16
               bullet / projectile index | +0x12 u16 hitscan | +0x14 u16 pellets | +0x16 u16 max ammo | +0x18 char[48]
-              mesh | +0x48 f32 spread (rad) | +0x4c u16 ammo type | +0x4e u16 auto | +0x50 f32 f4
+              mesh | +0x48 f32 spread (rad) | +0x4c u16 ammo type | +0x4e u16 flag (named "auto", but not the fire mode: FIDELITY WP1) | +0x50 f32 f4
       bullet  +0x34 f32 damage (hit points; the player has 100, a soldier attr 22's 6..24)
       projectile +0x44 f32 damage, +0x48 f32 blast radius (m), +0x4c u16 life (ticks)
     -> {"w": {hash: weapon}, "b": {index: bullet}, "p": {index: projectile}}; {} when the sheet does not parse"""
