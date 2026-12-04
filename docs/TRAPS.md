@@ -287,7 +287,7 @@ changes.
 | Load-order rule | Consequence |
 |---|---|
 | Pak order main < mainta < maintt < mod pk3s, **LAST copy wins**; `*_co-op_hzm_mod_*` < `*_hd_fx*` | First-match extractors ship wrong values; bug-11544 |
-| `.dds` beats `.jpg`/`.tga` | `R_LoadImage` tries `.dds` **first** (compression on): a stock `.dds` beat 881 HD `.jpg`s. Compression off is no fix (~1400 `.dds`-only textures vanish): ship full-mip DXT `.dds` overrides or NEW names (`env/hzmhd/`). gl1 can't read DX10/BC7 hdmem `.dds`: parse DX10 (bug-2994). |
+| `.dds` beats `.jpg`/`.tga` | `R_LoadImage` tries `.dds` first (a stock `.dds` beat 881 HD `.jpg`s): ship full-mip DXT overrides or NEW names (`env/hzmhd/`); gl1 reads no DX10/BC7 (bug-2994). |
 | The engine tries `.jpg` **before** `.tga`; a **sprite's world size = stage-0 image width x `spritescale`** (`tr_sprite.c`) | Menu art. An upscaled sprite draws 4x unless re-emitted with `spritescale` /4 (`upscale_discstock.py`, HD packs too; bug-11244, 11545) |
 | Shader **NAME** overrides lose the reverse-concat race | Whole-**FILE** overrides win (filesystem dedupes by filename; coop pak mounts last; bug-921/525) |
 | `.tik` surface directives must match the `.skd`'s real surface names | else `TIKI_InitTiki` drops them (bug-1216) |
@@ -296,6 +296,7 @@ changes.
 | **`newanim/<path>` beats `<path>` for every `.skc`** | tiki_files.cpp ~565 opens `newanim/`+path FIRST (Pak0 ships 2,415): a same-path clip override never loads (bug-3452). Ship a NEW `coop_` path, repoint the row. |
 | **A fresh engine configure bakes the renderer INTO the exe** | `USE_RENDERER_DLOPEN` defaults OFF: a bigger exe that ignores the shipped renderer DLLs (its copy mangled Norway `.dds`, bug-10367; again in a new worktree, bug-10754). Pass `-DUSE_RENDERER_DLOPEN=ON`; from Git-Bash give MSBuild `-m:4`, MSYS mangles `/m:4`. |
 | Homepath `maintt/` beats basepath | **bug-1633:** stale cfgs in the live profile's `maintt/` shadowed every deploy (build.ps1 now deploys cfgs to all three targets); watch 0-byte decoys (bug-595). |
+| **Release builds restore the SHIPPED tey pak** | `HZM_SPLIT_TEX=1` moves changed `models/ textures/ gfx/ env/` files into tey; the shipped tey is copied back: they vanish (gunsync bodies, v1.10.99). Ship in coop_stress (`apply_stress_bodies.py`). |
 
 **⭐ THE FINAL ANSWER when a name is contested** (bug-922, closing the 5-round black-pouch saga): **stop
 fighting for the name.** Mint a NEW shader name existing only in the coop pak, pointing at a PRIVATE

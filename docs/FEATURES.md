@@ -184,6 +184,7 @@ compared `.length() < 65536` — any squadmate within 65,536 **units** (the whol
 throw, and actors auto-squad-merge at first shots → ~100% of offensive grenades and the entire
 kick/return chain suppressed. Fixed to `.lengthSquared()` (256u blast radius).
 *Anchor:* `fgame/actor.cpp:10361`; `actor_grenade.cpp:393/401/408/423`.
+**Landing prediction** (v1.10.99, bug-12102, `SHIPPED-UNVERIFIED` on stock maps): `Actor::GrenadeNotification` timed the fall with dz^2/g, not 2dz/g, so a grenade seen in the thrower's hand "landed" 500-2300u off and every man fled far; now t = v/g + sqrt((v/g)^2 + 2dz/g) - returns, kicks and dives happen on every map.
 
 **AI prone/crouch postures** — `OPEN`, globally disabled **on purpose**. `aipronechance` /
 `aicrouchchance` are engine-reserved read-only stubs, and the crouch routine
