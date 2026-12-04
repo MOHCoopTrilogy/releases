@@ -36,20 +36,43 @@ def own(h):
     return "*" in OWN_ANIM or h in OWN_ANIM
 
 
-# [decodeaudit 2026-11-22, gap 17] a clip's movement-sound opcodes (flanim OPS: action = opcode - 0xca01, the ground
-# decides the sample) -> the stock cgame commands that pick the sound by the surface under the man (cg_commands.cpp
-# footstep / landing / bodyfall). 0xca00 is one of the two special ids (23 / 27 in 0x80226): read as a shuffle step.
-# The argument word (9 / 10 / 1 / 2 in the scene clips) is not decoded; ASSUMPTION: 10 = the right foot.
-def step_cmd(op, arg):
-    a = op - 0xca01
-    if op == 0xca00 or 4 <= a <= 8:
-        foot = "Bip01 R Foot" if arg == 10 else "Bip01 L Foot"
-        return 'footstep "%s" %s' % (foot, "run" if a >= 6 else "walk")
+# [decodeaudit 2026-11-22, gap 17] a clip's movement-sound opcodes -> the stock cgame commands that pick the sound by
+# the surface under the man (cg_commands.cpp footstep / landing).
+# [sndwire100 2026-12-04, bug-12107] the action is op + ARG - 0xca01 (flaudio.mov_action; the sender 0x80190, trace-
+# confirmed on xemu: fltrace99 r1_lane), not op - 0xca01: 0xca00 + n = action n - 1 (4..8 the surface steps, 9 the
+# landing: step_sets' selector 0x773), 0xca0a + 1..9 = actions 10..18 and 0xca00 + 1..3 = 0..2 = the BODY set 0x6ff
+# (not a landing), 0xca13 + 1 / 2 = 19 / 20 = body slots that are EMPTY in both banks (silent on the disc: no more kit
+# rattle there, no bodyfall), 0xca18 / 0xca1e + n = the big action set 0x1c74. Body / big actions play the alias
+# fl<l>_mv<KK> (KK = the lowest action with the same live samples, flaudio.mov_actions), written by flpack._footsteps
+# for every key in MOV_USED; MOV_LIVE[level] = mov_actions of the level's MovBnk (flchar fills it before build).
+# FL_MOVSND=0: no body / big sounds. Feet: the argument is part of the action, so the foot is left (loco_events
+# alternates).
+MOV_LIVE = {}
+MOV_USED = {}
+
+
+def mov_snd(level, a):
+    if not level or os.environ.get("FL_MOVSND", "1") != "1":
+        return None
+    m = (MOV_LIVE.get(level) or {}).get(a)
+    if not m:
+        return None
+    MOV_USED.setdefault(level, {})[m["key"]] = m
+    return "sound fl%s_mv%02d" % (level.replace("_", ""), m["key"])
+
+
+def step_cmd(op, arg, level=None):
+    if not 0xca00 <= op <= 0xca01 + 100:
+        return None
+    import flaudio
+    a = flaudio.mov_action(op, arg)
+    if a is None:
+        return None
+    if 4 <= a <= 8:
+        return 'footstep "Bip01 L Foot" %s' % ("run" if a >= 7 else "walk")
     if a == 9:
         return "landing 0.6"
-    if a == 0x12:
-        return "bodyfall 1.0"
-    return None
+    return mov_snd(level, a)
 
 # [decodeaudit r100, senders 2] a clip's sound opcodes: c80f n = row n of <l>animSnd.som (the PLAYSOUND player; flpack
 # _anim_sounds writes the alias fl<l>_anim<n>); c806 n = AEMS module 6 of GunBnk (event n + 0x65 -> BNK slot 66 + n, the
@@ -422,22 +445,27 @@ def death_params(emt, prm):
 
 
 def loco_events(emt, ci, n, level=None):
-    """the cycle's footsteps: each 0xca00 (arg 6 walk / 8 jog / 9 run) = one foot down, the feet alternating from the
-    left. [animgaps-13] 0xca13 (arg 1 / 2, once per cycle between two steps) = movement action 18, which the MovBnk graph
-    plays from the surface-independent set 0x6ff at index 0x765[18] = 10 + random 0..2 (node 0x7b3): the kit rattle,
-    flpack._footsteps' alias fl<l>_aikit1..3 (FIDELITY AN7 d; written when level is given)"""
+    """the cycle's footsteps: each surface-step action (0xca00 + 5..9 = actions 4..8: arg 6 walk / 8 jog / 9 run) = one
+    foot down, the feet alternating from the left; the landing (action 9) and the body / big set actions as step_cmd
+    ([sndwire100 2026-12-04, bug-12107]: 0xca13 + 1 / 2 = actions 19 / 20 are EMPTY body slots - silent, as on the
+    disc; the kit rattle, slots 118-120 / 147-149, is 0xca0a + 7..9 = actions 16..18, FIDELITY AN7 (d) corrected)"""
+    import flaudio
     cmds = []
     ft = emt.clip_info(ci)["frame_time"]
     k = 0
     for kind_, v_, t_ in emt.events(ci):
-        if kind_ == "op" and v_[0] == 0xca13 and level and os.environ.get("FL_KITAI", "1") == "1":
-            cmds.append("			%d sound fl%s_aikit" % (min(n - 1, int(round(t_ / ft))), level.replace("_", "")))
+        if kind_ != "op" or not 0xca00 <= v_[0] <= 0xca01 + 100:
             continue
-        if kind_ == "op" and v_[0] == 0xca00:
-            fr = min(n - 1, int(round(t_ / ft)))
-            arg = v_[1] if not isinstance(v_[1], tuple) else 6
-            cmds.append('\t\t\t%d footstep "Bip01 %s Foot" %s' % (fr, "LR"[k % 2], "run" if (arg or 0) >= 8 else "walk"))
+        fr = min(n - 1, int(round(t_ / ft)))
+        arg = v_[1] if not isinstance(v_[1], tuple) else (6 if v_[0] == 0xca00 else None)    # an unread argument: a walk step, as before
+        a = flaudio.mov_action(v_[0], arg)
+        if a is not None and 4 <= a <= 8:
+            cmds.append('			%d footstep "Bip01 %s Foot" %s' % (fr, "LR"[k % 2], "run" if a >= 7 else "walk"))
             k += 1
+            continue
+        c_ = step_cmd(v_[0], arg, level)
+        if c_:
+            cmds.append("			%d %s" % (fr, c_))
     return cmds
 
 
@@ -986,7 +1014,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             nframes = max(1, len(_))
             for kind_, v_, t_ in emt.events(ci):
                 if kind_ == "op":
-                    c_ = step_cmd(v_[0], v_[1] if not isinstance(v_[1], tuple) else None)
+                    c_ = step_cmd(v_[0], v_[1] if not isinstance(v_[1], tuple) else None, level)    # [sndwire100]
                     if not c_ and v_[0] in (0xc806, 0xc80f) and not isinstance(v_[1], tuple):
                         c_ = snd_cmd(level, v_[0], v_[1], foley)
                     if c_:

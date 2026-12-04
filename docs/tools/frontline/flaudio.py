@@ -635,6 +635,48 @@ def cdb_step_surfaces(cdb):
     return out
 
 
+# [sndwire100 2026-12-04, bug-12107] the AI clip's movement-sound op: the anim-op sender 0x80190 sends EventSystem
+# module 4 the action op + arg - 0xca01 (0x801ff..0x80206; a sum >= 100 maps 100 -> 0x17, 101 -> 0x1b, others nothing)
+def mov_action(op, arg):
+    a = op + (arg if isinstance(arg, int) else 0) - 0xca01
+    if a >= 100:
+        return {100: 0x17, 101: 0x1b}.get(a)
+    return a if a >= 0 else None
+
+
+def mov_actions(abk, module=4, body=0x6ff, base=0x765, sel=0x772, gate=0x8b2, big=0x1c74, big_t=0x1c7f):
+    """[sndwire100 2026-12-04, bug-12107; fltrace99/movbnk/actions.py] the samples a movement action plays OUTSIDE the
+    surface step sets: the body set 0x6ff at index base[a] (+ the 08.01 random offset the selector 0x772 picks: output
+    3 -> 0x78c, 4 -> 0x79c, 6 -> 0x7b3, 7 -> 0x7b5), gated by 0x8b2; the big action set 0x1c74 at index big_t[a].
+    Only the live slots (an empty slot plays nothing on the disc). Actions with the same live slots share one key (the
+    lowest action). -> {action: {"key": int, "set": "body" | "big", "slots": [BNK slots]}}"""
+    g = aems_graph(abk, module)
+    by = {nd["id"]: nd for nd in g.values()}
+    if any(by.get(i) is None for i in (body, base, sel, gate, big, big_t)):
+        return {}
+    live = bnk_live_streams(abk)
+    bs, gs = aems_set_slots(abk, by[body]), aems_set_slots(abk, by[big])
+    tb, ts, tg, tbig = (aems_table(abk, by[i]) for i in (base, sel, gate, big_t))
+    randn = {3: 0x78c, 4: 0x79c, 6: 0x7b3, 7: 0x7b5}
+    out, keys = {}, {}
+    for a in range(100):
+        slots, kind = [], None
+        if tg.get(a) and a in tb:
+            lo = hi = 0
+            if ts.get(a) in randn and by.get(randn[ts[a]]):
+                lo, hi = by[randn[ts[a]]]["inl"][:2]
+            slots = [bs[i] for i in range(tb[a] + lo, tb[a] + hi + 1) if 0 <= i < len(bs)]
+            kind = "body"
+        elif tbig.get(a):
+            slots = [gs[tbig[a]]] if tbig[a] < len(gs) else []
+            kind = "big"
+        slots = [s for s in slots if s in live]
+        if slots:
+            k = keys.setdefault((kind, tuple(slots)), a)
+            out[a] = {"key": k, "set": kind, "slots": slots}
+    return out
+
+
 def bnk_live_streams(abk):
     """BNK slot -> 1-based vgmstream stream index (live slots only)"""
     bnk = abk[abk.find(b"BNKl"):]
