@@ -703,7 +703,10 @@ HOOKED = {("SoldierB_Roamer", 1), ("SoldierB_Roamer", 16), ("SoldierC_Roamer", 1
           # [flgroups 2026-12-01] the 1_1 MG-nest crew: lead 999 (rec 35, st 82), gunner 1102 (rec 33, st 83), feeder 1196 (rec 34, st 84) - maps/coop_fl_1_1.scr fl_crewb0
           ("SoldierA_MachineGunNest", 999), ("SoldierA_MachineGunNest", 1102), ("SoldierA_MachineGunNest", 1196),
           # the 1_3 balcony man's hit machine (anim/pain.scr -> anim/fl_walk.scr::balchit)
-          ("SoldierA_Balcony", 906)}
+          ("SoldierA_Balcony", 906),
+          # [flanim100 2026-12-04] b0 44 'stand up first' (b1 72: anim/fl_walk.scr::standfirst, from idle.scr's crouch /
+          # prone branches) and b0 57 'leave the cover pose' (b1 75: anim/fl_walk.scr::leavelow); FL FIDELITY AN46
+          ("SoldierA_Roamer", 72), ("SoldierA_Roamer", 75)}
 
 
 HELP = r"""
@@ -833,7 +836,7 @@ def main():
                 fams[k] = f
     # SoldierA_Roamer's own families played by the MOHAA side (the same code on both levels): 909 = the hit after-effect
     # (anim/fl_walk.scr::aftereffect after a disc hit reaction whose variant carries one)
-    for r in (909,):
+    for r in (909, 72, 75):     # [flanim100] + 72 / 75 (FL FIDELITY AN46)
         f = family("1_1", "SoldierA_Roamer", r)
         f.update(levels=["1_1", "1_3"], cls="SoldierA_Roamer", root=r)
         fams[f["key"]] = f
