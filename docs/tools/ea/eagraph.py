@@ -118,7 +118,10 @@ class Graph:
         if k in ("SimpleOperand", "WeightedOperand", "MatrixBlendOperand"):
             r = {"kind": k, "op": self.node(self.B + u(a + 4), depth + 1)}
             if k == "WeightedOperand":
-                r["w"] = self.f32(a + 8)
+                # [eaanim101 2026-12-04] the weight is a u32 (5 / 10 / 20 / 30 / 40 / 45 / 50 / 60 / 75 / 80 / 90 in 1_11's
+                # graphs, 0 = an equal pick): read as a float it came out 7e-45 .. 1.3e-43 and every RandomOperator was
+                # taken as equal ([PROV] in C127 / C133). random_weights() below gives them per operand
+                r["w"] = u(a + 8)
             elif k == "MatrixBlendOperand":
                 r["xy"] = (self.f32(a + 8), self.f32(a + 12))
             return r
@@ -220,6 +223,20 @@ class Graph:
         for st in self.states:
             visit(st["tree"])
         return sum(cov), self.size
+
+
+def random_weights(n, out=None):
+    """[eaanim101] every RandomOperator under a decoded node: [[(clips under the operand, u32 weight), ...], ...]
+    in tree order (a weight 0 on every operand = an equal pick)"""
+    out = [] if out is None else out
+    if not n:
+        return out
+    if n.get("kind") == "CompoundOperation" and (n.get("op") or {}).get("kind") == "RandomOperator":
+        out.append([(clips_of(k), (k or {}).get("w", 0)) for k in n.get("kids") or []])
+    random_weights(n.get("op"), out)
+    for c in n.get("kids", ()):
+        random_weights(c, out)
+    return out
 
 
 def clips_of(n, out=None):
