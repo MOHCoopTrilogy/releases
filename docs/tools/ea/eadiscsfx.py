@@ -36,6 +36,8 @@ import tempfile
 import wave
 import zlib
 
+import easndhooks
+
 SR = 22050
 
 # (MOHAA alias stem, the original's event names in its own fallback order, kind)
@@ -66,7 +68,12 @@ TARGETS = [
     ("tank_snd_idle", ["Veh_Panzer_IV_Idle_LP"], "loop"),
     ("tank_snd_run", ["Veh_Panzer_IV_Move_LP"], "loop"),
     ("tank_snd_move", ["Veh_Panzer_IV_Turret_Traverse_LP"], "loop"),   # the turret's traverse loop (stock veh_tank_turret1)
+    # [sndhooks101 2026-12-04] the traverse's own STOP one-shot (DEFAULT.XBE 0xffc90: when the traverse loop ends it
+    # plays "%s_Turret_Traverse"; idx144 at pitch 0.71-0.73) on the stock machine's stop slot; the disc has no start
+    # one-shot, so tank_snd_move_start is a silent sample (SILENT). The gun tilt pair is easndhooks (engine hook)
+    ("tank_snd_move_stop", ["Veh_Panzer_IV_Turret_Traverse"], "mix"),
 ]
+SILENT = ("tank_snd_move_start",)
 # [sndround8b] the AI's own gun fire: WpnFire_NPC_<gun> (DEFAULT.XBE sprintf "WpnFire_%s", NPC name table; names2.json),
 # pre-mixed like the impacts into new stems that the converter's AI-only gun copies (eapack._ai_guns) then name in place
 # of the stock alias (npc_fire_retarget); the stock alias's mix level. The held-loop / tail pair WpnFire_NPC_MP40_LP /
@@ -80,8 +87,9 @@ NPC_FIRE = [("ea_npcfire_mp40", ["WpnFire_NPC_MP40"], "mix", "mp40_snd_fire"),
             # [sndwire100 2026-12-04, eatrace99 SCR.ABK:82 = crc 1532eae4 WpnFire_NPC_MG42_LP, CRC32-named; FIDELITY C136]
             # the disc MG42 (eaprops: ea_<l>_mg42.tik / _pole.tik, the DISC gun on the stock turret code) plays the
             # original's NPC MG42 fire loop. MOHAA's turret restarts its fire alias on every shot (stopaliaschannel +
-            # sound, 0.05 s), so the loop is baked like the other AI guns and restarted per round; the release tail
-            # (_END), the 2nd voice (_B_LP) and the player's own PC_MG42_LP have no per-turret hook and stay unwired.
+            # sound, 0.05 s), so the loop is baked like the other AI guns and restarted per round. [sndhooks101] now one
+            # loop PERIOD per round (easndhooks.slices: the whole-loop restart left ~5 phantom rounds after a burst);
+            # the release tail and the player's own PC_MG42_LP are engine hooks (easndhooks); _B_LP is NA on 1_11.
             # Stock nests elsewhere keep mg42_gun_snd_fire: only these two tiks are retargeted (NPC_FIRE_TIKS)
             ("ea_npcfire_mg42", ["WpnFire_NPC_MG42_LP"], "mix", "mg42_gun_snd_fire")]
 # [easpeech 2026-12-02, decode gap 2] the player's pick-up sounds, played by DEFAULT.XBE's pick-up handler (0x1188xx-
@@ -95,6 +103,10 @@ NPC_FIRE = [("ea_npcfire_mp40", ["WpnFire_NPC_MP40"], "mix", "mp40_snd_fire"),
 # Not here (no MOHAA mechanism, FIDELITY C112): 1b22bb19 medkit to inventory (event 19, MedkitPickedUp), 017b24ad
 # revive kit (event 17, RevivesFull), 09c18245 / 71082b2b medkit used (events 20 / 22). EA_PICKUP_SFX=0 = stock
 PICKUP_HEALTH = ("med_canteen", ["#66d59ce7"], "pool")
+# [sndhooks101 2026-12-04] the medkit powerup taken: Health_PickUp (crc 1b22bb19, the C112 (a) event 19 MedkitPickedUp,
+# now named), its own pool; the converter marks the level (level.coop_discMedkitSnd) and the mod's pick-up spawn names
+# it as the placed medkit's pickupsound (maps/coop_ea_1_11.scr, eavm level.ea_pu_kind "medkit"). EA_PICKUP_SFX=0 = none
+PICKUP_MEDKIT = ("coop_ea_medkit", ["Health_PickUp"], "pool")
 PICKUP_AMMO_EV = "#78d1df3d"
 PICKUP_AMMO_RX = r"(?:[a-z0-9]+_)?snd_pickup(?:_ammo)?"
 # the tiks that fire an NPC_FIRE pool besides the AI gun copies: (path template, stem) - every token of the stock alias
@@ -340,6 +352,7 @@ def build(L, level, vgm, files, bridge, log=print):
         if os.environ.get("EA_PICKUP_SFX", "1") != "0":
             import re as _re
             _pick.append(PICKUP_HEALTH)
+            _pick.append(PICKUP_MEDKIT)
             _stems = sorted({m.group(1).lower() for m in _re.finditer(
                 r"(?im)^\s*(?:alias|aliascache)\s+(" + PICKUP_AMMO_RX + r")\s", bridge or "")})
             _stems = sorted(set(_stems) | {"coop_snd_pickup_ammo"})   # the mod engine's fallback for an ammo take
@@ -360,6 +373,10 @@ def build(L, level, vgm, files, bridge, log=print):
             vol, vrnd, chan = _stock_parms(bridge, PARMS_FROM.get(stem, stem))
             if stem in LOCAL_STEMS:      # [sndwire100] a HUD chime: full level, the player's own local channel
                 vol, vrnd, chan = 1.0, 0.0, "local"
+            # [sndhooks101] an AI gun with a fire LOOP on the disc plays one loop period per round (easndhooks.slices)
+            if kind == "mix" and easndhooks.build_slices(ev, crc, sample, stem, vol, chan, files, lines, level, log=log):
+                done.add(stem)
+                continue
             pm = (first["pmin"] + first["pmax"]) / 2.0 / 4096.0
             spread = (first["pmax"] - first["pmin"]) / 4096.0 / max(pm, 1e-3)
             mind = max(16, int(first["fstart"] * 48))
@@ -468,6 +485,15 @@ def build(L, level, vgm, files, bridge, log=print):
             done.add(stem)
             log("eadiscsfx:", stem, "<-", name, kind, len(outs), "variants, dist", mind, maxd)
         lines += _anim_events(ev, sample, files, level, log)
+        # [sndhooks101] the silent slots (a stock one-shot the disc does not have)
+        for st_ in SILENT:
+            if any(t[0] == st_.replace("_start", "") and t[0] in done for t in TARGETS):
+                rel = f"sound/ea/{level}/sfx_silent.wav"
+                files[rel] = _write_wav(np.zeros(int(0.05 * SR)))
+                lines.append(f'aliascache {st_} {rel} soundparms 0.10 0.00 1.000 0.000 64 512 auto loaded maps "coop_ea"')
+                done.add(st_)
+        # [sndhooks101] the map's own alias file: the sounds the engine's sound hooks play (easndhooks.py)
+        easndhooks.build_map_file(ev, crc, sample, files, level, lambda s_: _stock_parms(bridge, s_), log=log)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if lines:
@@ -478,6 +504,10 @@ def build(L, level, vgm, files, bridge, log=print):
         _dt = files[_dk].decode("latin-1")
         if "level.coop_discObjSnd" not in _dt and "\tlevel.ea_data_ok = 1" in _dt:
             files[_dk] = _dt.replace("\tlevel.ea_data_ok = 1", "\tlevel.coop_discObjSnd = 1\n\tlevel.ea_data_ok = 1", 1).encode("latin-1")
+    if PICKUP_MEDKIT[0] in done and _dk in files:   # [sndhooks101] the medkit's own pick-up: the mod names it on this map
+        _dt = files[_dk].decode("latin-1")
+        if "level.coop_discMedkitSnd" not in _dt and "\tlevel.ea_data_ok = 1" in _dt:
+            files[_dk] = _dt.replace("\tlevel.ea_data_ok = 1", "\tlevel.coop_discMedkitSnd = 1\n\tlevel.ea_data_ok = 1", 1).encode("latin-1")
     return done
 
 

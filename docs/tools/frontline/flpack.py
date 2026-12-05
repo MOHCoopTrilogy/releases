@@ -999,6 +999,45 @@ def _impacts(disc, level, files, ali, tmp, d, vgm, imp, log):
                        f'{imp.get("min", 720)} {imp.get("max", 2976)} auto loaded maps "coop_fl"')
         if j:
             skip.append(fam)
+    # [sndhooks101 2026-12-04] THE SMALL-OBJECT LANDING (ImpBnk module 3 event 2, the world-collision callback 0x6f6e0
+    # for a moving object that is not a bullet: decodeaudit r100 senders): the Garand's empty clip striking the ground,
+    # by surface. Demux 0x66b sends event 2 to set 0x142e (9 slots); the surface picks 3 consecutive slots of it - on 1_1
+    # (streams 12..20) wood 12-14, stone 13-15, metal 15-17, dirt / foliage 18-20 - i.e. offsets 0 / 1 / 3 / 6 into the
+    # set, read here off each level's own graph [PROV on 1_3: the same offsets assumed]. Played by a sndhooks101 cgame
+    # (cg_tempmodels.cpp): the clip tempmodel (models/ammo/garand_clip_empty.tik) plays
+    # "garand_clip_empty_bounce_<surface>" in place of its bouncesound; an older cgame keeps snd_rifle_shell.
+    # Maps "coop_fl_<l>": this level's bank on this map only. FL_CLIPLAND=0: none
+    if os.environ.get("FL_CLIPLAND", "1") == "1":
+        try:
+            sn_ = [nd for nd in flaudio.aems_graph(abk, 3).values() if nd["id"] == 0x142E and nd["type"] == (4, 0x0B)]
+            sl_ = flaudio.aems_set_slots(abk, sn_[0]) if sn_ else []
+        except Exception as e_:
+            sl_ = []
+            log("clip landing: graph not read (%s)" % e_)
+        lv2_ = flaudio.bnk_live_streams(abk)
+        n_ = 0
+        for fam, off in (("stone", 1), ("wood", 0), ("metal", 3), ("grill", 3), ("dirt", 6), ("grass", 6),
+                         ("foliage", 6), ("mud", 6), ("gravel", 6), ("sand", 6), ("", 1)):
+            st_ = [lv2_[s] for s in sl_[off:off + 3] if s in lv2_]
+            j = 0
+            for st in st_:
+                if st not in done:
+                    dst = os.path.join(tmp, f"imp{st}.wav")
+                    if not flaudio.vgm_decode(vgm, bnk_path, dst, st):
+                        done[st] = None
+                        continue
+                    rel = f"{sdir}imp{st:02d}.wav"
+                    files[rel] = flaudio.wav_mono(dst)
+                    done[st] = rel
+                if not done[st]:
+                    continue
+                j += 1
+                parms_ = flaudio.set_soundparms(sp_[st]) if st in sp_ else f'1.0 0.0 {imp.get("pitch", 0.95)} {imp.get("pitch_rand", 0.12)}'
+                nm_ = "garand_clip_empty_bounce" + ("_" + fam if fam else "")
+                ali.append(f'aliascache {nm_}{j} {done[st]} soundparms {parms_} '
+                           f'{imp.get("min", 720)} {imp.get("max", 2976)} auto loaded maps "coop_fl_{level}"')
+            n_ += j
+        log("clip landing: set 0x142e slots", sl_, "->", n_, "aliases")
     log("impacts:", {f: len(v) for f, v in imp["families"].items()}, "samples", len([v for v in done.values() if v]))
     return skip
 
