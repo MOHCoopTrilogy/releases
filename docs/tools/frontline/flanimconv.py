@@ -616,9 +616,11 @@ MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 141
               # [animgaps-13] the magazine-gun attack moves and turn-fire (MOVEFIRE / TURNFIRE below)
               14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046, 14095,
               # [animgaps-14] the magazine range step's forward run (state 383; its tsv row names the 14144 hold)
-              14079)
+              14079,
+              # [nativeai101] the magazine dive set (MOVEFIRE)
+              14080, 14081, 14082, 14083, 14084)
 # [animgaps-13] the pistol turn-fire (state 521): the pistol in the LEFT hand, as the pistol aim / fire clips
-PISTOL_TURN = (14097,)
+PISTOL_TURN = (14097, 14091)     # [nativeai101] + the crouched pistol turn
 # [animgaps-14] the pistol moves hold the gun in the LEFT hand too (their rows name the w62 hold of the pistol aim / fire
 # family): the same first-frame hand swap as the pistol turn-fire
 PISTOL_MOVES = (2222, 2223, 2224, 2225, 2226, 2227, 2228, 2229, 2230, 2231, 2232, 2233,
@@ -642,7 +644,12 @@ MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025
             # [flgaps 2026-12-01] the pistol group's dive back (b1 545-552, entered from 516 / 553 / 556 through L4e6e:
             # random < 50 / 65, target within 5 m, 2.5 m clear behind): 2234 the dive, [2235 30 % with 1.5 m clear] 2236,
             # 2237 x random 1..3 (its 0xc804 = a shot, state 545's event-125 handler), 2238 back up. All move him back
-            2234, 2235, 2236, 2237, 2238)
+            2234, 2235, 2236, 2237, 2238,
+            # [nativeai101 2026-12-04] the long-gun and magazine dives back (FL FIDELITY AN51; the same shape as the pistol
+            # set, AICOLLISIONTEST now decoded): long gun b1 281-289 (L1f73(5, 80, 281)) 14085 dive, [14086 30 % with
+            # 1.5 m clear] 14087, 14088 prone fire x random 1..3, 14089 back up; magazine 389-396 (L31ef(5, 10, 389))
+            # 14080, [14081] 14082, 14083 x 1..3, 14084
+            14085, 14086, 14087, 14088, 14089, 14080, 14081, 14082, 14083, 14084)
 # [animgaps-13] the turn-fire clips (class 1001, 7 variants each): long gun 14102 (states 245 aim / 248 fire), magazine
 # 14095 (357 / 360), pistol 14097 (518 / 521). Played when GETOBJINFO(17) - the signed angle from his facing to his target
 # (XBE 0x28e8d: atan2 of the target offset minus atan2 of his forward, normalised) - is outside +-0.52 rad. A variant's
@@ -652,7 +659,13 @@ MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025
 TURNFIRE = (14102, 14095, 14097,
             # [flbulk 2026-12-01] the turn before a grenade throw (b1 230 long gun 14103 / 342 magazine 14096 / the pistol
             # chains 14098; outside +-0.35 rad of GETOBJINFO(17); FIDELITY AN7 (a)): the same band tables, no shot
-            14103, 14096, 14098)
+            14103, 14096, 14098,
+            # [nativeai101 2026-12-04] the turns with no shot (FL FIDELITY AN52): crouched long gun / magazine 14090 (b1
+            # 298 / 406, outside +-0.52 rad of GETOBJINFO(17) between crouched shots), crouched pistol 14091 (564 / 568)
+            # and the standing rebolt turn 14099 (251: outside +-0.25 rad of GETOBJINFO(14) during the rebolt 14003).
+            # The variant pick is the class-1001 selector (XBE 0x35340 -> 0x34d10): the first variant whose band
+            # [W3, W4] (24-bit angles) holds the angle from his facing to his turn target - the same band tables
+            14090, 14091, 14099)
 EXTRA_LINES = {}    # level -> {key: script line} for flchar (level.fl_mv_* / fl_tf_*)
 
 
@@ -852,6 +865,24 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
             rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
         fd[aid] = alias
         ex.setdefault("fsm%d" % aid, '\tlevel.fl_fsm_a[%d] = "%s"' % (aid, alias))
+        # [nativeai101 2026-12-04] the MG gunner's aim pitch (FL FIDELITY AN53): his fire / pause clips are 5-variant
+        # aim grids (corners pitch / yaw +-45, the centre 0 / 0). The disc's class-1002 selector (0x356f0) weighs them
+        # by the aim (0x34ea0): at yaw 0 and pitch x (normalised -1..1) the centre gets 1 - |x|, each corner of that
+        # pitch side |x| / 2. MOHAA's turret think does not blend by pitch (it never sets the gun dir), so the converter
+        # writes the half and full steps each way (_u1 / _u2 / _d1 / _d2) and anim/fl_mg.scr picks one by the pitch
+        if aid in FSM_MGAIM and not move and len(a["variants"]) >= 5 and os.environ.get("FL_MGPITCH", "1") == "1":
+            for sfx, frames in _mg_pitch(emt, a, skl, B, bones, aid).items():
+                pa = alias + sfx
+                pp = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, pa)
+                if pp not in files:
+                    order = [b_[0] for b_ in bones]
+                    chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
+                    files[pp] = mohskel.write_skc(emt.clip_info(ci)["frame_time"] / flanim.TICKS_PER_SECOND, chans, frames)
+                if cmds:
+                    rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (pa, label, pa, "\n".join(cmds)))
+                else:
+                    rows.append("%s\t\tanim/%s/%s.skc" % (pa, label, pa))
+            ex.setdefault("fsmap%d" % aid, '\tlevel.fl_fsm_ap[%d] = 1' % aid)
         # [flgroups 2026-12-01] every FSM clip's length (the MG crew driver waits on it; the gunner's burst range)
         ex.setdefault("fsmt%d" % aid, '\tlevel.fl_fsm_t[%d] = %.3f' % (aid, info["secs"]))
         if aid in FSM_SHOTS:     # [flmg99] the shot marks (anim/fl_mg.scr::marks)
@@ -987,6 +1018,30 @@ FSM_DONE = {}       # level -> {id: alias}
 FSM_MG = ("1_3", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2971, 2972))
 # the fire clips whose 0xc804 marks fire the gun (level.fl_fsm_sh[id][k], seconds; coop_flmgshot)
 FSM_SHOTS = (784, 2967)
+FSM_MGAIM = (784, 826, 2966, 2967)    # [nativeai101] the gunner's aim grids written with pitch steps (FL AN53)
+
+
+def _mg_pitch(emt, a, skl, B, bones, aid):
+    """[nativeai101] {'_u1', '_u2', '_d1', '_d2': frames} of one 5-variant MG aim grid: x = +-0.5 / +-1 by 0x34ea0's
+    weights (centre 1 - |x|, the two corners of that pitch side |x| / 2 each)"""
+    byp = {}
+    for ci, _w, prm in a["variants"]:
+        W = struct.unpack_from("<9i", emt.d, prm + 4) if prm else (0,) * 9
+        byp[(W[1], W[2])] = ci
+    if (0, 0) not in byp:
+        return {}
+    fr = {k: convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)[1] for k, ci in byp.items()}
+    n = min(len(f) for f in fr.values())
+    c = fr[(0, 0)][:n]
+    out = {}
+    for sfx, p in (("_u", 45), ("_d", -45)):
+        two = [fr[k][:n] for k in fr if k[0] == p]
+        if len(two) != 2:
+            continue
+        full = _blend2(two[0], two[1])
+        out[sfx + "2"] = full
+        out[sfx + "1"] = _blend2(c, full)
+    return out
 
 
 def _fsm_ids(level, classes):
