@@ -416,6 +416,25 @@ def hit_pose_ok(emt, prm):
     return not (W[5] and not (W[5] & 0x40))
 
 
+# [flanim100 2026-12-04] the pose states the port now tells the hit draw (anim/fl_death.scr::choose, self.fl_dpose;
+# FL FIDELITY AN47): 19 the range steps 14004 / 14005 (b1 275-280), 21 the pistol dive's shot 2237 (551), 22 / 23
+# the side steps 14026 / 14021 (262 / 255), 26 / 27 the
+# corner cover cycles (92 / 182, 121 / 192), 59 / 60 low cover (205 attacking / 150 alert), 29 the 1_3 balcony man
+# aiming (b1 1086), 47-52 the 1_3 workers at work (Supervisor 47, WallPanel 48, Hammer 49 / 50, ScrewDriver 51 / 52).
+# An 8300 variant drawn in one of them (and taken by a bullet) is converted too; 29 and 47-52 on 1_3 only (no balcony
+# man or worker on 1_1: never drawn there). FL_HITPORT=0: none
+PORT_HIT_POSES = (19, 21, 22, 23, 26, 27, 59, 60)
+PORT_HIT_POSES_LEVEL = {"1_3": (29, 47, 48, 49, 50, 51, 52)}
+
+
+def hit_port_ok(emt, prm, level=None):
+    W = struct.unpack_from("<9I", emt.d, prm + 4)
+    mask = W[2] | (W[3] << 32)
+    if not any(mask >> n & 1 for n in PORT_HIT_POSES + PORT_HIT_POSES_LEVEL.get(level, ())):
+        return False
+    return not (W[5] and not (W[5] & 0x40))
+
+
 def death_params(emt, prm):
     W = struct.unpack_from("<9I", emt.d, prm + 4)
     return W[0], W[2], W[3], W[4], W[5], W[8]
@@ -910,8 +929,8 @@ FSM = {
             840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 854,
             855, 856, 857, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870,
             871, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2972,)),
-    "SoldierA_Roamer": ('1_1 1_3', (862, 864, 866, 14113, 14114, 14115, 14116, 14117, 14118, 14119, 14120, 14121, 14122, 14130,
-            14131, 14134, 14135, 14146, 14147,)),
+    "SoldierA_Roamer": ('1_1 1_3', (862, 864, 866, 2216, 2219, 14000, 14113, 14114, 14115, 14116, 14117, 14118, 14119, 14120,
+            14121, 14122, 14129, 14130, 14131, 14134, 14135, 14137, 14138, 14140, 14144, 14146, 14147,)),
     "SoldierB_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
             1921, 1922, 1923, 1924, 1925, 14328, 14329, 14330, 14331, 14332, 14333, 14334, 14335, 14336,
             14337, 14338, 14339, 14340, 14341, 14342, 14343,)),
@@ -1143,8 +1162,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 # [flanvil 2026-12-02] ON by default: the exe's cache is 16384 since v1.10.96 (engine bc74999d, bug-12021);
                 # FL_HITPOSE=0 = off (FIDELITY AN33)
                 hp_ = os.environ.get("FL_HITPOSE", "1") == "1" and hit_pose_ok(emt, prm)
+                hq_ = os.environ.get("FL_HITPORT", "1") == "1" and hit_port_ok(emt, prm, level)     # [flanim100] AN47
                 if kind == 1 and not hit_ok(emt, ci, prm) and not (ae_[0] and os.environ.get("FL_FSM", "1") == "1") \
-                        and not hp_:
+                        and not hp_ and not hq_:
                     continue
                 alias = ("fl_h%d" if kind else "fl_d%d") % ci
                 path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
