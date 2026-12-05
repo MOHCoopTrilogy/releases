@@ -254,6 +254,10 @@ MMG_SIDE = -8.6 / 0.52
 MMG_SIDE_POLE = -2.3 / 0.52
 MMG_CROUCH = 0x327c561f      # NONCOVER_CROUCH_IDLE aim loop (graph 9930d76b): the crouched gunner at a low gun
 MMG_ONE = {"enter": "58f52873", "exit": "647c2159", "death": "7a12045e", "death_explosion": "573a6031"}
+# [ea100 2026-12-04] the tower gunner's own death (MMGTower.aso ae13bfa3, DEATH_REACT and DEATH_REACT_EXPLOSION both
+# play 8c579fcd): the MMG points whose definition is MountedMachineGun_MG42Tower.xdd (level.ea_mg_tower, the church
+# loft and both railgun decks). FIDELITY C135. EA_MMGTOWER=0 = not written
+MMG_TOWER_DEATH = "8c579fcd"
 # ambient / scripted scenes, by the rig the level's ICS points name (level.ea_ps_rig / ea_sc_rig): the clips of that
 # rig's state graph that have length (single-frame state poses left out), longest first. Alias ea_ics_<rig>_<n>.
 # Each clip's root is the rig point on the floor, facing the point's yaw: the clip already carries the original's own
@@ -566,6 +570,53 @@ COVER_FIXFIRE = {  # what: (family, [SMG sequence], rifle clip)
     "crouch_leftfire": ("cv3", ["436eb50c", "2a95e291"], "0b7db032"),
     "crouch_rightfire": ("cv3", ["a1276a72", "014332d1"], "baf78a43"),
 }
+# [ea100 2026-12-04] the fixed-fire graph 9930d76b's AIM POSES (FIDELITY C133): what the eawire99 round left open - the
+# switches between aim poses and the single-shot fire clips. Every pose clip was put in its pose by the descriptor match
+# of H:/hzm_work/ea100/tools/poses*.py (hands + head over the pelvis, first / last frame; each transition's ends 0.1-3.6u
+# from the hold it names, the next pose 20-90u away):
+#   stand aim A / C / D / E (NONCOVER-STAND-FIRE-START: ChooseNewAimPose = A, or Random(A, C, D, E); the SMG always A),
+#   stand alert "sal" (the NONCOVER-STAND-IDLE second set: ChooseNewAimPose's other operand - the gun lowered),
+#   crouch aim cA / cB and crouch alert "cal", injured stand iA / iB / iC (CheckHealthState operand 2).
+# Stand aim B is crouch aim A (aimB-from-aimA = noncover_crouch_aim_A_from_stand_aim_A, the same clip 6bcaf061); aim F
+# is not reachable from any fire / idle state (only its two transitions) and is not written.
+# FS_HOLD: the pose's 0.02 s hold (the FIRE-START operand), FS_SHOT: NONCOVER(-STAND / _CROUCH)-FIRE-SINGLESHOT =
+# CheckHealthState() -> GetWeaponType(): SMG a SEQUENCE (the burst, then the follow-through; shots COVER_SHOTS), rifle
+# ChooseSameAimPose() = the shot of the pose he holds. FS_MOVE: the graph's transition states between two poses.
+FS_ON = os.environ.get("EA_FIXSHOT", "1") == "1"
+FS_HOLD = {"A": "23dbdf72", "C": "6e137e79", "D": "73164ec1", "E": "b84a9d64", "iA": "edd9e281", "iB": "e98e9ba1",
+           "iC": "22d24804", "cA": "3099e478", "cB": "b60d96d6"}
+FS_SHOT = {"rifle": {"A": ["90ffeed9"], "C": ["5a319855"], "D": ["bb753ec6"], "E": ["de120580"], "iA": ["da33831d"],
+                     "iB": ["8092f116"], "iC": ["e5f5ca50"], "cA": ["4934ed6b"], "cB": ["e69da0a1"]},
+           "smg": {"A": ["eb6b1fcb", "3363db31"], "iA": ["b9c904d1", "cc5a3254"], "cA": ["429c558a", "6d177064"]}}
+FS_MOVE = {("A", "C"): "043c526e", ("A", "D"): "9a58c7cd", ("A", "E"): "ed5ff75b", ("C", "A"): "a817343f",
+           ("D", "A"): "a2d23d26", ("E", "A"): "6e783db8", ("A", "sal"): "50ae9063", ("sal", "A"): "a52aa706",
+           ("A", "cA"): "6bcaf061", ("cA", "A"): "3ece631b", ("cA", "cB"): "2d4fc9ad", ("cB", "cA"): "3ac99ff4",
+           ("cA", "cal"): "1f1936f4", ("cal", "cA"): "e8ab872b", ("sal", "cal"): "9315b559", ("cal", "sal"): "885182ff",
+           ("A", "iA"): "c5ef0cd1", ("iA", "A"): "2b8985c8", ("iA", "iB"): "f3b8efb8", ("iA", "iC"): "84bfdf2e",
+           ("iB", "iA"): "e43eb9e1", ("iC", "iA"): "2894b97f", ("cA", "iA"): "63e0eb14", ("iA", "cA"): "73396462"}
+FS_NEXT = {}        # filled by build(): level -> {"from|to": next pose} (shortest route over FS_MOVE), for the map data
+FS_LEN = {}         # filled by build(): level -> {alias: seconds} of the transitions and shots
+# [ea100] the cover point's GRENADE THROWS (cover graph 6c9b378b): <side>-THROW-START (the pull, ending at the wrist's
+# speed peak) then <side>-THROW-RELEASE (the grenade leaves at its frame 1, as the open-ground release 797b12c5 has it:
+# STATIC_EVENTS). The left-side throws are made with the LEFT hand (left wrist 17.7-19.7 m/s at the end of the start,
+# the right 0.3-2.7), the over / right ones with the right. Written as one clip (the pull's last frame dropped); events: the gun to the off
+# hand at start frame 3 (stock grenade_pullout) for a right-hand throw, fire_grenade on release frame 1, the gun back on
+# the last frame (stock grenade_weapon_rearm). Aliases ea_cvt_<what>; played by anim/ea_cover.scr::trythrow for a disc
+# soldier at a cover point when the engine's own toss test (calcgrenadetoss) says a throw reaches his enemy
+CVT = {"crouch_over": ("0c842ad5", "8fee4705", "R"), "crouch_left": ("54e77d29", "475b68c7", "L"),
+       "crouch_right": ("b53f8488", "3b8380f2", "R"), "stand_left": ("ed3f75ef", "2bc79c37", "L"),
+       "stand_right": ("fea19a74", "ace9780f", "R")}
+# [ea100] the cover aims' FIRE-START: ChooseFireAnim() = the 0.02 s pose, or Random(that pose, a 0.83 s settle on it).
+# The settles of the stand / crouch corners stand in the same pose (descriptor 0.0-0.1u, same heading) and join COVER_RAND
+# below; the crouch OVER pair stays out (f1f20d6b faces 111u / 90 deg off its settle: the animgaps-2 note above)
+COVER_RAND_EA100 = {
+    "stand_left": ("cv", ["cdf5cd51", "4141f9d4"], True),
+    "stand_right": ("cv", ["f4fb9515", "e69180a0"], True),
+    "crouch_left": ("cv3", ["cc874b1d", "5a1e2804"], True),
+    "crouch_right": ("cv3", ["f5891359", "fdce5170"], True),
+}
+if os.environ.get("EA_CVFS", "1") == "1":
+    COVER_RAND.update(COVER_RAND_EA100)
 COVER3_HIDE = {"crouch": "87d7bf5f", "stand": "dfc09831"}   # the hide pose an exit is turned to start in
 COVER3_MOVE = {}    # level -> {what: (travel units, seconds)} of the enter / exit clips, for the map data script
 
@@ -1180,6 +1231,8 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                     put("%s%s_%s" % (pre, state, tag), h, loop, gun_yaw(bank, skel, bones, h))
         for nm, hx in MMG_ONE.items():
             put(pre + nm, int(hx, 16), False, centre)
+        if os.environ.get("EA_MMGTOWER", "1") == "1":
+            put(pre + "death_tower", int(MMG_TOWER_DEATH, 16), False, centre)
     # ea_mmgc_idle (the original's crouched aim pose) - written but NOT the original's MG crouch: the emulator's
     # crouched gunner at the church's nest 1 is the standing grid's aim-UP cells (z111/z113: the gunner drops the grip
     # to raise the muzzle; grid Y = pitch/40 with EA's sign, positive = up). Kept for a gun that truly sits too low.
@@ -1483,6 +1536,107 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             rowclip[len(rows) - 1] = h
         log("eaanimconv: fixed-fire idle steps %d (+ _up / _down at %+.0f deg), reactions %d, stand reloads %d" % (
             nfi, FI_PITCH, len([k for k in files if "/anim/frx_" in k]), len([k for k in files if "/anim/srl_" in k])))
+    # [ea100 2026-12-04] the open-ground aim poses, their switches and the single shots (FS_*; FIDELITY C133) and the
+    # cover throws (CVT; C134). EA_FIXSHOT=0 / EA_CVT=0: none
+    FS_NEXT.pop(level, None)
+    FS_LEN.pop(level, None)
+    if FS_ON:
+        def _frames(hxs):
+            out = []
+            for n, hx in enumerate(hxs):
+                _, frs = convert_clip(bank, bank.clip(int(hx, 16)), skel, bones)
+                if n < len(hxs) - 1 and len(frs) > 1:
+                    frs = frs[:-1]
+                out.extend(frs)
+            return out
+
+        def _skc(frs):
+            order = [b[0] for b in bones]
+            chans = sorted(frs[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
+            return mohskel.write_skc(1.0 / 30.0, chans, frs)
+
+        def _triple(alias, fn, frs, blk="", loop=False, rc=None):
+            for sfx, sg in (("", 0.0), ("_up", 1.0), ("_down", -1.0)):
+                skc = _skc(frs) if sg == 0.0 else pitch_frames(frs, bones, sg * FI_PITCH)
+                if loop:
+                    skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+                files["models/human/ea_%s/anim/%s%s.skc" % (level, fn, sfx)] = skc
+                rows.append("%s%s\t\tanim/%s%s.skc%s" % (alias, sfx, fn, sfx, blk if sg == 0.0 else ""))
+                if sg == 0.0 and rc is not None:
+                    rowclip[len(rows) - 1] = rc
+        fl = FS_LEN.setdefault(level, {})
+        poses = set()
+        for pose, hx in FS_HOLD.items():
+            if int(hx, 16) in bank.clips:
+                _triple("ea_fh_%s" % pose, "fh_%s" % hx, _frames([hx]), loop=True)
+                poses.add(pose)
+        nshot = 0
+        for kind, tab in FS_SHOT.items():
+            for pose, hxs in tab.items():
+                if pose not in poses or any(int(h, 16) not in bank.clips for h in hxs):
+                    continue
+                frs = _frames(hxs)
+                for grp in (("rifle",) if kind == "rifle" else ("mp40", "thompson")):
+                    shots = (0,) if kind == "rifle" else COVER_SHOTS[grp]
+                    blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d fire\n" % fr for fr in shots) + "\t\t}\n\t}"
+                    _triple("ea_fs_%s_%s" % (grp, pose), "fs_%s_%s" % (grp if kind == "smg" else "rifle", "_".join(hxs)),
+                            frs, blk=blk)
+                    fl["ea_fs_%s_%s" % (grp, pose)] = round(sum(bank.clip(int(h, 16))["duration"] for h in hxs), 2)
+                    nshot += 1
+        edges = {}
+        for (a, b), hx in FS_MOVE.items():
+            if a in poses | {"sal", "cal"} and b in poses | {"sal", "cal"} and int(hx, 16) in bank.clips:
+                _triple("ea_fpt_%s_%s" % (a, b), "fpt_%s" % hx, _frames([hx]), rc=int(hx, 16))
+                fl["ea_fpt_%s_%s" % (a, b)] = round(bank.clip(int(hx, 16))["duration"], 2)
+                edges.setdefault(a, []).append(b)
+        nxt = FS_NEXT.setdefault(level, {})
+        nodes = sorted(set(edges) | {b for v in edges.values() for b in v})
+        for src in nodes:                       # breadth first: the first hop of the shortest route to every pose
+            first, q = {src: None}, [src]
+            while q:
+                u = q.pop(0)
+                for v in sorted(edges.get(u, ())):
+                    if v not in first:
+                        first[v] = v if u == src else first[u]
+                        q.append(v)
+            for dst, hop in first.items():
+                if dst != src:
+                    nxt["%s|%s" % (src, dst)] = hop
+        log("eaanimconv: fixed-fire aim poses %d, shots %d, pose switches %d (routes %d)" % (
+            len(poses), nshot, sum(len(v) for v in edges.values()), len(nxt)))
+    if os.environ.get("EA_CVT", "1") == "1":
+        st0 = None
+        if stock is not None:
+            st0 = _stock_alias(stock, "grenade_pullout")
+        ncvt = 0
+        for what, (hs, hr, hand) in CVT.items():
+            if int(hs, 16) not in bank.clips or int(hr, 16) not in bank.clips:
+                continue
+            fn = "cvt_%s" % what
+            # the pull and the release as one clip with the pelvis travel kept in the pelvis (no root motion: the release
+            # leans him 13-38u out over / round the cover and the next cover pose takes him back; he never leaves his spot)
+            _, fa = convert_clip(bank, bank.clip(int(hs, 16)), skel, bones)
+            _, fb = convert_clip(bank, bank.clip(int(hr, 16)), skel, bones)
+            frs = fa[:-1] + fb
+            starts = [0, len(fa) - 1]
+            order = [b[0] for b in bones]
+            chans = sorted(frs[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
+            skc = mohskel.write_skc(1.0 / 30.0, chans, frs)
+            files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+            nf = _stock_frames(skc)
+            ev = []
+            if hand == "R":
+                ev.append("\t\t\t3\tweaponcommand mainhand attachtohand offhand\n")
+            ev.append("\t\t\t%d\tfire_grenade\n" % (starts[1] + 1))
+            ev.append("\t\t\t%d\tweaponcommand mainhand attachtohand mainhand\n" % max(starts[1] + 2, nf - 1))
+            blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join(ev) + "\t\t}\n\t}"
+            rows.append("ea_cvt_%s\t\tanim/%s.skc%s" % (what, fn, blk))
+            rowclip[len(rows) - 1] = int(hr, 16)
+            FS_LEN.setdefault(level, {})["ea_cvt_%s" % what] = round(
+                bank.clip(int(hs, 16))["duration"] + bank.clip(int(hr, 16))["duration"], 2)
+            FS_LEN[level]["ea_cvt_%s@rel" % what] = round((starts[1] + 1) / 30.0, 2)
+            ncvt += 1
+        log("eaanimconv: cover grenade throws %d" % ncvt)
     # [eaanim 2026-12-02] the cover point's own hit and death reactions (eagraph.cover_reactions: CoverPoint.aso
     # HIT_REACT / DEATH_REACT by the man's core pose, then by hit location / the rig's open side). Aliases, named with
     # the graph's own pose names: ea_cvr_<pose>_hit<a|b|c> (playCorrectCoverBodyReact operand: a = head / neck, b =

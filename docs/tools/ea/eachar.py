@@ -917,6 +917,12 @@ def build(stream, level, mohaa_base, files, lines, log=print):
             # [eaanim r3] and every open-ground death's (ea_death_pick: the clear-path pick, FIDELITY C118)
             for _a, ((_ex, _ey), (_mx, _my)) in sorted(list(eaanimconv.CVR_TRAVEL.items()) + list(eaanimconv.DEATH_TRAVEL.items())):
                 lines.append('\tlevel.ea_cvrd["%s"] = ( %.1f %.1f 0 )\n\tlevel.ea_cvrm["%s"] = ( %.1f %.1f 0 )' % (_a, _ex, _ey, _a, _mx, _my))
+            # [ea100 2026-12-04] the fixed-fire aim poses' routes (anim/ea_fire.scr: level.ea_fsn["<from>|<to>"] = the next
+            # pose) and the lengths of the pose switches, shots and cover throws (level.ea_fsl[alias])
+            for _w, _n in sorted(eaanimconv.FS_NEXT.get(level, {}).items()):
+                lines.append('	level.ea_fsn["%s"] = "%s"' % (_w, _n))
+            for _w, _t in sorted(eaanimconv.FS_LEN.get(level, {}).items()):
+                lines.append('	level.ea_fsl["%s"] = %.2f' % (_w, _t))
             for _w, _hx in sorted(eaanimconv.TURNS_INJ.items()):
                 if int(_hx, 16) in eaanimconv.LAST_BANK_CLIPS:
                     lines.append('\tlevel.ea_turnit["%s"] = %.3f' % (_w, eaanimconv.LAST_BANK_CLIPS[int(_hx, 16)]))
