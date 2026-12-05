@@ -796,6 +796,9 @@ def build(db, X, spot, ground, text, lines, log=print):
         g = r.group()
         L(f"\tlevel.ea_pu_pos[{n}] = {P(q)}")
         L(f'\tlevel.ea_pu_item[{n}] = "{it}"')
+        if base(r.s(15)).lower() == "medkit":
+            # [sndhooks101] the medkit apart from the revive kit (both are health boxes here): its own pick-up sound
+            L(f'\tlevel.ea_pu_kind[{n}] = "medkit"')
         L(f"\tlevel.ea_pu_grp[{n}] = {gid(g) if g else chr(34) * 2}")
         # [0.7.50, AUDIT gap 16] the difficulty flags Green / Veteran / Elite / Hero (w21-24, schema names) as a bit mask
         # (1 2 4 8), and Ammo (w25: 71 PPSh rounds, 15 Gewehr, 2 rockets, 1 stick grenade, 1 kit). 1_11: 11 of the 12
