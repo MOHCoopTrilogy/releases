@@ -1083,22 +1083,34 @@ def _footsteps(disc, L, level, files, ali, tmp, d, vgm, sp, log):
         skip += [f"snd_step_{fam}", f"snd_landing_{fam}"]
         counts[fam] = (cls_, len(rels))
     kit = [r for r in (rel_of(s_, "kit") for s_ in ss.get("kit", []) if s_ in live) if r]
-    # [animgaps-13 2026-12-01] the AI's kit rattle (FIDELITY AN7 d): a clip's 0xca13 = movement action 18 (0xca01 + 0x12);
-    # in this module's graph table 0x765 gives action 18 the index 10 and node 0x7b3 adds random 0..2, into the
-    # surface-independent set 0x6ff (17 slots, the body / kit set; 1_1 slots 118-120, 1_3 147-149); pitch 1.0 +-200/4096
-    # (0x792). flanimconv writes a client 'sound fl<l>_aikit' at every 0xca13 frame of the converted clips
+    # [sndwire100 2026-12-04, bug-12107] the AI clips' body / big-set movement sounds (FIDELITY AN7 d corrected, S40):
+    # flanimconv sends action = op + arg - 0xca01 (flaudio.mov_action) and writes 'sound fl<l>_mv<KK>' for the actions
+    # with live samples (flaudio.mov_actions, filled by flchar); here every key a converted clip carries
+    # (flanimconv.MOV_USED) becomes fl<l>_mv<KK><j>, one per live slot (MOHAA's random pick takes every alias that
+    # starts with the played name; KK is always two digits). The body set 0x6ff: the old kit rattle (actions 16..18,
+    # slots 118-120 / 147-149) plus 0..2 and 10..15; its pitch is the sender's argument (not read: 1.0 +-200/4096, the
+    # 0x792 jitter AN7 used), volume = the set's own graph range; the big set 0x1c74: its own pitch / volume nodes
+    # (flaudio.aems_set_params). The 0xca13 frames (actions 19 / 20, empty slots 121-123 / 150-152) stay silent
     try:
+        import flanimconv
+        used_ = flanimconv.MOV_USED.get(level) or {}
         g_ = flaudio.aems_graph(abk, 4)
-        byid_ = {nd_["id"]: nd_ for nd_ in g_.values()}
-        set_ = flaudio.aems_set_slots(abk, byid_[0x6ff])
-        base_ = flaudio.aems_table(abk, byid_[0x765]).get(18)
-        lo_, hi_ = byid_[0x7b3]["inl"][:2]
-        rels_ = [rel_of(set_[i_], "aikit") for i_ in range(base_ + lo_, base_ + hi_ + 1) if i_ < len(set_) and set_[i_] in live]
-        for j_, r_ in enumerate([r_ for r_ in rels_ if r_], 1):
-            ali.append(f"alias fl{level.replace('_', '')}_aikit{j_} {r_} soundparms 0.6 0.2 0.95 0.1 160 1500 auto loaded {tok}")
-        counts["aikit"] = (0x6ff, len([r_ for r_ in rels_ if r_]))
+        kid_ = {nd_["id"]: k_ for k_, nd_ in g_.items()}
+        par_ = flaudio.aems_set_params(abk, 4)
+        nmv_ = 0
+        for key_, m_ in sorted(used_.items()):
+            pr_ = par_.get(kid_.get(0x6ff if m_["set"] == "body" else 0x1c74)) or {}
+            vl_ = pr_.get("vol") or (1.0, 1.0)
+            pt_ = pr_.get("pitch") or (0.95, 1.05)
+            rels_ = [r_ for r_ in (rel_of(s_, "mv") for s_ in m_["slots"] if s_ in live) if r_]
+            for j_, r_ in enumerate(rels_, 1):
+                ali.append("alias fl%s_mv%02d%d %s soundparms %.2f %.2f %.3f %.3f 160 1500 auto loaded %s" % (
+                    level.replace("_", ""), key_, j_, r_, vl_[0], vl_[1] - vl_[0], pt_[0], pt_[1] - pt_[0], tok))
+                nmv_ += 1
+        counts["mv"] = {k_: m_["slots"] for k_, m_ in sorted(used_.items())}
+        log("footsteps: AI body / big movement sounds", counts["mv"], "aliases", nmv_)
     except Exception as e_:
-        log("footsteps: AI kit rattle not read (%s)" % e_)
+        log("footsteps: AI movement sounds not read (%s)" % e_)
     for j, r in enumerate(kit, 1):
         ali.append(f"alias snd_step_equipment{j} {r} soundparms 0.4 0.3 1.0 0.0 130 1600 body loaded {tok}")
     if kit:
@@ -1941,6 +1953,18 @@ AI_GUNS["1_3"]["guns"]["mp40"].update({"body": [5], "tail": [22, 12, 12]})
 # carry ammo type 27 (codedecode fl_weapbul_1_1.txt) -> BNK slot 26 -> 13GunBnk stream 8 (0.912 s; the same PCM as
 # 11GunBnk slot 26, stream 10 - the slot rule above). Replaces the stock turret's mg42_gun_snd_fire in that tik only
 AI_GUNS["1_3"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [8]}
+# [sndwire100 2026-12-04, fltrace99 x/r3_nest, FIDELITY S41] 1_1's nest fire = weapon sound 27 -> 11GunBnk slot 26 =
+# stream 10 (traced: 300 sends in 80 s at the nest, MountedMachineGun 283 + ProjectileGenerator rec 471). Written into
+# the DISC turret copy (fl_1_1_mg42.tik) only: Sealed Orders' nests run the STOCK HD MG42 (user choice B, v1.10.86 -
+# coop_fl_1_1.scr never spawns the disc copy); the stock nest gets the same shot through the "nest" copy below
+AI_GUNS["1_1"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [10]}
+# [sndwire100 2026-12-04, FIDELITY S46; user: "Sure it can replace as long as it's synced."] the same disc shot on the
+# STOCK HD nest gun coop_fl_1_1.scr fl_mgs spawns: a copy of this install's mg42_gun.tik (+ its _viewmodel.tik, which
+# TurretGun::P_CreateViewModel finds by name when a player mounts it) whose fire anim's per-round stopaliaschannel +
+# sound lines name the disc shot instead of mg42_gun_snd_fire - one cut of the single shot per round, as the stock
+# gun does, so no loop and no second (HD) fire sound. -> level.fl_nest_tik. FL_NESTSND=0: the stock nest sound
+AI_GUNS["1_1"]["nest"] = {"tik": "models/statweapons/mg42_gun.tik", "alias": "mg42_gun_snd_fire", "body": [10],
+                          "name": "coop_fl11_mg42nest"}
 
 
 # [standins r7 2026-11-29] the AI copies flash with the level's own muzzleNPC.msh (flprops.muzzle_npc). Every live tagspawn
@@ -2187,6 +2211,37 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
             for k, rel in enumerate(body, 1):
                 ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
         log("ai guns: mounted MG42", rel_t, "fire lines", nsub, "body", tg["body"], "decoded", len(body))
+    ng = spec.get("nest")
+    if ng and os.environ.get("FL_NESTSND", "1") != "0":
+        body = [r for r in (sample(st) for st in ng["body"]) if r]
+        fire = f"{pre}_mg42_fire"
+        made = []
+        for src, suf in ((ng["tik"], ""), (ng["tik"][:-4] + "_viewmodel.tik", "_viewmodel")):
+            tik = eaprops.effective_file(mohaa_base, src)
+            if not tik or not body:
+                log("ai guns: nest", src, "in install" if tik else "not in this install", "disc shot decoded", len(body))
+                made = []
+                break
+            t = tik.decode("latin-1").replace("\r\n", "\n")
+            t, nsub = _re.subn(r"(?im)^([ \t]*entry[ \t]+(?:stopaliaschannel|sound)[ \t]+)" + _re.escape(ng["alias"]) +
+                               r"[ \t]*$", lambda m: m.group(1) + fire, t)
+            if not nsub:
+                log("ai guns: nest", src, "has no", ng["alias"], "line; the nest keeps the stock fire")
+                made = []
+                break
+            hd, nl_, rest = t.partition("\n")
+            t = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: a copy of " + src + " (this install's "
+                 "own) whose per-round fire sound is the disc's MG42 shot (FIDELITY S46)\n" + rest)
+            made.append((f"models/statweapons/{ng['name']}{suf}.tik", t, nsub))
+        for rel, t, nsub in made:
+            files[rel] = t.encode("latin-1")
+            log("ai guns: nest MG42", rel, "fire lines", nsub, "body", ng["body"])
+        if made:
+            lines.append(f'\tlevel.fl_nest_tik = "{made[0][0]}"')
+            have = {a.split()[1] for a in ali}
+            for k, rel in enumerate(body, 1):
+                if f"{fire}{k}" not in have:
+                    ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
     return ali
 
 def _actor_ai(e, side, n):

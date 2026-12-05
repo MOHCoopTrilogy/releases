@@ -76,7 +76,14 @@ NPC_FIRE = [("ea_npcfire_mp40", ["WpnFire_NPC_MP40"], "mix", "mp40_snd_fire"),
             ("ea_npcfire_gewehr", ["WpnFire_NPC_Gewehr"], "mix", "gewehr43_snd_fire"),
             # [sndround8c-2] the Panzer IV's cannon (crc 97bcc1f3): the level's own cannon tik (eaprops) names it in place
             # of the stock tank_snd_fire, its 'fire' animation's sound and stopaliaschannel (EA_NPC_FIRE=0 = stock)
-            ("ea_npcfire_panzer", ["WpnFire_NPC_Veh_Panzer_IV_Cannon"], "mix", "tank_snd_fire")]
+            ("ea_npcfire_panzer", ["WpnFire_NPC_Veh_Panzer_IV_Cannon"], "mix", "tank_snd_fire"),
+            # [sndwire100 2026-12-04, eatrace99 SCR.ABK:82 = crc 1532eae4 WpnFire_NPC_MG42_LP, CRC32-named; FIDELITY C136]
+            # the disc MG42 (eaprops: ea_<l>_mg42.tik / _pole.tik, the DISC gun on the stock turret code) plays the
+            # original's NPC MG42 fire loop. MOHAA's turret restarts its fire alias on every shot (stopaliaschannel +
+            # sound, 0.05 s), so the loop is baked like the other AI guns and restarted per round; the release tail
+            # (_END), the 2nd voice (_B_LP) and the player's own PC_MG42_LP have no per-turret hook and stay unwired.
+            # Stock nests elsewhere keep mg42_gun_snd_fire: only these two tiks are retargeted (NPC_FIRE_TIKS)
+            ("ea_npcfire_mg42", ["WpnFire_NPC_MG42_LP"], "mix", "mg42_gun_snd_fire")]
 # [easpeech 2026-12-02, decode gap 2] the player's pick-up sounds, played by DEFAULT.XBE's pick-up handler (0x1188xx-
 # 0x1196xx) and its player sound event switch 0x117220 by alias CRC (no name recovered; "#crc" = the event id):
 #   66d59ce7 (event 16): health taken - 0x11901f adds the canteen's health, plays it and shows Canteen_Used
@@ -91,7 +98,16 @@ PICKUP_HEALTH = ("med_canteen", ["#66d59ce7"], "pool")
 PICKUP_AMMO_EV = "#78d1df3d"
 PICKUP_AMMO_RX = r"(?:[a-z0-9]+_)?snd_pickup(?:_ammo)?"
 # the tiks that fire an NPC_FIRE pool besides the AI gun copies: (path template, stem) - every token of the stock alias
-NPC_FIRE_TIKS = [("models/vehicles/ea_%s_panzer_cannon.tik", "ea_npcfire_panzer")]
+# [sndwire100 2026-12-04, eatrace99 SCR.ABK:355 / :353 = crc e42fbc42 Objective_Added / e15c0226 Objective_Completed,
+# CRC32-named; FIDELITY C137] the original's objective chimes, as their own 2D pools; the converter marks the level
+# (level.coop_discObjSnd = 1 in maps/coop_ea_<l>_data.scr) and the mod's objective hooks (coop_mod/flmusic.scr
+# fl_sting_obj / fl_sting_newobj) play them in place of the mod's Frontline stings, whose aliases are not declared on
+# coop_ea maps (silent until now). EA_OBJ_SFX=0 = none
+OBJ_SFX = [("coop_discobj_added", ["Objective_Added"], "pool"), ("coop_discobj_done", ["Objective_Completed"], "pool")]
+LOCAL_STEMS = {t[0] for t in OBJ_SFX}
+NPC_FIRE_TIKS = [("models/vehicles/ea_%s_panzer_cannon.tik", "ea_npcfire_panzer"),
+                 ("models/statweapons/ea_%s_mg42.tik", "ea_npcfire_mg42"),          # [sndwire100] the disc MG42
+                 ("models/statweapons/ea_%s_mg42_pole.tik", "ea_npcfire_mg42")]
 PARMS_FROM = {t[0]: t[3] for t in NPC_FIRE}
 FAR = {}           # [eagunbass] NPC fire stems build() split: {stem: the far pool's channel}; npc_fire_retarget adds its line
 NVAR = {"step": 8, "mix": 6}
@@ -328,7 +344,8 @@ def build(L, level, vgm, files, bridge, log=print):
                 r"(?im)^\s*(?:alias|aliascache)\s+(" + PICKUP_AMMO_RX + r")\s", bridge or "")})
             _stems = sorted(set(_stems) | {"coop_snd_pickup_ammo"})   # the mod engine's fallback for an ammo take
             _pick += [(st_, [PICKUP_AMMO_EV], "pool") for st_ in _stems]
-        for stem, cands, kind in TARGETS + _npc + _pick:
+        _obj = [] if os.environ.get("EA_OBJ_SFX", "1") == "0" else OBJ_SFX    # [sndwire100]
+        for stem, cands, kind in TARGETS + _npc + _pick + _obj:
             name = next((c for c in cands if crc(c) in ev), None)
             if not name:
                 log("eadiscsfx: no disc event for", stem, cands)
@@ -341,6 +358,8 @@ def build(L, level, vgm, files, bridge, log=print):
                 first = min((ly[0] for ly in sets[sorted(sets)[0]].values()),   # Panzer's 1.68 chorus copy is not it)
                             key=lambda r: abs((r["pmin"] + r["pmax"]) / 8192.0 - 1.0))
             vol, vrnd, chan = _stock_parms(bridge, PARMS_FROM.get(stem, stem))
+            if stem in LOCAL_STEMS:      # [sndwire100] a HUD chime: full level, the player's own local channel
+                vol, vrnd, chan = 1.0, 0.0, "local"
             pm = (first["pmin"] + first["pmax"]) / 2.0 / 4096.0
             spread = (first["pmax"] - first["pmin"]) / 4096.0 / max(pm, 1e-3)
             mind = max(16, int(first["fstart"] * 48))
@@ -454,6 +473,11 @@ def build(L, level, vgm, files, bridge, log=print):
     if lines:
         files[f"ubersound/ea_{level}_sfx.scr"] = ("// GENERATED on this PC by the European Assault converter from the "
                                                   "player's own disc (eadiscsfx.py)\n" + "\n".join(lines) + "\n").encode()
+    _dk = f"maps/coop_ea_{level}_data.scr"
+    if LOCAL_STEMS <= done and _dk in files:         # [sndwire100] both chimes built: the mod plays them on this map
+        _dt = files[_dk].decode("latin-1")
+        if "level.coop_discObjSnd" not in _dt and "\tlevel.ea_data_ok = 1" in _dt:
+            files[_dk] = _dt.replace("\tlevel.ea_data_ok = 1", "\tlevel.coop_discObjSnd = 1\n\tlevel.ea_data_ok = 1", 1).encode("latin-1")
     return done
 
 
