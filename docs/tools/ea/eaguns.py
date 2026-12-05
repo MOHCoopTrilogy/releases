@@ -234,8 +234,12 @@ RELOADS = {
         "kar98_snd_reload": ("1_2", [[(160, 467), (265, 933), (200, 1262), (220, 2040), (200, 2229)]]),
         "kar98_snd_bolt": ("1_2", [[(160, 467), (220, 907)]]),
     },
+    # [sndhooks101 2026-12-04] GewehrHands.aso Reload on 1_11 (trace101 aso_events.py, high): c2587ffb f9 x2 + f73 (35), 977eeba8
+    # f14 (277), 5ef2bcf7 f42 (180), ff10e740 f57 (357), b5d4af15 f79 (311, layer delay 107 ms). The four middle events were
+    # left out before (only the scoped G 43 of 1_21 carried its twins); fixed here from the 1_11 hand graph itself
     "ea_rifle_gewehr": {
-        "gewehr43_snd_reload": ("1_11", [[(35, 300), (35, 300), (35, 2433)]]),
+        "gewehr43_snd_reload": ("1_11", [[(35, 300), (35, 300), (277, 467), (180, 1400), (357, 1900), (35, 2433), (311, 2740)]]),
+        "coop_gewehr43_snd_reload_loaded": ("1_11", [[(35, 300), (35, 300), (277, 467), (180, 1400), (357, 1900), (35, 2433), (311, 2740)]]),
     },
     "ea_rifle_gewehrScoped": {
         "gewehr43_snd_reload": ("1_21", [[(50, 300), (279, 467), (200, 1400), (360, 1900), (50, 2433), (307, 2563)]]),
@@ -324,7 +328,7 @@ RELOAD_LABELS = {
     "ea_mg_stg": ["out", "in", "bolt"],
     "ea_smg_mp28": ["out", "out", "in", "in", "bolt"],
     "ea_smg_sten": ["out", "in", "bolt"],
-    "ea_rifle_gewehr": ["out", "out", "bolt"],
+    "ea_rifle_gewehr": ["out", "out", "out", "in", "bolt", "bolt", "bolt"],
     "ea_rifle_gewehrScoped": ["out", "out", "in", "bolt", "bolt", "bolt"],
     "ea_PISTOL_45auto": ["out", "in", "bolt", "bolt"],
 }
@@ -412,7 +416,7 @@ for _k, _hs in {
     "ea_rifle_m1": [0x919b89d5, 0xe69cb943, 0x78f82ce0],
     "ea_rifle_m1Scoped": [0x919b89d5, 0xe69cb943, 0x78f82ce0],
     "ea_rifle_karabiner": [0x1aa3ec84, 0xf9efa08e, 0x412f7f6f, 0x4c4eab5c],
-    "ea_rifle_gewehr": [0xc2587ffb],
+    "ea_rifle_gewehr": [0xc2587ffb, 0x977eeba8, 0x5ef2bcf7, 0xff10e740, 0xb5d4af15],   # [sndhooks101] the whole Reload
     "ea_rifle_gewehrScoped": [0x189dd9ce, 0x977eeba8, 0x5ef2bcf7, 0xff10e740, 0xb5d4af15],
     "ea_rifle_mn1891": [0x67388582],
     "ea_rifle_shotgun": [0xd6b3b6e1, 0x3fd013d4, 0x48d72342],
@@ -464,6 +468,9 @@ HAND_STATES = {      # disc state -> (our name, base wav for the loudness match,
     "SightIn": ("sightin", "sound/weapons/foley/SMGForward1.wav", "0.9 0.0 1.0 0.0 160 1000 item"),
     "SightOut": ("sightout", "sound/weapons/foley/SMGForward1.wav", "0.9 0.0 1.0 0.0 160 1000 item"),
     "Melee": ("melee", "sound/weapons/foley/PistolWhip1.wav", "1.0 0.0 1.0 0.0 250 1000 auto"),
+    # [sndhooks101 2026-12-04] the player's gun falling from his hands as he dies (SCR 135 / 136 + the gear layer, Death state
+    # frame 0 / MP40 frame 10, trace101 high): played by coop_mod/player.scr::manageDead (weaponstate.scr eaDeathDrop)
+    "Death": ("death", "sound/characters/body_mvmtgear_04.wav", "1.0 0.0 1.0 0.0 160 1000 auto"),
 }
 HAND_SKIP = {("ea_misc_M1bazooka", "SightIn"), ("ea_misc_M1bazooka", "SightOut"), ("ea_misc_M1bazooka", "Melee"),
              ("ea_grenade_stick", "Melee"), ("ea_rifle_gewehr", "Melee")}
