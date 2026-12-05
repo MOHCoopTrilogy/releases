@@ -6,7 +6,7 @@ animation family (a root state of behaviour 1 and every state its code can reach
 the NEXT clip a man of that class plays, exactly as the disc's state machine picks it:
   - a state's ENTRY block runs when the state is set; its 'on event E' block when the clip it played posts E
     (PLAYANIMATION(id, E, x): E is posted at the clip's end);
-  - 'setstate N' takes effect at the block's 'wait' (the code after it still runs: a later PLAYANIMATION wins);
+  - 'setstate N' leaves the block at once (XBE 0x2dd40 sets the PC to the new state's entry; nativeai101);
   - m<N> are the man's own variables (self.fm_m<N>), local<N> the block's locals, GETRANDOMINTEGER(a, b) is a..b
     inclusive (randomint), call L0104(m29.f22) = his weapon class (wclass: 5 pistol, 6 sniper, 8 magazine gun,
     9 Panzerschreck, else 0 - as fl_walk.scr reads it, FL FIDELITY AN21).
@@ -634,12 +634,16 @@ def op(t, P, A, why, notes):
     m = re.match(r"goto (L[0-9a-f]+)$", t)
     if m:
         return ["goto %s%s_%s" % (P, A, m.group(1))]
+    # [nativeai101 2026-12-04] SETSTATE leaves the block at once: the VM's op 0x17 handler (XBE 0x2dd40) sets the PC
+    # (0x17cedc) to the new state's entry - or, when an enclosing state has a flagged event-1 handler, to that exit
+    # handler - and resets the operand stack; the code after it never runs. Before, the block ran on and the LAST
+    # setstate on the path won ('setstate 283; setstate 284' always took 284). FL FIDELITY AN49
     m = re.match(r"setstate (\d+)$", t)
     if m:
-        return ["local.ns = %s" % m.group(1)]
+        return ["local.ns = %s" % m.group(1), "goto %syield" % P]
     m = re.match(r"setstate (m\d+)$", t)
     if m:
-        return ["local.ns = self.fm_%s" % m.group(1)]
+        return ["local.ns = self.fm_%s" % m.group(1), "goto %syield" % P]
     m = re.match(r"(%s)\((\d+), (\d+), (.*)\)$" % "|".join(PLAY), t)
     if m:
         if m.group(4) not in ("0", "1"):
