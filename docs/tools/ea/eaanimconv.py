@@ -258,6 +258,70 @@ MMG_ONE = {"enter": "58f52873", "exit": "647c2159", "death": "7a12045e", "death_
 # play 8c579fcd): the MMG points whose definition is MountedMachineGun_MG42Tower.xdd (level.ea_mg_tower, the church
 # loft and both railgun decks). FIDELITY C135. EA_MMGTOWER=0 = not written
 MMG_TOWER_DEATH = "8c579fcd"
+# [trace101 2026-12-04] the tower death cut at the real floor (FIDELITY C138): the clip drops the pelvis 286u (7 m) and
+# the original's ragdoll takes over; our loft / decks stand 3-4 m up, so the full clip buries him. death_tower_h<H> = the
+# clip to the frame the pelvis reaches a floor H under his feet, then TOWER_SETTLE frames in which it lies on that floor
+# and the legs (the clip holds them 60 cm over the pelvis: a jackknife) come down in line with the body (his own
+# standing legs at frame 0, turned with the pelvis). maps/coop_ea_1_11.scr::ea_mmg_killed traces the floor and picks one.
+TOWER_DROPS = (96, 128, 160, 192, 224, 256)
+TOWER_SETTLE = 8
+TOWER_LIE = 8.0             # pelvis over the floor when lying (world units)
+TOWER_SCALE = 0.52          # clip units -> world (DEATH_TRAVEL)
+
+
+def tower_landings(frs, lie=None, fps=30.0):
+    """(H, frames) for each TOWER_DROPS floor the clip passes; frames = convert_clip frames (dicts of channels).
+    lie: the last frame of the MMG death (a man lying on the ground): his arms' local rotations are the settle's arms
+    (the fall holds them stretched over his head, which on the ground reads as hands in the air)"""
+    def _nl(a, b_, t):
+        if sum(a[i] * b_[i] for i in range(4)) < 0:
+            b_ = [-x for x in b_]
+        q = [a[i] + (b_[i] - a[i]) * t for i in range(4)]
+        n = math.sqrt(sum(x * x for x in q)) or 1.0
+        return tuple(x / n for x in q)
+    r0 = mohskel.quat_to_rows(frs[0]["Bip01 Pelvis rot"])
+    p0 = frs[0]["Bip01 pos"]
+    out = []
+    for H in TOWER_DROPS:
+        zl = (TOWER_LIE - H) / TOWER_SCALE
+        k = next((i for i, f in enumerate(frs) if f["Bip01 pos"][2] <= zl), None)
+        if k is None or k < 2:
+            continue
+        last = dict(frs[k])
+        pk = list(last["Bip01 pos"])
+        pk[2] = zl
+        last["Bip01 pos"] = tuple(pk)
+        rk = mohskel.quat_to_rows(last["Bip01 Pelvis rot"])
+        tgt = {}
+        for sd in "LR":
+            fo = "Bip01 %s Foot" % sd
+            if fo + " pos" not in frs[0]:
+                continue
+            d = [frs[0][fo + " pos"][j] - p0[j] for j in range(3)]
+            loc = [sum(d[j] * r0[i][j] for j in range(3)) for i in range(3)]
+            gp = [pk[j] + sum(loc[i] * rk[i][j] for i in range(3)) for j in range(3)]
+            fz = -H / TOWER_SCALE                                         # the floor, clip units
+            gp[2] = min(max(gp[2], fz + 3.0 / TOWER_SCALE), fz + 6.0 / TOWER_SCALE)   # the heels on the floor
+            f0 = mohskel.quat_to_rows(frs[0][fo + " rot"])
+            fl = [[sum(f0[a][j] * r0[i][j] for j in range(3)) for i in range(3)] for a in range(3)]
+            gr = [[sum(fl[a][i] * rk[i][j] for i in range(3)) for j in range(3)] for a in range(3)]
+            tgt[fo] = (tuple(gp) + (0.0,), mohskel.rows_to_quat(gr))
+        fr = [dict(f) for f in frs[:k]] + [last]
+        for n in range(1, TOWER_SETTLE + 1):
+            t = n / float(TOWER_SETTLE)
+            t = t * t * (3.0 - 2.0 * t)
+            f = dict(last)
+            for fo, (gp, gq) in tgt.items():
+                a = last[fo + " pos"]
+                f[fo + " pos"] = tuple(a[j] + (gp[j] - a[j]) * t for j in range(3)) + (0.0,)
+                f[fo + " rot"] = _nl(last[fo + " rot"], gq, t)
+            if lie:
+                for ch in lie:
+                    if ch.endswith(" rot") and any(w in ch for w in ("Clavicle", "UpperArm", "Forearm", "Hand")) and ch in last:
+                        f[ch] = _nl(last[ch], lie[ch], t)
+            fr.append(f)
+        out.append((H, fr))
+    return out
 # ambient / scripted scenes, by the rig the level's ICS points name (level.ea_ps_rig / ea_sc_rig): the clips of that
 # rig's state graph that have length (single-frame state poses left out), longest first. Alias ea_ics_<rig>_<n>.
 # Each clip's root is the rig point on the floor, facing the point's yaw: the clip already carries the original's own
@@ -1233,6 +1297,18 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             put(pre + nm, int(hx, 16), False, centre)
         if os.environ.get("EA_MMGTOWER", "1") == "1":
             put(pre + "death_tower", int(MMG_TOWER_DEATH, 16), False, centre)
+            if int(MMG_TOWER_DEATH, 16) in bank.clips:
+                _skc, _frs = convert_clip(bank, bank.clip(int(MMG_TOWER_DEATH, 16)), skel, bones, yaw=centre, fwd=MMG_FWD,
+                                          lat=MMG_SIDE_POLE if pre == "mmgp_" else MMG_SIDE)
+                _ch = sorted(_frs[0], key=lambda c: [b[0] for b in bones].index(c.rsplit(" ", 1)[0])
+                             if c.rsplit(" ", 1)[0] in [b[0] for b in bones] else 999)
+                _lie = None
+                if int(MMG_ONE["death"], 16) in bank.clips:
+                    _lie = convert_clip(bank, bank.clip(int(MMG_ONE["death"], 16)), skel, bones, yaw=centre, fwd=MMG_FWD)[1][-1]
+                for _h, _fr in tower_landings(_frs, _lie):
+                    _al = "%sdeath_tower_h%d" % (pre, _h)
+                    files["models/human/ea_%s/anim/%s.skc" % (level, _al)] = mohskel.write_skc(1.0 / 30.0, _ch, _fr)
+                    rows.append("ea_%s\t\tanim/%s.skc" % (_al, _al))
     # ea_mmgc_idle (the original's crouched aim pose) - written but NOT the original's MG crouch: the emulator's
     # crouched gunner at the church's nest 1 is the standing grid's aim-UP cells (z111/z113: the gunner drops the grip
     # to raise the muzzle; grid Y = pitch/40 with EA's sign, positive = up). Kept for a gun that truly sits too low.
