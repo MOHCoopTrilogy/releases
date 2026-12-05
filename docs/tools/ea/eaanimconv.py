@@ -410,6 +410,13 @@ GRENADE_REACT = {
     "gr_kick": (["ea2b2638", "69b58f4a", "1ec60389"], {"detachgrenade": (2, 1)}),
     "gr_throw": (["ef17cf05", "f66ddad1", "5bbae521"], {"attachgrenade": (1, 0), "detachgrenade": (2, 1)}),
 }
+# [eaanim101 2026-12-04] both releases go on into GRENADE_EXIT_ALERT_A (grenade_reaction_*_release_TO_grenade_exit_alert_a:
+# 9e961959, 0.07 s, the stand alert pose each release ends in, 0.1u): appended as the chain's last clip. GRENADE_ENTER_ALERT_A
+# (218db4a4, 0.02 s) stays out: it holds the stand aim A pose while both entries start in the alert pose (A <-> alert
+# ~30u at the hands): the original blends state to state, a chained clip would pop. EA_GR_EXIT=0 = the old chains (EA FIDELITY C153)
+if os.environ.get("EA_GR_EXIT", "1") == "1":
+    for _k in GRENADE_REACT:
+        GRENADE_REACT[_k][0].append("9e961959")
 HITS = {
     "stand_hit_head": "579d6c72", "stand_hit_larm": "140c7011", "stand_hit_rarm": "33bfbb81",
     "stand_hit_leg": "140c7011", "stand_hit_lowertorso": "b5072b4f", "stand_hit_back": "513dbf63",
@@ -594,6 +601,19 @@ FS_MOVE = {("A", "C"): "043c526e", ("A", "D"): "9a58c7cd", ("A", "E"): "ed5ff75b
            ("cA", "cal"): "1f1936f4", ("cal", "cA"): "e8ab872b", ("sal", "cal"): "9315b559", ("cal", "sal"): "885182ff",
            ("A", "iA"): "c5ef0cd1", ("iA", "A"): "2b8985c8", ("iA", "iB"): "f3b8efb8", ("iA", "iC"): "84bfdf2e",
            ("iB", "iA"): "e43eb9e1", ("iC", "iA"): "2894b97f", ("cA", "iA"): "63e0eb14", ("iA", "cA"): "73396462"}
+# [eaanim101 2026-12-04] the alert sets' holds and the second crouch-aim hold: the 0.02 s operand 2 of each idle set's
+# ChooseNewAimPose (NONCOVER-STAND-IDLE aim set 10f27641 = the stand alert pose, NONCOVER_CROUCH_IDLE aim set 5b1664ad =
+# the crouch alert pose, its alert set 376879ba = the crouch aim pose; matched on hands + head, 0.0-0.2u, tools/pmatch.py; EA FIDELITY C150)
+FS_HOLD_MORE = {"sal": "10f27641", "cal": "5b1664ad", "cA2": "376879ba"}
+if os.environ.get("EA_FS101", "1") == "1":
+    FS_HOLD.update(FS_HOLD_MORE)
+# [eaanim101] the way back from a hit (the graph's *_from_stand_hit / _from_crouch_hit, "hs" / "hc" = the pose a stand /
+# crouch HIT_REACT clip ends in) to the crouch aim or the injured stand; there is no clip to the stand aim A (the stand
+# hit clips end in it), and the throws from an aim pose (noncover_stand_throw_from_<pose>: the family's first pose to the
+# THROW-START pose a68c9ccc, matched 0.1-0.6u; the other poses reach it through their first pose, as the graph's own
+# sequences do). Written as ea_fpt_<from>_<to> like FS_MOVE, never routed through (anim/ea_fire.scr plays them directly)
+FS_RECOVER = {("hs", "cA"): "a93c54ea", ("hc", "cA"): "1c8ea787", ("hs", "iA"): "7bab3dcf", ("hc", "iA"): "481d92d9",
+              ("A", "thr"): "1a71cfd1", ("cA", "thr"): "6a9df3d3", ("iA", "thr"): "04e1181f"}
 FS_NEXT = {}        # filled by build(): level -> {"from|to": next pose} (shortest route over FS_MOVE), for the map data
 FS_LEN = {}         # filled by build(): level -> {alias: seconds} of the transitions and shots
 # [ea100] the cover point's GRENADE THROWS (cover graph 6c9b378b): <side>-THROW-START (the pull, ending at the wrist's
@@ -707,6 +727,29 @@ SRL = {"rifle2": ("0b9b327a", "kar98_reload"), "inj_smg": ("4a6d6b5d", "mp40_rel
        "inj_rifle": ("4a6d6b5d", "kar98_reload")}
 FI_SPINE = (("Bip01 Spine", 0.1), ("Bip01 Spine1", 0.3), ("Bip01 Spine2", 1.0))   # model-space shares: the chest takes
 #   most of it (the stock aim_up60 / _down60 move the head 11-14u; these 20-25u at the clip scale)
+
+
+_RW = {}
+
+
+def _rand_weights(stream, clips):
+    """[eaanim101 2026-12-04] {clip: u32 weight} of the level's first RandomOperator whose operands are exactly these
+    clips, one each (eagraph.random_weights), or None (not found, or every weight 0 = an equal pick); EA FIDELITY C151"""
+    import eagraph
+    key = id(stream)
+    if key not in _RW:
+        sets = []
+        for g in eagraph.graphs(stream).values():
+            for st in g.states:
+                if st["tree"]:
+                    sets.extend(eagraph.random_weights(g.node(st["tree"])))
+        _RW.clear()
+        _RW[key] = sets
+    want = set(int(h, 16) for h in clips)
+    for ops in _RW[key]:
+        if all(len(c) == 1 for c, _ in ops) and set(c[0] for c, _ in ops) == want and any(w for _, w in ops):
+            return {"%08x" % c[0]: max(1, w) for c, w in ops}
+    return None
 
 
 def pitch_frames(frames, bones, deg, fps=30.0):
@@ -1100,6 +1143,11 @@ CVD_MOVE = {}       # level -> {"from|to": (alias, travel world units, seconds, 
 
 
 def _cvd_want(a, b):
+    # [eaanim101 2026-12-04] the low cover's raised crouch straight round a side (crouch_aim_over_TO_crouch_aim_left /
+    # right): anim/ea_cover.scr plays it when the line over the top is gone after his bursts and a side has one (the
+    # crouchside test; EA FIDELITY C152). EA_CVD101=0 = not written
+    if a == "crouch_aim_over" and b in ("crouch_aim_left", "crouch_aim_right") and os.environ.get("EA_CVD101", "1") == "1":
+        return True
     if a in CVD_HOLD and a not in ("crouch_hide", "stand_hide") and b in ("cover_stand_exit_center", "cover_stand_exit_left",
                                                                           "cover_stand_exit_right"):
         return True
@@ -1400,8 +1448,11 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                     if fam == "cv3" and os.environ.get("EA_COVER3", "1") != "1":
                         continue
                     ok = [hx for hx in clips if int(hx, 16) in bank.clips]
+                    wts = _rand_weights(stream, ok) if os.environ.get("EA_RANDW", "1") == "1" else None
                     for n, hx in enumerate(ok):
-                        rows.append("ea_%s_%s_%s%02d\t\tanim/%s.skc\trandom" % (fam, grp, what, n + 1, _cvfile(hx, loop)))
+                        # [eaanim101] the graph's own weight (TIKI 'weight' = a weighted random alias), else an equal pick
+                        fl_ = ("weight %d" % wts[hx]) if wts else "random"
+                        rows.append("ea_%s_%s_%s%02d\t\tanim/%s.skc\t%s" % (fam, grp, what, n + 1, _cvfile(hx, loop), fl_))
                         rowclip[len(rows) - 1] = int(hx, 16)
                 for what, (fam, smg, rifle) in COVER_FIXFIRE.items():
                     if fam == "cv3" and os.environ.get("EA_COVER3", "1") != "1":
@@ -1570,6 +1621,8 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             if int(hx, 16) in bank.clips:
                 _triple("ea_fh_%s" % pose, "fh_%s" % hx, _frames([hx]), loop=True)
                 poses.add(pose)
+                if pose in FS_HOLD_MORE:        # [eaanim101] the script plays these holds only when they exist
+                    fl["ea_fh_%s" % pose] = round(bank.clip(int(hx, 16))["duration"], 2)
         nshot = 0
         for kind, tab in FS_SHOT.items():
             for pose, hxs in tab.items():
@@ -1589,6 +1642,14 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 _triple("ea_fpt_%s_%s" % (a, b), "fpt_%s" % hx, _frames([hx]), rc=int(hx, 16))
                 fl["ea_fpt_%s_%s" % (a, b)] = round(bank.clip(int(hx, 16))["duration"], 2)
                 edges.setdefault(a, []).append(b)
+        nrec = 0
+        if os.environ.get("EA_FS101", "1") == "1":
+            for (a, b), hx in FS_RECOVER.items():
+                if int(hx, 16) in bank.clips:
+                    _triple("ea_fpt_%s_%s" % (a, b), "fpt_%s" % hx, _frames([hx]), rc=int(hx, 16))
+                    fl["ea_fpt_%s_%s" % (a, b)] = round(bank.clip(int(hx, 16))["duration"], 2)
+                    nrec += 1
+        log("eaanimconv: fixed-fire hit recoveries / throws from a pose %d" % nrec)
         nxt = FS_NEXT.setdefault(level, {})
         nodes = sorted(set(edges) | {b for v in edges.values() for b in v})
         for src in nodes:                       # breadth first: the first hop of the shortest route to every pose
