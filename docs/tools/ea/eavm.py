@@ -19,6 +19,7 @@ level vars (single frame, no waits; groups are strings "g<hex>"):
   ea_say[cue] subtitle text (the disc's own subtitles for a scripted line)
 """
 import math
+import os
 import re
 import zlib
 
@@ -192,6 +193,13 @@ def build(db, X, spot, ground, text, lines, log=print):
         # man and a Gewehr man, an Elite_Close officer among riflemen). Not per difficulty: the types differ in weapon
         # and character, and the record's difficulty-named fields (Green / Veteran / Elite / Hero CRC lookups) belong
         # to the pickups. 0.7.58 spawned only the first type. The map cycles the men through them (ea_mk_actor)
+        # [eaanim101 2026-12-04] the type's grenade (word 21 / 27 / 33: NpcWpn_StickGrenade / NpcWpn_RUS1_StickGrenade.xdd
+        # on 61 of 1_11's 90 points, empty on the rest): level.ea_sp_gren[n] / ea_sp_sgren["n_k"] = 1, and ea_mk_actor
+        # gives that man grenades (EA FIDELITY C154). Without them every disc soldier had ammo_grenade 0 and never threw
+        # (no open-ground throw, no cover throw C134) in a natural fight. EA_SPGREN=0 = not written
+        _gren = os.environ.get("EA_SPGREN", "1") == "1"
+        if _gren and "grenade" in (r.s(21) or "").lower():
+            L(f"\tlevel.ea_sp_gren[{n}] = 1")
         _slots = 1
         for _k, _w0 in ((2, 24), (3, 30)):
             _sa, _sc, _sw = r.s(_w0), r.s(_w0 + 1), r.s(_w0 + 2)
@@ -201,6 +209,8 @@ def build(db, X, spot, ground, text, lines, log=print):
             L(f'\tlevel.ea_sp_sarch["{n}_{_k}"] = {S(base(_sa))}')
             L(f'\tlevel.ea_sp_schr["{n}_{_k}"] = {S(base(_sc))}')
             L(f'\tlevel.ea_sp_swpn["{n}_{_k}"] = "{GUNS.get(base(_sw or "").lower(), "mp40" if team == "axis" else "ppsh")}"')
+            if _gren and "grenade" in (r.s(_w0 + 3) or "").lower():
+                L(f'\tlevel.ea_sp_sgren["{n}_{_k}"] = 1')
         if _slots > 1:
             L(f"\tlevel.ea_sp_slots[{n}] = {_slots}")
         # [dbfix] a named squadmate: the archetype's own name string (PartisanVasileva -> "Vasileva"), for the
