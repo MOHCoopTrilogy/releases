@@ -184,9 +184,9 @@ compared `.length() < 65536` — any squadmate within 65,536 **units** (the whol
 throw, and actors auto-squad-merge at first shots → ~100% of offensive grenades and the entire
 kick/return chain suppressed. Fixed to `.lengthSquared()` (256u blast radius).
 *Anchor:* `fgame/actor.cpp:10361`; `actor_grenade.cpp:393/401/408/423`.
-**Landing prediction** (v1.10.99, bug-12102, `SHIPPED-UNVERIFIED` on stock maps): `Actor::GrenadeNotification` timed the fall with dz^2/g, not 2dz/g, so a grenade seen in the thrower's hand "landed" 500-2300u off and every man fled far; now t = v/g + sqrt((v/g)^2 + 2dz/g) - returns, kicks and dives happen on every map.
+**Landing prediction** (v1.10.99, bug-12102, `SHIPPED-UNVERIFIED`): `Actor::GrenadeNotification` timed the fall as dz^2/g, not 2dz/g (landings 500-2300u off; all fled); now t = v/g + sqrt((v/g)^2 + 2dz/g).
 
-**Frontline MG crews** (v1.10.99, bug-12112-12114, `SHIPPED-UNVERIFIED`): A&A Roamers man the guns (`anim/fl_mg.scr`, game.dll `coop_flmgshot`), SO nest fires on 784's marks. FIDELITY AN44/45; off: `coop_flMgGun 0`.
+**Disc soldiers v1.10.99-100** (`SHIPPED-UNVERIFIED`): FL MG crews AN44/45 (`anim/fl_mg.scr`, game.dll `coop_flmgshot`, off `coop_flMgGun 0`); stand-up + cover hits AN46-48 (`coop_flStandUp`, `coop_flHitPose`); moves + SO nest/jeep MG42 S45-47 (`coop_flNestSnd`); EA aim poses, cover throws, MG deaths C133-135, MG42 + chimes C136/137.
 
 **AI prone/crouch postures** — `OPEN`, globally disabled **on purpose**. `aipronechance` /
 `aicrouchchance` are engine-reserved read-only stubs, and the crouch routine
