@@ -632,7 +632,9 @@ def main(mode):
         p = os.path.join(MOD, rel.replace("/", os.sep))
         old = io.open(p, encoding="latin-1", newline="").read() if os.path.exists(p) else None
         if mode == "check":
-            if old != txt:
+            # line endings do not count: a core.autocrlf checkout holds CRLF copies of what git stores as LF, and the
+            # bodies carry CRLF text read out of the checked-out base tiks (int102: 118 of 119 read STALE, all CRLF only)
+            if old is None or old.replace("\r\n", "\n") != txt.replace("\r\n", "\n"):
                 print("STALE", rel)
                 bad += 1
         elif old != txt:
