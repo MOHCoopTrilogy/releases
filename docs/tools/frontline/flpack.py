@@ -2021,7 +2021,9 @@ AI_GUNS["1_1"]["nest"] = {"tik": "models/statweapons/mg42_gun.tik", "alias": "mg
 # 0.1, linear falloff 96..501 u (2..10.4 m: hits the step table's 2 / 6 / 10 m centres to +-0.01), channel auto (the
 # next round's stopaliaschannel never cuts it). The copy's own stock case sound (bouncesoundonce snd_rifle_shell) is
 # dropped: the disc's case layer replaces it. level.fl_mg42_shell = the alias, for the jeep generators' scripted
-# rounds (coop_fl_1_1.scr fl_jeep_gens). FL_MGSHELL=0: no case layer, the stock bounce stays
+# rounds (coop_fl_1_1.scr fl_jeep_gens).
+# [user 2026-12-05] OFF by default (FIDELITY S52 deviation): MOHAA's stock snd_rifle_shell bounce stays on the disc
+# MG guns and no case layer is made. FL_MGSHELL=1 opts in to the disc case layer (which then replaces the bounce)
 MG42_SHELL = {"delay": 0.35, "leads_ms": (0, 25, 50), "parms": "soundparms 0.73 0.0 0.93 0.1 96 501"}
 AI_GUNS["1_1"]["nest"]["shell"] = [19, 20]
 AI_GUNS["1_1"]["turret"]["shell"] = [19, 20]
@@ -2157,8 +2159,8 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
 
     def shell_layer(sts):
         """[eng102 snd, FIDELITY S52] the MG42 case layer: <pre>_mg42_shell1..n (each case x each lead) -> the stem,
-        or None (FL_MGSHELL=0, or nothing decoded)"""
-        if os.environ.get("FL_MGSHELL", "1") == "0" or not sts:
+        or None (FL_MGSHELL not 1 - the default, user 2026-12-05 - or nothing decoded)"""
+        if os.environ.get("FL_MGSHELL", "0") != "1" or not sts:  # [user 2026-12-05] opt-in
             return None
         stem = f"{pre}_mg42_shell"
         if stem in shell_made:
