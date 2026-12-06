@@ -338,6 +338,8 @@ FILES = ("anim/attack.scr", "anim/ea_fire.scr", "anim/ea_cover.scr", "anim/ea_lo
          "coop_mod/aihandler.scr", "global/weapon.scr", "anim/killed.scr", "anim/grenadekick.scr", "anim/grenadereturn.scr", "anim/motionblend.scr")
 with zipfile.ZipFile(OV, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("maps/coop_ea_1_11.scr", s.encode("latin-1"))
+    for _x in os.environ.get("QA_EXTRA", "").split():
+        z.write(os.path.join(MOD, _x), _x)
     for f_ in FILES:
         if os.path.exists(os.path.join(MOD, f_)):
             z.write(os.path.join(MOD, f_), f_)

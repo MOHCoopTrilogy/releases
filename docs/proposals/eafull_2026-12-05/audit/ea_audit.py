@@ -955,12 +955,13 @@ for (p, cid, typ, sz) in chunks:
             k_, n_ = "C", "ICS scene %s %s %s: played through level.ea_rigIo (maps/coop_ea_1_11.scr ea_rig_in / ea_rig_out)" % (
                 rn_, kind_, sn_)
         elif gid_ in (0x02bea96a, 0xae13bfa3):
-            k_, n_ = "D", "mounted gun %s %s: converted (ea_mmg_%s, labels fixed C331), not played: the mount seats him at once" % (
+            # [eafull r8] played: maps/coop_ea_1_11.scr ea_mmg_io (mount before the gun is his, dismount when it is vanished)
+            k_, n_ = "C", "mounted gun %s %s: played (ea_mmg(p)_%s, maps/coop_ea_1_11.scr ea_mmg_io, C331)" % (
                 kind_, sn_, "enter" if kind_ == "entry" else "exit")
         elif gid_ == 0x6c9b378b and sn_ in ("COVER_STAND_ENTER_CENTER", "COVER_STAND_ENTER_LEFT", "COVER_STAND_ENTER_RIGHT",
                                             "COVER_STAND_ENTER_STAND", "COVER_STAND_EXIT_CENTER", "COVER_STAND_EXIT_LEFT",
-                                            "COVER_STAND_EXIT_RIGHT"):
-            k_, n_ = "C", "cover point %s %s: anim/ea_cover.scr run-ins / stand entry / exits (C78b, C120, C169)" % (kind_, sn_)
+                                            "COVER_STAND_EXIT_RIGHT", "COVER_STAND_EXIT_STAND"):
+            k_, n_ = "C", "cover point %s %s: anim/ea_cover.scr run-ins / stand entry / exits (C78b, C120, C169, C335)" % (kind_, sn_)
         elif gid_ == 0xcf90d793:
             k_, n_ = "C", "grenade reaction %s %s: anim/grenadekick.scr / grenadereturn.scr (C153, C167)" % (kind_, sn_)
         elif gid_ == 0x9ccf1b09:
@@ -971,7 +972,7 @@ for (p, cid, typ, sz) in chunks:
         elif gid_ == 0x9930d76b:
             k_, n_ = "C", "base rig %s %s: the plain stand state = the soldier's own stand (no clip of its own)" % (kind_, sn_)
         else:
-            k_, n_ = "D", "%s %s %s: decoded, not wired (melee: C168 rule; cover CROUCH / EXIT_STAND)" % (rn_, kind_, sn_)
+            k_, n_ = "D", "%s %s %s: decoded, not wired (cover CROUCH: no crouched arrival / leave in our cover path, C335)" % (rn_, kind_, sn_)
         add(f, uid, "chunk", tn, "%08x" % cid, sz, k_, 0 if k_ == "NA" else 1, "" if k_ in ("C", "NA") else "L",
             ("A " + ev_) if (ev_ and k_ == "C") else "K", n_)
         continue

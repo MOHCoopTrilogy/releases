@@ -1381,6 +1381,11 @@ def _cvd_want(a, b):
     # crouchside test; EA FIDELITY C152). EA_CVD101=0 = not written
     if a == "crouch_aim_over" and b in ("crouch_aim_left", "crouch_aim_right") and os.environ.get("EA_CVD101", "1") == "1":
         return True
+    # [eafull r8 2026-12-06] (EA FIDELITY C335) the cover rig's exit COVER_STAND_EXIT_STAND (RuntimeRigExitDefinitionType
+    # 27bb84c5): from the pose he holds straight up into the stand alert, for a man who leaves the spot without a run
+    # (anim/ea_cover.scr::exitstand; core pose 811, named stand_exit_stand off the table). EA_CVDXS=0 = not written
+    if a in CVD_HOLD and b == "stand_exit_stand" and os.environ.get("EA_CVDXS", "1") == "1":
+        return True
     if a in CVD_HOLD and a not in ("crouch_hide", "stand_hide") and b in ("cover_stand_exit_center", "cover_stand_exit_left",
                                                                           "cover_stand_exit_right"):
         return True
