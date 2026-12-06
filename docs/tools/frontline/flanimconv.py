@@ -395,7 +395,7 @@ def _build_grenade(emt, level, skl, B, bones, files, label, log):
     return rows
 
 
-# [eng102 2026-12-05] SoldierA_Roamer's blast throw (b0 176 -> 66 -> 67 -> 68 -> b1 888 / 897; FL FIDELITY AN54 / AN55):
+# [eng102 2026-12-05] SoldierA_Roamer's blast throw (b0 176 -> 66 -> 67 -> 68 -> b1 888 / 897; FL FIDELITY AN54 / AN59 / AN60):
 # 888 (the blast in front of him: thrown back) = SETGRAVITY(1), 5751 looped while airborne; on landing (event 133) 5759;
 # on a wall / object hit first (event 191 / 169) 5753 once then 5754 looped, landing 5760. 897 (the blast behind him)
 # the same with 5755 / 5757 / 5758 / 5761 / 5762. 5752 / 5756 (states 891 / 900) are never entered. Each clip is a
@@ -846,7 +846,7 @@ def _shots(emt, ci):
     return [t_ / flanim.TICKS_PER_SECOND for kind_, v_, t_ in emt.events(ci) if kind_ == "op" and v_[0] == 0xc804]
 
 
-# [eng102-mg 2026-12-05] the gunner's hand hold (FL FIDELITY AN57): clip markers 0xc808 / 0xc809 post events 226 / 227
+# [eng102-mg 2026-12-05] the gunner's hand hold (FL FIDELITY AN61): clip markers 0xc808 / 0xc809 post events 226 / 227
 # (XBE jump table 0x376a0 at 0x37300), whose handlers in SoldierA_Roamer's gun states 970 / 975 / 981 (and the 1_1 nest
 # crew's families) are bi_ff / bi_100 -> soldier vt 0x138 / 0x13c (0x67bc0 / 0x67be0): set / clear byte +0x4540 when a
 # gun is attached at +0x4544 (bi_fd(gun, 1 = rt_hand, 0x4c83c769 = the grip node every disc weapon mesh carries)). While
@@ -1291,7 +1291,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
         # [flbehav 2026-12-03] the grenade reactions (b1 818-870) for the stock grenade thinks (FIDELITY AN34)
         if os.environ.get("FL_GRENADE", "1") == "1":
             rows += _build_grenade(emt, level, skl, B, bones, files, label, log)
-        # [eng102] the blast throw's airborne / landing clips (b1 888 / 897; FIDELITY AN55)
+        # [eng102] the blast throw's airborne / landing clips (b1 888 / 897; FIDELITY AN60)
         if os.environ.get("FL_BLAST", "1") == "1":
             rows += _build_blast(emt, level, skl, B, bones, files, label, log)
     # [animgaps-7] the disc deaths (8301 variants) as fl_d<clip> (FIDELITY AN3); FL_DEATH=0: none

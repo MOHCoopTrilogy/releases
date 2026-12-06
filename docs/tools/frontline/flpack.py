@@ -1941,7 +1941,7 @@ DEATH_DROP = {0x8efb8e12: "rifle",     # W14, ammo type 7: the player's M1 Garan
 # type (table 0x721), the near tail from set 0xa59 (table 0xad4 + random 0..2: the Garand 21-23 at random, MP40 /
 # Thompson 24 once in three - the other two picks are empty slots, here the bank's own silent stream 14). The body falls
 # off along table 0x5ff: 0.73 at 1 m, about linear to 0 at 63 m (48 u/m). The second layer (set 0x6d5 via table 0x2233)
-# is the spent cases, 350..400 ms late and gone by 12 m, not a far layer; the 0x628 band is silent (eng102 snd, S50 at
+# is the spent cases, 350..400 ms late and gone by 12 m, not a far layer; the 0x628 band is silent (eng102 snd, S52 at
 # MG42_SHELL below: wired for the MG42 only, the hand guns' case layers 15..18 are still left out). Each gun
 # becomes an AI-only copy of the stock tik the player's install loads (same name, so the reload / fire anims key; only
 # the fire alias changes): models/weapons/coop_fl<l>_<key>.tik, level.fl_gun_tik["<stock name, lower case>"]
@@ -2005,7 +2005,7 @@ AI_GUNS["1_1"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [10]}
 # gun does, so no loop and no second (HD) fire sound. -> level.fl_nest_tik. FL_NESTSND=0: the stock nest sound
 AI_GUNS["1_1"]["nest"] = {"tik": "models/statweapons/mg42_gun.tik", "alias": "mg42_gun_snd_fire", "body": [10],
                           "name": "coop_fl11_mg42nest"}
-# [eng102 snd 2026-12-05, FIDELITY S50; corrects S49 and row 11d's "far layer"] GunBnk module 1's second layer is
+# [eng102 snd 2026-12-05, FIDELITY S52; corrects S49 and row 11d's "far layer"] GunBnk module 1's second layer is
 # set 0x6d5 (slots 41..54 = 1_1 streams 15..20, 1_3 13..18): slot = table 0x2233[ammo type] + random 0..1, so the MG42
 # (ammo 27 / 28) plays slot 45 or 46 = 1_1 streams 19 / 20 = 1_3 17 / 18 (the same PCM). Port 7 is a one-shot timer
 # (12.02, handler 0xbbaf0: one pulse once p1 ms have run since the event began) on random 350..400 ms (08.01 0x6e9)
@@ -2156,7 +2156,7 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
     shell_made = {}
 
     def shell_layer(sts):
-        """[eng102 snd, FIDELITY S50] the MG42 case layer: <pre>_mg42_shell1..n (each case x each lead) -> the stem,
+        """[eng102 snd, FIDELITY S52] the MG42 case layer: <pre>_mg42_shell1..n (each case x each lead) -> the stem,
         or None (FL_MGSHELL=0, or nothing decoded)"""
         if os.environ.get("FL_MGSHELL", "1") == "0" or not sts:
             return None
@@ -2196,7 +2196,7 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         t, n = _re.subn(r"(?im)^([ \t]*)entry[ \t]+sound[ \t]+" + _re.escape(fire) + r"[ \t]*$",
                         lambda m: m.group(0) + "\n" + m.group(1) + "entry commanddelay %g sound %s" % (MG42_SHELL["delay"], stem), t)
         t, nb = _re.subn(r"(?im)^([ \t]*)(bouncesoundonce[ \t]+snd_rifle_shell\b)",
-                         lambda m: m.group(1) + "//" + m.group(2) + " (FIDELITY S50: the disc's case layer replaces it)", t)
+                         lambda m: m.group(1) + "//" + m.group(2) + " (FIDELITY S52: the disc's case layer replaces it)", t)
         return t, n, nb
 
     parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}' if spec.get("bank") else ""
@@ -2346,7 +2346,7 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 log("ai guns: nest", src, "case layer lines", ns, "stock case sounds off", nb)
             hd, nl_, rest = t.partition("\n")
             t = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: a copy of " + src + " (this install's "
-                 "own) whose per-round fire sound is the disc's MG42 shot (FIDELITY S46) and case layer (S50)\n" + rest)
+                 "own) whose per-round fire sound is the disc's MG42 shot (FIDELITY S46) and case layer (S52)\n" + rest)
             made.append((f"models/statweapons/{ng['name']}{suf}.tik", t, nsub))
         for rel, t, nsub in made:
             files[rel] = t.encode("latin-1")
