@@ -59,10 +59,12 @@ class Client:
         for fn in os.listdir(self.maintt):
             if fn.lower().endswith(".pid") or fn == "qconsole.log":
                 os.remove(os.path.join(self.maintt, fn))
+        # bug-12190: since bug-11702 a client binds an ephemeral port unless it hosts a multiplayer map; the draw
+        # client runs a single-player listen map, so without net_clientEphemeral 0 nothing listens on net_port for rcon
         base = [("com_target_game", "2"), ("fs_basepath", GOG), ("fs_homepath", self.home),
                 ("cl_renderer", self.renderer), ("r_mode", "-1"), ("r_customwidth", str(self.w)),
                 ("r_customheight", str(self.h)), ("r_fullscreen", "0"), ("developer", "1"), ("logfile", "2"),
-                ("net_port", str(self.port)), ("net_ip", "127.0.0.1"), ("in_gamepad", "0"), ("in_joystick", "0"),
+                ("net_port", str(self.port)), ("net_clientEphemeral", "0"), ("net_ip", "127.0.0.1"), ("in_gamepad", "0"), ("in_joystick", "0"),
                 ("in_mouse", "0"), ("in_nograb", "1"), ("s_volume", "0"), ("name", self.name),
                 ("cheats", "1"), ("thereisnomonkey", "1")] + self.sets
         args = [os.path.join(self.folder, "openmohaa.exe")]
