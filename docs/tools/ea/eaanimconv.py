@@ -30,6 +30,13 @@ for _s in "LR":
                     "Bip01 %s Foot" % _s: "JO_ankle_" + _s, "Bip01 %s Toe0" % _s: "JO_ball_" + _s})
 
 C3 = [[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]      # EA model axes -> MOHAA's ((x, y, z) -> (y, -x, z))
+# [gunfix 2026-12-06] every converted clip writes tag_weapon_right from the EA object joint (convert_clip; EA FIDELITY
+# C338). EA_GUNTAG=0 = no tag channel (the v1.10.101 clips: the gun took another slot's grip or the identity)
+GUN_TAG = os.environ.get("EA_GUNTAG", "1") != "0"
+# the stock rifle hold (pak0 weapon_rifle; frontline/flanimconv.TAG_HOLD "rifle"): (pos, quat) against the hand
+GUN_HOLD_R = ((10.5207, 2.6147, 1.5787), (0.979, 0.127, 0.155, -0.03))
+GUN_HOLD_L = ((10.487, 2.751, -1.567), (-0.02, -0.153, -0.127, 0.98))
+GUN_TAG_FAR = 8.0       # model units from the stock grip: farther = the original's gun is not in the right hand
 
 
 def _mm(a, b):
@@ -191,6 +198,34 @@ def convert_clip(bank, clip, skel, bones, fps=30.0, root_motion=True, yaw=0.0, f
             Tl = mohskel.mul(trow + [[hand[3][k] + off[k] for k in range(3)]], mohskel.inv(hand))
             ch["tag_weapon_right rot"] = mohskel.rows_to_quat(Tl[:3])
             ch["tag_weapon_right pos"] = tuple(Tl[3]) + (0.0,)
+        elif GUN_TAG and "JO_object_R" in byname and "Bip01 R Hand" in glob:
+            # [gunfix 2026-12-06, user "these ai in dying light hold their guns upside down"] the soldier's own gun
+            # goes where the original holds it: on the EA object joint, as the disc attaches its NPC weapons there
+            # unturned (eachar.HELD). Without the channel no clip set tag_weapon_right: the engine took it from
+            # whatever other slot carried it (a stock clip's grip against the disc-posed hand) or, with none, the
+            # identity - the gun along the fingers, hanging, rolled or upside down (skeletorbones GetSlerpValue).
+            # The NPC meshes (NpcWpn_PPSH / mp40 / gewehr) lie barrel +y, top +z, the grip at the joint. A MOHAA gun
+            # on its tag: +x muzzle, +z DOWN (the Frontline converter's recipe, flanimconv.disc_gun_rot / FL AN8), so
+            # the tag's rows are the joint's +y / +x / -z. EA FIDELITY C338
+            Ro, po = G[byname["JO_object_R"]]
+            pw = G[byname["JO_wrist_R"]][1]
+            ax = [_mv(Rz, _mv(C3, [Ro[k][c] for k in range(3)])) for c in range(3)]
+            trow = [ax[1], ax[0], [-v for v in ax[2]]]
+            off = _mv(Rz, _mv(C3, [(po[k] - pw[k]) * 100.0 * s for k in range(3)]))
+            hand = glob["Bip01 R Hand"]
+            Tl = mohskel.mul(trow + [[hand[3][k] + off[k] for k in range(3)]], mohskel.inv(hand))
+            # checked on the 1_11 bank: on a held pose the joint lands 0.5-2u from the stock rifle grip with the
+            # stock turn give or take ~10 deg. Where the original's gun leaves the right hand (the joint 15-300u off:
+            # a throw, a hand swap, a scene's put-down) the gun stays on the stock grip, as the Frontline clips
+            # (flanimconv.TAG_HOLD) - a MOHAA actor's gun never leaves its tag
+            if sum((Tl[3][k] - GUN_HOLD_R[0][k]) ** 2 for k in range(3)) > GUN_TAG_FAR ** 2:
+                ch["tag_weapon_right rot"], ch["tag_weapon_right pos"] = GUN_HOLD_R[1], GUN_HOLD_R[0] + (0.0,)
+            else:
+                ch["tag_weapon_right rot"] = mohskel.rows_to_quat(Tl[:3])
+                ch["tag_weapon_right pos"] = tuple(Tl[3]) + (0.0,)
+            if "tag_weapon_left" in bmap:
+                # the off hand (cover throws: weaponcommand attachtohand offhand) keeps the stock hold, as Frontline
+                ch["tag_weapon_left rot"], ch["tag_weapon_left pos"] = GUN_HOLD_L[1], GUN_HOLD_L[0] + (0.0,)
         ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
         frames.append(ch)
     chans = sorted(frames[0], key=lambda c: [b[0] for b in bones].index(c.rsplit(" ", 1)[0])
