@@ -186,7 +186,7 @@ kick/return chain suppressed. Fixed to `.lengthSquared()` (256u blast radius).
 *Anchor:* `fgame/actor.cpp:10361`; `actor_grenade.cpp:393/401/408/423`.
 **Landing prediction** (v1.10.99, bug-12102, `SHIPPED-UNVERIFIED`): `Actor::GrenadeNotification` timed the fall as dz^2/g, not 2dz/g (landings 500-2300u off; all fled); now t = v/g + sqrt((v/g)^2 + 2dz/g).
 
-**Disc soldiers v1.10.99-100** (`SHIPPED-UNVERIFIED`): FL MG crews AN44/45 (`anim/fl_mg.scr`, game.dll `coop_flmgshot`, off `coop_flMgGun 0`); stand-up + cover hits AN46-48 (`coop_flStandUp`, `coop_flHitPose`); moves + SO nest/jeep MG42 S45-47 (`coop_flNestSnd`); EA aim poses, cover throws, MG deaths C133-135, MG42 + chimes C136/137.
+**Disc soldiers v1.10.99-101** (`SHIPPED-UNVERIFIED`): FL MG crews AN44/45 (`anim/fl_mg.scr`, game.dll `coop_flmgshot`, off `coop_flMgGun 0`); stand-up + cover hits AN46-48 (`coop_flStandUp`, `coop_flHitPose`); moves + SO nest/jeep MG42 S45-47 (`coop_flNestSnd`); EA aim poses, cover throws, MG deaths C133-135, MG42 + chimes C136/137. v1.10.101 (`BUILT`): FL AN49-63 (native rules, dive get-up, blast throw `coop_flBlastKill 0`, hand hold); EA C150-185 (grenades, helmet / hollow wood / radio / aimed MG42 / medkit).
 
 **AI prone/crouch postures** — `OPEN`, globally disabled **on purpose**. `aipronechance` /
 `aicrouchchance` are engine-reserved read-only stubs, and the crouch routine
@@ -1080,7 +1080,7 @@ port forwarding. ⚠️ MOHAA OOB packets are `4×FF` + a **direction byte** —
 silently runs nothing (bug-1143). ⚠️ The engine-side commit records an unresolved **dedicated-server
 crash under investigation** with no follow-up found.
 
-**MOH Coop Server window** - `SHIPPED-UNVERIFIED` (v1.10.88; harness-tested). Shortcut "MOH Coop Server" -> `installer/servergui/hzm_server_gui.ps1` (PS 5.1 + WPF). Unconverted disc boards: greyed + Convert my disc (bug-11616). Dedicated via a hidden WMI-started supervisor (bug-11282) or host-and-play (listen; iGPU-only = gl1 + Low preset). Settings pages come from the GENERATED `docs/generated/server_settings.json` (`gen_server_catalogue.py` + `servergui_overlay.json`); only changes are written. Ships via the manifest; `updater.ps1` makes the shortcut once (`servergui_shortcut.done`). Records matches (sv_autoRecord, capped copy folder). Rig: `H:\hzm_work\servergui\tools\selftest.ps1`.
+**MOH Coop Server window** - `SHIPPED-UNVERIFIED` (v1.10.88; harness-tested). Shortcut "MOH Coop Server" -> `installer/servergui/hzm_server_gui.ps1` (PS 5.1 + WPF). Unconverted disc boards greyed (bug-11616). Dedicated (hidden WMI supervisor, bug-11282) or listen (iGPU = gl1 + Low). Settings pages come from the GENERATED `docs/generated/server_settings.json`; only changes are written. `updater.ps1` makes the shortcut once. Records matches (sv_autoRecord). Rig: `H:\hzm_work\servergui\tools\selftest.ps1`.
 
 **Server-command filter hardening (SEC1)** - layer 1 `SHIPPED-VERIFIED` (bug-2580, runtime-verified
 2026-09-13): `cg_servercmds_filter.cpp` splits statements exactly like `Cbuf_Execute` and checks what a
