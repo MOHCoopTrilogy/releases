@@ -353,14 +353,23 @@ GRENADE = {"fl_gr_ret8": ((2273, 2268), {"attachgrenade": (0, 0xc80a), "detachgr
            "fl_gr_kick": ((2269,), {"detachgrenade": (0, 0xc804)}),
            "fl_gr_dive7": ((2257, 2250), {}), "fl_gr_dive8": ((2258, 2250), {}), "fl_gr_dive": ((2250,), {}),
            "fl_gr_lie": ((2251,), "loop")}
+if os.environ.get("FL_GRENKD", "1") == "1":
+    # [flfull r6] the knock-down after the dive (b1 870 watcher 180 -> 871 2252, 872 2251 x 1..2, 873 50 % up: 874 2255
+    # (magazine gun) / 875 2253, else 872 again; FL FIDELITY AN211)
+    GRENADE.update({"fl_gr_kd": ((2252,), {}), "fl_gr_up8": ((2255,), {}), "fl_gr_up": ((2253,), {})})
 
 
 def _build_grenade(emt, level, skl, B, bones, files, label, log):
     rows = []
-    for alias, (ids, ev) in GRENADE.items():
+    kd = ("fl_gr_kd", "fl_gr_up8", "fl_gr_up")
+    use = dict(GRENADE)
+    if any(i not in emt.anims for a_ in kd if a_ in use for i in use[a_][0]):
+        for a_ in kd:
+            use.pop(a_, None)           # the knock-down is optional: the base reactions stand without it
+    for alias, (ids, ev) in use.items():
         if any(i not in emt.anims for i in ids):
             return []
-    for alias, (ids, ev) in GRENADE.items():
+    for alias, (ids, ev) in use.items():
         path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
         cis = [emt.anims[i]["variants"][0][0] for i in ids]
         srv = []
@@ -391,7 +400,8 @@ def _build_grenade(emt, level, skl, B, bones, files, label, log):
                                                                                      "\n".join(srv)))
         else:
             rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
-    EXTRA_LINES.setdefault(level, {})["gren"] = "\tlevel.fl_gr_ok = 1"
+    EXTRA_LINES.setdefault(level, {})["gren"] = "\tlevel.fl_gr_ok = 1" + (
+        "\n\tlevel.fl_gr_kd = 1" if "fl_gr_kd" in use else "")
     return rows
 
 
@@ -732,7 +742,10 @@ MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025
             # [flfull 2026-12-05] the run to a cover point (SoldierA_Roamer b1 78-87, FL FIDELITY AN208): the looks before
             # he sets off 14182 / 14183 / 14184 / 14185 (in place) and the slide into the point 14186 (4.1 m, f38 18);
             # FL_COVRUN=0: not converted
-            (14182, 14183, 14184, 14185, 14186) if os.environ.get("FL_COVRUN", "1") == "1" else ()))
+            (14182, 14183, 14184, 14185, 14186) if os.environ.get("FL_COVRUN", "1") == "1" else ()) + (
+            # [flfull r6] the run to a grenade (SoldierA_Roamer b1 830-837 return / 852-858 kick, FL FIDELITY AN210): the
+            # pose exits 2284 (crouched, f38 4 / 5) / 2259 (prone, 8 / 9) and the starts 2254 (30 %) / 14078; FL_GRENRUN=0: none
+            (2284, 2259, 2254, 14078) if os.environ.get("FL_GRENRUN", "1") == "1" else ()))
 # [animgaps-13] the turn-fire clips (class 1001, 7 variants each): long gun 14102 (states 245 aim / 248 fire), magazine
 # 14095 (357 / 360), pistol 14097 (518 / 521). Played when GETOBJINFO(17) - the signed angle from his facing to his target
 # (XBE 0x28e8d: atan2 of the target offset minus atan2 of his forward, normalised) - is outside +-0.52 rad. A variant's
@@ -1148,10 +1161,10 @@ FSM_DONE = {}       # level -> {id: alias}
 
 # [flmg99 2026-12-03] SoldierA_Roamer's own mounted-gun machine (b1 970-997; anim/fl_mg.scr, FIDELITY AN44): a soldier
 # the MMGPoint claim rule runs to a gun mounts (853 / 2971), idles on it (776 / 777 or 2963-2965), fires (784 / 2967) and
-# pauses (826 / 2966), is hit (823 / 2969 / 2970), dies (810 / 2968 / 2972) and leaves it (865). Anchor & Anvil only:
-# on Sealed Orders no runner mans a gun in the original (TRACE_mg_ambush_end) and the nest crew has its own clips.
-# FL_MGGUN=0: none
-FSM_MG = ("1_3", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2971, 2972))
+# pauses (826 / 2966), is hit (823 / 2969 / 2970), dies (810 / 2968 / 2972) and leaves it (865).
+# [flfull 2026-12-06] Sealed Orders too (FL FIDELITY AN213): its MMGPoints 272 / 393 / 415 are type 1 (853 mount); the
+# claim rule needs a target in the gun's cone, which TRACE_mg_ambush_end never had. FL_MGGUN=0: none
+FSM_MG = ("1_1 1_3", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2971, 2972))
 # the fire clips whose 0xc804 marks fire the gun (level.fl_fsm_sh[id][k], seconds; coop_flmgshot)
 FSM_SHOTS = (784, 2967)
 FSM_MGAIM = (784, 826, 2966, 2967)    # [nativeai101] the gunner's aim grids written with pitch steps (FL AN53)

@@ -1028,6 +1028,10 @@ def build(L, level, mohaa_base, files, log=print):
             lines.append("\tlevel.fl_dth_n = %d" % len(dd_))
         # [animgaps-13] the attack-move / turn-fire tables (level.fl_mv_t / fl_mv_sh / fl_tf_*; anim/fl_walk.scr)
         lines.extend(flanimconv.EXTRA_LINES.get(level, {}).values())
+        # [flfull 2026-12-06] the disc's hit boxes as MOHAA hit-location scales (flhit.py, FL FIDELITY AN212); FL_HIT=0: none
+        if os.environ.get("FL_HIT", "1") == "1":
+            import flhit
+            lines.extend(flhit.build(L.files, log))
     except Exception:
         pass
     lines.append("\tlevel.fl_chr_n = %d" % made)
