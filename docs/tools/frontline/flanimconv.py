@@ -745,7 +745,11 @@ MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025
             (14182, 14183, 14184, 14185, 14186) if os.environ.get("FL_COVRUN", "1") == "1" else ()) + (
             # [flfull r6] the run to a grenade (SoldierA_Roamer b1 830-837 return / 852-858 kick, FL FIDELITY AN210): the
             # pose exits 2284 (crouched, f38 4 / 5) / 2259 (prone, 8 / 9) and the starts 2254 (30 %) / 14078; FL_GRENRUN=0: none
-            (2284, 2259, 2254, 14078) if os.environ.get("FL_GRENRUN", "1") == "1" else ()))
+            (2284, 2259, 2254, 14078) if os.environ.get("FL_GRENRUN", "1") == "1" else ()) + (
+            # [flfull r9] the pistol pose changes (SoldierA_Roamer b1 560 -> 572: to crouch 2220 from standing / 2218 from
+            # prone; 573 -> 586: to prone 2239 from standing / 2217 from crouched; FL FIDELITY AN214; seen in play:
+            # TRACE jeep1 / jeep2 SoldierB_Roamer 2220 / 2218 / 2239); FL_PISTOLPOSE=0: none
+            (2220, 2218, 2239, 2217) if os.environ.get("FL_PISTOLPOSE", "1") == "1" else ()))
 # [animgaps-13] the turn-fire clips (class 1001, 7 variants each): long gun 14102 (states 245 aim / 248 fire), magazine
 # 14095 (357 / 360), pistol 14097 (518 / 521). Played when GETOBJINFO(17) - the signed angle from his facing to his target
 # (XBE 0x28e8d: atan2 of the target offset minus atan2 of his forward, normalised) - is outside +-0.52 rad. A variant's
