@@ -407,9 +407,7 @@ claim on draw, re-send the hide: `coop_mod/hudresend.scr` (MP twin). Cases + bug
 
 **A width-0 `ihuddraw` quad draws at the texture's NATIVE pixel size** (`0<w<1` truncates to 0; the rank bar's
 promotion "gold square", bug-3076): hide a 0% fill with alpha.
-**Hold-progress = the HD ring, by shader NAME** (bug-4035): a huddraw pair `textures/hud/coop_hold_track` +
-`coop_hold_<revive|heal|place|use|objective>` (fill = slot+1, fraction = fill/track w) is drawn by `cgame/cg_hdprogress.c`
-round the crosshair; `ihuddraw_color` ignored. `R_DrawTrianglePic` (exe+cgame together) culls back faces (`HD_Tri`). The pristine omconfig has `coop_hardcore 1` = NO bleed ring/crosshair in a harness: `seta coop_hardcore 0`.
+The pristine omconfig has `coop_hardcore 1` = NO bleed ring/crosshair in a harness: `seta coop_hardcore 0`.
 
 ## T9 - Same-frame spawn / model / solid race
 
@@ -544,8 +542,7 @@ bullets, crouch-only stairs, lost spawns: `byoaudit/absence_gate.py`.
 SERVER: `coop_tinnitusBaseVol 0`, `coop_tinnitusMuffle 0`, `coop_woundMuffleVol 0`; run `watch_audio=True`.
 **Cheats die three ways**: `ui_startdmmap` sets `cheats 0`; `map` does with `developer 0` (autoexec); EV_CHEAT
 (`testthread`) does unless the server has `thereisnomonkey 1`. A `map` restart for cheats lost the weather (bug-3174). **one frame = `wait 1; wait 1`** (bug-3314), **`cg_drawviewmodel 1` hides
-the arms**, **one frame keeps ONE `screenshot` name** (static fileName): own frame per shot (bug-3253); it reads a BACK BUFFER (lags at a load: use `capture_png`); rcon ~1/s max (bug-11404). A client is in `status` before its Player exists (`Could not find entity *0`). **A test client boots SPECTATING**: send `primarydmweapon rifle` (smg BANNED) then `+attackprimary`; `join_team` alone is not enough. Launch via `harness_window.py` (bug-3147). **A violation-planting self-test** writes only `zzselftest` names and
-anchors in the checker's comment-stripped view (bug-2579).
+the arms**, **one frame keeps ONE `screenshot` name** (static fileName): own frame per shot (bug-3253); it reads a BACK BUFFER (lags at a load: use `capture_png`); rcon ~1/s max (bug-11404). A client is in `status` before its Player exists (`Could not find entity *0`). **A test client boots SPECTATING**: send `primarydmweapon rifle` (smg BANNED) then `+attackprimary`; `join_team` alone is not enough. Launch via `harness_window.py` (bug-3147).
 **`god` is a no-op - the cheat is `dog`** (a NULL forwarder). Send `dog 1`/`notarget 1` and require `CHEAT: godmode ON`; add `g_ai 0`,
 `coop_dbno 0`, `ui_gmbox 0`+`ui_checkrestart` or AI fire, shell shock, gmbox text hit frames (bug-3182).
 
@@ -714,6 +711,8 @@ a looping alias never fires ANIMDONE so a following `waittill animdone` parks fo
 case: an unmatched key (getter name, `shotgun`, init weapon) drops all case content - the BODY where it is
 built there, else identity gear (radio, helmet). Use `coop_actorArm`; keep identity gear
 outside cases; `audit_actor_surfaces.py` checks both. Dying under `physics_off` skipped KILLED (bug-3324).
+**A MOHAA gun on its tag points +x to the muzzle with +z DOWN.** A converted anim that never keys `tag_weapon_right`
+borrows the grip from whatever stock anim is blending (or identity): upside-down / hanging guns (EA FIDELITY C338).
 
 **A TIKI's `init { server { ... } }` runs even when you `spawn script_model model "<path>"`.**
 `fx_tank_explosion.tik` carries `classname Explosion` / `radiusdamage 120` there: a cosmetic set
@@ -923,15 +922,17 @@ every `startsolid` candidate discarded all sixteen. Skip the trace while embedde
 
 `PM_StepSlideMove` tests the lift (18u/9u; BYO 38u + capsule) where the player stands, then slides on: a stair under a
 104u header stops a step up; a door header under floor+136 makes a 4u sill a wall (lift every lintel row, bug-11462);
-a step onto a >0.7 slope is undone. Prove it with the engine step code (dbfix `tools/pmsim.py`, doorsweep `engsim.py`).
+a step onto a >0.7 slope is undone. Prove it with `pmsim.py` (dbfix) / `engsim.py` (doorsweep).
 
 ## T26 - BYO placement: collision is not what is drawn
 
-Roof collision and drawn roofs part by up to 40u; cut-out tree/wire cards carry collision (`fl_coll_drawn`). A
-collision-only picker put snipers in tree crowns (bug-11466): use `byoaudit/perchcheck.py` + a still.
+Roof collision and drawn roofs part by up to 40u; cut-out tree/wire cards carry collision (`fl_coll_drawn`). Snipers
+landed in tree crowns (bug-11466): `byoaudit/perchcheck.py` + a still.
 
-**xemu rewrites its toml on exit**; edits near one emptied it 3x (bug-11856): run xemu only via `ref_xemu\xemu_safe_launch.sh`.
+**xemu rewrites its toml on exit** (bug-11856): launch it only via `ref_xemu\xemu_safe_launch.sh`.
 **`aliascache` = a sound index at LOAD**; past MAX_SOUNDS sounds go silent. BYO bridge ~1,600: pools stay `alias` (bug-11927).
+**Server-played weapon sounds (`noammosound` etc.) resolve GLOBAL aliases only**, never a tik client aliascache:
+ship a global ubersound alias + a server `noammosound` line (bug-12567).
 
 ## T24 - A text fix applied per call site never holds: route the channel, then check the sink
 

@@ -186,7 +186,7 @@ kick/return chain suppressed. Fixed to `.lengthSquared()` (256u blast radius).
 *Anchor:* `fgame/actor.cpp:10361`; `actor_grenade.cpp:393/401/408/423`.
 **Landing prediction** (v1.10.99, bug-12102, `SHIPPED-UNVERIFIED`): `Actor::GrenadeNotification` timed the fall as dz^2/g, not 2dz/g (landings 500-2300u off; all fled); now t = v/g + sqrt((v/g)^2 + 2dz/g).
 
-**Disc soldiers v1.10.99-101** (`SHIPPED-UNVERIFIED`): FL MG crews AN44/45 (`anim/fl_mg.scr`, game.dll `coop_flmgshot`, off `coop_flMgGun 0`); stand-up + cover hits AN46-48 (`coop_flStandUp`, `coop_flHitPose`); moves + SO nest/jeep MG42 S45-47 (`coop_flNestSnd`); EA aim poses, cover throws, MG deaths C133-135, MG42 + chimes C136/137. v1.10.101 (`BUILT`): FL AN49-63 (native rules, dive get-up, blast throw `coop_flBlastKill 0`, hand hold); EA C150-185 (grenades, helmet / hollow wood / radio / aimed MG42 / medkit).
+**Disc soldiers v1.10.99-102** (`SHIPPED-UNVERIFIED`): FL MG crews AN44/45 (`coop_flMgGun 0` = off); stand-up + cover hits AN46-48; SO nest/jeep MG42 S45-47; EA aim poses, cover throws, MG deaths C133-137. v1.10.101: FL AN49-63 (native rules, dive get-up, `coop_flBlastKill 0`); EA C150-185 (grenades, sounds). v1.10.102 (`BUILT`): FL AN200-216 (cover runs, grenade run, knock-down, hit boxes, pistol poses, AI grenades `coop_flAiGrenN` 2), FC9 face store, SX1-26 sounds; EA C300-338 (objective chains, leash, rig / MG mount, stand exit, cellar snow `coop_rainDiscRoof`, Panzer treads `coop_eaTreads`).
 
 **AI prone/crouch postures** — `OPEN`, globally disabled **on purpose**. `aipronechance` /
 `aicrouchchance` are engine-reserved read-only stubs, and the crouch routine
@@ -728,7 +728,7 @@ remaining strikes, a red under-glow beacon on the binoc pickup, radio chatter ro
 
 **Signal smoke stripping German grenades** - `SHIPPED-VERIFIED`, see `archive/features-dated-2026-08.md`.
 
-**Squad ATTACK marker, aim + order voice / lips (squadatk, 2026-12-01)** - `MERGED-UNVERIFIED` (post95-eng + hotfix-1.10.53, 2026-12-02; not deployed). Attack marker = a red shield badge over the target + an orange disc on him (cgame
+**Squad ATTACK marker, aim + order voice / lips (squadatk)** - `SHIPPED-UNVERIFIED` (v1.10.96). Attack marker = a red shield badge over the target + an orange disc on him (cgame
 `CG_SqDrawAtkMark`, art `gen_squad_atk_icons.py`); waits for the server's ATTACK preview; older cgame / no art /
 `coop_sqAtkMark 0` = the ring. Attack order fixes: target hold `coop_sqOrderHold` (default off: A/B cut hits/min),
 men take a cover node with a line to him first (`coop_sqAtkLine`); Dying Breath allies aim x0.54 miss share (`coop_eaAllyAim`,
@@ -1080,7 +1080,7 @@ port forwarding. ⚠️ MOHAA OOB packets are `4×FF` + a **direction byte** —
 silently runs nothing (bug-1143). ⚠️ The engine-side commit records an unresolved **dedicated-server
 crash under investigation** with no follow-up found.
 
-**MOH Coop Server window** - `SHIPPED-UNVERIFIED` (v1.10.88; harness-tested). Shortcut "MOH Coop Server" -> `installer/servergui/hzm_server_gui.ps1` (PS 5.1 + WPF). Unconverted disc boards greyed (bug-11616). Dedicated (hidden WMI supervisor, bug-11282) or listen (iGPU = gl1 + Low). Settings pages come from the GENERATED `docs/generated/server_settings.json`; only changes are written. `updater.ps1` makes the shortcut once. Records matches (sv_autoRecord). Rig: `H:\hzm_work\servergui\tools\selftest.ps1`.
+**MOH Coop Server window** - `SHIPPED-UNVERIFIED` (v1.10.88; harness-tested). Shortcut "MOH Coop Server" -> `installer/servergui/hzm_server_gui.ps1` (WPF). Unconverted disc boards greyed (bug-11616). Dedicated (hidden WMI supervisor, bug-11282) or listen (iGPU = gl1 + Low). Settings pages = `docs/generated/server_settings.json`; only changes are written. `updater.ps1` makes the shortcut once. Records matches (sv_autoRecord). Rig: `H:\hzm_work\servergui\tools\selftest.ps1`.
 
 **Server-command filter hardening (SEC1)** - layer 1 `SHIPPED-VERIFIED` (bug-2580, runtime-verified
 2026-09-13): `cg_servercmds_filter.cpp` splits statements exactly like `Cbuf_Execute` and checks what a
