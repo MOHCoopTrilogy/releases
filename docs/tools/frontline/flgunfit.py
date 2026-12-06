@@ -132,7 +132,8 @@ SOUNDS = {
 # [flsnd 2026-12-06, user decision 3, FIDELITY SX20] the weapon-switch sound: GunBnk module 10 set 0xa98, its slot = table
 # 0xaa4[the selected weapon's ammo type] (1-6 pistol 0, 7-13 rifle 1, 20-26 grenade 4, 27-30 MG 6; trace xt/gren11: one
 # sender, 0x5c9b1, at each selection and at the spawn); 7_1 streams 47 / 48 / 51 (1_1 25 / 26 / 27). The body's `raise`
-# anim plays it (gen_disc_stubs.RAISE); the MG42's is flpack's turret pickupsound
+# anim plays it (gen_disc_stubs.RAISE); slot 6 (MG, ammo 27-30) is only ever a MOUNTED gun on FL and the disc sends
+# nothing at a mount (FIDELITY S50 traces), so it is not wired
 # (key, raise alias, 7_1 stream): 47 pistol, 48 rifle / shotgun, 49 SMG, 50 StG 44 / BAR, 51 grenade, 52 launcher
 RAISE_SND = [
     ("fl_colt", "fl_colt45_snd_raise", 47),

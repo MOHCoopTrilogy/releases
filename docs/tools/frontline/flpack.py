@@ -2378,31 +2378,6 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         for rel, t, nsub in made:
             files[rel] = t.encode("latin-1")
             log("ai guns: nest MG42", rel, "fire lines", nsub, "body", ng["body"])
-    # [flsnd 2026-12-06, user decision 3, FIDELITY SX20] mounting the MG42 is a weapon switch on the disc (ammo type 27 ->
-    # GunBnk module 10 set 0xa98 slot 6: 1_1 stream 28, 1_3 29); MOHAA's turret has no switch sound, its one mount hook is
-    # TurretGun::*TurretBeginUsed -> Sound(pickupsound) - which a soldier mounting a nest also runs (FIDELITY SX20 notes
-    # it). FL_MGRAISE=0 leaves the mount silent, as MOHAA's
-    if spec.get("bank") and os.environ.get("FL_MGRAISE", "1") != "0":
-        try:
-            st = _switch_stream(abk, 6)
-            rel = sample(st) if st is not None else None
-            tgt = [r for r in (rel_t, f"models/statweapons/{ng['name']}.tik" if ng else None) if r and r in files]
-            if rel and tgt:
-                al = f"{pre}_mg42_raise"
-                pr = flaudio.set_pitch_range(abk, 10, 0xA98) or (4096, 4096)
-                ali.append(f'aliascache {al}1 {rel} soundparms {spec["volume"]} 0.0 %.3f %.3f 160 1000 item loaded '
-                           f'maps "coop_fl"' % (pr[0] / 4096.0, (pr[1] - pr[0]) / 4096.0))
-                for r in tgt:
-                    t, n = _re.subn(r"(?is)(\binit\s*\{\s*server\s*\{[ \t]*\r?\n)",
-                                    lambda m: m.group(1) + "\t\tpickupsound %s // [flsnd SX20] the disc's switch sound\n" % al,
-                                    files[r].decode("latin-1"), count=1)
-                    if n:
-                        files[r] = t.encode("latin-1")
-                    log("ai guns: MG42 mount sound", r, "stream", st, "lines", n)
-            else:
-                log("ai guns: MG42 mount sound: stream", st, "decoded" if rel else "not decoded", "targets", tgt)
-        except Exception as e:      # never fails the conversion: the mount stays silent
-            log("ai guns: MG42 mount sound skipped (%s)" % e)
         if made:
             lines.append(f'\tlevel.fl_nest_tik = "{made[0][0]}"')
             have = {a.split()[1] for a in ali}
@@ -2490,14 +2465,3 @@ def _case_streams(abk, body):
                 return []
             return [live[cslots[j]] for j in (base, base + 1) if j < len(cslots) and live.get(cslots[j])]
     return []
-
-
-def _switch_stream(abk, slot):
-    """[flsnd 2026-12-06] GunBnk module 10 (the weapon switch) set 0xa98 slot -> its live stream, None when none"""
-    g = flaudio.aems_graph(abk, 10)
-    n_ = [nd for nd in g.values() if nd["id"] == 0xA98 and nd["type"] == (4, 0x0B)]
-    if not n_:
-        return None
-    sl = flaudio.aems_set_slots(abk, n_[0])
-    return flaudio.bnk_live_streams(abk).get(sl[slot]) if slot < len(sl) else None
-
