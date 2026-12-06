@@ -469,13 +469,17 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     debug_ids = {}
 
     water_keys = set()
+    # [nij31 2026-12-05] fl_levels "water_tex": texture keys that ARE open water but are drawn opaque (no vertex alpha),
+    # so the test below misses them - 3_1's river is a flat 8x8 dark sheet under the bridge (811 tris, all facing up)
+    WATER_TEX_ = set(flpack.spec(level).get("water_tex") or [])
     water_flat = []     # [flplay98] the flat drawn water triangles (world), for fl_levels "water_drawn_volume"
 
     def tex_shader(key):
         if key in tex_names:
             return tex_names[key]
-        if (key in vtx_alpha and WATER_SHADER and tex_flat.get(key, 0) >= 0.9 and not os.environ.get("FL_DEBUGCOLOR")
-                and (L.texture(key) or {}).get("rgba") and min(L.texture(key)["rgba"][3::4]) >= 250):
+        if WATER_SHADER and not os.environ.get("FL_DEBUGCOLOR") and (key in WATER_TEX_ or (
+                key in vtx_alpha and tex_flat.get(key, 0) >= 0.9
+                and (L.texture(key) or {}).get("rgba") and min(L.texture(key)["rgba"][3::4]) >= 250)):
             # [flfix2] Frontline's water (flat meshes with real vertex alpha and an OPAQUE texture; the soft shadow and
             # scorch decals also carry vertex alpha, but their texture has an alpha channel) -> the mod's water shader
             stats["water_shader"] = WATER_SHADER
