@@ -450,7 +450,7 @@ LOCO_SPEED = os.environ.get("EA_LOCO_SPEED", "disc")
 # actor's forward) and its legs run off to the side: ea_<group>_aimrun_left = travel LEFT of the facing (= the
 # original's RUN_AIM_RIGHT, turned +98), _right = travel right (RUN_AIM_LEFT, turned -86). anim/motionblend.scr blends
 # one of them against <group>_run_forward by the travel angle instead of MOHAA's strafe (flag ea_aim, level.ea_anim
-# "aimrun"). WALK_AIM_LEFT / RIGHT (74aabae6 / fc911912) have no MOHAA caller (walking never goes through the blend).
+# "aimrun"). WALK_AIM_LEFT / RIGHT (74aabae6 / fc911912) [eafull r2] AIMWALK below (motionblend.scr blends them for a walk, FIDELITY C311).
 AIMRUN = {"left": "1e099808", "right": "96323bfc"}
 # [eafull 2026-12-05] (EA FIDELITY C308) RUN_VAR1-4 (graph abebe588): the run cycle's variants. The original's bank lists
 # them under RUN (kind 0, RUN itself first) and every plan segment picks one: RUN 90 %, each VAR 2.5 % (DEFAULT.XBE
@@ -459,6 +459,8 @@ AIMRUN = {"left": "1e099808", "right": "96323bfc"}
 RUNVAR = ("d7cd3741", "67816306", "5ef3e7ce", "d6c8443a")
 AIMRUN_REF = "d5cb8d5e"         # RUN_AIM_FORWARD: the gun direction the turned clips are matched to
 AIMRUN_GROUPS = ("mp40", "thompson", "rifle")
+AIMWALK = {"left": "fc911912", "right": "74aabae6"}     # [eafull r2] WALK_AIM_RIGHT / WALK_AIM_LEFT (as AIMRUN)
+AIMWALK_REF = "37530c44"        # WALK_AIM_FORWARD
 # [animgaps-2 2026-11-30] grenade reactions (graph cf90d793): the original's kick and throw-back are chains of short
 # states, each clip starting with its pelvis back on the root (root motion = the pelvis travel; the heading carries on
 # from clip to clip: 111 -> 132 -> 142 -> 111 deg). Written as ONE clip per reaction with the travel in the frame
@@ -1074,6 +1076,44 @@ LOCO_MOVES["WALK_TRANS_FROM_RUN"] = ("switch", "run2walk", "run", "walk")
 for _fam, _mvn in (("run", "RUN"), ("runaim", "RUN_AIM_FORWARD")):
     LOCO_MOVES["%s_TURN_LEFT_90" % _mvn] = ("turn", "%s_turn_l90" % _fam, _fam, _fam)
     LOCO_MOVES["%s_TURN_RIGHT_90" % _mvn] = ("turn", "%s_turn_r90" % _fam, _fam, _fam)
+# [eafull r2 2026-12-06] (EA FIDELITY C309) DEFAULT.XBE's planner decoded (HighResLocomotionPlanning 0x59d60, its
+# segments 0x59e00-0x5a3b8; the bank 0x5ec50-0x5fe00 = 0x5ebb0(state CRC, graph, kind, gait, side, angle, from/to) and
+# each entry's variants (slot 1 aim forward, 3 aim left, 4 aim right)): a plan starts FROM THE RUN when he is already
+# running (no stance on the plan's start: 0x5cfde reads his core pose, 722 = run) and its first leg leaves more than
+# 45 deg (pi/4) off his facing -> RUN[_AIM_FORWARD]_TURN_<side>_<90|180>_LINEAR_START_TRANS_FROM_RUN (180 past 135 deg,
+# 3pi/4). Written as the stand starts are (kind start: unturned, the engine turns him over the clip):
+# ea_lo_<run|runaim>_startrun_<l90|r90|l180|r180>, played by anim/ea_loco.scr::repath on a new path while he runs.
+# EA_LOCO3=0: none of the r2 moves
+LOCO_CYC = {}       # state name -> (alias stem, gun-reference state or None): one-shot cycle pieces (convert_loco)
+LOCO_AYAW = {}      # family -> (gun reference state, the family's own stance state): written turned gun-ahead (aimrun)
+if os.environ.get("EA_LOCO3", "1") == "1":
+    # (EA FIDELITY C312) the turns in motion while he runs aiming aside: the bank's RUN_TURN_LEFT / RIGHT_90 entries
+    # carry RUN_AIM_LEFT_TURN_* (slot 3) / RUN_AIM_RIGHT_TURN_* (slot 4) beside RUN_AIM_FORWARD_TURN_* (slot 1).
+    # ea_lo_runaim<l|r>_turn_<l90|r90> (l = travel left of his facing = the original's AIM_RIGHT, as AIMRUN): the L of
+    # kind turn is laid in the legs' frame (the stance's own hip heading, LOCO_REF) and the whole clip then turned so
+    # the gun points ahead (the aimrun clips' recipe): his yaw = his aim, the L leaves it at the aimrun angle
+    LOCO_REF["runaiml"] = ("RUN_AIM_RIGHT", 0.0)
+    LOCO_REF["runaimr"] = ("RUN_AIM_LEFT", 0.0)
+    LOCO_AYAW.update({"runaiml": ("RUN_AIM_FORWARD", "RUN_AIM_RIGHT"), "runaimr": ("RUN_AIM_FORWARD", "RUN_AIM_LEFT")})
+    for _fam, _mvn in (("runaiml", "RUN_AIM_RIGHT"), ("runaimr", "RUN_AIM_LEFT")):
+        LOCO_MOVES["%s_TURN_LEFT_90" % _mvn] = ("turn", "%s_turn_l90" % _fam, _fam, _fam)
+        LOCO_MOVES["%s_TURN_RIGHT_90" % _mvn] = ("turn", "%s_turn_r90" % _fam, _fam, _fam)
+    for _fam, _mvn in (("run", "RUN"), ("runaim", "RUN_AIM_FORWARD")):
+        for _b, _t in _LB[1:]:
+            LOCO_MOVES["%s_%sSTART_TRANS_FROM_RUN" % (_mvn, _t)] = ("start", "%s_startrun_%s" % (_fam, _b), _fam, _fam)
+    # (EA FIDELITY C310) PHASE_ADJUST (bank kind 5, its own aim variants): the planner's pass 0x57e30 flags the FIRST
+    # cycle segment after any transition (start, turn, switch) or at a plan's head, and that segment plays the
+    # gait's PHASE_ADJUST (0x5cc94) - a half stride (0.30-0.33 s) that puts the feet back in the cycle's phase - before
+    # the cycle itself (kind 4, 0x5cc9b). ea_lo_<run|runaim|walk|walkaim>_phase; the aim-aside ones turned so the gun
+    # points ahead as the aimrun clips: ea_lo_<run|walk>aim<l|r>_phase (l = travel left of his facing = the original's
+    # AIM_RIGHT, as AIMRUN)
+    LOCO_CYC.update({"RUN_PHASE_ADJUST": ("run_phase", None), "RUN_PHASE_ADJUST_AIM_FORWARD": ("runaim_phase", None),
+                     "WALK_PHASE_ADJUST": ("walk_phase", None),
+                     "WALK_PHASE_ADJUST_AIM_FORWARD": ("walkaim_phase", None),
+                     "RUN_PHASE_ADJUST_AIM_RIGHT": ("runaiml_phase", "RUN_AIM_FORWARD"),
+                     "RUN_PHASE_ADJUST_AIM_LEFT": ("runaimr_phase", "RUN_AIM_FORWARD"),
+                     "WALK_PHASE_ADJUST_AIM_RIGHT": ("walkaiml_phase", "WALK_AIM_FORWARD"),
+                     "WALK_PHASE_ADJUST_AIM_LEFT": ("walkaimr_phase", "WALK_AIM_FORWARD")})
 LOCO_MOVE = {}      # level -> {alias: (travel world units, seconds, turn deg)} for the map data script (level.ea_lod / lotm / lotn)
 LOCO_PRE = {}       # level -> {alias: world units straight on before the corner} (kind turn: level.ea_lopre)
 
@@ -1122,6 +1162,10 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
         rot = -f0           # the first frame square on the actor's forward
         yaw_end = rot - turn if kind in ("start", "switch") else rot
         _, frs = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot, yaw_end=yaw_end)
+        ay = 0.0
+        if p0 in LOCO_AYAW and all(x in clip for x in LOCO_AYAW[p0]):
+            ay = hands_dir(bank, skel, bones, clip[LOCO_AYAW[p0][0]]) - hands_dir(bank, skel, bones, clip[LOCO_AYAW[p0][1]])
+        frs_o = frs if not ay else convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot + ay, yaw_end=yaw_end + ay)[1]
         if len(frs) < 2:
             continue
         # the travel into the frame deltas. The engine moves an actor on a path ALONG the path by each delta's length
@@ -1160,9 +1204,9 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
             for f in range(1, nf):
                 sc.append(sc[-1] + max(0.0, (pf[f][0] - pf[f - 1][0]) * ux + (pf[f][1] - pf[f - 1][1]) * uy))
         out, deltas = [], []
-        for f, ch in enumerate(frs):
+        for f, ch in enumerate(frs_o):
             if kind == "turn":
-                dx, dy = _lpt(sc[f])
+                dx, dy = _rz(_lpt(sc[f]), ay)
             else:
                 dx, dy = _rz((ux * sc[f], uy * sc[f]), tdel * kk[f])
             c2 = dict(ch)
@@ -1172,7 +1216,7 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
             out.append(c2)
             if f + 1 < nf:
                 if kind == "turn":
-                    p0_, p1_ = _lpt(sc[f]), _lpt(sc[f + 1])
+                    p0_, p1_ = _rz(_lpt(sc[f]), ay), _rz(_lpt(sc[f + 1]), ay)
                     deltas.append((p1_[0] - p0_[0], p1_[1] - p0_[1], 0.0))
                     continue
                 mx, my = _rz((ux, uy), tdel * kk[f])
@@ -1193,12 +1237,12 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
         if kind in ("stop", "turn") and abs(turn) > 1.0:
             # the stop's last pose seen from his NEW yaw (= rotated back by the turn): played with no blend right after the
             # yaw takes the turn (anim/ea_loco.scr::stopplay), so nothing moves on screen at the switch
-            _, fh = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot - turn)
+            _, fh = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot - turn + ay)
             last = dict(fh[-1])
             ex, ey = _rz((ux * sc[-1], uy * sc[-1]), -turn)    # the root's travel, seen from his new yaw (rot - turn)
             if kind == "turn":
                 ex, ey = _lpt(sc[-1])
-                ex, ey = _rz((ex, ey), -turn)
+                ex, ey = _rz((ex, ey), ay - turn)
             for name, v in fh[-1].items():
                 if name == "Bip01 pos" or name.endswith(" Foot pos"):
                     last[name] = (v[0] - ex, v[1] - ey, v[2], v[3])
@@ -1207,6 +1251,22 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
             rows.append("ea_%s\t\tanim/%s.skc" % (hn, hn))
         log("eaanimconv: ealoco %-58s -> ea_%s: facing %+.0f -> %+.0f, turn %+.0f, %.0fu in %.2f s" % (
             st, fn, f0, f1, turn, dist, du))
+    for st, (what, ref) in sorted(LOCO_CYC.items()):
+        if st not in clip:
+            continue
+        yaw = 0.0
+        if ref and ref in clip:
+            yaw = hands_dir(bank, skel, bones, clip[ref]) - hands_dir(bank, skel, bones, clip[st])
+        skc, info = convert_loco(bank, bank.clip(clip[st]), skel, bones, 0.0, yaw=yaw)
+        if not skc:
+            continue
+        fn = "lo_%s" % what
+        files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+        steps = "\tautosteps_walk" if what.startswith("walk") else "\tautosteps_run"
+        rows.append("ea_%s\t\tanim/%s.skc%s\tdontrepeate" % (fn, fn, steps))
+        du = bank.clip(clip[st])["duration"]
+        mv["ea_" + fn] = (info["ea_speed"] * du, du, 0.0)
+        log("eaanimconv: ealoco %-58s -> ea_%s: cycle piece %.2f s, %.0f u/s, turned %+.0f" % (st, fn, du, info["ea_speed"], yaw))
     log("eaanimconv: ealoco locomotion moves: %d aliases" % (len(rows) - n0))
 
 
@@ -1464,6 +1524,24 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                     files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
                     rows.append("ea_%s_aimrun_%s\t\tanim/%s.skc\tautosteps_run" % (grp, side, fn))
                 log("eaanimconv: aimrun_%s <- %s turned %+.0f deg (gun ahead, legs %+.0f deg off)" % (side, hx, yaw, yaw))
+        # [eafull r2 2026-12-06] (EA FIDELITY C311) the walk's own aim-aside clips (bank: WALK's variants slot 3 WALK_AIM_LEFT
+        # 74aabae6 / slot 4 WALK_AIM_RIGHT fc911912, as RUN_AIM_LEFT / RIGHT are RUN's): ea_<group>_aimwalk_<left|right>,
+        # turned to WALK_AIM_FORWARD 37530c44's gun as the aimrun ones; anim/motionblend.scr blends them for a walk
+        if os.environ.get("EA_LOCO3", "1") == "1" and int(AIMWALK_REF, 16) in bank.clips:
+            ref = hands_dir(bank, skel, bones, int(AIMWALK_REF, 16))
+            for side, hx in AIMWALK.items():
+                h = int(hx, 16)
+                if h not in bank.clips:
+                    continue
+                yaw = ref - hands_dir(bank, skel, bones, h)
+                skc, info = convert_loco(bank, bank.clip(h), skel, bones, 0.0, yaw=yaw)
+                if not skc:
+                    continue
+                for grp in AIMRUN_GROUPS:
+                    fn = "aimwalk_%s_%s" % (grp, side)
+                    files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+                    rows.append("ea_%s_aimwalk_%s\t\tanim/%s.skc\tautosteps_walk" % (grp, side, fn))
+                log("eaanimconv: aimwalk_%s <- %s turned %+.0f deg" % (side, hx, yaw))
         for alias, (hx, loop) in list(STATIC.items()) + (list(STATIC_MORE.items()) if os.environ.get("EA_MORE", "1") == "1" else []):
             path, flags = _stock_alias(stock, alias)
             if not path or "random" in flags.lower() or int(hx, 16) not in bank.clips:
