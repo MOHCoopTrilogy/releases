@@ -186,7 +186,7 @@ kick/return chain suppressed. Fixed to `.lengthSquared()` (256u blast radius).
 *Anchor:* `fgame/actor.cpp:10361`; `actor_grenade.cpp:393/401/408/423`.
 **Landing prediction** (v1.10.99, bug-12102, `SHIPPED-UNVERIFIED`): `Actor::GrenadeNotification` timed the fall as dz^2/g, not 2dz/g (landings 500-2300u off; all fled); now t = v/g + sqrt((v/g)^2 + 2dz/g).
 
-**Disc soldiers v1.10.99-102** (`SHIPPED-UNVERIFIED`): FL MG crews AN44/45 (`coop_flMgGun 0` = off); stand-up + cover hits AN46-48; SO nest/jeep MG42 S45-47; EA aim poses, cover throws, MG deaths C133-137. v1.10.101: FL AN49-63 (native rules, dive get-up, `coop_flBlastKill 0`); EA C150-185 (grenades, sounds). v1.10.102 (`BUILT`): FL AN200-216 (cover runs, grenade run, knock-down, hit boxes, pistol poses, AI grenades `coop_flAiGrenN` 2), FC9 face store, SX1-26 sounds; EA C300-338 (objective chains, leash, rig / MG mount, stand exit, cellar snow `coop_rainDiscRoof`, Panzer treads `coop_eaTreads`).
+**Disc soldiers v1.10.99-102** (`SHIPPED-UNVERIFIED`): FL MG crews AN44/45 (`coop_flMgGun 0` = off); stand-up + cover hits AN46-48; SO nest/jeep MG42 S45-47; EA aim poses, cover throws, MG deaths C133-137. v1.10.101: FL AN49-63 (native rules, dive get-up, `coop_flBlastKill 0`); EA C150-185 (grenades, sounds). v1.10.102 (`BUILT`): FL AN200-216 (cover runs, grenade run, knock-down, hit boxes, pistol poses, AI grenades `coop_flAiGrenN` 2), FC9 face store, SX1-26 sounds; EA C300-339 (objective chains, leash, rig / MG mount, stand exit, cellar snow `coop_rainDiscRoof`, Panzer treads `coop_eaTreads`).
 
 **AI prone/crouch postures** — `OPEN`, globally disabled **on purpose**. `aipronechance` /
 `aicrouchchance` are engine-reserved read-only stubs, and the crouch routine
