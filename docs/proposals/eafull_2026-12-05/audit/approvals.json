@@ -369,6 +369,23 @@
     "4c39d57c"
    ],
    "proof": "EA FIDELITY.md row C313 (b); coordinator ruling 2026-12-06 (proof question: never referenced = credited)"
+  },
+  {
+   "item": "EA FixedFire stand aim F never picked (pose 26: no request names it; table 21 -> 26 only)",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "anim.clip"
+   ],
+   "uids": [
+    "7456a6e1",
+    "e0f73a5b"
+   ],
+   "proof": "EA FIDELITY.md row C315; never-picked credit, coordinator ruling 2026-12-06 (as C313 (b))"
   }
  ],
  "doubtful": [

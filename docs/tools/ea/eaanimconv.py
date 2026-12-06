@@ -364,6 +364,22 @@ SCENES = {
 }
 
 
+# [eafull r3 2026-12-06] (EA FIDELITY C316) the single-frame state poses of the SCENES rigs (one 0.02 s clip is the whole
+# state: amb_ics_*.aso states ENTER / ACTION / IDLE / EXIT, each one clip, nT 0). Each differs from the scene clips it
+# meets by 6.5-92 deg, so it is the pose the next clip blends out of. Written held (looping) as ea_ics_<rig>_p<state>,
+# yawed as the rig's clips (ICS_TURN); the map script plays the ENTER pose at a scene's start and the IDLE pose as the
+# hold after the ACTION clip (level.ea_icsPose["ea_ics_<rig>|<state>"]). EA_ICSPOSE=0: none
+SCENE_POSES = {
+    "explainsplan": {"enter": "9650f5b6"},
+    "polishingweapon": {"enter": "714152fc"},
+    "guardatpost": {"enter": "b6b53b7b"},
+    "tyingbootlaces": {"enter": "fc8f1015", "action": "805edbf6"},
+    "partisanidling": {"action": "41797f25", "exit": "6443cd8c"},
+    "partisanleadersaysgofight": {"idle": "6bc0c2f7"},
+}
+SCENE_POSE_OUT = {}     # level -> {"ea_ics_<rig>|<state>": alias} for the map data script (level.ea_icsPose)
+
+
 # More ICS rigs (2026-11-15), each with its clips in its graph's order and the state the graph names after them
 # (rig record: crc32 of the rig name, its graph id 0x50-0x94 bytes on; in these graphs a state's name FOLLOWS its
 # clips). Aliases ea_ics_<rig>_<n> in this order; *IDLE states loop. 0.02 s clips are held poses.
@@ -1114,6 +1130,13 @@ if os.environ.get("EA_LOCO3", "1") == "1":
                      "RUN_PHASE_ADJUST_AIM_LEFT": ("runaimr_phase", "RUN_AIM_FORWARD"),
                      "WALK_PHASE_ADJUST_AIM_RIGHT": ("walkaiml_phase", "WALK_AIM_FORWARD"),
                      "WALK_PHASE_ADJUST_AIM_LEFT": ("walkaimr_phase", "WALK_AIM_FORWARD")})
+    # (EA FIDELITY C313 a / C314) the end of a plan whose end pose is not a stand / run state (a crouch or cover pose:
+    # 0x59da1 -> 0x55fd0) and whose end facing is more than 45 deg off the last leg: RUN_TURN_<side>_<90|180>_LINEAR_END_
+    # TRANS_TO_RUN - the last strides turning into the end facing, still running - then the pose graph's own run-in.
+    # Written as the stops are (kind stop: with its turn, his yaw takes it at the end; the _hold in the run pose):
+    # ea_lo_run_endrun_<l90|r90|l180|r180>, played by anim/ea_cover.scr::enterplay before the cover run-in
+    for _b, _t in _LB[1:]:
+        LOCO_MOVES["RUN_%sEND_TRANS_TO_RUN" % _t] = ("stop", "run_endrun_%s" % _b, "run", "run")
 LOCO_MOVE = {}      # level -> {alias: (travel world units, seconds, turn deg)} for the map data script (level.ea_lod / lotm / lotn)
 LOCO_PRE = {}       # level -> {alias: world units straight on before the corner} (kind turn: level.ea_lopre)
 
@@ -1468,6 +1491,12 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
         for n, hx in enumerate(hs.split()):
             put("ics_%s_%d" % (rig, n + 1), int(hx, 16), n == 0 and rig not in ("explainsplan", "partisanleadersaysgofight", "callsplayer", "guardstopsplayer"),
                 objtag=ICS_PROP.get(rig), yaw=ICS_TURN.get(rig, 0.0))
+    if os.environ.get("EA_ICSPOSE", "1") == "1":
+        for rig, sts in sorted(SCENE_POSES.items()):
+            for st, hx in sorted(sts.items()):
+                if int(hx, 16) in bank.clips:
+                    put("ics_%s_p%s" % (rig, st), int(hx, 16), True, yaw=ICS_TURN.get(rig, 0.0))
+                    SCENE_POSE_OUT.setdefault(level, {})["ea_ics_%s|%s" % (rig, st)] = "ea_ics_%s_p%s" % (rig, st)
     for rig, hs in SCENES_STATES.items():
         for n, hs_ in enumerate(hs.split()):
             hx, st = hs_.split(":")
