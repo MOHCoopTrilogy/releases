@@ -106,13 +106,32 @@ NPC_FIRE = [("ea_npcfire_mp40", ["WpnFire_NPC_MP40"], "mix", "mp40_snd_fire"),
 #   78d1df3d (events 14 / 15): ammo / weapon taken - 0x118e5f plays it when ammo was added (else AmmoFull /
 #            GrenadeAmmoFull), 0x118b8f on a weapon pick-up -> the stock pick-up pools the bridge declares
 #            (snd_pickup = ammo boxes, <gun>_snd_pickup / _snd_pickup_ammo = weapons and their ammo)
-# Not here (no MOHAA mechanism, FIDELITY C112): 1b22bb19 medkit to inventory (event 19, MedkitPickedUp), 017b24ad
-# revive kit (event 17, RevivesFull), 09c18245 / 71082b2b medkit used (events 20 / 22). EA_PICKUP_SFX=0 = stock
+# Not here (no MOHAA mechanism, FIDELITY C112): 09c18245 / 71082b2b medkit used (events 20 / 22). The medkit (1b22bb19,
+# event 19) and the revive kit (017b24ad, event 17) have their own pools below. EA_PICKUP_SFX=0 = stock
 PICKUP_HEALTH = ("med_canteen", ["#66d59ce7"], "pool")
 # [sndhooks101 2026-12-04] the medkit powerup taken: Health_PickUp (crc 1b22bb19, the C112 (a) event 19 MedkitPickedUp,
 # now named), its own pool; the converter marks the level (level.coop_discMedkitSnd) and the mod's pick-up spawn names
 # it as the placed medkit's pickupsound (maps/coop_ea_1_11.scr, eavm level.ea_pu_kind "medkit"). EA_PICKUP_SFX=0 = none
 PICKUP_MEDKIT = ("coop_ea_medkit", ["Health_PickUp"], "pool")
+# [eafull 2026-12-05, FIDELITY C300] the revive kit taken: event 17 (alias 017b24ad, no name recovered), played by the
+# pick-up handler right before its RevivesFull check (C112 (a)); its own pool, the level marked level.coop_discReviveSnd,
+# and the placed revive kit (eavm level.ea_pu_kind "revive") names it as its pickupsound. EA_PICKUP_SFX=0 = none
+PICKUP_REVIVE = ("coop_ea_revive", ["#017b24ad"], "pool")
+# [eafull 2026-12-05, FIDELITY C303] the player's melee HIT: 834c2ab6 (SCR.ABK:265, no name recovered). DEFAULT.XBE: input
+# command 0xc80c -> player message 0x39 (0xe7d5d) -> handler 0x1251e0 -> 0x11f6d0, which sweeps a shape in front of the
+# player (0x225350) and, for each living character hit (type 2, health > 0), calls 0x117af0: plays 834c2ab6 on him
+# (0x117bf5), sends him damage = the active weapon definition's float +0x4c (passed in from 0x11f8f1), then a kill stat
+# (0x79250, kind 2) if he died, else his reaction 6 (vtable +0x13c); a destructible (type 3, health > 0) gets 0x11c0d0,
+# the same sound (0x11c292). MOHAA's melee hit is the victim's Sound("pistol_hit") (fgame/weaputils.cpp MeleeAttack),
+# whose stock aliases load only on maps "m1 .. m6 train" - silent on coop_ea maps until now. Deviation: pistol_hit is
+# also an AI bash landing on a player. EA_MELEE_SFX=0 = none
+MELEE_HIT = ("pistol_hit", ["#834c2ab6"], "pool")
+# [eafull 2026-12-05, FIDELITY C304] the AI's melee HIT: cfc4a9f1 (SCR.ABK:346 / :347, no name recovered). DEFAULT.XBE: the
+# NPC action step 3 (0x2efd0, vtable 0x3010a4) calls 0x17550: target within range (0x2ff224 / 0x2ff218), damage = his
+# weapon definition's float +0x4c (0x175f8, the same melee-damage field as the player's), then 0x188500 plays
+# cfc4a9f1 from his weapon (0x18858f). MOHAA's AI blow: anim/attack.scr AttackDoMelee 'self playsound rifle_hit' at
+# the damage moment. EA_MELEE_SFX=0 = none
+NPC_MELEE_HIT = ("rifle_hit", ["#cfc4a9f1"], "pool")
 PICKUP_AMMO_EV = "#78d1df3d"
 PICKUP_AMMO_RX = r"(?:[a-z0-9]+_)?snd_pickup(?:_ammo)?"
 # the tiks that fire an NPC_FIRE pool besides the AI gun copies: (path template, stem) - every token of the stock alias
@@ -368,10 +387,14 @@ def build(L, level, vgm, files, bridge, log=print):
             import re as _re
             _pick.append(PICKUP_HEALTH)
             _pick.append(PICKUP_MEDKIT)
+            _pick.append(PICKUP_REVIVE)
             _stems = sorted({m.group(1).lower() for m in _re.finditer(
                 r"(?im)^\s*(?:alias|aliascache)\s+(" + PICKUP_AMMO_RX + r")\s", bridge or "")})
             _stems = sorted(set(_stems) | {"coop_snd_pickup_ammo"})   # the mod engine's fallback for an ammo take
             _pick += [(st_, [PICKUP_AMMO_EV], "pool") for st_ in _stems]
+        if os.environ.get("EA_MELEE_SFX", "1") != "0":
+            _pick.append(MELEE_HIT)                                            # [eafull] C303
+            _pick.append(NPC_MELEE_HIT)                                        # [eafull] C304
         _obj = [] if os.environ.get("EA_OBJ_SFX", "1") == "0" else OBJ_SFX    # [sndwire100]
         _radio = [] if os.environ.get("EA_RADIO_ON", "1") == "0" else [RADIO_ON]    # [flrest102]
         _tg = [t for t in TARGETS if t[0] not in LEVEL_FROM or os.environ.get("EA_WOODHOLLOW", "1") != "0"]
@@ -543,6 +566,11 @@ def build(L, level, vgm, files, bridge, log=print):
         _dt = files[_dk].decode("latin-1")
         if "level.coop_discMedkitSnd" not in _dt and "\tlevel.ea_data_ok = 1" in _dt:
             files[_dk] = _dt.replace("\tlevel.ea_data_ok = 1", "\tlevel.coop_discMedkitSnd = 1\n\tlevel.ea_data_ok = 1", 1).encode("latin-1")
+    if PICKUP_REVIVE[0] in done and _dk in files:   # [eafull C300] the revive kit's own pick-up, named by the mod here
+        _dt = files[_dk].decode("latin-1")
+        if "level.coop_discReviveSnd" not in _dt and "\tlevel.ea_data_ok = 1" in _dt:
+            files[_dk] = _dt.replace("\tlevel.ea_data_ok = 1", "\tlevel.coop_discReviveSnd = 1\n\tlevel.ea_data_ok = 1",
+                                     1).encode("latin-1")
     return done
 
 
