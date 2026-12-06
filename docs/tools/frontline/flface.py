@@ -58,6 +58,12 @@ LOOP_MAX_S = 75.0
 FADE_S = 0.1               # the expression cross-fade: 4 updates of 0.25 (GUESS: the update rate is not fixed - 30 or
                            # 60 per second gives 0.13 / 0.07 s); the engine cross-fades the whole face over it
 EYES = 13                  # head target the blink drives
+# FC9: the disc STORES the face into the head's weight array after the lip clip (0x37a90), so on a target both write
+# (the breathing mouth on 1 / 6 / 9, expression 12) the face replaces the lip value. The engine (skeletor
+# GetMorphWeightFrame, flfull 2026-12-06) gives a clip carrying this marker channel that store; an engine without it
+# ignores the channel (a value channel no head has) and sums as before. FL_FACESTORE=0: no marker (the sum)
+STORE_CHAN = "flfacestore"
+FACE_STORE = __import__("os").environ.get("FL_FACESTORE", "1") == "1"
 
 # blink: (wait min, wait max, close, hold, open) seconds; None = no blinking (eyes open); "shut" = close 0.5 s, stay
 BLINK_NORMAL = (2.0, 4.0, 0.1, 0.1, 0.1)
@@ -248,6 +254,10 @@ def _skc(rows, chans, loop):
     import mohskel
     cn = [CHAN % k for k in chans]
     fr = [{CHAN % k: (r.get(k, 0.0) * MORPH_UNIT, 0.0, 0.0, 0.0) for k in chans} for r in rows]
+    if FACE_STORE:
+        cn.append(STORE_CHAN)
+        for f in fr:
+            f[STORE_CHAN] = (1.0, 0.0, 0.0, 0.0)
     return mohskel.write_skc(1.0 / FPS, cn, fr, flags=0x20 if loop else 0)
 
 
