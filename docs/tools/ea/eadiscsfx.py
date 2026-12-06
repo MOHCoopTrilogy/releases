@@ -390,9 +390,10 @@ def build(L, level, vgm, files, bridge, log=print):
             vol, vrnd, chan = _stock_parms(bridge, PARMS_FROM.get(stem, LEVEL_FROM.get(stem, stem)))
             if stem in LOCAL_STEMS:      # [sndwire100] a HUD chime: full level, the player's own local channel
                 vol, vrnd, chan = 1.0, 0.0, "local"
-            if stem == RADIO_ON[0]:      # [flrest102] 2D on the player at the record's own volume (95 %). Channel auto, not
-                # local: the subtitle typewriter clicks (coop_type_key*) play on local and cut the chirp off 15 ms in
-                vol, vrnd, chan = (first["vmin"] + first["vmax"]) / 200.0, 0.0, "auto"
+            if stem == RADIO_ON[0]:      # [flrest102] 2D on the player at the record's own volume (95 %). Channel menu:
+                # local is 2D too but the subtitle typewriter clicks (coop_type_key*) share its slot and cut the chirp off
+                # 15 ms in; auto is 3D at the player's feet and maxdist 80 leaves it silent at the eye (WAV r1 / r3)
+                vol, vrnd, chan = (first["vmin"] + first["vmax"]) / 200.0, 0.0, "menu"
             # [sndhooks101] an AI gun with a fire LOOP on the disc plays one loop period per round (easndhooks.slices)
             if kind == "mix" and easndhooks.build_slices(ev, crc, sample, stem, vol, chan, files, lines, level, log=log):
                 done.add(stem)
@@ -405,6 +406,10 @@ def build(L, level, vgm, files, bridge, log=print):
                 allr = [r for s in sets.values() for ly in s.values() for r in ly]   # (the PPSh crack 3-15 m, tail 4-60 m)
                 mind = max(16, int(min(r["fstart"] for r in allr) * 48))
                 maxd = max(mind + 64, int(max(r["fend"] for r in allr) * 48))
+            if stem == RADIO_ON[0]:      # [flrest102] the disc's falloff 0 / 0 means 2D (no attenuation). A menu-channel
+                # start is 2D but still attenuated from the player's origin (only local gets the local-listener flag),
+                # and 16 / 80 left the eye ~82 u away silent (WAV r4): a range that always covers the player's own head
+                mind, maxd = 256, 1024
             # [eagunbass] the layers that carry farther go in their own pool (<stem>_far): one baked sample has ONE
             # falloff, so the close-range boom used to carry as far as the tail (see _far_split)
             far = _far_split(sets[sorted(sets)[0]], sample) if stem in PARMS_FROM and len(sets) == 1 and kind == "mix" \
