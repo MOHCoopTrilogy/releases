@@ -615,6 +615,14 @@ def main():
     for c in allc:
         if P.is_soldier(c):
             hdr.append('\tlevel.flm_soldier["%s"] = 1' % c)
+    # destructibles: a non-soldier class with a live handler for the damage event (43) in any state gets a damage
+    # trigger from flvm (dmgproxy)
+    for c in want:
+        if P.is_soldier(c) or not P.chain(c):
+            continue
+        if any(ev == 43 and a != 0xffffffff for bi in range(len(P.chain(c)[0].behs))
+               for st in P.state_table(c, bi).values() for a, ev, _b, _fl in st["hand"]):
+            hdr.append('\tlevel.flm_dmg["%s"] = 1' % c)
     for m in sorted(lis):
         for c in sorted(lis[m]):
             hdr.append('\tlevel.flm_hl["%s"][%d] = 1' % (c, m))
