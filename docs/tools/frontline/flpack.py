@@ -2157,12 +2157,12 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
 
     shell_made = {}
 
-    def shell_layer(sts):
+    def shell_layer(sts, stem=None, env="FL_MGSHELL"):
         """[eng102 snd, FIDELITY S52] the MG42 case layer: <pre>_mg42_shell1..n (each case x each lead) -> the stem,
         or None (FL_MGSHELL not 1 - the default, user 2026-12-05 - or nothing decoded)"""
-        if os.environ.get("FL_MGSHELL", "0") != "1" or not sts:  # [user 2026-12-05] opt-in
+        if os.environ.get(env, "0") != "1" or not sts:  # [user 2026-12-05 / 2026-12-06] opt-in
             return None
-        stem = f"{pre}_mg42_shell"
+        stem = stem or f"{pre}_mg42_shell"
         if stem in shell_made:
             return shell_made[stem]
         import io
@@ -2188,7 +2188,7 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 k += 1
                 ali.append(f'aliascache {stem}{k} {rel2} {MG42_SHELL["parms"]} auto loaded maps "coop_fl"')
         shell_made[stem] = stem if k else None
-        if k:
+        if k and stem.endswith("_mg42_shell"):
             lines.append(f'\tlevel.fl_mg42_shell = "{stem}"')
             log("ai guns: MG42 case layer", stem, "GunBnk streams", sts, "x leads", MG42_SHELL["leads_ms"], "=", k)
         return shell_made[stem]
@@ -2260,6 +2260,18 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                     ali.append(f'aliascache {tail}{k} {rel} {parms_tail} auto loaded maps "coop_fl"')
             else:
                 log("ai guns:", g["tik"], "has no", g["alias"], "line;", name, "keeps the stock fire")
+            # [flsnd 2026-12-06, user decision 2, FIDELITY SX19] the hand guns' spent-case layer (set 0x6d5, slot = table
+            # 0x2233[ammo type] + random 0..1: pistol / SMG 1_1 15-16 (1_3 13-14), rifle 17-18 (15-16)), as the MG42's: OFF
+            # by default, MOHAA's stock case bounce stays; FL_GUNSHELL=1 opts in (the disc layer then replaces the bounce)
+            if nsub and os.environ.get("FL_GUNSHELL", "0") == "1":
+                try:
+                    cs = _case_streams(abk, g.get("body", []))
+                    stem = shell_layer(cs, f"{pre}_{g['key']}_shell", "FL_GUNSHELL") if cs else None
+                    if stem:
+                        t, ns_, nb_ = add_shell(t, fire, stem)
+                        log("ai guns:", name, "case layer", cs, "shots", ns_, "bounce off", nb_)
+                except Exception as e:      # never fails the conversion: the stock bounce stays
+                    log("ai guns:", name, "case layer skipped (%s)" % e)
         if g.get("proj"):
             for a, b in PROJ_STUBS:
                 if eaprops.effective_file(mohaa_base, b):
@@ -2366,6 +2378,31 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         for rel, t, nsub in made:
             files[rel] = t.encode("latin-1")
             log("ai guns: nest MG42", rel, "fire lines", nsub, "body", ng["body"])
+    # [flsnd 2026-12-06, user decision 3, FIDELITY SX20] mounting the MG42 is a weapon switch on the disc (ammo type 27 ->
+    # GunBnk module 10 set 0xa98 slot 6: 1_1 stream 28, 1_3 29); MOHAA's turret has no switch sound, its one mount hook is
+    # TurretGun::*TurretBeginUsed -> Sound(pickupsound) - which a soldier mounting a nest also runs (FIDELITY SX20 notes
+    # it). FL_MGRAISE=0 leaves the mount silent, as MOHAA's
+    if spec.get("bank") and os.environ.get("FL_MGRAISE", "1") != "0":
+        try:
+            st = _switch_stream(abk, 6)
+            rel = sample(st) if st is not None else None
+            tgt = [r for r in (rel_t, f"models/statweapons/{ng['name']}.tik" if ng else None) if r and r in files]
+            if rel and tgt:
+                al = f"{pre}_mg42_raise"
+                pr = flaudio.set_pitch_range(abk, 10, 0xA98) or (4096, 4096)
+                ali.append(f'aliascache {al}1 {rel} soundparms {spec["volume"]} 0.0 %.3f %.3f 160 1000 item loaded '
+                           f'maps "coop_fl"' % (pr[0] / 4096.0, (pr[1] - pr[0]) / 4096.0))
+                for r in tgt:
+                    t, n = _re.subn(r"(?is)(\binit\s*\{\s*server\s*\{[ \t]*\r?\n)",
+                                    lambda m: m.group(1) + "\t\tpickupsound %s // [flsnd SX20] the disc's switch sound\n" % al,
+                                    files[r].decode("latin-1"), count=1)
+                    if n:
+                        files[r] = t.encode("latin-1")
+                    log("ai guns: MG42 mount sound", r, "stream", st, "lines", n)
+            else:
+                log("ai guns: MG42 mount sound: stream", st, "decoded" if rel else "not decoded", "targets", tgt)
+        except Exception as e:      # never fails the conversion: the mount stays silent
+            log("ai guns: MG42 mount sound skipped (%s)" % e)
         if made:
             lines.append(f'\tlevel.fl_nest_tik = "{made[0][0]}"')
             have = {a.split()[1] for a in ali}
@@ -2433,3 +2470,34 @@ def _actor_ai(e, side, n):
         for m, ho in (("idle", 0x82), ("curious", 0x8c), ("alert", 0x8e)):
             out.append('\tlevel.fl_%s_hear[%d]["%s"] = %.1f' % (side, n, m, s16(ho) / 16.0))
     return out
+
+
+def _case_streams(abk, body):
+    """[flsnd 2026-12-06] a gun's spent-case streams: its ammo type = body set 0x2c2 index + 1 of its body stream; the
+    case set 0x6d5 slots table 0x2233[ammo type] and the next one (+ random 0..1) -> live streams, [] when none"""
+    g = flaudio.aems_graph(abk, 1)
+    def node(i, ty):
+        n_ = [nd for nd in g.values() if nd["id"] == i and nd["type"] == ty]
+        return n_[0]
+    live = flaudio.bnk_live_streams(abk)
+    bslots = flaudio.aems_set_slots(abk, node(0x2C2, (4, 0x0B)))
+    cslots = flaudio.aems_set_slots(abk, node(0x6D5, (4, 0x0B)))
+    tab = flaudio.aems_table(abk, node(0x2233, (0x1E, 0x01)))
+    for i, sl in enumerate(bslots):
+        if live.get(sl) in body:
+            base = tab.get(i + 1)
+            if base is None:
+                return []
+            return [live[cslots[j]] for j in (base, base + 1) if j < len(cslots) and live.get(cslots[j])]
+    return []
+
+
+def _switch_stream(abk, slot):
+    """[flsnd 2026-12-06] GunBnk module 10 (the weapon switch) set 0xa98 slot -> its live stream, None when none"""
+    g = flaudio.aems_graph(abk, 10)
+    n_ = [nd for nd in g.values() if nd["id"] == 0xA98 and nd["type"] == (4, 0x0B)]
+    if not n_:
+        return None
+    sl = flaudio.aems_set_slots(abk, n_[0])
+    return flaudio.bnk_live_streams(abk).get(sl[slot]) if slot < len(sl) else None
+

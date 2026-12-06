@@ -234,6 +234,8 @@ def make(stub, base, display, rank, opts=None):
             raise SystemExit("%s: silenced, but no muzzle flash frame command found" % base)
     body, rl = row_sounds(body)         # [gunsync] one sound name per reload row
     body = add_client_lines(body, rl)
+    if bodyname == base and base in RAISE:          # [flsnd 2026-12-06] the Frontline bodies only (EA's have their own)
+        body = raise_sound(body, RAISE[base])
     hdr = HEADER + ("BODY of the NEW gun %s on the rig of models/weapons/%s.tik\n" % (display, base) if opts.get("new") else
                     "Shared BODY of the disc-gun variants of models/weapons/%s.tik\n" % base if bodyname == base else
                     "BODY of the disc-gun variant %s of models/weapons/%s.tik\n" % (display, base)) + \
@@ -497,6 +499,77 @@ def row_sounds(body):
             lines.append("\t\taliascache %s%s %s soundparms %s loaded %s // [gunsync] %s on this row" % (
                 na, n[len(alias):], w, p, ROW_MAPS, n))
     return body2, lines
+
+
+# [flsnd 2026-12-06, user decision 3, FL FIDELITY SX20] the disc's weapon-switch sound (GunBnk module 10, set 0xa98,
+# picked by the selected weapon's ammo type: pistol / rifle / grenade / MG). MOHAA has no switch sound: the body's `raise`
+# anim (Sentient::ActivateWeapon -> SetWeaponAnim("raise"), the player's draw; the AI carry their own gun tiks) plays this
+# alias, which ONLY a converted disc pak defines with the disc clip (flgunfit SOUNDS, read before this body). The body's
+# own definition is a silent fallback (volume 0) so the shipped stub stays as quiet as the base gun and never logs a
+# missing alias.
+RAISE = {
+    "colt45": "fl_colt45_snd_raise",
+    "p38": "fl_p38_snd_raise",
+    "silencedpistol": "fl_silpis_snd_raise",
+    "m1_garand": "fl_m1_snd_raise",
+    "springfield": "fl_spring_snd_raise",
+    "g43": "fl_g43_snd_raise",
+    "shotgun": "fl_shotgun_snd_raise",
+    "thompsonsmg": "fl_thompson_snd_raise",
+    "mp40": "fl_mp40_snd_raise",
+    "mp44": "fl_mp44_snd_raise",
+    "bar": "fl_bar_snd_raise",
+    "m2frag_grenade_sp_start": "fl_m2frag_snd_raise",
+    "steilhandgranate_start": "fl_stick_snd_raise",
+    "bazooka": "fl_bazooka_snd_raise",
+    "panzerschreck": "fl_panzer_snd_raise",
+}
+RAISE_FALLBACK = "sound/weapons/foley/M1_Ping.WAV"
+
+
+def raise_sound(body, alias):
+    """the body with a `raise` anim (the idle's .skc when the base has none) that plays alias at its start, and alias's
+    silent fallback definition in the init client block"""
+    nl = "\r\n" if "\r\n" in body else "\n"
+    b = body.replace("\r\n", "\n")
+    fb = "\t\taliascache %s %s soundparms 0.0 0.0 1.0 0.0 160 1000 item loaded %s // [flsnd SX20] silent fallback: " \
+         "a converted disc pak defines the disc's switch sound first" % (alias, RAISE_FALLBACK, ROW_MAPS)
+    cut = re.search(r"(?mi)^\s*animations\b", b)
+    head = b[:cut.start()]
+    m = re.search(r"(?mi)^[ \t]*client\s*\{[ \t]*\n", head)
+    if m:
+        b = b[:m.end()] + fb + "\n" + b[m.end():]
+    else:
+        m = re.search(r"(?mi)^[ \t]*server\s*\{", head)
+        if not m:
+            raise SystemExit("raise sound: no init server block")
+        i, depth = m.end() - 1, 0
+        for j in range(i, len(head)):
+            depth += {"{": 1, "}": -1}.get(head[j], 0)
+            if depth == 0:
+                break
+        e = head.index("\n", j) + 1
+        b = b[:e] + "\tclient\n\t{\n" + fb + "\n\t}\n" + b[e:]
+    cut = re.search(r"(?mi)^\s*animations\b", b)
+    snd = "\t\tclient\n\t\t{\n\t\t\tenter sound %s item // [flsnd SX20] the disc's weapon-switch sound\n\t\t}\n" % alias
+    r = re.compile(r"(?mi)^[ \t]*raise[ \t]+\S+\.skc[^\n]*\n")
+    m = r.search(b, cut.end())
+    if m:
+        m2 = re.match(r"[ \t]*\{[ \t]*\n", b[m.end():])
+        if m2:
+            k = m.end() + m2.end()
+            b = b[:k] + snd + b[k:]
+        else:
+            b = b[:m.end()] + "\t{\n" + snd + "\t}\n" + b[m.end():]
+    else:
+        m = re.compile(r"(?mi)^[ \t]*idle[ \t]+(\S+\.skc)[^\n]*\n").search(b, cut.end())
+        if not m:
+            raise SystemExit("raise sound: no idle anim")
+        if re.match(r"\s*\{", b[m.end():]):
+            raise SystemExit("raise sound: the idle anim has a block - extend raise_sound")
+        b = b[:m.end()] + "\traise\t\t%s\t// [flsnd SX20] MOHAA's gun has no raise anim: the idle pose, for the sound\n" \
+            "\t{\n%s\t}\n" % (m.group(1), snd) + b[m.end():]
+    return b.replace("\n", nl)
 
 
 def add_client_lines(body, lines):

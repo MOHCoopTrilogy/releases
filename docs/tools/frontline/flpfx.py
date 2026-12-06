@@ -324,6 +324,7 @@ def build(L, X, files, level, spec, lines, log=print):
         n += 1
     log("flpfx: %d by-type templates for %d classes, %d placed systems on their own sprites"
         % (len([v for v in made.values() if v]), len([c for c in spec if not c.startswith("_")]), n))
+    _SRC["files"] = L.files            # the level's own members (weapbul_medium.dat) for shell_speed
     shell_trail(level, files, tik_for, log)
 
 
@@ -353,7 +354,7 @@ init
 		// no +dontdraw (the stock shell's): the dummy model draws nothing, and the client emitter must run
 		classname		Projectile
 		setsize			"-4 -4 -4" "4 4 4"
-		speed			6000
+		speed			%SPEED%
 		addownervelocity	0
 		hitdamage		250
 		life			20.0
@@ -395,10 +396,43 @@ def shell_trail(level, files, tik_for, log=print):
         return
     body = "\t\tcache %s\n\t\toriginemitter fl_trail\n%s" % (m.group(1), m.group(2))
     rel = "models/projectiles/fl_%s_panzershell.tik" % level
-    files[rel] = (SHELL_STOCK % body).encode("latin-1")
+    files[rel] = (SHELL_STOCK % body).replace("%SPEED%", "%d" % shell_speed(level, _SRC.get("files") or {}, log)).encode("latin-1")
     c, n = _re.subn(r"(?im)^(\s*projectile\s+)models/projectiles/panzerIVshell\.tik", lambda mm: mm.group(1) + rel,
                     can.decode("latin-1"))
     if n:
         files[can_rel] = c.encode("latin-1")
     log("flpfx: BazookaTrail on the cannon shell %s (%d projectile line)" % (rel, n))
+
+
+# [flsnd 2026-12-06, user decision 4, FIDELITY SX11] the disc's shell speed. The fire routine (DEFAULT.XBE 0x98e0c) passes
+# the weapon record's f32 +0xc x the shooter multiplier (+0x2fc = 1.0, 0x9935c) as the projectile speed, in metres per
+# 60 Hz tick (0x97f00 arg 7; the update adds the velocity every tick). TankVehicle 252 fires W44: 6.0 m/tick = 360 m/s =
+# 17280 u/s at the converter's 48 u/m (MOHAA's panzerIVshell: 6000). FL_SHELL_SPEED=stock keeps 6000; a number sets it
+TANK_WEAPON = 0x2B31AA85            # W44
+_SRC = {}
+SHELL_STOCK_SPEED = 6000
+
+
+def shell_speed(level, files, log=print, scale=48.0):
+    v = os.environ.get("FL_SHELL_SPEED", "disc")
+    if v == "stock":
+        return SHELL_STOCK_SPEED
+    if v != "disc":
+        return int(float(v))
+    try:
+        import flscene
+        w = flscene.weapbul_sheet(files.get("weapbul_medium.dat") or b"").get("w", {}).get(TANK_WEAPON)
+        d = files.get("weapbul_medium.dat") or b""
+        o = 12
+        import struct as _st
+        while w is not None and o + 4 <= len(d):
+            t, ix = _st.unpack_from("<HH", d, o)
+            if t == 1 and _st.unpack_from("<I", d, o + 4)[0] == TANK_WEAPON:
+                sp = _st.unpack_from("<f", d, o + 12)[0] * 60.0 * scale
+                log("flpfx: the tank shell flies at the disc speed %.0f u/s (W44 %.2f m/tick)" % (sp, sp / 60.0 / scale))
+                return int(round(sp))
+            o += {1: 84, 2: 68, 3: 80}.get(t, 10 ** 9)
+    except Exception as e:      # never fails the conversion: the stock speed stays
+        log("flpfx: shell speed not read (%s)" % e)
+    return SHELL_STOCK_SPEED
 

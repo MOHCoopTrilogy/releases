@@ -118,18 +118,41 @@ SOUNDS = {
     # the Kar98: the AI soldiers' Kar98 fire of 1_1 ("<level>:<stream>" = a stream of THAT level's GunBnk; flpack AI_GUNS 1_1
     # kar98 body 4) - the disc has no player Kar98 clip
     "fl_kar98": {"kar98_snd_fire": "1_1:4"},
-    # [flsnd 2026-12-05, FIDELITY SX2] the frag grenade's pin and throw: Player.cbs state 14 entry sends GunBnk module 1
-    # event 24 (the pin; 21 for the stick grenade W34) and state 16 on its event 26 sends event 20 (the throw, m3.f1 33);
-    # module 1 body = BNK slot id - 1 -> 7_1 streams 24 / 20 (PCM-identical to 1_1 streams 8 / 7, the copies Sealed Orders
-    # and Anchor & Anvil load). The stock anims play these two aliases at the same moments (pullout enter / throw first).
-    # Pitch = the set's port 0, random range 08.01 3800..4500 (/4096: 0.928..1.099); no volume random (port 2 = the
-    # distance table only); the level stays loudness-matched to the stock wav as every other slot.
-    "fl_markIIgrenade": {"m2frag_snd_grenade_pull": 24, "m2frag_snd_grenade_throw": 20},
-    # the stick grenade: its pin is event 21 = 7_1 stream 21 (PCM-identical to 1_3 stream 6, which Anchor & Anvil keeps);
-    # state 16 sends the throw (20) only when m3.f1 is 33 (the frag W33), and 1_3's bank has no slot 19: on the disc the
-    # stick grenade is thrown without a throw sound. The stock throw stays (listed, FIDELITY SX2 - a user decision)
-    "fl_stickgrenade": {"steilhandgranate_snd_grenade_pull": 21},
+    # [flsnd 2026-12-06, FIDELITY SX2, emulator trace xt/gren11] a player frag throw sends GunBnk module 1 event 26 (the
+    # fire body = the grenade's ammo type, 0x991d6) and 4 ms later event 24 (0x98fc8: only for projectile 3, the frag) at
+    # the RELEASE; a cooked (held) throw sends event 20 at the press (Player.cbs, 0x29f4d), then the same 26 + 24 at the
+    # release; a tap sends nothing at the press. So 20 is the pin / cook and 26 + 24 the throw: the stock anims play the
+    # pull at the pullout and the throw at the throw's first frame. 7_1 streams = module 1 body index + 1 (20 / 24 / 26,
+    # PCM-identical to 1_1 streams 7 / 8 / 9). Pitch = the body set's port 0 random 3800..4500 (0.928 + 0.171)
+    "fl_markIIgrenade": {"m2frag_snd_grenade_pull": 20, "m2frag_snd_grenade_throw": "7_1|26@0+24@4"},
+    # the stick grenade (W34, projectile 4): no 24 (0x98fc8 tests projectile 3); its release sends the fire body 26 only
+    # (1_3 stream 7) - the disc stick throw is 26 alone; its pin / cook is event 21 (1_3 stream 6, 7_1 stream 21)
+    "fl_stickgrenade": {"steilhandgranate_snd_grenade_pull": 21, "steilhandgranate_snd_grenade_throw": 26},
 }
+# [flsnd 2026-12-06, user decision 3, FIDELITY SX20] the weapon-switch sound: GunBnk module 10 set 0xa98, its slot = table
+# 0xaa4[the selected weapon's ammo type] (1-6 pistol 0, 7-13 rifle 1, 20-26 grenade 4, 27-30 MG 6; trace xt/gren11: one
+# sender, 0x5c9b1, at each selection and at the spawn); 7_1 streams 47 / 48 / 51 (1_1 25 / 26 / 27). The body's `raise`
+# anim plays it (gen_disc_stubs.RAISE); the MG42's is flpack's turret pickupsound
+# (key, raise alias, 7_1 stream): 47 pistol, 48 rifle / shotgun, 49 SMG, 50 StG 44 / BAR, 51 grenade, 52 launcher
+RAISE_SND = [
+    ("fl_colt", "fl_colt45_snd_raise", 47),
+    ("fl_p38", "fl_p38_snd_raise", 47),
+    ("fl_silpis", "fl_silpis_snd_raise", 47),
+    ("fl_m1", "fl_m1_snd_raise", 48),
+    ("fl_spring", "fl_spring_snd_raise", 48),
+    ("fl_g43", "fl_g43_snd_raise", 48),
+    ("fl_sg", "fl_shotgun_snd_raise", 48),
+    ("fl_th", "fl_thompson_snd_raise", 49),
+    ("fl_mp40", "fl_mp40_snd_raise", 49),
+    ("fl_stg44", "fl_mp44_snd_raise", 50),
+    ("fl_bar", "fl_bar_snd_raise", 50),
+    ("fl_markIIgrenade", "fl_m2frag_snd_raise", 51),
+    ("fl_stickgrenade", "fl_stick_snd_raise", 51),
+    ("fl_bazooka", "fl_bazooka_snd_raise", 52),
+    ("fl_panzer", "fl_panzer_snd_raise", 52),
+]
+for _k, _a, _st in RAISE_SND:
+    SOUNDS[_k][_a] = _st
 # base wav each slot is loudness-matched to, and its soundparms (copied from the effective ubersound alias)
 BASE_SND = {
     "thompson_snd_fire": ("sound/weapons/fire/ThompsonFire1.wav", "1.82 0.01 0.95 0.1 480 8000 weapon"),
@@ -152,6 +175,24 @@ BASE_SND = {
     "m2frag_snd_grenade_pull": ("sound/weapons/foley/Grenade_Pull.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
     "m2frag_snd_grenade_throw": ("sound/weapons/foley/Grenade_Throw.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
     "steilhandgranate_snd_grenade_pull": ("sound/weapons/fire/Grenade_Pull.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
+    "steilhandgranate_snd_grenade_throw": ("sound/weapons/fire/Grenade_Throw.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
+    # [flsnd SX20] the switch sounds: no stock sound to match, so "=<alias>" = the gain and volume of that gun's own disc
+    # clip (the disc's level between the two kept); pitch = set 0xa98's port-0 random 3900..4400 (0.952 + 0.122)
+    "fl_colt45_snd_raise": ("=colt45_snd_fire", "1.70 0.0 0.952 0.122 160 1000 item"),
+    "fl_p38_snd_raise": ("=P38_snd_fire", "1.42 0.0 0.952 0.122 160 1000 item"),
+    "fl_silpis_snd_raise": ("=silencer_snd_fire", "1.10 0.0 0.952 0.122 160 1000 item"),
+    "fl_m1_snd_raise": ("=m1_snd_fire", "1.69 0.0 0.952 0.122 160 1000 item"),
+    "fl_spring_snd_raise": ("=springfield_snd_fire", "1.69 0.0 0.952 0.122 160 1000 item"),
+    "fl_g43_snd_raise": ("=gewehr43_snd_fire", "1.52 0.0 0.952 0.122 160 1000 item"),
+    "fl_shotgun_snd_raise": ("=shotgun_snd_fire", "1.95 0.0 0.952 0.122 160 1000 item"),
+    "fl_thompson_snd_raise": ("=thompson_snd_fire", "1.82 0.0 0.952 0.122 160 1000 item"),
+    "fl_mp40_snd_raise": ("=mp40_snd_fire", "1.32 0.0 0.952 0.122 160 1000 item"),
+    "fl_mp44_snd_raise": ("=mp44_snd_fire", "1.32 0.0 0.952 0.122 160 1000 item"),
+    "fl_bar_snd_raise": ("=bar_snd_fire", "1.82 0.0 0.952 0.122 160 1000 item"),
+    "fl_m2frag_snd_raise": ("=m2frag_snd_grenade_throw", "0.9 0.0 0.952 0.122 160 1000 item"),
+    "fl_stick_snd_raise": ("=steilhandgranate_snd_grenade_throw", "0.9 0.0 0.952 0.122 160 1000 item"),
+    "fl_bazooka_snd_raise": ("=bazooka_snd_fire", "1.95 0.0 0.952 0.122 160 1000 item"),
+    "fl_panzer_snd_raise": ("=panzerschreck_snd_fire", "1.95 0.0 0.952 0.122 160 1000 item"),
     # [snd round 3] the handling slots flguns.STAGE_SLOTS fills from the disc (EA's eaguns.BASE_SND rows where it has them)
     "thompson_snd_reload": ("sound/weapons/foley/ThompsonReload1a.wav", "0.9 0.2 0.95 0.1 160 1000 item"),
     "coop_thompson_snd_reload_loaded": ("sound/weapons/foley/coop_thompson_snd_reload_loaded.wav", "1.5 0.0 1.0 0.05 160 1000 item"),
@@ -235,6 +276,7 @@ def sound_files(key, stub, snd_paths):
     disc's; a list with a clip missing keeps the base sound for that slot."""
     files, lines = {}, []
     seen = {}                                  # [gunsync] wav bytes -> pak path: per-row clips that came out the same
+    gains = {}                                 # [flsnd SX20] alias -> the gain its clip got ("=<alias>" rows reuse it)
     for alias, idx in SOUNDS.get(key, {}).items():
         refs = idx if isinstance(idx, list) else [idx]
         if not refs or any(r not in snd_paths for r in refs):
@@ -243,8 +285,8 @@ def sound_files(key, stub, snd_paths):
         if (key, alias) in TIMED:
             p_ = parms.split()
             parms = " ".join([p_[0], p_[1], "1.0", "0.0"] + p_[4:])
-        bb = vfs.read(bpath)
-        g = None
+        bb = None if bpath.startswith("=") else vfs.read(bpath)
+        g = gains.get(bpath[1:], 1.0) if bpath.startswith("=") else None
         for n, ref in enumerate(refs):
             a, sr = _wav_read(open(snd_paths[ref], "rb").read())
             if g is None:
@@ -252,6 +294,7 @@ def sound_files(key, stub, snd_paths):
                 if bb is not None:
                     ba, _ = _wav_read(bb)
                     g = _active_rms(ba) / max(1e-6, _active_rms(a))
+            gains.setdefault(alias, g)
             a = a * g
             pk = np.abs(a).max()
             if pk > 32000:
