@@ -395,6 +395,42 @@ def _build_grenade(emt, level, skl, B, bones, files, label, log):
     return rows
 
 
+# [eng102 2026-12-05] SoldierA_Roamer's blast throw (b0 176 -> 66 -> 67 -> 68 -> b1 888 / 897; FL FIDELITY AN54 / AN55):
+# 888 (the blast in front of him: thrown back) = SETGRAVITY(1), 5751 looped while airborne; on landing (event 133) 5759;
+# on a wall / object hit first (event 191 / 169) 5753 once then 5754 looped, landing 5760. 897 (the blast behind him)
+# the same with 5755 / 5757 / 5758 / 5761 / 5762. 5752 / 5756 (states 891 / 900) are never entered. Each clip is a
+# motion clip (convert_motion: the root's ground travel in the deltas); the loops carry the loop flag. While he is
+# airborne the engine's coop_airlaunch mover carries him (the deltas are not used); the landing clips move him by their
+# deltas. FL_BLAST=0: none
+BLAST_LOOP = (5751, 5754, 5755, 5758)
+BLAST = (5751, 5753, 5754, 5759, 5760, 5755, 5757, 5758, 5761, 5762)
+
+
+def _build_blast(emt, level, skl, B, bones, files, label, log):
+    rows = []
+    if any(i not in emt.anims for i in BLAST):
+        return []
+    ex = EXTRA_LINES.setdefault(level, {})
+    for aid in BLAST:
+        alias = "fl_bt%d" % aid
+        path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+        if path not in files:
+            try:
+                skc, info = convert_motion(emt, emt.anims[aid]["variants"][0][0], skl, B, bones, aid=aid)
+            except Exception as e:
+                log("flanimconv: %s skipped (%s)" % (alias, e))
+                return []
+            if not skc:
+                return []
+            if aid in BLAST_LOOP:
+                skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+            files[path] = skc
+            ex.setdefault("btt%d" % aid, "\tlevel.fl_bt_t[%d] = %.3f" % (aid, info["secs"]))
+        rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+    ex["bt"] = "\tlevel.fl_bt_ok = 1"
+    return rows
+
+
 # [animgaps-7 2026-11-30] the walk-set starts and stops (FIDELITY AN1 c): L03f2 m15 778 / 781 -> 782 / 785 (2248 /
 # 14209 walk start), 779 / 780 -> 783 / 784 (2168 / 14127 run start); m18 797 / 800 (2165 / 14211 walk stop), 798 /
 # 799 (2169 / 14126 run stop). Written as one-shot motion clips fl_w<id> (convert_motion); MOVE_INFO[level][id] =
@@ -1228,6 +1264,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
         # [flbehav 2026-12-03] the grenade reactions (b1 818-870) for the stock grenade thinks (FIDELITY AN34)
         if os.environ.get("FL_GRENADE", "1") == "1":
             rows += _build_grenade(emt, level, skl, B, bones, files, label, log)
+        # [eng102] the blast throw's airborne / landing clips (b1 888 / 897; FIDELITY AN55)
+        if os.environ.get("FL_BLAST", "1") == "1":
+            rows += _build_blast(emt, level, skl, B, bones, files, label, log)
     # [animgaps-7] the disc deaths (8301 variants) as fl_d<clip> (FIDELITY AN3); FL_DEATH=0: none
     if os.environ.get("FL_DEATH", "1") == "1":
         dd = DEATH_DONE.setdefault(level, [])
