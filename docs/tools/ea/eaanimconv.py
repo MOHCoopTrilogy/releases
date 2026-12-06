@@ -37,6 +37,10 @@ GUN_TAG = os.environ.get("EA_GUNTAG", "1") != "0"
 GUN_HOLD_R = ((10.5207, 2.6147, 1.5787), (0.979, 0.127, 0.155, -0.03))
 GUN_HOLD_L = ((10.487, 2.751, -1.567), (-0.02, -0.153, -0.127, 0.98))
 GUN_TAG_FAR = 8.0       # model units from the stock grip: farther = the original's gun is not in the right hand
+# [tagqa 2026-12-06] both weapon tags follow the joint when the original's gun is in EITHER hand (EA FIDELITY C339);
+# EA_GUNLEFT=0 = the gunfix clips (right tag on the stock grip whenever the joint leaves the right hand, left tag stock)
+GUN_LEFT = os.environ.get("EA_GUNLEFT", "1") != "0"
+GUN_TAG_NEAR_L = 30.0   # model units from the left hand's origin: nearer = the original's gun is in the left hand
 
 
 def _mm(a, b):
@@ -218,14 +222,33 @@ def convert_clip(bank, clip, skel, bones, fps=30.0, root_motion=True, yaw=0.0, f
             # stock turn give or take ~10 deg. Where the original's gun leaves the right hand (the joint 15-300u off:
             # a throw, a hand swap, a scene's put-down) the gun stays on the stock grip, as the Frontline clips
             # (flanimconv.TAG_HOLD) - a MOHAA actor's gun never leaves its tag
-            if sum((Tl[3][k] - GUN_HOLD_R[0][k]) ** 2 for k in range(3)) > GUN_TAG_FAR ** 2:
+            # [tagqa 2026-12-06] the joint in the LEFT hand's frame: the original moves its gun to the left hand on 93
+            # of the bank's clips (SMG reloads 70250ac8 / c6742c45 / 0f4e75f5 / 4a6d6b5d: the joint rides 19-24u off
+            # the left hand, rigid, while the right hand fetches the magazine; the left-side wall / corner fire
+            # 4141f9d4 / e93cee74 / c4eb6f81 is shot left-handed; grenade pullouts / transfers). EA FIDELITY C339
+            hl = glob.get("Bip01 L Hand")
+            Tll = mohskel.mul(trow + [[hand[3][k] + off[k] for k in range(3)]], mohskel.inv(hl)) if hl else None
+            near_r = sum((Tl[3][k] - GUN_HOLD_R[0][k]) ** 2 for k in range(3)) <= GUN_TAG_FAR ** 2
+            near_l = GUN_LEFT and Tll is not None and sum(v * v for v in Tll[3]) <= GUN_TAG_NEAR_L ** 2
+            if not (near_r or near_l):
                 ch["tag_weapon_right rot"], ch["tag_weapon_right pos"] = GUN_HOLD_R[1], GUN_HOLD_R[0] + (0.0,)
             else:
+                # near_l alone: the gun stays on the right-hand tag but sits where the original's left hand holds it
+                # (before: on the stock right grip - it travelled with the reloading right hand, or the left-side
+                # corner fire was shot from the wrong shoulder)
                 ch["tag_weapon_right rot"] = mohskel.rows_to_quat(Tl[:3])
                 ch["tag_weapon_right pos"] = tuple(Tl[3]) + (0.0,)
             if "tag_weapon_left" in bmap:
-                # the off hand (cover throws: weaponcommand attachtohand offhand) keeps the stock hold, as Frontline
-                ch["tag_weapon_left rot"], ch["tag_weapon_left pos"] = GUN_HOLD_L[1], GUN_HOLD_L[0] + (0.0,)
+                if GUN_LEFT and Tll is not None and (near_r or near_l):
+                    # [tagqa] the off-hand tag carries the original's gun too: every clip whose block puts the gun in
+                    # the off hand (the stock rifle reload's 'attachtohand offhand' on kar98_reload / crl_rifle /
+                    # srl_rifle2 / srl_inj, grenade_pullout, the cover throws) showed it on the stock LEFT hold - on
+                    # the rifle reloads 6-58u from the original, which keeps the rifle in the RIGHT hand throughout
+                    ch["tag_weapon_left rot"] = mohskel.rows_to_quat(Tll[:3])
+                    ch["tag_weapon_left pos"] = tuple(Tll[3]) + (0.0,)
+                else:
+                    # the joint in neither hand (a scene put-down, a clip with no gun): the stock hold, as Frontline
+                    ch["tag_weapon_left rot"], ch["tag_weapon_left pos"] = GUN_HOLD_L[1], GUN_HOLD_L[0] + (0.0,)
         ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
         frames.append(ch)
     chans = sorted(frames[0], key=lambda c: [b[0] for b in bones].index(c.rsplit(" ", 1)[0])
