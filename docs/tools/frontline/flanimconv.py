@@ -363,7 +363,7 @@ def _build_grenade(emt, level, skl, B, bones, files, label, log):
     for alias, (ids, ev) in GRENADE.items():
         path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
         cis = [emt.anims[i]["variants"][0][0] for i in ids]
-        srv = []
+        srv, cli = [], []
         try:
             if ev == "loop":
                 skc, fr_ = convert_clip(emt, cis[0], skl, B, bones, keep_root=True, aid=ids[0])
@@ -381,14 +381,26 @@ def _build_grenade(emt, level, skl, B, bones, files, label, log):
                     if not ts:
                         raise ValueError("%s: clip %d has no 0x%x" % (alias, ids[k], code))
                     srv.append("\t\t\t%d %s" % (min(info["n"] - 1, base[k] + int(round(ts[0] / ft))), cmd))
+                # [flsnd 2026-12-06, FIDELITY SX22] the clips' own movement-sound opcodes (0xca.., step_cmd) at their
+                # frames in the joined clip: the pick-ups 2265 / 2272 / 2273 carry action 31 and 2269 (the kick) action
+                # 30 - MovBnk's big set 0x1c74 slots 9 / 10 (1_1 streams 2 / 3, 1_3 5 / 6), never heard before
+                for k, ci in enumerate(cis):
+                    ft = emt.clip_info(ci)["frame_time"]
+                    for kind_, v_, t_ in emt.events(ci):
+                        if kind_ == "op" and os.environ.get("FL_GRENSND", "1") == "1":
+                            c_ = step_cmd(v_[0], v_[1] if not isinstance(v_[1], tuple) else None, level)
+                            ln_ = "\t\t\t%d %s" % (min(info["n"] - 1, base[k] + int(round(t_ / ft))), c_) if c_ else None
+                            if ln_ and ln_ not in cli:     # two step ops on one frame: one MOHAA footstep, not a doubled one
+                                cli.append(ln_)
         except Exception as e:
             log("flanimconv: %s skipped (%s)" % (alias, e))
             return []
         if path not in files:
             files[path] = skc
-        if srv:
-            rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tserver\n\t\t{\n%s\n\t\t}\n\t}" % (alias, label, alias,
-                                                                                     "\n".join(srv)))
+        if srv or cli:
+            blk = ("\t\tserver\n\t\t{\n%s\n\t\t}\n" % "\n".join(srv) if srv else "") + \
+                  ("\t\tclient\n\t\t{\n%s\n\t\t}\n" % "\n".join(cli) if cli else "")
+            rows.append("%s\t\tanim/%s/%s.skc\n\t{\n%s\t}" % (alias, label, alias, blk))
         else:
             rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
     EXTRA_LINES.setdefault(level, {})["gren"] = "\tlevel.fl_gr_ok = 1"

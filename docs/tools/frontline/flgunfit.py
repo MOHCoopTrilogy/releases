@@ -154,6 +154,20 @@ RAISE_SND = [
 ]
 for _k, _a, _st in RAISE_SND:
     SOUNDS[_k][_a] = _st
+# [flsnd 2026-12-06, FIDELITY SX23] the dry-fire click: Player.cbs sends GunBnk module 1 event 31 (0x29fd1, trace
+# xt/gren13: after "fire" with the gun empty) for every gun = body set 0x2c2 index 30 = 7_1 stream 31 (0.026 s;
+# PCM-identical to 1_1 stream 12 / 1_3 stream 10). MOHAA plays the gun's noammosound on the same trigger
+# (Weapon::Fire with no ammo). Grenades: no click (MOHAA puts an empty grenade away; the stock alias is null.wav)
+NOAMMO_SND = [("fl_colt", "colt45_snd_noammo", "DryFirePistol1"), ("fl_p38", "p38_snd_noammo", "DryFirePistol1"),
+              ("fl_silpis", "silencer_snd_noammo", "DryFirePistol1"), ("fl_m1", "m1_snd_noammo", "DryFireRifle1"),
+              ("fl_spring", "springfield_snd_noammo", "DryFireRifle1"), ("fl_g43", "springfield_snd_noammo", "DryFireRifle1"),
+              ("fl_sg", "shotgun_snd_noammo", "DryFireRifle1"), ("fl_th", "thompson_snd_noammo", "DryFireMachineGun1"),
+              ("fl_mp40", "mp40_snd_noammo", "DryFireMachineGun1"), ("fl_stg44", "mp44_snd_noammo", "DryFireMachineGun1"),
+              ("fl_bar", "bar_snd_noammo", "DryFireMachineGun1"), ("fl_bazooka", "bazooka_snd_noammo", "DryFireBazooka1"),
+              ("fl_panzer", "panzerschreck_snd_noammo", "DryFireBazooka1")]
+if os.environ.get("FL_DRYCLICK", "1") == "1":
+    for _k, _a, _w in NOAMMO_SND:
+        SOUNDS[_k][_a] = 31
 # base wav each slot is loudness-matched to, and its soundparms (copied from the effective ubersound alias)
 BASE_SND = {
     "thompson_snd_fire": ("sound/weapons/fire/ThompsonFire1.wav", "1.82 0.01 0.95 0.1 480 8000 weapon"),
@@ -220,7 +234,12 @@ BASE_SND = {
     "bazooka_snd_reload": ("sound/weapons/foley/BazookaReload1.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
     "panzerschreck_snd_reload": ("sound/weapons/foley/PanzerReload1.wav", "0.9 0.2 1.0 0.05 160 1000 item"),
 }
-MAPS = 'always maps "m e t dm lib obj train c b"'
+# [flsnd SX23] the click is loudness-matched to the stock dry-fire wav of the gun's class, at the stock alias's volume;
+# pitch = the body set 0x2c2's port-0 random 3800..4500 (0.928 + 0.171), as the disc draws it
+for _k, _a, _w in NOAMMO_SND:
+    BASE_SND.setdefault(_a, ("sound/weapons/foley/%s.wav" % _w, "%s 0.0 0.928 0.171 160 1000 item" % (
+        "1.5" if _a == "colt45_snd_noammo" else "1.2")))
+MAPS ='always maps "m e t dm lib obj train c b"'
 
 
 def _wav_read(b):
@@ -301,6 +320,8 @@ def sound_files(key, stub, snd_paths):
             if pk > 32000:
                 a = a * (32000 / pk)
             fi, fo = int(sr * 0.004), int(sr * 0.03)       # 4 ms fade-in / 30 ms fade-out: no click at the clip edges
+            if len(a) < 4 * fo:     # [flsnd SX23] a clip under 120 ms (the 26 ms dry-fire click): a tenth of it
+                fi, fo = max(1, min(fi, len(a) // 20)), max(1, len(a) // 10)
             a[:fi] *= np.linspace(0, 1, fi)
             a[-fo:] *= np.linspace(1, 0, fo)
             out = io.BytesIO()
@@ -830,6 +851,17 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
     fill_rows(key, (vfs.read("models/weapons/byo/body/%s.txt" % body) or b"").decode("latin-1"))     # [gunsync]
     sf, al = sound_files(key, stub, snd_paths)
     files.update(sf)
+    # [flsnd SX23] the dry-fire click is played by the SERVER (Weapon::Fire -> Sound(m_NoAmmoSound)), which resolves the
+    # alias in the global list only (a weapon tik's client aliascache never reaches the server's): a global alias of
+    # its own name, fl_<alias>, in a guns-pak ubersound file (the server parses every ubersound/*.scr; maps "coop_fl" =
+    # the disc missions only), and the gun's noammosound pointed at it by a second init block after the body's
+    noammo = {a for _k, a, _w in NOAMMO_SND if _k == key}
+    dry = [ln for ln in al if ln.split()[1] in noammo]
+    al = [ln for ln in al if ln.split()[1] not in noammo]
+    if dry:
+        files["ubersound/byo_guns_fl_%s.scr" % stub] = ("// HZM coop discguns: CONVERTED on this PC (never shipped)\n" + "".join(
+            "aliascache fl_%s %s maps \"coop_fl\"\n" % (ln.split()[1], " ".join(ln.split()[2:]).split(" always maps ")[0])
+            for ln in dry)).encode()
     if al:
         tik += ["init", "{", "\tclient", "\t{", "\t\t// the disc's own clips, tiki-local: only this converted gun hears them"] \
             + al + ["\t}", "}", ""]
@@ -840,6 +872,8 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
         ["// HZM coop discguns: CONVERTED on this PC (never shipped) - models/weapons/byo/%s.tik without its body" % stub]
         + tik[3:]).encode()
     tik += ["$include models/weapons/byo/body/%s.txt" % body, ""]
+    if dry:      # [flsnd SX23] after the body: its init sets the stock noammosound, init blocks run in file order
+        tik += ["init", "{", "\tserver", "\t{"] + ["\t\tnoammosound fl_%s" % ln.split()[1] for ln in dry] + ["\t}", "}", ""]
     files["models/weapons/byo/%s.tik" % stub] = "\n".join(tik).encode()
     row = base["row"]
     if fr["kind"] == "none":
