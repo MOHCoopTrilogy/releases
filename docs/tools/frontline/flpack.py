@@ -1408,6 +1408,7 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     n_ammo = 0
     nudged = []
     lists = {}
+    nplayer_ = 0     # [nij31] Player records seen (the first is the start)
     _mm = os.path.join(HERE, "fl_modelmap.json")
     mm_props = json.load(open(_mm)).get(level, {}).get("props", {}) if os.path.exists(_mm) else {}
     mm_markers = json.load(open(_mm)).get(level, {}).get("markers", {}) if os.path.exists(_mm) else {}
@@ -1620,7 +1621,13 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             lines.append(f'\tlevel.fl_mg_broken[{nm}] = {int(any("Broken" in s_ for s_ in e["strs"]))}')
         elif cls in ("TankVehicle", "Player"):
             lines.append(f'\tlevel.fl_pos["{cls}"] = {o}')
-            if cls == "Player":
+            if cls == "Player" and nplayer_:
+                # [nij31 2026-12-05] 3_1 places two Player records: the first is the level's start (the allied end,
+                # where the BSP's info_player_start is); the later ones overwrote it. Kept as fl_start_alt instead
+                nplayer_ += 1
+                lines.append(f'\tlevel.fl_start_alt[{nplayer_ - 1}] = {o}')
+            elif cls == "Player":
+                nplayer_ = 1
                 yaw = math.degrees(math.atan2(-p[1], -p[0])) % 360     # face the level centre
                 lines.append(f'\tlevel.fl_start = {o}')
                 lines.append(f'\tlevel.fl_start_yaw = {yaw:.0f}')
