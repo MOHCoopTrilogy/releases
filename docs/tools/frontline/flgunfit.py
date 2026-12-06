@@ -125,6 +125,10 @@ SOUNDS = {
     # Pitch = the set's port 0, random range 08.01 3800..4500 (/4096: 0.928..1.099); no volume random (port 2 = the
     # distance table only); the level stays loudness-matched to the stock wav as every other slot.
     "fl_markIIgrenade": {"m2frag_snd_grenade_pull": 24, "m2frag_snd_grenade_throw": 20},
+    # the stick grenade: its pin is event 21 = 7_1 stream 21 (PCM-identical to 1_3 stream 6, which Anchor & Anvil keeps);
+    # state 16 sends the throw (20) only when m3.f1 is 33 (the frag W33), and 1_3's bank has no slot 19: on the disc the
+    # stick grenade is thrown without a throw sound. The stock throw stays (listed, FIDELITY SX2 - a user decision)
+    "fl_stickgrenade": {"steilhandgranate_snd_grenade_pull": 21},
 }
 # base wav each slot is loudness-matched to, and its soundparms (copied from the effective ubersound alias)
 BASE_SND = {
@@ -147,6 +151,7 @@ BASE_SND = {
     "kar98_snd_fire": ("sound/weapons/fire/Mauser98Fire1.wav", "1.22 0.1 0.8 0.1 480 8000 weapon"),
     "m2frag_snd_grenade_pull": ("sound/weapons/foley/Grenade_Pull.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
     "m2frag_snd_grenade_throw": ("sound/weapons/foley/Grenade_Throw.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
+    "steilhandgranate_snd_grenade_pull": ("sound/weapons/fire/Grenade_Pull.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
     # [snd round 3] the handling slots flguns.STAGE_SLOTS fills from the disc (EA's eaguns.BASE_SND rows where it has them)
     "thompson_snd_reload": ("sound/weapons/foley/ThompsonReload1a.wav", "0.9 0.2 0.95 0.1 160 1000 item"),
     "coop_thompson_snd_reload_loaded": ("sound/weapons/foley/coop_thompson_snd_reload_loaded.wav", "1.5 0.0 1.0 0.05 160 1000 item"),
