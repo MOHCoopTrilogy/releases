@@ -60,6 +60,12 @@ TARGETS = [
     # the player's own shots (PC_) first: the impacts a player hears most; the NPC set is the same or near it
     ("snd_bh_snow", ["PC_ProjType_Bullet_Snow", "ProjType_Bullet_Snow"], "mix"),
     ("snd_bh_wood", ["PC_ProjType_Bullet_WoodSolid", "ProjType_Bullet_WoodSolid"], "mix"),
+    # [flrest102 2026-12-05, EA FIDELITY C182] the hollow wood (collision type 5 -> surface 4 WoodHollow, DEFAULT.XBE
+    # 0x70810): its own impact event, in its own pool (a name that does not extend snd_bh_wood: MOHAA's random pools
+    # take every alias that starts with the stem). flconvert gives type 5 its own collision shader and the client's
+    # fxmap line 'hitsnd textures/common/fl_collision_woodhollow coop_ea_bh_woodhollow' plays it (cgame flrest102);
+    # the stock snd_bh_wood's mix level. EA_WOODHOLLOW=0: none (both woods play the WoodSolid pool)
+    ("coop_ea_bh_woodhollow", ["PC_ProjType_Bullet_WoodHollow", "ProjType_Bullet_WoodHollow"], "mix"),
     ("snd_bh_stone", ["PC_ProjType_Bullet_Concrete", "ProjType_Bullet_Concrete"], "mix"),
     ("snd_bh_metal", ["PC_ProjType_Bullet_MetalHeavy", "ProjType_Bullet_MetalHeavy"], "mix"),
     ("snd_bh_glass", ["PC_ProjType_Bullet_GlassShatter", "ProjType_Bullet_GlassShatter"], "mix"),
@@ -121,6 +127,15 @@ NPC_FIRE_TIKS = [("models/vehicles/ea_%s_panzer_cannon.tik", "ea_npcfire_panzer"
                  ("models/statweapons/ea_%s_mg42.tik", "ea_npcfire_mg42"),          # [sndwire100] the disc MG42
                  ("models/statweapons/ea_%s_mg42_pole.tik", "ea_npcfire_mg42")]
 PARMS_FROM = {t[0]: t[3] for t in NPC_FIRE}
+# [flrest102] a new stem with no stock alias of its own: the stock alias whose mix level and channel it takes
+LEVEL_FROM = {"coop_ea_bh_woodhollow": "snd_bh_wood"}
+HOLLOW_SHADER = "textures/common/fl_collision_woodhollow"     # flconvert's type-5 collision shader
+# [flrest102 2026-12-05, EA FIDELITY C183] the radio chirp: Action_PlaySound's execute (DEFAULT.XBE 0x3e300, the
+# action class crc 5ea78889 in the gag factory table 0x302958) reads its schema field 6ccc854d (+0x14, record word 18,
+# the level stream's PlaySound schema at 1_11 0xfaab18) and, when it is set, routes the line through the radio bus
+# ec412304 and plays Radio_On (crc 81e9a5be, 0x3e41e -> 0x149eb0) at the line's start: scr.abk #263, 95 %, no falloff
+# (2D). eavm writes level.ea_ga_radio[step]; the mod's gag runner plays this pool with the line. EA_RADIO_ON=0: none
+RADIO_ON = ("coop_ea_radioon", ["Radio_On"], "pool")
 FAR = {}           # [eagunbass] NPC fire stems build() split: {stem: the far pool's channel}; npc_fire_retarget adds its line
 NVAR = {"step": 8, "mix": 6}
 # [eagaps 2026-12-01] field names recovered by CRC32 against Audio.ubr's own field table (H:/hzm_work/decodeaudit/snd/
@@ -358,7 +373,9 @@ def build(L, level, vgm, files, bridge, log=print):
             _stems = sorted(set(_stems) | {"coop_snd_pickup_ammo"})   # the mod engine's fallback for an ammo take
             _pick += [(st_, [PICKUP_AMMO_EV], "pool") for st_ in _stems]
         _obj = [] if os.environ.get("EA_OBJ_SFX", "1") == "0" else OBJ_SFX    # [sndwire100]
-        for stem, cands, kind in TARGETS + _npc + _pick + _obj:
+        _radio = [] if os.environ.get("EA_RADIO_ON", "1") == "0" else [RADIO_ON]    # [flrest102]
+        _tg = [t for t in TARGETS if t[0] not in LEVEL_FROM or os.environ.get("EA_WOODHOLLOW", "1") != "0"]
+        for stem, cands, kind in _tg + _npc + _pick + _obj + _radio:
             name = next((c for c in cands if crc(c) in ev), None)
             if not name:
                 log("eadiscsfx: no disc event for", stem, cands)
@@ -370,9 +387,13 @@ def build(L, level, vgm, files, bridge, log=print):
             if stem in PARMS_FROM and len(sets) == 1:     # [aifire] the alias pitch from the layer nearest 1.0 (the
                 first = min((ly[0] for ly in sets[sorted(sets)[0]].values()),   # Panzer's 1.68 chorus copy is not it)
                             key=lambda r: abs((r["pmin"] + r["pmax"]) / 8192.0 - 1.0))
-            vol, vrnd, chan = _stock_parms(bridge, PARMS_FROM.get(stem, stem))
+            vol, vrnd, chan = _stock_parms(bridge, PARMS_FROM.get(stem, LEVEL_FROM.get(stem, stem)))
             if stem in LOCAL_STEMS:      # [sndwire100] a HUD chime: full level, the player's own local channel
                 vol, vrnd, chan = 1.0, 0.0, "local"
+            if stem == RADIO_ON[0]:      # [flrest102] 2D on the player at the record's own volume (95 %). Channel menu:
+                # local is 2D too but the subtitle typewriter clicks (coop_type_key*) share its slot and cut the chirp off
+                # 15 ms in; auto is 3D at the player's feet and maxdist 80 leaves it silent at the eye (WAV r1 / r3)
+                vol, vrnd, chan = (first["vmin"] + first["vmax"]) / 200.0, 0.0, "menu"
             # [sndhooks101] an AI gun with a fire LOOP on the disc plays one loop period per round (easndhooks.slices)
             if kind == "mix" and easndhooks.build_slices(ev, crc, sample, stem, vol, chan, files, lines, level, log=log):
                 done.add(stem)
@@ -385,6 +406,10 @@ def build(L, level, vgm, files, bridge, log=print):
                 allr = [r for s in sets.values() for ly in s.values() for r in ly]   # (the PPSh crack 3-15 m, tail 4-60 m)
                 mind = max(16, int(min(r["fstart"] for r in allr) * 48))
                 maxd = max(mind + 64, int(max(r["fend"] for r in allr) * 48))
+            if stem == RADIO_ON[0]:      # [flrest102] the disc's falloff 0 / 0 means 2D (no attenuation). A menu-channel
+                # start is 2D but still attenuated from the player's origin (only local gets the local-listener flag),
+                # and 16 / 80 left the eye ~82 u away silent (WAV r4): a range that always covers the player's own head
+                mind, maxd = 256, 1024
             # [eagunbass] the layers that carry farther go in their own pool (<stem>_far): one baked sample has ONE
             # falloff, so the close-range boom used to carry as far as the tail (see _far_split)
             far = _far_split(sets[sorted(sets)[0]], sample) if stem in PARMS_FROM and len(sets) == 1 and kind == "mix" \
@@ -504,6 +529,16 @@ def build(L, level, vgm, files, bridge, log=print):
         _dt = files[_dk].decode("latin-1")
         if "level.coop_discObjSnd" not in _dt and "\tlevel.ea_data_ok = 1" in _dt:
             files[_dk] = _dt.replace("\tlevel.ea_data_ok = 1", "\tlevel.coop_discObjSnd = 1\n\tlevel.ea_data_ok = 1", 1).encode("latin-1")
+    if RADIO_ON[0] in done and _dk in files:        # [flrest102] the radio chirp: the mod plays it on this map
+        _dt = files[_dk].decode("latin-1")
+        if "level.coop_discRadioOn" not in _dt and "\tlevel.ea_data_ok = 1" in _dt:
+            files[_dk] = _dt.replace("\tlevel.ea_data_ok = 1", "\tlevel.coop_discRadioOn = 1\n\tlevel.ea_data_ok = 1", 1).encode("latin-1")
+    _fk = f"fx/byo/coop_ea_{level}.fxmap"
+    if "coop_ea_bh_woodhollow" in done and _fk in files:     # [flrest102] the hollow wood's own impact (cgame hitsnd)
+        _ft = files[_fk].decode("latin-1")
+        if "hitsnd " not in _ft:
+            files[_fk] = (_ft.rstrip("\n") + "\n// [flrest102] EA FIDELITY C182: collision type 5 (4 WoodHollow) plays "
+                          "its own bullet impact\nhitsnd %s coop_ea_bh_woodhollow\n" % HOLLOW_SHADER).encode("latin-1")
     if PICKUP_MEDKIT[0] in done and _dk in files:   # [sndhooks101] the medkit's own pick-up: the mod names it on this map
         _dt = files[_dk].decode("latin-1")
         if "level.coop_discMedkitSnd" not in _dt and "\tlevel.ea_data_ok = 1" in _dt:

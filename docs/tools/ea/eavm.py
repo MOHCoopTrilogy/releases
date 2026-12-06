@@ -795,6 +795,13 @@ def build(db, X, spot, ground, text, lines, log=print):
                 L(f'\tlevel.ea_ga_msg[{key}] = "{(a.messages() or ["Activate"])[0]}"')
             elif act == "PlaySound":
                 s = say_of(a)
+                # [flrest102 2026-12-05, EA FIDELITY C183] the radio flag: the class schema (1_11 level stream 0xfaab18:
+                # 962c25ef str +0x10, alias e16c6b94 +0x14, 15f9dacf bool +0x08, 6ccc854d bool +0x0c, from word 15 + 2)
+                # puts 6ccc854d in word 18; DEFAULT.XBE 0x3e300 (Action_PlaySound's execute) reads it at +0x14 and, set,
+                # plays the line on the radio bus with the Radio_On chirp (alias 7f9000cf = none: no line, no chirp).
+                # 1_11: 8 of 30 steps (the partisan leader's RUPRL lines over the radio, StaticCam's FoughtValiantly)
+                if len(a.w) > 20 and a.u(18) == 1 and a.u(20) != 0x7f9000cf and os.environ.get("EA_RADIO_ON", "1") != "0":
+                    L(f"\tlevel.ea_ga_radio[{key}] = 1")
                 if s:
                     L(f"\tlevel.ea_ga_say[{key}] = {S(s)}")
                     if g.endswith("_PA") and "_GENPC" in s:

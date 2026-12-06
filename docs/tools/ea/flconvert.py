@@ -1563,6 +1563,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         _sf = {8: ("snow", 0x4000000), 11: ("snow", 0x4000000), 1: ("wood", 0x4000), 5: ("wood", 0x4000),
                3: ("rock", 0x10000), 7: ("rock", 0x10000), 6: ("sand", 0x1000000), 4: ("metal", 0x8000),
                10: ("metal", 0x8000), 9: ("glass", 0x400000)}
+        # [flrest102 2026-12-05, EA FIDELITY C182] type 5 is the disc's OTHER wood: its type-table record's +6 surface is
+        # 4 WoodHollow (type 1: 5 WoodSolid), read by DEFAULT.XBE 0x70810 (table[type].u16 @ +6, the table at
+        # [0x3bc9f4]) from the hit triangle's type, and the bullet impact event is built from that surface
+        # (0x1432d0: "%sProjType_%s_%s" -> PC_/ProjType_Bullet_WoodHollow, its own hollow knock). It keeps MOHAA's
+        # SURF_WOOD (steps, decal, bullet physics) under its OWN shader name, so the client's fxmap 'hitsnd' line can
+        # give it the hollow impact (eadiscsfx coop_ea_bh_woodhollow); the hitsfx prefix fl_collision_wood still covers
+        # it (types 1 and 5 name the same particle). EA_WOODHOLLOW=0: one wood shader (the old conversion)
+        if os.environ.get("EA_WOODHOLLOW", "1") != "0":
+            _sf[5] = ("woodhollow", 0x4000)
         _shs = {}
         for k_, (nm_, fl_) in _sf.items():
             if nm_ not in _shs:
