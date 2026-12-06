@@ -809,3 +809,25 @@ def som_set_sound(som, sound_set, sound_id):
     """som_sound for a sound set no placed record links (a class's own set, e.g. 1_1 set 454 = the jeep gunner's
     PLAYSOUND 82 grunt)"""
     return som_sound(som, sound_set, sound_id)
+
+
+def set_pitch_range(abk, module, set_id):
+    """[flsnd 2026-12-05] the pitch input (port 0) of a 04.0b sample set: (lo, hi) of a 08.01 random range, (v, v) of a
+    14.00 constant, None otherwise (a table / switch on a live parameter). 0x1000 = the sample's own rate"""
+    g = aems_graph(abk, module)
+    if not g:
+        return None
+    by_id = {nd["id"]: k for k, nd in g.items()}
+    if set_id not in by_id:
+        return None
+    dst = by_id[set_id]
+    for k, nd in g.items():
+        for outs in nd["out"]:
+            for port, d in outs:
+                if d == dst and port == 0:
+                    if nd["type"] == (8, 1) and len(nd["inl"]) >= 2:
+                        return (nd["inl"][0], nd["inl"][1])
+                    if nd["type"][0] == 0x14 and nd["inl"]:
+                        return (nd["inl"][0], nd["inl"][0])
+                    return None
+    return None

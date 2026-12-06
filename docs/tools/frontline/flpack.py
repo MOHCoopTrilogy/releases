@@ -2202,6 +2202,19 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         return t, n, nb
 
     parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}' if spec.get("bank") else ""
+    # [flsnd 2026-12-05, FIDELITY SX9] the pitch randomiser of the module-1 sets (port 0 = a 08.01 random range, 0x1000 =
+    # 1.0): body 0x2c2 3800..4500 (0.928 + 0.171), tail 0xa59 4000..4300 (0.977 + 0.073); MOHAA draws base + random x mod
+    parms_tail = parms
+    if spec.get("bank"):
+        try:
+            pb, pt = flaudio.set_pitch_range(abk, 1, 0x2C2), flaudio.set_pitch_range(abk, 1, 0xA59)
+            if pb:
+                parms = parms.replace(" 1.0 0.0 ", " %.3f %.3f " % (pb[0] / 4096.0, (pb[1] - pb[0]) / 4096.0), 1)
+            parms_tail = parms if not pt else parms.split(" ")[0] + " " + " ".join(
+                [parms.split(" ")[1], parms.split(" ")[2], "%.3f" % (pt[0] / 4096.0), "%.3f" % ((pt[1] - pt[0]) / 4096.0)]
+                + parms.split(" ")[5:])
+        except Exception as e:          # never fails the conversion: pitch 1.0 stays
+            log("ai guns: pitch range not read (%s)" % e)
     flash = None
     sheet = None
     if L is not None:
@@ -2244,7 +2257,7 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 for k, rel in enumerate(body, 1):
                     ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
                 for k, rel in enumerate(tails, 1):
-                    ali.append(f'aliascache {tail}{k} {rel} {parms} auto loaded maps "coop_fl"')
+                    ali.append(f'aliascache {tail}{k} {rel} {parms_tail} auto loaded maps "coop_fl"')
             else:
                 log("ai guns:", g["tik"], "has no", g["alias"], "line;", name, "keeps the stock fire")
         if g.get("proj"):
