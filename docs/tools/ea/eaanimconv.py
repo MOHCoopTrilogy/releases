@@ -452,6 +452,11 @@ LOCO_SPEED = os.environ.get("EA_LOCO_SPEED", "disc")
 # one of them against <group>_run_forward by the travel angle instead of MOHAA's strafe (flag ea_aim, level.ea_anim
 # "aimrun"). WALK_AIM_LEFT / RIGHT (74aabae6 / fc911912) have no MOHAA caller (walking never goes through the blend).
 AIMRUN = {"left": "1e099808", "right": "96323bfc"}
+# [eafull 2026-12-05] (EA FIDELITY C308) RUN_VAR1-4 (graph abebe588): the run cycle's variants. The original's bank lists
+# them under RUN (kind 0, RUN itself first) and every plan segment picks one: RUN 90 %, each VAR 2.5 % (DEFAULT.XBE
+# GetVariant 0x5de10). Written as ea_lo_runvar1-4 at the run's own speed rule; game.dll G_CoopRunVariant (actor.cpp,
+# coop_eaRunVar) swaps a disc soldier's <group>_run_forward for one by that roll. EA_RUNVAR=0 = not written
+RUNVAR = ("d7cd3741", "67816306", "5ef3e7ce", "d6c8443a")
 AIMRUN_REF = "d5cb8d5e"         # RUN_AIM_FORWARD: the gun direction the turned clips are matched to
 AIMRUN_GROUPS = ("mp40", "thompson", "rifle")
 # [animgaps-2 2026-11-30] grenade reactions (graph cf90d793): the original's kick and throw-back are chains of short
@@ -1425,6 +1430,20 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 rows.append("%s\t\tanim/%s.skc%s" % (alias, fn, ("\t" + flags) if flags else ""))
                 log("eaanimconv: %s <- %s: original %.0f u/s, MOHAA %.0f u/s, played at %.2fx" % (
                     alias, hx, info["ea_speed"], info["target"], 1.0 / info["rate"]))
+        if os.environ.get("EA_RUNVAR", "1") == "1":
+            path, flags = _stock_alias(stock, "mp40_run_forward")
+            sb = stock("models/human/animation/" + path) if path else None
+            tgt = (_stock_speed(sb) if sb else 0.0) if LOCO_SPEED != "disc" else 0.0
+            for k, hx in enumerate(RUNVAR):
+                if int(hx, 16) not in bank.clips:
+                    continue
+                skc, info = convert_loco(bank, bank.clip(int(hx, 16)), skel, bones, tgt)
+                if not skc:
+                    continue
+                fn = "loco_runvar%d" % (k + 1)
+                files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+                rows.append("ea_lo_runvar%d\t\tanim/%s.skc%s" % (k + 1, fn, ("\t" + flags) if flags else ""))
+                log("eaanimconv: ea_lo_runvar%d <- %s (RUN_VAR%d): original %.0f u/s" % (k + 1, hx, k + 1, info["ea_speed"]))
         # [animgaps-2] the original's run-while-aiming-aside clips (AIMRUN), turned so the gun points ahead; the same
         # speed rule as <group>_run_forward (they blend against it). EA_AIMRUN=0: none
         if os.environ.get("EA_AIMRUN", "1") == "1" and int(AIMRUN_REF, 16) in bank.clips:
