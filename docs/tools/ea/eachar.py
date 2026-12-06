@@ -891,6 +891,11 @@ def build(stream, level, mohaa_base, files, lines, log=print):
                                           files, log=log, stock=_stock_reader(mohaa_base))
             for _rig, _turn in sorted(eaanimconv.ICS_TURN.items()):     # the map script turns the head look with it
                 lines.append('\tlevel.ea_icsTurn["%s"] = %g' % (_rig, _turn))
+            # [eafull r3] the scene rigs' single-frame state poses (EA FIDELITY C316: maps/coop_ea_1_11.scr ea_ics_pose)
+            for _k, _al in sorted(eaanimconv.SCENE_POSE_OUT.get(level, {}).items()):
+                lines.append('\tlevel.ea_icsPose["%s"] = "%s"' % (_k, _al))
+            # [eafull r7] the rig entry / exit definitions (EA FIDELITY C330 / C331: maps/coop_ea_1_11.scr ea_rig_play)
+            lines.extend(eaanimconv.RIG_IO_OUT.get(level, []))
             # [animgaps-14] the cover enter / exit clips' travel (world units: the tik's scale 0.52) and length, for the
             # engine's stop envelope (anim/idle.scr / runto_inopen.scr through coop_flstop)
             for _w, (_d, _t) in sorted(eaanimconv.COVER3_MOVE.get(level, {}).items()):

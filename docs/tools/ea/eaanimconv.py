@@ -253,7 +253,10 @@ MMG_SIDE = -8.6 / 0.52
 # 1.8 under the pivot; seated with turretseat 31.8 70.7 the ea_mmgp_* set holds the hands 2.3u right
 MMG_SIDE_POLE = -2.3 / 0.52
 MMG_CROUCH = 0x327c561f      # NONCOVER_CROUCH_IDLE aim loop (graph 9930d76b): the crouched gunner at a low gun
-MMG_ONE = {"enter": "58f52873", "exit": "647c2159", "death": "7a12045e", "death_explosion": "573a6031"}
+# [eafull r7 2026-12-06] enter / exit by MMG.aso's (02bea96a) own state names (eagraph.state_clips: ENTER = 647c2159, EXIT =
+# 58f52873; MMGTower.aso ae13bfa3 the same two) - they were swapped here (unplayed until C331): 647c2159 brings the gunner
+# 0.58 m in onto the grip pose of the idle grid, 58f52873 takes him back out. EA FIDELITY C331
+MMG_ONE = {"enter": "647c2159", "exit": "58f52873", "death": "7a12045e", "death_explosion": "573a6031"}
 # [ea100 2026-12-04] the tower gunner's own death (MMGTower.aso ae13bfa3, DEATH_REACT and DEATH_REACT_EXPLOSION both
 # play 8c579fcd): the MMG points whose definition is MountedMachineGun_MG42Tower.xdd (level.ea_mg_tower, the church
 # loft and both railgun decks). FIDELITY C135. EA_MMGTOWER=0 = not written
@@ -364,6 +367,63 @@ SCENES = {
 }
 
 
+# [eafull r3 2026-12-06] (EA FIDELITY C316) the single-frame state poses of the SCENES rigs (one 0.02 s clip is the whole
+# state: amb_ics_*.aso states ENTER / ACTION / IDLE / EXIT, each one clip, nT 0). Each differs from the scene clips it
+# meets by 6.5-92 deg, so it is the pose the next clip blends out of. Written held (looping) as ea_ics_<rig>_p<state>,
+# yawed as the rig's clips (ICS_TURN); the map script plays the ENTER pose at a scene's start and the IDLE pose as the
+# hold after the ACTION clip (level.ea_icsPose["ea_ics_<rig>|<state>"]). EA_ICSPOSE=0: none
+SCENE_POSES = {
+    "explainsplan": {"enter": "9650f5b6"},
+    "polishingweapon": {"enter": "714152fc"},
+    "guardatpost": {"enter": "b6b53b7b"},
+    "tyingbootlaces": {"enter": "fc8f1015", "action": "805edbf6"},
+    "partisanidling": {"action": "41797f25", "exit": "6443cd8c"},
+    "partisanleadersaysgofight": {"idle": "6bc0c2f7"},
+}
+SCENE_POSE_OUT = {}     # level -> {"ea_ics_<rig>|<state>": alias} for the map data script (level.ea_icsPose)
+# [eafull r7 2026-12-06] (EA FIDELITY C330) the rig entry / exit definitions. LEVEL_A.STR chunk types
+# RuntimeRigEntryDefinitionType (crc32 of the name, 45 on 1_11) and RuntimeRigExitDefinitionType (37): TLV records (as
+# eanav._tlv) of two fields, e4b5ae33 = crc32 of a state name of the rig's graph, 276d2c08 = [u32 chunk id] the rig
+# definition (RuntimeRigDefinitionType, chunk id = crc32 of the rig name; its field 6452bcfe = [u32 graph id]). Nothing in
+# the level references them by id: each registers itself with its rig (the rig's entry / exit tables, looked up by name
+# at an arrival request, 0x2cf50). Per rig: the ICS scenes ENTER / EXIT (+ OW_ENTER on HideJumpOver01-03 and
+# HidingInCover01 / 2: the stand-alert bridge cover_stand_enter_stand_TO_crouch_hide / _TO_stand_hide, then ENTER's
+# single-frame hide pose - the entry for a man who arrives standing; ENTER alone fits one already in the hide), MMG /
+# MMGTower ENTER / EXIT, CoverPoint COVER_STAND_ENTER_CENTER / LEFT / RIGHT / STAND + CROUCH and the four
+# COVER_STAND_EXIT_* + CROUCH, Prone CROUCH-ENTRY / CROUCH-EXIT-TO-CROUCH-RUN, the base graph NONCOVER-STAND,
+# GrenadeReactions GRENADE_ENTER_RUN_A / _ALERT_A / GRENADE_EXIT_ALERT_A, Melee MELEE_ENTER_AIM_A / _CLOSE_AIM_A.
+# RIG_IO_OUT[level] = data-script lines: level.ea_rigIo["<ics>|<state>"] = n clips, then "#k" alias, "T#k" seconds,
+# "F#k" / "L#k" the pelvis travel over the clip and "EF#k" / "EL#k" where the pelvis ends against the rig point (world
+# units, forward / left; the clips are in the rig's frame). EA_RIGIO=0 = none
+RIG_IO_OUT = {}
+
+
+def rig_io(stream):
+    """{rig definition id: {"graph": graph id, "entry": [state names], "exit": [state names]}}, in level order"""
+    import struct
+    import zlib
+    import eanav
+    t_en = zlib.crc32(b"RuntimeRigEntryDefinitionType") & 0xffffffff
+    t_ex = zlib.crc32(b"RuntimeRigExitDefinitionType") & 0xffffffff
+    t_rd = zlib.crc32(b"RuntimeRigDefinitionType") & 0xffffffff
+    rigs, io = {}, []
+    for p, cid, typ, sz in eanav.chunks(stream):
+        if typ == t_rd:
+            f = eanav._tlv(stream, p)
+            g = f.get(0x6452bcfe, (0, b""))[1]
+            rigs[cid] = struct.unpack_from("<I", g, 0)[0] if len(g) >= 4 else None
+        elif typ in (t_en, t_ex):
+            f = eanav._tlv(stream, p)
+            if 0xe4b5ae33 in f and 0x276d2c08 in f:
+                io.append(("entry" if typ == t_en else "exit", struct.unpack("<I", f[0xe4b5ae33][1][:4])[0],
+                           struct.unpack_from("<I", f[0x276d2c08][1], 0)[0]))
+    out = {}
+    for kind, st, rd in io:
+        r = out.setdefault(rd, {"graph": rigs.get(rd), "entry": [], "exit": []})
+        r[kind].append(st)
+    return out
+
+
 # More ICS rigs (2026-11-15), each with its clips in its graph's order and the state the graph names after them
 # (rig record: crc32 of the rig name, its graph id 0x50-0x94 bytes on; in these graphs a state's name FOLLOWS its
 # clips). Aliases ea_ics_<rig>_<n> in this order; *IDLE states loop. 0.02 s clips are held poses.
@@ -450,10 +510,17 @@ LOCO_SPEED = os.environ.get("EA_LOCO_SPEED", "disc")
 # actor's forward) and its legs run off to the side: ea_<group>_aimrun_left = travel LEFT of the facing (= the
 # original's RUN_AIM_RIGHT, turned +98), _right = travel right (RUN_AIM_LEFT, turned -86). anim/motionblend.scr blends
 # one of them against <group>_run_forward by the travel angle instead of MOHAA's strafe (flag ea_aim, level.ea_anim
-# "aimrun"). WALK_AIM_LEFT / RIGHT (74aabae6 / fc911912) have no MOHAA caller (walking never goes through the blend).
+# "aimrun"). WALK_AIM_LEFT / RIGHT (74aabae6 / fc911912) [eafull r2] AIMWALK below (motionblend.scr blends them for a walk, FIDELITY C311).
 AIMRUN = {"left": "1e099808", "right": "96323bfc"}
+# [eafull 2026-12-05] (EA FIDELITY C308) RUN_VAR1-4 (graph abebe588): the run cycle's variants. The original's bank lists
+# them under RUN (kind 0, RUN itself first) and every plan segment picks one: RUN 90 %, each VAR 2.5 % (DEFAULT.XBE
+# GetVariant 0x5de10). Written as ea_lo_runvar1-4 at the run's own speed rule; game.dll G_CoopRunVariant (actor.cpp,
+# coop_eaRunVar) swaps a disc soldier's <group>_run_forward for one by that roll. EA_RUNVAR=0 = not written
+RUNVAR = ("d7cd3741", "67816306", "5ef3e7ce", "d6c8443a")
 AIMRUN_REF = "d5cb8d5e"         # RUN_AIM_FORWARD: the gun direction the turned clips are matched to
 AIMRUN_GROUPS = ("mp40", "thompson", "rifle")
+AIMWALK = {"left": "fc911912", "right": "74aabae6"}     # [eafull r2] WALK_AIM_RIGHT / WALK_AIM_LEFT (as AIMRUN)
+AIMWALK_REF = "37530c44"        # WALK_AIM_FORWARD
 # [animgaps-2 2026-11-30] grenade reactions (graph cf90d793): the original's kick and throw-back are chains of short
 # states, each clip starting with its pelvis back on the root (root motion = the pelvis travel; the heading carries on
 # from clip to clip: 111 -> 132 -> 142 -> 111 deg). Written as ONE clip per reaction with the travel in the frame
@@ -1069,6 +1136,51 @@ LOCO_MOVES["WALK_TRANS_FROM_RUN"] = ("switch", "run2walk", "run", "walk")
 for _fam, _mvn in (("run", "RUN"), ("runaim", "RUN_AIM_FORWARD")):
     LOCO_MOVES["%s_TURN_LEFT_90" % _mvn] = ("turn", "%s_turn_l90" % _fam, _fam, _fam)
     LOCO_MOVES["%s_TURN_RIGHT_90" % _mvn] = ("turn", "%s_turn_r90" % _fam, _fam, _fam)
+# [eafull r2 2026-12-06] (EA FIDELITY C309) DEFAULT.XBE's planner decoded (HighResLocomotionPlanning 0x59d60, its
+# segments 0x59e00-0x5a3b8; the bank 0x5ec50-0x5fe00 = 0x5ebb0(state CRC, graph, kind, gait, side, angle, from/to) and
+# each entry's variants (slot 1 aim forward, 3 aim left, 4 aim right)): a plan starts FROM THE RUN when he is already
+# running (no stance on the plan's start: 0x5cfde reads his core pose, 722 = run) and its first leg leaves more than
+# 45 deg (pi/4) off his facing -> RUN[_AIM_FORWARD]_TURN_<side>_<90|180>_LINEAR_START_TRANS_FROM_RUN (180 past 135 deg,
+# 3pi/4). Written as the stand starts are (kind start: unturned, the engine turns him over the clip):
+# ea_lo_<run|runaim>_startrun_<l90|r90|l180|r180>, played by anim/ea_loco.scr::repath on a new path while he runs.
+# EA_LOCO3=0: none of the r2 moves
+LOCO_CYC = {}       # state name -> (alias stem, gun-reference state or None): one-shot cycle pieces (convert_loco)
+LOCO_AYAW = {}      # family -> (gun reference state, the family's own stance state): written turned gun-ahead (aimrun)
+if os.environ.get("EA_LOCO3", "1") == "1":
+    # (EA FIDELITY C312) the turns in motion while he runs aiming aside: the bank's RUN_TURN_LEFT / RIGHT_90 entries
+    # carry RUN_AIM_LEFT_TURN_* (slot 3) / RUN_AIM_RIGHT_TURN_* (slot 4) beside RUN_AIM_FORWARD_TURN_* (slot 1).
+    # ea_lo_runaim<l|r>_turn_<l90|r90> (l = travel left of his facing = the original's AIM_RIGHT, as AIMRUN): the L of
+    # kind turn is laid in the legs' frame (the stance's own hip heading, LOCO_REF) and the whole clip then turned so
+    # the gun points ahead (the aimrun clips' recipe): his yaw = his aim, the L leaves it at the aimrun angle
+    LOCO_REF["runaiml"] = ("RUN_AIM_RIGHT", 0.0)
+    LOCO_REF["runaimr"] = ("RUN_AIM_LEFT", 0.0)
+    LOCO_AYAW.update({"runaiml": ("RUN_AIM_FORWARD", "RUN_AIM_RIGHT"), "runaimr": ("RUN_AIM_FORWARD", "RUN_AIM_LEFT")})
+    for _fam, _mvn in (("runaiml", "RUN_AIM_RIGHT"), ("runaimr", "RUN_AIM_LEFT")):
+        LOCO_MOVES["%s_TURN_LEFT_90" % _mvn] = ("turn", "%s_turn_l90" % _fam, _fam, _fam)
+        LOCO_MOVES["%s_TURN_RIGHT_90" % _mvn] = ("turn", "%s_turn_r90" % _fam, _fam, _fam)
+    for _fam, _mvn in (("run", "RUN"), ("runaim", "RUN_AIM_FORWARD")):
+        for _b, _t in _LB[1:]:
+            LOCO_MOVES["%s_%sSTART_TRANS_FROM_RUN" % (_mvn, _t)] = ("start", "%s_startrun_%s" % (_fam, _b), _fam, _fam)
+    # (EA FIDELITY C310) PHASE_ADJUST (bank kind 5, its own aim variants): the planner's pass 0x57e30 flags the FIRST
+    # cycle segment after any transition (start, turn, switch) or at a plan's head, and that segment plays the
+    # gait's PHASE_ADJUST (0x5cc94) - a half stride (0.30-0.33 s) that puts the feet back in the cycle's phase - before
+    # the cycle itself (kind 4, 0x5cc9b). ea_lo_<run|runaim|walk|walkaim>_phase; the aim-aside ones turned so the gun
+    # points ahead as the aimrun clips: ea_lo_<run|walk>aim<l|r>_phase (l = travel left of his facing = the original's
+    # AIM_RIGHT, as AIMRUN)
+    LOCO_CYC.update({"RUN_PHASE_ADJUST": ("run_phase", None), "RUN_PHASE_ADJUST_AIM_FORWARD": ("runaim_phase", None),
+                     "WALK_PHASE_ADJUST": ("walk_phase", None),
+                     "WALK_PHASE_ADJUST_AIM_FORWARD": ("walkaim_phase", None),
+                     "RUN_PHASE_ADJUST_AIM_RIGHT": ("runaiml_phase", "RUN_AIM_FORWARD"),
+                     "RUN_PHASE_ADJUST_AIM_LEFT": ("runaimr_phase", "RUN_AIM_FORWARD"),
+                     "WALK_PHASE_ADJUST_AIM_RIGHT": ("walkaiml_phase", "WALK_AIM_FORWARD"),
+                     "WALK_PHASE_ADJUST_AIM_LEFT": ("walkaimr_phase", "WALK_AIM_FORWARD")})
+    # (EA FIDELITY C313 a / C314) the end of a plan whose end pose is not a stand / run state (a crouch or cover pose:
+    # 0x59da1 -> 0x55fd0) and whose end facing is more than 45 deg off the last leg: RUN_TURN_<side>_<90|180>_LINEAR_END_
+    # TRANS_TO_RUN - the last strides turning into the end facing, still running - then the pose graph's own run-in.
+    # Written as the stops are (kind stop: with its turn, his yaw takes it at the end; the _hold in the run pose):
+    # ea_lo_run_endrun_<l90|r90|l180|r180>, played by anim/ea_cover.scr::enterplay before the cover run-in
+    for _b, _t in _LB[1:]:
+        LOCO_MOVES["RUN_%sEND_TRANS_TO_RUN" % _t] = ("stop", "run_endrun_%s" % _b, "run", "run")
 LOCO_MOVE = {}      # level -> {alias: (travel world units, seconds, turn deg)} for the map data script (level.ea_lod / lotm / lotn)
 LOCO_PRE = {}       # level -> {alias: world units straight on before the corner} (kind turn: level.ea_lopre)
 
@@ -1117,6 +1229,10 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
         rot = -f0           # the first frame square on the actor's forward
         yaw_end = rot - turn if kind in ("start", "switch") else rot
         _, frs = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot, yaw_end=yaw_end)
+        ay = 0.0
+        if p0 in LOCO_AYAW and all(x in clip for x in LOCO_AYAW[p0]):
+            ay = hands_dir(bank, skel, bones, clip[LOCO_AYAW[p0][0]]) - hands_dir(bank, skel, bones, clip[LOCO_AYAW[p0][1]])
+        frs_o = frs if not ay else convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot + ay, yaw_end=yaw_end + ay)[1]
         if len(frs) < 2:
             continue
         # the travel into the frame deltas. The engine moves an actor on a path ALONG the path by each delta's length
@@ -1155,9 +1271,9 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
             for f in range(1, nf):
                 sc.append(sc[-1] + max(0.0, (pf[f][0] - pf[f - 1][0]) * ux + (pf[f][1] - pf[f - 1][1]) * uy))
         out, deltas = [], []
-        for f, ch in enumerate(frs):
+        for f, ch in enumerate(frs_o):
             if kind == "turn":
-                dx, dy = _lpt(sc[f])
+                dx, dy = _rz(_lpt(sc[f]), ay)
             else:
                 dx, dy = _rz((ux * sc[f], uy * sc[f]), tdel * kk[f])
             c2 = dict(ch)
@@ -1167,7 +1283,7 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
             out.append(c2)
             if f + 1 < nf:
                 if kind == "turn":
-                    p0_, p1_ = _lpt(sc[f]), _lpt(sc[f + 1])
+                    p0_, p1_ = _rz(_lpt(sc[f]), ay), _rz(_lpt(sc[f + 1]), ay)
                     deltas.append((p1_[0] - p0_[0], p1_[1] - p0_[1], 0.0))
                     continue
                 mx, my = _rz((ux, uy), tdel * kk[f])
@@ -1188,12 +1304,12 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
         if kind in ("stop", "turn") and abs(turn) > 1.0:
             # the stop's last pose seen from his NEW yaw (= rotated back by the turn): played with no blend right after the
             # yaw takes the turn (anim/ea_loco.scr::stopplay), so nothing moves on screen at the switch
-            _, fh = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot - turn)
+            _, fh = convert_clip(bank, cl, skel, bones, root_motion=True, yaw=rot - turn + ay)
             last = dict(fh[-1])
             ex, ey = _rz((ux * sc[-1], uy * sc[-1]), -turn)    # the root's travel, seen from his new yaw (rot - turn)
             if kind == "turn":
                 ex, ey = _lpt(sc[-1])
-                ex, ey = _rz((ex, ey), -turn)
+                ex, ey = _rz((ex, ey), ay - turn)
             for name, v in fh[-1].items():
                 if name == "Bip01 pos" or name.endswith(" Foot pos"):
                     last[name] = (v[0] - ex, v[1] - ey, v[2], v[3])
@@ -1202,6 +1318,22 @@ def _loco_moves(stream, level, bank, skel, bones, files, rows, log=print):
             rows.append("ea_%s\t\tanim/%s.skc" % (hn, hn))
         log("eaanimconv: ealoco %-58s -> ea_%s: facing %+.0f -> %+.0f, turn %+.0f, %.0fu in %.2f s" % (
             st, fn, f0, f1, turn, dist, du))
+    for st, (what, ref) in sorted(LOCO_CYC.items()):
+        if st not in clip:
+            continue
+        yaw = 0.0
+        if ref and ref in clip:
+            yaw = hands_dir(bank, skel, bones, clip[ref]) - hands_dir(bank, skel, bones, clip[st])
+        skc, info = convert_loco(bank, bank.clip(clip[st]), skel, bones, 0.0, yaw=yaw)
+        if not skc:
+            continue
+        fn = "lo_%s" % what
+        files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+        steps = "\tautosteps_walk" if what.startswith("walk") else "\tautosteps_run"
+        rows.append("ea_%s\t\tanim/%s.skc%s\tdontrepeate" % (fn, fn, steps))
+        du = bank.clip(clip[st])["duration"]
+        mv["ea_" + fn] = (info["ea_speed"] * du, du, 0.0)
+        log("eaanimconv: ealoco %-58s -> ea_%s: cycle piece %.2f s, %.0f u/s, turned %+.0f" % (st, fn, du, info["ea_speed"], yaw))
     log("eaanimconv: ealoco locomotion moves: %d aliases" % (len(rows) - n0))
 
 
@@ -1226,11 +1358,33 @@ CVD_SIDE = (("crouch_peek_over", "crouch_aim_over"), ("crouch_peek_left", "crouc
 CVD_MOVE = {}       # level -> {"from|to": (alias, travel world units, seconds, end-pose mismatch deg)}
 
 
+CVD_APPROACH = ("stand_hide_approach_left", "stand_hide_approach_right", "crouch_hide_approach_left",
+                "crouch_hide_approach_right")
+CVD_ENTER = ("cover_stand_enter_center", "cover_stand_enter_left", "cover_stand_enter_right", "cover_stand_enter_stand")
+
+
 def _cvd_want(a, b):
+    # [eafull 2026-12-05] (EA FIDELITY C307) the CoverPointTactic's first decision on arrival (DEFAULT.XBE 0x2a380: fire
+    # 0x2a000 -> the aim of the side the rig's bits pick, else the peek 0x2a310 -> that side's peek, else the idle hide
+    # by the rig's HighCenter bit) played as the original's run-in straight into that pose; the stand arrival's own
+    # set (cover_stand_enter_stand_TO_*); and the side-step (MOVE-LEFT / RIGHT 0x29680) from the hide or an aim into
+    # the approach pose and from it back into the hide. anim/ea_cover.scr plays them (enteraim, sidestep)
+    if os.environ.get("EA_CVD106", "1") == "1":
+        if a in CVD_ENTER and b in CVD_HOLD and "_hide" not in b:
+            return True
+        if a in ("crouch_hide", "stand_hide") and b in CVD_APPROACH and a.split("_")[0] == b.split("_")[0]:
+            return True
+        if a in CVD_APPROACH and b in ("crouch_hide", "stand_hide") and a.split("_")[0] == b.split("_")[0]:
+            return True
     # [eaanim101 2026-12-04] the low cover's raised crouch straight round a side (crouch_aim_over_TO_crouch_aim_left /
     # right): anim/ea_cover.scr plays it when the line over the top is gone after his bursts and a side has one (the
     # crouchside test; EA FIDELITY C152). EA_CVD101=0 = not written
     if a == "crouch_aim_over" and b in ("crouch_aim_left", "crouch_aim_right") and os.environ.get("EA_CVD101", "1") == "1":
+        return True
+    # [eafull r8 2026-12-06] (EA FIDELITY C335) the cover rig's exit COVER_STAND_EXIT_STAND (RuntimeRigExitDefinitionType
+    # 27bb84c5): from the pose he holds straight up into the stand alert, for a man who leaves the spot without a run
+    # (anim/ea_cover.scr::exitstand; core pose 811, named stand_exit_stand off the table). EA_CVDXS=0 = not written
+    if a in CVD_HOLD and b == "stand_exit_stand" and os.environ.get("EA_CVDXS", "1") == "1":
         return True
     if a in CVD_HOLD and a not in ("crouch_hide", "stand_hide") and b in ("cover_stand_exit_center", "cover_stand_exit_left",
                                                                           "cover_stand_exit_right"):
@@ -1330,6 +1484,7 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
     rows = []
     HELD_CLIPS.clear()
     rowclip = {}           # [eagaps] row index -> the clip it plays (the anim sound events are added at the end)
+    clipinfo = {}          # [eafull r7] alias -> (seconds, travel forward, travel left)
 
     def put(alias, h, loop, yaw=0.0, objtag=None):
         if h not in bank.clips:
@@ -1346,6 +1501,13 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
         files["models/human/ea_%s/anim/%s.skc" % (level, alias)] = skc
         rows.append("ea_%s\t\tanim/%s.skc" % (alias, alias))
         rowclip[len(rows) - 1] = h
+        if frs and "Bip01 pos" in frs[0]:
+            # [eafull r7] length and pelvis travel (world units: the tiks' 0.52) for the rig entries / exits (RIG_IO_OUT)
+            # [eafull r7] the clips stand in the rig's own frame (root motion against the bind pelvis, not re-based per
+            # clip): +3 / +4 = where the pelvis ENDS against the model origin (the stand pelvis' -1.1 / 0.08 taken off)
+            clipinfo[alias] = (bank.clip(h)["duration"], (frs[-1]["Bip01 pos"][0] - frs[0]["Bip01 pos"][0]) * 0.52,
+                               (frs[-1]["Bip01 pos"][1] - frs[0]["Bip01 pos"][1]) * 0.52,
+                               (frs[-1]["Bip01 pos"][0] + 1.1) * 0.52, (frs[-1]["Bip01 pos"][1] - 0.08) * 0.52)
         if alias.startswith("death_") and frs:
             # [eaanim r3] the pelvis over the ground from the model origin (as CVR_TRAVEL): end and furthest point
             d = [(f["Bip01 pos"][0] * 0.52, f["Bip01 pos"][1] * 0.52) for f in frs]
@@ -1386,10 +1548,79 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
         for n, hx in enumerate(hs.split()):
             put("ics_%s_%d" % (rig, n + 1), int(hx, 16), n == 0 and rig not in ("explainsplan", "partisanleadersaysgofight", "callsplayer", "guardstopsplayer"),
                 objtag=ICS_PROP.get(rig), yaw=ICS_TURN.get(rig, 0.0))
+    if os.environ.get("EA_ICSPOSE", "1") == "1":
+        for rig, sts in sorted(SCENE_POSES.items()):
+            for st, hx in sorted(sts.items()):
+                if int(hx, 16) in bank.clips:
+                    put("ics_%s_p%s" % (rig, st), int(hx, 16), True, yaw=ICS_TURN.get(rig, 0.0))
+                    SCENE_POSE_OUT.setdefault(level, {})["ea_ics_%s|%s" % (rig, st)] = "ea_ics_%s_p%s" % (rig, st)
     for rig, hs in SCENES_STATES.items():
         for n, hs_ in enumerate(hs.split()):
             hx, st = hs_.split(":")
             put("ics_%s_%d" % (rig, n + 1), int(hx, 16), st.endswith("IDLE"))
+    # [eafull r7] (EA FIDELITY C330 / C331) the rig entry / exit definitions -> the clips of each named state, by the alias
+    # that already plays that clip for that rig (a state clip not converted yet is written as ics_<rig>_x<clip>, held when
+    # it is a single-frame pose); MMG / MMGTower -> ea_mmg_enter / exit
+    if os.environ.get("EA_RIGIO", "1") == "1":
+        try:
+            import zlib
+            import eagraph
+            # the rig names (chunk id = crc32 of the name) stand in the level file's own name strings
+            names = {zlib.crc32(s_) & 0xffffffff: s_.decode("latin-1")
+                     for s_ in set(re.findall(rb"(?:amb_ics|RTR)_[A-Za-z0-9_]+", stream))}
+            sc = eagraph.state_clips(stream)
+            have = {}
+            for i_, h_ in rowclip.items():
+                have.setdefault(rows[i_].split("\t")[0][3:], h_)
+            lines, done = [], set()
+            for rd, r in rig_io(stream).items():
+                nm = names.get(rd)
+                states = {}
+                for sid, sname, cl, sel in sc.get(r["graph"], []):
+                    if sname:
+                        states.setdefault(sname, cl)
+                if nm and (nm.startswith("amb_ics_") or nm.startswith("RTR_")):
+                    rig = nm.split("_")[-1].lower()
+                    pre, key = "ics_%s_" % rig, "ea_ics_%s" % rig
+                elif any(st_ == "ENTER" for st_ in [n_ for n_ in states]) and r["graph"] in (0x02bea96a, 0xae13bfa3):
+                    pre, key = "mmg_", "ea_mmg"
+                else:
+                    continue        # cover / prone / grenade / melee / noncover: their entries are wired by their own code
+                for kind in ("entry", "exit"):
+                    for st in r[kind]:
+                        sname = next((n_ for n_ in states if (zlib.crc32(n_.encode()) & 0xffffffff) == st), None)
+                        if not sname:
+                            continue
+                        seq = []
+                        for h_ in states[sname]:
+                            al = next((a_ for a_, hh in have.items() if hh == h_ and a_.startswith(pre)), None)
+                            if al is None and pre.startswith("ics_") and h_ in bank.clips:
+                                al = "%sx%08x" % (pre, h_)
+                                put(al, h_, bank.clip(h_)["duration"] < 0.05, yaw=ICS_TURN.get(key[7:], 0.0))
+                                have[al] = h_
+                            if al is None or al not in clipinfo:
+                                seq = None
+                                break
+                            seq.append(al)
+                        if not seq:
+                            log("eaanimconv: rig %s %s %s: a clip is not converted, left out" % (nm, kind, sname))
+                            continue
+                        k_ = "%s|%s" % (key, sname.lower())
+                        if k_ in done:
+                            continue
+                        done.add(k_)
+                        lines.append('\tlevel.ea_rigIo["%s"] = %d' % (k_, len(seq)))
+                        for j_, al in enumerate(seq):
+                            t_, f_, l_, ef_, el_ = clipinfo[al]
+                            lines.append('\tlevel.ea_rigIo["%s#%d"] = "ea_%s"\n\tlevel.ea_rigIo["%sT#%d"] = %.3f\n'
+                                         '\tlevel.ea_rigIo["%sF#%d"] = %.1f\n\tlevel.ea_rigIo["%sL#%d"] = %.1f'
+                                         % (k_, j_ + 1, al, k_, j_ + 1, t_, k_, j_ + 1, f_, k_, j_ + 1, l_))
+                            lines.append('\tlevel.ea_rigIo["%sEF#%d"] = %.1f\n\tlevel.ea_rigIo["%sEL#%d"] = %.1f'
+                                         % (k_, j_ + 1, ef_, k_, j_ + 1, el_))
+            RIG_IO_OUT[level] = lines
+            log("eaanimconv: rig entries / exits: %d data lines" % len(lines))
+        except Exception as e_:
+            log("eaanimconv: rig entries / exits not written: %r" % (e_,))
     # opt-in (EA_LOCO=1) until the engine build with "first definition wins" ships, then default on
     if stock is not None and os.environ.get("EA_LOCO", "1") == "1":
         for grp in LOCO_GROUPS:
@@ -1408,6 +1639,20 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                 rows.append("%s\t\tanim/%s.skc%s" % (alias, fn, ("\t" + flags) if flags else ""))
                 log("eaanimconv: %s <- %s: original %.0f u/s, MOHAA %.0f u/s, played at %.2fx" % (
                     alias, hx, info["ea_speed"], info["target"], 1.0 / info["rate"]))
+        if os.environ.get("EA_RUNVAR", "1") == "1":
+            path, flags = _stock_alias(stock, "mp40_run_forward")
+            sb = stock("models/human/animation/" + path) if path else None
+            tgt = (_stock_speed(sb) if sb else 0.0) if LOCO_SPEED != "disc" else 0.0
+            for k, hx in enumerate(RUNVAR):
+                if int(hx, 16) not in bank.clips:
+                    continue
+                skc, info = convert_loco(bank, bank.clip(int(hx, 16)), skel, bones, tgt)
+                if not skc:
+                    continue
+                fn = "loco_runvar%d" % (k + 1)
+                files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+                rows.append("ea_lo_runvar%d\t\tanim/%s.skc%s" % (k + 1, fn, ("\t" + flags) if flags else ""))
+                log("eaanimconv: ea_lo_runvar%d <- %s (RUN_VAR%d): original %.0f u/s" % (k + 1, hx, k + 1, info["ea_speed"]))
         # [animgaps-2] the original's run-while-aiming-aside clips (AIMRUN), turned so the gun points ahead; the same
         # speed rule as <group>_run_forward (they blend against it). EA_AIMRUN=0: none
         if os.environ.get("EA_AIMRUN", "1") == "1" and int(AIMRUN_REF, 16) in bank.clips:
@@ -1428,6 +1673,24 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                     files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
                     rows.append("ea_%s_aimrun_%s\t\tanim/%s.skc\tautosteps_run" % (grp, side, fn))
                 log("eaanimconv: aimrun_%s <- %s turned %+.0f deg (gun ahead, legs %+.0f deg off)" % (side, hx, yaw, yaw))
+        # [eafull r2 2026-12-06] (EA FIDELITY C311) the walk's own aim-aside clips (bank: WALK's variants slot 3 WALK_AIM_LEFT
+        # 74aabae6 / slot 4 WALK_AIM_RIGHT fc911912, as RUN_AIM_LEFT / RIGHT are RUN's): ea_<group>_aimwalk_<left|right>,
+        # turned to WALK_AIM_FORWARD 37530c44's gun as the aimrun ones; anim/motionblend.scr blends them for a walk
+        if os.environ.get("EA_LOCO3", "1") == "1" and int(AIMWALK_REF, 16) in bank.clips:
+            ref = hands_dir(bank, skel, bones, int(AIMWALK_REF, 16))
+            for side, hx in AIMWALK.items():
+                h = int(hx, 16)
+                if h not in bank.clips:
+                    continue
+                yaw = ref - hands_dir(bank, skel, bones, h)
+                skc, info = convert_loco(bank, bank.clip(h), skel, bones, 0.0, yaw=yaw)
+                if not skc:
+                    continue
+                for grp in AIMRUN_GROUPS:
+                    fn = "aimwalk_%s_%s" % (grp, side)
+                    files["models/human/ea_%s/anim/%s.skc" % (level, fn)] = skc
+                    rows.append("ea_%s_aimwalk_%s\t\tanim/%s.skc\tautosteps_walk" % (grp, side, fn))
+                log("eaanimconv: aimwalk_%s <- %s turned %+.0f deg" % (side, hx, yaw))
         for alias, (hx, loop) in list(STATIC.items()) + (list(STATIC_MORE.items()) if os.environ.get("EA_MORE", "1") == "1" else []):
             path, flags = _stock_alias(stock, alias)
             if not path or "random" in flags.lower() or int(hx, 16) not in bank.clips:
