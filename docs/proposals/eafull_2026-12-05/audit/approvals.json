@@ -1,0 +1,461 @@
+{
+ "_doc": "Real-gaps reclassification layer for report.py (does not change any audit class). A D / P / U row whose mission, cls and type match an 'approved' entry (and its uid list / note regex, when given) is class APPROVED in the real-gaps headline: its missing bytes count as reaching the game. An entry goes here ONLY with a written approval found in the user's records; 'doubtful' entries are listed for the user and NOT credited. Proof paths: FL = C:/mohaa-coop-dev/docs/proposals/flpolish_2026-11-10/FIDELITY.md, EA = C:/mohaa-coop-dev/docs/proposals/eapolish_2026-11-10/FIDELITY.md, MEM = C:/Users/curry/.claude/projects/C--mohaa-coop-dev/memory/.",
+ "approved": [
+  {
+   "item": "EA bare-tree card 5~LX -> Spearhead HD winter shrub card",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "tex.world"
+   ],
+   "uids": [
+    "5~LX"
+   ],
+   "proof": "C:/mohaa-coop-dev/docs/tools/ea/ea_texmap.json:4 - \"[look 2026-11-13, user-approved 'Yes upgrade']\"; EA FIDELITY.md:284 row U4"
+  },
+  {
+   "item": "EA frozen river SAZk -> HD Project frozenriver",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "tex.world"
+   ],
+   "uids": [
+    "SAZk"
+   ],
+   "proof": "MEM disc-missions-fidelity-first.md:62 - user 2026-11-24 \"Keep HD\": the HD upgrades incl. DB snow/ice/river (texmap entry: ea_texmap.json:23)"
+  },
+  {
+   "item": "Frontline HUD / pause / controller images -> MOHAA's own HUD and menus",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "xsh.hud",
+    "xsh.hud_ammo"
+   ],
+   "proof": "MEM frontline-port-byo-iso.md:19 - Scope (user 2026-11-08): keep OUR weapons/Armory/HUD/AI/coop systems"
+  },
+  {
+   "item": "EA HUD / menu images, HUD sprites and strip -> MOHAA's own HUD",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D",
+    "U"
+   ],
+   "types": [
+    "tex.hud",
+    "SpriteType",
+    "StripType"
+   ],
+   "proof": "MEM frontline-port-byo-iso.md:19 (keep OUR ... HUD) + :25 - EA under the same rules: \"Same rules apply as for MOH Frontline\""
+  },
+  {
+   "item": "Loading-screen images (disc stills; MOHAA's loading screen shows)",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3",
+    "ea_1_11"
+   ],
+   "types": [
+    "xsh.loading",
+    "loading.xsh"
+   ],
+   "proof": "User 2026-12-01 in session 62f7348a, answering the doubtful list (loading screens, facial expressions + lip-sync, fonts, FL hit boxes, EA ragdolls, EA player gun stats): \"I'm good with the approved changes\"",
+   "cls": [
+    "D",
+    "P",
+    "U"
+   ]
+  },
+  {
+   "item": "Bitmap fonts (subtitles / objectives / pause) -> MOHAA fonts",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3",
+    "ea_1_11"
+   ],
+   "types": [
+    "xfn.font",
+    "FontType"
+   ],
+   "proof": "User 2026-12-01 in session 62f7348a, answering the doubtful list (loading screens, facial expressions + lip-sync, fonts, FL hit boxes, EA ragdolls, EA player gun stats): \"I'm good with the approved changes\"",
+   "cls": [
+    "D",
+    "P",
+    "U"
+   ]
+  },
+  {
+   "item": "EA ragdoll physics -> MOHAA death animations",
+   "missions": [
+    "ea_1_11"
+   ],
+   "types": [
+    "RagdollConstraintInfoType",
+    "RagdollRigidBodyInfoType",
+    "RagdollDefinitionType"
+   ],
+   "proof": "User 2026-12-01 in session 62f7348a, answering the doubtful list (loading screens, facial expressions + lip-sync, fonts, FL hit boxes, EA ragdolls, EA player gun stats): \"I'm good with the approved changes\"",
+   "cls": [
+    "D",
+    "P",
+    "U"
+   ]
+  },
+  {
+   "item": "Frontline hit boxes -> MOHAA hit locations",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3"
+   ],
+   "types": [
+    "cls.hitshapes"
+   ],
+   "proof": "User 2026-12-01 in session 62f7348a, answering the doubtful list (loading screens, facial expressions + lip-sync, fonts, FL hit boxes, EA ragdolls, EA player gun stats): \"I'm good with the approved changes\"",
+   "cls": [
+    "D",
+    "P",
+    "U"
+   ]
+  },
+  {
+   "item": "EA player weapon definitions (PlayerWeaponType fields not decoded)",
+   "missions": [
+    "ea_1_11"
+   ],
+   "types": [
+    "PlayerWeaponType"
+   ],
+   "proof": "User 2026-12-01 in session 62f7348a, answering the doubtful list (loading screens, facial expressions + lip-sync, fonts, FL hit boxes, EA ragdolls, EA player gun stats): \"I'm good with the approved changes\"",
+   "cls": [
+    "D",
+    "P",
+    "U"
+   ]
+  },
+  {
+   "item": "[flanvil 2026-12-02] Frontline bullet impacts (the per-material impact templates of the level's .cdb materials, incl. the glass shatters, and the object-hit set BulletHit / Bullet_Sparks_One / _Two) -> the mod's own impacts",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "bpd.effect_template"
+   ],
+   "uids": [
+    "07357899 DarkSplinter",
+    "227dd215 LeavesGreen",
+    "22de33ee SmallSplash",
+    "577b3393 GlassPlaneShatter",
+    "59e08587 Sparks",
+    "6d5f24d3 GlassPointShatter",
+    "6fe2ba01 Chunks_C",
+    "797d5cf0 LightSplinter",
+    "7e3f6207 SmallPlume_A",
+    "a423633d MetalChips",
+    "e73633bd SmallPlume_B",
+    "9d68ea04 RainingGlass",
+    "e9ac3f2e BulletHit",
+    "ace69e6e Bullet_Sparks_One",
+    "c74092f9 Bullet_Sparks_Two"
+   ],
+   "proof": "FL FIDELITY.md row FX3d - user 2026-12-02: \"the smoke when you hit shit with your gun on frontline also looks awful, lets leave that out and default to the mods\" (converter 1.10.97.1, flnativefx.HIT_DISC = False)"
+  },
+  {
+   "item": "[flanvil 2026-12-02] EnemyHit (a player bullet on a soldier) -> the mod's blood",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "bpd.effect_template"
+   ],
+   "uids": [
+    "6da45fe8 EnemyHit"
+   ],
+   "proof": "FL FIDELITY.md row FX3 (discfx 2026-12-01): 'EnemyHit (0x58657, a player bullet on a soldier: the mod's blood stays, user ruling)'"
+  },
+  {
+   "item": "[flanvil 2026-12-02] explosion / smoke / fire templates no converted emitter uses -> the mod's modern smoke / fire / explosion visuals",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "bpd.effect_template"
+   ],
+   "uids": [
+    "d6b0de85 Fireball",
+    "8887c67e Smoke",
+    "ac887211 RisingFlame",
+    "43cefb99 Exp_FlakSmoke_1",
+    "24b0ad27 ExpSmDirt_Shrap1",
+    "7e6f3a71 ExpSmDirt_Fire1",
+    "c57d105f ExpLrgSand_breakup",
+    "a47b3c4b ExpMdSand_breakup",
+    "6af440e7 Exp_MineGrassBrkup",
+    "3b1a029c ExpTeller_breakup",
+    "78f4e624 TrainSmoke01"
+   ],
+   "proof": "MEM disc-missions-fidelity-first.md - 2026-11-24 smoke & fire \"Yes modern\": all three disc missions get the same modern smoke / fire / explosion visuals as the base games, nothing from the disc ships (docs/proposals/smokefire_2026-11-24/PLAN.md section 6)"
+  },
+  {
+   "item": "[eafull 2026-12-05] EA player first-person rig clips (the six *Hands.aso graphs + the six gun-part graphs) -> MOHAA's own view hands and the BYO guns fitted on MOHAA base guns",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "anim.clip"
+   ],
+   "uids": [
+    "005561d8",
+    "03789330",
+    "04a74d15",
+    "07a31449",
+    "0986adac",
+    "0a92529d",
+    "0f4afcd0",
+    "100147b8",
+    "17976225",
+    "1a27c891",
+    "1c21509d",
+    "1d674c50",
+    "1e5b5327",
+    "1f908736",
+    "1fd97508",
+    "207b4c03",
+    "25fd3376",
+    "28476e1e",
+    "297ba2bf",
+    "29f46496",
+    "2c760a51",
+    "2cebcde1",
+    "2ee9f418",
+    "2f52fb48",
+    "3055b65e",
+    "3288e0d0",
+    "331ca9d7",
+    "334e3176",
+    "387d7f5d",
+    "3acac0cb",
+    "3d33bdb6",
+    "429bd202",
+    "46e23f79",
+    "47f79bc4",
+    "48175b21",
+    "48a4d164",
+    "4b38f8dc",
+    "52d7a826",
+    "53a2052c",
+    "59727b3d",
+    "5a5db8cb",
+    "5b2815c1",
+    "5be70fc1",
+    "5ce7e4a4",
+    "5d57e107",
+    "5e2066ee",
+    "60ae18d6",
+    "65962b6a",
+    "66cc6d97",
+    "6c76c5dd",
+    "6cbf426c",
+    "6df72e61",
+    "72fd1644",
+    "7388bb4e",
+    "7771519c",
+    "805df1cf",
+    "843cf3c0",
+    "84824437",
+    "85238b35",
+    "87822fea",
+    "8add0b45",
+    "8d7713c1",
+    "8e68ee47",
+    "936ddeff",
+    "94fbfb62",
+    "95eef36a",
+    "96839e00",
+    "97fecb52",
+    "98dbec47",
+    "999df08a",
+    "9b23c9d2",
+    "9edd744b",
+    "a1078fac",
+    "a138183d",
+    "a4a8fa55",
+    "a54e5594",
+    "a811713b",
+    "a88cb68b",
+    "ac22eab8",
+    "ac9c5d4f",
+    "b1eb6755",
+    "b41c927e",
+    "b7b48dac",
+    "bb29df71",
+    "c21883a3",
+    "c30d271e",
+    "c43f68b5",
+    "c5b2319f",
+    "c6671275",
+    "c6b0a304",
+    "c79cae4d",
+    "cab08bbf",
+    "ccede7fb",
+    "cfc24406",
+    "d4af74ef",
+    "d91c2bc9",
+    "d9ad5ddd",
+    "d9c97f07",
+    "dd88c7e7",
+    "df1db31b",
+    "e081fd6b",
+    "e16c97b0",
+    "e2e9223a",
+    "e454a40c",
+    "e64dac17",
+    "eae2b773",
+    "ee3fdd10",
+    "ee6bf62a",
+    "ee810cf3",
+    "eec7bcfa",
+    "ef9e6063",
+    "f1cd6c8d",
+    "f38bed46",
+    "f803488b",
+    "f86f317c"
+   ],
+   "proof": "user 2026-12-05 'Yes covered' (relayed by the coordinator), under the 2026-11-08 scope MEM frontline-port-byo-iso.md:19 'keep OUR weapons'; EA FIDELITY C122 / C302"
+  }
+ ],
+ "doubtful": [
+  {
+   "item": "Frontline unused particle sprites (smoke / spark / fire images no converted emitter uses)",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3"
+   ],
+   "types": [
+    "bpd.particle_sprite"
+   ],
+   "why": "\"Yes modern\" (disc-missions-fidelity-first.md:60) approves our own smoke / fire / explosion VISUALS, but these rows are sprites no emitter uses, not identified one by one as smoke / fire, and sparks are outside that exception"
+  },
+  {
+   "item": "Impact decals -> MOHAA marks (EA DecalType, FL xsh.decal)",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3",
+    "ea_1_11"
+   ],
+   "types": [
+    "DecalType",
+    "xsh.decal"
+   ],
+   "why": "contrary record: the no-stand-ins rule (disc-missions-fidelity-first.md:62) and the decal ports (FL FIDELITY.md:1024 S15, EA FIDELITY.md:543 C92) treat the disc's decals as the target; the audit note 'MOHAA's own marks kept' is not an approval"
+  },
+  {
+   "item": "EA tex.world, the other 52 rows (1.77 MB, 'no converted draw uses')",
+   "missions": [
+    "ea_1_11"
+   ],
+   "types": [
+    "tex.world"
+   ],
+   "why": "only 5~LX and SAZk are texmap replacements; the rest are textures no converted draw uses (unused LOD / variant?) - no approval applies. NOTE: the raw gap table's tex.world row shows the texmap note for the whole group (longest note wins), which overstates the approved part"
+  },
+  {
+   "item": "Head morph targets: expressions + lip-sync shapes (inside dmf.character)",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3"
+   ],
+   "types": [
+    "dmf.character"
+   ],
+   "cls": [
+    "D",
+    "P",
+    "U"
+   ],
+   "why": "user 2026-12-01 reversed: \"if that's their dialogue mouth anims ... we need to use those\" - lip-sync / face shapes are work, not an approved drop"
+  },
+  {
+   "item": "[flanvil 2026-12-02] BazookaTrail (the Panzerschreck rocket's smoke trail)",
+   "missions": [
+    "fl_1_1",
+    "fl_1_3"
+   ],
+   "types": [
+    "bpd.effect_template"
+   ],
+   "uids": [
+    "a23fd6bd BazookaTrail"
+   ],
+   "cls": [
+    "D"
+   ],
+   "why": "smoke, so 'Yes modern' may cover it, but it is a projectile trail, not a placed smoke / fire / blast"
+  },
+  {
+   "item": "[eafull 2026-12-05] EA Spine.aso (23 clips): the player's third-person upper-body aim; the player model aims by the engine's torso angles",
+   "missions": [
+    "ea_1_11"
+   ],
+   "types": [
+    "anim.clip"
+   ],
+   "uids": [
+    "084f4e25",
+    "1273668f",
+    "192a90ea",
+    "1f11fab9",
+    "32c8921a",
+    "3b7b40c3",
+    "41871d79",
+    "4a0cfbfe",
+    "50320793",
+    "555ec36e",
+    "59eaf9a7",
+    "5b416030",
+    "5b81a3b7",
+    "6e2da07c",
+    "76876ecc",
+    "a0cf22ba",
+    "aac6bef0",
+    "b3a2147a",
+    "bf9d1a2a",
+    "c0438bea",
+    "c0a49430",
+    "c4bc7966",
+    "e2558996"
+   ],
+   "why": "the 'keep OUR ... coop systems' scope (2026-11-08) covers the player model only by inference; no written approval names the third-person player body (EA FIDELITY C122)"
+  }
+ ]
+}
