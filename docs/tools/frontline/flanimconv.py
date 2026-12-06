@@ -146,7 +146,11 @@ SCENES = {
 # leap across a gap)
 # [fx13 r2] + the alarm user's clips: b1 state 960 (GETRANDOMINTEGER(0, 99) < 49 -> 962) plays 14109 (clip 1249, ring
 # marker 0xc804 at tick 36), else 963 plays 14105 (clip 867, marker at tick 28), once each
-SCENES_LEVEL = {"1_3": {560: False, 14109: False, 14105: False}}
+# [nij31 pass 3] 3_1: Captain Tarver's own clips - Captain_Tarver_Intro b1 PLAYANIMATION(6255 / 6252 / 6253 / 6251 / 6254,
+# 26, 0) and Captain_Tarver_Idle b1 (6251 ..., 8300); the class re-issues a clip on its completion event 26 (counted
+# repeats of 6251), so none is a loop here
+SCENES_LEVEL = {"1_3": {560: False, 14109: False, 14105: False},
+                "3_1": {6251: False, 6252: False, 6253: False, 6254: False, 6255: False, 8300: False}}
 
 
 # [animgaps-6 2026-11-30] the walk sets (FIDELITY AN1): SoldierA_Roamer's path mode (m11 == 3) picks a set by cue

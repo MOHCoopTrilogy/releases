@@ -53,6 +53,11 @@ IMPL = {
     "bi_88", "SETFOGPARAMS", "bi_e9", "bi_ea", "LOADONESHOTSOUNDBANK", "bi_53", "STATICOBJECTPLAYANIMATION",
     "GETRANDOMINTEGER", "bi_112", "bi_106", "bi_d7", "bi_d8", "bi_d9", "PATHFINDERSETLEVEL", "PATHFINDERFADEVOLUME",
     "bi_ac", "bi_ae", "bi_a3", "AEMSEVENT", "GETSOUNDINFO",
+    # [nij31 pass 3] the movers: MECHFOLLOWPATH (path, a18, a20, speed m/s, a4, turn, accel, a19, a21), bi_f6 / bi_f7
+    # (the E-boat's pre-path setup / stop, PROV), bi_55 (MovingMechOnPath pause 1 / resume 0, PROV)
+    "MECHFOLLOWPATH", "bi_f6", "bi_f7", "bi_55",
+    # [nij31 pass 3] PLAYANIMATION(clip id, completion event, x): a scripted character's own clip (3_1 Captain Tarver)
+    "PLAYANIMATION",
 }
 # natives that only change what is seen / heard (the set pieces' look); implemented as a log line - counted apart
 COSMETIC = {"CREATEPARTICLESYSTEMBYTYPE", "DESTROYPARTICLESYSTEM", "bi_be", "bi_bf", "PLAYVIBRATIONEVENT", "bi_88",

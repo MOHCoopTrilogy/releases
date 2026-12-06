@@ -132,9 +132,47 @@ def spec(level):
         return json.load(f)[level]
 
 
+def attr5_meshes(L, level):
+    """[nij31 pass 3] fl_levels "object_meshes_attr5": {"classes": [...], "solid": [...]} - a placement record's attr 5
+    (the kind getter's dword, flmission.attrs_for) is zlib.crc32 of its object's own mesh name without the extension
+    (3_1: all 61 spawner records that carry a mesh resolve to a member of level.viv - the AA gun AAGun_Temp_3_1, the
+    E-boats, the Kubelwagens, the MG42 tripods, the barrels and crates; the mesh / motion pairs sit in levelfile.lfc).
+    One entry per record whose start or child class is listed: (rec, tag fl_om_r<rec>, mesh, solid, wreck mesh of a .mpk
+    pack (#1) or None). The map hides them at load; the translated logic shows one when it makes the record's child."""
+    import zlib
+    import flmission
+    cfg = spec(level).get("object_meshes_attr5") or {}
+    cls_ = set(cfg.get("classes", []))
+    sol_ = set(cfg.get("solid", []))
+    if not cls_:
+        return []
+    names = {}
+    for n in L.files:
+        if n.lower().endswith((".msh", ".mpk")):
+            names.setdefault(zlib.crc32(n.rsplit(".", 1)[0].encode("latin-1")) & 0xffffffff, n)
+    out = []
+    for e in L.entities():
+        w = flscene.words(e)
+        if len(w) < 20:
+            continue
+        hit = [c for c in cls_ if c in e["strs"]]
+        if not hit:
+            continue
+        a = flmission.attrs_for(None, {"words": list(w), "kind": w[3]})
+        v = a.get(5)
+        if not isinstance(v, int):
+            continue
+        m = names.get(v & 0xffffffff)
+        if not m:
+            continue
+        mpk = m.lower().endswith(".mpk")
+        out.append((e["i"], "r%d" % e["i"], m + ("#0" if mpk else ""), hit[0] in sol_, (m + "#1") if mpk else None))
+    return out
+
+
 # [flfix2] written into the data script (level.fl_conv): maps/coop_fl_*.scr tells the player to convert again when the
 # installed pak is older than the mission script expects (bug-10966). Raise it with every conversion-visible change.
-CONV_BUILD = 11
+CONV_BUILD = 12
 
 
 def spec_xy(level, X, key):
@@ -1859,7 +1897,9 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         if not data:
             continue
         fr = flscene.mvd_frames(data)
-        rel = bool(spc.get("object"))
+        # [nij31 pass 3] "absolute": 1 = the motion's keys are world positions (3_1's P-38s and AA gun parts) although
+        # the set piece belongs to a record ("object"): played where the keys say, looked up by its record at run time
+        rel = bool(spc.get("object")) and not spc.get("absolute")
         if rel:
             o_ = recs.get(spc["object"])
             if o_ is None:
@@ -1898,12 +1938,21 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             if spc.get(k_) is not None and not (k_ == "yaw" and rel):
                 v_ = spc[k_]
                 lines.append(f'\tlevel.fl_sp_{key_}[{nsp}] = ' + (f'"{v_}"' if isinstance(v_, str) else f"{v_}"))
+        if spc.get("object") is not None:
+            lines.append(f'\tlevel.fl_sp_rec[{nsp}] = {int(spc["object"])}')
         if spc.get("parent"):
             # [flfix2 bug-11080] a child of another set piece: it runs on that one's clock ("after" seconds)
             pn_ = "sp_" + re.sub(r"\W", "_", spc["parent"].rsplit(".", 1)[0]).lower()
             lines.append(f'\tlevel.fl_sp_parent[{nsp}] = "{pn_}"')
     if nsp:
         lines.append(f"\tlevel.fl_sp_n = {nsp}")
+    # [nij31 pass 3] the records' own meshes (attr 5): record (0-based) -> $fl_om_r<rec>, solid flag, wreck ($..x)
+    for rec_i_, tag_a_, _m, sol_a_, wreck_a_ in attr5_meshes(L, level):
+        lines.append(f'\tlevel.fl_omr[{rec_i_}] = "fl_om_{tag_a_}"')
+        if sol_a_:
+            lines.append(f'\tlevel.fl_omr_solid[{rec_i_}] = 1')
+        if wreck_a_:
+            lines.append(f'\tlevel.fl_omr_x[{rec_i_}] = "fl_om_{tag_a_}x"')
     # [flpolish] the river (material 15 water volume): its extent and surface, per collision chunk - the mission
     # script drowns a player who falls in (there is no swimming in MOHAA; Frontline's river is not walkable either)
     nw = 0

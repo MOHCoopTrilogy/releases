@@ -1654,6 +1654,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                     om_specs.append(("%s%d" % (spc["name"], n_), spc, e_))
             continue
         om_specs.append((spc["name"], spc, recs_.get(spc.get("object"))))
+    # [nij31 pass 3] every listed spawner record's own mesh, named by its attr 5 (flpack.attr5_meshes): fl_om_r<rec>,
+    # and a .mpk pack's wreck (#1) as fl_om_r<rec>x on the same spot
+    for rec_i_, tag_a_, mesh_a_, sol_a_, wreck_a_ in flpack.attr5_meshes(L, level):
+        om_specs.append((tag_a_, {"mesh": mesh_a_, "solid": 1 if sol_a_ else 0}, recs_.get(rec_i_)))
+        if wreck_a_:
+            om_specs.append((tag_a_ + "x", {"mesh": wreck_a_}, recs_.get(rec_i_)))
     # [trigrec5 2026-11-30] USER-APPROVED COOP ADDITION (not on the disc): fl_levels "coop_crates" = stacks of the level's
     # own crate mesh at map positions (1_3: the crate pocket hiding the coop spawns in the worker yard's north-west corner, FIDELITY TR15)
     cc_ = flpack.spec(level).get("coop_crates") or {}
