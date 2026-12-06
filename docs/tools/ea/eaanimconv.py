@@ -1226,7 +1226,24 @@ CVD_SIDE = (("crouch_peek_over", "crouch_aim_over"), ("crouch_peek_left", "crouc
 CVD_MOVE = {}       # level -> {"from|to": (alias, travel world units, seconds, end-pose mismatch deg)}
 
 
+CVD_APPROACH = ("stand_hide_approach_left", "stand_hide_approach_right", "crouch_hide_approach_left",
+                "crouch_hide_approach_right")
+CVD_ENTER = ("cover_stand_enter_center", "cover_stand_enter_left", "cover_stand_enter_right", "cover_stand_enter_stand")
+
+
 def _cvd_want(a, b):
+    # [eafull 2026-12-05] (EA FIDELITY C307) the CoverPointTactic's first decision on arrival (DEFAULT.XBE 0x2a380: fire
+    # 0x2a000 -> the aim of the side the rig's bits pick, else the peek 0x2a310 -> that side's peek, else the idle hide
+    # by the rig's HighCenter bit) played as the original's run-in straight into that pose; the stand arrival's own
+    # set (cover_stand_enter_stand_TO_*); and the side-step (MOVE-LEFT / RIGHT 0x29680) from the hide or an aim into
+    # the approach pose and from it back into the hide. anim/ea_cover.scr plays them (enteraim, sidestep)
+    if os.environ.get("EA_CVD106", "1") == "1":
+        if a in CVD_ENTER and b in CVD_HOLD and "_hide" not in b:
+            return True
+        if a in ("crouch_hide", "stand_hide") and b in CVD_APPROACH and a.split("_")[0] == b.split("_")[0]:
+            return True
+        if a in CVD_APPROACH and b in ("crouch_hide", "stand_hide") and a.split("_")[0] == b.split("_")[0]:
+            return True
     # [eaanim101 2026-12-04] the low cover's raised crouch straight round a side (crouch_aim_over_TO_crouch_aim_left /
     # right): anim/ea_cover.scr plays it when the line over the top is gone after his bursts and a side has one (the
     # crouchside test; EA FIDELITY C152). EA_CVD101=0 = not written

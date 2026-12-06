@@ -2637,6 +2637,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         dk = f"maps/coop_ea_{level}_data.scr"
         if sob_static or sob_dyn:      # [eapolish] the smart objects are real geometry: the script drops its stand-ins
             files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", b"\tlevel.ea_sob = 1\n\tlevel.ea_data_ok = 1")
+        if os.environ.get("EA_CVBITS", "1") != "0" and dk in files and "eanav" in sys.modules:
+            # [eafull 2026-12-05, EA FIDELITY C306] every cover node's rig option bits, keyed by the node's
+            # x_y: anim/ea_cover.scr picks the fire / peek side and the idle stance by them (CoverPointTactic)
+            _cb = sys.modules["eanav"].COVER_BITS
+            if _cb:
+                _cl = "".join("\tlevel.ea_cvb[\"%d_%d\"] = %d\n" % (k[0], k[1], v[0]) for k, v in sorted(_cb.items()))
+                files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", (_cl + "\tlevel.ea_cvbits = 1\n").encode(
+                    "latin-1") + b"\tlevel.ea_data_ok = 1", 1)
+                stats["ea_cvbits"] = len(_cb)
         if stats.get("dawn_layers"):  # [2026-11-22] the sky carries the dawn layers: coop_mod/eadawn.scr may run
             files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", b"\tlevel.ea_dawnSky = 1\n\tlevel.ea_data_ok = 1")
         if stats.get("clip_stairs") and dk in files:   # [0.7.59] the map lets the pocket Nemesis spawn in place

@@ -132,6 +132,7 @@ MELEE_HIT = ("pistol_hit", ["#834c2ab6"], "pool")
 # cfc4a9f1 from his weapon (0x18858f). MOHAA's AI blow: anim/attack.scr AttackDoMelee 'self playsound rifle_hit' at
 # the damage moment. EA_MELEE_SFX=0 = none
 NPC_MELEE_HIT = ("rifle_hit", ["#cfc4a9f1"], "pool")
+OWN_POOLS = ("pistol_hit", "rifle_hit")   # [eafull] pools that replace the stock ones (map alias file)
 PICKUP_AMMO_EV = "#78d1df3d"
 PICKUP_AMMO_RX = r"(?:[a-z0-9]+_)?snd_pickup(?:_ammo)?"
 # the tiks that fire an NPC_FIRE pool besides the AI gun copies: (path template, stem) - every token of the stock alias
@@ -542,6 +543,23 @@ def build(L, level, vgm, files, bridge, log=print):
                 done.add(st_)
         # [sndhooks101] the map's own alias file: the sounds the engine's sound hooks play (easndhooks.py)
         easndhooks.build_map_file(ev, crc, sample, files, level, lambda s_: _stock_parms(bridge, s_), log=log)
+        # [eafull 2026-12-05] the melee hit pools REPLACE the stock ones: the stock pistol_hit1..3 / rifle_hit1..3 stay
+        # loaded on this map, and a pool that only ADDS a variant left the stock PistolHit1.wav playing on every blow
+        # (in-game WAV run t_r0). In the map's own alias file the sndhooks101 engine drops every later member of the
+        # pool; an engine without it still gets them from ea_<l>_sfx.scr
+        _own = [st_ for st_ in OWN_POOLS if st_ in done]
+        if _own and easndhooks.ON:
+            import re as _re
+            _rx = _re.compile(r"^aliascache (%s)(#\d+)? " % "|".join(_re.escape(x) for x in _own))
+            mv = [ln for ln in lines if _rx.match(ln)]
+            lines[:] = [ln for ln in lines if not _rx.match(ln)]
+            mk = f"ubersound/maps/coop_ea_{level}.scr"
+            head = files[mk].decode("latin-1") if mk in files else (
+                "// GENERATED on this PC by the European Assault converter from the player's own disc (easndhooks.py).\n"
+                "// The map's own aliases: a sndhooks101 engine (sv_hzmSndHooks) parses this file before every other\n"
+                "// ubersound file and drops any later alias of the same pools.\n")
+            files[mk] = (head + "\n".join(mv) + "\n").encode("latin-1")
+            log("eadiscsfx: own pools in the map alias file:", _own, len(mv), "aliases")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if lines:
