@@ -728,7 +728,11 @@ MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025
             # [flfull 2026-12-05] the PRONE rolls (FL FIDELITY AN204): long gun b1 309 -> 310 / 311 -> 319 14015 (1.5 m
             # clear on his right, AICOLLISIONTEST dir 2) / 320 14014 (his left, dir 6); magazine 416 -> 417 / 418 -> 428
             # 14015 / 429 14014; pistol 574 -> 575 / 576 -> 583 2208 / 584 2207. No shot in them (no event-125 handler)
-            (14014, 14015, 2207, 2208) if os.environ.get("FL_PRONEROLL", "1") == "1" else ())
+            ((14014, 14015, 2207, 2208) if os.environ.get("FL_PRONEROLL", "1") == "1" else ()) + (
+            # [flfull 2026-12-05] the run to a cover point (SoldierA_Roamer b1 78-87, FL FIDELITY AN208): the looks before
+            # he sets off 14182 / 14183 / 14184 / 14185 (in place) and the slide into the point 14186 (4.1 m, f38 18);
+            # FL_COVRUN=0: not converted
+            (14182, 14183, 14184, 14185, 14186) if os.environ.get("FL_COVRUN", "1") == "1" else ()))
 # [animgaps-13] the turn-fire clips (class 1001, 7 variants each): long gun 14102 (states 245 aim / 248 fire), magazine
 # 14095 (357 / 360), pistol 14097 (518 / 521). Played when GETOBJINFO(17) - the signed angle from his facing to his target
 # (XBE 0x28e8d: atan2 of the target offset minus atan2 of his forward, normalised) - is outside +-0.52 rad. A variant's
@@ -1046,6 +1050,9 @@ def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
         srv = ["\t\t\t0 weaponcommand mainhand attachtohand offhand"] if aid in PISTOL_TURN or aid in PISTOL_MOVES else []
         row(alias, alias, cmds, srv)
         ex.setdefault('t"%s"' % alias, '\tlevel.fl_mv_t["%s"] = %.3f' % (alias, info["secs"]))
+        if aid == 14186 and info.get("travel") is not None:
+            # [flfull 2026-12-05] the slide into a cover point: its root travel (units), so the port starts it that far out
+            ex.setdefault('d"%s"' % alias, '\tlevel.fl_mv_d["%s"] = %.1f' % (alias, info["travel"]))
         for k_, s_ in enumerate(_shots(emt, ci), 1):
             ex.setdefault('s"%s"%d' % (alias, k_), '\tlevel.fl_mv_sh["%s"][%d] = %.3f' % (alias, k_, s_))
         return info
