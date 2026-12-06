@@ -208,8 +208,9 @@ def _ambience(disc, L, level, X, vgm, files, lines, ali, tmp, d, amb, log):
     lines.append(f"\tlevel.fl_amb_n = {len(beds)}")
     # the fire loop: the sound set of a PlayFireLoopParent record (link category 11) -> SOMI row -> bank sample
     fire, row, sets_ = None, None, []
-    som = L.files.get(amb["fire"]["som"], b"")
-    fires = [e for e in L.entities() if amb["fire"]["cls"] in e["strs"]]
+    # [nij31] "fire" is optional (3_1 has no PlayFireLoopParent; its fires are the translated logic's own PLAYSOUNDs)
+    som = L.files.get(amb["fire"]["som"], b"") if amb.get("fire") else b""
+    fires = [e for e in L.entities() if amb["fire"]["cls"] in e["strs"]] if amb.get("fire") else []
     for e in fires:
         sets_ = [x & 0xFFFF for x in flscene.words(e)[13:] if x >> 16 == 11]
         row = flaudio.som_sound(som, sets_[0], amb["fire"]["sound"]) if sets_ else None
@@ -796,6 +797,73 @@ def _prop_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, psp, log):
         lines.append(f'	level.fl_psnd_len["{ps["name"]}"] = {first_len:.2f}')
 
 
+def _vm_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, vs, log):
+    """[nij31 2026-12-06] fl_levels "vm_sounds": {"som", "bank", "min", "max"} - EVERY row of the level's <l>propSnd.som
+    (table A: sound set, sub, PLAYSOUND id -> table B: entries first..last, bank code, pitch, volume, flags), decoded from
+    the player's bank, for the translated mission logic (flmission.py / coop_mod/flvm.scr b_PLAYSOUND): an object's
+    PLAYSOUND(id) picks the row of its record's category-11 link (the set) and category-12 link (the sub), else the
+    set's any-sub row (65535), else the set's first row for that id - the _prop_sounds lookup, for every record at once.
+    A row of several entries = numbered aliases (MOHAA picks one, as the disc's player draws one uniformly). A row whose
+    bank code group is 0x7_ is a loop (11SCRBNK: the 0x72 rows land on the loop-flagged samples). Script table:
+    level.flm_sa["<set>_<sub>_<id>"] = alias, level.flm_saAny["<set>_<id>"] = the first row's, level.flm_sloop[alias] = 1, level.flm_slen[alias] = seconds."""
+    som = L.files.get(vs["som"], b"")
+    if som[:4] != b"SOMI":
+        log("vm sounds: no", vs["som"])
+        return
+    abk = disc.read(d + vs["bank"])
+    bnk_path = os.path.join(tmp, "vm_snd.bnk")
+    with open(bnk_path, "wb") as f:
+        f.write(abk[abk.find(b"BNKl"):])
+    na, nb, oa, ob = struct.unpack_from("<4I", som, 0x10)
+    pre = f"fl{level.replace('_', '')}v"
+    sdir = f"sound/fl/{level}/vm/"
+    done, n_ok, n_bad = {}, 0, 0
+    done_any = set()
+    for i in range(na):
+        key, sub, sid, bi = struct.unpack_from("<4H", som, oa + 8 * i)
+        if bi >= nb:
+            continue
+        lo, hi, code, p0, p1, vol, fl, _z = struct.unpack_from("<BBHHHHHH", som, ob + 14 * bi)
+        row = {"first": lo, "last": hi, "code": code, "volume": vol / 32767.0, "flags": fl, "pitch": (p0, p1)}
+        alias = f"{pre}_{key}_{sub}_{sid}"
+        ents_ = list(range(lo, hi + 1)) or [lo]
+        multi = len(ents_) > 1
+        loop = (code & 0xF0) == 0x70
+        got, first_len = 0, None
+        for k, ent in enumerate(ents_, 1):
+            stream = flaudio.bank_stream(abk, code, ent)
+            if not stream:
+                continue
+            sfx = str(k) if multi else ""
+            rel = done.get((code, ent))
+            if rel is None:
+                dst = os.path.join(tmp, "vm_%d_%d.wav" % (code, ent))
+                if not flaudio.vgm_decode(vgm, bnk_path, dst, stream):
+                    n_bad += 1
+                    continue
+                rel = f"{sdir}s{code:x}_{ent}.wav"
+                files[rel] = flaudio.wav_mono(dst)
+                done[(code, ent)] = rel
+                if first_len is None:
+                    first_len = flaudio.wav_seconds(dst)
+            got += 1
+            ali.append(f'aliascache {alias}{sfx} {rel} soundparms {row["volume"]:.2f} 0.0 {_pitch_parms(row)} '
+                       f'{vs.get("min", 384)} {vs.get("max", 4000)} auto loaded maps "coop_fl"')
+        if not got:
+            log("vm sound", alias, "no stream", row)
+            continue
+        n_ok += 1
+        if (key, sid) not in done_any:
+            done_any.add((key, sid))
+            lines.append(f'	level.flm_saAny["{key}_{sid}"] = "{alias}"')
+        lines.append(f'	level.flm_sa["{key}_{sub}_{sid}"] = "{alias}"')
+        if loop:
+            lines.append(f'	level.flm_sloop["{alias}"] = 1')
+        if first_len is not None:
+            lines.append(f'	level.flm_slen["{alias}"] = {first_len:.2f}')
+    log("vm sounds: rows", n_ok, "of", na, "samples", len(done), "failed", n_bad)
+
+
 def _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, vep, log):
     """[decodeaudit 2026-11-23, gap 11] fl_levels "vehicle_engines": [{name, type, bank, min, max}] - the engine loops
     the vehicle bank's graph gives that vehicle type (flaudio.vehicle_loops: idle = on at a low running level, drive =
@@ -1310,6 +1378,8 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     # ---- [anvil] a record's own PLAYSOUND (fl_levels "prop_sounds"; 1_3: the falling walkway) ----
     if sp.get("prop_sounds"):
         _prop_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, sp["prop_sounds"], log)
+    if sp.get("vm_sounds"):
+        _vm_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, sp["vm_sounds"], log)
     if sp.get("vehicle_engines"):
         _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, sp["vehicle_engines"], log)
     # ---- [flfix2 round 20] one-shot banks: the areas' combat barks and pain sounds ----

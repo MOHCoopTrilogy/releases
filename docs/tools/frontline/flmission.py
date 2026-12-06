@@ -557,18 +557,64 @@ def records(iso, level):
     return out
 
 
+_KINDS = None
+
+
+def _f32(v):
+    return struct.unpack("<f", struct.pack("<I", v & 0xffffffff))[0]
+
+
+def _floatish(v):
+    """[nij31 PROV] a dword attr is returned raw by its getter (mov); the class code decides int or float. A value whose
+    bits are a plain float (exponent 2^-15..2^25, low 12 mantissa bits clear or a value with <= 4 decimals) is taken
+    as a float - start / end distances, delays; hashes and small ints stay ints (FIDELITY NB3)"""
+    v &= 0xffffffff
+    if v < 0x01000000 or v == 0xffffffff:
+        return None
+    e = (v >> 23) & 0xff
+    if not 0x70 <= e <= 0x98:
+        return None
+    f = _f32(v)
+    if (v & 0xfff) == 0 or abs(f * 10000 - round(f * 10000)) < 1e-3 * max(1.0, abs(f)):
+        return f
+    return None
+
+
 def attrs_for(cls_chain, d):
-    """the attr(table 0, idx) values decoded so far for this record's class (else flvm returns 0 and logs the read).
-    Conversation: attr 19 = first line (1-based) and attr 21 = line count read from record word 13 high half / word 15
-    (3_1: counts 5 / 3 / 2 fit the 416 sends of the decoded Talk_Generic lines - INFERRED, nij31); attr 2 = the delay
-    before the first line (word 14 high half, ticks; INFERRED)."""
+    """[nij31 2026-12-06] attr(table 0, idx) of a placement record, read as the original does: op 0x1d -> 0x2cd80
+    dispatches on record word 3 (kind) to a per-kind getter; fl_attr_kinds.json is that getter table decoded from
+    DEFAULT.XBE (nij31 tools/attrkinds.py, after codedecode fl_attr.py): attr -> byte offset, type
+    (b byte / h s16 / H u16 / i dword / f float), shift, mask, scale. Replaces the first pass's inferred Conversation
+    rule (its attr 19 / 21 are kind 1's s16 at 0x3a / 0x3c)."""
+    global _KINDS
+    if _KINDS is None:
+        _KINDS = json.load(open(os.path.join(HERE, "fl_attr_kinds.json")))
     w = d["words"]
+    raw = b"".join(struct.pack("<I", x & 0xffffffff) for x in w)
     a = {}
-    names = [c for c in cls_chain]
-    if "Conversation" in names and len(w) > 15:
-        a[19] = max(1, w[13] >> 16)
-        a[21] = w[15]
-        a[2] = 0
+    for k, (off, t, sh, mask, scale) in _KINDS.get(str(d["kind"]), {}).items():
+        if off + (4 if t in "if" else 2 if t in "hH" else 1) > len(raw):
+            continue
+        if t == "b":
+            v = raw[off]
+        elif t == "h":
+            v = struct.unpack_from("<h", raw, off)[0]
+        elif t == "H":
+            v = struct.unpack_from("<H", raw, off)[0]
+        elif t == "f":
+            v = struct.unpack_from("<f", raw, off)[0]
+        else:
+            v = struct.unpack_from("<i", raw, off)[0]
+            f = _floatish(v)
+            if f is not None:
+                v = f
+        if sh:
+            v >>= sh
+        if mask:
+            v &= mask
+        if scale != 1.0:
+            v = v * scale
+        a[int(k)] = v
     return a
 
 
@@ -652,7 +698,12 @@ def main():
                     hdr.append('\tlevel.flm_rsl[%d][%d][%d] = %d' % (r, sl, k + 1, m))
             cc = [c.name for c in P.chain(ch.name if ch else (st or ""))]
             for k, v in sorted(attrs_for(cc, d).items()):
-                hdr.append('\tlevel.flm_ra[%d][%d] = %d' % (r, k, v))
+                if isinstance(v, float):
+                    vs = ("%.6f" % abs(v)).rstrip("0")
+                    vs = vs + "0" if vs.endswith(".") else vs
+                else:
+                    vs = "%d" % abs(v)
+                hdr.append('\tlevel.flm_ra[%d][%d] = %s' % (r, k, ("( 0 - %s )" % vs) if v < 0 else vs))
     if a.text:
         tx = [p for p in open(a.text, "rb").read().split(b"\0") if p]
         ids = set()
