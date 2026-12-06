@@ -1,0 +1,41 @@
+//=========================================================================
+// hzm_listen.scr - [flsnd 2026-12-06] TEST ONLY (overlay of the flsnd run folder, never in the mod pak).
+//   stick: the player drops the frag, gets the converted stick grenade and grenade ammo (dm startammo is 0)
+//=========================================================================
+
+stick:{
+	local.p = $player[1]
+	local.p take "Frag Grenade"
+	local.p take "Frag Grenade (Frontline)"
+	local.p item models/weapons/byo/steilhandgranate_start_fl.tik
+	local.p ammo grenade 6
+	println( "^~^~^ LISTEN stick given" )
+	thread probe
+}end
+
+probe:{
+	local.p = $player[1]
+	wait 1
+	println( "^~^~^ LISTEN ammo grenade=" + ( local.p getammo "grenade" ) + " agrenade=" + ( local.p getammo "agrenade" ) + " pistol=" + ( local.p getammo "pistol" ) )
+	local.p ammo grenade 6
+	println( "^~^~^ LISTEN ammo2 grenade=" + ( local.p getammo "grenade" ) )
+	local.p useweaponclass grenade
+	wait 2
+	local.w = local.p getactiveweap 0
+	if( local.w ){ println( "^~^~^ LISTEN active " + local.w.model ) }
+	else{ println "^~^~^ LISTEN active none" }
+	for( local.k = 1; local.k <= 120; local.k++ ){
+		if( ( local.p getammo "grenade" ) < 3 ){
+			local.p ammo grenade 3
+			println( "^~^~^ LISTEN topup " + local.k )
+		}
+		wait 1
+	}
+}end
+
+dry:{
+	local.p = $player[1]
+	wait 2
+	local.p setammo "pistol" 0
+	println( "^~^~^ LISTEN dry pistol=" + ( local.p getammo "pistol" ) )
+}end

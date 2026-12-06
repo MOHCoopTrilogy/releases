@@ -168,6 +168,18 @@ NOAMMO_SND = [("fl_colt", "colt45_snd_noammo", "DryFirePistol1"), ("fl_p38", "p3
 if os.environ.get("FL_DRYCLICK", "1") == "1":
     for _k, _a, _w in NOAMMO_SND:
         SOUNDS[_k][_a] = 31
+# [flsnd 2026-12-06, FIDELITY SX26, xemu trace xt/ev32] the melee: R3 -> Player.cbs state 7 (anim 8007), 20 ticks in it
+# sends GunBnk module 1 event 32 = body set 0x2c2 index 31 = 7_1 stream 32 (0.804 s; PCM-identical to 1_1 stream 13 /
+# 1_3 stream 11) for every gun but the grenades. The body's secondaryfire anim plays it (gen_disc_stubs.BASH)
+# (key, alias, the gun's fire alias for the gain: no stock melee sound to match)
+BASH_SND = [("fl_colt", "fl_colt45_snd_bash", "colt45_snd_fire"), ("fl_p38", "fl_p38_snd_bash", "P38_snd_fire"),
+            ("fl_silpis", "fl_silpis_snd_bash", "silencer_snd_fire"), ("fl_m1", "fl_m1_snd_bash", "m1_snd_fire"),
+            ("fl_sg", "fl_shotgun_snd_bash", "shotgun_snd_fire"), ("fl_th", "fl_thompson_snd_bash", "thompson_snd_fire"),
+            ("fl_mp40", "fl_mp40_snd_bash", "mp40_snd_fire"), ("fl_stg44", "fl_mp44_snd_bash", "mp44_snd_fire"),
+            ("fl_bar", "fl_bar_snd_bash", "bar_snd_fire")]
+if os.environ.get("FL_BASHSND", "1") == "1":
+    for _k, _a, _f in BASH_SND:
+        SOUNDS[_k][_a] = 32
 # base wav each slot is loudness-matched to, and its soundparms (copied from the effective ubersound alias)
 BASE_SND = {
     "thompson_snd_fire": ("sound/weapons/fire/ThompsonFire1.wav", "1.82 0.01 0.95 0.1 480 8000 weapon"),
@@ -239,6 +251,9 @@ BASE_SND = {
 for _k, _a, _w in NOAMMO_SND:
     BASE_SND.setdefault(_a, ("sound/weapons/foley/%s.wav" % _w, "%s 0.0 0.928 0.171 160 1000 item" % (
         "1.5" if _a == "colt45_snd_noammo" else "1.2")))
+# [flsnd SX26] the melee clip at its gun's fire gain and volume (as the switch sounds), pitch the body set's random
+for _k, _a, _f in BASH_SND:
+    BASE_SND.setdefault(_a, ("=" + _f, "%s 0.0 0.928 0.171 160 1000 item" % BASE_SND[_f][1].split()[0]))
 MAPS ='always maps "m e t dm lib obj train c b"'
 
 

@@ -236,6 +236,8 @@ def make(stub, base, display, rank, opts=None):
     body = add_client_lines(body, rl)
     if bodyname == base and base in RAISE:          # [flsnd 2026-12-06] the Frontline bodies only (EA's have their own)
         body = raise_sound(body, RAISE[base])
+    if bodyname == base and base in BASH:           # [flsnd SX26] the Frontline bodies' rifle-butt / pistol-whip sound
+        body = bash_sound(body, BASH[base])
     hdr = HEADER + ("BODY of the NEW gun %s on the rig of models/weapons/%s.tik\n" % (display, base) if opts.get("new") else
                     "Shared BODY of the disc-gun variants of models/weapons/%s.tik\n" % base if bodyname == base else
                     "BODY of the disc-gun variant %s of models/weapons/%s.tik\n" % (display, base)) + \
@@ -569,6 +571,44 @@ def raise_sound(body, alias):
             raise SystemExit("raise sound: the idle anim has a block - extend raise_sound")
         b = b[:m.end()] + "\traise\t\t%s\t// [flsnd SX20] MOHAA's gun has no raise anim: the idle pose, for the sound\n" \
             "\t{\n%s\t}\n" % (m.group(1), snd) + b[m.end():]
+    return b.replace("\n", nl)
+
+
+# [flsnd 2026-12-06, FIDELITY SX26, xemu trace xt/ev32] the melee: R3 puts Player.cbs in state 7 (anim 8007, any gun but
+# the grenades), and 20 ticks in (0.33 s, the hit) it sends GunBnk module 1 event 32 (0x29fd1) = body set 0x2c2 index 31,
+# a 0.8 s clip. MOHAA's melee is the gun's `secondaryfire` anim (`entry shoot secondary`: the hit lands at its entry), so
+# the sound goes at that entry. As RAISE: the converted disc pak defines the alias first, the body a silent fallback.
+# Only the Frontline player guns whose base has a melee (the Springfield / G43 / launchers have none in MOHAA)
+BASH = {
+    "colt45": "fl_colt45_snd_bash",
+    "p38": "fl_p38_snd_bash",
+    "silencedpistol": "fl_silpis_snd_bash",
+    "m1_garand": "fl_m1_snd_bash",
+    "shotgun": "fl_shotgun_snd_bash",
+    "thompsonsmg": "fl_thompson_snd_bash",
+    "mp40": "fl_mp40_snd_bash",
+    "mp44": "fl_mp44_snd_bash",
+    "bar": "fl_bar_snd_bash",
+}
+
+
+def bash_sound(body, alias):
+    """the body's secondaryfire anim plays alias at its entry; alias's silent fallback in the init client block"""
+    nl = "\r\n" if "\r\n" in body else "\n"
+    b = body.replace("\r\n", "\n")
+    fb = "\t\taliascache %s %s soundparms 0.0 0.0 1.0 0.0 160 1000 item loaded %s // [flsnd SX26] silent fallback: " \
+         "a converted disc pak defines the disc's melee sound first" % (alias, RAISE_FALLBACK, ROW_MAPS)
+    cut = re.search(r"(?mi)^\s*animations\b", b)
+    m = re.search(r"(?mi)^[ \t]*client\s*\{[ \t]*\n", b[:cut.start()])
+    if not m:
+        raise SystemExit("bash sound: no init client block (raise_sound runs first and makes one)")
+    b = b[:m.end()] + fb + "\n" + b[m.end():]
+    cut = re.search(r"(?mi)^\s*animations\b", b)
+    m = re.compile(r"(?mi)^[ \t]*secondaryfire[ \t]+\S+\.skc[^\n]*\n[ \t]*\{[ \t]*\n").search(b, cut.end())
+    if not m:
+        raise SystemExit("bash sound: no secondaryfire anim with a block")
+    snd = "\t\tclient\n\t\t{\n\t\t\tentry sound %s item // [flsnd SX26] the disc's melee sound\n\t\t}\n" % alias
+    b = b[:m.end()] + snd + b[m.end():]
     return b.replace("\n", nl)
 
 
