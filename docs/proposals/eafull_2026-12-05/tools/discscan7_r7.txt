@@ -1,0 +1,41 @@
+files scanned 2206 (refpack members 0), bytes 1992.6 MB
+'muzzlenpc'                                  63 hits DATA/1/1_1/LEVEL_A.STR@5cc1d0 DATA/1/1_1/LEVEL_A.STR@5cc300 DATA/1/1_1/LEVEL_A.STR@dbecd7 DATA/1/1_1/LEVEL_A.STR@dbecf0 DATA/1/1_1/LEVEL_A.STR@dbed0f DATA/1/1_1/LEVEL_A.STR@dbed34 DATA/1/1_1/LEVEL_A.STR@dbed57 DATA/1/1_1/LEVEL_A.STR@dbed7a DATA/1/1_1/LEVEL_A.STR@dbed9d DATA/1/1_11/LEVEL_A.STR@7bc354 DATA/1/1_11/LEVEL_A.STR@7bc484 DATA/1/1_11/LEVEL_A.STR@893673
+'muzzlenpc' u16                              0 hits 
+crc('muzzlenpc')=a4c37e28 LE                 27 hits DATA/1/1_1/LEVEL_A.STR@e0c838 DATA/1/1_11/LEVEL_A.STR@124c3d8 DATA/1/1_15/LEVEL_A.STR@115ded0 DATA/1/1_2/LEVEL_A.STR@11152e0 DATA/1/1_21/LEVEL_A.STR@10e7b04 DATA/1/1_22/LEVEL_A.STR@ff609c DATA/1/1_24/LEVEL_A.STR@102dfc0 DATA/1/1_4/LEVEL_A.STR@10f0080 DATA/1/1_5/LEVEL_A.STR@f739f4 DATA/1/1_8/LEVEL_A.STR@f48700 DATA/1/1_9/LEVEL_A.STR@e39904 DATA/1/1_99/LEVEL_A.STR@19cdbc
+crc('muzzlenpc')=a4c37e28 BE                 0 hits 
+'MUZZLENPC'                                  63 hits DATA/1/1_1/LEVEL_A.STR@5cc1d0 DATA/1/1_1/LEVEL_A.STR@5cc300 DATA/1/1_1/LEVEL_A.STR@dbecd7 DATA/1/1_1/LEVEL_A.STR@dbecf0 DATA/1/1_1/LEVEL_A.STR@dbed0f DATA/1/1_1/LEVEL_A.STR@dbed34 DATA/1/1_1/LEVEL_A.STR@dbed57 DATA/1/1_1/LEVEL_A.STR@dbed7a DATA/1/1_1/LEVEL_A.STR@dbed9d DATA/1/1_11/LEVEL_A.STR@7bc354 DATA/1/1_11/LEVEL_A.STR@7bc484 DATA/1/1_11/LEVEL_A.STR@893673
+'MUZZLENPC' u16                              0 hits 
+crc('MUZZLENPC')=e00160c7 LE                 0 hits 
+crc('MUZZLENPC')=e00160c7 BE                 1 hits DATA/SHARED/MOVIES/BOBCINTR.VP6@d7c2ef
+'muzzleNPC'                                  63 hits DATA/1/1_1/LEVEL_A.STR@5cc1d0 DATA/1/1_1/LEVEL_A.STR@5cc300 DATA/1/1_1/LEVEL_A.STR@dbecd7 DATA/1/1_1/LEVEL_A.STR@dbecf0 DATA/1/1_1/LEVEL_A.STR@dbed0f DATA/1/1_1/LEVEL_A.STR@dbed34 DATA/1/1_1/LEVEL_A.STR@dbed57 DATA/1/1_1/LEVEL_A.STR@dbed7a DATA/1/1_1/LEVEL_A.STR@dbed9d DATA/1/1_11/LEVEL_A.STR@7bc354 DATA/1/1_11/LEVEL_A.STR@7bc484 DATA/1/1_11/LEVEL_A.STR@893673
+'muzzleNPC' u16                              0 hits 
+crc('muzzleNPC')=32643ca2 LE                 0 hits 
+crc('muzzleNPC')=32643ca2 BE                 0 hits 
+'muzzle_npc'                                 0 hits 
+'muzzle_npc' u16                             0 hits 
+crc('muzzle_npc')=0c68e4c7 LE                0 hits 
+crc('muzzle_npc')=0c68e4c7 BE                0 hits 
+'MUZZLE_NPC'                                 0 hits 
+'MUZZLE_NPC' u16                             0 hits 
+crc('MUZZLE_NPC')=a7c556c6 LE                0 hits 
+crc('MUZZLE_NPC')=a7c556c6 BE                0 hits 
+'muzzle_NPC'                                 0 hits 
+'muzzle_NPC' u16                             0 hits 
+crc('muzzle_NPC')=9acfa64d LE                0 hits 
+crc('muzzle_NPC')=9acfa64d BE                0 hits 
+'NPCMUZZLE'                                  0 hits 
+'NPCMUZZLE' u16                              0 hits 
+crc('NPCMUZZLE')=0c48f8a6 LE                 0 hits 
+crc('NPCMUZZLE')=0c48f8a6 BE                 0 hits 
+'npcmuzzle'                                  0 hits 
+'npcmuzzle' u16                              0 hits 
+crc('npcmuzzle')=488ae649 LE                 0 hits 
+crc('npcmuzzle')=488ae649 BE                 0 hits 
+'NPCmuzzle'                                  0 hits 
+'NPCmuzzle' u16                              0 hits 
+crc('NPCmuzzle')=fcb03f20 LE                 2 hits DATA/2/MPAUDIO/SOUND/STR.AST@366e43 DATA/2/MPAUDIO/SOUND/STR.AST@7090c3
+crc('NPCmuzzle')=fcb03f20 BE                 2 hits DATA/1/1_24/SOUND/STR.AST@764da4 DATA/1/1_24/SOUND/STR.AST@798fa4
+0xb095be01 LE                                27 hits DATA/1/1_1/LEVEL_A.STR@e0c7e8 DATA/1/1_11/LEVEL_A.STR@124c3a8 DATA/1/1_15/LEVEL_A.STR@115dea0 DATA/1/1_2/LEVEL_A.STR@11152c0 DATA/1/1_21/LEVEL_A.STR@10e7ad4 DATA/1/1_22/LEVEL_A.STR@ff606c DATA/1/1_24/LEVEL_A.STR@102df90 DATA/1/1_4/LEVEL_A.STR@10f0050 DATA/1/1_5/LEVEL_A.STR@f739c4 DATA/1/1_8/LEVEL_A.STR@f486b0 DATA/1/1_9/LEVEL_A.STR@e398d4 DATA/1/1_99/LEVEL_A.STR@19cd8c
+0xb095be01 BE                                0 hits 
+0x69b1509e LE                                8 hits DATA/1/1_11/SOUND/AUDIO.UBR@aaa8 DATA/1/1_11/SOUND/AUDIO.UBR@aab0 DATA/1/1_11/SOUND/AUDIO.UBR@aad8 DATA/1/1_11/SOUND/AUDIO.UBR@aae0 DATA/1/1_11/SOUND/AUDIO.UBR@ab08 DATA/1/1_11/SOUND/AUDIO.UBR@ab10 DATA/1/1_11/SOUND/AUDIO.UBR@ab38 DATA/1/1_11/SOUND/AUDIO.UBR@ab40
+0x69b1509e BE                                1 hits DATA/SHARED/MOVIES/RUSCINTR.VP6@d2ce99

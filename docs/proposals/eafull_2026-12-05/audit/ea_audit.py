@@ -710,6 +710,11 @@ DEF_TYPES = {"ArchetypeType", "EnemyWeaponType", "PlayerWeaponType", "Projectile
 fx_defs, _fx_tex = eafx.parse(d)
 FX_USED = set(EMIT)
 NEVER_FX = {"pls_impactconcrete01", "pls_dustball04", "pls_fieryblast07", "pls_blastshrap09", "rus_brick01"}
+# [eafull r7] smart-object meshes never shown (proof): muzzleNPC (mesh abb94290, StaticObjectType b095be01) - in all 27
+# LEVEL_A.STR files its name occurs only in its own mesh chunk and the level's FileTypeRelocationTable, its definition id
+# and the CRC32 of its name only in that definition; no other disc file (2179 incl. VIV / REZ members) and not DEFAULT.XBE
+# (tools/muzzle7.py, discscan7.py; EA FIDELITY C333)
+NEVER_SOB = {"muzzleNPC"}
 for _pkg, _dl in eafx.packages(eadb.DB(d)).items():
     if _pkg.lower() in EMIT:
         FX_USED.update(x.lower() for x in _dl)
@@ -726,6 +731,7 @@ for nm, df in fx_defs.items():
     fx_by_off[nm.lower()] = df
 
 clip_used = set(int(h, 16) for h in TR["clips"])
+RIGC = {}      # [eafull r7] rig entry / exit decode cache
 for (p, cid, typ, sz) in chunks:
     tn = tname(typ)
     hx = "%08x" % typ
@@ -878,6 +884,11 @@ for (p, cid, typ, sz) in chunks:
                 if e_:
                     hit, ev2 = [x], e_
                     break
+        if not hit and parts and set(parts) <= NEVER_SOB:
+            add(f, uid, "mesh", "sob.mesh", ",".join(parts)[:80], sz, "NA", 0, "", "never shown (proof in note)",
+                "never placed by the original: name / definition id / name CRC32 occur in no disc file but its own "
+                "definition, mesh and the relocation table, and not in DEFAULT.XBE (eafull r7 discscan, FIDELITY C333)")
+            continue
         add(f, uid, "mesh", "sob.mesh", ",".join(parts)[:80] or uid, sz, "C" if hit else "D", 1,
             "" if hit else "L", ev2 or "parts named by no record, pak name or code literal",
             "smart-object mesh (world / brush model)" if hit else "smart-object mesh no record places")
@@ -918,6 +929,51 @@ for (p, cid, typ, sz) in chunks:
                     gn_, cvb_, sz, "player rig: MOHAA view arms" if "Hands" in gn_ or gn_ in (
                         "MP40.aso", "PPSH.aso", "Gewehr.aso", "M1Bazooka.aso", "Stick.aso", "MG42.aso", "Spine.aso")
                     else "state graph not used on this level"))
+        continue
+    # [eafull r7] (EA FIDELITY C330 / C331) rig entry / exit definitions, per instance: {e4b5ae33 crc32 of a state name of the
+    # rig's graph, 276d2c08 -> the RuntimeRigDefinitionType (id = crc32 of the rig name, its 6452bcfe = the graph)}
+    if tn in ("RuntimeRigEntryDefinitionType", "RuntimeRigExitDefinitionType"):
+        import eanav, eagraph  # noqa: E401
+        if not RIGC:
+            RIGC["st"] = {gid: {(zlib.crc32(nm_.encode()) & 0xffffffff): nm_ for _s, nm_, _c, _l in rows_ if nm_}
+                          for gid, rows_ in eagraph.state_clips(d).items()}
+            RIGC["g"] = {}
+            for p_, cid_, typ_, sz_ in eanav.chunks(d):
+                if typ_ == (zlib.crc32(b"RuntimeRigDefinitionType") & 0xffffffff):
+                    g_ = eanav._tlv(d, p_).get(0x6452bcfe, (0, b""))[1]
+                    RIGC["g"][cid_] = struct.unpack_from("<I", g_, 0)[0] if len(g_) >= 4 else None
+            RIGC["nm"] = {zlib.crc32(x_) & 0xffffffff: x_.decode() for x_ in set(re.findall(rb"(?:amb_ics|RTR)_[A-Za-z0-9_]+", d))}
+        f_ = eanav._tlv(d, p)
+        st_ = struct.unpack("<I", f_[0xe4b5ae33][1][:4])[0] if 0xe4b5ae33 in f_ else None
+        rd_ = struct.unpack_from("<I", f_[0x276d2c08][1], 0)[0] if 0x276d2c08 in f_ else None
+        gid_ = RIGC["g"].get(rd_)
+        sn_ = RIGC["st"].get(gid_, {}).get(st_, "%08x" % (st_ or 0))
+        rn_ = RIGC["nm"].get(rd_, "%08x" % (rd_ or 0))
+        kind_ = "entry" if "Entry" in tn else "exit"
+        ev_ = anchor(r"RIG_IO_OUT", T)
+        if rn_.startswith("amb_ics_") and ev_:
+            k_, n_ = "C", "ICS scene %s %s %s: played through level.ea_rigIo (maps/coop_ea_1_11.scr ea_rig_in / ea_rig_out)" % (
+                rn_, kind_, sn_)
+        elif gid_ in (0x02bea96a, 0xae13bfa3):
+            k_, n_ = "D", "mounted gun %s %s: converted (ea_mmg_%s, labels fixed C331), not played: the mount seats him at once" % (
+                kind_, sn_, "enter" if kind_ == "entry" else "exit")
+        elif gid_ == 0x6c9b378b and sn_ in ("COVER_STAND_ENTER_CENTER", "COVER_STAND_ENTER_LEFT", "COVER_STAND_ENTER_RIGHT",
+                                            "COVER_STAND_ENTER_STAND", "COVER_STAND_EXIT_CENTER", "COVER_STAND_EXIT_LEFT",
+                                            "COVER_STAND_EXIT_RIGHT"):
+            k_, n_ = "C", "cover point %s %s: anim/ea_cover.scr run-ins / stand entry / exits (C78b, C120, C169)" % (kind_, sn_)
+        elif gid_ == 0xcf90d793:
+            k_, n_ = "C", "grenade reaction %s %s: anim/grenadekick.scr / grenadereturn.scr (C153, C167)" % (kind_, sn_)
+        elif gid_ == 0x9ccf1b09:
+            k_, n_ = "NA", "prone rig %s %s: the Prone graph is never started on the disc (neverclean prone proof)" % (kind_, sn_)
+        elif gid_ == 0xec116c43:
+            k_, n_ = "NA", ("melee rig entry %s: registered with the Melee rig, but the arrival's entry name (the NPC property "
+                            "0x734b1c3e, default 0x6f4b9bee) is never this state's crc (C168 search proof)" % sn_)
+        elif gid_ == 0x9930d76b:
+            k_, n_ = "C", "base rig %s %s: the plain stand state = the soldier's own stand (no clip of its own)" % (kind_, sn_)
+        else:
+            k_, n_ = "D", "%s %s %s: decoded, not wired (melee: C168 rule; cover CROUCH / EXIT_STAND)" % (rn_, kind_, sn_)
+        add(f, uid, "chunk", tn, "%08x" % cid, sz, k_, 0 if k_ == "NA" else 1, "" if k_ in ("C", "NA") else "L",
+            ("A " + ev_) if (ev_ and k_ == "C") else "K", n_)
         continue
     rule = RULES.get(tn) or RULES.get(hx)
     if rule:
