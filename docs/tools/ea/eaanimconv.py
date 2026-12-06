@@ -478,6 +478,16 @@ GRENADE_REACT = {
 # 9e961959, 0.07 s, the stand alert pose each release ends in, 0.1u): appended as the chain's last clip. GRENADE_ENTER_ALERT_A
 # (218db4a4, 0.02 s) stays out: it holds the stand aim A pose while both entries start in the alert pose (A <-> alert
 # ~30u at the hands): the original blends state to state, a chained clip would pop. EA_GR_EXIT=0 = the old chains (EA FIDELITY C153)
+# [eaclips102 2026-12-05] the run entry too (EA FIDELITY C167): the original enters a state at an arrival through the
+# rig entry the arriving soldier's core pose fits (the arrival request 0x2cc10 / 0x2cad8 carries the entry state and its
+# start pose; xemu, H:/hzm_work/eaclips102/gtrace: a cover point is entered by ENTER_STAND from the stand alert 51 and by
+# ENTER_CENTER from the run 721). GRENADE_ENTER_RUN_A starts on the run (721 -> 904) and goes on by its own transitions
+# (grenade_enter_run_a_TO_grenade_reaction_kick 820006e7 / _throw d2d95e36), so a man who ran to the grenade
+# (Grenade_Acquire runs him there) takes the run entry: f5b85fe4 + the run transition + the same wind-up and release.
+# anim/grenadekick.scr / grenadereturn.scr pick it by his speed. EA_GR_RUN=0: not written
+if os.environ.get("EA_GR_RUN", "1") == "1":
+    GRENADE_REACT["gr_kick_run"] = (["f5b85fe4", "820006e7", "69b58f4a", "1ec60389"], {"detachgrenade": (3, 1)})
+    GRENADE_REACT["gr_throw_run"] = (["f5b85fe4", "d2d95e36", "f66ddad1", "5bbae521"], {"attachgrenade": (2, 0), "detachgrenade": (3, 1)})
 if os.environ.get("EA_GR_EXIT", "1") == "1":
     for _k in GRENADE_REACT:
         GRENADE_REACT[_k][0].append("9e961959")
@@ -701,6 +711,16 @@ COVER_RAND_EA100 = {
 }
 if os.environ.get("EA_CVFS", "1") == "1":
     COVER_RAND.update(COVER_RAND_EA100)
+# [eaclips102 2026-12-05] the stand arrival (EA FIDELITY C169): the original enters a cover point through the rig entry
+# its arrival request names (0x2cc10 -> 0x2cad8: struct +0x94 state, +0x98 its start pose; xemu,
+# H:/hzm_work/eaclips102/gtrace): COVER_STAND_ENTER_STAND (a6981e4f, one pose 51 -> 810) for a man who arrives in the
+# stand alert, ENTER_CENTER for one who arrives running (721). Its bridges into the hides: cover_stand_enter_stand_TO_
+# crouch_hide 7c477b13 (0.73 s) / _TO_stand_hide 9a60458d (0.60 s) - the man faces the cover and turns his back to it, the
+# same start and end facing as the center run-in (hips +111 -> -4 vs the run's -174 -> -4; the alert's +111 is the run's
+# -174 facing, RUN_TRANS_FROM_STAND_ALERT). anim/ea_cover.scr::enterstand plays them; EA_CV_ENTERSTAND=0: not written
+if os.environ.get("EA_CV_ENTERSTAND", "1") == "1":
+    COVER3["enter_s_crouch"] = ("7c477b13", "7c477b13", False, None)
+    COVER3["enter_s_stand"] = ("9a60458d", "9a60458d", False, None)
 COVER3_HIDE = {"crouch": "87d7bf5f", "stand": "dfc09831"}   # the hide pose an exit is turned to start in
 COVER3_MOVE = {}    # level -> {what: (travel units, seconds)} of the enter / exit clips, for the map data script
 
@@ -1450,6 +1470,14 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
             blk = "\n\t{\n\t\tserver\n\t\t{\n" + "".join("\t\t\t%d\t%s\n" % (k, c) for k, c in ev) + "\t\t}\n\t}"
             files["models/human/ea_%s/anim/%s.skc" % (level, alias)] = skc
             rows.append("ea_%s\t\tanim/%s.skc%s" % (alias, alias, blk))
+        # [eaclips102 2026-12-05] GRENADE_ENTER_ALERT_A (218db4a4, the stand aim A pose, 0.02 s) as its own clip: the
+        # original enters the reaction through it, state to state, and the chains above start in the alert pose, so
+        # anim/grenadekick.scr / grenadereturn.scr play it first and let the engine blend on into the chain (no in-clip
+        # pop). Flag level.ea_anim["gre"] (eapack). EA_GR_ENTER=0: not written (EA FIDELITY C167)
+        if os.environ.get("EA_GR_ENTER", "1") == "1" and 0x218db4a4 in bank.clips:
+            skc, _ = convert_clip(bank, bank.clip(0x218db4a4), skel, bones)
+            files["models/human/ea_%s/anim/gr_enter.skc" % level] = skc
+            rows.append("ea_gr_enter\t\tanim/gr_enter.skc")
     # [eatactic] cover-point and turn clips (EA_COVER=0: none, the 0.7.62 output)
     if os.environ.get("EA_COVER", "1") == "1":
         done = {}

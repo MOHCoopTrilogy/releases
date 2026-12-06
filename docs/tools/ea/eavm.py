@@ -125,6 +125,30 @@ def shape(r, X):
     return 2, 0, max(48.0, hx), max(48.0, hy), max(64.0, hz)
 
 
+# [eaclips102 2026-12-05] how many grenades a soldier carries (EA FIDELITY C166): the grenade weapon definition's field
+# d0622602 (EnemyWeaponType, both NpcWpn_StickGrenade and NpcWpn_RUS1_StickGrenade: 40). DEFAULT.XBE: the soldier factory
+# equips %sGrenade in inventory slot 1 (0x38c6a-0x38cd4 -> 0xf89f0, cap push 0x3e7 = 999); the weapon constructor
+# 0x1890f0 sets the reserve to min(999, definition +0x44 = d0622602) and reloads one into the clip (1 + 39). The AI
+# throw 0x2f4a0 refills the clip from the reserve and tops the reserve up again before every throw (0x188b60 / 0x187b20
+# / 0x187e30), so a soldier never runs out: what limits his throws is the grenade timer (C140). xemu read (ea_rus1_god):
+# three grenade soldiers clip 1 / reserve 39 at first sight, one of them 39 after each of 3 throws. 0 / missing = 1
+_GREN = {}
+
+
+def _gren_count(db, xdd):
+    if not _GREN:
+        try:
+            import eadefs
+            _GREN.update({k: v for k, v in eadefs.read(db.raw)["EnemyWeaponType"].items()})
+        except Exception:
+            _GREN[0] = {}
+    w = _GREN.get(zlib.crc32(base(xdd).encode()) & 0xffffffff) or {}
+    v = w.get(0xd0622602)
+    if os.environ.get("EA_GRENN", "1") != "1" or not isinstance(v, int) or not 1 <= v <= 999:
+        return 1
+    return v
+
+
 def build(db, X, spot, ground, text, lines, log=print):
     """append the VM tables to `lines` (data script body). spot(q) -> engine-accepted standing spot or None,
     ground(q) -> grounded point or None, text = {key: english} from strings.viv"""
@@ -199,7 +223,7 @@ def build(db, X, spot, ground, text, lines, log=print):
         # (no open-ground throw, no cover throw C134) in a natural fight. EA_SPGREN=0 = not written
         _gren = os.environ.get("EA_SPGREN", "1") == "1"
         if _gren and "grenade" in (r.s(21) or "").lower():
-            L(f"\tlevel.ea_sp_gren[{n}] = 1")
+            L(f"\tlevel.ea_sp_gren[{n}] = {_gren_count(db, r.s(21))}")
         _slots = 1
         for _k, _w0 in ((2, 24), (3, 30)):
             _sa, _sc, _sw = r.s(_w0), r.s(_w0 + 1), r.s(_w0 + 2)
@@ -210,7 +234,7 @@ def build(db, X, spot, ground, text, lines, log=print):
             L(f'\tlevel.ea_sp_schr["{n}_{_k}"] = {S(base(_sc))}')
             L(f'\tlevel.ea_sp_swpn["{n}_{_k}"] = "{GUNS.get(base(_sw or "").lower(), "mp40" if team == "axis" else "ppsh")}"')
             if _gren and "grenade" in (r.s(_w0 + 3) or "").lower():
-                L(f'\tlevel.ea_sp_sgren["{n}_{_k}"] = 1')
+                L(f'\tlevel.ea_sp_sgren["{n}_{_k}"] = {_gren_count(db, r.s(_w0 + 3))}')
         if _slots > 1:
             L(f"\tlevel.ea_sp_slots[{n}] = {_slots}")
         # [dbfix] a named squadmate: the archetype's own name string (PartisanVasileva -> "Vasileva"), for the
