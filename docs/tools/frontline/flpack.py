@@ -2390,6 +2390,15 @@ def _actor_ai(e, side, n):
         out.append('\tlevel.fl_%s_dropn[%d] = %d' % (side, n, r[0x71]))
     elif dh:
         out.append('\t//[r100 guns] death drop %08x x%d: not mapped' % (dh, r[0x71]))
+    # [flfull r10] weapon slot 1 = the u32 at 0x9c (record word 39): his grenade - CRC32 'StickGrenade' 0x83674487 (1_3:
+    # 11 Germans), 'Grenade' 0xa55dda2d (1_1: 12 AlliedSoldier_A); 0 = none (no 1_1 German has one). The port gives
+    # him MOHAA grenade ammo (Actor::DecideToThrowGrenade needs it); FL FIDELITY AN215. FL_AIGREN=0: none
+    if os.environ.get("FL_AIGREN", "1") == "1" and len(r) >= 0xa0:
+        gh_ = struct.unpack_from("<I", r, 0x9c)[0]
+        if gh_ in (0x83674487, 0xa55dda2d):
+            out.append('\tlevel.fl_%s_gren[%d] = "%s"' % (side, n, "stick" if gh_ == 0x83674487 else "frag"))
+        elif gh_:
+            out.append('\t//[flfull r10] weapon slot 1 %08x: not mapped' % gh_)
     out.append('\tlevel.fl_%s_aim[%d] = %d' % (side, n, r[0x73]))
     # [trigrec5 2026-11-30] his cover-search aggression and reach (FIDELITY TR14): the Roamer's state 11 entry calls
     # bi_05 = native 0x25cb0, which copies his record into his handle struct (entity + 0x10, op 0x1b field n = +4n):
