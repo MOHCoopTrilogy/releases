@@ -709,9 +709,18 @@ DEF_TYPES = {"ArchetypeType", "EnemyWeaponType", "PlayerWeaponType", "Projectile
              "DropItemTableType", "StaticObjectType", "VehicleType", "MMGDefinitionType", "ProcParticleType"}
 fx_defs, _fx_tex = eafx.parse(d)
 FX_USED = set(EMIT)
+NEVER_FX = {"pls_impactconcrete01", "pls_dustball04", "pls_fieryblast07", "pls_blastshrap09", "rus_brick01"}
 for _pkg, _dl in eafx.packages(eadb.DB(d)).items():
     if _pkg.lower() in EMIT:
         FX_USED.update(x.lower() for x in _dl)
+# [eafull r6] the game-code particles the converter wires as fxmap swaps, not as placed emitters: the bullet impact
+# systems (eanativefx hitsfx -> models/fx/ea_1_11_hit_<system>.tik, FIDELITY FX1) and the converted muzzle puffs
+# (eabyofx -> models/fx/ea_1_11_byofx_<gun>_<system>.tik). They reach the game when a bullet lands / a gun fires
+for _n in PAKN:
+    _m = (re.match(r"models/fx/ea_1_11_hit_(.+)\.tik$", _n.lower())
+          or re.match(r"models/fx/ea_1_11_byofx_[a-z0-9]+_(.+)\.tik$", _n.lower()))
+    if _m:
+        FX_USED.add(_m.group(1))
 fx_by_off = {}
 for nm, df in fx_defs.items():
     fx_by_off[nm.lower()] = df
@@ -824,6 +833,15 @@ for (p, cid, typ, sz) in chunks:
         except Exception:
             nm = ""
         hit = bool(nm) and nm in FX_USED
+        # [eafull r6] never shown (proof): five systems whose chunk id, name string and CRC32 of the name (as is / lower /
+        # upper) occur in NO disc file but their own definition chunk (all 394 files on the disc scanned, LEVEL_A.STR of every
+        # level included) and not in DEFAULT.XBE: no record, package, weapon, vehicle, character, impact table or code
+        # path can create them (EA FIDELITY C328)
+        if nm in NEVER_FX:
+            add(f, uid, "chunk", "ProcParticleType", nm, sz, "NA", 0, "", "never shown (proof in note)",
+                "never created by the original: its id / name / name CRC32 occur in no disc file but its own definition "
+                "chunk and not in DEFAULT.XBE (eafull r6 discscan, FIDELITY C328)")
+            continue
         add(f, uid, "chunk", "ProcParticleType", nm or uid, sz, "C" if hit else "D", 1, "" if hit else "L",
             "O emitter tik of its effects package (eafx.packages)" if hit else "definition parsed (eafx); no emitter placed",
             "particle definition" if hit else "particle system never placed by the converter (event/package only)")
