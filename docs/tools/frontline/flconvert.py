@@ -472,6 +472,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # [nij31 2026-12-05] fl_levels "water_tex": texture keys that ARE open water but are drawn opaque (no vertex alpha),
     # so the test below misses them - 3_1's river is a flat 8x8 dark sheet under the bridge (811 tris, all facing up)
     WATER_TEX_ = set(flpack.spec(level).get("water_tex") or [])
+    WATER_TEX_ZMAX_ = flpack.spec(level).get("water_tex_zmax")
     water_flat = []     # [flplay98] the flat drawn water triangles (world), for fl_levels "water_drawn_volume"
 
     def tex_shader(key):
@@ -721,6 +722,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         sh = tex_shader(m["tex"])
         P = [X(v) for v in m["verts"]]
         tris = [wind(a, b, c, flip_render) for a, b, c in m["tris"]]
+        if m["tex"] in WATER_TEX_ and WATER_TEX_ZMAX_ is not None and m["tex"] in water_keys:
+            # [nij31 2026-12-05] fl_levels "water_tex_zmax" (disc units): a water_tex triangle reaching above it is part of a
+            # second sheet stacked over the river (3_1: 11 tris 62u above it round the piers, every one over the main
+            # sheet); drawn as the mod's translucent water it shows as a pale slab with hard edges, so it is dropped
+            n0_ = len(tris)
+            tris = [t_ for t_ in tris if max(m["verts"][i_][2] for i_ in t_) <= WATER_TEX_ZMAX_]
+            stats["water_tex_dropped"] = stats.get("water_tex_dropped", 0) + n0_ - len(tris)
+            if not tris:
+                continue
         if m["tex"] in water_keys:
             for a, b, c in tris:
                 n_ = face_normal(P[a], P[b], P[c])
