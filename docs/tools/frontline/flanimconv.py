@@ -846,6 +846,29 @@ def _shots(emt, ci):
     return [t_ / flanim.TICKS_PER_SECOND for kind_, v_, t_ in emt.events(ci) if kind_ == "op" and v_[0] == 0xc804]
 
 
+# [eng102-mg 2026-12-05] the gunner's hand hold (FL FIDELITY AN57): clip markers 0xc808 / 0xc809 post events 226 / 227
+# (XBE jump table 0x376a0 at 0x37300), whose handlers in SoldierA_Roamer's gun states 970 / 975 / 981 (and the 1_1 nest
+# crew's families) are bi_ff / bi_100 -> soldier vt 0x138 / 0x13c (0x67bc0 / 0x67be0): set / clear byte +0x4540 when a
+# gun is attached at +0x4544 (bi_fd(gun, 1 = rt_hand, 0x4c83c769 = the grip node every disc weapon mesh carries)). While
+# set, the body update (0x69003) places the gun's grip node on his rt_hand attach frame every frame. Written as server
+# frame commands coop_mghand 1 / 0 (game.dll Actor: a no-op without a gun). FL_MGHAND=0: none
+MG_HAND = {0xc808: "coop_mghand 1", 0xc809: "coop_mghand 0"}
+
+
+def _mg_hand(emt, ci, n):
+    """the clip's 0xc808 / 0xc809 as server frame command lines (a marker past the last frame lands on it, as the
+    disc posts it when the clip ends; repeats of the same state are dropped)"""
+    if os.environ.get("FL_MGHAND", "1") != "1":
+        return []
+    out, last = [], None
+    ft = emt.clip_info(ci)["frame_time"]
+    for kind_, v_, t_ in emt.events(ci):
+        if kind_ == "op" and v_[0] in MG_HAND and v_[0] != last:
+            out.append("\t\t\t%d %s" % (min(n - 1, int(round(t_ / ft))), MG_HAND[v_[0]]))
+            last = v_[0]
+    return out
+
+
 def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classes):
     """[flbulk] the FSM clips of this definition's classes: in place (fl_w<id>, like IDLE) or one-shot motion (fl_m<id>,
     like MOVEFIRE) by the clip's own root travel; footsteps / kit rattle / GunBnk foley / anim-sound rows as the others"""
@@ -895,7 +918,11 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
         if key not in LOCO_EV:
             continue
         cmds, info = LOCO_EV[key]
-        if cmds:
+        srv = _mg_hand(emt, ci, info["n"])      # [eng102-mg] the hand hold
+        if srv:
+            rows.append("%s\t\tanim/%s/%s.skc\n\t{\n%s\t\tserver\n\t\t{\n%s\n\t\t}\n\t}" % (
+                alias, label, alias, ("\t\tclient\n\t\t{\n%s\n\t\t}\n" % "\n".join(cmds)) if cmds else "", "\n".join(srv)))
+        elif cmds:
             rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (alias, label, alias, "\n".join(cmds)))
         else:
             rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
