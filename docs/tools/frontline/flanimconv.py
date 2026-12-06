@@ -395,6 +395,42 @@ def _build_grenade(emt, level, skl, B, bones, files, label, log):
     return rows
 
 
+# [eng102 2026-12-05] SoldierA_Roamer's blast throw (b0 176 -> 66 -> 67 -> 68 -> b1 888 / 897; FL FIDELITY AN54 / AN59 / AN60):
+# 888 (the blast in front of him: thrown back) = SETGRAVITY(1), 5751 looped while airborne; on landing (event 133) 5759;
+# on a wall / object hit first (event 191 / 169) 5753 once then 5754 looped, landing 5760. 897 (the blast behind him)
+# the same with 5755 / 5757 / 5758 / 5761 / 5762. 5752 / 5756 (states 891 / 900) are never entered. Each clip is a
+# motion clip (convert_motion: the root's ground travel in the deltas); the loops carry the loop flag. While he is
+# airborne the engine's coop_airlaunch mover carries him (the deltas are not used); the landing clips move him by their
+# deltas. FL_BLAST=0: none
+BLAST_LOOP = (5751, 5754, 5755, 5758)
+BLAST = (5751, 5753, 5754, 5759, 5760, 5755, 5757, 5758, 5761, 5762)
+
+
+def _build_blast(emt, level, skl, B, bones, files, label, log):
+    rows = []
+    if any(i not in emt.anims for i in BLAST):
+        return []
+    ex = EXTRA_LINES.setdefault(level, {})
+    for aid in BLAST:
+        alias = "fl_bt%d" % aid
+        path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+        if path not in files:
+            try:
+                skc, info = convert_motion(emt, emt.anims[aid]["variants"][0][0], skl, B, bones, aid=aid)
+            except Exception as e:
+                log("flanimconv: %s skipped (%s)" % (alias, e))
+                return []
+            if not skc:
+                return []
+            if aid in BLAST_LOOP:
+                skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
+            files[path] = skc
+            ex.setdefault("btt%d" % aid, "\tlevel.fl_bt_t[%d] = %.3f" % (aid, info["secs"]))
+        rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
+    ex["bt"] = "\tlevel.fl_bt_ok = 1"
+    return rows
+
+
 # [animgaps-7 2026-11-30] the walk-set starts and stops (FIDELITY AN1 c): L03f2 m15 778 / 781 -> 782 / 785 (2248 /
 # 14209 walk start), 779 / 780 -> 783 / 784 (2168 / 14127 run start); m18 797 / 800 (2165 / 14211 walk stop), 798 /
 # 799 (2169 / 14126 run stop). Written as one-shot motion clips fl_w<id> (convert_motion); MOVE_INFO[level][id] =
@@ -810,6 +846,29 @@ def _shots(emt, ci):
     return [t_ / flanim.TICKS_PER_SECOND for kind_, v_, t_ in emt.events(ci) if kind_ == "op" and v_[0] == 0xc804]
 
 
+# [eng102-mg 2026-12-05] the gunner's hand hold (FL FIDELITY AN61): clip markers 0xc808 / 0xc809 post events 226 / 227
+# (XBE jump table 0x376a0 at 0x37300), whose handlers in SoldierA_Roamer's gun states 970 / 975 / 981 (and the 1_1 nest
+# crew's families) are bi_ff / bi_100 -> soldier vt 0x138 / 0x13c (0x67bc0 / 0x67be0): set / clear byte +0x4540 when a
+# gun is attached at +0x4544 (bi_fd(gun, 1 = rt_hand, 0x4c83c769 = the grip node every disc weapon mesh carries)). While
+# set, the body update (0x69003) places the gun's grip node on his rt_hand attach frame every frame. Written as server
+# frame commands coop_mghand 1 / 0 (game.dll Actor: a no-op without a gun). FL_MGHAND=0: none
+MG_HAND = {0xc808: "coop_mghand 1", 0xc809: "coop_mghand 0"}
+
+
+def _mg_hand(emt, ci, n):
+    """the clip's 0xc808 / 0xc809 as server frame command lines (a marker past the last frame lands on it, as the
+    disc posts it when the clip ends; repeats of the same state are dropped)"""
+    if os.environ.get("FL_MGHAND", "1") != "1":
+        return []
+    out, last = [], None
+    ft = emt.clip_info(ci)["frame_time"]
+    for kind_, v_, t_ in emt.events(ci):
+        if kind_ == "op" and v_[0] in MG_HAND and v_[0] != last:
+            out.append("\t\t\t%d %s" % (min(n - 1, int(round(t_ / ft))), MG_HAND[v_[0]]))
+            last = v_[0]
+    return out
+
+
 def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classes):
     """[flbulk] the FSM clips of this definition's classes: in place (fl_w<id>, like IDLE) or one-shot motion (fl_m<id>,
     like MOVEFIRE) by the clip's own root travel; footsteps / kit rattle / GunBnk foley / anim-sound rows as the others"""
@@ -871,7 +930,11 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
         if key not in LOCO_EV:
             continue
         cmds, info = LOCO_EV[key]
-        if cmds:
+        srv = _mg_hand(emt, ci, info["n"])      # [eng102-mg] the hand hold
+        if srv:
+            rows.append("%s\t\tanim/%s/%s.skc\n\t{\n%s\t\tserver\n\t\t{\n%s\n\t\t}\n\t}" % (
+                alias, label, alias, ("\t\tclient\n\t\t{\n%s\n\t\t}\n" % "\n".join(cmds)) if cmds else "", "\n".join(srv)))
+        elif cmds:
             rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (alias, label, alias, "\n".join(cmds)))
         else:
             rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
@@ -1246,6 +1309,9 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
         # [flbehav 2026-12-03] the grenade reactions (b1 818-870) for the stock grenade thinks (FIDELITY AN34)
         if os.environ.get("FL_GRENADE", "1") == "1":
             rows += _build_grenade(emt, level, skl, B, bones, files, label, log)
+        # [eng102] the blast throw's airborne / landing clips (b1 888 / 897; FIDELITY AN60)
+        if os.environ.get("FL_BLAST", "1") == "1":
+            rows += _build_blast(emt, level, skl, B, bones, files, label, log)
     # [animgaps-7] the disc deaths (8301 variants) as fl_d<clip> (FIDELITY AN3); FL_DEATH=0: none
     if os.environ.get("FL_DEATH", "1") == "1":
         dd = DEATH_DONE.setdefault(level, [])
