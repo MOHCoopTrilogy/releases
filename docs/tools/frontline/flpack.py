@@ -2130,6 +2130,20 @@ AI_GUNS["1_1"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [10]}
 # gun does, so no loop and no second (HD) fire sound. -> level.fl_nest_tik. FL_NESTSND=0: the stock nest sound
 AI_GUNS["1_1"]["nest"] = {"tik": "models/statweapons/mg42_gun.tik", "alias": "mg42_gun_snd_fire", "body": [10],
                           "name": "coop_fl11_mg42nest"}
+# [nij31 pass 3 2026-12-06, coordinator tag sweep: the 3_1 pak had no gun copies, its soldiers held stock guns] 3_1: the
+# 1_1 gun set on 31GunBnk. 31GunBnk is NOT 13GunBnk's renumbering: its slots are 1_1's + 61 (decoded PCM byte-identical
+# to 11GunBnk for 31 slots: 1_1 slot 3 / 14 / 26 / 32 / 55..58 = 3_1 slot 64 / 75 / 87 / 93 / 116..119), so P38 = stream
+# 30, MP40 = 35, MG42 = 36, tails 46 / 47 / 48 / 49 / 39. Kar98 (1_1 slot 9 -> 70, stream 34, 1.98 s) and M1 (slot 6 -> 67,
+# stream 31, 2.35 s) are the level's own recordings at the shifted slot [PROV: by the +61 rule, not byte-matched]. The
+# Thompson's slot (76) is not live: those copies keep the byo setup's own fire (as 1_3's M1 / Thompson)
+AI_GUNS["3_1"] = {"bank": "31GunBnk.abk", "volume": 0.75, "min": 48, "max": 3024,
+                  "guns": {k: {x: y for x, y in g.items() if x not in ("body", "tail")}
+                           for k, g in AI_GUNS["1_1"]["guns"].items()}}
+AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["body"] = [34]
+AI_GUNS["3_1"]["guns"]["walther p38"]["body"] = [30]
+AI_GUNS["3_1"]["guns"]["mp40"].update({"body": [35], "tail": [49, 39, 39]})
+AI_GUNS["3_1"]["guns"]["m1 garand"].update({"body": [31], "tail": [46, 47, 48]})
+AI_GUNS["3_1"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [36]}
 
 
 # [standins r7 2026-11-29] the AI copies flash with the level's own muzzleNPC.msh (flprops.muzzle_npc). Every live tagspawn

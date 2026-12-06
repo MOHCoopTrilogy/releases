@@ -616,6 +616,11 @@ TAG_HOLD = {
 # [animgaps-10] the disc pistol family (aim / fire grids and reloads) holds the gun in the left hand: these clips put
 # it there on their first frame (anim/shoot.scr puts it back in the right hand for any stock shot)
 PISTOL_LEFT = (2209, 2210, 2219, 2201, 2203, 2205, 2202, 2204, 2206)
+# [nij31 pass 3 2026-12-06, coordinator tag sweep] the SCENE copies (fl_a<id>, PLAYANIMATION / scenes) of the left-hand
+# pistol family carried no hand change: the clip keys tag_weapon_left but the gun stayed on tag_weapon_right. Levels
+# listed here get the frame-0 'attachtohand offhand' server event on those copies too (1_1 / 1_3 not listed: same gap,
+# reported to the coordinator, unchanged)
+PISTOL_LEFT_SCENES = ("3_1",)
 MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190, 2258, 2267, 2268, 2278,
               # [animgaps-13] the magazine-gun attack moves and turn-fire (MOVEFIRE / TURNFIRE below)
               14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046, 14095,
@@ -1077,8 +1082,13 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             seen.append(ci)
             alias = "fl_a%d" % aid if len(seen) == 1 else "fl_a%d_%d" % (aid, len(seen))
             path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+            srv_left = aid in PISTOL_LEFT and level in PISTOL_LEFT_SCENES
             if path in files:
-                rows.append("%s		anim/%s/%s.skc" % (alias, label, alias))
+                if srv_left:
+                    rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tserver\n\t\t{\n\t\t\t0 weaponcommand mainhand "
+                                "attachtohand offhand\n\t\t}\n\t}" % (alias, label, alias))
+                else:
+                    rows.append("%s		anim/%s/%s.skc" % (alias, label, alias))
                 continue
             try:
                 skc, _ = convert_clip(emt, ci, skl, B, bones, aid=aid)       # _ = the frames
@@ -1098,9 +1108,12 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                     if c_:
                         fr = min(nframes - 1, int(round(t_ / emt.clip_info(ci)["frame_time"])))
                         cmds.append("\t\t\t%d %s" % (fr, c_))
+            srvb = "\n\t\tserver\n\t\t{\n\t\t\t0 weaponcommand mainhand attachtohand offhand\n\t\t}" if srv_left else ""
             if cmds:
-                rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (
-                    alias, label, alias, "\n".join(cmds)))
+                rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}%s\n\t}" % (
+                    alias, label, alias, "\n".join(cmds), srvb))
+            elif srvb:
+                rows.append("%s\t\tanim/%s/%s.skc\n\t{%s\n\t}" % (alias, label, alias, srvb))
             else:
                 rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
     # [animgaps-6] the walk-set locomotion loops (LOCO); the ids written go into LOCO_DONE[level] for flchar
