@@ -819,6 +819,18 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
     rows = []
     for aid in _fsm_ids(level, classes):
         if aid in taken:
+            # [flrest102 2026-12-05] an aim grid a family plays (the b0 45 stance machines' aim / stand-up clips,
+            # AN57): its length, for the script that holds it a clip at a time (anim/fl_stance.scr)
+            a_ = emt.anims.get(aid)
+            if aid in COMBAT_AIM and a_ and os.environ.get("FL_STANCE45", "1") == "1":
+                ci_ = a_["variants"][0][0]
+                try:
+                    n_ = len(emt.frames(ci_))
+                except Exception:
+                    n_ = 0
+                if n_ > 1:
+                    ex.setdefault("fsmt%d" % aid, '\tlevel.fl_fsm_t[%d] = %.3f' % (
+                        aid, (n_ - 1) * emt.clip_info(ci_)["frame_time"] / flanim.TICKS_PER_SECOND))
             continue
         a = emt.anims.get(aid)
         if not a:
@@ -988,8 +1000,14 @@ FSM = {
             840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 854,
             855, 856, 857, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870,
             871, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2972,)),
-    "SoldierA_Roamer": ('1_1 1_3', (862, 864, 866, 2216, 2219, 14000, 14113, 14114, 14115, 14116, 14117, 14118, 14119, 14120,
-            14121, 14122, 14129, 14130, 14131, 14134, 14135, 14137, 14138, 14140, 14144, 14146, 14147,)),
+    # [flrest102 2026-12-05] + the b0 45 stance machines (b1 324 / 433 / 499 / 619, FL FIDELITY AN57): the aims and
+    # rolls are COMBAT_AIM / MOVEFIRE clips already (taken), the Panzerschreck's 1931 / 1935-1938 are not in the clip
+    # file; their turns 14103 / 14096 / 14098 are TURNFIRE variant sets (anim/fl_stance.scr plays them through
+    # fl_walk.scr::mvturn), 14092 the Panzerschreck's: left out here
+    "SoldierA_Roamer": ('1_1 1_3', (862, 864, 866, 1931, 1935, 1936, 1937, 1938, 2209, 2216, 2219, 2234, 2235, 2236,
+            2237, 2238, 14000, 14080, 14081, 14082, 14083, 14084, 14085, 14086, 14087, 14088, 14089, 14113,
+            14114, 14115, 14116, 14117, 14118, 14119, 14120, 14121, 14122, 14129, 14130, 14131, 14134, 14135,
+            14137, 14138, 14140, 14144, 14146, 14147,)),
     "SoldierB_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
             1921, 1922, 1923, 1924, 1925, 14328, 14329, 14330, 14331, 14332, 14333, 14334, 14335, 14336,
             14337, 14338, 14339, 14340, 14341, 14342, 14343,)),
