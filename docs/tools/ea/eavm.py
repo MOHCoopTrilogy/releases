@@ -274,6 +274,8 @@ def build(db, X, spot, ground, text, lines, log=print):
     # ---- squad objectives: the positions a squad moves to (its _01 at once, later ones when their group fires) ----
     import re as _re
     n = 0
+    _so_chain = []
+    _so_sr = set()
     for r in db.of("SquadObjective_New"):
         m = _re.match(r"^(?:JA|BR|JP|AG|END|DR)_SquadObjective_(.+?)_(\d+)$", r.name)
         if not m:
@@ -301,6 +303,16 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f"\tlevel.ea_so_num[{n}] = {int(m.group(2))}")
         L(f"\tlevel.ea_so_pos[{n}] = ( {q[0]:.0f} {q[1]:.0f} {q[2] + 24:.0f} )")
         L(f"\tlevel.ea_so_grp[{n}] = {gid(g) if g else chr(34) * 2}")
+        # [eafull r4 2026-12-06, FIDELITY C317] the objective's leash (float f3dfd339, word 38, metres; <= 0 -> 6.0,
+        # DEFAULT.XBE 0x24816 / 0x24800): the tactics keep his position within it of the objective (CoverPoint 0x2a57e:
+        # outside it he relocates; 0x2949e: a candidate point past it is refused)
+        _lr = r.f(38) if len(r.w) > 38 else 0.0
+        L(f"\tlevel.ea_so_lr[{n}] = {(_lr if _lr and _lr > 0 else 6.0) * 48:.0f}")
+        # [eafull r4, FIDELITY C318] own short name (98e4383e, word 43), next objective (79a07c5c, word 44) and
+        # WaitTimer (0fd5d8d6, word 37, s): ObjectiveReached 0x1ccf0 activates the next one (0x1c5e0) at once, or
+        # after WaitTimer seconds (0x14cc50 x 59.94 ticks -> WaitTimerExpired -> 0x1c910)
+        _so_chain.append((n, r.s(43) if len(r.w) > 43 else "", r.s(44) if len(r.w) > 44 else "",
+                          r.u(37) if len(r.w) > 37 else 0, r.f(16) or 3.0))
         # [eaanim 2026-12-02, decode audit gap 5] the objective's Tactics (word 23, a TacticsListType .xdd): the list its
         # squad fights by while the objective holds (Tactic_StayOnMMGOnly on the MG squads, Tactic_DeathFromAbove on the
         # tower, Tactic_AmbientICS on the scene squads ...); eapack writes the lists themselves (level.ea_tl)
@@ -317,12 +329,21 @@ def build(db, X, spot, ground, text, lines, log=print):
             tg, ms = sl[mi - 1][1], sl[mi][1]
             rad = r.f(16) or 3.0
             L(f"\tlevel.ea_so_sr[{n}] = {max(64.0, rad * 48):.0f}")
+            _so_sr.add(n)
             L(f"\tlevel.ea_so_stn[{n}] = {len(tg)}")
             for k, x in enumerate(tg, 1):
                 L(f'\tlevel.ea_so_st["{n}_{k}"] = {gid(x)}')
             L(f"\tlevel.ea_so_smn[{n}] = {len(ms)}")
             for k, x in enumerate(ms, 1):
                 L(f'\tlevel.ea_so_sm["{n}_{k}"] = "{x}"')
+    _so_own = {own: k for k, own, _nx, _w, _r in _so_chain if own}
+    for k, own, nx, wt, rad in _so_chain:
+        if not nx or nx not in _so_own:
+            continue
+        L(f"\tlevel.ea_so_nx[{k}] = {_so_own[nx]}")
+        L(f"\tlevel.ea_so_nw[{k}] = {wt}")
+        if k not in _so_sr:
+            L(f"\tlevel.ea_so_sr[{k}] = {max(64.0, rad * 48):.0f}")
     L(f"\tlevel.ea_so_n = {n}")
     # 0.7.44: the disc characters carry eajaw_rest (eachar, 10b7117d): the map ends a jaw line with `say eajaw_rest`
     L("\tlevel.ea_jawRest = 1")
@@ -696,6 +717,11 @@ def build(db, X, spot, ground, text, lines, log=print):
         # plan speech; the original plays it only from the speech's own timer
         if r.cls == "BasicTrigger" and len(r.w) > 25 and r.u(25) == 0:
             L(f"\tlevel.ea_lo_dis[{n}] = 1")
+        # [eafull r4 2026-12-06, FIDELITY C319] OneShot (6672b460, word 26): the BasicTrigger state table 0x308598
+        # leaves SentMessages for PermanentlyDeactivatedState only when OneShot (guard 0x870f0); else (0x87110) back to
+        # ActiveState, where the next entry (event 47) sends again
+        if r.cls == "BasicTrigger" and len(r.w) > 26 and r.u(26) == 0:
+            L(f"\tlevel.ea_lo_rearm[{n}] = 1")
         if r.cls == "DemoCharge" and len(r.w) > 34 and r.u(34) == 0:
             L(f"\tlevel.ea_lo_dis[{n}] = 1")
         # 0.7.37: a SoundDialogueTrigger's line comes from the first actor of its Team (w22; 3 = by TargetFilter) inside
