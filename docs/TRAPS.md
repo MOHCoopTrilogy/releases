@@ -163,11 +163,7 @@ after `ClientThink` set them - **the cure is a different call site, not a differ
 dangerous variant lands somewhere real instead (bug-1238 moved the 3P pivot).
 
 **The UI corollary - never trade a working widget for an unverified one; ADD ALONGSIDE IT.** A `.urc`
-cannot be run or diffed from here, so the only oracle is the user's screenshot (bug-1546). **A `UICheckBox`
-always draws a raised 3D bevel** whatever its `borderstyle` (`uicheckbox.cpp` Draw); it vanishes only
-because `bgcolor` also sets the border colour and alpha 0 propagates through `UBorderColor`, so an
-invisible whole-row click target needs `bgcolor` alpha 0 AND a fully transparent checked/unchecked
-shader (`textures/mohmenu/trans_click`, bug-2578). And when you
+cannot be run or diffed from here, so the only oracle is the user's screenshot (bug-1546). **A `UICheckBox` always draws a bevel**; an invisible click row needs `bgcolor` alpha 0 AND a transparent checked/unchecked shader (`textures/mohmenu/trans_click`, bug-2578). And when you
 fix a silent-discard branch, **add the warning even though you also raised the limit** -
 `sv_snapshot.c:549-553` does.
 
@@ -181,7 +177,7 @@ fix a silent-discard branch, **add the warning even though you also raised the l
 **`int / int` IS C INTEGER DIVISION AND SILENTLY ZEROES (OR MULTIPLIES) WHOLE FEATURES** (bugs
 2424/2425, 2497). `scriptvariable.cpp:1671` divides ints as ints: **`38 / 100` is `0`**, `750 / 100` is
 `7` (a 7x scale, 2497). `wait ( 34 / 24 )` waits **1**.
-**Write `* 0.01`, or `* 1.0` before dividing.** A ratio is safe only if you can NAME the float
+**Write `* 0.01`, or `* 1.0` before dividing.** **A builtin takes the WHOLE expression after it as its argument:** `randomint 3 != 0` is `randomint (3 != 0)` = `randomint 1` = always 0 - bracket it, `(randomint 3) != 0` (bug-12147). A ratio is safe only if you can NAME the float
 operand - `vector_length` results are; counts never are. **The build never compiles GLSL**: after any `.glsl` edit
 OR merge run `glsl_variant_lint.py --emit` + glslang on its output; the lint cannot see a duplicate local (bug-2971, 3252). **Float compares have a 1e-4 dead band**
 (`scriptvariable.cpp`): thresholds < 1e-4 never fire - scale first (bug-2963).
@@ -269,11 +265,7 @@ kill field - or a TARGET_PLAYER generator (= client 0) - hunts only the host; pi
 (bugs 1624, 1632, 1665). Numbers always bind; an entity passed to `thread label a b c` may not survive
 the boundary (and `ent thread label x` binds at most ONE arg). Park it in a **level array keyed by
 numbers** (`level.coop_bpEnt[n + "_" + entnum] = ent`; precedent `level.coop_itemPapers`), pass numbers
-only, re-read each tick. **⭐ bug-1665, NINE attempts:** `player_closestTo` returned **NULL on 90
-consecutive measured samples** while a probe twelve lines below read both players fine (`hp=750
-team=allies act=1 noclip=0`) - the label declares TWO params (`local.object local.origin`) and every
-caller passes ONE. **When a helper "returns nothing", print INSIDE it and inline the same scan in the
-caller; if the inline scan works, stop using the helper.**
+only, re-read each tick. **⭐ bug-1665 (nine attempts): a helper declaring TWO params called with ONE returned NULL while an inline scan worked - when a helper "returns nothing", print INSIDE it and inline the scan; if that works, drop the helper.**
 
 ---
 
@@ -507,13 +499,7 @@ only working automated verification - lives in a directory named `_research`, wh
 treats as disposable; **promote it out**. Related: four uppercase map scripts (`M1*`, `M3*`, `M5*`,
 `M6*.scr`) sit alongside lowercase counterparts, unchecked for case-collision in a pak.
 
-**The same trap one level down: two subsystems sharing a `level.*` name** (bug-1612).
-`coop_mod/ambience.scr:42` owns `level.coop_ambEnt` as a single `script_model`; the telephone-gag work
-later added `level.coop_ambEnt[alias] = emitter` as a **dictionary**. The entity wins, so every indexed
-read throws `[] applied to invalid type 'listener'` once per ambient on every map - skipped not fatal,
-so nothing crashed, and the sole casualty was m1l2b's ringing-telephone gag, which polls that dictionary
-100x0.1 s and so always burned 10 s and printed `PHONEGAG FAIL`. **Grep the mod tree before adding
-a `level.coop_*` name — the error names the type, never the other owner.**
+**The same trap one level down: two subsystems sharing a `level.*` name** (bug-1612: `level.coop_ambEnt` was ambience.scr's entity and the phone gag's dictionary; every indexed read threw `[] applied to invalid type 'listener'`, skipped not fatal). **Grep the mod tree before adding a `level.coop_*` name - the error names the type, never the other owner.**
 
 **And inside ONE label: a local used as an int flag, then as an array** (bug-2483). `local.ok = 1`
 in a wait loop, `local.ok[n] = x` ninety lines later: `[]` on an int throws, the store is skipped,
@@ -581,11 +567,7 @@ no `runto`/`walkto`/`waittill turndone`/`waittill animdone`, no unbounded
 `while (vector_length(...) > N)`. Place them directly (the **tail** of the vanilla routine); grep the
 recovery path for `waittill`; check the *next* stage too.
 
-**Two engine facts make actor waits unsafe** (bug-1368): `Unregister(STRING_TURNDONE)` exists in exactly
-one place, `Actor::IdleTurn` (`actor.cpp:5032`), which no runner think reaches - so a failed `runto` pins
-the actor in `THINK_RUNNER` and any `waittill turndone` there blocks **forever**, while `waittill
-movedone` is safe because `CheckUnregister` (`actor.cpp:7793`) fires it even on `parm.movefail`.
-**`runto` → `turndone` hangs; `runto` → `movedone` does not.** **And `runto <vector>` only works where the mapper baked
+**Two engine facts make actor waits unsafe** (bug-1368): `STRING_TURNDONE` is unregistered only in `Actor::IdleTurn`, which a runner think never reaches, while `movedone` fires even on `parm.movefail`. **`runto` → `turndone` hangs; `runto` → `movedone` does not.** **And `runto <vector>` only works where the mapper baked
 pathnodes** (bug-2246): a bare vector is a patrol node (`SetPath()`): no nodes, no step,
 `Path not found`. **Pushes need `leash 4096` + `resetleash`**: at the default
 512 a fighting actor stops 512u from home (bug-11331). The `IsSubclassOfWaypoint` branch instead does `SetDest` + `ANIM_MODE_DEST` and walks straight at
@@ -710,6 +692,7 @@ work**.
 silent (bug-2248); with NEITHER `maps` nor `always` it registers nowhere - never strip
 `always` to hush a warning (bug-2728/3098). Grep **name AND maps**; tokens are PREFIXES (`m4` covers `m4l3`, `m3l1b` not
 `m3l1a`; bug-2394). A `loaded` alias's `maxDist` is a hard START gate; `streamed` ones go 2D (bug-2309).
+**The FIRST declaration of an ubersound alias name wins; a later one is dropped** (no warning): a pool redeclared in a later file never loads. The engine now reads `ubersound/maps/<map>.scr` first (G_CoopAliasFilter / CG_CoopAliasFilter: a map's own pools replace the stock ones); `coop_aliasOverride 0` turns that off.
 **playsound names are PREFIX pools** (`X1` draws `X10..19`). Voice letter `n` = Manon, MP `z` = SAS; BT nation = speaker id `_AS/_BS/_RS` (bug-3385..3387).
 
 **A `random` alias group registers under its digit-stripped STEM.** `crouch_beach_idle01..05 ...

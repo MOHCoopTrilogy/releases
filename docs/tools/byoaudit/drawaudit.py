@@ -49,6 +49,46 @@ DUMP = re.compile(r"\^~\^~\^ DRAWAUDIT (\S+) ent=(\d+) surfs=(\d+) model=(\S+) t
 LOADSPAWN = [re.compile(r"\^~\^~\^ FLSPAWN load (axis|ally) (\d+) rec \S+ at \( ?(-?[\d.]+) (-?[\d.]+) (-?[\d.]+)"),
              re.compile(r"\^~\^~\^ FLSPAWN (axis|allies|ally) (\d+) at \( ?(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) ?\) atload=1")]
 HIDDEN_VARIANT = re.compile(r"(sobD_|_om_\w*?x\d+$|_om_\w*sh\d+$|house_remove|_om_\w*empty)")
+# [left102 bug-12139] a breakable the level broke before the camera came. The intact piece is gone by design and its
+# broken variant stands in its place, so the same paks passed one run and failed the next (EA tombstone 18 broken by
+# the AI one second before its check; FL crate 15). The map scripts' own break lines, with where each intact name's
+# broken variant lives. EA prints "broken" also when its piece is already NULL (the wait loop ends at once), so an EA
+# break counts only when it comes >= BREAK_MIN_S after the piece's "ready" line: a real break needs damage
+BREAKS = [(re.compile(r"\^~\^~\^ EABREAK broken (\S+)"), lambda m: "ea_sob_" + m.group(1), "ea_sobD_",
+           re.compile(r"\^~\^~\^ EABREAK ready (\S+) ")),
+          (re.compile(r"\^~\^~\^ FLSET crate (\d+) broken"), lambda m: "fl_om_crt" + m.group(1), "fl_om_crtx", None)]
+BREAK_MIN_S = 2.0
+STAMP = re.compile(r"\[(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)")
+
+
+def _stamp_before(txt, pos):
+    """the qconsole time stamp (seconds) of the line holding pos, or None"""
+    ls = txt.rfind("\n", 0, pos) + 1
+    m = STAMP.match(txt, ls)
+    if not m:
+        return None
+    y, mo, dd, h, mi, s = (int(v) for v in m.groups())
+    return ((dd * 24 + h) * 60 + mi) * 60 + s
+
+
+def broken_breakables(txt):
+    """{intact name: (log offset of its break line, broken variant name)} from a client log; first break wins"""
+    out = {}
+    for rx, name_of, vpre, ready in BREAKS:
+        for m in rx.finditer(txt):
+            nm = name_of(m)
+            if nm in out:
+                continue
+            if ready is not None:
+                r = None
+                for rm in ready.finditer(txt, 0, m.start()):
+                    if rm.group(1) == m.group(1):
+                        r = rm
+                t0, t1 = (_stamp_before(txt, r.start()) if r else None), _stamp_before(txt, m.start())
+                if r is None or t0 is None or t1 is None or t1 - t0 < BREAK_MIN_S:
+                    continue
+            out[nm] = (m.start(), vpre + m.group(1))
+    return out
 
 
 # ------------------------------------------------------------------ manifest
@@ -682,6 +722,7 @@ def main():
         # 1_3 run lost 207 of 377 tags). Each dump is checked to come from THIS camera (its view= origin).
         for k, e in enumerate(todo):
             e["tag"] = "e%d" % k
+            e["log_at"] = len(c.text())          # [left102] where its check sits in the log (broken_breakables)
             e["dump"] = dump_at(c, e["tag"], e["vantage"],
                                 target=(np.array(e["lo"]) + np.array(e["hi"])) / 2)
         for e in todo:
@@ -739,6 +780,21 @@ def main():
                     e["pixels"] = changed(load_img(on), load_img(off))
                 except Exception as ex:  # noqa: BLE001
                     e["img_err"] = str(ex)
+        # ---- [left102 bug-12139] a breakable the level broke before its check: its broken variant is dumped from
+        # its own vantage; drawn there = BROKEN_DRAWN (a pass). Not broken first, or the variant not drawn = unchanged
+        brk = broken_breakables(c.text())
+        by_name = {e.get("name"): e for e in man}
+        for e in todo:
+            b = brk.get(e.get("name"))
+            if e.get("sub") or not e.get("dumped") or not b or b[0] > e.get("log_at", -1):
+                continue
+            v = by_name.get(b[1])
+            if not v or not v.get("model") or not v.get("vantage"):
+                continue
+            rows = dump_at(c, e["tag"] + "b", v["vantage"], target=(np.array(v["lo"]) + np.array(v["hi"])) / 2) or []
+            hit = [r for r in rows if r["model"] == v["model"] and r["surfs"] > 0]
+            e["broken"] = {"variant": b[1], "variant_model": v["model"], "drawn": bool(hit),
+                           "surfs": max([r["surfs"] for r in hit] or [0])}
         # ---- verdicts
         hidden = script_hidden(a.map)
         for e in man:
@@ -749,6 +805,8 @@ def main():
                 e["verdict"] = "NO_VANTAGE"
             elif not e.get("dumped"):
                 e["verdict"] = "CAMERA_FAILED"     # the camera never got there (tele refused / reset): not judged
+            elif not e.get("sub") and (e.get("broken") or {}).get("drawn"):
+                e["verdict"] = "BROKEN_DRAWN"      # [left102 bug-12139] broken by play before its check; variant drawn
             elif not e.get("sub"):
                 e["verdict"] = ("HIDDEN_VARIANT" if HIDDEN_VARIANT.search(nm) else
                                 "HIDDEN_BY_SCRIPT" if is_hidden(nm, hidden) else "NOT_SUBMITTED")
@@ -761,7 +819,7 @@ def main():
             else:
                 e["verdict"] = "OK"
         # ---- stills of the fails, world on
-        fails = [] if a.only_setpieces else [e for e in man if e["verdict"] not in ("OK", "HIDDEN_VARIANT", "HIDDEN_BY_SCRIPT")]
+        fails = [] if a.only_setpieces else [e for e in man if e["verdict"] not in ("OK", "HIDDEN_VARIANT", "HIDDEN_BY_SCRIPT", "BROKEN_DRAWN")]
         items = []
         for e in fails[:120]:
             pth = None

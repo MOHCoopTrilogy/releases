@@ -168,7 +168,7 @@ def judge(mapname, mdir, W):
                 #                                       moved off / died since load - info, the spawn audit covers him
             if e["verdict"] in ("HIDDEN_BY_SCRIPT", "CHAR_NOT_AT_SPAWN"):
                 continue
-            if e["verdict"] in ("OK", "HIDDEN_VARIANT"):
+            if e["verdict"] in ("OK", "HIDDEN_VARIANT", "BROKEN_DRAWN"):   # [left102 bug-12139] broken by play, variant drawn
                 continue
             key = e.get("model") or e.get("char")
             w = waived(W, mapname, "draw", key) or waived(W, mapname, "draw", e.get("name"))
