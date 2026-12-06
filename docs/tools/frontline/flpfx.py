@@ -354,7 +354,7 @@ init
 		// no +dontdraw (the stock shell's): the dummy model draws nothing, and the client emitter must run
 		classname		Projectile
 		setsize			"-4 -4 -4" "4 4 4"
-		speed			%SPEED%
+		speed			@SPEED@
 		addownervelocity	0
 		hitdamage		250
 		life			20.0
@@ -396,7 +396,7 @@ def shell_trail(level, files, tik_for, log=print):
         return
     body = "\t\tcache %s\n\t\toriginemitter fl_trail\n%s" % (m.group(1), m.group(2))
     rel = "models/projectiles/fl_%s_panzershell.tik" % level
-    files[rel] = (SHELL_STOCK % body).replace("%SPEED%", "%d" % shell_speed(level, _SRC.get("files") or {}, log)).encode("latin-1")
+    files[rel] = (SHELL_STOCK % body).replace("@SPEED@", "%d" % shell_speed(level, _SRC.get("files") or {}, log)).encode("latin-1")
     c, n = _re.subn(r"(?im)^(\s*projectile\s+)models/projectiles/panzerIVshell\.tik", lambda mm: mm.group(1) + rel,
                     can.decode("latin-1"))
     if n:
