@@ -1940,8 +1940,9 @@ DEATH_DROP = {0x8efb8e12: "rifle",     # W14, ammo type 7: the player's M1 Garan
 # [decodeaudit r100 guns, senders 1 / 3c] GunBnk module 1, the AI's gun fire: body = the bank stream of the gun's ammo
 # type (table 0x721), the near tail from set 0xa59 (table 0xad4 + random 0..2: the Garand 21-23 at random, MP40 /
 # Thompson 24 once in three - the other two picks are empty slots, here the bank's own silent stream 14). The body falls
-# off along table 0x5ff: 0.73 at 1 m, about linear to 0 at 63 m (48 u/m). The far layer (tables 0x2233 / 0x628: 0 at the
-# gun, a peak at ~26 m, 0 at 66 m) cannot be an alias (MOHAA only falls off with distance) and is left out. Each gun
+# off along table 0x5ff: 0.73 at 1 m, about linear to 0 at 63 m (48 u/m). The second layer (set 0x6d5 via table 0x2233)
+# is the spent cases, 350..400 ms late and gone by 12 m, not a far layer; the 0x628 band is silent (eng102 snd, S50 at
+# MG42_SHELL below: wired for the MG42 only, the hand guns' case layers 15..18 are still left out). Each gun
 # becomes an AI-only copy of the stock tik the player's install loads (same name, so the reload / fire anims key; only
 # the fire alias changes): models/weapons/coop_fl<l>_<key>.tik, level.fl_gun_tik["<stock name, lower case>"]
 #
@@ -2004,6 +2005,27 @@ AI_GUNS["1_1"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [10]}
 # gun does, so no loop and no second (HD) fire sound. -> level.fl_nest_tik. FL_NESTSND=0: the stock nest sound
 AI_GUNS["1_1"]["nest"] = {"tik": "models/statweapons/mg42_gun.tik", "alias": "mg42_gun_snd_fire", "body": [10],
                           "name": "coop_fl11_mg42nest"}
+# [eng102 snd 2026-12-05, FIDELITY S50; corrects S49 and row 11d's "far layer"] GunBnk module 1's second layer is
+# set 0x6d5 (slots 41..54 = 1_1 streams 15..20, 1_3 13..18): slot = table 0x2233[ammo type] + random 0..1, so the MG42
+# (ammo 27 / 28) plays slot 45 or 46 = 1_1 streams 19 / 20 = 1_3 17 / 18 (the same PCM). Port 7 is a one-shot timer
+# (12.02, handler 0xbbaf0: one pulse once p1 ms have run since the event began) on random 350..400 ms (08.01 0x6e9)
+# through a 19.01 start: the layer starts 350..400 ms AFTER the round. Volume = table 0xa17 on arg 0x3aa = the
+# listener to the SHOOTER (1/256 m, 4 m per entry): 0.733 at 0-4 m, 0.384 at 4-8 m, 0.038 at 8-12 m, 0 from 12 m;
+# pitch random 0.928..1.025 (08.01 0x6e1); pan port constant 0. The samples are bright clinks with 5 / 11 onsets
+# (first-difference / energy 1.7 against the shot's 0.16): the spent cases landing. It is NOT a far layer. The band
+# table 0x628 (0 at the gun, a peak of 0.385 at 26-28 m, 0 from 66 m, on arg 0x3f5 = the listener to the round's
+# bullet object) feeds sets 0x2cd / 0xa32, whose slots 32..35 hold one live stream (1_1 14, 1_3 12: digital
+# silence, peak 1 LSB) and three empty slots: silent on both levels, nothing to wire.
+# Wired: <pre>_mg42_shell1..6 = the two cases x a 0 / 25 / 50 ms lead, played by the copy's fire anim right after the
+# shot as `entry commanddelay 0.35 sound <pre>_mg42_shell` (the 350..400 ms delay to +-12.5 ms); 0.73, pitch 0.93 +
+# 0.1, linear falloff 96..501 u (2..10.4 m: hits the step table's 2 / 6 / 10 m centres to +-0.01), channel auto (the
+# next round's stopaliaschannel never cuts it). The copy's own stock case sound (bouncesoundonce snd_rifle_shell) is
+# dropped: the disc's case layer replaces it. level.fl_mg42_shell = the alias, for the jeep generators' scripted
+# rounds (coop_fl_1_1.scr fl_jeep_gens). FL_MGSHELL=0: no case layer, the stock bounce stays
+MG42_SHELL = {"delay": 0.35, "leads_ms": (0, 25, 50), "parms": "soundparms 0.73 0.0 0.93 0.1 96 501"}
+AI_GUNS["1_1"]["nest"]["shell"] = [19, 20]
+AI_GUNS["1_1"]["turret"]["shell"] = [19, 20]
+AI_GUNS["1_3"]["turret"]["shell"] = [17, 18]
 
 
 # [standins r7 2026-11-29] the AI copies flash with the level's own muzzleNPC.msh (flprops.muzzle_npc). Every live tagspawn
@@ -2131,6 +2153,52 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 log("ai guns: GunBnk stream", st, "not decoded")
         return done[st]
 
+    shell_made = {}
+
+    def shell_layer(sts):
+        """[eng102 snd, FIDELITY S50] the MG42 case layer: <pre>_mg42_shell1..n (each case x each lead) -> the stem,
+        or None (FL_MGSHELL=0, or nothing decoded)"""
+        if os.environ.get("FL_MGSHELL", "1") == "0" or not sts:
+            return None
+        stem = f"{pre}_mg42_shell"
+        if stem in shell_made:
+            return shell_made[stem]
+        import io
+        import wave
+        k = 0
+        for st in sts:
+            rel = sample(st)
+            if not rel:
+                continue
+            with wave.open(io.BytesIO(files[rel]), "rb") as w:
+                ch, sw, rate, raw = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.readframes(w.getnframes())
+            for lead in MG42_SHELL["leads_ms"]:
+                rel2 = rel
+                if lead:
+                    rel2 = rel[:-4] + "_lead%03d.wav" % lead
+                    out = io.BytesIO()
+                    with wave.open(out, "wb") as w:
+                        w.setnchannels(ch)
+                        w.setsampwidth(sw)
+                        w.setframerate(rate)
+                        w.writeframes(b"\0" * (ch * sw * (rate * lead // 1000)) + raw)
+                    files[rel2] = out.getvalue()
+                k += 1
+                ali.append(f'aliascache {stem}{k} {rel2} {MG42_SHELL["parms"]} auto loaded maps "coop_fl"')
+        shell_made[stem] = stem if k else None
+        if k:
+            lines.append(f'\tlevel.fl_mg42_shell = "{stem}"')
+            log("ai guns: MG42 case layer", stem, "GunBnk streams", sts, "x leads", MG42_SHELL["leads_ms"], "=", k)
+        return shell_made[stem]
+
+    def add_shell(t, fire, stem):
+        """[eng102 snd] the case layer after each per-round shot line; the stock case bounce sound off -> (t, n, nb)"""
+        t, n = _re.subn(r"(?im)^([ \t]*)entry[ \t]+sound[ \t]+" + _re.escape(fire) + r"[ \t]*$",
+                        lambda m: m.group(0) + "\n" + m.group(1) + "entry commanddelay %g sound %s" % (MG42_SHELL["delay"], stem), t)
+        t, nb = _re.subn(r"(?im)^([ \t]*)(bouncesoundonce[ \t]+snd_rifle_shell\b)",
+                         lambda m: m.group(1) + "//" + m.group(2) + " (FIDELITY S50: the disc's case layer replaces it)", t)
+        return t, n, nb
+
     parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}' if spec.get("bank") else ""
     flash = None
     sheet = None
@@ -2246,6 +2314,10 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         t, nsub = _re.subn(r"(?im)^([ \t]*entry[ \t]+(?:stopaliaschannel|sound)[ \t]+)" + _re.escape(tg["alias"]) +
                            r"[ \t]*$", lambda m: m.group(1) + fire, files[rel_t].decode("latin-1"))
         if body and nsub:
+            stem = shell_layer(tg.get("shell"))
+            if stem:
+                t, ns, nb = add_shell(t, fire, stem)
+                log("ai guns: mounted MG42", rel_t, "case layer lines", ns, "stock case sounds off", nb)
             files[rel_t] = t.encode("latin-1")
             for k, rel in enumerate(body, 1):
                 ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
@@ -2268,9 +2340,13 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 log("ai guns: nest", src, "has no", ng["alias"], "line; the nest keeps the stock fire")
                 made = []
                 break
+            stem = shell_layer(ng.get("shell"))
+            if stem:
+                t, ns, nb = add_shell(t, fire, stem)
+                log("ai guns: nest", src, "case layer lines", ns, "stock case sounds off", nb)
             hd, nl_, rest = t.partition("\n")
             t = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: a copy of " + src + " (this install's "
-                 "own) whose per-round fire sound is the disc's MG42 shot (FIDELITY S46)\n" + rest)
+                 "own) whose per-round fire sound is the disc's MG42 shot (FIDELITY S46) and case layer (S50)\n" + rest)
             made.append((f"models/statweapons/{ng['name']}{suf}.tik", t, nsub))
         for rel, t, nsub in made:
             files[rel] = t.encode("latin-1")
