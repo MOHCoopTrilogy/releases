@@ -483,7 +483,18 @@ def hit_pose_ok(emt, prm):
 # An 8300 variant drawn in one of them (and taken by a bullet) is converted too; 29 and 47-52 on 1_3 only (no balcony
 # man or worker on 1_1: never drawn there). FL_HITPORT=0: none
 PORT_HIT_POSES = (19, 21, 22, 23, 26, 27, 59, 60)
+# [flfull 2026-12-05] + the walk-set poses 20 / 61 / 62 (b1 786: m29.f38 = m13, anim/fl_walk.scr::clip0) and the corner
+# step-out poses 24 / 25 the cover clips set themselves (op 0xc811, anim/fl_walk.scr::c811pose); FL FIDELITY AN202.
+# FL_HITPOSE2=0: not converted
+if os.environ.get("FL_HITPOSE2", "1") == "1":
+    PORT_HIT_POSES = PORT_HIT_POSES + (20, 24, 25, 61, 62,
+                                       # pose 2: set by the hit clip 1052 (1_1) / 843 (1_3) itself at 0.47 s (c811)
+                                       2)
 PORT_HIT_POSES_LEVEL = {"1_3": (29, 47, 48, 49, 50, 51, 52)}
+# [flfull 2026-12-05] + 28: the balcony man out of his attack (b1 1 / 16 / 60 write it); his every hit is 1049's 8300
+# draw in his pose (1048 -> 1049 first, AN49; FL FIDELITY AN207). FL_HITPOSE2=0: not converted
+if os.environ.get("FL_HITPOSE2", "1") == "1":
+    PORT_HIT_POSES_LEVEL = {"1_3": PORT_HIT_POSES_LEVEL["1_3"] + (28,)}
 
 
 def hit_port_ok(emt, prm, level=None):
@@ -536,7 +547,11 @@ def loco_events(emt, ci, n, level=None):
 # The aims loop; a fire clip carries a server 'fire' at each c804 frame on the centre alias only (the stock shoot
 # anims fire from their frame commands the same way). Played by anim/shoot.scr / aim.scr through fl_walk.scr::combat
 COMBAT_AIM = (14000, 14010, 14016, 14144, 2209, 2210, 2219,
-              14123)        # [flbulk 2026-12-01] SoldierA_Balcony's aim grid (b1 1089; FIDELITY AN25)
+              14123,        # [flbulk 2026-12-01] SoldierA_Balcony's aim grid (b1 1089; FIDELITY AN25)
+              # [flfull 2026-12-05] the pistol's PRONE aim is 2211 (b1 580, between the prone shots 2205 of 581; FL
+              # FIDELITY AN203): 2219 is the prone -> stand clip (559: f38 8 / 9 / 10 -> 2219 -> f38 = 1). 2219 stays
+              # converted (the stand-up, anim/fl_stance.scr / standfirst)
+              ) + ((2211,) if os.environ.get("FL_PRONEFIX", "1") == "1" else ())
 COMBAT_FIRE = (14001, 14008, 14012, 14031, 14033, 14050, 2201, 2203, 2205,
                14124)       # [flbulk] SoldierA_Balcony's fire grid (b1 1090)
 # [flbulk] grids played once (no loop flag, no shot): the balcony man's rebolt 14125 (b1 1091, weapon class 6)
@@ -568,6 +583,28 @@ def convert_grid(emt, aid, skl, B, bones, loop):
     for ci, _w, prm in a["variants"]:
         W = struct.unpack_from("<9i", emt.d, prm + 4) if prm else (0,) * 9
         byp[(W[1], W[2])] = ci
+    # [flfull 2026-12-05] a grid with no (0, 0) centre: the 1_3 balcony man's 14123 / 14124 / 14125 (FL FIDELITY AN206)
+    # label their five variants (-55, 0) and (+-45, +-45) - he aims DOWN from the rail. The centre (pitch 0) is the half
+    # way blend of the two +45 and the two -45 corners, _up the +45 pair, _down the (-55, 0) variant (MOHAA's -45 end;
+    # the disc's own lowest is 10 deg lower). Before: variant 0 (-55, 0) for all three. FL_BALCGRID=0 = the old way
+    if (0, 0) not in byp and len(a["variants"]) == 5 and os.environ.get("FL_BALCGRID", "1") == "1":
+        up_ = [k for k in byp if k[0] == 45 and abs(k[1]) == 45]
+        dn_ = [k for k in byp if k[0] == -45 and abs(k[1]) == 45]
+        lo_ = [k for k in byp if k not in up_ and k not in dn_]
+        if len(up_) == 2 and len(dn_) == 2 and len(lo_) == 1 and lo_[0][0] < -45:
+            order = [b[0] for b in bones]
+            ft = emt.clip_info(byp[lo_[0]])["frame_time"] / flanim.TICKS_PER_SECOND
+            fr = {k: convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)[1] for k, ci in byp.items()}
+            n = min(len(f) for f in fr.values())
+            u2 = _blend2(fr[up_[0]][:n], fr[up_[1]][:n])
+            d2 = _blend2(fr[dn_[0]][:n], fr[dn_[1]][:n])
+            pick = {"": _blend2(u2, d2), "_up": u2, "_down": fr[lo_[0]][:n]}
+            out = {}
+            for sfx, frames in pick.items():
+                chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order
+                               else 999)
+                out[sfx] = mohskel.write_skc(ft, chans, frames, flags=0x20 if loop else 0)
+            return out, byp[lo_[0]]
     if len(a["variants"]) == 1 or (0, 0) not in byp:
         ci = a["variants"][0][0]
         skc, _f = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
@@ -647,7 +684,9 @@ TAG_HOLD = {
 }
 # [animgaps-10] the disc pistol family (aim / fire grids and reloads) holds the gun in the left hand: these clips put
 # it there on their first frame (anim/shoot.scr puts it back in the right hand for any stock shot)
-PISTOL_LEFT = (2209, 2210, 2219, 2201, 2203, 2205, 2202, 2204, 2206)
+PISTOL_LEFT = (2209, 2210, 2219, 2201, 2203, 2205, 2202, 2204, 2206,
+               # [flfull 2026-12-05] the prone aim 2211 and the prone rolls 2207 / 2208 between the prone shots 2205
+               2211, 2207, 2208)
 MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190, 2258, 2267, 2268, 2278,
               # [animgaps-13] the magazine-gun attack moves and turn-fire (MOVEFIRE / TURNFIRE below)
               14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046, 14095,
@@ -685,7 +724,11 @@ MOVEFIRE = (14018, 14021, 14022, 14019, 14020, 14023, 14026, 14027, 14024, 14025
             # set, AICOLLISIONTEST now decoded): long gun b1 281-289 (L1f73(5, 80, 281)) 14085 dive, [14086 30 % with
             # 1.5 m clear] 14087, 14088 prone fire x random 1..3, 14089 back up; magazine 389-396 (L31ef(5, 10, 389))
             # 14080, [14081] 14082, 14083 x 1..3, 14084
-            14085, 14086, 14087, 14088, 14089, 14080, 14081, 14082, 14083, 14084)
+            14085, 14086, 14087, 14088, 14089, 14080, 14081, 14082, 14083, 14084) + (
+            # [flfull 2026-12-05] the PRONE rolls (FL FIDELITY AN204): long gun b1 309 -> 310 / 311 -> 319 14015 (1.5 m
+            # clear on his right, AICOLLISIONTEST dir 2) / 320 14014 (his left, dir 6); magazine 416 -> 417 / 418 -> 428
+            # 14015 / 429 14014; pistol 574 -> 575 / 576 -> 583 2208 / 584 2207. No shot in them (no event-125 handler)
+            (14014, 14015, 2207, 2208) if os.environ.get("FL_PRONEROLL", "1") == "1" else ())
 # [animgaps-13] the turn-fire clips (class 1001, 7 variants each): long gun 14102 (states 245 aim / 248 fire), magazine
 # 14095 (357 / 360), pistol 14097 (518 / 521). Played when GETOBJINFO(17) - the signed angle from his facing to his target
 # (XBE 0x28e8d: atan2 of the target offset minus atan2 of his forward, normalised) - is outside +-0.52 rad. A variant's
@@ -701,7 +744,12 @@ TURNFIRE = (14102, 14095, 14097,
             # and the standing rebolt turn 14099 (251: outside +-0.25 rad of GETOBJINFO(14) during the rebolt 14003).
             # The variant pick is the class-1001 selector (XBE 0x35340 -> 0x34d10): the first variant whose band
             # [W3, W4] (24-bit angles) holds the angle from his facing to his turn target - the same band tables
-            14090, 14091, 14099)
+            14090, 14091, 14099,
+            # [flfull 2026-12-05] the arrival turns (FL FIDELITY AN200 / AN201): b1 89 at a corner point, 14100 (wall on
+            # his right) / 14101 (wall on his left), his back to the threat (GETOBJINFO(17) + pi); b1 61, the alert entry,
+            # 14111 when the way ahead is blocked (AICOLLISIONTEST 1.3 m: behind pi, right -pi/2, left +pi/2). FL_COVTURN=0:
+            # not converted
+            ) + ((14100, 14101, 14111) if os.environ.get("FL_COVTURN", "1") == "1" else ())
 EXTRA_LINES = {}    # level -> {key: script line} for flchar (level.fl_mv_* / fl_tf_*)
 
 
@@ -1190,6 +1238,18 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 continue
             ci = a["variants"][0][0]
             alias = "fl_w%d" % aid
+            # [flfull 2026-12-05] the pose state the clip itself sets (op 0xc811 n -> event 255, param n - 1 -> m29.f38;
+            # XBE 0x37490): level.fl_c811p / fl_c811t[id] = the last such pose and its time (s), for the hit / death draw
+            # (anim/fl_walk.scr::c811pose; FL FIDELITY AN202). FL_C811=0: none
+            if os.environ.get("FL_C811", "1") == "1":
+                try:
+                    c8_ = [(v_[1] - 1, t_ / flanim.TICKS_PER_SECOND) for k_, v_, t_ in emt.events(ci)
+                           if k_ == "op" and v_[0] == 0xc811 and not isinstance(v_[1], tuple)]
+                except Exception:
+                    c8_ = []
+                if c8_:
+                    EXTRA_LINES.setdefault(level, {})["c811_%d" % aid] = \
+                        "\tlevel.fl_c811p[%d] = %d\n\tlevel.fl_c811t[%d] = %.3f" % (aid, c8_[-1][0], aid, c8_[-1][1])
             path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
             if path not in files:
                 try:
@@ -1356,6 +1416,20 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                     ex_ = EXTRA_LINES.setdefault(level, {})
                     ex_.setdefault("ae" + alias, '\tlevel.fl_dth_ae["%s"] = %d\n\tlevel.fl_dth_aep["%s"] = %d' % (
                         alias, k_, alias, ae_[1]))
+                if kind == 1 and os.environ.get("FL_C811", "1") == "1":
+                    # [flfull 2026-12-05] a hit clip that sets the pose state itself (op 0xc811 -> event 255, arg - 1;
+                    # FL FIDELITY AN202): the next hit while it plays is drawn in that pose (anim/pain.scr ->
+                    # anim/fl_walk.scr::c811hit). 1_1 clip 1052 / 1_3 clip 843 -> pose 2 at 0.47 s
+                    try:
+                        c8h_ = [(v_[1] - 1, t_ / flanim.TICKS_PER_SECOND) for k_, v_, t_ in emt.events(ci)
+                                if k_ == "op" and v_[0] == 0xc811 and not isinstance(v_[1], tuple)]
+                    except Exception:
+                        c8h_ = []
+                    if c8h_:
+                        EXTRA_LINES.setdefault(level, {})["c8h" + alias] = (
+                            '\tlevel.fl_c811h["%s"] = %d\n\tlevel.fl_c811ht["%s"] = %.3f\n\tlevel.fl_c811hd["%s"] = %.3f'
+                            % (alias, c8h_[-1][0], alias, c8h_[-1][1], alias,
+                               emt.clip_info(ci)["frame_time"] * max(1, emt.clip_info(ci)["count"]) / flanim.TICKS_PER_SECOND))
     if not rows:
         return ""
     log("flanimconv: %s: %d clips -> models/human/fl_%s/anim/%s" % (label, len(rows), level, label))
