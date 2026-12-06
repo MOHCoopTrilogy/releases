@@ -1335,7 +1335,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # stock water splash and sound (cgame CG_MakeBulletHole: contents & CONTENTS_WATER) instead of a dry default puff
     WATER_MATS_ = set(int(m_) for m_ in (flpack.spec(level).get("water_mats") or []))
     # [audio13 7b] "glass" (SURF_GLASS, surfaceflags.h): 1_3's window panes (material 12, ImpBnk surface 3), so a bullet
-    # on them plays the disc's glass impact through snd_bh_glass (fl_levels "impacts"); 1_1 uses none
+    # on them plays the disc's glass impact through snd_bh_glass (fl_levels "impacts").
+    # [flsnd 2026-12-05, FIDELITY SX1] every material whose <l>_C.cdb surface (+4) is a glass class: 2 (GlassPointShatter),
+    # 3 (GlassPlaneShatter), 4 (RainingGlass) - 1_1 m10 / m13, 1_3 m5 / m14 / m12 / m19 / m16. The bullet sample is
+    # ImpBnk set 0x63a index 0 / 3 / 5 (table 0x143a); steps on surfaces 2 / 3 / 4 are class 1, the "glass" family's
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
                         "glass": 0x400000}[v_]
               for k_, v_ in (flpack.spec(level).get("footsteps") or {}).items()}

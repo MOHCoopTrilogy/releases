@@ -118,6 +118,13 @@ SOUNDS = {
     # the Kar98: the AI soldiers' Kar98 fire of 1_1 ("<level>:<stream>" = a stream of THAT level's GunBnk; flpack AI_GUNS 1_1
     # kar98 body 4) - the disc has no player Kar98 clip
     "fl_kar98": {"kar98_snd_fire": "1_1:4"},
+    # [flsnd 2026-12-05, FIDELITY SX2] the frag grenade's pin and throw: Player.cbs state 14 entry sends GunBnk module 1
+    # event 24 (the pin; 21 for the stick grenade W34) and state 16 on its event 26 sends event 20 (the throw, m3.f1 33);
+    # module 1 body = BNK slot id - 1 -> 7_1 streams 24 / 20 (PCM-identical to 1_1 streams 8 / 7, the copies Sealed Orders
+    # and Anchor & Anvil load). The stock anims play these two aliases at the same moments (pullout enter / throw first).
+    # Pitch = the set's port 0, random range 08.01 3800..4500 (/4096: 0.928..1.099); no volume random (port 2 = the
+    # distance table only); the level stays loudness-matched to the stock wav as every other slot.
+    "fl_markIIgrenade": {"m2frag_snd_grenade_pull": 24, "m2frag_snd_grenade_throw": 20},
 }
 # base wav each slot is loudness-matched to, and its soundparms (copied from the effective ubersound alias)
 BASE_SND = {
@@ -138,6 +145,8 @@ BASE_SND = {
     "bazooka_snd_fire": ("sound/weapons/fire/BazookaFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "panzerschreck_snd_fire": ("sound/weapons/fire/PanzershrekFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "kar98_snd_fire": ("sound/weapons/fire/Mauser98Fire1.wav", "1.22 0.1 0.8 0.1 480 8000 weapon"),
+    "m2frag_snd_grenade_pull": ("sound/weapons/foley/Grenade_Pull.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
+    "m2frag_snd_grenade_throw": ("sound/weapons/foley/Grenade_Throw.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
     # [snd round 3] the handling slots flguns.STAGE_SLOTS fills from the disc (EA's eaguns.BASE_SND rows where it has them)
     "thompson_snd_reload": ("sound/weapons/foley/ThompsonReload1a.wav", "0.9 0.2 0.95 0.1 160 1000 item"),
     "coop_thompson_snd_reload_loaded": ("sound/weapons/foley/coop_thompson_snd_reload_loaded.wav", "1.5 0.0 1.0 0.05 160 1000 item"),
