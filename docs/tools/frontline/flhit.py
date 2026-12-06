@@ -12,7 +12,12 @@ scales each location's radii by k = cbrt(disc volume / MOHAA volume) - each side
 converted soldiers' 52 u/m. Head + helmet share the two head boxes and lower torso + pelvis the two hip boxes.
 Clamped to 0.5 .. 2.0. One scale set per collision file: soldier.cls (hard), soldier_medium.cls, soldier_easy.cls.
 [PROV] which file each difficulty loads is not proven (no loader found by name or hash); the map script takes
-skill 0 -> _easy, 1 -> _medium, 2 / 3 -> soldier.cls. The *large variants are not used (which men load them: unknown).
+skill 0 -> _easy, 1 -> _medium, 2 / 3 -> soldier.cls.
+[flfull r8] the *Large files are per character: a character definition in levelfile.lfc names three collision
+files before its #hash (slot 0 / 1 / 2 = hard / easy / medium by the same [PROV] reading). Most name soldier /
+soldier_easy / soldier_medium; a few (1_1: 2, 1_3: 3 - the bigger men) name soldier_medium / soldier_easyLarge /
+soldier_mediumLarge. Those men's tiki keys (chr_<hash>) go to level.fl_hitk_alt and their slot tags to
+level.fl_hitk_alt_h / _e / _m (the exe's sv_hzmFlHitK2 / sv_hzmFlHitKL).
 """
 
 import struct
@@ -36,7 +41,10 @@ GROUPS = (((0, 1), ("co_HeadFShape", "co_HeadBShape")),
           ((15,), ("co_handRShape",)), ((16,), ("co_handLShape",)),
           ((17,), ("co_ankle_RShape",)), ((18,), ("co_ankle_LShape",)))
 
-FILES = (("h", "soldier.cls"), ("m", "soldier_medium.cls"), ("e", "soldier_easy.cls"))
+FILES = (("h", "soldier.cls"), ("m", "soldier_medium.cls"), ("e", "soldier_easy.cls"),
+         ("ml", "soldier_mediumLarge.cls"), ("el", "soldier_easyLarge.cls"))
+TAG = {n.lower(): t for t, n in FILES}
+DEFAULT = ("h", "e", "m")   # slot 0 / 1 / 2 = hard / easy / medium [PROV]
 
 
 # MOHAA sphere centres in the bone frame (vLocOffset / vLocOffset_Secondary)
@@ -123,18 +131,68 @@ def scales(b):
     return k
 
 
+def triples(lfc):
+    """{character hash: (tag, tag, tag)} - the three collision files each character definition names before its
+    #hash (typed pairs: 0 / 4 = C string offset, 3 = the hash; flchar.chardefs)"""
+    n = len(lfc) // 4
+    W = struct.unpack_from("<%dI" % n, lfc)
+    out = {}
+
+    def cstr(v):
+        if not 0x400 < v < len(lfc):
+            return None
+        e = lfc.find(b"\0", v)
+        return lfc[v:e].decode("latin-1") if e > v else None
+    for i in range(2, n):
+        if W[i - 1] != 3:
+            continue
+        cl = []
+        for j in range(i - 2, max(1, i - 80), -2):
+            if W[j - 1] not in (0, 4):
+                continue
+            t = cstr(W[j])
+            if not t:
+                continue
+            if t.lower().endswith(".skl"):
+                break
+            if t.lower().endswith(".cls"):
+                cl.insert(0, t.lower())
+        if len(cl) == 3 and all(c in TAG for c in cl):
+            out["%08x" % W[i]] = tuple(TAG[c] for c in cl)
+    return out
+
+
 def build(files_of_level, log=print):
-    """data-script lines: level.fl_hitk_h / _m / _e = "19 floats" for each collision file the level has"""
+    """data-script lines: level.fl_hitk_<tag> = "19 floats" for each collision file the level has, and the men on a
+    non-default collision triple (level.fl_hitk_alt = "chr_<hash> ...", level.fl_hitk_alt_h / _e / _m = tags)"""
     lines = []
+    fl = {k.lower(): v for k, v in files_of_level.items()}
+    have = set()
     for tag, name in FILES:
-        b = files_of_level.get(name)
+        b = fl.get(name.lower())
         if not b or len(b) < 0xc04:
             continue
         k = scales(b)
         if k is None:
             log("flhit: %s lacks a box; skipped" % name)
             continue
-        lines.append('\tlevel.fl_hitk_%s = "%s"' % (tag, " ".join("%.3f" % x for x in k)))
+        have.add(tag)
+        lines.append('	level.fl_hitk_%s = "%s"' % (tag, " ".join("%.3f" % x for x in k)))
+    lfc = fl.get("levelfile.lfc")
+    if lfc:
+        tr = triples(lfc)
+        alt = {}
+        for h, t in sorted(tr.items()):
+            if t != DEFAULT:
+                alt.setdefault(t, []).append(h)
+        if alt:
+            t, hs = max(alt.items(), key=lambda kv: len(kv[1]))
+            if len(alt) > 1:
+                log("flhit: %d non-default collision triples; only %s (%d men) wired" % (len(alt), t, len(hs)))
+            if all(x in have for x in t):
+                lines.append('	level.fl_hitk_alt = "%s"' % " ".join("chr_" + h for h in hs))
+                for slot, x in zip(("h", "e", "m"), t):
+                    lines.append('	level.fl_hitk_alt_%s = "%s"' % (slot, x))
     return lines
 
 
