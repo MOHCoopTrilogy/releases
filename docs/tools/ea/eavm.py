@@ -276,11 +276,22 @@ def build(db, X, spot, ground, text, lines, log=print):
     n = 0
     _so_chain = []
     _so_sr = set()
+    # [eafull r5, FIDELITY C324] a Panzer's squad orders its objectives by their own short names (<squad>_OBJ_<n>, word
+    # 43), not by the record suffix: Panzer3's _04 is its OBJ_1 (by its placement: the SquadDefinition's first, word 17),
+    # its _01 is OBJ_4 (the last, _03's next). Its numbers follow the own names; a tank point is never dropped
+    _tank_sq = {tv.s(29) or "" for tv in db.of("TreadedVehicle")}
     for r in db.of("SquadObjective_New"):
         m = _re.match(r"^(?:JA|BR|JP|AG|END|DR)_SquadObjective_(.+?)_(\d+)$", r.name)
         if not m:
             continue
+        _num = int(m.group(2))
+        if m.group(1) in _tank_sq and len(r.w) > 43:
+            _om = _re.match(r"^" + _re.escape(m.group(1)) + r"_OBJ_(\d+)$", r.s(43) or "")
+            if _om:
+                _num = int(_om.group(1))
         q = spot(X(r.pos))
+        if q is None and m.group(1) in _tank_sq:
+            q = X(r.pos)
         # 0.7.39: an objective whose own point is not standable (a wall foot, a prop) was DROPPED, and a squad whose first
         # objective went missing stood at its spawn for ever (the counter-attack squad SQ01_GermanCounterattck: its _01 by
         # the church, so the defence never ended - user 2026-11-16). The nearest standing spot within 4 m on a ring instead
@@ -300,7 +311,7 @@ def build(db, X, spot, ground, text, lines, log=print):
         n += 1
         g = r.u(49) if len(r.w) > 49 and eadb.is_group(r.u(49)) else None
         L(f'\tlevel.ea_so_sq[{n}] = {S(m.group(1))}')
-        L(f"\tlevel.ea_so_num[{n}] = {int(m.group(2))}")
+        L(f"\tlevel.ea_so_num[{n}] = {_num}")
         L(f"\tlevel.ea_so_pos[{n}] = ( {q[0]:.0f} {q[1]:.0f} {q[2] + 24:.0f} )")
         L(f"\tlevel.ea_so_grp[{n}] = {gid(g) if g else chr(34) * 2}")
         # [eafull r4 2026-12-06, FIDELITY C317] the objective's leash (float f3dfd339, word 38, metres; <= 0 -> 6.0,
@@ -344,6 +355,14 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f"\tlevel.ea_so_nw[{k}] = {wt}")
         if k not in _so_sr:
             L(f"\tlevel.ea_so_sr[{k}] = {max(64.0, rad * 48):.0f}")
+    # [eafull r5, FIDELITY C324] each squad's first objective: the SquadDefinition's own-name reference (word 17). Five
+    # squads differ from "lowest-numbered with no group": Panzer3 (_04), DestroyBridgeEncounter1 (_02), Protect_Tank (the
+    # record Haystack_Germans_03), DeadBodyPrefab02 / 03 (DeadBodyPrefab01_02 / _03)
+    for r in db.of("SquadDefinition"):
+        _sm = _re.match(r"^(?:JA|BR|JP|AG|END|DR)_SquadDefinition_(.+)$", r.name)
+        _f = r.s(17) if len(r.w) > 17 else ""
+        if _sm and _f in _so_own:
+            L(f'\tlevel.ea_sd_first[{S(_sm.group(1))}] = {_so_own[_f]}')
     L(f"\tlevel.ea_so_n = {n}")
     # 0.7.44: the disc characters carry eajaw_rest (eachar, 10b7117d): the map ends a jaw line with `say eajaw_rest`
     L("\tlevel.ea_jawRest = 1")

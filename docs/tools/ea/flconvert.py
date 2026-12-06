@@ -1954,7 +1954,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         _db3 = _eadb3.DB(L.stream)
         for tv in _db3.of("TreadedVehicle"):
             sq = tv.s(29) or ""
-            pts = sorted((int(m.group(1)), r.pos) for r in _db3.of("SquadObjective_New")
+            # [eafull r5, FIDELITY C324] the legs follow the objectives' own short names (<squad>_OBJ_<n>, word 43):
+            # Panzer3's record _04 is its OBJ_1 by its placement, its _01 the last point (OBJ_4)
+            def _ownnum(r, num):
+                _om = _re3.match(r"^" + _re3.escape(sq) + r"_OBJ_(\d+)$", (r.s(43) if len(r.w) > 43 else "") or "")
+                return int(_om.group(1)) if _om else num
+            pts = sorted((_ownnum(r, int(m.group(1))), r.pos) for r in _db3.of("SquadObjective_New")
                          for m in [_re3.match(r"^(?:JA|BR)_SquadObjective_" + _re3.escape(sq) + r"_(\d+)$", r.name)] if m)
             prev = X(tv.pos)
             for num, pm in pts:

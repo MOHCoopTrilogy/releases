@@ -386,6 +386,22 @@
     "e0f73a5b"
    ],
    "proof": "EA FIDELITY.md row C315; never-picked credit, coordinator ruling 2026-12-06 (as C313 (b))"
+  },
+  {
+   "item": "EA Melee MELEE_ENTER_CLOSE_AIM_A never referenced (no name or state CRC ddd2e689 / clip 1bbd7834 outside the Melee graph's own state table on the whole disc; graph has 0 transitions; code requests only MELEE_START / MELEE_RELEASE)",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "anim.clip"
+   ],
+   "uids": [
+    "1bbd7834"
+   ],
+   "proof": "EA FIDELITY.md row C168 (eafull r5 search proof); never-referenced credit, coordinator ruling 2026-12-06 (as C313 (b))"
   }
  ],
  "doubtful": [
