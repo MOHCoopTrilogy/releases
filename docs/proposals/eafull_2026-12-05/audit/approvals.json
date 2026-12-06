@@ -352,6 +352,23 @@
     "f86f317c"
    ],
    "proof": "user 2026-12-05 'Yes covered' (relayed by the coordinator), under the 2026-11-08 scope MEM frontline-port-byo-iso.md:19 'keep OUR weapons'; EA FIDELITY C122 / C302"
+  },
+  {
+   "item": "EA Locomotion STAND_ALERT_TURN_LFT_45 / RHT_45 never referenced (no state CRC in DEFAULT.XBE or LEVEL_A.STR)",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "anim.clip"
+   ],
+   "uids": [
+    "cad508f6",
+    "4c39d57c"
+   ],
+   "proof": "EA FIDELITY.md row C313 (b); coordinator ruling 2026-12-06 (proof question: never referenced = credited)"
   }
  ],
  "doubtful": [
