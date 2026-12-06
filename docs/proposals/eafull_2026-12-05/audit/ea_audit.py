@@ -694,8 +694,10 @@ RULES = {
     "7935ddec": ("U", 1, "L", None, "per-object skeletons (gun rigs JO_bolt/JO_mag, a player-arms rig, a grenade, a "
                  "flag): layout not decoded; guns use the skin-weight bone ids instead"),
     "8bf31679": ("U", 1, "L", None, "skeleton-like joint table (JO_head .. JO_ankle): not decoded"),
-    "97d07bbc": ("U", 1, "L", None, "Panzer wheel / track rig (JO_WHEEL_*, JO_FX_TRACKDUST_*): not decoded; our "
-                 "Panzer drives without wheel / track motion or track dust"),
+    # [eafull r9] EA FIDELITY C334: the 20 wheel / sprocket joints and the tread loops wired (rotation bones + per-radius
+    # clips + tread scroll by distance driven); the track-dust / track-mark / suspension joints are not
+    "97d07bbc": ("P", 1, "L", None, "Panzer wheel / track rig (JO_WHEEL_*, JO_FX_TRACKDUST_*): wheels turn and treads "
+                 "scroll by distance driven (C334); track dust / marks / suspension sag not ported"),
     "c2089615": ("U", 1, "L", None, "PBSP_HEADER block (a BSP of some kind), not identified"),
     "f1b3b91f": ("U", 1, "L", None, "EAGL64 attachments without SHPX (runtime texture data?), not identified"),
     "37ccaad6": ("U", 0, "", None, "small unnamed records, not identified"),
