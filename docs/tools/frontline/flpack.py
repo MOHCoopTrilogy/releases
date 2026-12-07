@@ -888,6 +888,9 @@ def _vm_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, vs, log):
                 if first_len is None:
                     first_len = flaudio.wav_seconds(dst)
             got += 1
+            lip_ = _lip_alias(level, vs["bank"], stream)   # [nij31 pass 4] the sample's own mouth clip (LSYN)
+            if lip_:
+                lines.append(f'\tlevel.flm_slip["{alias}{sfx}"] = "{lip_}"')
             ali.append(f'aliascache {alias}{sfx} {rel} soundparms {row["volume"]:.2f} 0.0 {_pitch_parms(row)} '
                        f'{vs.get("min", 384)} {vs.get("max", 4000)} auto loaded maps "coop_fl"')
         if not got:
