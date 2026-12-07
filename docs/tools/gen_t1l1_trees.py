@@ -174,7 +174,7 @@ def stock_shader_block(name):
 
 def variant(block, rgbgen, deform):
     """the stock stage set without any distance fade (alphaGen distFade / oneMinusDistFade / TikiDistFade);
-    rgbGen replaced unless None (statics keep the stock lighting); nomipmaps dropped; deformVertexes kept only if `deform` (sky-room copies are 1/83 scale: a flap would be huge)"""
+    rgbGen replaced unless None (statics keep the stock lighting); nomipmaps dropped for sky-room copies; deformVertexes kept only if `deform` (sky-room copies are 1/83 scale: a flap would be huge)"""
     out = []
     for ln in block.splitlines():
         s = re.sub(r"//.*", "", ln).strip()
@@ -185,8 +185,8 @@ def variant(block, rgbgen, deform):
             continue
         if lo.startswith("rgbgen") and rgbgen:
             s = rgbgen
-        if lo == "nomipmaps":
-            continue            # mipmapped: no sparkle on the leaf cards from altitude
+        if lo == "nomipmaps" and not deform:
+            continue            # sky-room copies only: mipmapped, no sparkle from altitude (statics keep the stock look)
         out.append(s)
     # re-indent
     txt, depth = [], 0

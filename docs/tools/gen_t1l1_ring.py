@@ -394,6 +394,9 @@ def shade_map(ground, lum, cls, wood, dist):
     tone = gaussian_filter(tone, 1.5)
     f = np.clip((dist - 1500.0) / 4000.0, 0, 1)
     val = 1.0 + (hs * tone - 1.0) * f
+    if TREES:
+        # forest floor: the gaps between the 3D crowns read as shade, not lawn (round 4)
+        val *= 1.0 - 0.42 * np.clip(gaussian_filter(wood.astype(np.float32), 1.2), 0, 1)
     return np.clip(val * 0.5, 0, 1)
 
 
@@ -539,7 +542,7 @@ def build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist):
 TREES = os.environ.get("RING_TREES", "1") == "1"
 TREE_MIX = (("commontree", 50, (1.15, 1.9)), ("oak", 30, (0.55, 0.9)), ("juniper", 20, (0.42, 0.66)))
 # (max distance from the island edge, wood spacing, row spacing, lod): full mesh near, crowns mid, cross cards far
-TREE_BANDS = ((2000.0, 300.0, 330.0, 0), (6000.0, 360.0, 400.0, 1), (16000.0, 500.0, 560.0, 2), (32000.0, 760.0, 0.0, 2))
+TREE_BANDS = ((1200.0, 270.0, 340.0, 0), (3500.0, 300.0, 420.0, 1), (14000.0, 430.0, 640.0, 2), (30000.0, 720.0, 0.0, 2))
 TREE_TINT = (0.26, 0.29, 0.30)
 
 
