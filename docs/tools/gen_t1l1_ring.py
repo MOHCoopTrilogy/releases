@@ -85,7 +85,7 @@ HAZE_RGB = (0.86, 0.87, 0.89) if DAY else (0.025, 0.032, 0.062)   # night: sky j
 # the island's river (canal_water / subpen_water_clear, z -7096) leaves the hull at both ends: carried out to the edge
 RIVER = os.environ.get("RING_RIVER", "1") == "1"
 RIVER_ENDS = (((-7158.0, 6330.0), -1, 460.0), ((3196.0, 6270.0), 1, 680.0))   # (water end, direction, width there)
-RIVER_TINT = (0.55, 0.62, 0.70) if DAY else (0.17, 0.20, 0.26)
+RIVER_TINT = (0.55, 0.58, 0.61) if DAY else (0.060, 0.075, 0.100)   # flat water (noise.tga drew as black grain, f3)
 LEAF_GRIDS = []                     # (x0, y0, size, gz) of every built leaf: river_mesh_z() reads the DRAWN ground
 
 # night tint (rgbGen constant) per class, calibrated against the island's lightmapped terrain at its edge
@@ -492,14 +492,17 @@ def river_lines():
     out = []
     for (x0, y0), sgn, w0 in RIVER_ENDS:
         ph = rng.uniform(0, 2 * math.pi, 4)
+        ph4 = rng.uniform(0, 2 * math.pi)
         pts, wid = [], []
         sd = 0.0
         while abs(x0 + sgn * sd) <= E + 600:
             amp = min(1.0, sd / 4000.0)
             amp = amp * amp * (3 - 2 * amp)
-            y = y0 + amp * (1400 * math.sin(sd / 5200 + ph[0]) + 600 * math.sin(sd / 1900 + ph[1])
-                            + 2600 * math.sin(sd / 17000 + ph[2]) - 1400 * math.sin(ph[0]) - 600 * math.sin(ph[1])
-                            - 2600 * math.sin(ph[2]))
+            # f3 QA: a 600 u / 1.9 k wiggle read as a cartoon snake -> 220 u, plus an incommensurate 3.1 k term
+            y = y0 + amp * (1400 * math.sin(sd / 5200 + ph[0]) + 220 * math.sin(sd / 1900 + ph[1])
+                            + 2600 * math.sin(sd / 17000 + ph[2]) + 500 * math.sin(sd / 3100 + ph4)
+                            - 1400 * math.sin(ph[0]) - 220 * math.sin(ph[1]) - 2600 * math.sin(ph[2])
+                            - 500 * math.sin(ph4))
             pts.append((x0 + sgn * sd, y))
             t = min(1.0, sd / 3000.0)
             wid.append(w0 + (540.0 - w0) * t + 110.0 * math.sin(sd / 7000 + ph[3]) * t)
@@ -1017,7 +1020,7 @@ def shader_text():
           "\t\t" + rgb("canopy"), "\t}",
           "\t{", "\t\tmap textures/TAnatural/nospritetreesundown.tga", "\t\t" + tcvec(71, 410.0), "\t\tblendFunc blend",
           "\t\t" + rgb("canopy"), "\t}"] + shade + haze + ["}"]
-    o += ["coop_t1l1_cs_river", "{", "\tpolygonOffset", "\t{", "\t\tmap textures/water/noise.tga", "\t\ttcMod scale 128 128",
+    o += ["coop_t1l1_cs_river", "{", "\tpolygonOffset", "\t{", "\t\tmap $whiteimage",
           "\t\trgbGen constant %.3f %.3f %.3f" % RIVER_TINT, "\t}"] + haze + ["}"]
     for name, tex, k in (("treeline", "textures/misc_outside/treeline_cntr.tga", "treeline"),
                          ("hedge", "textures/TAnatural/ta_hedgerow.tga", "hedge")):
