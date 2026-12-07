@@ -45,6 +45,10 @@ MAP = "t1l1_sml"
 TREE_DIR = "models/static/coop_t1l1"
 SHADER = "scripts/zz_coop_t1l1_trees.shader"
 NODRAW_SHADER = 12              # textures/common/nodraw in t1l1_sml.bsp
+# night tone of the 3D trees (multiplies their baked vertex light): the dense 3D crowns read yellow-bright from the
+# air where the stock fading sprites read dark; cooler and darker sits them with the moonlit ground. Env TREES_SHADE="r,g,b".
+TREE_SHADE = tuple(float(v) for v in os.environ.get("TREES_SHADE", "0.6,0.66,0.9").split(","))
+PLANE_DROP = 4.0                # sky units: the retail groundPortal plane is lowered under every ring vertex
 CARD_SHADERS = ("textures/TAnatural/nospritetreesundown", "textures/TAnatural/nospritetreesundown_trunk")
 # stock trees: tik, crown height (model units incl. tik scale) used to fit a card tree's height
 TREES = {"commontree": "models/static/tree_commontree.tik",
@@ -345,6 +349,9 @@ def patch_bsp(b):
     defs = b[L[25][0]:L[25][0] + L[25][1]]
     ents = [list(struct.unpack_from("<128s3f3ffii", defs, i * 164)) for i in range(len(defs) // 164)]
     new_defs, new_col = bytearray(), bytearray()
+    def shade(c):
+        return bytes(min(255, int(round(v * TREE_SHADE[k % 3]))) for k, v in enumerate(c))
+
     cdrop = set(load_tree("commontree")[1])
     ctrees = []
     n_swapped = 0
@@ -356,7 +363,10 @@ def patch_bsp(b):
             c = b"".join(c[3 * k:3 * k + 3] for k in range(e[9]) if k not in cdrop)
             name = "static/coop_t1l1/tree_commontree.tik"
             ctrees.append((e[1], e[2], c))
+            c = shade(c)
             n_swapped += 1
+        if re.sub(r"/+", "/", name).lower() == "static/groundportal_1_1.tik":
+            e[3] -= PLANE_DROP     # the retail sky-room plane under the 3D ring, out of the ring's way (gen_t1l1_ring.py)
         nv = len(c) // 3
         new_defs += struct.pack("<128s3f3ffii", name.encode(), *e[1:7], e[7], len(new_col), nv)
         new_col += c
@@ -370,6 +380,7 @@ def patch_bsp(b):
         else:
             m = [sum(near[k::3]) // (len(near) // 3) for k in range(3)]
             c = bytes(m) * nv
+        c = shade(c)
         assert len(c) == 3 * nv
         new_defs += struct.pack("<128s3f3ffii", ("static/coop_t1l1/tree_%s.tik" % kind).encode(), x, y, z0 - 4.0,
                                 0.0, yaw, 0.0, sc, len(new_col), nv)

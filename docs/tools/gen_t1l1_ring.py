@@ -53,7 +53,9 @@ S = 0.01203                         # $world skybox_speed (maps/t1l1.scr)
 E = 65536.0                         # quadtree root half size (world u)
 HALF = 63840.0                      # the retail plane / painting extent
 PLANE_Z = -6983.0                   # world z of the retail plane
-FLOOR_Z = PLANE_Z + 50.0
+PLANE_DROP = 4.0                    # sky units the trees pak lowers the retail plane by (gen_t1l1_trees.py, same value)
+FLOOR_Z = PLANE_Z - PLANE_DROP / S + 50.0   # = -7265: under every terrain height (-7184), so the ring follows the real
+                                    # terrain to the hull walls (round 5 clamped to -6933: a void band under the NE edge)
 RES = 128.0                         # classification / height raster
 NR = int(2 * E / RES)               # 1024
 BASE_Z = -6880.0
@@ -92,6 +94,8 @@ TILE = 512.0                        # world u per texture repeat (the terrain pa
 # coordinates follow height contours (banding), see round 4 grid test. "mixed" = grass tcgen, plough baked (test only)
 UVMODE = os.environ.get("RING_UV", "baked")
 GRID = os.environ.get("RING_GRID") == "1"          # TEST ONLY: a numbered grid texture in place of grass / plough
+RING_MODELS = 34                    # fixed: maps/t1l1.scr spawns coop_t1l1_ring1..34
+HULL = os.environ.get("RING_HULL", "1") == "1"      # ring covers everything outside the skyportal hull (round 6)
 CANOPY = os.environ.get("RING_CANOPY", "0") == "1"  # round-3 raised canopy sheet (drew as black blobs); off: 3D trees
 
 
@@ -149,6 +153,43 @@ def terrain():
         h = np.frombuffer(tr[o + 307:o + 388], np.uint8).astype(np.float32).reshape(9, 9)
         P.append((x * 64, y * 64, h * 2 + base))
     return P
+
+
+def hull_mask():
+    """the playable hull: the inside of the map's textures/common/skyportal walls (x/y). The terrain runs on past those
+    walls, but nothing of the world is drawn outside them - so the ring has to cover everything outside the HULL, not
+    outside the terrain (round 5 left a void band there: the black 'island flanks' / north wall from the air).
+    Walls are rasterised as 2-cell lines (closes the few-unit seams between wall faces) and the hull is flood-filled
+    from the island centre."""
+    from scipy.ndimage import label
+    from PIL import ImageDraw
+    B = bsptrace.BSP.load("t1l1")
+
+    def L(i):
+        off, ln = struct.unpack_from("<ii", B.b, 12 + i * 8)
+        return B.b[off:off + ln]
+    shd, srf, vtx = L(0), L(3), L(4)
+    names = [shd[i * 140:i * 140 + 64].split(b"\0")[0].decode("latin-1") for i in range(len(shd) // 140)]
+    im = Image.new("L", (NR, NR), 0)
+    dr = ImageDraw.Draw(im)
+    nwall = 0
+    for i in range(len(srf) // 108):
+        shn, _fog, _typ, fv, nv = struct.unpack_from("<5i", srf, i * 108)
+        if "skyportal" not in names[shn].lower() or nv < 3:
+            continue
+        if abs(struct.unpack_from("<f", vtx, fv * 44 + 36)[0]) > 0.5:     # floor / ceiling
+            continue
+        ps = [struct.unpack_from("<2f", vtx, k * 44) for k in range(fv, fv + nv)]
+        a = min(ps)
+        z = max(ps, key=lambda q: (q[0] - a[0]) ** 2 + (q[1] - a[1]) ** 2)
+        dr.line([((a[0] + E) / RES, (E - a[1]) / RES), ((z[0] + E) / RES, (E - z[1]) / RES)], fill=255, width=2)
+        nwall += 1
+    walls = np.array(im) > 0
+    lab, _n = label(~walls)
+    inside = lab == lab[int((E - CY) // RES), int((CX + E) // RES)]
+    inside |= walls & np.roll(inside, 1, 0) | walls & np.roll(inside, -1, 0) | walls & np.roll(inside, 1, 1) | walls & np.roll(inside, -1, 1)
+    print("  hull: %d skyportal walls, %.1f M u^2 inside" % (nwall, inside.sum() * RES * RES / 1e6))
+    return inside
 
 
 def terrain_vertex_dict(P):
@@ -792,11 +833,15 @@ def tik_text(k, n, surfs):
 def main(argv):
     out_pak = argv[1]
     P = terrain()
-    tz = raster_terrain(P)
+    tz_all = raster_terrain(P)
+    tz = np.where(hull_mask(), tz_all, np.nan).astype(np.float32) if HULL else tz_all   # 'have' = drawn island only
     cen, outer = painting()
     paint = painting_raster(cen, outer)
     wood, road, hedge, cls, have, lum = classify(tz, paint, outer)
-    ground, canopy, dist = heights(tz, wood)
+    ground, canopy, dist = heights(tz_all, wood)
+    if HULL:
+        from scipy.ndimage import distance_transform_edt
+        dist = distance_transform_edt(np.isnan(tz)) * RES                # distance from the DRAWN island
     shade = shade_map(ground, lum, cls, wood, dist)
     surfs = split(build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist))
     ref_skd = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skd"), "rb").read()
@@ -804,9 +849,13 @@ def main(argv):
     bone = ref_skd[148:264]
     ft = SEA.selftest_skc_writer(ref_skc)
     members = []
-    nmod = (len(surfs) + 31) // 32
+    # ALWAYS RING_MODELS models (maps/t1l1.scr spawns coop_t1l1_ring1..RING_MODELS): the surfaces are spread over them
+    nmod = RING_MODELS
+    per = -(-len(surfs) // nmod)
+    assert per <= 32, "%d surfaces need more than %d models: raise RING_MODELS here AND the loop in maps/t1l1.scr" % (len(surfs), nmod)
     for k in range(1, nmod + 1):
-        part = surfs[(k - 1) * 32:k * 32]
+        part = surfs[(k - 1) * per:k * per]
+        assert part, "model %d empty" % k
         named = []
         for i, s in enumerate(part):
             tris = b"".join(struct.pack("<3i", *t) for t in s.t)
