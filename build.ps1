@@ -592,6 +592,14 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
         Copy-Item -Path $m3l2GroundPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_m3l2ground.pk3') -Force
         Write-Host "  Deployed m3l2 ground pak -> $destDir"
     }
+    # [2026-12-06, t1l1 drop ground] Spearhead night drop: HD ground under the parachute (docs/tools/gen_groundportal_hd.py).
+    # 16 upscaled skybox-diorama tiles + the gPortal_1..17 shader override, in ONE pak so the override never ships without
+    # its art (no pak = the retail look). Out of band so the assets_tex pk3 keeps its sha256. Staged by publish_release.ps1.
+    $groundPortalPak = Join-Path $srcDir 'zzzzzzzzzz_coop_groundportal.pk3'
+    if (Test-Path $groundPortalPak) {
+        Copy-Item -Path $groundPortalPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_groundportal.pk3') -Force
+        Write-Host "  Deployed t1l1 drop-ground pak -> $destDir"
+    }
     # [2026-10-05, weapon HD] Weapon HD texture paks (docs/tools/weapon_hd/gen_weapon_hd_pak.py): low-res class, HD class,
     # skin variants, finishes, per-instance wear. Out of band so the assets_tex pk3 keeps its sha256. Listed in
     # publish_release.ps1's staging. Each is optional - only the ones built are copied.

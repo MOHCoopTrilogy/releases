@@ -175,6 +175,9 @@ $stage["home/maintt/zzzzzzzzzz_coop_fixes.pk3"]  = "$mod\zzzzzzzzzz_coop_fixes.p
 # [2026-09-29, m3l2 ground] m3l2 courtyard/barnyard/road ground + patched m3l2.bsp (docs/proposals/m3l2_ground_2026-09-29)
 # - copied by build.ps1 the same way. Ship it to players and servers together (pure-pak alignment; the map checksum field is unchanged).
 $stage["home/maintt/zzzzzzzzzz_coop_m3l2ground.pk3"]  = "$mod\zzzzzzzzzz_coop_m3l2ground.pk3"
+# [2026-12-06, t1l1 drop ground] HD skybox ground for the Spearhead night drop (docs/tools/gen_groundportal_hd.py) - copied
+# by build.ps1 the same way; staged only if built (client-side art only, a server without it is fine).
+if (Test-Path "$mod\zzzzzzzzzz_coop_groundportal.pk3") { $stage["home/maintt/zzzzzzzzzz_coop_groundportal.pk3"] = "$mod\zzzzzzzzzz_coop_groundportal.pk3" }
 # [2026-10-05, weapon HD] Weapon HD texture paks (docs/tools/weapon_hd/gen_weapon_hd_pak.py) - copied by build.ps1 the same
 # way; each staged only if it was built. Large (hundreds of MB in total): the release notes must say so.
 foreach ($wpnPakName in @('zzzzzzzzzz_coop_hd_wpn_1low.pk3', 'zzzzzzzzzz_coop_hd_wpn_2hd.pk3', 'zzzzzzzzzz_coop_hd_wpn_3var.pk3',
