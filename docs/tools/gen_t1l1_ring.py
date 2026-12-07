@@ -65,6 +65,7 @@ CARD_R = 34000.0                    # cards / roads only this far from the islan
 LEAF_MIN = 1024.0                   # finest chunk (16 cells of 64 u)
 LEAF_MAX = 65536.0
 CELLS = 8
+SKIRT = os.environ.get("RING_SKIRT", "0") == "1"   # LOD-crack skirts: off - from the air they draw as a bright lattice (round 3 test)
 LOD_K = float(os.environ.get("RING_LOD_K", "0.35"))   # subdivide while the terrain edge is nearer than LOD_K x size
 CX, CY = -2080.0, 640.0             # island centre
 GP_PAK = os.environ.get("GP_PAK", r"H:\hzm_work\sh_drop\zzzzzzzzzz_coop_groundportal.pk3")
@@ -491,7 +492,7 @@ def build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist):
         drop = 0.35 * c + 40.0
         border = [(0, i) for i in range(CELLS + 1)] + [(i, CELLS) for i in range(1, CELLS + 1)] + \
                  [(CELLS, i) for i in range(CELLS - 1, -1, -1)] + [(i, 0) for i in range(CELLS - 1, 0, -1)]
-        for a, b in zip(border, border[1:] + border[:1]):
+        for a, b in (zip(border, border[1:] + border[:1]) if SKIRT else ()):
             pa, pb = (gx[a], gy[a], gz[a]), (gx[b], gy[b], gz[b])
             pts = [P3(*pa), P3(*pb), P3(pb[0], pb[1], pb[2] - drop), P3(pa[0], pa[1], pa[2] - drop)]
             ground_s[0].poly(pts, [shade_uv(pa[0], pa[1]), shade_uv(pb[0], pb[1])] * 2)
