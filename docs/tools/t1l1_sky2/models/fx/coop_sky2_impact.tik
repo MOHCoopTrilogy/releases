@@ -20,7 +20,8 @@ init
 	{
 		cache coop_skyfx_flash.spr
 		cache coop_skyfx_flame.spr
-		cache tehaoSmoke_dark.spr
+		cache coop_skyfx_smoke.spr
+		cache coop_skyfx_gglow.spr
 	}
 }
 
@@ -37,19 +38,19 @@ animations
 				model coop_skyfx_flash.spr
 				color 1 .8 .55
 				alpha 1
-				scale 0.09
-				life 0.35
+				scale 0.18
+				life 0.45
 				fade
 			)
 			enter originspawn
 			(
 				spawnrate 1
 				model coop_skyfx_flame.spr
-				count 14
+				count 22
 				color 1 .62 .3
 				alpha 1
-				scalemin 0.015
-				scalemax 0.024
+				scalemin 0.018
+				scalemax 0.0285
 				life 2.6
 				randvel crandom 0.12 crandom 0.12 range 0.12 0.33
 				scalerate 0.0045
@@ -59,11 +60,11 @@ animations
 			(
 				spawnrate 1
 				model coop_skyfx_flame.spr
-				count 6
+				count 9
 				color 1 .55 .25
 				alpha 1
-				scale 0.018
-				life 3.5
+				scale 0.02175
+				life 4.5
 				offset 0 0 0.3
 				randvel crandom 0.045 crandom 0.045 range 0.375 0.525
 				scalerate 0.003
@@ -73,11 +74,11 @@ animations
 			(
 				spawnrate 1
 				model coop_skyfx_flame.spr
-				count 18
+				count 34
 				color 1 .7 .35
 				alpha 1
-				scale 0.00225
-				life 2
+				scale 0.0033
+				life 2.6
 				randvel crandom 0.45 crandom 0.45 range 0.3 0.75
 				accel 0 0 -0.6
 				fade
@@ -85,13 +86,13 @@ animations
 			enter originspawn
 			(
 				spawnrate 1
-				model tehaoSmoke_dark.spr
-				count 8
-				color 0.13 0.12 0.11
-				alpha 0.75
-				scalemin 0.018
-				scalemax 0.03
-				life 20
+				model coop_skyfx_smoke.spr
+				count 12
+				color 0.2 0.14 0.1
+				alpha 0.7
+				scalemin 0.024
+				scalemax 0.042
+				life 24
 				randvel crandom 0.06 crandom 0.06 range 0.18 0.3
 				scalerate 0.0045
 				fadein 1
@@ -105,8 +106,50 @@ animations
 				model coop_skyfx_flash.spr
 				color 1 .5 .2
 				alpha 0.5
-				scale 0.075
+				scale 0.135
 				life 3
+				fade
+			)
+			enter originspawn
+			(
+				spawnrate 1
+				model coop_skyfx_flash.spr
+				color 1 .45 .18
+				alpha 0.3
+				scale 0.21
+				life 14
+				offset 0 0 0.15
+				fadein 0.5
+				fade
+			)
+			enter originspawn
+			(
+				spawnrate 1
+				model coop_skyfx_gglow.spr
+				color 1 .6 .3
+				alpha 0.9
+				scale 0.33
+				life 4
+				angles 90 0 0
+				fade
+			)
+			enter originspawn
+			(
+				spawnrate 1
+				model coop_skyfx_smoke.spr
+				count 32
+				circle
+				radius 0.075
+				velocity 2.4
+				friction 1.1
+				color 0.34 0.25 0.17
+				alpha 0.6
+				scalemin 0.0105
+				scalemax 0.0165
+				scalerate 0.00525
+				life 7
+				angles 0 0 crandom 180
+				fadein 0.15
 				fade
 			)
 		}

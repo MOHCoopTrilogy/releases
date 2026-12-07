@@ -18,15 +18,15 @@ init
 	}
 	client
 	{
-		cache paratrooper_sprite.spr
+		cache coop_skyfx_para.spr
 		originemitter skystickl
 		(
-			spawnrate 2.5
-			model paratrooper_sprite.spr
+			spawnrate 1.2
+			model coop_skyfx_para.spr
 			color 1 1 1
 			life 36
-			scalemin 0.00375
-			scalemax 0.00525
+			scalemin 0.00675
+			scalemax 0.00975
 			randvel crandom 0.0375 crandom 0.0375 range -0.48 -0.36
 			accel 0 0 0.0045
 			friction 0.05

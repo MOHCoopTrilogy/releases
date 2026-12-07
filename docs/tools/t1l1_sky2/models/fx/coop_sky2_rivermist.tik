@@ -21,13 +21,13 @@ init
 		cache tehaoSmoke_light.spr
 		originemitter skyrmist
 		(
-			spawnrate 0.9
+			spawnrate 0.45
 			model tehaoSmoke_light.spr
 			alpha 0.2
 			color 0.55 0.58 0.66
 			life 40
-			scalemin 0.033
-			scalemax 0.051
+			scalemin 0.04125
+			scalemax 0.06375
 			scalerate 0.000225
 			offset crandom 2.7 crandom 1.35 crandom 0.075
 			randvel crandom 0.0075 crandom 0.0045 0

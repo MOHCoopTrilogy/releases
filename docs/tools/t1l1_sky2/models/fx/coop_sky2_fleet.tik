@@ -22,77 +22,141 @@ init
 		cache coop_skyfx_flash.spr
 		originemitter fleet
 		(
-			spawnrate 0.12
+			spawnrate 0.18
 			model models/fx/coop_skyfx_c47imp.tik
 			color 1 1 1
-			scale 0.021
-			life 62
+			scale 0.036
+			life 47
 			velocity 3.6
 			offsetalongaxis 0 0 0
 			alignonce
 		)
 		originemitter fleet
 		(
-			spawnrate 0.12
+			spawnrate 0.18
 			model coop_skyfx_flash.spr
-			color 0.45 0.6 1
+			color 1 .55 .25
 			alpha 0.55
-			scale 0.005625
-			life 62
+			scale 0.00675
+			life 47
 			velocity 3.6
-			offsetalongaxis 0 0 0.045
+			offsetalongaxis 0.09 0 -0.015
 			fadein 4
-			fadedelay 56
+			fadedelay 41
 			fade
 		)
 		originemitter fleet
 		(
-			spawnrate 0.12
+			spawnrate 0.18
+			model coop_skyfx_flash.spr
+			color 0.45 0.6 1
+			alpha 0.7
+			scale 0.0075
+			life 47
+			velocity 3.6
+			offsetalongaxis 0 0 0.045
+			fadein 4
+			fadedelay 41
+			fade
+		)
+		originemitter fleet
+		(
+			spawnrate 0.18
 			model models/fx/coop_skyfx_c47imp.tik
 			color 1 1 1
-			scale 0.021
-			life 62
+			scale 0.036
+			life 47
 			velocity 3.6
 			offsetalongaxis -0.54 0.45 0.0375
 			alignonce
 		)
 		originemitter fleet
 		(
-			spawnrate 0.12
+			spawnrate 0.18
 			model coop_skyfx_flash.spr
-			color 0.45 0.6 1
+			color 1 .55 .25
 			alpha 0.55
-			scale 0.005625
-			life 62
+			scale 0.00675
+			life 47
 			velocity 3.6
-			offsetalongaxis -0.54 0.45 0.0825
+			offsetalongaxis -0.45 0.45 0.0225
 			fadein 4
-			fadedelay 56
+			fadedelay 41
 			fade
 		)
 		originemitter fleet
 		(
-			spawnrate 0.12
+			spawnrate 0.18
 			model models/fx/coop_skyfx_c47imp.tik
 			color 1 1 1
-			scale 0.021
-			life 62
+			scale 0.036
+			life 47
 			velocity 3.6
 			offsetalongaxis -0.54 -0.45 0.0375
 			alignonce
 		)
 		originemitter fleet
 		(
-			spawnrate 0.12
+			spawnrate 0.18
 			model coop_skyfx_flash.spr
-			color 0.45 0.6 1
+			color 1 .55 .25
 			alpha 0.55
-			scale 0.005625
-			life 62
+			scale 0.00675
+			life 47
 			velocity 3.6
-			offsetalongaxis -0.54 -0.45 0.0825
+			offsetalongaxis -0.45 -0.45 0.0225
 			fadein 4
-			fadedelay 56
+			fadedelay 41
+			fade
+		)
+		originemitter fleet
+		(
+			spawnrate 0.18
+			model models/fx/coop_skyfx_c47imp.tik
+			color 1 1 1
+			scale 0.036
+			life 47
+			velocity 3.6
+			offsetalongaxis -1.08 0.9 0.075
+			alignonce
+		)
+		originemitter fleet
+		(
+			spawnrate 0.18
+			model coop_skyfx_flash.spr
+			color 1 .55 .25
+			alpha 0.55
+			scale 0.00675
+			life 47
+			velocity 3.6
+			offsetalongaxis -0.99 0.9 0.06
+			fadein 4
+			fadedelay 41
+			fade
+		)
+		originemitter fleet
+		(
+			spawnrate 0.18
+			model models/fx/coop_skyfx_c47imp.tik
+			color 1 1 1
+			scale 0.036
+			life 47
+			velocity 3.6
+			offsetalongaxis -1.08 -0.9 0.075
+			alignonce
+		)
+		originemitter fleet
+		(
+			spawnrate 0.18
+			model coop_skyfx_flash.spr
+			color 1 .55 .25
+			alpha 0.55
+			scale 0.00675
+			life 47
+			velocity 3.6
+			offsetalongaxis -0.99 -0.9 0.06
+			fadein 4
+			fadedelay 41
 			fade
 		)
 	}
