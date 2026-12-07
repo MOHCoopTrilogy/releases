@@ -1044,6 +1044,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # [anvil] fl_levels "volume_mats": more volume-flagged materials that are not solid (1_3: material 18 = a
     # volume sheet across the health-135 alcove that the original's AI routes pass through; 1_1: none -> unchanged)
     XVOL_ = tuple(flpack.spec(level).get("volume_mats", ()))
+    # [nij31 2026-12-07] fl_levels "river_mat": the collision material whose volume is the river (a bed 160u under it +
+    # the water slab). Default 15 = 1_1 unchanged; null = the level has no such river volume. 3_1's material 15 is 24
+    # bit-0 volume sheets standing up the bridge's end trusses: their "bed" was 835 standing walls (z 697..1363) and a
+    # water volume around the stair towers - the invisible walls of the 2026-12-07 playtest
+    RIVER_MAT_ = flpack.spec(level).get("river_mat", 15)
     riverbed = []
     for name, vs, ts in coll:
         if os.environ.get("FL_COLL_ONLY") and os.environ["FL_COLL_ONLY"] not in name:
@@ -1052,7 +1057,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         for ti_, (a, b, c, f) in enumerate(ts):
             if coll_is_volume(f) or ((f & COLL_VOLUME) and (f & 0x7FF) in XVOL_):
                 volumes += 1
-                if (f & 0x7FF) == 15:
+                if RIVER_MAT_ is not None and (f & 0x7FF) == RIVER_MAT_:
                     # [flpolish] the river: no walkable surface, but a bed 160u under it so a player who falls in
                     # lands (the mission script drowns him there, fl_water) instead of falling out of the world
                     a2, b2, c2 = wind(a, b, c, flip_coll)
@@ -1348,6 +1353,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # stay solid as before and also get CONTENTS_WATER + the puddle surface, so a bullet that lands on it makes the mod's
     # stock water splash and sound (cgame CG_MakeBulletHole: contents & CONTENTS_WATER) instead of a dry default puff
     WATER_MATS_ = set(int(m_) for m_ in (flpack.spec(level).get("water_mats") or []))
+    # [nij31 2026-12-07] fl_levels "volume_clip_mats": volume-flagged materials that stay in the player's way but are
+    # player + monster clip, so bullets pass - the disc's shot rule passes every volume (drawnshot). 3_1: material 8, 13
+    # sheets floating at z 86..109 over the river (440u above the drawn water) that stopped every shot at the E-boats.
+    # Absent = none (1_1 / 1_3 unchanged)
+    VCLIP_MATS_ = set(int(m_) for m_ in (flpack.spec(level).get("volume_clip_mats") or []))
     # [audio13 7b] "glass" (SURF_GLASS, surfaceflags.h): 1_3's window panes (material 12, ImpBnk surface 3), so a bullet
     # on them plays the disc's glass impact through snd_bh_glass (fl_levels "impacts"); 1_1 uses none
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
@@ -1395,6 +1405,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                     tag & COLL_VOLUME) and (tag & 0x7FF) in SHOT_BIT0_ and (tag & 0x7FF) != WRAP_MAT)))
             return B.shader("textures/common/fl_coll_" + nm + ("_clip_aipass" if ns_ else "_aipass"),
                             flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x10000 if ns_ else 0x50000)
+        if VCLIP_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and (tag & COLL_VOLUME) and (tag & 0x7FF) in VCLIP_MATS_:
+            return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         if NOSHOT_ and (tag == TAG_CLIFF or ((tag & 0x7FF) == WRAP_MAT and (tag & COLL_SPECIAL) and not _ours)):
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         # [shotdrawn] shot_rule "disc": every bit-0 material is bullet-through (1_3 adds the window panes m12: the disc's
