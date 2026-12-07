@@ -58,6 +58,8 @@ IMPL = {
     "MECHFOLLOWPATH", "bi_f6", "bi_f7", "bi_55",
     # [nij31 pass 3] PLAYANIMATION(clip id, completion event, x): a scripted character's own clip (3_1 Captain Tarver)
     "PLAYANIMATION",
+    # [nij31 pass 4] bi_6d (native 109, 0x22810): turn the body by an angle triple at a rate triple, then the event (doors)
+    "bi_6d",
 }
 # natives that only change what is seen / heard (the set pieces' look); implemented as a log line - counted apart
 COSMETIC = {"CREATEPARTICLESYSTEMBYTYPE", "DESTROYPARTICLESYSTEM", "bi_be", "bi_bf", "PLAYVIBRATIONEVENT", "bi_88",
@@ -445,9 +447,13 @@ def emit_class(T, P, cname, lines):
                     msg, filt, fl = p2 & 0xffff, (p2 >> 16) & 0xff, p2 >> 24
                     if a == 0xffffffff:
                         continue
-                    if msg in seen_m:
+                    # [nij31 pass 4] a nearer state's watcher hides a farther one only when message, p1 AND filter all
+                    # match (registration 0x2e540: an entry of the same object with the same msg / p1 / filter is
+                    # flagged 2 and skipped by the dispatch 0x2e610; any other entry stays live). Keyed by message alone,
+                    # 3_1's AA_Gun_3_1 lost its state-0 '42 over cat 1' clean-up under its own '42 over cat 6' (FIDELITY NB35)
+                    if (msg, p1, filt) in seen_m:
                         continue
-                    seen_m.add(msg)
+                    seen_m.add((msg, p1, filt))
                     L = T.emit_handler(cname, bi, a, "watcher", NARGS["watcher"])
                     wts.append((bi, k, msg, filt, p1, L))
                     S["watchers"] += 1
@@ -499,7 +505,20 @@ def emit_class(T, P, cname, lines):
     lines.append("\tswitch( local.k ){")
     for key in sorted(bym):
         lines.append("\t\tcase %d:" % key)
+        nth = collections.Counter()
         for msg, filt, p1, L in bym[key]:
+            nth[msg] += 1
+            # [nij31 pass 4] two live watchers of one message (different p1 / filter) are queued one after the other,
+            # the nearer state's first; the delivery 0x2e720 drops a queued one when the object's state changed meanwhile
+            if nth[msg] > 1:
+                lines.append("\t\t\tif( local.msg == %d && level.flm_ost[local.i][local.bi] == local.st ){" % msg)
+                lines.append("\t\t\t\tif( ( waitthread %s::accept local.i local.snd local.act %d %d %d ) == 1 ){"
+                             % (FLVM, filt, p1 >> 16, p1 & 0xffff))
+                lines.append("\t\t\t\t\tlocal.h = 1")
+                lines.append("\t\t\t\t\tthread %s local.i local.p local.snd local.act 0" % L)
+                lines.append("\t\t\t\t}")
+                lines.append("\t\t\t}")
+                continue
             lines.append("\t\t\tif( local.msg == %d ){" % msg)
             lines.append("\t\t\t\tif( ( waitthread %s::accept local.i local.snd local.act %d %d %d ) == 1 ){"
                          % (FLVM, filt, p1 >> 16, p1 & 0xffff))
