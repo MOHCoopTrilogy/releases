@@ -85,6 +85,34 @@ for _k, _v in list(TINT.items()):
         TINT[_k] = tuple(float(t) for t in _f.split(","))
 PLOUGH_DIRS = (0, 45, 90, 135)      # furrow direction (degrees from +x)
 GROUND = ["grass"] + ["plough%d" % d for d in PLOUGH_DIRS]
+GROUND_DEG = [0] + list(PLOUGH_DIRS)
+TILE = 512.0                        # world u per texture repeat (the terrain patches' own scale)
+# tiling texcoords: "baked" = written into the mesh (s/t from world x/y), the macro shade derived from them by a
+# tcMod transform. "tcgen" (round 3) = tcGen vector on the stage: on these sky-room TIKI models the generated
+# coordinates follow height contours (banding), see round 4 grid test. "mixed" = grass tcgen, plough baked (test only)
+UVMODE = os.environ.get("RING_UV", "baked")
+GRID = os.environ.get("RING_GRID") == "1"          # TEST ONLY: a numbered grid texture in place of grass / plough
+CANOPY = os.environ.get("RING_CANOPY", "0") == "1"  # round-3 raised canopy sheet (drew as black blobs); off: 3D trees
+
+
+def baked(k):
+    return UVMODE == "baked" or (UVMODE == "mixed" and k > 0)
+
+
+def tile_uv(x, y, deg):
+    """s across / t along the furrow direction `deg`, one repeat per TILE world u (= tcvec without the sky scale)"""
+    a = math.radians(deg)
+    return ((math.sin(a) * x - math.cos(a) * y) / TILE, (math.cos(a) * x + math.sin(a) * y) / TILE)
+
+
+def shade_from_tile(deg):
+    """tcMod transform taking tile_uv back to shade_uv: x = T(sin s + cos t), y = T(-cos s + sin t)"""
+    a = math.radians(deg)
+    k = TILE / (2 * E)
+    # s' = s*m00 + t*m10 + t0 ; t' = s*m01 + t*m11 + t1
+    m00, m10 = k * math.sin(a), k * math.cos(a)
+    m01, m11 = k * math.cos(a), -k * math.sin(a)
+    return "tcMod transform %.8f %.8f %.8f %.8f 0.5 0.5" % (m00, m01, m10, m11)
 
 
 # ---------------------------------------------------------------- raster helpers
@@ -483,8 +511,11 @@ def build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist):
                                     poly = clip(poly, lambda w, k=k, jj=jj: w[k] - w[jj])
                         if len(poly) >= 3:
                             pts = [P3(p[0], p[1], p[2][len(GROUND)]) for p in poly]
-                            ground_s[k].poly(pts, [shade_uv(p[0], p[1]) for p in poly])
-                    if max(v[2][len(GROUND) + 1] for v in V) >= 0.5:
+                            if baked(k):
+                                ground_s[k].poly(pts, [tile_uv(p[0], p[1], GROUND_DEG[k]) for p in poly])
+                            else:
+                                ground_s[k].poly(pts, [shade_uv(p[0], p[1]) for p in poly])
+                    if CANOPY and max(v[2][len(GROUND) + 1] for v in V) >= 0.5:
                         cp = clip(V, lambda w: w[len(GROUND) + 1] - 0.5)
                         if len(cp) >= 3:
                             pts = [P3(p[0], p[1], p[2][len(GROUND)] + p[2][len(GROUND) + 2]) for p in cp]
@@ -499,7 +530,107 @@ def build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist):
             ground_s[0].poly(pts, [shade_uv(pa[0], pa[1]), shade_uv(pb[0], pb[1])] * 2)
         surfs += [g for g in ground_s.values() if g.t] + ([can] if can.t else [])
     surfs += cards(wood, road, hedge, ground, have)
+    if TREES:
+        surfs += trees(wood, road, cls, have, ground, dist_edge)
     return surfs
+
+
+# ---------------------------------------------------------------- 3D trees (stock meshes, gen_t1l1_trees.load_tree)
+TREES = os.environ.get("RING_TREES", "1") == "1"
+TREE_MIX = (("commontree", 50, (1.15, 1.9)), ("oak", 30, (0.55, 0.9)), ("juniper", 20, (0.42, 0.66)))
+# (max distance from the island edge, wood spacing, row spacing, lod): full mesh near, crowns mid, cross cards far
+TREE_BANDS = ((2000.0, 300.0, 330.0, 0), (6000.0, 360.0, 400.0, 1), (16000.0, 500.0, 560.0, 2), (32000.0, 760.0, 0.0, 2))
+TREE_TINT = (0.26, 0.29, 0.30)
+
+
+def tree_lods(kind):
+    import gen_t1l1_trees as GT
+    surfs = GT.load_tree(kind)[0]
+    trunk = [s for s in surfs if s[1].endswith("_1")]
+    crown = [s for s in surfs if not s[1].endswith("_1")]
+    small = [s for s in crown if len(s[2]) <= 12] or crown[:1]
+    return (surfs, crown, small)
+
+
+def tree_shader(stock):
+    return "coop_t1l1_cs_tree_" + stock
+
+
+def trees(wood, road, cls, have, ground, dist_edge):
+    """woods: jittered fill at a spacing that grows with the distance from the island; field edges (class
+    boundaries) and hedge lines: irregular rows. Never on the island (+400 u), roads, or beyond the last band."""
+    from scipy.ndimage import binary_dilation
+    rng = np.random.default_rng(1966)
+    lods = {k: tree_lods(k) for k, _, _ in TREE_MIX}
+    clear = ~binary_dilation(have, iterations=int(400 / RES)) & ~binary_dilation(road, iterations=1)
+    edge = np.zeros_like(have)
+    edge[:, 1:] |= cls[:, 1:] != cls[:, :-1]
+    edge[1:, :] |= cls[1:, :] != cls[:-1, :]
+    edge &= ~wood & clear
+
+    def at(m, x, y):
+        c, r = int((x + E) / RES), int((E - y) / RES)
+        return 0 <= r < NR and 0 <= c < NR and bool(m[r, c])
+
+    def band(x, y):
+        d = float(sample(dist_edge, x, y, order=0))
+        for b in TREE_BANDS:
+            if d < b[0]:
+                return b
+        return None
+    spots = []
+    # woods: candidate lattice at the finest spacing, thinned per band
+    step = TREE_BANDS[0][1]
+    n = int(2 * E / step)
+    for j in range(n):
+        for i in range(n):
+            x = -E + (i + rng.random()) * step
+            y = -E + (j + rng.random()) * step
+            if not (at(wood, x, y) and at(clear, x, y)):
+                continue
+            b = band(x, y)
+            if b is None or rng.random() > (step / b[1]) ** 2:
+                continue
+            spots.append((x, y, b[3]))
+    # rows along field edges: one tree per row-spacing cell that holds edge pixels, at a random edge pixel
+    er, ec = np.nonzero(edge)
+    cells = {}
+    for r, c in zip(er, ec):
+        x, y = -E + (c + 0.5) * RES, E - (r + 0.5) * RES
+        b = band(x, y)
+        if b is None or not b[2]:
+            continue
+        key = (int((x + E) // b[2]), int((y + E) // b[2]), b[2])
+        cells.setdefault(key, []).append((x, y, b[3]))
+    for key in sorted(cells):
+        if rng.random() < 0.28:          # gaps in the rows
+            continue
+        pts = cells[key]
+        x, y, lod = pts[int(rng.integers(len(pts)))]
+        spots.append((x + rng.normal(0, 30), y + rng.normal(0, 30), lod))
+    # meshes, bucketed by 8192 u tiles so each model stays spatially compact
+    buckets = {}
+    kinds = [k for k, w, _ in TREE_MIX for _ in range(w)]
+    for x, y, lod in spots:
+        kind = kinds[int(rng.integers(len(kinds)))]
+        sc = rng.uniform(*dict((k, r) for k, _, r in TREE_MIX)[kind])
+        yaw = rng.uniform(0, 2 * math.pi)
+        z = float(sample(ground, x, y)) - 8.0
+        ca, sa = math.cos(yaw), math.sin(yaw)
+        bk = (int((x + E) // 8192), int((y + E) // 8192))
+        for sname, sh, vv, tris in lods[kind][lod]:
+            surf = buckets.setdefault(bk, {}).setdefault(sh, Surf(tree_shader(sh)))
+            base = len(surf.vl)
+            for p, uv, nrm in vv:
+                px, py, pz = p[0] * sc, p[1] * sc, p[2] * sc
+                wx, wy = x + ca * px - sa * py, y + sa * px + ca * py
+                surf.vl.append(((S * wx, S * wy, S * (z + pz)), uv))
+            for t in tris:
+                surf.t.append((base + t[0], base + t[1], base + t[2]))
+    out = [s for bk in sorted(buckets) for sh, s in sorted(buckets[bk].items())]
+    from collections import Counter
+    print("  trees:", len(spots), "lods", dict(Counter(s[2] for s in spots)), "verts", sum(len(s.vl) for s in out))
+    return out
 
 
 def resample(poly, step):
@@ -612,11 +743,17 @@ def shader_text():
     o = ["// GENERATED by docs/tools/gen_t1l1_ring.py - do not edit by hand. t1l1 drop countryside (sky-room mesh):",
          "// the map's own stock textures tiled at its world scale (512 u a repeat), x2-modulated by a soft macro shade." +
          ("  TEST-ONLY DAYLIGHT VARIANT." if DAY else ""), ""]
-    o += ["coop_t1l1_cs_grass", "{", "\t{", "\t\tmap textures/wilderness/m3l3grass_1.tga", "\t\t" + tcvec(0, 512.0),
-          "\t\t" + rgb("grass"), "\t}"] + shade + ["}"]
-    for d in PLOUGH_DIRS:
-        o += ["coop_t1l1_cs_plough%d" % d, "{", "\t{", "\t\tmap textures/TAnatural/furroughed_base.tga", "\t\t" + tcvec(d, 512.0),
-              "\t\t" + rgb("plough"), "\t}"] + shade + ["}"]
+    for k, name in enumerate(GROUND):
+        tex = "textures/wilderness/m3l3grass_1.tga" if k == 0 else "textures/TAnatural/furroughed_base.tga"
+        if GRID:
+            tex = "%s/grid.tga" % TEX_DIR
+        d = GROUND_DEG[k]
+        tc = [] if baked(k) else ["\t\t" + tcvec(d, TILE)]
+        sh = list(shade)
+        if baked(k):
+            sh.insert(3, "\t\t" + shade_from_tile(d))
+        o += ["coop_t1l1_cs_" + name, "{", "\t{", "\t\tmap " + tex] + tc + \
+             ["\t\t" + rgb("grass" if k == 0 else "plough"), "\t}"] + sh + ["}"]
     base = (0.18, 0.26, 0.16) if DAY else (0.05, 0.065, 0.05)       # the shadowed gaps between crowns
     o += ["coop_t1l1_cs_canopy", "{", "\t{", "\t\tmap $whiteimage", "\t\trgbGen constant %.3f %.3f %.3f" % base, "\t}",
           "\t{", "\t\tmap textures/TAnatural/nospritetreesundown.tga", "\t\t" + tcvec(17, 300.0), "\t\tblendFunc blend",
@@ -629,6 +766,11 @@ def shader_text():
               "\t\t" + rgb(k), "\t}", "}"]
     o += ["coop_t1l1_cs_hedgetop", "{", "\tcull none", "\t{", "\t\tmap textures/TAnatural/ta_hedgerow.tga",
           "\t\ttcMod transform 1 0 0 0.45 0 0.55", "\t\t" + rgb("hedge"), "\t}", "}"]
+    if TREES:
+        import gen_t1l1_trees as GT
+        tint = "rgbGen constant %.3f %.3f %.3f" % ((1.0, 1.0, 1.0) if DAY else TREE_TINT)
+        for st in sorted({s[1] for k, _, _ in TREE_MIX for s in GT.load_tree(k)[0]}):
+            o += [tree_shader(st)] + GT.variant(GT.stock_shader_block(st), tint, False).splitlines()
     o += ["coop_t1l1_cs_road", "{", "\tcull none", "\tpolygonOffset", "\t{", "\t\tmap textures/wilderness/m3l3grass_bocroad_new.tga",
           "\t\t" + rgb("road"), "\t}", "}"]
     return ("\r\n".join(o) + "\r\n").encode("ascii")
@@ -677,6 +819,20 @@ def main(argv):
     b = io.BytesIO()
     Image.fromarray((shade * 255).astype(np.uint8)).convert("RGB").resize((2048, 2048), Image.BILINEAR).save(b, "JPEG", quality=92)
     members.append(("%s/shade.jpg" % TEX_DIR, b.getvalue()))
+    if GRID:
+        # red ramps along s, green along t, dark lines every 1/8 repeat, white tile border: contour-following
+        # coordinates show as lines that bend with the hills, true planar ones as a straight square lattice
+        g = np.zeros((256, 256, 3), np.uint8)
+        g[..., 0] = np.arange(256)[None, :]
+        g[..., 1] = np.arange(256)[:, None]
+        g[..., 2] = 60
+        g[::32, :] = 20
+        g[:, ::32] = 20
+        g[:3, :] = 255
+        g[:, :3] = 255
+        gb = io.BytesIO()
+        Image.fromarray(g).save(gb, "TGA")
+        members.append(("%s/grid.tga" % TEX_DIR, gb.getvalue()))
     members.append((SHADER, shader_text()))
     tmp = out_pak + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as zf:
