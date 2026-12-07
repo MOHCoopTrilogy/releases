@@ -65,6 +65,7 @@ CARD_R = 34000.0                    # cards / roads only this far from the islan
 LEAF_MIN = 1024.0                   # finest chunk (16 cells of 64 u)
 LEAF_MAX = 65536.0
 CELLS = 8
+TREELINE = os.environ.get("RING_TREELINE", "0") == "1"   # treeline_cntr card walls: off - read as billboards from the air
 SKIRT = os.environ.get("RING_SKIRT", "0") == "1"   # LOD-crack skirts: off - from the air they draw as a bright lattice (round 3 test)
 LOD_K = float(os.environ.get("RING_LOD_K", "0.35"))   # subdivide while the terrain edge is nearer than LOD_K x size
 CX, CY = -2080.0, 640.0             # island centre
@@ -388,7 +389,7 @@ class Surf:
         ids = [s.vid(p, u) for p, u in zip(pts, uvs)]
         for k in range(1, len(ids) - 1):
             if len({ids[0], ids[k], ids[k + 1]}) == 3:
-                s.t.append((ids[0], ids[k], ids[k + 1]))
+                s.t.append((ids[0], ids[k + 1], ids[k]))     # clockwise from above = front-facing (round-2 winding)
 
 
 def shade_uv(x, y):
@@ -545,7 +546,7 @@ def cards(wood, road, hedge, ground, have):
     tl, hg, hgtop, rd = (Surf("coop_t1l1_cs_treeline"), Surf("coop_t1l1_cs_hedge"), Surf("coop_t1l1_cs_hedgetop"),
                          Surf("coop_t1l1_cs_road"))
     gen = contourpy.contour_generator(z=gaussian_filter(wood.astype(np.float32), 1.0))
-    for ln in gen.lines(0.5):
+    for ln in (gen.lines(0.5) if TREELINE else ()):
         pts = [(-E + (c + 0.5) * RES, E - (r + 0.5) * RES) for c, r in ln]
         pts = [p for p in resample(rdp(pts, 90.0), 376.0)]
         run = []
@@ -628,7 +629,7 @@ def shader_text():
               "\t\t" + rgb(k), "\t}", "}"]
     o += ["coop_t1l1_cs_hedgetop", "{", "\tcull none", "\t{", "\t\tmap textures/TAnatural/ta_hedgerow.tga",
           "\t\ttcMod transform 1 0 0 0.45 0 0.55", "\t\t" + rgb("hedge"), "\t}", "}"]
-    o += ["coop_t1l1_cs_road", "{", "\tpolygonOffset", "\t{", "\t\tmap textures/wilderness/m3l3grass_bocroad_new.tga",
+    o += ["coop_t1l1_cs_road", "{", "\tcull none", "\tpolygonOffset", "\t{", "\t\tmap textures/wilderness/m3l3grass_bocroad_new.tga",
           "\t\t" + rgb("road"), "\t}", "}"]
     return ("\r\n".join(o) + "\r\n").encode("ascii")
 
