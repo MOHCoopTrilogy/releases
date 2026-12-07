@@ -19,7 +19,8 @@ WHAT. A mod copy of maps/t1l1_sml.bsp (the file the coop t1l1 loads; byte-identi
     silhouette (slim -> juniper fitted to the height; broader -> commontree, height-fitted but never wider than the
     card crown x1.1 - a broad oak overgrew yards and vehicles in the first ground test), yaw from the spot, lit with the nearest original commontree's baked
     colours. Static models are render-only (no collision, no entity, no AI/sight effect).
-Only lumps 3 (surface shader numbers), 24 (static model colours) and 25 (static model defs) change.
+Only lumps 2 (terrain lightmap texels past the hull, fill_terrain_lightmaps), 3 (surface shader numbers), 24 (static
+model colours) and 25 (static model defs) change.
 
 The same z-up meshes are exported (load_tree) for gen_t1l1_ring.py's countryside trees.
 
@@ -331,6 +332,62 @@ def pick(x, y, h, w):
     return kind, max(0.4, sc) * var, float((hh >> 16) % 360)
 
 
+TERRAIN_LM_FILL = os.environ.get("TREES_TERRAIN_LM", "1") == "1"
+
+
+def fill_terrain_lightmaps(b):
+    """lump 2 (lightmaps): the terrain past the skyportal hull keeps lightmap texels from the nearest lit hull texel.
+    WHY: the terrain runs on 0-512 u past the hull walls (103 patches straddle the walls, 16 lie wholly outside) and the
+    light compiler left those texels black (82 % < 8/255, hull mean 36). From the ground the walls hide it; from the
+    parachute (terrain is drawn through the whole fall) it drew as black bands / wedges along every map edge, in front
+    of the 3D countryside that continues at the same heights (gen_t1l1_ring.py). Fill: every terrain texel that lies
+    outside the hull or within 2 hull cells of a wall, AND is darker than 0.6 x the nearest lit hull texel, takes that
+    texel's colour (32 u world raster, nearest by distance transform). Render-only: collision, heights and every texel
+    deeper inside the hull are untouched."""
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt, binary_erosion
+    import gen_t1l1_ring as R
+    L = lumps_of(b)
+    hull = R.hull_mask()
+    core = binary_erosion(hull, iterations=2)
+    lmo = L[2][0]
+    tro, trl = L[22]
+    lm = bytearray(b[lmo:lmo + L[2][1]])
+    G, X0, Y0, N = 32.0, -9000.0, -9000.0, 640       # raster over the terrain (x/y -8.2k..10.2k)
+    acc = np.zeros((N, N, 3)), np.zeros((N, N))
+    tex = []
+    for i in range(trl // 388):
+        o = tro + i * 388
+        _f, sc, s, t = struct.unpack_from("<4B", b, o)
+        x, y = struct.unpack_from("<2b", b, o + 36)
+        page = struct.unpack_from("<H", b, o + 42)[0]
+        n, step = sc * 8 + 1, 64.0 / sc
+        for j in range(n):
+            for k in range(n):
+                wx, wy = x * 64 + k * step, y * 64 + j * step
+                p = page * 128 * 128 * 3 + ((t + j) * 128 + (s + k)) * 3
+                hi, hj = int((R.E - wy) // R.RES), int((wx + R.E) // R.RES)
+                gi, gj = int((wy - Y0) // G), int((wx - X0) // G)
+                tex.append((p, gi, gj, bool(core[hi, hj])))
+                if core[hi, hj]:
+                    acc[0][gi, gj] += lm[p:p + 3]
+                    acc[1][gi, gj] += 1
+    have = acc[1] > 0
+    mean = np.zeros((N, N, 3))
+    mean[have] = acc[0][have] / acc[1][have][:, None]
+    _d, (ii, jj) = distance_transform_edt(~have, return_indices=True)
+    nfill = 0
+    for p, gi, gj, src in tex:
+        if src:
+            continue
+        ref = mean[ii[gi, gj], jj[gi, gj]]
+        if sum(lm[p:p + 3]) < 0.6 * ref.sum():
+            lm[p:p + 3] = bytes(int(round(v)) for v in ref)
+            nfill += 1
+    print("terrain lightmap: %d texels past / at the hull filled from the nearest lit hull texel (of %d)" % (nfill, len(tex)))
+    return bytes(lm)
+
+
 def patch_bsp(b):
     sh_l = lumps_of(b)[0]
     shaders = []
@@ -386,7 +443,10 @@ def patch_bsp(b):
                                 0.0, yaw, 0.0, sc, len(new_col), nv)
         new_col += c
         added[kind] = added.get(kind, 0) + 1
-    out = write_bsp(b, {3: bytes(surf), 24: bytes(new_col), 25: bytes(new_defs)})
+    repl = {3: bytes(surf), 24: bytes(new_col), 25: bytes(new_defs)}
+    if TERRAIN_LM_FILL:
+        repl[2] = fill_terrain_lightmaps(b)
+    out = write_bsp(b, repl)
     print("card faces hidden %d (shaders %s), commontree statics swapped %d, card trees -> 3D %d %s" % (
         len(face_ix), card_ix, n_swapped, len(spots), added))
     return out, spots

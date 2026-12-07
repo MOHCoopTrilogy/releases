@@ -347,16 +347,70 @@ def to_world(line):
     return [(-E + (c + 0.5) * RES, E - (r + 0.5) * RES) for (r, c) in line]
 
 
+SEAM = os.environ.get("RING_SEAM", "1") == "1"     # round 9: hide the hull's square outline (belt + patches)
+SEAM_OFF = float(os.environ.get("RING_SEAM_OFF", "128"))    # class clearance from the hull with SEAM
+SEAM_W = float(os.environ.get("RING_SEAM_W", "1100"))       # mean wood-belt depth past the hull
+SEAM_ZONE = 5000.0                                          # field patches this far out
+
+
+def seam_dist(have):
+    from scipy.ndimage import distance_transform_edt
+    return distance_transform_edt(~have) * RES
+
+
+def seam_belt(have):
+    """a wood belt hugging the hull: depth wanders 0.3..2.2 x SEAM_W along the edge (two noise scales) with ~20%
+    gaps where fields run to the edge, so the outline is lost in woods and never a constant-width frame"""
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(1909)
+    d = seam_dist(have)
+    n1 = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 5)
+    n2 = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 14)
+    n1 /= max(1e-6, n1.std())
+    n2 /= max(1e-6, n2.std())
+    w = SEAM_W * np.clip(1.0 + 0.35 * n1 + 0.45 * n2, 0.3, 2.2)
+    gap = n2 < -0.85
+    return (d > 0) & (d <= w) & ~gap
+
+
+def seam_patches(have):
+    """class map (1..4 plough, 0 none) of Voronoi field cells 1400..2800 u across within SEAM_ZONE of the hull;
+    a third of the cells stay grass"""
+    from scipy.spatial import cKDTree
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(1918)
+    d = seam_dist(have)
+    xs, ys = cell_xy()
+    zone = (d > 0) & (d < SEAM_ZONE)
+    pts = []
+    step = 2000.0
+    for j in range(int(2 * E / step)):
+        for i in range(int(2 * E / step)):
+            pts.append((-E + (i + rng.random()) * step, -E + (j + rng.random()) * step))
+    pts = np.array(pts)
+    kind = rng.choice([0, 1, 2, 3, 4], size=len(pts), p=[0.34, 0.165, 0.165, 0.165, 0.165])
+    # a little warp so cell borders are not ruler-straight
+    wx = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 6) * 2500
+    wy = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 6) * 2500
+    _, idx = cKDTree(pts).query(np.dstack([xs + wx, ys + wy]).reshape(-1, 2))
+    out = kind[idx].reshape(NR, NR).astype(np.int8)
+    return np.where(zone, out, 0)
+
+
 def classify(tz, paint, out):
     from scipy.ndimage import (distance_transform_edt, gaussian_filter, binary_opening, binary_dilation,
                                grey_opening, grey_closing, label, binary_closing)
     have = ~np.isnan(tz)
     lum = gaussian_filter(paint.mean(axis=2), 0.7)
-    off = ~binary_dilation(have, iterations=int(700 / RES))         # keep everything clear of the island
+    # clearance from the island: round 6 kept 700 u of bare grass round the hull - from the air that strip drew the
+    # map's square outline. SEAM (round 9): painting classes run to the hull, and a noisy wood belt sits on it
+    off = ~binary_dilation(have, iterations=max(1, int((SEAM_OFF if SEAM else 700) / RES)))
     # woods: the painting's dark masses (as round 2)
     thr = np.percentile(lum[~have], 32)
     wood = binary_opening(lum < thr, iterations=2) & off
     wood = binary_closing(wood, iterations=1) & off
+    if SEAM:
+        wood |= seam_belt(have) & off
     # thin light lines = roads, thin dark lines = hedges
     top = lum - grey_opening(lum, size=(5, 5))
     bot = grey_closing(lum, size=(5, 5)) - lum
@@ -392,6 +446,12 @@ def classify(tz, paint, out):
     g = 0.5 * np.degrees(np.arctan2(gaussian_filter(b, 6.0), gaussian_filter(a, 6.0)))
     fur = (g + 90.0) % 180.0
     cls = np.where(pl, 1 + (np.round(fur / 45.0).astype(int) % 4), 0).astype(np.int8)
+    if SEAM:
+        # irregular field patches over the seam zone: random-direction ploughs in Voronoi cells (field-sized), so
+        # field boundaries - and the tree rows trees() plants along them - run across the edge, not along it
+        sp = seam_patches(have)
+        free = off & ~wood & ~binary_dilation(road, iterations=1) & (cls == 0) & (sp > 0)
+        cls = np.where(free, sp, cls).astype(np.int8)
        # furrow glints inside a ploughed field are not roads
     return wood, road, hedge, cls, have, lum
 
@@ -606,7 +666,7 @@ def trees(wood, road, cls, have, ground, dist_edge):
     from scipy.ndimage import binary_dilation
     rng = np.random.default_rng(1966)
     lods = {k: tree_lods(k) for k, _, _ in TREE_MIX}
-    clear = ~binary_dilation(have, iterations=int(400 / RES)) & ~binary_dilation(road, iterations=1)
+    clear = ~binary_dilation(have, iterations=int((320 if SEAM else 400) / RES)) & ~binary_dilation(road, iterations=1)
     edge = np.zeros_like(have)
     edge[:, 1:] |= cls[:, 1:] != cls[:, :-1]
     edge[1:, :] |= cls[1:, :] != cls[:-1, :]
@@ -766,6 +826,24 @@ def split(surfs):
             cur.t.append(tuple(cur.vid(*s.vl[i]) for i in t))
         if cur.t:
             out.append(cur)
+    return merge(out)
+
+
+def merge(surfs):
+    """pack small same-shader surfaces (one per quadtree leaf / tree tile: ~80 verts each) into shared ones under the
+    TIKI caps, in build order (= spatial order), so the 34 fixed models have room and the draw count drops (round 9)"""
+    out, cur = [], {}
+    for s in surfs:
+        m = cur.get(s.shader)
+        if m is not None and (len(m.vl) + len(s.vl) > 996 or len(m.t) + len(s.t) > 2000):
+            out.append(m)
+            m = None
+        if m is None:
+            m = cur[s.shader] = Surf(s.shader)
+        base = len(m.vl)
+        m.vl += s.vl
+        m.t += [(a + base, b + base, c + base) for a, b, c in s.t]
+    out += [m for m in cur.values() if m.t]
     return out
 
 
@@ -851,10 +929,12 @@ def main(argv):
     members = []
     # ALWAYS RING_MODELS models (maps/t1l1.scr spawns coop_t1l1_ring1..RING_MODELS): the surfaces are spread over them
     nmod = RING_MODELS
+    from collections import Counter as _C
+    print("  surfaces by shader:", sorted(_C(x.shader.replace("coop_t1l1_cs_", "") for x in surfs).items()))
     per = -(-len(surfs) // nmod)
     assert per <= 32, "%d surfaces need more than %d models: raise RING_MODELS here AND the loop in maps/t1l1.scr" % (len(surfs), nmod)
     for k in range(1, nmod + 1):
-        part = surfs[(k - 1) * per:k * per]
+        part = surfs[(k - 1) * len(surfs) // nmod:k * len(surfs) // nmod]      # balanced: every model non-empty
         assert part, "model %d empty" % k
         named = []
         for i, s in enumerate(part):
