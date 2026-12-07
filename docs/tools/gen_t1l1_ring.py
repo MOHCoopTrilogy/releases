@@ -1,30 +1,39 @@
 #!/usr/bin/env python3
-"""gen_t1l1_ring.py - real 3D countryside under the Spearhead night drop (t1l1 parachute fall).
+"""gen_t1l1_ring.py - real 3D countryside under the Spearhead night drop (t1l1 parachute fall), round 3.
 
 WHY. During the fall the only real geometry is the playable "island" (terrain + brush trees, x -7808..3648,
-y -6784..8064, ground z -7196..-6528). Everything around it is the 3D-skybox miniature groundPortal_1_1.tik: one flat
-painted plane at world z -6983, drawn through the portal sky. From drop height the island reads as a lit diorama with
-stepped 512 u terrain-patch edges (and a ~140 u cliff) sitting on a flat dark picture.
+y -6784..8064). Everything around it was the 3D-skybox miniature groundPortal_1_1.tik: one flat painted plane. Round 2
+draped the HD painting over a heightfield; scaled to world size the painting is a blurry stretched picture.
 
-WHAT. A heightfield countryside (rolling ground, wood masses taken from the painting's own dark woods, hill-shaded),
-continuous with the island's terrain edge, textured with the HD painting (gen_groundportal_hd.py tiles) so the layout is
-the original one. It lives IN THE SKY ROOM, as two script_models at the sky origin (7376 7376 7100), built in sky units:
-the portal sky draws a sky-room point S = skyorigin + skybox_speed * W exactly where the world point W would be
-(cg_view.c sky origin = skyorigin + speed * vieworg), so a mesh built at speed * W IS real 3D geometry at W for every
-eye position - perspective and parallax are exact. Being sky content it is drawn behind every world surface: it can never
-cover the island, never collides, never blocks AI or sight lines, and the server sends it only through the sky origin's
-PVS (sv_snapshot.c portalsky -> RF_SKYENTITY); after t1l1_barn_crash.scr swaps to $second_sky_origin it is not drawn.
-The retail plane stays as the fallback (every ring vertex is above it, so it is hidden by depth while the ring exists).
+WHAT (round 3). The countryside is built like the real map: each field class is its own surface set wearing the SAME
+stock textures the map's terrain uses, tiled at the map's own world scale (one repeat per 512 u, as the terrain patches'
+texcoords) - so the HD packs that replace those paths apply automatically:
+  grass   textures/wilderness/m3l3grass_1          (the island's 410 grass patches)
+  plough  textures/TAnatural/furroughed_base       (4 furrow directions, from the painting's stripe orientation)
+  woods   raised canopy, textures/TAnatural/nospritetreesundown crowns (the island's own tree-top sprite), 2 layers
+  roads   strips of textures/wilderness/m3l3grass_bocroad_new along the painting's light lines
+  hedges  ta_hedgerow cards (+ a top strip so they read from above) along the painting's thin dark lines
+  wood edges  treeline_cntr cards (the island's own boundary wall texture, 1152 u tall)
+The painting is used only to CLASSIFY (dark mass = woods, thin light line = road, thin dark line = hedge, oriented stripe
+energy = plough) and for a soft macro shade (per-field tone + moonlit hill shade, x2 modulate, 1.0 near the island so
+the join carries no colour step). A skirt runs to +-HALF and fades into the sky-room fog.
 
-GRID. One 241 x 241 vertex grid in a warped (u, v) space: ~300 u cells over the island, ~2400 u at the far edge
-(+-63840 = the retail plane's extent). 64 chunk surfaces of 31 x 31 verts (TIKI caps: 1000 verts / 2000 tris per
-surface, 32 surfaces per model) -> two models. The texture is baked in the same warped space (2 x 2 quadrants of
-2048 px), so texel density follows the grid: dense near, coarse far.
+SKY ROOM. Two-plus script_models at $first_sky_origin built in sky units: the portal sky draws S = skyorigin +
+skybox_speed * W exactly where world point W is, so the mesh IS real 3D geometry at world scale for every eye position.
+Sky content is drawn behind every world surface: never covers the island, never collides, no AI / sight-line effect.
 
-  python docs/tools/gen_t1l1_ring.py build [out.pk3]      (needs numpy, scipy, Pillow; reads the retail t1l1.bsp and
-                                                           the HD tiles in the groundportal pak, both read-only)
+MESH. Quadtree of 16 x 16-cell chunks: 64 u cells (= the terrain's own vertex spacing, grid-aligned, so the vertices
+along the island edge carry the terrain's exact heights) within ~1 chunk of the terrain edge, doubling outward to
+4096 u cells. Chunks wholly inside the terrain are skipped (hidden by the island). Class boundaries are cut exactly
+through each triangle (linear class weights -> convex pieces), so fields have clean edges, not cell stairs. Every chunk
+carries a short skirt against LOD cracks. TIKI caps: 1000 verts / 2000 tris a surface, 32 surfaces a model.
+
+  python docs/tools/gen_t1l1_ring.py build <out.pk3>     (numpy, scipy, Pillow, contourpy; reads the retail t1l1.bsp and
+                                                          the HD painting tiles in the groundportal pak, both read-only)
+  env: RING_PREVIEW=<dir> writes class / shade previews; RING_DAY=1 builds the TEST-ONLY daylight shader variant
 """
 import io
+import math
 import os
 import struct
 import sys
@@ -41,39 +50,55 @@ import gen_coop_sea as SEA  # noqa: E402  (SKD v5 / SKC v13 writers, the shipped
 import bsptrace  # noqa: E402
 
 S = 0.01203                         # $world skybox_speed (maps/t1l1.scr)
-SKYORG = (7376.0, 7376.0, 7100.0)   # $first_sky_origin
-HALF = 63840.0                      # the retail plane: 1536 sky u / 0.01203 / 2
-PLANE_Z = -6983.0                   # world z of the retail plane (7016 - 7100) / S
-FLOOR_Z = PLANE_Z + 50.0            # every ring vertex stays this high: the plane is hidden by depth, never z-fights
-CX, CY = -2000.0, 640.0             # warp centre = the island's middle
-N = 240                             # grid cells per axis (8 chunks x 30)
-CHUNK = 30
-A_LIN = 0.42                        # warp: linear share (near cell ~ A_LIN * side / (N/2))
-TEX = 2048                          # per quadrant
-RES = 128.0                         # world raster for heights / woods / shading
+E = 65536.0                         # quadtree root half size (world u)
+HALF = 63840.0                      # the retail plane / painting extent
+PLANE_Z = -6983.0                   # world z of the retail plane
+FLOOR_Z = PLANE_Z + 50.0
+RES = 128.0                         # classification / height raster
+NR = int(2 * E / RES)               # 1024
 BASE_Z = -6880.0
-WOOD_H = 620.0
-GAIN = 4
+WOOD_H = 900.0                      # canopy top above ground
+TREELINE_H = 1152.0                 # treeline_center cards on the island are 944..1152 tall
+HEDGE_H = 248.0                     # ta_hedgerow cards on the island: 232..316, median 248
+ROAD_W = 384.0
+CARD_R = 34000.0                    # cards / roads only this far from the island centre (beyond: fogged out)
+LEAF_MIN = 1024.0                   # finest chunk (16 cells of 64 u)
+LEAF_MAX = 65536.0
+CELLS = 8
+LOD_K = float(os.environ.get("RING_LOD_K", "0.35"))   # subdivide while the terrain edge is nearer than LOD_K x size
+CX, CY = -2080.0, 640.0             # island centre
 GP_PAK = os.environ.get("GP_PAK", r"H:\hzm_work\sh_drop\zzzzzzzzzz_coop_groundportal.pk3")
-PAK_NAME = "zzzzzzzzzz_coop_t1l1ring.pk3"
 STAMP = (2026, 12, 7, 0, 0, 0)
 MODEL_DIR = "models/static/coop_t1l1_ring"
 TEX_DIR = "textures/coop_t1l1_ring"
 SHADER = "scripts/zz_coop_t1l1_ring.shader"
+DAY = os.environ.get("RING_DAY") == "1"
+
+# night tint (rgbGen constant) per class, calibrated against the island's lightmapped terrain at its edge
+TINT = {"grass": (0.30, 0.31, 0.36), "plough": (0.30, 0.30, 0.34), "canopy": (0.26, 0.28, 0.32),
+        "road": (0.30, 0.30, 0.34), "hedge": (0.26, 0.28, 0.32), "treeline": (0.26, 0.28, 0.32)}
+for _k, _v in list(TINT.items()):
+    _f = os.environ.get("RING_TINT_" + _k.upper())
+    if _f:
+        TINT[_k] = tuple(float(t) for t in _f.split(","))
+PLOUGH_DIRS = (0, 45, 90, 135)      # furrow direction (degrees from +x)
+GROUND = ["grass"] + ["plough%d" % d for d in PLOUGH_DIRS]
 
 
-# ---------------------------------------------------------------- warp
-def warp(u, c, lo, hi):
-    """u in [-1, 1] -> world: monotone, dense at the centre c, exact ends lo / hi."""
-    h = A_LIN * u + (1 - A_LIN) * u ** 5
-    return np.where(u < 0, c + h * (c - lo), c + h * (hi - c))
+# ---------------------------------------------------------------- raster helpers
+def cell_xy():
+    xs = -E + (np.arange(NR) + 0.5) * RES
+    ys = E - (np.arange(NR) + 0.5) * RES
+    return np.meshgrid(xs, ys)
 
 
-def grid_xy(n):
-    u = np.linspace(-1, 1, n)
-    xs = warp(u, CX, -HALF, HALF)
-    ys = warp(u, CY, -HALF, HALF)
-    return xs, ys
+def sample(r, x, y, order=1):
+    from scipy.ndimage import map_coordinates
+    x = np.asarray(x, float)
+    y = np.asarray(y, float)
+    col = ((x + E) / RES - 0.5).ravel()
+    row = ((E - y) / RES - 0.5).ravel()
+    return map_coordinates(r, [row, col], order=order, mode="nearest").reshape(x.shape)
 
 
 # ---------------------------------------------------------------- inputs
@@ -96,27 +121,32 @@ def terrain():
     return P
 
 
-def raster_terrain(P):
-    """world raster (RES) over +-HALF: terrain z where a patch covers the cell, nan elsewhere. Row 0 = +y."""
-    n = int(2 * HALF / RES)
-    z = np.full((n, n), np.nan, np.float32)
+def terrain_vertex_dict(P):
+    """exact terrain heights at the 64 u vertex lattice: {(ix, iy): z} with ix = (x + E) / 64"""
+    d = {}
     for (px, py, h) in P:
-        for j in range(4):                  # 512 u patch = 4 raster cells of 128
+        for j in range(9):
+            for i in range(9):
+                d[(int((px + E) // 64) + i, int((py + E) // 64) + j)] = float(h[j, i])
+    return d
+
+
+def raster_terrain(P):
+    z = np.full((NR, NR), np.nan, np.float32)
+    for (px, py, h) in P:
+        for j in range(4):
             for i in range(4):
                 gx, gy = px + (i + 0.5) * RES, py + (j + 0.5) * RES
                 fx, fy = (gx - px) / 64.0, (gy - py) / 64.0
                 ix, iy = min(int(fx), 7), min(int(fy), 7)
                 tx, ty = fx - ix, fy - iy
-                # heightmap index [y][x] (row = y)
                 v = (h[iy, ix] * (1 - tx) * (1 - ty) + h[iy, ix + 1] * tx * (1 - ty) +
                      h[iy + 1, ix] * (1 - tx) * ty + h[iy + 1, ix + 1] * tx * ty)
-                c, r = int((gx + HALF) // RES), int((HALF - gy) // RES)
-                z[r, c] = v
+                z[int((E - gy) // RES), int((gx + E) // RES)] = v
     return z
 
 
 def painting():
-    """HD painting (gain 4) as two mosaics: centre (+-21280) and outer (+-63840)."""
     z = zipfile.ZipFile(GP_PAK)
 
     def tile(n):
@@ -131,171 +161,520 @@ def painting():
     return np.asarray(cen), np.asarray(out.resize((3072, 3072), Image.LANCZOS))
 
 
-def sample_painting(cen, out, x, y):
+def painting_raster(cen, out):
+    """painting colour on the RES raster (outer mosaic everywhere; the centre mosaic inside +-21280)"""
     from scipy.ndimage import map_coordinates
-    res = np.zeros(x.shape + (3,), np.float32)
-    inc = (np.abs(x) < 21280) & (np.abs(y) < 21280)
+    gx, gy = cell_xy()
+    res = np.zeros((NR, NR, 3), np.float32)
+    inc = (np.abs(gx) < 21280) & (np.abs(gy) < 21280)
     for img, half, m in ((out, HALF, ~inc), (cen, 21280.0, inc)):
-        if not m.any():
-            continue
         n = img.shape[0]
-        col = (x[m] + half) / (2 * half) * n - 0.5
-        row = (half - y[m]) / (2 * half) * n - 0.5
+        col = (gx[m] + half) / (2 * half) * n - 0.5
+        row = (half - gy[m]) / (2 * half) * n - 0.5
         for c in range(3):
             res[m, c] = map_coordinates(img[:, :, c].astype(np.float32), [row, col], order=1, mode="nearest")
     return res
 
 
-# ---------------------------------------------------------------- heights
-def heights(tz, cen, out):
-    from scipy.ndimage import distance_transform_edt, gaussian_filter, binary_opening, binary_dilation
-    n = tz.shape[0]
-    xs = -HALF + (np.arange(n) + 0.5) * RES
-    ys = HALF - (np.arange(n) + 0.5) * RES
-    gx, gy = np.meshgrid(xs, ys)
+# ---------------------------------------------------------------- classification
+def stripes(out):
+    """oriented stripe energy on the outer mosaic (41.6 u/px): band-pass + structure tensor -> score, gradient angle"""
+    from scipy.ndimage import gaussian_filter, sobel, zoom
+    lum = out.astype(np.float32).mean(axis=2)
+    bp = gaussian_filter(lum, 0.8) - gaussian_filter(lum, 3.0)
+    gx, gy = sobel(bp, 1), sobel(bp, 0)
+    jxx, jyy, jxy = (gaussian_filter(a, 9.0) for a in (gx * gx, gy * gy, gx * gy))
+    tr = jxx + jyy + 1e-6
+    coh = np.sqrt((jxx - jyy) ** 2 + 4 * jxy ** 2) / tr
+    energy = gaussian_filter(bp * bp, 5.0) / (gaussian_filter(lum, 5.0) ** 2 + 25.0)
+    # to the RES raster (the mosaic spans +-HALF, the raster +-E)
+    f = NR * HALF / E / out.shape[0]
+    pad = int(round((NR - out.shape[0] * f) / 2))
+
+    def rs(a):
+        r = zoom(a, f, order=1)
+        o = np.full((NR, NR), float(np.median(a)), np.float32)
+        n = min(r.shape[0], NR - pad)
+        o[pad:pad + n, pad:pad + n] = r[:n, :n]
+        return o
+    # image axes: col = +x, row = -y -> world gradient (gx, -gy)
+    return rs(coh), rs(jxx - jyy), rs(-2 * jxy)
+
+
+def thin(m):
+    """Zhang-Suen skeleton"""
+    m = m.astype(np.uint8).copy()
+    while True:
+        changed = False
+        for step in (0, 1):
+            P = np.pad(m, 1)
+            p2, p3, p4, p5 = P[:-2, 1:-1], P[:-2, 2:], P[1:-1, 2:], P[2:, 2:]
+            p6, p7, p8, p9 = P[2:, 1:-1], P[2:, :-2], P[1:-1, :-2], P[:-2, :-2]
+            Bn = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9
+            seq = [p2, p3, p4, p5, p6, p7, p8, p9, p2]
+            A = sum(((seq[i] == 0) & (seq[i + 1] == 1)).astype(np.uint8) for i in range(8))
+            if step == 0:
+                c = (p2 * p4 * p6 == 0) & (p4 * p6 * p8 == 0)
+            else:
+                c = (p2 * p4 * p8 == 0) & (p2 * p6 * p8 == 0)
+            d = (m == 1) & (Bn >= 2) & (Bn <= 6) & (A == 1) & c
+            if d.any():
+                m[d] = 0
+                changed = True
+        if not changed:
+            return m.astype(bool)
+
+
+def trace(sk):
+    """skeleton pixels -> polylines of (row, col)"""
+    pts = set(zip(*np.nonzero(sk)))
+    nb = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+
+    def nbrs(p):
+        return [(p[0] + a, p[1] + b) for a, b in nb if (p[0] + a, p[1] + b) in pts]
+    deg = {p: len(nbrs(p)) for p in pts}
+    used = set()
+    lines = []
+    starts = [p for p in pts if deg[p] != 2] + [p for p in pts if deg[p] == 2]
+    for s in starts:
+        for n0 in nbrs(s):
+            e = (min(s, n0), max(s, n0))
+            if e in used:
+                continue
+            line = [s, n0]
+            used.add(e)
+            cur, prev = n0, s
+            while deg[cur] == 2:
+                nx = [q for q in nbrs(cur) if q != prev and (min(cur, q), max(cur, q)) not in used]
+                if not nx:
+                    break
+                prev, cur = cur, nx[0]
+                used.add((min(prev, cur), max(prev, cur)))
+                line.append(cur)
+            lines.append(line)
+    return lines
+
+
+def rdp(pts, eps):
+    if len(pts) < 3:
+        return pts
+    a, b = np.array(pts[0], float), np.array(pts[-1], float)
+    ab = b - a
+    L = np.hypot(*ab)
+    P = np.array(pts, float)
+    if L < 1e-9:
+        d = np.hypot(*(P - a).T)
+    else:
+        d = np.abs(ab[0] * (P[:, 1] - a[1]) - ab[1] * (P[:, 0] - a[0])) / L
+    i = int(np.argmax(d))
+    if d[i] > eps:
+        return rdp(pts[:i + 1], eps)[:-1] + rdp(pts[i:], eps)
+    return [pts[0], pts[-1]]
+
+
+def to_world(line):
+    return [(-E + (c + 0.5) * RES, E - (r + 0.5) * RES) for (r, c) in line]
+
+
+def classify(tz, paint, out):
+    from scipy.ndimage import (distance_transform_edt, gaussian_filter, binary_opening, binary_dilation,
+                               grey_opening, grey_closing, label, binary_closing)
     have = ~np.isnan(tz)
-    # island edge carried outward: nearest terrain z, blended to the rolling base over ~3000 u
+    lum = gaussian_filter(paint.mean(axis=2), 0.7)
+    off = ~binary_dilation(have, iterations=int(700 / RES))         # keep everything clear of the island
+    # woods: the painting's dark masses (as round 2)
+    thr = np.percentile(lum[~have], 32)
+    wood = binary_opening(lum < thr, iterations=2) & off
+    wood = binary_closing(wood, iterations=1) & off
+    # thin light lines = roads, thin dark lines = hedges
+    top = lum - grey_opening(lum, size=(5, 5))
+    bot = grey_closing(lum, size=(5, 5)) - lum
+    score, a, b = stripes(out)
+    # a striped (ploughed) field's own furrows answer both top-hats: no lines inside the stripe zones, and a line
+    # must be a long connected run (furrow dashes are short)
+    ss = gaussian_filter(score, 3.0)
+    calm = ss < np.percentile(ss[off], 60)
+
+    def long_runs(m, n):
+        lab, k = label(m, structure=np.ones((3, 3)))
+        if not k:
+            return m
+        sz = np.bincount(lab.ravel())
+        keepl = sz >= n
+        keepl[0] = False
+        return keepl[lab]
+    road = long_runs((top > np.percentile(top[off], 95.5)) & (lum > np.percentile(lum[off], 85)) & off & ~wood, 16)
+    hedge = long_runs((bot > np.percentile(bot[off], 95)) & off & ~binary_dilation(wood, iterations=2) & ~road & calm, 30)
+    # plough, per cell: oriented stripes (structure-tensor coherence, smoothed to field scale), cleaned to field-sized
+    # regions; furrow direction from the smoothed tensor (gradient angle + 90)
+    coh = gaussian_filter(score, 4.0)
+    cut = float(os.environ.get("RING_PLOUGH_COH", "0.34"))
+    print("  coherence pct 25/50/75/90 (fields):", np.percentile(coh[off & ~wood], [25, 50, 75, 90]).round(3))
+    road = long_runs(road, 24)
+    pl = binary_closing(binary_opening(coh > cut, iterations=3), iterations=2) & off & ~wood & ~binary_dilation(road, iterations=1)
+    lab, k = label(pl)
+    if k:
+        sz = np.bincount(lab.ravel())
+        okl = sz >= 300
+        okl[0] = False
+        pl = okl[lab]
+    g = 0.5 * np.degrees(np.arctan2(gaussian_filter(b, 6.0), gaussian_filter(a, 6.0)))
+    fur = (g + 90.0) % 180.0
+    cls = np.where(pl, 1 + (np.round(fur / 45.0).astype(int) % 4), 0).astype(np.int8)
+       # furrow glints inside a ploughed field are not roads
+    return wood, road, hedge, cls, have, lum
+
+
+# ---------------------------------------------------------------- heights + shade
+def heights(tz, wood):
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+    have = ~np.isnan(tz)
     d, (ii, jj) = distance_transform_edt(~have, return_indices=True)
     near = tz[ii, jj]
     rng = np.random.default_rng(1944)
-    roll = gaussian_filter(rng.standard_normal((n, n)).astype(np.float32), 18)
+    roll = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 18)
     roll = roll / max(1e-6, roll.std()) * 110.0
-    far = gaussian_filter(rng.standard_normal((n, n)).astype(np.float32), 60)
+    far = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 60)
     roll += far / max(1e-6, far.std()) * 220.0
-    base = BASE_Z + roll
     w = np.clip(d * RES / 3000.0, 0, 1)
     w = w * w * (3 - 2 * w)
-    ground = np.where(have, tz, near * (1 - w) + base * w)
-    # woods: the painting's dark masses (thin hedge lines and the river removed by an opening), kept off the island
-    p = sample_painting(cen, out, gx, gy).mean(axis=2)
-    pl = gaussian_filter(p, 1.5)
-    thr = np.percentile(pl[~have], 32)
-    wood = binary_opening(pl < thr, iterations=2)
-    keep_off = binary_dilation(have, iterations=int(900 / RES))
-    wood &= ~keep_off
-    canopy = gaussian_filter(wood.astype(np.float32), 1.6)
-    crown = gaussian_filter(rng.standard_normal((n, n)).astype(np.float32), 1.2)
-    crown = crown / max(1e-6, crown.std())
-    wz = WOOD_H * np.clip(canopy * 1.6, 0, 1) * (1 + 0.18 * crown)
-    z = np.maximum(ground + np.maximum(wz, 0), FLOOR_Z)
-    return z.astype(np.float32), wood, have
+    ground = np.where(have, tz, near * (1 - w) + (BASE_Z + roll) * w)
+    ground = np.maximum(ground, FLOOR_Z).astype(np.float32)
+    crown = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 1.0)
+    canopy = (WOOD_H * (1.0 + 0.22 * crown / max(1e-6, crown.std()))).astype(np.float32)
+    return ground, canopy, d * RES
 
 
-def shade(z):
-    """moonlit hill-shade, 1.0 on flat ground: lets the wood masses and rolls read as 3D from the air."""
-    gy, gx = np.gradient(z, RES)
-    gy = -gy                                   # row 0 = +y
-    nrm = np.dstack([-gx, -gy, np.ones_like(z)])
+def shade_map(ground, lum, cls, wood, dist):
+    """x2-modulate macro shade, 0.5 = 1.0: moonlit hill shade x per-field tone; exactly 1.0 within 1500 u of the island"""
+    from scipy.ndimage import gaussian_filter
+    gy, gx = np.gradient(ground, RES)
+    gy = -gy
+    nrm = np.dstack([-gx, -gy, np.ones_like(ground)])
     nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
-    L = np.array([-0.45, 0.35, 0.82])
-    L /= np.linalg.norm(L)
-    d = (nrm * L).sum(axis=2) / L[2]
-    return np.clip(0.55 + 0.45 * d, 0.35, 1.25).astype(np.float32)
+    Lv = np.array([-0.45, 0.35, 0.82])
+    Lv /= np.linalg.norm(Lv)
+    hs = np.clip((nrm * Lv).sum(axis=2) / Lv[2], 0.6, 1.25)
+    tone = np.ones_like(ground)
+    key = np.where(wood, 9, cls)
+    for k in np.unique(key):
+        m = key == k
+        mu = float(np.median(lum[m])) + 1e-3
+        tone[m] = np.clip(lum[m] / mu, 0.55, 1.5)
+    tone = gaussian_filter(tone, 1.5)
+    f = np.clip((dist - 1500.0) / 4000.0, 0, 1)
+    val = 1.0 + (hs * tone - 1.0) * f
+    return np.clip(val * 0.5, 0, 1)
 
 
-def sample_raster(r, x, y):
-    from scipy.ndimage import map_coordinates
-    col = (x + HALF) / RES - 0.5
-    row = (HALF - y) / RES - 0.5
-    return map_coordinates(r, [row, col], order=1, mode="nearest")
+# ---------------------------------------------------------------- mesh building
+class Surf:
+    def __init__(s, shader):
+        s.shader = shader
+        s.v = {}
+        s.vl = []
+        s.t = []
+
+    def vid(s, p, uv):
+        k = (round(p[0], 1), round(p[1], 1), round(p[2], 1), round(uv[0], 5), round(uv[1], 5))
+        i = s.v.get(k)
+        if i is None:
+            i = s.v[k] = len(s.vl)
+            s.vl.append((p, uv))
+        return i
+
+    def poly(s, pts, uvs):
+        ids = [s.vid(p, u) for p, u in zip(pts, uvs)]
+        for k in range(1, len(ids) - 1):
+            if len({ids[0], ids[k], ids[k + 1]}) == 3:
+                s.t.append((ids[0], ids[k], ids[k + 1]))
 
 
-# ---------------------------------------------------------------- texture (warped space)
-def bake(cen, out, sh):
-    quads = {}
-    for qy in range(2):
-        for qx in range(2):
-            t = np.arange(TEX) / (TEX - 1)              # first / last texel centre ON the quadrant edge (seamless)
-            u = (qx + t) - 1.0
-            v = 1.0 - (qy + t)
-            X = warp(u, CX, -HALF, HALF)
-            Y = warp(v, CY, -HALF, HALF)
-            gx, gy = np.meshgrid(X, Y)
-            col = sample_painting(cen, out, gx, gy) * sample_raster(sh, gx, gy)[:, :, None]
-            quads[(qx, qy)] = np.clip(np.round(col), 0, 255).astype(np.uint8)
-    return quads
+def shade_uv(x, y):
+    return ((x + E) / (2 * E), (E - y) / (2 * E))
 
 
-# ---------------------------------------------------------------- mesh
-def build_models(z):
-    xs, ys = grid_xy(N + 1)                     # ys from -HALF..+HALF; v = +1 is +y
-    gx, gy = np.meshgrid(xs, ys[::-1])          # row 0 = +y
-    gz = sample_raster(z, gx, gy)
-    surfaces = []
-    for cj in range(N // CHUNK):
-        for ci in range(N // CHUNK):
-            qx, qy = ci * CHUNK // (N // 2), cj * CHUNK // (N // 2)
-            svl = []
-            for j in range(cj * CHUNK, cj * CHUNK + CHUNK + 1):
-                for i in range(ci * CHUNK, ci * CHUNK + CHUNK + 1):
-                    # texture coords in the quadrant: grid index -> [0, 1] across N/2 cells, half-texel inset
-                    tu = (i - qx * N // 2) / (N / 2)
-                    tv = (j - qy * N // 2) / (N / 2)
-                    su = (0.5 + tu * (TEX - 1)) / TEX
-                    sv = (0.5 + tv * (TEX - 1)) / TEX
-                    off = (S * float(gx[j, i]),
-                           S * float(gy[j, i]),
-                           S * float(gz[j, i]))
-                    svl.append(((0.0, 0.0, 1.0), (su, sv), off))
-            tris = bytearray()
-            c = CHUNK + 1
-            for j in range(CHUNK):
-                for i in range(CHUNK):
-                    a, b, d, e = j * c + i, j * c + i + 1, (j + 1) * c + i, (j + 1) * c + i + 1
-                    tris += struct.pack("<3i", a, d, e) + struct.pack("<3i", a, e, b)
-            surfaces.append(("ring_%d_%d" % (ci, cj), bytes(tris), svl, "coop_t1l1_ring_q%d%d" % (qx, qy)))
-    return surfaces, gz
+def clip(poly, g):
+    """Sutherland-Hodgman: poly = list of (x, y, w-vector); keep g(w) >= 0 (g linear in w)"""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        ga, gb = g(a[2]), g(b[2])
+        if ga >= 0:
+            out.append(a)
+        if (ga >= 0) != (gb >= 0):
+            t = ga / (ga - gb)
+            out.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])))
+    return out
 
 
-def tik_text(k, surfs):
-    lines = "\n".join("\tsurface %s shader %s" % (s[0], s[3]) for s in surfs)
-    return ("TIKI\n"
-            "// GENERATED by docs/tools/gen_t1l1_ring.py - do not hand-edit. t1l1 drop countryside, part %d of 2.\n"
-            "// Sky-room geometry in sky units (skybox_speed 0.01203): spawned at $first_sky_origin by maps/t1l1.scr.\n"
-            "setup\n{\n\tscale 1.0\n\tpath %s\n\tskelmodel ring%d.skd\n%s\n}\n\n"
-            "init\n{\n\tserver\n\t{\n\t\tclassname script_model\n\t\tnotsolid\n\t}\n}\n\n"
-            "animations\n{\n\tidle ring%d.skc\n}\n") % (k, MODEL_DIR, k, lines, k)
+def leaves(dist_edge, have):
+    """quadtree leaves (x0, y0, size): fine near the terrain edge, skipped deep inside the terrain"""
+    out = []
+
+    def node(x0, y0, s):
+        c0, c1 = int((x0 + E) / RES), int((x0 + s + E) / RES)
+        r0, r1 = int((E - y0 - s) / RES), int((E - y0) / RES)
+        sub_d = dist_edge[r0:r1, c0:c1]
+        sub_h = have[r0:r1, c0:c1]
+        if sub_h.all() and sub_d.min() > 900.0:
+            return                                                     # wholly inside the island: never seen
+        if s > LEAF_MIN and (sub_d.min() < LOD_K * s or s > LEAF_MAX / 2 and sub_d.min() < 2 * s):
+            h = s / 2
+            for dx in (0, h):
+                for dy in (0, h):
+                    node(x0 + dx, y0 + dy, h)
+            return
+        out.append((x0, y0, s))
+    for x0 in (-E, 0.0):
+        for y0 in (-E, 0.0):
+            node(x0, y0, E)
+    return out
+
+
+def build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist):
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+    tvd = terrain_vertex_dict(P)
+    edge_in = distance_transform_edt(have) * RES
+    dist_edge = np.where(have, edge_in, dist)
+    # class weights (smoothed one-hot) for exact cuts; wood weight for the canopy
+    W = np.stack([gaussian_filter((cls == k).astype(np.float32), 0.8) for k in range(len(GROUND))], -1)
+    Ww = gaussian_filter(wood.astype(np.float32), 0.8)
+    surfs = []
+
+    def z_at(x, y):
+        k = (int(round((x + E) / 64)), int(round((y + E) / 64)))
+        if abs((x + E) / 64 - k[0]) < 1e-6 and abs((y + E) / 64 - k[1]) < 1e-6 and k in tvd:
+            return max(tvd[k], FLOOR_Z)
+        return float(sample(ground, x, y))
+    lv = leaves(dist_edge, have)
+    from collections import Counter
+    print("  leaves by size:", sorted(Counter(int(l[2]) for l in lv).items()))
+    for (x0, y0, s) in lv:
+        c = s / CELLS
+        xs = x0 + np.arange(CELLS + 1) * c
+        ys = y0 + np.arange(CELLS + 1) * c
+        gx, gy = np.meshgrid(xs, ys)
+        gz = np.array([[z_at(x, y) for x in xs] for y in ys])
+        wv = np.stack([sample(W[..., k], gx, gy) for k in range(len(GROUND))], -1)
+        ww = sample(Ww, gx, gy)
+        cz = sample(canopy, gx, gy)
+        ground_s = {k: Surf("coop_t1l1_cs_" + GROUND[k]) for k in range(len(GROUND))}
+        can = Surf("coop_t1l1_cs_canopy")
+
+        def P3(x, y, zz):
+            return (S * x, S * y, S * zz)
+        for j in range(CELLS):
+            for i in range(CELLS):
+                quad = [(j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i)]
+                for tri in ((quad[0], quad[1], quad[2]), (quad[0], quad[2], quad[3])):
+                    V = [(gx[a], gy[a], np.concatenate([wv[a], [gz[a], ww[a], cz[a]]])) for a in tri]
+                    am = [int(np.argmax(v[2][:len(GROUND)])) for v in V]
+                    for k in set(am):
+                        if len(set(am)) == 1:
+                            poly = V
+                        else:
+                            poly = V
+                            for jj in set(am):
+                                if jj != k and poly:
+                                    poly = clip(poly, lambda w, k=k, jj=jj: w[k] - w[jj])
+                        if len(poly) >= 3:
+                            pts = [P3(p[0], p[1], p[2][len(GROUND)]) for p in poly]
+                            ground_s[k].poly(pts, [shade_uv(p[0], p[1]) for p in poly])
+                    if max(v[2][len(GROUND) + 1] for v in V) >= 0.5:
+                        cp = clip(V, lambda w: w[len(GROUND) + 1] - 0.5)
+                        if len(cp) >= 3:
+                            pts = [P3(p[0], p[1], p[2][len(GROUND)] + p[2][len(GROUND) + 2]) for p in cp]
+                            can.poly(pts, [shade_uv(p[0], p[1]) for p in cp])
+        # skirt against LOD cracks: border vertices dropped, in the chunk's grass surface
+        drop = 0.35 * c + 40.0
+        border = [(0, i) for i in range(CELLS + 1)] + [(i, CELLS) for i in range(1, CELLS + 1)] + \
+                 [(CELLS, i) for i in range(CELLS - 1, -1, -1)] + [(i, 0) for i in range(CELLS - 1, 0, -1)]
+        for a, b in zip(border, border[1:] + border[:1]):
+            pa, pb = (gx[a], gy[a], gz[a]), (gx[b], gy[b], gz[b])
+            pts = [P3(*pa), P3(*pb), P3(pb[0], pb[1], pb[2] - drop), P3(pa[0], pa[1], pa[2] - drop)]
+            ground_s[0].poly(pts, [shade_uv(pa[0], pa[1]), shade_uv(pb[0], pb[1])] * 2)
+        surfs += [g for g in ground_s.values() if g.t] + ([can] if can.t else [])
+    surfs += cards(wood, road, hedge, ground, have)
+    return surfs
+
+
+def resample(poly, step):
+    out = [poly[0]]
+    for a, b in zip(poly, poly[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        n = max(1, int(math.ceil(L / step)))
+        for k in range(1, n + 1):
+            out.append((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n))
+    return out
+
+
+def near_island(p):
+    return math.hypot(p[0] - CX, p[1] - CY) < CARD_R
+
+
+def strip(surf, line, z_of, width, lift, tile, vertical=None):
+    """road strip (vertical None) or a vertical card of height `vertical` along a world polyline"""
+    acc = 0.0
+    for a, b in zip(line, line[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 1e-3:
+            continue
+        za, zb = z_of(*a), z_of(*b)
+        u0, u1 = acc / tile, (acc + L) / tile
+        acc += L
+        if vertical is None:
+            nx, ny = -(b[1] - a[1]) / L * width / 2, (b[0] - a[0]) / L * width / 2
+            pts = [(a[0] - nx, a[1] - ny, za + lift), (b[0] - nx, b[1] - ny, zb + lift),
+                   (b[0] + nx, b[1] + ny, zb + lift), (a[0] + nx, a[1] + ny, za + lift)]
+            uvs = [(u0, 1.0), (u1, 1.0), (u1, 0.0), (u0, 0.0)]
+        else:
+            pts = [(a[0], a[1], za - 24), (b[0], b[1], zb - 24), (b[0], b[1], zb + vertical), (a[0], a[1], za + vertical)]
+            uvs = [(u0, 1.0), (u1, 1.0), (u1, 0.0), (u0, 0.0)]
+        surf.poly([(S * p[0], S * p[1], S * p[2]) for p in pts], uvs)
+
+
+def cards(wood, road, hedge, ground, have):
+    import contourpy
+    from scipy.ndimage import gaussian_filter, binary_dilation
+    z_of = lambda x, y: float(sample(ground, x, y))  # noqa: E731
+    keep = ~binary_dilation(have, iterations=int(500 / RES))
+    out = []
+    tl, hg, hgtop, rd = (Surf("coop_t1l1_cs_treeline"), Surf("coop_t1l1_cs_hedge"), Surf("coop_t1l1_cs_hedgetop"),
+                         Surf("coop_t1l1_cs_road"))
+    gen = contourpy.contour_generator(z=gaussian_filter(wood.astype(np.float32), 1.0))
+    for ln in gen.lines(0.5):
+        pts = [(-E + (c + 0.5) * RES, E - (r + 0.5) * RES) for c, r in ln]
+        pts = [p for p in resample(rdp(pts, 90.0), 376.0)]
+        run = []
+        for p in pts + [None]:
+            ok = p is not None and near_island(p) and keep[int((E - p[1]) / RES) % NR, int((p[0] + E) / RES) % NR]
+            if ok:
+                run.append(p)
+            elif len(run) > 1:
+                strip(tl, run, z_of, 0, 0, 376.0, vertical=TREELINE_H)
+                run = []
+            else:
+                run = []
+    for mask, kind in ((road, "road"), (hedge, "hedge")):
+        for line in trace(thin(mask & keep)):
+            w = to_world(line)
+            if len(w) < 4 or not near_island(w[len(w) // 2]):
+                continue
+            w = resample(rdp(w, 1.2 * RES), 512.0)
+            if kind == "road":
+                strip(rd, w, z_of, ROAD_W, 6.0, ROAD_W)
+            else:
+                strip(hg, w, z_of, 0, 0, 232.0, vertical=HEDGE_H)
+                strip(hgtop, w, z_of, 150.0, HEDGE_H - 40.0, 232.0)
+    for s in (tl, hg, hgtop, rd):
+        if s.t:
+            out.append(s)
+    return out
+
+
+def split(surfs):
+    """TIKI caps: <= 1000 verts, <= 2000 tris a surface"""
+    out = []
+    for s in surfs:
+        if len(s.vl) <= 1000 and len(s.t) <= 2000:
+            out.append(s)
+            continue
+        cur = Surf(s.shader)
+        for t in s.t:
+            if len(cur.vl) > 996 or len(cur.t) >= 2000:
+                out.append(cur)
+                cur = Surf(s.shader)
+            cur.t.append(tuple(cur.vid(*s.vl[i]) for i in t))
+        if cur.t:
+            out.append(cur)
+    return out
+
+
+# ---------------------------------------------------------------- shaders
+def tcvec(deg, rep):
+    """tcGen vector: s across, t along the furrow direction `deg` (the texture's furrows run along t); rep world u / repeat"""
+    a = math.radians(deg)
+    k = 1.0 / (rep * S)
+    return "tcGen vector ( %.6f %.6f 0 ) ( %.6f %.6f 0 )" % (math.sin(a) * k, -math.cos(a) * k, math.cos(a) * k, math.sin(a) * k)
+
+
+def rgb(k):
+    t = (1.0, 1.0, 1.0) if DAY else TINT[k]
+    return "rgbGen constant %.3f %.3f %.3f" % t
 
 
 def shader_text():
-    out = ["// GENERATED by docs/tools/gen_t1l1_ring.py - do not edit by hand.",
-           "// t1l1 drop countryside (sky-room mesh): HD painting + hill-shade baked at gain %d, drawn at 1/%d." % (GAIN, GAIN), ""]
-    for qy in range(2):
-        for qx in range(2):
-            out += ["coop_t1l1_ring_q%d%d" % (qx, qy), "{", "\tnopicmip", "\tcull none",
-                    "\t{", "\t\tclampmap %s/q%d%d.jpg" % (TEX_DIR, qx, qy),
-                    "\t\trgbGen constant %.2f %.2f %.2f" % ((1.0 / GAIN,) * 3), "\t}", "}"]
-    return ("\r\n".join(out) + "\r\n").encode("ascii")
+    shade = ["\t{", "\t\tclampmap %s/shade.jpg" % TEX_DIR, "\t\tblendFunc GL_DST_COLOR GL_SRC_COLOR", "\t}"]
+    o = ["// GENERATED by docs/tools/gen_t1l1_ring.py - do not edit by hand. t1l1 drop countryside (sky-room mesh):",
+         "// the map's own stock textures tiled at its world scale (512 u a repeat), x2-modulated by a soft macro shade." +
+         ("  TEST-ONLY DAYLIGHT VARIANT." if DAY else ""), ""]
+    o += ["coop_t1l1_cs_grass", "{", "\t{", "\t\tmap textures/wilderness/m3l3grass_1.tga", "\t\t" + tcvec(0, 512.0),
+          "\t\t" + rgb("grass"), "\t}"] + shade + ["}"]
+    for d in PLOUGH_DIRS:
+        o += ["coop_t1l1_cs_plough%d" % d, "{", "\t{", "\t\tmap textures/TAnatural/furroughed_base.tga", "\t\t" + tcvec(d, 512.0),
+              "\t\t" + rgb("plough"), "\t}"] + shade + ["}"]
+    base = (0.18, 0.26, 0.16) if DAY else (0.05, 0.065, 0.05)       # the shadowed gaps between crowns
+    o += ["coop_t1l1_cs_canopy", "{", "\t{", "\t\tmap $whiteimage", "\t\trgbGen constant %.3f %.3f %.3f" % base, "\t}",
+          "\t{", "\t\tmap textures/TAnatural/nospritetreesundown.tga", "\t\t" + tcvec(17, 300.0), "\t\tblendFunc blend",
+          "\t\t" + rgb("canopy"), "\t}",
+          "\t{", "\t\tmap textures/TAnatural/nospritetreesundown.tga", "\t\t" + tcvec(71, 410.0), "\t\tblendFunc blend",
+          "\t\t" + rgb("canopy"), "\t}"] + shade + ["}"]
+    for name, tex, k in (("treeline", "textures/misc_outside/treeline_cntr.tga", "treeline"),
+                         ("hedge", "textures/TAnatural/ta_hedgerow.tga", "hedge")):
+        o += ["coop_t1l1_cs_" + name, "{", "\tcull none", "\t{", "\t\tmap " + tex, "\t\talphaFunc GE128", "\t\tdepthWrite",
+              "\t\t" + rgb(k), "\t}", "}"]
+    o += ["coop_t1l1_cs_hedgetop", "{", "\tcull none", "\t{", "\t\tmap textures/TAnatural/ta_hedgerow.tga",
+          "\t\ttcMod transform 1 0 0 0.45 0 0.55", "\t\t" + rgb("hedge"), "\t}", "}"]
+    o += ["coop_t1l1_cs_road", "{", "\tpolygonOffset", "\t{", "\t\tmap textures/wilderness/m3l3grass_bocroad_new.tga",
+          "\t\t" + rgb("road"), "\t}", "}"]
+    return ("\r\n".join(o) + "\r\n").encode("ascii")
+
+
+def tik_text(k, n, surfs):
+    lines = "\n".join("\tsurface %s shader %s" % (s[0], s[1]) for s in surfs)
+    return ("TIKI\n"
+            "// GENERATED by docs/tools/gen_t1l1_ring.py - do not hand-edit. t1l1 drop countryside, part %d of %d.\n"
+            "// Sky-room geometry in sky units (skybox_speed 0.01203): spawned at $first_sky_origin by maps/t1l1.scr.\n"
+            "setup\n{\n\tscale 1.0\n\tpath %s\n\tskelmodel ring%d.skd\n%s\n}\n\n"
+            "init\n{\n\tserver\n\t{\n\t\tclassname script_model\n\t\tnotsolid\n\t}\n}\n\n"
+            "animations\n{\n\tidle ring%d.skc\n}\n") % (k, n, MODEL_DIR, k, lines, k)
 
 
 def main(argv):
-    out_pak = argv[1] if len(argv) > 1 else os.path.join(MAINMOD, PAK_NAME)
+    out_pak = argv[1]
     P = terrain()
     tz = raster_terrain(P)
     cen, outer = painting()
-    z, wood, have = heights(tz, cen, outer)
-    sh = shade(z)
-    surfs, gz = build_models(z)
-    quads = bake(cen, outer, sh)
+    paint = painting_raster(cen, outer)
+    wood, road, hedge, cls, have, lum = classify(tz, paint, outer)
+    ground, canopy, dist = heights(tz, wood)
+    shade = shade_map(ground, lum, cls, wood, dist)
+    surfs = split(build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist))
     ref_skd = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skd"), "rb").read()
     ref_skc = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skc"), "rb").read()
     bone = ref_skd[148:264]
     ft = SEA.selftest_skc_writer(ref_skc)
     members = []
-    for k in (1, 2):
+    nmod = (len(surfs) + 31) // 32
+    for k in range(1, nmod + 1):
         part = surfs[(k - 1) * 32:k * 32]
-        skd = SEA.build_skd("ring%d.skd" % k, [(s[0], s[1], s[2]) for s in part], bone, tail_from_ref=True)
-        pts = np.array([v[2] for s in part for v in s[2]])
+        named = []
+        for i, s in enumerate(part):
+            tris = b"".join(struct.pack("<3i", *t) for t in s.t)
+            svl = [((0.0, 0.0, 1.0), uv, p) for (p, uv) in s.vl]
+            named.append(("cs%d_%d" % (k, i), s.shader, tris, svl))
+        skd = SEA.build_skd("ring%d.skd" % k, [(n, t, v) for (n, _, t, v) in named], bone, tail_from_ref=True)
+        pts = np.array([v[2] for s in named for v in s[3]])
         bmin, bmax = pts.min(0) - 1, pts.max(0) + 1
         rad = float(np.linalg.norm(np.maximum(np.abs(bmin), np.abs(bmax))))
-        skc = SEA.build_skc(ft, tuple(bmin), tuple(bmax), rad, SEA.CHANNELS,
-                            [(0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)])
+        skc = SEA.build_skc(ft, tuple(bmin), tuple(bmax), rad, SEA.CHANNELS, [(0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)])
         members += [("%s/ring%d.skd" % (MODEL_DIR, k), skd), ("%s/ring%d.skc" % (MODEL_DIR, k), skc),
-                    ("models/static/coop_t1l1_ring%d.tik" % k, tik_text(k, part).encode("ascii"))]
-    for (qx, qy), img in quads.items():
-        b = io.BytesIO()
-        Image.fromarray(img).save(b, "JPEG", quality=93, subsampling=0, optimize=True)
-        members.append(("%s/q%d%d.jpg" % (TEX_DIR, qx, qy), b.getvalue()))
+                    ("models/static/coop_t1l1_ring%d.tik" % k, tik_text(k, nmod, [(n, sh) for (n, sh, _, _) in named]).encode("ascii"))]
+    b = io.BytesIO()
+    Image.fromarray((shade * 255).astype(np.uint8)).convert("RGB").resize((2048, 2048), Image.BILINEAR).save(b, "JPEG", quality=92)
+    members.append(("%s/shade.jpg" % TEX_DIR, b.getvalue()))
     members.append((SHADER, shader_text()))
     tmp = out_pak + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as zf:
@@ -304,21 +683,29 @@ def main(argv):
             zi.external_attr = 0o644 << 16
             zf.writestr(zi, data)
     os.replace(tmp, out_pak)
-    print("wrote", out_pak, len(members), "members")
-    print("verts %d tris %d; ring z %.0f..%.0f (plane %.0f); woods %.1f%% of the raster; near cell %.0f u, far %.0f u" % (
-        sum(len(s[2]) for s in surfs), sum(len(s[1]) // 12 for s in surfs), gz.min(), gz.max(), PLANE_Z,
-        100.0 * wood.mean(), np.diff(grid_xy(N + 1)[0]).min(), np.diff(grid_xy(N + 1)[0]).max()))
-    # previews for QA
+    from collections import Counter
+    cnt = Counter()
+    for s in surfs:
+        cnt[s.shader] += len(s.vl)
+    print("wrote", out_pak, "models", nmod, "surfaces", len(surfs), "verts", sum(len(s.vl) for s in surfs),
+          "tris", sum(len(s.t) for s in surfs))
+    print("  per shader verts:", dict(cnt))
+    print("  woods %.1f%% roads %.2f%% hedges %.2f%% plough %.1f%% of the raster" % (
+        100 * wood.mean(), 100 * road.mean(), 100 * hedge.mean(), 100 * (cls > 0).mean()))
+    print("RING_MODELS", nmod)
     prev = os.environ.get("RING_PREVIEW")
     if prev:
-        q = np.vstack([np.hstack([quads[(0, 0)], quads[(1, 0)]]), np.hstack([quads[(0, 1)], quads[(1, 1)]])])
-        Image.fromarray(np.clip(q.astype(np.float32) * 1.5, 0, 255).astype(np.uint8)).resize((2048, 2048)).save(
-            os.path.join(prev, "ring_tex.png"))
-        zz = (z - z.min()) / max(1.0, float(z.max() - z.min()))
-        Image.fromarray((zz * 255).astype(np.uint8)).resize((1000, 1000)).save(os.path.join(prev, "ring_z.png"))
+        pal = np.array([[90, 140, 60], [150, 110, 60], [170, 120, 70], [130, 90, 50], [190, 140, 90]], np.uint8)
+        im = pal[cls]
+        im[wood] = (20, 60, 25)
+        im[hedge] = (0, 0, 0)
+        im[road] = (240, 240, 220)
+        im[have] = (90, 90, 200)
+        Image.fromarray(im).save(os.path.join(prev, "ring_classes.png"))
+        Image.fromarray((shade * 255).astype(np.uint8)).save(os.path.join(prev, "ring_shade.png"))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] != "build":
+    if len(sys.argv) < 3 or sys.argv[1] != "build":
         raise SystemExit(__doc__)
     main(sys.argv[1:])
