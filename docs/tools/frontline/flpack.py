@@ -166,7 +166,10 @@ def attr5_meshes(L, level):
         if not m:
             continue
         mpk = m.lower().endswith(".mpk")
-        out.append((e["i"], "r%d" % e["i"], m + ("#0" if mpk else ""), hit[0] in sol_, (m + "#1") if mpk else None))
+        # [nij31 pass 3] "wreck": {class: mesh} - a plain-mesh class whose destroyed look is another level mesh (3_1:
+        # AAGun_3_1 -> AAGun_Destroyed.msh, swapped in by flvm b_bi_88 at the gun's destruction) [PROV]
+        wk = (m + "#1") if mpk else (cfg.get("wreck", {}).get(hit[0]) if cfg.get("wreck", {}).get(hit[0]) in L.files else None)
+        out.append((e["i"], "r%d" % e["i"], m + ("#0" if mpk else ""), hit[0] in sol_, wk))
     return out
 
 
