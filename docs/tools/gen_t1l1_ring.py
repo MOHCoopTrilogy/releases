@@ -77,6 +77,16 @@ MODEL_DIR = "models/static/coop_t1l1_ring"
 TEX_DIR = "textures/coop_t1l1_ring"
 SHADER = "scripts/zz_coop_t1l1_ring.shader"
 DAY = os.environ.get("RING_DAY") == "1"
+# horizon haze: the portal sky has no fog (GL1 never applies skybox_farplane), so the ring fades itself into the sky's
+# horizon colour: alpha 0 inside HAZE_R0, 0.85 by HAZE_R1 (radial from the island), 1.0 within ~1000 u of the square edge
+HAZE = os.environ.get("RING_HAZE", "1") == "1"
+HAZE_R0, HAZE_R1 = 34000.0, 62000.0
+HAZE_RGB = (0.86, 0.87, 0.89) if DAY else (0.025, 0.032, 0.062)   # night: sky just above the horizon (f2), /1.3 for the GL2 constant gain (f3)
+# the island's river (canal_water / subpen_water_clear, z -7096) leaves the hull at both ends: carried out to the edge
+RIVER = os.environ.get("RING_RIVER", "1") == "1"
+RIVER_ENDS = (((-7158.0, 6330.0), -1, 460.0), ((3196.0, 6270.0), 1, 680.0))   # (water end, direction, width there)
+RIVER_TINT = (0.55, 0.62, 0.70) if DAY else (0.17, 0.20, 0.26)
+LEAF_GRIDS = []                     # (x0, y0, size, gz) of every built leaf: river_mesh_z() reads the DRAWN ground
 
 # night tint (rgbGen constant) per class, calibrated against the island's lightmapped terrain at its edge
 TINT = {"grass": (0.30, 0.31, 0.36), "plough": (0.30, 0.30, 0.34), "canopy": (0.26, 0.28, 0.32),
@@ -476,6 +486,124 @@ def heights(tz, wood):
     return ground, canopy, d * RES
 
 
+def river_lines():
+    """centrelines (world x/y, step 256) + widths: straight out of the water end, meander growing over 4 k"""
+    rng = np.random.default_rng(1945)
+    out = []
+    for (x0, y0), sgn, w0 in RIVER_ENDS:
+        ph = rng.uniform(0, 2 * math.pi, 4)
+        pts, wid = [], []
+        sd = 0.0
+        while abs(x0 + sgn * sd) <= E + 600:
+            amp = min(1.0, sd / 4000.0)
+            amp = amp * amp * (3 - 2 * amp)
+            y = y0 + amp * (1400 * math.sin(sd / 5200 + ph[0]) + 600 * math.sin(sd / 1900 + ph[1])
+                            + 2600 * math.sin(sd / 17000 + ph[2]) - 1400 * math.sin(ph[0]) - 600 * math.sin(ph[1])
+                            - 2600 * math.sin(ph[2]))
+            pts.append((x0 + sgn * sd, y))
+            t = min(1.0, sd / 3000.0)
+            wid.append(w0 + (540.0 - w0) * t + 110.0 * math.sin(sd / 7000 + ph[3]) * t)
+            sd += 256.0
+        out.append((x0, pts, wid))
+    return out
+
+
+def river_raster(rl):
+    """distance (world u) from the nearest river centreline, the river's half width there, and its water z"""
+    from PIL import ImageDraw
+    from scipy.ndimage import distance_transform_edt
+    im = Image.new("I", (NR, NR), 0)
+    dr = ImageDraw.Draw(im)
+    halfw = {}
+    k = 1
+    for x0, pts, wid in rl:
+        for (a, b), w in zip(zip(pts, pts[1:]), wid):
+            ca = ((a[0] + E) / RES, (E - a[1]) / RES)
+            cb = ((b[0] + E) / RES, (E - b[1]) / RES)
+            dr.line([ca, cb], fill=k)
+            halfw[k] = (w / 2.0, x0, math.hypot(b[0] - x0, 0.0))
+            k += 1
+    lab = np.asarray(im)
+    d, (ii, jj) = distance_transform_edt(lab == 0, return_indices=True)
+    near = lab[ii, jj]
+    hw = np.vectorize(lambda q: halfw.get(int(q), (300.0, 0, 0))[0])(near).astype(np.float32)
+    xs = -E + (np.arange(NR) + 0.5) * RES
+    x0s = np.vectorize(lambda q: halfw.get(int(q), (0, 0.0, 0))[1])(near)
+    zr = np.maximum(-7096.0 - 0.002 * np.abs(xs[None, :] - x0s), -7230.0).astype(np.float32)
+    return (d * RES).astype(np.float32), hw, zr
+
+
+def river_classes(rl, wood, road, hedge, have):
+    """no woods / roads / hedges on the water; patchy bank woods (a gallery forest) 0.45..1.6 k out"""
+    from scipy.ndimage import gaussian_filter
+    d, hw, zr = river_raster(rl)
+    rng = np.random.default_rng(1946)
+    n = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 5)
+    n /= max(1e-6, n.std())
+    wet = (d < hw + 260.0) & ~have
+    bank = (d > hw + 450.0) & (d < hw + 1600.0) & (n > 0.1) & ~have
+    return wood & ~wet | bank, road & ~wet, hedge & ~wet, (d, hw, zr)
+
+
+def river_carve(ground, rr, have):
+    """a shallow valley: ground never above the water + 8 + a 500 u bank rising over 2.4 k"""
+    d, hw, zr = rr
+    t = np.clip((d - hw) / 2400.0, 0, 1)
+    bank = t * t * (3 - 2 * t) * 500.0
+    cap = zr + 8.0 + bank
+    return np.where(~have & (d < hw + 2400.0), np.minimum(ground, cap), ground).astype(np.float32)
+
+
+def river_mesh_z(x, y):
+    """height of the DRAWN ground mesh at x, y (the leaf grid's own triangle, diagonal (j,i)-(j+1,i+1))"""
+    for x0, y0, s, gz in LEAF_GRIDS:
+        if x0 <= x < x0 + s and y0 <= y < y0 + s:
+            c = s / CELLS
+            i = min(CELLS - 1, int((x - x0) / c))
+            j = min(CELLS - 1, int((y - y0) / c))
+            u, v = (x - x0) / c - i, (y - y0) / c - j
+            z00, z10, z11, z01 = gz[j][i], gz[j][i + 1], gz[j + 1][i + 1], gz[j + 1][i]
+            if u >= v:
+                return float(z00 + u * (z10 - z00) + v * (z11 - z10))
+            return float(z00 + v * (z01 - z00) + u * (z11 - z01))
+    return None
+
+
+def river_surfs(rl):
+    sf = Surf("coop_t1l1_cs_river")
+    for x0, pts, wid in rl:
+        line = resample(pts, 256.0)
+        ws = np.interp(np.arange(len(line)), np.linspace(0, len(line) - 1, len(wid)), wid)
+        for k in range(len(line) - 1):
+            a, b = line[k], line[k + 1]
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            if L < 1e-3:
+                continue
+            q = []
+            for (px, py), w in ((a, ws[k]), (b, ws[k + 1])):
+                nx, ny = -(b[1] - a[1]) / L * w / 2, (b[0] - a[0]) / L * w / 2
+                q.append(((px - nx, py - ny), (px + nx, py + ny)))
+            corners = [q[0][0], q[1][0], q[1][1], q[0][1]]
+            zs = [river_mesh_z(*c) for c in corners]
+            if any(z is None for z in zs):
+                continue
+            sf.poly([(S * c[0], S * c[1], S * (z + 30.0)) for c, z in zip(corners, zs)], [shade_uv(*c) for c in corners])
+    return [sf] if sf.t else []
+
+
+def haze_alpha():
+    """horizon haze alpha in the shade texture's layout (row 0 = +E y, col 0 = -E x)"""
+    xs = -E + (np.arange(NR) + 0.5) * RES
+    X, Y = np.meshgrid(xs, -xs)
+    r = np.hypot(X - CX, Y - CY)
+    t = np.clip((r - HAZE_R0) / (HAZE_R1 - HAZE_R0), 0, 1)
+    a1 = 0.85 * t * t * (3 - 2 * t)
+    e = E - np.maximum(np.abs(X), np.abs(Y))
+    t2 = np.clip((6000.0 - e) / 5000.0, 0, 1)
+    a2 = t2 * t2 * (3 - 2 * t2)
+    return np.maximum(a1, a2).astype(np.float32)
+
+
 def shade_map(ground, lum, cls, wood, dist):
     """x2-modulate macro shade, 0.5 = 1.0: moonlit hill shade x per-field tone; exactly 1.0 within 1500 u of the island"""
     from scipy.ndimage import gaussian_filter
@@ -591,6 +719,7 @@ def build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist):
         ys = y0 + np.arange(CELLS + 1) * c
         gx, gy = np.meshgrid(xs, ys)
         gz = np.array([[z_at(x, y) for x in xs] for y in ys])
+        LEAF_GRIDS.append((x0, y0, s, gz))
         wv = np.stack([sample(W[..., k], gx, gy) for k in range(len(GROUND))], -1)
         ww = sample(Ww, gx, gy)
         cz = sample(canopy, gx, gy)
@@ -862,6 +991,8 @@ def rgb(k):
 
 def shader_text():
     shade = ["\t{", "\t\tclampmap %s/shade.jpg" % TEX_DIR, "\t\tblendFunc GL_DST_COLOR GL_SRC_COLOR", "\t}"]
+    haze = (["\t{", "\t\tclampmap %s/haze.tga" % TEX_DIR, "\t\tblendFunc blend",
+             "\t\trgbGen constant %.3f %.3f %.3f" % HAZE_RGB, "\t}"] if HAZE else [])
     o = ["// GENERATED by docs/tools/gen_t1l1_ring.py - do not edit by hand. t1l1 drop countryside (sky-room mesh):",
          "// the map's own stock textures tiled at its world scale (512 u a repeat), x2-modulated by a soft macro shade." +
          ("  TEST-ONLY DAYLIGHT VARIANT." if DAY else ""), ""]
@@ -872,8 +1003,12 @@ def shader_text():
         d = GROUND_DEG[k]
         tc = [] if baked(k) else ["\t\t" + tcvec(d, TILE)]
         sh = list(shade)
+        hz = list(haze)
         if baked(k):
             sh.insert(3, "\t\t" + shade_from_tile(d))
+            if hz:
+                hz.insert(3, "\t\t" + shade_from_tile(d))
+        sh += hz
         o += ["coop_t1l1_cs_" + name, "{", "\t{", "\t\tmap " + tex] + tc + \
              ["\t\t" + rgb("grass" if k == 0 else "plough"), "\t}"] + sh + ["}"]
     base = (0.18, 0.26, 0.16) if DAY else (0.05, 0.065, 0.05)       # the shadowed gaps between crowns
@@ -881,7 +1016,9 @@ def shader_text():
           "\t{", "\t\tmap textures/TAnatural/nospritetreesundown.tga", "\t\t" + tcvec(17, 300.0), "\t\tblendFunc blend",
           "\t\t" + rgb("canopy"), "\t}",
           "\t{", "\t\tmap textures/TAnatural/nospritetreesundown.tga", "\t\t" + tcvec(71, 410.0), "\t\tblendFunc blend",
-          "\t\t" + rgb("canopy"), "\t}"] + shade + ["}"]
+          "\t\t" + rgb("canopy"), "\t}"] + shade + haze + ["}"]
+    o += ["coop_t1l1_cs_river", "{", "\tpolygonOffset", "\t{", "\t\tmap textures/water/noise.tga", "\t\ttcMod scale 128 128",
+          "\t\trgbGen constant %.3f %.3f %.3f" % RIVER_TINT, "\t}"] + haze + ["}"]
     for name, tex, k in (("treeline", "textures/misc_outside/treeline_cntr.tga", "treeline"),
                          ("hedge", "textures/TAnatural/ta_hedgerow.tga", "hedge")):
         o += ["coop_t1l1_cs_" + name, "{", "\tcull none", "\t{", "\t\tmap " + tex, "\t\talphaFunc GE128", "\t\tdepthWrite",
@@ -916,12 +1053,20 @@ def main(argv):
     cen, outer = painting()
     paint = painting_raster(cen, outer)
     wood, road, hedge, cls, have, lum = classify(tz, paint, outer)
+    rl = river_lines() if RIVER else None
+    if RIVER:
+        wood, road, hedge, rr = river_classes(rl, wood, road, hedge, have)
     ground, canopy, dist = heights(tz_all, wood)
+    if RIVER:
+        ground = river_carve(ground, rr, have)
     if HULL:
         from scipy.ndimage import distance_transform_edt
         dist = distance_transform_edt(np.isnan(tz)) * RES                # distance from the DRAWN island
     shade = shade_map(ground, lum, cls, wood, dist)
-    surfs = split(build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist))
+    built = build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist)
+    if RIVER:
+        built += river_surfs(rl)
+    surfs = split(built)
     ref_skd = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skd"), "rb").read()
     ref_skc = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skc"), "rb").read()
     bone = ref_skd[148:264]
@@ -951,6 +1096,12 @@ def main(argv):
     b = io.BytesIO()
     Image.fromarray((shade * 255).astype(np.uint8)).convert("RGB").resize((2048, 2048), Image.BILINEAR).save(b, "JPEG", quality=92)
     members.append(("%s/shade.jpg" % TEX_DIR, b.getvalue()))
+    if HAZE:
+        hb = io.BytesIO()
+        ha = (haze_alpha() * 255).astype(np.uint8)
+        rgba = np.dstack([np.full_like(ha, 255)] * 3 + [ha])
+        Image.fromarray(rgba, "RGBA").resize((512, 512), Image.BILINEAR).save(hb, "TGA")
+        members.append(("%s/haze.tga" % TEX_DIR, hb.getvalue()))
     if GRID:
         # red ramps along s, green along t, dark lines every 1/8 repeat, white tile border: contour-following
         # coordinates show as lines that bend with the hills, true planar ones as a straight square lattice
