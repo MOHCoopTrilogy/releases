@@ -1,0 +1,108 @@
+//-------------------------------------------------------------------
+// HZM coop [sh_drop item 6, 2026-12-07] t1l1: the air war goes on after landing.
+// Shipped on its own in zzzzzzzzzz_coop_t1l1sky2.pk3 (remove the pak = the sky goes quiet at the barn, as round 1).
+// Started by gags/t1l1_barn_crash.scr in the frame it switches the portal sky to $second_sky_origin, when
+// coop_t1l1Depth is unset or >= 2 (0 = all off, 1 = the fall only).
+//
+// The second sky room is a 240-unit box of textures/sky/t1l1 (the stock ground-level night sky). At the fall's
+// skybox_speed 0.01203 it holds only +-10 k world - the island. So this room runs at 0.0018045 (0.15 x): +-115 sky
+// units = +-63.8 k world, the same extent as room 1, and the camera moves only 14 sky units over the whole island.
+// Every room-1 builder of gags/coop_t1l1_depth.scr runs again here as generation 2, with the room-2 tikis
+// (models/fx/coop_sky2_*.tik = room 1's x 0.15) and the coarse after-landing countryside
+// (models/static/coop_t1l1_ring2_*.tik, docs/tools/gen_t1l1_ring2.py) - same heading, same lanes, same sites, the
+// wrecks of the fall burning on. The engine fogs this room at the LIVE skybox_speed (r_hzmSkyboxSpeedLive), so its
+// ground takes the map's own stock fog exactly; the light sprites are nofog and show through it.
+// The ground-level sound bed (distant booms, flak chatter, the drone of passing serials) plays at world positions
+// 5..9 k from the host: under the stock ambience and dialogue.
+//-------------------------------------------------------------------
+main:
+	if((getcvar "coop_t1l1Depth") == "0" || (getcvar "coop_t1l1Depth") == "1"){ end }
+	if(level.coop_t1l1Depth2On == 1){ end }
+	level.coop_t1l1Depth2On = 1
+	$world skybox_speed 0.0018045
+	level.coop_t1l1SkyK = 0.0018045
+	level.coop_t1l1SkyO = $second_sky_origin.origin
+	level.coop_t1l1Fx = "models/fx/coop_sky2_"
+	level.coop_t1l1Gen = 2
+	for(local.i = 1; local.i <= 6; local.i++){
+		local.m = spawn script_model model ("models/static/coop_t1l1_ring2_" + local.i + ".tik")
+		local.m.origin = level.coop_t1l1SkyO
+		local.m notsolid
+		local.m.targetname = ("coop_t1l1Ring2_" + local.i)
+	}
+	waitthread gags/coop_t1l1_depth.scr::setup
+	// the fall's wrecks burn on
+	for(local.i = 1; local.i <= level.coop_t1l1WreckN; local.i++){
+		thread gags/coop_t1l1_depth.scr::wreckFire level.coop_t1l1Wreck[local.i] 2
+	}
+	waitthread gags/coop_t1l1_depth.scr::airWar
+	thread gags/coop_t1l1_depth.scr::groundFlak
+	thread gags/coop_t1l1_depth.scr::nearFlak
+	thread gags/coop_t1l1_depth.scr::fireZ 16225 60
+	thread gags/coop_t1l1_depth.scr::fireZS 16225 175
+	thread gags/coop_t1l1_depth.scr::fireZ 16225 290
+	thread gags/coop_t1l1_depth.scr::fireZS 32775 20
+	thread gags/coop_t1l1_depth.scr::fireZ 32775 205
+	thread gags/coop_t1l1_depth.scr::fireZS 32775 320
+	thread gags/coop_t1l1_depth.scr::fireZ 46225 100
+	thread gags/coop_t1l1_depth.scr::fireZS 46225 250
+	thread gags/coop_t1l1_depth.scr::fire 10000 25 7100
+	thread gags/coop_t1l1_depth.scr::fire 14500 137 6538
+	thread gags/coop_t1l1_depth.scr::fire 12000 205 7008
+	thread gags/coop_t1l1_depth.scr::fire 15000 319 7161
+	thread gags/coop_t1l1_depth.scr::skyLights
+	thread gags/coop_t1l1_depth.scr::seamSet
+	thread soundBed
+end
+
+//-------------------------------------------------------------------
+// ground-level sound: the battle all round, heard low (the aliases' own ranges do the mix: booms reach 8 k, the
+// flak chatter 12 k, the C-47 drone 14 k)
+soundBed:
+	thread booms
+	thread chatter
+	thread drone
+end
+
+near local.min local.max:
+	local.h = waitthread gags/coop_t1l1_depth.scr::host
+	local.p = local.h + (angles_toforward ( 0 (randomint 360) 0 )) * (local.min + randomint (local.max - local.min)) + ( 0 0 600 )
+end local.p
+
+booms:
+	wait 2
+	while(level.coop_t1l1Gen == 2){
+		local.o = spawn script_origin
+		local.o.origin = waitthread near 5500 7500
+		local.o playsound ("coop_ex_distant_0" + ((randomint 6) + 1))
+		local.o thread gags/coop_t1l1_depth.scr::killLater 8
+		wait (1.2 + randomfloat 3)
+	}
+end
+
+chatter:
+	wait 5
+	while(level.coop_t1l1Gen == 2){
+		local.o = spawn script_origin
+		local.o.origin = waitthread near 8000 10500
+		local.s = "coop_drop_aa20a"
+		if((randomint 3) == 1){ local.s = "coop_drop_aa37" }
+		local.o loopsound local.s
+		wait (1.5 + randomfloat 2.5)
+		local.o stoploopsound
+		local.o delete
+		wait (3 + randomfloat 7)
+	}
+end
+
+// a serial droning over: the flyby, high and far, every 25..50 s
+drone:
+	wait 12
+	while(level.coop_t1l1Gen == 2){
+		local.o = spawn script_origin
+		local.o.origin = (waitthread near 6000 9000) + ( 0 0 4000 )
+		local.o playsound coop_c47_flyby
+		local.o thread gags/coop_t1l1_depth.scr::killLater 20
+		wait (25 + randomfloat 25)
+	}
+end
