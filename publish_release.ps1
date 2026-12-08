@@ -15,6 +15,9 @@ param(
     [string]$NotesFile = "",
     [switch]$DryRun,
     [switch]$SkipBuild,
+    # [v1.10.102] tree whose docs/tools + hzm-mohaa-coop-mod + openmohaa-hzm describe the SHIPPED code (an int worktree
+    # with junctions to the release mod/engine worktrees). Default = this checkout, whose engine may lag the release.
+    [string]$CatalogueRoot = "",
     # [v1.10.68] the bring-your-own-disc converter, built by docs/tools/frontline/build_hzmconv.py (our code + LGPL /
     # permissive runtimes, no disc data); installer/byo_convert.ps1 unpacks it beside the exe on first use
     [string]$HzmconvZip = "H:\hzm_work\frontline_tools\hzmconv_release\hzmconv.zip",
@@ -84,6 +87,13 @@ if (Test-Path $cardPath) {
         throw "What's New card still says v$cardVer but you are publishing v$Version. Update the title AND the six FIX:/NEW: lines in $cardPath to describe THIS release, then re-run."
     }
     Write-Host "What's New card matches v$Version"
+}
+# [2026-12-07] the README's "What's new" (the GitHub front page) was hand-updated per release and silently stopped at
+# v1.10.92 for ten releases. Require this release's entry before publishing.
+if (-not $DryRun) {
+    $readmeHit = Select-String -Path "$dev\README.md" -Pattern ("^### v" + [regex]::Escape($Version) + " ") -Quiet
+    if (-not $readmeHit) { throw "README.md has no '### v$Version - <name>' entry under What's new (the GitHub front page). Add it, then re-run." }
+    Write-Host "README What's new has v$Version"
 }
 
 # --- 2. build ---
@@ -230,14 +240,16 @@ $serverGuiKeys = @('hzm_server_gui.ps1', 'hzm_server_gui.vbs', 'mohcoop_server.i
 $stage["hzm_server_gui.ps1"]       = "$dev\installer\servergui\hzm_server_gui.ps1"
 $stage["hzm_server_gui.vbs"]       = "$dev\installer\servergui\hzm_server_gui.vbs"
 $stage["mohcoop_server.ico"]       = "$dev\installer\servergui\mohcoop_server.ico"
-$stage["hzm_server_settings.json"] = "$dev\docs\generated\server_settings.json"
+if (-not $CatalogueRoot) { $CatalogueRoot = $dev }
+$catFile = "$CatalogueRoot\docs\generated\server_settings.json"
+$stage["hzm_server_settings.json"] = $catFile
 # KUN weapons pack (Surgical Ops KUN HD guns) removed per design - no longer built or shipped.
 # NOTE: omconfig default is deliberately NOT in the update manifest - the installer seeds it
 # once; auto-updates never stomp player settings.
 
 foreach ($k in $stage.Keys) { if (-not (Test-Path $stage[$k])) { throw "staged file missing: $($stage[$k])" } }
 # the server GUI's catalogue must describe the mod being shipped: regenerate it in memory (~10 s) and compare
-& python "$dev\docs\tools\gen_server_catalogue.py" --check "$dev\docs\generated\server_settings.json"
+& python "$CatalogueRoot\docs\tools\gen_server_catalogue.py" --check $catFile
 if ($LASTEXITCODE -ne 0) { throw "docs/generated/server_settings.json is stale - run: python docs\tools\docgen.py build" }
 
 # >>> GFX FLIP GUARD [2026-09-25, gl2 MSAA/shadow plan section 3.5]. That work is built in an isolated engine copy
