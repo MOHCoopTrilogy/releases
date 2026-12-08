@@ -971,6 +971,8 @@ def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
     return rows
 
 
+# [nij31 pass 9] 3_1 added for the classes it places (roamers A / B / C, the corner / low-object ambushers) and the
+# MG machine: its men run the same anim/fl_fsm.scr machines and asked for these clips (FL FIDELITY NB rows)
 # [flbulk 2026-12-01] the disc classes' OWN animation machines (FIDELITY AN24): every clip the families that the MOHAA
 # side plays can pick (anim/fl_fsm.scr, translated from each class's behaviour script by
 # docs/proposals/flbulk_2026-12-01/tools/flfsm.py: SoldierB / C_Roamer idle + alert, the balcony man's idle / alert /
@@ -980,9 +982,9 @@ def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
 # root travel over FSM_TRAVEL m -> one-shot motion clip fl_m<id> (the travel in the deltas), else in place fl_w<id>;
 # level.fl_fsm_a[id] names it. FL_FSM=0: none
 FSM = {
-    "EnemyCornerAmbush_Left": ('1_3', (2835, 2836, 14160, 14172,)),
+    "EnemyCornerAmbush_Left": ('1_3 3_1', (2835, 2836, 14160, 14172,)),
     "EnemyCornerAmbush_Right": ('1_3', (2833, 2834, 14153, 14169,)),
-    "EnemyLowObjAmbush": ('1_3', (2951, 2952, 2953, 2954, 2955, 14453, 14481, 14482,)),
+    "EnemyLowObjAmbush": ('1_3 3_1', (2951, 2952, 2953, 2954, 2955, 14453, 14481, 14482,)),
     "LeaningTableNazi": ('1_3', (1372, 3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008,)),
     "SoldierA_Balcony": ('1_3', (14218, 14219, 14220, 14221, 14222, 14223, 14323, 14346, 14347, 14348, 14349, 14350, 14351, 14353,
             14354, 14355, 14356, 14357, 14358, 14359, 14360, 14361, 14362, 14363, 14364, 14365, 14366, 14367,
@@ -997,12 +999,12 @@ FSM = {
             840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 854,
             855, 856, 857, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870,
             871, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2972,)),
-    "SoldierA_Roamer": ('1_1 1_3', (862, 864, 866, 2216, 2219, 14000, 14113, 14114, 14115, 14116, 14117, 14118, 14119, 14120,
+    "SoldierA_Roamer": ('1_1 1_3 3_1', (862, 864, 866, 2216, 2219, 14000, 14113, 14114, 14115, 14116, 14117, 14118, 14119, 14120,
             14121, 14122, 14129, 14130, 14131, 14134, 14135, 14137, 14138, 14140, 14144, 14146, 14147,)),
-    "SoldierB_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
+    "SoldierB_Roamer": ('1_1 1_3 3_1', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
             1921, 1922, 1923, 1924, 1925, 14328, 14329, 14330, 14331, 14332, 14333, 14334, 14335, 14336,
             14337, 14338, 14339, 14340, 14341, 14342, 14343,)),
-    "SoldierC_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
+    "SoldierC_Roamer": ('1_1 1_3 3_1', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
             1921, 1922, 1923, 1924, 1925, 14346, 14347, 14348, 14349, 14350, 14351, 14352, 14353, 14354,
             14355, 14356, 14357, 14358, 14359, 14360, 14361, 14362, 14363, 14364,)),
     "TransHangout_SoldierListener1": ('1_1', (14419, 14420, 14421, 14422, 14423, 14424, 14425,)),
@@ -1024,7 +1026,7 @@ FSM_DONE = {}       # level -> {id: alias}
 # pauses (826 / 2966), is hit (823 / 2969 / 2970), dies (810 / 2968 / 2972) and leaves it (865). Anchor & Anvil only:
 # on Sealed Orders no runner mans a gun in the original (TRACE_mg_ambush_end) and the nest crew has its own clips.
 # FL_MGGUN=0: none
-FSM_MG = ("1_3", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2971, 2972))
+FSM_MG = ("1_3 3_1", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2971, 2972))
 # the fire clips whose 0xc804 marks fire the gun (level.fl_fsm_sh[id][k], seconds; coop_flmgshot)
 FSM_SHOTS = (784, 2967)
 FSM_MGAIM = (784, 826, 2966, 2967)    # [nativeai101] the gunner's aim grids written with pitch steps (FL AN53)
