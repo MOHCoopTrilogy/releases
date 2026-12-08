@@ -24,7 +24,7 @@ init
 			spawnrate 1.8
 			model coop_skyfx_para.spr
 			color 1 1 1
-			life 30
+			life 23
 			scalemin 0.0042
 			scalemax 0.0063
 			randvel crandom 0.0375 crandom 0.0375 range -0.24 -0.15

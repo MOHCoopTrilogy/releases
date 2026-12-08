@@ -35,22 +35,32 @@ main:
 	for(local.i = 1; local.i <= level.coop_t1l1WreckN; local.i++){
 		thread gags/coop_t1l1_depth.scr::wreckFire level.coop_t1l1Wreck[local.i] 2
 	}
+	// sh_drop round 7 (h28: this whole start in one frame = a 45 ms game frame, the run's worst): the ring and the
+	// wrecks are needed in the switch frame; the rest starts over the next frames, while the camera is still inside
+	// the barn roof crash (no sky in view)
+	waitframe
 	waitthread gags/coop_t1l1_depth.scr::airWar
+	waitframe
 	thread gags/coop_t1l1_depth.scr::groundFlak
 	thread gags/coop_t1l1_depth.scr::nearFlak
+	waitframe
 	thread gags/coop_t1l1_depth.scr::fireZ 16225 60
 	thread gags/coop_t1l1_depth.scr::fireZS 16225 175
 	thread gags/coop_t1l1_depth.scr::fireZ 16225 290
 	thread gags/coop_t1l1_depth.scr::fireZS 32775 20
+	waitframe
 	thread gags/coop_t1l1_depth.scr::fireZ 32775 205
 	thread gags/coop_t1l1_depth.scr::fireZS 32775 320
 	thread gags/coop_t1l1_depth.scr::fireZ 46225 100
 	thread gags/coop_t1l1_depth.scr::fireZS 46225 250
+	waitframe
 	thread gags/coop_t1l1_depth.scr::fire 10000 25 7100
 	thread gags/coop_t1l1_depth.scr::fire 14500 137 6538
 	thread gags/coop_t1l1_depth.scr::fire 12000 205 7008
 	thread gags/coop_t1l1_depth.scr::fire 15000 319 7161
+	waitframe
 	thread gags/coop_t1l1_depth.scr::skyLights
+	waitframe
 	thread gags/coop_t1l1_depth.scr::seamSet
 	thread soundBed
 end
