@@ -36,13 +36,13 @@ init
 		)
 		originemitter skysmoke
 		(
-			spawnrate 1.2
+			spawnrate 1
 			model tehaoSmoke_dark.spr
 			alpha 0.7
 			color 0.17 0.16 0.15
 			life 27
-			scalemin 0.00843
-			scalemax 0.01404
+			scalemin 0.00912
+			scalemax 0.01521
 			scalerate 0.0027
 			offset crandom 0.45 crandom 0.45 0
 			randvel crandom 0.012 crandom 0.012 range 0.165 0.225
