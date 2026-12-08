@@ -35,7 +35,7 @@ animations
 				spawnrate 1
 				model coop_skyfx_flash.spr
 				color 1 .9 .7
-				scale 0.0066
+				scale 0.0099
 				alpha 0.9
 				life 0.08
 			)
@@ -44,7 +44,7 @@ animations
 				spawnrate 1
 				model flak_cloud01.spr
 				count 3
-				scale 0.00105
+				scale 0.001575
 				life 9
 				color .55 .53 .5
 				randvel crandom 0.0009 crandom 0.0009 crandom 0.0018
@@ -56,7 +56,7 @@ animations
 				spawnrate 1
 				model flak_cloud03.spr
 				count 3
-				scale 0.0009
+				scale 0.00135
 				life 3.5
 				color .6 .58 .55
 				offset crandom 0.009 crandom 0.009 range 0 0.0045

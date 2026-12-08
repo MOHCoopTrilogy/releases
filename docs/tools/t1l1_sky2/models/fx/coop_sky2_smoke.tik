@@ -27,9 +27,9 @@ init
 			color .9 .45 .2
 			alpha 0.45
 			life 1.2
-			scalemin 0.0045
-			scalemax 0.0075
-			scalerate -0.0015
+			scalemin 0.0027
+			scalemax 0.0045
+			scalerate -0.0009
 			offset crandom 0.45 crandom 0.45 0
 			randvel crandom 0.006 crandom 0.006 range 0.015 0.03
 			fade
@@ -41,9 +41,9 @@ init
 			alpha 0.7
 			color 0.17 0.16 0.15
 			life 34
-			scalemin 0.0117
-			scalemax 0.0195
-			scalerate 0.0045
+			scalemin 0.00702
+			scalemax 0.0117
+			scalerate 0.0027
 			offset crandom 0.45 crandom 0.45 0
 			randvel crandom 0.012 crandom 0.012 range 0.165 0.225
 			accel 0.015 -0.006 0

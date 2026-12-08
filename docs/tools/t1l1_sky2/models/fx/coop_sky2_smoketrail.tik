@@ -44,7 +44,7 @@ init
 			spawnrate 3.6
 			model tehaoSmoke_light.spr
 			alpha 0.45
-			color 0.21 0.2 0.2
+			color 0.24 0.23 0.22
 			life 12.8
 			scalerate 0.003
 			randvel crandom 0.03 crandom 0.03 random 0.015

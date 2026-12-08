@@ -26,8 +26,8 @@ init
 			color 1 .45 .15
 			alpha 0.22
 			life 4
-			scalemin 0.105
-			scalemax 0.15
+			scalemin 0.0525
+			scalemax 0.075
 			offset crandom 0.9 crandom 0.9 0
 			fadein 1.5
 			fade

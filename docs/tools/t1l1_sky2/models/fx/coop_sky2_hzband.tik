@@ -27,8 +27,8 @@ init
 			color 1 .78 .5
 			alpha 0.95
 			life 0.22
-			scalemin 0.018
-			scalemax 0.039
+			scalemin 0.009
+			scalemax 0.0195
 			offset crandom 7.2 crandom 7.2 range 1.8 8.25
 			fade
 		)
@@ -39,8 +39,8 @@ init
 			color 1 .55 .25
 			alpha 0.9
 			life 0.3
-			scalemin 0.03
-			scalemax 0.06
+			scalemin 0.015
+			scalemax 0.03
 			offset crandom 7.2 crandom 7.2 range 0 0.3
 			fade
 		)
@@ -51,8 +51,8 @@ init
 			color 1 .45 .18
 			alpha 0.35
 			life 2.5
-			scalemin 0.075
-			scalemax 0.12
+			scalemin 0.0375
+			scalemax 0.06
 			offset crandom 6 crandom 6 range 0 0.45
 			fadein 0.6
 			fade
@@ -64,8 +64,8 @@ init
 			color 1 .8 .4
 			alpha 0.9
 			life 0.7
-			scalemin 0.0006
-			scalemax 0.0009
+			scalemin 0.0003
+			scalemax 0.00045
 			offset crandom 6 crandom 6 range 0 0.3
 			randvel crandom 0.6 crandom 0.6 range 4.5 6.75
 			fade

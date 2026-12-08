@@ -29,8 +29,8 @@ init
 			color 1 .5 .2
 			alpha 0.32
 			life 0.35
-			scalemin 0.075
-			scalemax 0.093
+			scalemin 0.02625
+			scalemax 0.03255
 			angles 90 0 crandom 180
 			offset 0 0 0.045
 			fadein 0.1
@@ -43,8 +43,8 @@ init
 			color 1 .45 .18
 			alpha 0.13
 			life 4
-			scalemin 0.15
-			scalemax 0.195
+			scalemin 0.0525
+			scalemax 0.06825
 			offset 0 0 2.1
 			fadein 1.2
 			fade
@@ -56,9 +56,9 @@ init
 			color 1 .6 .3
 			alpha 0.95
 			life 1.4
-			scalemin 0.00675
-			scalemax 0.01125
-			scalerate -0.003
+			scalemin 0.0023625
+			scalemax 0.0039375
+			scalerate -0.00105
 			randvel crandom 0.009 crandom 0.009 range 0.03 0.0675
 			fade
 		)
@@ -69,9 +69,9 @@ init
 			alpha 0.6
 			color 0.17 0.13 0.1
 			life 10
-			scalemin 0.009
-			scalemax 0.0135
-			scalerate 0.0033
+			scalemin 0.00315
+			scalemax 0.004725
+			scalerate 0.001155
 			randvel crandom 0.015 crandom 0.015 range 0.135 0.195
 			accel 0.021 -0.009 0
 			friction 0.3
@@ -87,8 +87,8 @@ init
 			color 1 .5 .2
 			alpha 0.3
 			life 3.5
-			scalemin 0.06
-			scalemax 0.0825
+			scalemin 0.021
+			scalemax 0.028875
 			offset 0 0 0.15
 			fadein 1
 			fade
