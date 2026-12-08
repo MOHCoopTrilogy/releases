@@ -70,7 +70,9 @@ end
 // flak chatter 12 k, the C-47 drone 14 k)
 soundBed:
 	thread booms
-	thread chatter
+	thread chatter 5
+	thread chatter 9	// [r16] two guns at once, nearer, short gaps: the flak never goes quiet while the planes fly
+	thread chatter 14
 	thread drone
 end
 
@@ -83,25 +85,25 @@ booms:
 	wait 2
 	while(level.coop_t1l1Gen == 2){
 		local.o = spawn script_origin
-		local.o.origin = waitthread near 5500 7500
+		local.o.origin = waitthread near 3500 6500
 		local.o playsound ("coop_ex_distant_0" + ((randomint 6) + 1))
 		local.o thread gags/coop_t1l1_depth.scr::killLater 8
 		wait (1.2 + randomfloat 3)
 	}
 end
 
-chatter:
-	wait 5
+chatter local.w:
+	wait local.w
 	while(level.coop_t1l1Gen == 2){
 		local.o = spawn script_origin
-		local.o.origin = waitthread near 8000 10500
+		local.o.origin = waitthread near 4500 8000
 		local.s = "coop_drop_aa20a"
 		if((randomint 3) == 1){ local.s = "coop_drop_aa37" }
 		local.o loopsound local.s
 		wait (1.5 + randomfloat 2.5)
 		local.o stoploopsound
 		local.o delete
-		wait (3 + randomfloat 7)
+		wait (1 + randomfloat 4)
 	}
 end
 
@@ -113,6 +115,6 @@ drone:
 		local.o.origin = (waitthread near 6000 9000) + ( 0 0 4000 )
 		local.o playsound coop_c47_flyby
 		local.o thread gags/coop_t1l1_depth.scr::killLater 20
-		wait (25 + randomfloat 25)
+		wait (12 + randomfloat 14)
 	}
 end
