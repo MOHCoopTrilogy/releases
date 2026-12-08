@@ -21,7 +21,7 @@ init
 		cache coop_skyfx_para.spr
 		originemitter skystick
 		(
-			spawnrate 1.8
+			spawnrate 1.296
 			model coop_skyfx_para.spr
 			color 1 1 1
 			life 23

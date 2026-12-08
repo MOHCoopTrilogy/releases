@@ -35,13 +35,13 @@ init
 		)
 		originemitter skyfire
 		(
-			spawnrate 2
+			spawnrate 1.2
 			model tehaoSmoke_dark.spr
 			alpha 0.6
 			color 0.16 0.15 0.14
 			life 17
-			scalemin 0.003
-			scalemax 0.0045
+			scalemin 0.0036
+			scalemax 0.0054
 			scalerate 0.0015
 			randvel crandom 0.015 crandom 0.015 range 0.12 0.18
 			accel 0.021 -0.009 0

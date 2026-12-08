@@ -36,13 +36,13 @@ init
 		)
 		originemitter skywreck
 		(
-			spawnrate 3
+			spawnrate 1.8
 			model tehaoSmoke_dark.spr
 			alpha 0.7
 			color 0.16 0.15 0.14
 			life 17
-			scalemin 0.006
-			scalemax 0.009
+			scalemin 0.0072
+			scalemax 0.0108
 			scalerate 0.0033
 			randvel crandom 0.015 crandom 0.015 range 0.135 0.195
 			accel 0.021 -0.009 0
