@@ -67,7 +67,7 @@ init
 			scale 0.036
 			life 47
 			velocity 3.6
-			offsetalongaxis -0.54 0.45 0.0375
+			offsetalongaxis -4.3305 3.609 0.045
 			alignonce
 		)
 		originemitter fleet
@@ -79,7 +79,7 @@ init
 			scale 0.00675
 			life 47
 			velocity 3.6
-			offsetalongaxis -0.45 0.45 0.0225
+			offsetalongaxis -4.2405 3.609 0.03
 			fadein 4
 			fadedelay 41
 			fade
@@ -92,7 +92,7 @@ init
 			scale 0.036
 			life 47
 			velocity 3.6
-			offsetalongaxis -0.54 -0.45 0.0375
+			offsetalongaxis -4.3305 -3.609 0.045
 			alignonce
 		)
 		originemitter fleet
@@ -104,7 +104,7 @@ init
 			scale 0.00675
 			life 47
 			velocity 3.6
-			offsetalongaxis -0.45 -0.45 0.0225
+			offsetalongaxis -4.2405 -3.609 0.03
 			fadein 4
 			fadedelay 41
 			fade
@@ -117,7 +117,7 @@ init
 			scale 0.036
 			life 47
 			velocity 3.6
-			offsetalongaxis -1.08 0.9 0.075
+			offsetalongaxis -8.661 7.218 0.09
 			alignonce
 		)
 		originemitter fleet
@@ -129,7 +129,7 @@ init
 			scale 0.00675
 			life 47
 			velocity 3.6
-			offsetalongaxis -0.99 0.9 0.06
+			offsetalongaxis -8.571 7.218 0.075
 			fadein 4
 			fadedelay 41
 			fade
@@ -142,7 +142,7 @@ init
 			scale 0.036
 			life 47
 			velocity 3.6
-			offsetalongaxis -1.08 -0.9 0.075
+			offsetalongaxis -8.661 -7.218 0.09
 			alignonce
 		)
 		originemitter fleet
@@ -154,7 +154,7 @@ init
 			scale 0.00675
 			life 47
 			velocity 3.6
-			offsetalongaxis -0.99 -0.9 0.06
+			offsetalongaxis -8.571 -7.218 0.075
 			fadein 4
 			fadedelay 41
 			fade
