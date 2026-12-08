@@ -50,6 +50,11 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.103 - Right Size
+
+- **No more giant or half-invisible enemies.** Some German soldiers and officers - most often the officer who arrives with reinforcements - could appear about twice normal height, or show only a floating head and hands. Every enemy now has his full body at the right size.
+- **Burned uniforms on every enemy.** A few enemy types (the colonel, naval troops, motorcycle troops and others) lost some of their burn and blood looks; they show them properly now.
+
 ### v1.10.102 - Rolling Steel
 
 - **Frontline missions:** soldiers throw grenades (two each, as in the original), run and slide into cover, get out of a grenade's way, use the original's hit boxes, and pistol soldiers crouch and go prone the original's way. Sealed Orders gunners take over the machine guns.

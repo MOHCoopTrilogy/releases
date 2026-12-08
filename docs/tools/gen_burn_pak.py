@@ -113,14 +113,32 @@ def shaders():
     return S
 
 
+def _split(text):
+    """physical lines WITH their own ending: the mod tree mixes CRLF and bare LF inside one tik (bug-731 gore lines)"""
+    return text.splitlines(True)
+
+
+def _body(line):
+    return line.rstrip("\r\n")
+
+
 def add_char(text, bases):
-    eol = "\r\n" if "\r\n" in text else "\n"
-    lines = text.split(eol)
+    # [v1.10.103 bug-giant-officer] (a) lines keep their own ending - splitting on the file's first ending glued the
+    # bare-LF gore lines to their neighbours, so a 4-skin run read short and was padded twice (10-12 skins). (b) all the
+    # added skins ride ONE `surface X shader a shader b ...` line - a line per skin overflowed the engine's setup op buffer.
+    lines = _split(text)
+    dom = "\r\n" if "\r\n" in text else "\n"
     rx = re.compile(r"^(\s*)surface\s+(\S+)\s+shader\s+(\S+)")
     out, i, n = [], 0, 0
-    while i < len(lines):
+    scopes = [set()]   # surfaces given skins per open { } scope; a nested run for a surface an outer scope already
+    while i < len(lines):  # skinned would stack past MAX_TIKI_SHADER (kradshutzen `inside`), so it is commented out
         m = rx.match(lines[i])
         if not m:
+            for ch in _body(lines[i]).split("//")[0]:
+                if ch == "{":
+                    scopes.append(set())
+                elif ch == "}" and len(scopes) > 1:
+                    scopes.pop()
             out.append(lines[i]); i += 1; continue
         run, k = [lines[i]], i + 1
         while k < len(lines):
@@ -128,18 +146,96 @@ def add_char(text, bases):
             if not m2 or m2.group(2) != m.group(2):
                 break
             run.append(lines[k]); k += 1
+        nsk = sum(len(re.findall(r"\bshader\s+\S+", _body(l).split("//")[0])) for l in run)
+        assert nsk <= 8, "surface %s already has %d skins (MAX_TIKI_SHADER 8)" % (m.group(2), nsk)
+        if not run[-1].endswith(("\n", "\r")):
+            run[-1] += dom
+        if any(m.group(2).lower() in sc for sc in scopes[:-1]):
+            out += ["%s// HZM coop burn - dropped, an outer scope already skins '%s' (MAX_TIKI_SHADER 8): %s"
+                    % (m.group(1), m.group(2), l.lstrip()) for l in run]
+            i = k
+            continue
+        scopes[-1].add(m.group(2).lower())
         out += run
-        assert len(run) <= 8, "surface %s already has %d skins (MAX_TIKI_SHADER 8)" % (m.group(2), len(run))
-        if len(run) <= 4:
+        if nsk <= 4:
             b = m.group(3)
             bases.add(b)
-            for _ in range(4 - len(run)):
-                out.append("%ssurface %s shader %s\t// HZM coop burn - clean pad to index 3" % (m.group(1), m.group(2), b))
-            for _ in range(4):
-                out.append("%ssurface %s shader %s_char\t// HZM coop burn - char family (skin4)" % (m.group(1), m.group(2), b))
-                n += 1
+            sh = [b] * (4 - nsk) + [b + "_char"] * 4
+            out.append("%ssurface %s %s\t// HZM coop burn - clean pad to index 3, then the char family (skin4)%s"
+                       % (m.group(1), m.group(2), " ".join("shader " + x for x in sh), dom))
+            n += 4
         i = k
-    return eol.join(out), n
+    t = "".join(out)
+    if not text.endswith(("\n", "\r")) and t.endswith(dom):
+        t = t[:-len(dom)]
+    return t, n
+
+
+def hoist_scale(text):
+    """[v1.10.103 bug-giant-officer] a top-level `scale` that sits after the first `case` moves to the top of the setup
+    block (no op-buffer cut can drop it again), and a repeat of the same scale is removed (a repeat straddling the cut
+    writes a torn float, bug-1228). Comments are free: they never reach the op buffer."""
+    lines = _split(text)
+    try:
+        s0 = next(i for i, l in enumerate(lines) if re.match(r"^\s*setup\b", l, re.I))
+        o = next(i for i in range(s0, len(lines)) if "{" in lines[i].split("//")[0])
+    except StopIteration:
+        return text
+    depth, first_case, scs = 0, None, []
+    for i in range(o, len(lines)):
+        code = _body(lines[i]).split("//")[0]
+        if first_case is None and re.match(r"^\s*case\b", code, re.I):
+            first_case = i
+        if depth == 1 and re.match(r"^\s*scale\s+\S+", code, re.I):
+            scs.append(i)
+        depth += code.count("{") - code.count("}")
+        if depth == 0 and i > o:
+            break
+    if not scs:
+        return text
+    vals = [re.match(r"^\s*scale\s+(\S+)", _body(lines[i]).split("//")[0], re.I).group(1) for i in scs]
+    assert len(set(float(v) for v in vals)) == 1, "conflicting top-level scales %s" % vals
+
+    def eol(l):
+        return l[len(_body(l)):] or "\n"
+    for i in scs[1:]:
+        lines[i] = "\t// redundant repeat of the scale removed (gen_burn_pak.py hoist_scale, bug-1228)" + eol(lines[i])
+    if first_case is not None and scs[0] > first_case:
+        e = eol(lines[scs[0]])
+        lines[scs[0]] = "\t// scale moved to the top of the setup block (gen_burn_pak.py hoist_scale)" + e
+        lines.insert(o + 1, "\tscale %s\t// HZM coop burn - hoisted above the case blocks (setup op buffer)%s" % (vals[0], e))
+    return "".join(lines)
+
+
+def skin_gate(name, text):
+    """[v1.10.103] the engine adds every `shader` a surface gets in the setup scopes that apply: the top level plus each
+    case block it nests in. Fail the build if any chain gives one surface more than MAX_TIKI_SHADER (8) skins."""
+    lines = _split(text)
+    s0 = next((i for i, l in enumerate(lines) if re.match(r"^\s*setup\b", l, re.I)), None)
+    opened = s0 is None          # a heads fragment ($include'd) has no setup line: it is already inside a setup scope
+    s0 = s0 or 0
+    stack, cur = [], {}
+    pending = False
+    for l in lines[s0:]:
+        code = _body(l).split("//")[0]
+        if re.match(r"^\s*case\b", code, re.I):
+            pending = True
+        m = re.match(r"^\s*surface\s+(\S+)(.*)$", code, re.I)
+        if m:
+            k = m.group(1).lower()
+            cur[k] = cur.get(k, 0) + len(re.findall(r"\bshader\s+\S+", m.group(2)))
+            tot = sum(sc.get(k, 0) for sc in stack) + cur[k]
+            assert tot <= 8, "%s: surface %s gets %d skins in one setup scope chain (MAX_TIKI_SHADER 8)" % (name, k, tot)
+        for ch in code:
+            if ch == "{":
+                if not opened:
+                    opened = True
+                    continue
+                stack.append(cur); cur = {}; pending = False
+            elif ch == "}":
+                if not stack:
+                    return
+                cur = stack.pop()
 
 
 def overlay():
@@ -266,11 +362,14 @@ def build_files():
         t = b.decode("latin-1")
         heads.update(m.lower() for m in re.findall(r"\$include\s+(models/human/heads/\S+\.tik)", t, re.I))
         t2, n = add_char(t, bases)
+        t2 = hoist_scale(t2)
+        skin_gate(name, t2)
         nchar += n
         files[name] = t2.encode("latin-1")
     for h in sorted(heads):
         src_, b = winner(h, mod_first=True)
         t2, n = add_char(b.decode("latin-1"), bases)
+        skin_gate(h, t2)
         nchar += n
         files[h] = t2.encode("latin-1")
     S = shaders()
@@ -310,7 +409,10 @@ def pak_bytes(files):
 
 
 def main():
+    global OUT
     mode = sys.argv[1] if len(sys.argv) > 1 else "build"
+    if len(sys.argv) > 2:                    # [v1.10.103] build into a scratch path (a test home) without touching the tree
+        OUT = sys.argv[2]
     files, info = build_files()
     data = pak_bytes(files)
     if mode == "check":
