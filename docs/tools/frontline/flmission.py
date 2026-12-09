@@ -565,10 +565,24 @@ def records(iso, level):
             return s_ if s_ and all(32 <= ord(c) < 127 for c in s_) else ""
         n = len(w)
         d = {"i": e["i"], "kind": w[3] if n > 3 else 0, "pos": X(e["pos"]),
-             "radius": ((w[11] >> 16) / 10.0) * 48.0 if n > 11 else 0.0,
+             "radius": 0.0, "vol": None, "quat": None,
              "team": (w[13] >> 8) & 255 if n > 13 else 0,
              "start": cstr(w[16]) if n > 16 else "", "child": cstr(w[19]) if n > 19 else "",
              "sstate": cstr(w[21]) if n > 21 else "", "links": [], "slots": {}, "words": list(w)}
+        if n > 12:
+            # [nij31 9g] the volume as the XBE tests it (0x32d90): shape s16 +0x2c, dims s16 +0x2e / +0x32 / +0x30 at 1/16 m
+            sh, a16 = struct.unpack("<hh", struct.pack("<I", w[11]))
+            c16, b16 = struct.unpack("<hh", struct.pack("<I", w[12]))
+            q = struct.unpack("<4f", struct.pack("<4I", *w[7:11]))
+            a_, b_, c_ = a16 / 16.0, b16 / 16.0, c16 / 16.0
+            if a16 > 0 and sh in (0, 1, 2):
+                d["vol"] = (sh, a_, b_, c_)
+                d["quat"] = q
+                if sh == 0 or sh == 1:
+                    bound = max(a_, abs(b_), abs(c_)) if sh == 1 else a_
+                else:
+                    bound = (a_ * a_ / 4 + max(b_ * b_, c_ * c_) / 4 * 2) ** 0.5
+                d["radius"] = bound * 48.0
         if n > 17 and 0 < w[17] < len(r) - 3 and w[17] % 4 == 0:
             p = w[17] // 4
             c = w[p]
@@ -709,6 +723,19 @@ def main():
             hdr.append("\tlevel.flm_rpos[%d] = ( %.0f %.0f %.0f )" % (r, p[0], p[1], p[2]))
             hdr.append('\tlevel.flm_rkind[%d] = %d' % (r, d["kind"]))
             hdr.append('\tlevel.flm_rrad[%d] = %.0f' % (r, d["radius"]))
+            if d.get("vol"):
+                sh, va, vb, vc = d["vol"]
+                hdr.append('\tlevel.flm_rvs[%d] = %d' % (r, sh))
+                hdr.append('\tlevel.flm_rva[%d] = %.2f' % (r, va * 48.0))
+                hdr.append('\tlevel.flm_rvb[%d] = %.2f' % (r, vb * 48.0))
+                hdr.append('\tlevel.flm_rvc[%d] = %.2f' % (r, vc * 48.0))
+                if sh == 2:
+                    qw, qx, qy, qz = d["quat"]
+                    R = ((1 - 2 * qy * qy - 2 * qz * qz, 2 * qx * qy - 2 * qw * qz, 2 * qx * qz + 2 * qw * qy),
+                         (2 * qx * qy + 2 * qw * qz, 1 - 2 * qx * qx - 2 * qz * qz, 2 * qy * qz - 2 * qw * qx),
+                         (2 * qx * qz - 2 * qw * qy, 2 * qy * qz + 2 * qw * qx, 1 - 2 * qx * qx - 2 * qy * qy))
+                    for k in range(3):
+                        hdr.append('\tlevel.flm_rm%d[%d] = ( %.5f %.5f %.5f )' % (k, r, R[k][0], R[k][1], R[k][2]))
             hdr.append('\tlevel.flm_rteam[%d] = %d' % (r, d["team"]))
             # the record's own object runs its start class (word 16); a class name the level has not got = no object
             st = d["start"] if P.get(d["start"]) else ""
