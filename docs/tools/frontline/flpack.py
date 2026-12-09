@@ -908,13 +908,14 @@ def _vm_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, vs, log):
     log("vm sounds: rows", n_ok, "of", na, "samples", len(done), "failed", n_bad)
 
 
-def _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, vep, log):
+def _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, vep, log, upm=48.0):
     """[decodeaudit 2026-11-23, gap 11] fl_levels "vehicle_engines": [{name, type, bank, min, max}] - the engine loops
     the vehicle bank's graph gives that vehicle type (flaudio.vehicle_loops: idle = on at a low running level, drive =
     on from a higher one). -> level.fl_veh_snd["<name>_idle" / "<name>_drive"] = alias; a type whose slot is empty
     gets nothing (the original plays nothing for it)."""
     pre = f"fl{level.replace('_', '')}_veh"
     sdir = f"sound/fl/{level}/"
+    vm_types = set()
     for ve in vep:
         abk = disc.read(d + ve["bank"])
         loops = flaudio.vehicle_loops(abk, ve["type"])
@@ -943,9 +944,24 @@ def _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, vep, log):
             rel = f"{sdir}veh_{ve['name']}_{kind}.wav"
             files[rel] = flaudio.wav_mono(dst)
             alias = f"{pre}_{ve['name']}_{kind}"
+            if pk and ve.get("vm"):
+                # [nij31 pass 9c] "vm": the distance factor is applied at run time (flvm b_AEMSEVENT), the alias
+                # carries the volume argument alone (32000 / 32767)
+                pk = dict(pk, volume=32000 / 32767.0)
             sp_ = f'{pk["volume"]:.3f} 0.0 {pk["pitch"]:.3f} 0.0' if pk else "1.0 0.0 1.0 0.0"
             ali.append(f'aliascache {alias} {rel} soundparms {sp_} {ve.get("min", 320)} {ve.get("max", 3200)} auto loaded maps "coop_fl"')
             lines.append(f'	level.fl_veh_snd["{ve["name"]}_{kind}"] = "{alias}"')
+            if ve.get("vm") and ve["type"] not in vm_types:
+                # [nij31 pass 9c] "vm": the translated mission logic starts / stops this engine (flvm b_AEMSEVENT,
+                # module 16 by vehicle type), not a map script; the bank's distance table in 2 m steps (factor of
+                # the volume argument), MOHAA units per metre for the run-time lookup
+                vm_types.add(ve["type"])
+                lines.append(f'	level.fl_veh_type[{ve["type"]}] = "{ve["name"]}"')
+                lines.append(f'	level.fl_veh_upm = {upm:.3f}')
+                for k_ in range(64):
+                    p_ = flaudio.vehicle_params(abk, ve["type"], ve["level"], 2.0 * k_)
+                    f_ = (p_[kind]["volume"] / (32000 / 32767.0)) if p_.get(kind) else 1.0
+                    lines.append(f'	level.fl_veh_dtab[{k_}] = {f_:.4f}')
             if pk and kind == "drive":
                 lines.append(f'	level.fl_veh_both["{ve["name"]}"] = 1')
             log("vehicle engine", ve["name"], kind, "slot", slot, "stream", live[slot], f"{flaudio.wav_seconds(dst):.1f} s")
@@ -1425,7 +1441,7 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     if sp.get("vm_sounds"):
         _vm_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, sp["vm_sounds"], log)
     if sp.get("vehicle_engines"):
-        _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, sp["vehicle_engines"], log)
+        _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, sp["vehicle_engines"], log, upm=abs(X.s))
     # ---- [flfix2 round 20] one-shot banks: the areas' combat barks and pain sounds ----
     if sp.get("oneshots"):
         _oneshots(disc, L, level, X, vgm, files, lines, ali, tmp, d, sp["oneshots"], log)

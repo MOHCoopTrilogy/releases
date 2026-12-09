@@ -654,7 +654,8 @@ def op(t, P, A, why, notes):
     if m:
         if m.group(4) not in ("0", "1"):
             notes.append("play arg3 %s" % m.group(4))
-        return ["local.play = %s" % m.group(2), "local.pev = %s" % m.group(3)]
+        return ["local.play = %s" % m.group(2), "local.pev = %s" % m.group(3),
+                "self.fm_inpl = %d" % (1 if m.group(1) == "bi_4c" else 0)]
     if "bi_6f()" in t:
         # bi_6f (0x6f, unnamed): the default after-effect state; every pose state the family can reach overrides it
         notes.append("bi_6f() taken as 0")
@@ -743,10 +744,8 @@ send local.msg local.p:
 		{
 			continue
 		}
-		if (local.m == self)
-		{
-			continue
-		}
+		// [nij31 pass 9d] the sender too: SniperA's own SENDMESSAGE(111) starts his own watcher 111 (xemu trace
+		// nij31_snip7 tick 7665)
 		if (local.m.fm_drv != 1)
 		{
 			continue
