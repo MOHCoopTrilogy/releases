@@ -229,6 +229,47 @@ def read_dmf(b):
     return {"names": names, "rot": rot, "wts": wts, "meshes": meshes}
 
 
+def spec_(level):
+    """fl_levels.json entry (as flpack.spec; flchar must not import flpack)"""
+    import json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fl_levels.json")) as f:
+        return json.load(f).get(level, {})
+
+
+def gear_meshes(b, ints, pick=None):
+    """[nij31 9l] the .dmf meshes a character draws: header +0x38 group count, +0x3c group table, +0x40 node table,
+    +0x44 u16 mesh-index list. A node is {name[16], u16 first, u16 count} into the list (BM05: DEFAULT_Node [0],
+    idx00 [], idx01_P01 [1 2 4 6 9 10 3 5 7], ... idx04_P23 [10 3], ...); a group is {name[16], u16 first node,
+    u16 nodes} (BM05_Body = node 0, BM05_Gear = nodes 1-7). Every Body node is drawn; of the Gear group only node
+    first + the chardef's second int. Proven on the disc's draws (gpu.py s31, fl31_seeA): sniper A (BM05, ints 5 4)
+    draws body mesh 0 with BT04, mesh 3 with GR1 and mesh 10 with GR3 (tpk3_1 loaded at RAM 0x267f980: BT04 at
+    0x26a0580, GR1 0x2702080, GR3 0x270a980) = node idx04_P23, and none of the other 10 gear meshes. None = no tables."""
+    W = lambda o: struct.unpack_from("<I", b, o)[0]
+    ng, gt, nt, lt = W(0x38), W(0x3c), W(0x40), W(0x44)
+    if not ng or not (0 < lt < nt < gt < len(b)):
+        return None
+    nnodes = (gt - nt) // 20
+    idx = lambda k: struct.unpack_from("<H", b, lt + 2 * k)[0]
+
+    def node(k):
+        if not 0 <= k < nnodes:
+            return []
+        f, c = struct.unpack_from("<2H", b, nt + 20 * k + 16)
+        return [idx(f + j) for j in range(c)]
+    keep = set()
+    for g in range(ng):
+        name = b[gt + 20 * g:gt + 20 * g + 16].split(b"\0")[0].decode("latin-1").lower()
+        f, c = struct.unpack_from("<2H", b, gt + 20 * g + 16)
+        if name.endswith("_gear"):
+            sel = pick if pick is not None else (ints[1] if ints and len(ints) > 1 else 0)
+            if 0 <= sel < c:
+                keep.update(node(f + sel))
+        else:
+            for k in range(f, f + c):
+                keep.update(node(k))
+    return keep
+
+
 def read_tpk(b):
     """{NAME (upper case): (w, h, rgba bytes)}"""
     n, no, to = struct.unpack_from("<3I", b, 4)
@@ -534,7 +575,7 @@ def _weld(V, N, W, uv, tris, M=None):
     return V2, N2, W2, uv2, [t for t in T2 if len(set(t)) == 3]
 
 
-def character_surfaces(defn, files, tpk, L=None):
+def character_surfaces(defn, files, tpk, L=None, gear=False):
     """the character in the DISC bind pose: [(V model m, N, W [(FL bone, w)], uv, tris, texture name, smooth)]"""
     skl = read_skl(files[defn["skl"]])
     out = []
@@ -555,7 +596,11 @@ def character_surfaces(defn, files, tpk, L=None):
             for k in LIP_TARGETS:
                 if k < len(d["meshes"]) and d["meshes"][k]["kind"] == 259:
                     lipd[k] = [p for _pal, P, _U in d["meshes"][k]["batches"] for p in P]
+        keep_ = gear_meshes(files[fname], defn.get("ints"), (gear if isinstance(gear, dict) else {}).get(defn.get("hash"))) \
+            if (gear and fname == defn["body"]) else None
         for mi, me in enumerate(d["meshes"]):
+            if keep_ is not None and mi not in keep_:
+                continue        # [nij31 9l] a gear piece this character's gear node does not draw (gear_meshes)
             if me["kind"] == 259:          # morph targets: only the definition's head shape is applied (HEAD_SHAPES)
                 continue
             tn = {"MOHF_BODY": defn["bt"], "MOHF_HEAD": defn["ht"]}.get((me["tex"] or "").upper(), me["tex"])
@@ -893,7 +938,9 @@ def build(L, level, mohaa_base, files, log=print):
         if not defn or any(defn[k] not in L.files for k in ("skl", "body", "head")):
             continue
         try:
-            surfs, B = character_surfaces(defn, L.files, tpk, L)
+            gsp = spec_(level).get("gear_nodes")
+            surfs, B = character_surfaces(dict(defn, hash=h), L.files, tpk, L,
+                                          gear=(dict(gsp.get("pick", {}), on=1) if isinstance(gsp, dict) else bool(gsp)))
             ps, s = posed(surfs, B, {nm: (p, _axes(*a)) for nm, (p, a) in POSE.items()})
             label = "chr_" + h
             # [lipsync] the head (the surfaces carrying morph deltas) in its own .skd: the engine morphs every skelmodel
