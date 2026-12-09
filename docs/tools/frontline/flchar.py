@@ -983,9 +983,18 @@ def build(L, level, mohaa_base, files, log=print):
                 w, hh, rgba = img
                 keyed, rgba = colour_key(rgba)
                 cut = keyed or any(rgba[i] < 128 for i in range(3, len(rgba), 4))
+                # [nij31 9m] a hat image with graded alpha (the sniper veil, .msh image type 125 = NV2A A8R8G8B8) is
+                # drawn by the disc alpha-BLENDED with depth writes off, after the opaque pass (gpu_s31 draw 264: prog 7,
+                # blend SRC_ALPHA / ONE_MINUS_SRC_ALPHA, DEPTH_MASK 0; the helmet, draw 192, is opaque). Our cut-out at
+                # GE128 dropped every strand under half alpha (36 %% of the veil). Gated per level: fl_levels hat_blend.
+                soft = (isinstance(tex, tuple) and not keyed and spec_(level).get("hat_blend")
+                        and any(0 < rgba[i] < 255 for i in range(3, len(rgba), 4)))
+                if soft:
+                    cut = False
                 files["%s/%s.tga" % (tdir, key)] = tga(w, hh, rgba)
                 shader.append("%s\n{\n\tcull none\n\t{\n\t\tmap %s/%s.tga\n%s\t\trgbGen lightingSpherical\n\t}\n}\n\n" % (
-                    shname, tdir, key, "\t\talphaFunc GE128\n\t\tdepthWrite\n" if cut else ""))
+                    shname, tdir, key, "\t\talphaFunc GE128\n\t\tdepthWrite\n" if cut
+                    else ("\t\tblendFunc blend\n" if soft else "")))
                 # its fade-capable twin: the script's "alpha" fades the man out (the jeep crew, as coop_fl_fade.shader
                 # does for the stock paratrooper); a cut-out piece keeps its alpha test, so it goes at half the fade
                 shader.append("%s_fade\n{\n\tcull none\n\t{\n\t\tmap %s/%s.tga\n%s\t\trgbGen lightingSpherical\n"
