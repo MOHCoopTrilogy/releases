@@ -181,7 +181,9 @@ if (Test-Path "$mod\zzzzzzzzzz_coop_groundportal.pk3") { $stage["home/maintt/zzz
 # [2026-12-07, sh_drop] t1l1 drop countryside ring + 3D-tree t1l1_sml.bsp (gen_t1l1_ring.py / gen_t1l1_trees.py) - copied by
 # build.ps1 the same way; staged only if built. The bsp keeps its header checksum: a server or client without the pak still
 # matches (it just shows the retail card trees). Ship to players and servers together all the same (pure-pak alignment).
-foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3')) {
+# [sh_drop r24] + zzzzzzzzzz_coop_t1l1sky2.pk3 (build_t1l1_sky2.py) and zzzzzzzzzz_coop_t1l1drop.pk3 (build_t1l1_drop.py: the drop's
+# fx tikis + coop_c47_dive.wav). The drop pak is REQUIRED by the code pak's t1l1 drop scripts - build it before publishing.
+foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3')) {
     if (Test-Path "$mod\$t1Pak") { $stage["home/maintt/$t1Pak"] = "$mod\$t1Pak" }
 }
 # [2026-10-05, weapon HD] Weapon HD texture paks (docs/tools/weapon_hd/gen_weapon_hd_pak.py) - copied by build.ps1 the same

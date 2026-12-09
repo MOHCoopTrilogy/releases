@@ -607,7 +607,10 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
     #    faces only; brushes, collision and sight untouched) and stock 3D tree static models in their place. The BSP header
     #    checksum field is untouched (CM_Checksum returns it as-is), so client and server never disagree with or without
     #    the pak - same scheme as the m3l2 ground pak.
-    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3')) {
+    #  - [sh_drop r24] zzzzzzzzzz_coop_t1l1sky2.pk3 (docs/tools/build_t1l1_sky2.py): the air war seen from the ground (sky room 2).
+    #  - [sh_drop r24] zzzzzzzzzz_coop_t1l1drop.pk3 (docs/tools/build_t1l1_drop.py): the drop's fx tikis + coop_c47_dive.wav,
+    #    out of models/ and sound/ so the tex / snd paks keep their sha256. The code pak's drop scripts NEED it: ship together.
+    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3')) {
         $t1Path = Join-Path $srcDir $t1Pak
         if (Test-Path $t1Path) {
             Copy-Item -Path $t1Path -Destination (Join-Path $destDir $t1Pak) -Force
