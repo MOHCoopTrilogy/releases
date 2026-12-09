@@ -50,6 +50,13 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.104 - Into the Night
+
+- **The Spearhead night drop, rebuilt.** The jump into Normandy is a real night battle now: flak bursting around the planes, crashing planes that burn and light up the ground, searchlights sweeping the sky, German squads moving under flares in the distance, a German flare over the barn, and fallen paratroopers waiting after you leave the barn.
+- **No rain on the night drop.** That mission stays dry, as it should.
+- **No more flickering sky.** The sky on the night drop no longer flips between blue and black.
+- **Smoother when the alarm sounds.** The frame rate stays steady when the German reinforcements arrive.
+
 ### v1.10.103 - Right Size
 
 - **No more giant or half-invisible enemies.** Some German soldiers and officers - most often the officer who arrives with reinforcements - could appear about twice normal height, or show only a floating head and hands. Every enemy now has his full body at the right size.
