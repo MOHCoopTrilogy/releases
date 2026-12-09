@@ -74,6 +74,7 @@ OPN = {0x00: "jz", 0x01: "jmp", 0x02: "add", 0x03: "sub", 0x04: "div", 0x05: "mu
 BIN = {0x02: "+", 0x03: "-", 0x04: "/", 0x05: "*", 0x07: "==", 0x08: "<", 0x09: ">", 0x0a: "<=", 0x0b: ">=",
        0x1e: "!=", 0x0c: "&&", 0x0d: "||"}
 NARGS = {"entry": 0, "event": 2, "watcher": 4}
+FUNC_LINK = 2      # [nij31 pass 9] words between a called function's args and its stack (return link)
 
 
 # ---------------------------------------------------------------------------------------------- class files
@@ -264,7 +265,9 @@ class Translator:
         ins = decode(own.code[bi])
         start = addr & 0xffffff
         # reachable instructions and the stack depth at each (static: the bytecode keeps it consistent)
-        depth = {start: nargs}
+        # [nij31 pass 9] a called function's evaluation stack starts above its args AND the two-word return link the
+        # call writes (ShotgunAmmo 0x0006 reads its three GETs as pushl 4 / 5 / 6): handlers are not called frames
+        depth = {start: nargs + (FUNC_LINK if kind == "function" else 0)}
         work = [start]
         order = []
         while work:
