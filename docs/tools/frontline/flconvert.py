@@ -240,6 +240,22 @@ def crate_hits_box(lo, hi, org, yaw, lo2, hi2, org2, yaw2, tol=0.25):
     return True
 
 
+def _rig_ambient(sp, B):
+    """[nij31 9k NB49] fl_levels "model_light" "ambient_from_rig": the worldspawn ambientlight that makes a character's
+    base light equal the disc's folded rig (flglass.fold) where no lighting volume applies. The engine's sphere ambient
+    is (ambientlight + 0.18 x grid) x overbrightMult x r_entlight_scale (gl2 tr_sphere_shade.cpp
+    RB_Sphere_ResetPointColors), clamped at 255 = texture x1; overbrightMult = 2^(r_mapOverBrightBits 2) x
+    r_mapOverBrightScale 0.71 = 2.84 and r_entlight_scale 1.3 (both shipped defaults). With the old 40 40 40 that sum
+    was ~270-317 -> clamped white: every disc character read as texture x1, neutral. The disc's own sniper A reads
+    tex x the folded rig (xemu seeA: 47 52 58 vs bt04 69 61 53 x 0.72 0.88 1.0)."""
+    ml = sp.get("model_light") or {}
+    if not ml.get("ambient_from_rig") or not getattr(B, "light_grid", None):
+        return None
+    k = 2.84 * 1.3
+    g = B.light_grid["default"]
+    return " ".join("%.1f" % max(0.0, g[j] / k - 0.18 * g[j]) for j in range(3))
+
+
 def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, flip_coll=None, report=None,
             sky_shader=None, vgm=None, mohaa_base=None):
     t0 = time.time()
@@ -1921,7 +1937,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
           # [flfix2 bug-11058] with the far plane as a cull plane the sky hull (further off than the fog end) is never
           # drawn and the void shows the fog colour; the level table can switch the culling off (fog only)
           ("farplane_cull", str(sp.get("farplane_cull", 1))),
-          ("ambientlight", os.environ.get("FL_AMBIENT") or str(sp.get("ambientlight", "40 40 40"))),
+          ("ambientlight", os.environ.get("FL_AMBIENT") or str(sp.get("ambientlight") or _rig_ambient(sp, B) or "40 40 40")),
           # [flpolish] engine extensions this map opts into (HZM engine >= 1.10.73; older engines ignore the keys):
           # entity coordinates past +-8192 (the jeep's start behind the gate) and Frontline's own step height (its body
           # walks over the 19-34u lips and kerbs MOHAA's 18u step snags on). server/sv_init.c reads both.

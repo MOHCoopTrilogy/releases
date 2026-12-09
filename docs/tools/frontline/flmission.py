@@ -46,7 +46,7 @@ FLVM = "coop_mod/flvm.scr"
 # natives coop_mod/flvm.scr implements (b_<NAME>); everything else goes to flvm::nat (logged once per name, returns 0)
 # - keep in step with flvm.scr. Names: flmission_builtins.json (CRC32-proven names) or bi_<hex> for the unnamed ones.
 IMPL = {
-    "ADDOBJECTIVE", "SETOBJECTIVE", "ENDLEVEL", "bi_70", "bi_75", "DISPLAYPROMPTTEXT", "DISPLAYPROMPTINTEGER",
+    "GETPLAYERAMMO", "ADDPLAYERAMMO", "ADDOBJECTIVE", "SETOBJECTIVE", "ENDLEVEL", "bi_70", "bi_75", "DISPLAYPROMPTTEXT", "DISPLAYPROMPTINTEGER",
     "REGISTERTIMEREVENT", "SENDMESSAGE", "SENDEVENT", "SENDEVENTSELF", "SENDEVENTPARENT", "bi_5b",
     "CREATECHILD", "DESTROYOBJECT", "bi_61", "bi_6f", "GETOBJINFO", "PLAYSOUND", "ENDSOUND", "bi_ba", "SCRIPTERROR",
     "CREATEEXPLOSION", "CREATEPARTICLESYSTEMBYTYPE", "DESTROYPARTICLESYSTEM", "bi_be", "bi_bf", "PLAYVIBRATIONEVENT",
