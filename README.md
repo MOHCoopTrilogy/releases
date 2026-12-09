@@ -53,6 +53,8 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 ### v1.10.104 - Into the Night
 
 - **The Spearhead night drop, rebuilt.** The jump into Normandy is a real night battle now: flak bursting around the planes, crashing planes that burn and light up the ground, searchlights sweeping the sky, German squads moving under flares in the distance, a German flare over the barn, and fallen paratroopers waiting after you leave the barn.
+- **You are not falling alone.** Real paratroopers drop around you, land and fight beside you - and the Germans can shoot them in the air. A C-47 roars past and only just misses you, a searchlight catches you on the way down, bullets whizz past, and one trooper is caught on a crashing plane.
+- **Green German smoke again.** The German signal smoke at the barn is green, as in the original.
 - **No rain on the night drop.** That mission stays dry, as it should.
 - **No more flickering sky.** The sky on the night drop no longer flips between blue and black.
 - **Smoother when the alarm sounds.** The frame rate stays steady when the German reinforcements arrive.
