@@ -185,6 +185,17 @@ $stage["home/maintt/zzzzzzzzzz_coop_fixes.pk3"]  = "$mod\zzzzzzzzzz_coop_fixes.p
 # [2026-09-29, m3l2 ground] m3l2 courtyard/barnyard/road ground + patched m3l2.bsp (docs/proposals/m3l2_ground_2026-09-29)
 # - copied by build.ps1 the same way. Ship it to players and servers together (pure-pak alignment; the map checksum field is unchanged).
 $stage["home/maintt/zzzzzzzzzz_coop_m3l2ground.pk3"]  = "$mod\zzzzzzzzzz_coop_m3l2ground.pk3"
+# [2026-12-06, t1l1 drop ground] HD skybox ground for the Spearhead night drop (docs/tools/gen_groundportal_hd.py) - copied
+# by build.ps1 the same way; staged only if built (client-side art only, a server without it is fine).
+if (Test-Path "$mod\zzzzzzzzzz_coop_groundportal.pk3") { $stage["home/maintt/zzzzzzzzzz_coop_groundportal.pk3"] = "$mod\zzzzzzzzzz_coop_groundportal.pk3" }
+# [2026-12-07, sh_drop] t1l1 drop countryside ring + 3D-tree t1l1_sml.bsp (gen_t1l1_ring.py / gen_t1l1_trees.py) - copied by
+# build.ps1 the same way; staged only if built. The bsp keeps its header checksum: a server or client without the pak still
+# matches (it just shows the retail card trees). Ship to players and servers together all the same (pure-pak alignment).
+# [sh_drop r24] + zzzzzzzzzz_coop_t1l1sky2.pk3 (build_t1l1_sky2.py) and zzzzzzzzzz_coop_t1l1drop.pk3 (build_t1l1_drop.py: the drop's
+# fx tikis + coop_c47_dive.wav). The drop pak is REQUIRED by the code pak's t1l1 drop scripts - build it before publishing.
+foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3')) {
+    if (Test-Path "$mod\$t1Pak") { $stage["home/maintt/$t1Pak"] = "$mod\$t1Pak" }
+}
 # [2026-10-05, weapon HD] Weapon HD texture paks (docs/tools/weapon_hd/gen_weapon_hd_pak.py) - copied by build.ps1 the same
 # way; each staged only if it was built. Large (hundreds of MB in total): the release notes must say so.
 foreach ($wpnPakName in @('zzzzzzzzzz_coop_hd_wpn_1low.pk3', 'zzzzzzzzzz_coop_hd_wpn_2hd.pk3', 'zzzzzzzzzz_coop_hd_wpn_3var.pk3',

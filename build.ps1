@@ -592,6 +592,31 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
         Copy-Item -Path $m3l2GroundPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_m3l2ground.pk3') -Force
         Write-Host "  Deployed m3l2 ground pak -> $destDir"
     }
+    # [2026-12-06, t1l1 drop ground] Spearhead night drop: HD ground under the parachute (docs/tools/gen_groundportal_hd.py).
+    # 16 upscaled skybox-diorama tiles + the gPortal_1..17 shader override, in ONE pak so the override never ships without
+    # its art (no pak = the retail look). Out of band so the assets_tex pk3 keeps its sha256. Staged by publish_release.ps1.
+    $groundPortalPak = Join-Path $srcDir 'zzzzzzzzzz_coop_groundportal.pk3'
+    if (Test-Path $groundPortalPak) {
+        Copy-Item -Path $groundPortalPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_groundportal.pk3') -Force
+        Write-Host "  Deployed t1l1 drop-ground pak -> $destDir"
+    }
+    # [2026-12-07, sh_drop] t1l1 night drop, out of band like the ground pak above (each copied only if built):
+    #  - zzzzzzzzzz_coop_t1l1ring.pk3 (docs/tools/gen_t1l1_ring.py): the 3D countryside ring of sky-room script_models with
+    #    stock 3D tree meshes; maps/t1l1.scr (code pak) spawns coop_t1l1Ring1..34 from it. Client art only.
+    #  - zzzzzzzzzz_coop_t1l1trees.pk3 (docs/tools/gen_t1l1_trees.py): maps/t1l1_sml.bsp with the card pines hidden (draw
+    #    faces only; brushes, collision and sight untouched) and stock 3D tree static models in their place. The BSP header
+    #    checksum field is untouched (CM_Checksum returns it as-is), so client and server never disagree with or without
+    #    the pak - same scheme as the m3l2 ground pak.
+    #  - [sh_drop r24] zzzzzzzzzz_coop_t1l1sky2.pk3 (docs/tools/build_t1l1_sky2.py): the air war seen from the ground (sky room 2).
+    #  - [sh_drop r24] zzzzzzzzzz_coop_t1l1drop.pk3 (docs/tools/build_t1l1_drop.py): the drop's fx tikis + coop_c47_dive.wav,
+    #    out of models/ and sound/ so the tex / snd paks keep their sha256. The code pak's drop scripts NEED it: ship together.
+    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3')) {
+        $t1Path = Join-Path $srcDir $t1Pak
+        if (Test-Path $t1Path) {
+            Copy-Item -Path $t1Path -Destination (Join-Path $destDir $t1Pak) -Force
+            Write-Host "  Deployed $t1Pak -> $destDir"
+        }
+    }
     # [2026-10-05, weapon HD] Weapon HD texture paks (docs/tools/weapon_hd/gen_weapon_hd_pak.py): low-res class, HD class,
     # skin variants, finishes, per-instance wear. Out of band so the assets_tex pk3 keeps its sha256. Listed in
     # publish_release.ps1's staging. Each is optional - only the ones built are copied.

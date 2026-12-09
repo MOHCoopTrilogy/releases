@@ -23,8 +23,10 @@ LAYER = os.path.join(ROOT, "docs", "tools", "assets", "fx", "pak_p1")
 G = {   # rel include: (tone A, tone B, tone C, spout tone, marker, vol tint, bank radius, height, density, rise)
     "models/fx/M18_Smoke_GrenadeExplosion_base.txt": ("1.0 0.86 0.22", "0.93 0.74 0.16", "1.0 0.93 0.50", "1.0 0.90 0.36",
                                                        "hzm_volsmoke_m18", "1.0 0.85 0.2", 260, 900, 0.02, 40),
-    "models/fx/SmokeGrenadeExplosionGerman_base.txt": ("0.86 0.86 0.84", "0.70 0.70 0.69", "0.95 0.95 0.94", "0.90 0.90 0.88",
-                                                        "hzm_volsmoke_sgren", "0.8 0.8 0.78", 380, 380, 0.015, 8),
+    # FIDELITY (sh_drop 2026-12-07, user: "smoke should be green like the original"): retail hrpuffnstuff_german.tga
+    # is green (0.430 0.556 0.371); tones = that / the billow mean 0.55. Was grey 0.86/0.70/0.95 + tint 0.8.
+    "models/fx/SmokeGrenadeExplosionGerman_base.txt": ("0.78 1.0 0.67", "0.63 0.81 0.54", "0.86 1.0 0.74", "0.81 1.0 0.70",
+                                                        "hzm_volsmoke_sgren", "0.46 0.6 0.4", 380, 380, 0.015, 8),
     "models/fx/RDG-1_Smoke_grenadeExplosion_base.txt": ("0.84 0.85 0.86", "0.66 0.67 0.68", "0.94 0.95 0.96", "0.88 0.89 0.90",
                                                          "hzm_volsmoke_sgren", "0.8 0.8 0.78", 380, 380, 0.015, 8),
 }

@@ -1,0 +1,25 @@
+TIKI
+// HZM coop [sh_drop 2026-12-07] impostor C-47 for the t1l1 sky rooms: retail c47_particle.skd, shaders
+// rgbGen vertex (the emitter colour) in place of lightingGrid, which lit them near white in the bright sky-room grid
+setup
+{
+	scale 0.52
+	path models/animate/c47_particle
+	skelmodel c47_particle.skd
+	surface c47_sprite_above shader coop_skyfx_c47_above
+	surface c47_sprite_below shader coop_skyfx_c47_below
+	surface c47_sprite shader coop_skyfx_c47
+}
+
+init
+{
+	server
+	{
+		classname Animate
+	}
+}
+
+animations
+{
+	idle c47_particle.skc
+}
