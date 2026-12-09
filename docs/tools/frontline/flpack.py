@@ -1622,6 +1622,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             lines.append(f'\tlevel.fl_pos["{cls}"] = {o}')
             if cls == "Player":
                 yaw = math.degrees(math.atan2(-p[1], -p[0])) % 360     # face the level centre
+                # [nij31 9j, ported to fl-beats] fl_levels "start_facing": "record" = the Player record's own quaternion
+                # (words 7-10, the same reading as every placed record) instead of the level-centre guess
+                if spec(level).get("start_facing") == "record":
+                    yaw = flscene.yaw(e, X.m < 0)
                 lines.append(f'\tlevel.fl_start = {o}')
                 lines.append(f'\tlevel.fl_start_yaw = {yaw:.0f}')
                 # [trigrec5 2026-11-30] USER-APPROVED COOP ADDITION: fl_levels "coop_crates" spawns (map units) behind
