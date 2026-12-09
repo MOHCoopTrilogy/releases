@@ -573,8 +573,10 @@ def _mv(a, v):
     return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
 
 
-def fl_globals(skl, angles, root, keep_root=True):
-    """[(R column-vector 3x3, t (m))] per disc bone, disc model space, for one decoded pose"""
+def fl_globals(skl, angles, root, keep_root=True, root_loc=False):
+    """[(R column-vector 3x3, t (m))] per disc bone, disc model space, for one decoded pose. root_loc [nij31 9s]: the
+    root bone stands at its bind loc xy (+ the clip's root xy), as the disc's skin constants place it (Top loc y -0.079:
+    skin Hip y = -0.066 = the bind; 3_1 sniper A clip 550, 1_1 fl_square_5 BM01 clip 14457); z stays the clip's root z"""
     n = len(skl["names"])
     G = [None] * n
     for i in range(n):
@@ -584,8 +586,9 @@ def fl_globals(skl, angles, root, keep_root=True):
             yaw = math.radians(root["yaw"]) if (keep_root or not root["yaw_motion"]) else 0.0
             c, s = math.cos(yaw), math.sin(yaw)
             on = keep_root or not root["xy_motion"]
+            l0 = skl["loc"][i] if root_loc else (0.0, 0.0, 0.0)
             G[i] = (_mm([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]], R),
-                    [root["x"] if on else 0.0, root["y"] if on else 0.0, root["z"]])
+                    [l0[0] + (root["x"] if on else 0.0), l0[1] + (root["y"] if on else 0.0), root["z"]])
         else:
             Rp, tp = G[p]
             G[i] = (_mm(Rp, R), [tp[k] + _mv(Rp, skl["loc"][i])[k] for k in range(3)])
@@ -738,12 +741,13 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
     info = emt.clip_info(ci)
     poses = emt.frames(ci)
     hip0 = bind["Hip"][1]
+    hipm = flchar.to_moh(hip0, s)
     hold = tag_hold(aid)
     frames = []
     for k_, (_tick, root, ang) in enumerate(poses):
         if root_fix:            # [animgaps-13] e.g. the turn-fire's yaw as a residual about the engine's turn
             root = root_fix(k_, root)
-        G = fl_globals(skl, ang, root, keep_root)
+        G = fl_globals(skl, ang, root, keep_root, root_loc=True)
         rows = {}
         for m, e in PRIMARY.items():
             if e not in idx or m not in J or e not in bind:
@@ -757,7 +761,9 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch = {}
         dp = [G[idx["Hip"]][1][k] - hip0[k] for k in range(3)]
         dpm = [dp[1] * 100.0 * s, -dp[0] * 100.0 * s, dp[2] * 100.0 * s]
-        porg = _mv(Rz, [J["Bip01 Pelvis"][0][k] + dpm[k] for k in range(3)])
+        # [nij31 9s] the pelvis is anchored at the disc hip bind (to_moh), not the stock rest pelvis: the disc model origin
+        # is the entity origin, and the stock pelvis sat 5.8 cm ahead of his hip (vertcheck.py, sniper A + 1_1 BM01)
+        porg = _mv(Rz, [hipm[k] + dpm[k] for k in range(3)])
         ch["Bip01 pos"] = (porg[0], porg[1], porg[2], 0.0)
         ch["Bip01 rot"] = (0.0, 0.0, 0.0, 1.0)
         ch["Bip01 Pelvis pos"] = (0.0, 0.0, 0.0, 0.0)
