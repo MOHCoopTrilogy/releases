@@ -639,6 +639,14 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
         return None
     fr = {"M": np.eye(3).tolist()}
     T, t, M, _f, _r, info = flgunfit.fit_center(fr, base, {"parts": parts})
+    # [nij31 9u] "grip" (a record hash): the model origin on the disc's own hand point, the record's translation
+    # (flanimconv.disc_hold carries the hand there; FIDELITY NB58), not the bounding-box centre
+    if g.get("grip") and os.environ.get("FL_DISCHOLD", "1") != "0":
+        import flanimconv
+        rec = flanimconv.msh_record(L.files.get(msh), g["grip"])
+        if rec:
+            t = -(np.array(rec[1]) @ M.T) @ T
+            info["grip"] = [round(v, 4) for v in rec[1]]
     surfs = flgunfit.build_surfaces(base, {"parts": parts}, T, t, M, None, "disc")
     gb = base["roles"]["gun"]
     for nm in sorted(set(n for n in flgunfit.CLIP_RX.findall(base["eff"]) if n.lower() != "all")):

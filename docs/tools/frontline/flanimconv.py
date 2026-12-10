@@ -700,6 +700,67 @@ def tag_hold(aid):
 # the stock grip point, its turn is that frame in the stock hand's frame (MOHAA tag: +x muzzle, +z DOWN - pak0
 # pistol_aim / pistol_crate_aim key tag_weapon_right z at world -1; the weapon models' sights sit at -z). FIDELITY AN8
 GUN_ATTACH = {"tag_weapon_right": "rt_hand", "tag_weapon_left": "lt_hand"}
+# [nij31 9u 2026-12-09] the disc's gun hold, DECODED (FIDELITY NB58; supersedes the direction-only rule above on the
+# levels in DISC_HOLD_LEVELS). A gun .msh carries attach records of 0x50 bytes: a row-vector 4x4 (3 rotation rows + a
+# translation row) then a u32 hash (XBE 0x67c84 scans [rec+0x40], stride 0x50). Weapon select (XBE 0x27570, reached
+# from SETOBJINFO key 4 value slot | k << 7 and from builtin 0xdf) puts the gun in lt_hand with record 0x4c83c769 or
+# in rt_hand with 0xd58a96d3 by the parity of (weapon def byte 0x4a + k); ATTACHTOSOLDIER 0xd1 / builtin 0xfd
+# (0x2a770) take the hand as 0 = lt_hand / 1 = rt_hand and the record hash. Which record a gun mesh carries names its
+# hand: KAR98 / EnemyGewehr43 / WaltherP38 4c83c769 (left), mp40 / enemythompson d58a96d3 (right). The drawn gun =
+# G(hand bone) x S(skl attach, column form A^T + at) x E^-1 (E column form = the record rows transposed): on the
+# GPU frame (gpu_s31, sniper A at seeA, tools/rifletag.py) 0.000 deg / 0.0 mm. 0xe6e804d5 (identity + the muzzle
+# offset) is the flash point (0x67c00 -> +0x36f0). KAR98 and EnemyGewehr43 share the record's rotation (0.0 deg),
+# only the grip point differs, so the tag carries hand x S x E_rot^-1 at the hand point and each AI rifle mesh puts its
+# origin on its own record's point (flprops.ai_msh_gun "grip"): exact for both. The rifle family only (the magazine and
+# pistol guns are byo stubs whose frame is not the disc mesh's). FL_DISCHOLD=0: the old rule
+DISC_HOLD_LEVELS = ("3_1",)
+GUN_REC = {}
+REC_HAND = {0x4c83c769: "lt_hand", 0xd58a96d3: "rt_hand"}
+RIFLE_MSH = ("EnemyGewehr43.msh", "KAR98.msh")
+_LEVEL = [None]
+
+
+def msh_record(b, h):
+    """(3x3 rotation rows, translation) of the .msh attach record with hash h (row-vector), None"""
+    i = b.find(struct.pack("<I", h)) if b else -1
+    if i < 64 or (i % 16):
+        return None
+    m = struct.unpack_from("<16f", b, i - 64)
+    return [list(m[0:3]), list(m[4:7]), list(m[8:11])], list(m[12:15])
+
+
+def set_level_guns(level, files):
+    """the level's decoded rifle hold -> GUN_REC[level]["rifle"] = (hand, rotation rows)"""
+    GUN_REC.pop(level, None)
+    if level not in DISC_HOLD_LEVELS or os.environ.get("FL_DISCHOLD", "1") == "0":
+        return
+    for nm in RIFLE_MSH:
+        for h, hand in REC_HAND.items():
+            r = msh_record(files.get(nm), h)
+            if r:
+                GUN_REC[level] = {"rifle": (hand, r[0])}
+                return
+
+
+def disc_hold(skl, G, Rz, s, P, rec):
+    """(local pos, local quat) of tag_weapon_right holding the gun the way the disc draws it (rec = (hand, record
+    rotation rows)); the weapon model frame is flgunfit.fit_center's: +X = disc mesh +y, +Y = disc +x, +Z = disc -z"""
+    hand, M3 = rec
+    att = skl.get("attach", {}).get(hand)
+    if not att or P is None:
+        return None
+    bi, A, at = att
+    Rh, ph = G[bi]
+    Rhs = _mm(Rh, _tr([list(r) for r in A]))
+    phs = [ph[k] + _mv(Rh, list(at))[k] for k in range(3)]
+    Rg = _mm(Rhs, M3)
+    col = lambda j: [Rg[0][j], Rg[1][j], Rg[2][j]]
+    mp = lambda d: _mv(Rz, _mv(C3, d))
+    rows = [mp(col(1)), mp(col(0)), mp([-c for c in col(2)])]
+    o = _mv(Rz, list(flchar.to_moh(phs, s)))
+    d = [o[k] - P[3][k] for k in range(3)]
+    lp = [sum(d[k] * P[j][k] for k in range(3)) for j in range(3)]
+    return tuple(lp) + (0.0,), mohskel.rows_to_quat(_mm(rows, _tr([list(r) for r in P[:3]])))
 
 
 def _nv(v):
@@ -743,6 +804,9 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
     hip0 = bind["Hip"][1]
     hipm = flchar.to_moh(hip0, s)
     hold = tag_hold(aid)
+    drec = None             # [nij31 9u] the decoded disc hold (rifle family, DISC_HOLD_LEVELS)
+    if hold.get("tag_weapon_right") == TAG_HOLD["rifle"]["tag_weapon_right"]:
+        drec = GUN_REC.get(_LEVEL[0], {}).get("rifle")
     frames = []
     for k_, (_tick, root, ang) in enumerate(poses):
         if root_fix:            # [animgaps-13] e.g. the turn-fire's yaw as a residual about the engine's turn
@@ -804,6 +868,11 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
         for tg, (tp, tr) in hold.items():         # [animgaps-9] the weapon tags, stock hold (bug-11918)
             if tg in bmap:
+                if drec and tg == "tag_weapon_right":
+                    dh = disc_hold(skl, G, Rz, s, glob.get(bmap[tg][1]), drec)
+                    if dh:
+                        ch[tg + " pos"], ch[tg + " rot"] = dh
+                        continue
                 ch[tg + " pos"] = tuple(tp) + (0.0,)
                 ch[tg + " rot"] = disc_gun_rot(tg, skl, G, Rz, glob.get(bmap[tg][1])) or tuple(tr)
         frames.append(ch)
@@ -1084,6 +1153,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
     emt = flanim.Emt(emt_bytes)
     bones = mohskel.read_skd_bones(skd_bytes)
     rows = []
+    _LEVEL[0] = level       # [nij31 9u] convert_clip's level (GUN_REC)
     for aid, loop in list(SCENES.items()) + list(SCENES_LEVEL.get(level, {}).items()):
         a = emt.anims.get(aid)
         if not a:

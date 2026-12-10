@@ -1015,6 +1015,7 @@ def build(L, level, mohaa_base, files, log=print):
             import flanimconv
             if flanimconv.own(h) and L.files.get("emt_%s.emt" % level):
                 _mov_live(L, level, log)    # [sndwire100] the MovBnk body / big actions (flanimconv.MOV_LIVE)
+                flanimconv.set_level_guns(level, L.files)    # [nij31 9u] the decoded gun hold (NB58)
                 ablk = flanimconv.build(L.files["emt_%s.emt" % level], level, read_skl(L.files[defn["skl"]]), B,
                                         bytes(72) + struct.pack("<3i", 0, nbones, 84) + bone_block, files,
                                         defn["body"].lower().rsplit(".", 1)[0], log,

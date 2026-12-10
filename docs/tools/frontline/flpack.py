@@ -2167,6 +2167,13 @@ AI_GUNS["3_1"] = {"bank": "31GunBnk.abk", "volume": 0.75, "min": 48, "max": 3024
                   "guns": {k: {x: y for x, y in g.items() if x not in ("body", "tail")}
                            for k, g in AI_GUNS["1_1"]["guns"].items()}}
 AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["body"] = [34]
+# [nij31 9u 2026-12-09, FIDELITY NB58] the disc's AI G43 is the level's own EnemyGewehr43.msh (sniper A's draw 167 in
+# gpu_s31), so the copy carries it (as the Kar98 carries KAR98.msh) instead of the byo first-person stub; both rifles put
+# their origin on the mesh's own left-hand record (flanimconv.disc_hold). FL_DISCHOLD=0: the stub and the box centre
+if os.environ.get("FL_DISCHOLD", "1") != "0":
+    AI_GUNS["3_1"]["guns"]["g 43"] = {"key": "g43", "tik": "models/weapons/g43.tik", "msh": "EnemyGewehr43.msh",
+                                      "grip": 0x4c83c769}
+    AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["grip"] = 0x4c83c769
 AI_GUNS["3_1"]["guns"]["walther p38"]["body"] = [30]
 AI_GUNS["3_1"]["guns"]["mp40"].update({"body": [35], "tail": [49, 39, 39]})
 AI_GUNS["3_1"]["guns"]["m1 garand"].update({"body": [31], "tail": [46, 47, 48]})
