@@ -256,6 +256,50 @@ def _rig_ambient(sp, B):
     return " ".join("%.1f" % max(0.0, g[j] / k - 0.18 * g[j]) for j in range(3))
 
 
+def _split_rig(sp, B, X):
+    """[nij31 9w NB57] fl_levels "model_light" "split_rig": the disc lights a character per vertex with its rig's ambient plus
+    max(N.L, 0) x each directional (gpu_s31 vertex program 3: oD0 = c[88] + max(N.c[82], 0) x c[83]); folding the directional
+    into one flat colour (dir_fold) loses the shading and clamps the blue. Split it: the sphere ambient
+    (ambientlight + 0.18 x grid) x 2.84 x r_entlight_scale 1.3 (gl2 RB_Sphere_ResetPointColors) is solved to the rig's
+    AMBIENT lights in the default region and to each volume's fold inside its box (one ambientlight per channel, grid values
+    per cell), and the directional goes to the engine's character-only sun (fl-linear-eng hzm_charsun_*: colour x 2.84 x 1.3
+    on use, direction = angles whose forward points toward the light, applied only where the grid shows the default colour).
+    Sets B.light_grid in place; returns (ambientlight string, extra worldspawn pairs, report) or None."""
+    ml = sp.get("model_light") or {}
+    if not ml.get("split_rig") or not getattr(B, "light_grid", None):
+        return None
+    k = 2.84 * 1.3
+    rig = ml.get("default_rig", [])
+    amb = [sum(li["rgb"][j] * li["scale"] for li in rig if int(li["type"]) == 1) * 255.0 for j in range(3)]
+    dl = [li for li in rig if int(li["type"]) == 2 and li.get("dir")]
+    if len(dl) != 1:
+        return None                      # one directional is what the engine's character sun carries
+    d = dl[0]
+    v = (d["dir"][0], d["dir"][1] * X.m, d["dir"][2])
+    n = math.sqrt(sum(c * c for c in v))
+    v = tuple(c / n for c in v)
+    pitch = -math.degrees(math.asin(max(-1.0, min(1.0, v[2]))))
+    yaw = math.degrees(math.atan2(v[1], v[0])) % 360.0
+    col = [d["rgb"][j] * d["scale"] * 255.0 / k for j in range(3)]
+    G = B.light_grid
+    targets = [amb] + [list(b[2]) for b in G["boxes"]]
+    a = []
+    for j in range(3):
+        lo = max(t[j] / k for t in targets) - 255.0 * 0.18
+        hi = min(t[j] / k for t in targets) - 1.0 * 0.18
+        a.append(max(0.0, lo) if max(0.0, lo) <= hi else max(0.0, hi))
+    g = lambda t: tuple(max(1.0, min(255.0, (t[j] / k - a[j]) / 0.18)) for j in range(3))
+    G["default"] = g(amb)
+    G["boxes"] = [(lo_, hi_, g(c)) for lo_, hi_, c in G["boxes"]]
+    gi = tuple(int(max(1, min(255, round(c)))) for c in G["default"])
+    err = max(abs((a[j] + 0.18 * gi[j]) * k - min(255.0, amb[j])) for j in range(3))
+    pairs = [("hzm_charsun_color", "%.3f %.3f %.3f" % tuple(col)), ("hzm_charsun_dir", "%.3f %.3f 0" % (pitch, yaw)),
+             ("hzm_charsun_grid", "%d %d %d" % gi)]
+    rep = {"ambient_level": [round(c, 1) for c in amb], "ambientlight": [round(c, 2) for c in a], "grid_default": list(gi),
+           "sun_color": [round(c, 2) for c in col], "sun_angles": [round(pitch, 2), round(yaw, 2)], "default_level_err": round(err, 2)}
+    return " ".join("%.2f" % c for c in a), pairs, rep
+
+
 def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, flip_coll=None, report=None,
             sky_shader=None, vgm=None, mohaa_base=None):
     t0 = time.time()
@@ -307,6 +351,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # its default rig (fl_levels.json "model_light", read from RAM) -> BSP light grid; absent = no grid (flat 150, as before)
     B.light_grid = flglass.light_grid(L, X, flpack.spec(level).get("model_light"))
     if B.light_grid:
+        _sr = _split_rig(flpack.spec(level), B, X)
+        B.hzm_charsun = _sr
+        if _sr:
+            stats["char_sun"] = _sr[2]
         stats["model_light"] = {"default": [round(c) for c in B.light_grid["default"]], "volumes": B.light_grid["volumes"],
                                 "boxes": sorted({tuple(round(c) for c in b[2]) for b in B.light_grid["boxes"]})}
 
@@ -1942,7 +1990,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
           # [flfix2 bug-11058] with the far plane as a cull plane the sky hull (further off than the fog end) is never
           # drawn and the void shows the fog colour; the level table can switch the culling off (fog only)
           ("farplane_cull", str(sp.get("farplane_cull", 1))),
-          ("ambientlight", os.environ.get("FL_AMBIENT") or str(sp.get("ambientlight") or _rig_ambient(sp, B) or "40 40 40")),
+          ("ambientlight", os.environ.get("FL_AMBIENT") or str(sp.get("ambientlight")
+                                                                or (getattr(B, "hzm_charsun", None) or (None,))[0]
+                                                                or _rig_ambient(sp, B) or "40 40 40")),
+          # [nij31 9w NB57] the rig's directional as the engine's character-only sun (fl-linear-eng; older engines ignore it)
+          *((getattr(B, "hzm_charsun", None) or (None, []))[1]),
           # [flpolish] engine extensions this map opts into (HZM engine >= 1.10.73; older engines ignore the keys):
           # entity coordinates past +-8192 (the jeep's start behind the gate) and Frontline's own step height (its body
           # walks over the 19-34u lips and kerbs MOHAA's 18u step snags on). server/sv_init.c reads both.
