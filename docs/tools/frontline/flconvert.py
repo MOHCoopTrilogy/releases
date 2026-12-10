@@ -555,6 +555,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             return tex_names[key]
         rgba = t["rgba"] if t and t["rgba"] else bytes((255, 0, 255, 255)) * 16
         w, h = (t["w"], t["h"]) if t and t["rgba"] else (4, 4)
+        if os.environ.get("FL_DEBUGLIGHT"):
+            # [nij31 9v] QA aid: white texture on the normal shader path -> a screenshot shows the vertex light alone
+            # FL_DEBUGLIGHT=<2..255> = a flat grey of that byte instead of white, so a light over 1 is not clipped
+            _g = int(os.environ["FL_DEBUGLIGHT"]) if os.environ["FL_DEBUGLIGHT"].isdigit() and int(os.environ["FL_DEBUGLIGHT"]) > 1 else 255
+            rgba, w, h = bytes((_g, _g, _g, 255)) * 16, 4, 4
         files[name + ".tga"] = tga_bytes(w, h, rgba)
         stats["textures"] += 1
         if os.environ.get("FL_DEBUGCOLOR"):
