@@ -30,6 +30,7 @@ init
 			velocity 24
 			offsetalongaxis 0 0 0
 			alignonce
+			angles 0 270 0	// alignonce is a no-op in OpenMOHAA: the lane heading (entity yaw 270)
 		)
 		originemitter fleet
 		(
@@ -69,6 +70,7 @@ init
 			velocity 24
 			offsetalongaxis -28.87 24.06 0.3
 			alignonce
+			angles 0 270 0	// alignonce is a no-op in OpenMOHAA: the lane heading (entity yaw 270)
 		)
 		originemitter fleet
 		(
@@ -94,6 +96,7 @@ init
 			velocity 24
 			offsetalongaxis -28.87 -24.06 0.3
 			alignonce
+			angles 0 270 0	// alignonce is a no-op in OpenMOHAA: the lane heading (entity yaw 270)
 		)
 		originemitter fleet
 		(
@@ -119,6 +122,7 @@ init
 			velocity 24
 			offsetalongaxis -57.74 48.12 0.6
 			alignonce
+			angles 0 270 0	// alignonce is a no-op in OpenMOHAA: the lane heading (entity yaw 270)
 		)
 		originemitter fleet
 		(
@@ -144,6 +148,7 @@ init
 			velocity 24
 			offsetalongaxis -57.74 -48.12 0.6
 			alignonce
+			angles 0 270 0	// alignonce is a no-op in OpenMOHAA: the lane heading (entity yaw 270)
 		)
 		originemitter fleet
 		(
