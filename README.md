@@ -50,6 +50,10 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### Next update (draft - version and title set at release)
+
+- **Frontline missions: soldiers wear the same kit as the original.** Every soldier draws the same gear as in the original.
+
 ### v1.10.104 - Into the Night
 
 - **The Spearhead night drop, rebuilt.** The jump into Normandy is a real night battle now: flak bursting around the planes, crashing planes that burn and light up the ground, searchlights sweeping the sky, German squads moving under flares in the distance, a German flare over the barn, and fallen paratroopers waiting after you leave the barn.

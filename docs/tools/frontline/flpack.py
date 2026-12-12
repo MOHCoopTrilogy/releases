@@ -1622,6 +1622,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             lines.append(f'\tlevel.fl_pos["{cls}"] = {o}')
             if cls == "Player":
                 yaw = math.degrees(math.atan2(-p[1], -p[0])) % 360     # face the level centre
+                # [nij31 9j, ported to fl-beats] fl_levels "start_facing": "record" = the Player record's own quaternion
+                # (words 7-10, the same reading as every placed record) instead of the level-centre guess
+                if spec(level).get("start_facing") == "record":
+                    yaw = flscene.yaw(e, X.m < 0)
                 lines.append(f'\tlevel.fl_start = {o}')
                 lines.append(f'\tlevel.fl_start_yaw = {yaw:.0f}')
                 # [trigrec5 2026-11-30] USER-APPROVED COOP ADDITION: fl_levels "coop_crates" spawns (map units) behind
@@ -1646,7 +1650,8 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         lines.append(f'\tlevel.fl_vol_zhi[{ri_}] = {v_["zhi"] * X.s:.0f}')
         if v_["shape"] == 2:
             # the disc's rows are disc-space directions; MOHAA's y is mirrored (X.m), so a row's y flips with it
-            for nm_, r_ in (("ax", v_["rows"][0]), ("ay", v_["rows"][1])):
+            # [fl-beats] az too: the z band (zlo / zhi) is along the box's own third axis (XBE 0x32ca0)
+            for nm_, r_ in (("ax", v_["rows"][0]), ("ay", v_["rows"][1]), ("az", v_["rows"][2])):
                 lines.append(f'\tlevel.fl_vol_{nm_}[{ri_}] = ( {r_[0]:.4f} {r_[1] * X.m:.4f} {r_[2]:.4f} )')
             lines.append(f'\tlevel.fl_vol_hx[{ri_}] = {v_["hx"] * X.s:.0f}')
             lines.append(f'\tlevel.fl_vol_hy[{ri_}] = {v_["hy"] * X.s:.0f}')
@@ -1667,6 +1672,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         lines.append(f'\tlevel.fl_trig_r[{nt}] = {r_m * X.s:.0f}')
         lines.append(f'\tlevel.fl_trig_rec[{nt}] = {e["i"]}')      # [decodeaudit] its volume: level.fl_vol_*[rec]
         lines.append(f'\tlevel.fl_trig_code[{nt}] = {code}')
+        # [fl-beats 2026-12-09] an ACTION-only volume (slot 0 empty, slot 4 sends): the map waits for a use inside it, not
+        # an enter (1_3 252 / 274 fired on proximity, up to 6.9 s before the disc's use)
+        if not _slots(e, 0) and _slots(e, 4):
+            lines.append(f'\tlevel.fl_trigUse[{nt}] = 1')
         for j, g in enumerate(sends, 1):
             lines.append(f'\tlevel.fl_trig_send[{nt}][{j}] = {g}')
         lines.append(f'\tlevel.fl_trig_nsend[{nt}] = {len(sends)}')

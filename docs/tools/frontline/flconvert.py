@@ -1987,7 +1987,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         far = max(kept, key=lambda q: (q[0] - ps[0]) ** 2 + (q[1] - ps[1]) ** 2)
         # [trigrec5] USER-APPROVED COOP ADDITION: fl_levels "coop_crates" spawns replace the start spawns (FIDELITY TR15)
         cs_ = (sp.get("coop_crates") or {}).get("spawns")
-        starts_ = [((c_[0], c_[1], c_[2] - 40), c_[3]) for c_ in cs_] if cs_ else             [(q, math.degrees(math.atan2(-q[1], -q[0])) % 360) for q in nearest(ps, 8)]
+        starts_ = [((c_[0], c_[1], c_[2] - 40), c_[3]) for c_ in cs_] if cs_ else             [(q, (flscene.yaw(player, X.m < 0) if sp.get("start_facing") == "record" else math.degrees(math.atan2(-q[1], -q[0])) % 360)) for q in nearest(ps, 8)]
         for i, (q, yaw) in enumerate(starts_):
             for cls in (("info_player_start",) if i == 0 else ()) + ("info_player_deathmatch", "info_player_allied"):
                 B.entity([("classname", cls), ("origin", f"{q[0]:.0f} {q[1]:.0f} {q[2] + 40:.0f}"), ("angle", f"{yaw:.0f}")])

@@ -58,14 +58,15 @@ def volume(e):
     if shp == 1:
         return {"shape": 1, "r": a, "zlo": min(b, c), "zhi": max(b, c)}
     # the box: local x / y / z = the rows of the record quaternion's matrix (0x54ce0, w first) dotted with the offset
-    # (row . d, as 0x32ca0 does); |x| <= a / 2, |y| <= |c| / 2; z read as |z| <= b / 2 (ASSUMPTION: the z compare's
-    # flag tests were not followed to the end)
+    # (row . d, as 0x32ca0 does); |x| <= a / 2, |y| <= |c| / 2 (c = word 12 high, negative on every box), and the z band
+    # -b / 2 <= z <= -c / 2 (b = word 12 low) - decoded at 0x32ca0 (nij31 9g; fl_beats 2026-12-09: the decoded test
+    # meets the disc walks' own slot-0 sends within 6 ticks on 1_3 boxes 23 48 63 287 483). Was |z| <= |b| / 2 (assumed)
     qw, qx, qy, qz = struct.unpack_from("<4f", e["raw"], 28)
     rows = [(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy - qw * qz), 2 * (qx * qz + qw * qy)),
             (2 * (qx * qy + qw * qz), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz - qw * qx)),
             (2 * (qx * qz - qw * qy), 2 * (qy * qz + qw * qx), 1 - 2 * (qx * qx + qy * qy))]
     return {"shape": shp, "r": math.hypot(a / 2.0, abs(c) / 2.0), "hx": a / 2.0, "hy": abs(c) / 2.0,
-            "zlo": -abs(b) / 2.0, "zhi": abs(b) / 2.0, "rows": rows}
+            "zlo": min(-b / 2.0, -c / 2.0), "zhi": max(-b / 2.0, -c / 2.0), "rows": rows}
 
 
 def radius_m(e):
