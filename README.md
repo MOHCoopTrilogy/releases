@@ -52,7 +52,7 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ### v1.10.105 - Torn Open
 
-- **A flak hit tears the tail off your own C-47.** A flak hit now tears the tail off your own C-47 just before the Spearhead night jump: the whole stick is sucked out of the back in a storm of fire, debris and screams, and you are dragged out after them into the spinning night sky.
+- **A flak hit tears the tail off your own C-47.** It happens just before the Spearhead night jump: the whole stick is sucked out of the back in a storm of fire, debris and screams, and you are dragged out after them into the spinning night sky.
 - **Co-op players get the plane ride too.** Players who join while the mission is loading now ride the C-47 and jump with the host.
 - **The other planes fly nose-first.** The C-47s around you no longer drift sideways across the sky.
 - **Frontline missions trigger like the original.** Doors, loudspeakers and events fire where they do on the disc, you start facing the same way, and every soldier wears the same kit as in the original.
@@ -60,6 +60,9 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 - **Bastogne: no more getting stuck after the halftrack.** Leaving the halftrack ride no longer leaves the mission unable to continue.
 - **Schmerzen: the escape train leaves.** No more endless bunker explosion at the end, and no elevator softlock after dying.
 - **Respawn warper fixed on 11 maps.** You respawn at the mission's own checkpoints again instead of back where you died.
+- **Frontline guns sound right.** The guns from your Frontline disc play their own melee and weapon-switch sounds.
+
+<img src="docs/screenshots/v10105-tail-breakup.gif" width="60%" alt="Flak tears the tail off the C-47 and the paratroopers are pulled out into the night">
 
 ### v1.10.104 - Into the Night
 
