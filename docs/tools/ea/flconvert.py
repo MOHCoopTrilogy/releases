@@ -220,13 +220,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         import easob
         import eadb as _eadb
         _placed = easob.placed(L.stream, _eadb.DB(L.stream))
-        # 0.7.31 (EA, user-approved 2026-11-15): the pieces the original drops at load (<sob>__falling: the XD_108
-        # building corners) are settled onto the .cdb here, no run-time fall (easettle.py, FIDELITY C21)
+        # [ea-scenes 2026-12-13] the XD_108 house corner stands until its group fires, then two of its objects fall
+        # (easettle.py: measured in the original): those two are dynamic, built around their own origin
         import easettle
-        easettle.apply(L.stream, _placed, coll)
         for rec, sob, ms in _placed:
             base_ = sob[:-2] if sob.endswith(("_D", "_d")) else sob
-            (sob_dyn if base_ in easob.DYNAMIC or base_ in easob.BREAKABLE else sob_static).append((rec, sob, ms))
+            (sob_dyn if base_ in easob.DYNAMIC or base_ in easob.BREAKABLE or base_ in easettle.REST else sob_static).append((rec, sob, ms))
         for _r, _s, ms in sob_static:
             meshes += ms
     rup, rdown = floor_vote([(m["verts"][a], m["verts"][b], m["verts"][c]) for m in meshes for a, b, c in m["tris"]])
@@ -762,7 +761,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         sids, tri_world = [], []
         # hinged leaves (the gates) are built around their hinge - the placement's own origin - and the entity's
         # "origin" puts them back: a script_object rotates about that point, so the gate swings instead of vanishing
-        piv = X(rec.pos) if "Gate" in sob else (0.0, 0.0, 0.0)
+        piv = X(rec.pos) if "Gate" in sob or sob in easettle.REST else (0.0, 0.0, 0.0)
         for m in ms:
             P = [tuple(q[k] - piv[k] for k in range(3)) for q in (X(v) for v in m["verts"])]
             tris = [wind(a, b, c, flip_render) for a, b, c in m["tris"]]
@@ -1042,6 +1041,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         import flsheets
         rtris = [tuple(X(v) for v in (m["verts"][a], m["verts"][b], m["verts"][c])) for m in meshes for a, b, c in m["tris"]]
         rtris += [tuple(tuple(v[k] + pv[k] for k in range(3)) for v in t) for _r, _s, _sid, tw, pv in sob_models for t in tw]
+        for _r, _s, _sid, tw, pv in sob_models:
+            if _s in easettle.REST:     # the fallen house corner is drawn over the .cdb's rubble: that stays collision
+                rtris += [tuple(tuple(v[k] + pv[k] for k in range(3)) for v in t)
+                          for t in easettle.at_rest(_s, tw, abs(X((1.0, 0.0, 0.0))[0] - X((0.0, 0.0, 0.0))[0]))]
         RG = flgeom.TriGrid(rtris, cell=128.0)
 
         def drawn_near(t, r):
@@ -1739,7 +1742,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         return out_
     for _r, _s, ms in sob_static:
         tw = [tuple(X(v) for v in (m["verts"][a], m["verts"][b], m["verts"][c])) for m in ms for a, b, c in m["tris"]]
-        # 0.7.63 (EA, C71): the fallen pieces (easettle) take no slabs or floor columns of their own: the .cdb sand rubble is the
+        # 0.7.63 (EA, C71): the falling pieces (easettle) take no slabs or floor columns of their own: the .cdb sand rubble is the
         # original's collision for them (the player stands on it, xemu walk logs); EA_SETTLE_SAND=1 = the old slabs
         if os.environ.get("EA_SETTLE_SAND") != "1" and _s in _falling_sobs:
             stats["sob_fallen_noslab"] = stats.get("sob_fallen_noslab", 0) + 1
@@ -1840,7 +1843,9 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     sob_ents = []
     for rec, sob, sids, tri_world, piv in sob_models:
         tw_world = [tuple(tuple(v[k] + piv[k] for k in range(3)) for v in t) for t in tri_world]
-        if own_coll(tw_world):
+        if sob in easettle.REST:
+            bids = []           # the house corner's falling pieces: the .cdb's rubble is their collision (C71, above)
+        elif own_coll(tw_world):
             # the .cdb already carries its collision (1:1), but for floor it leaves out (0.7.24, floor_gaps)
             bids = [b for k_ in floor_gaps(tw_world) for b in _columns(tri_world[k_], sobclip, depth=8.0, gap_off=piv)]
             stats["sob_own_coll"] = stats.get("sob_own_coll", 0) + 1

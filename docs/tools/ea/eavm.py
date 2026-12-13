@@ -24,6 +24,7 @@ import re
 import zlib
 
 import eadb
+import easettle
 
 TRIGGERS = ("BasicTrigger", "SoundDialogueTrigger", "GagDialogueTrigger", "GagTrigger", "CSATrigger",
             "DirectDamageTrigger")
@@ -990,6 +991,13 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f'\tlevel.ea_pr_sob[{n}] = {S(base(r.s(15)))}')
         L(f"\tlevel.ea_pr_name[{n}] = {S(r.name)}")
         L(f"\tlevel.ea_pr_grp[{n}] = {gid(g) if g else chr(34) * 2}")
+        # [ea-scenes] the house corner's two falling pieces: the offset and the angles they come to rest at
+        _rest = easettle.REST.get(base(r.s(15)))
+        if _rest:
+            q0, q1 = X((0.0, 0.0, 0.0)), X(_rest[0])
+            L(f"\tlevel.ea_pr_fall[{n}] = ( {q1[0] - q0[0]:.1f} {q1[1] - q0[1]:.1f} {q1[2] - q0[2]:.1f} )")
+            L(f"\tlevel.ea_pr_fallt[{n}] = {math.sqrt(-2.0 * _rest[0][2] / 9.81):.2f}")        # free fall over its drop
+            L(f"\tlevel.ea_pr_fallang[{n}] = ( {_rest[1][0]} {_rest[1][1]} {_rest[1][2]} )")
         # [dbfix] a breakable smart object names its break package at word 18 (the tombstones' dust and debris)
         bx = r.s(18) if r.cls.startswith(("SX_", "S_X")) else None
         if bx and bx.lower().endswith(".xpd"):
