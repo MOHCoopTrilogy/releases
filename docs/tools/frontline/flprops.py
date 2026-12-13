@@ -133,7 +133,7 @@ def enabled(level, prop):
         return False
 
 
-PROPS = ("panzer", "mg42", "health", "phone", "pickups")     # the fl_levels.json "props" keys, one per approval
+PROPS = ("panzer", "mg42", "health", "phone", "pickups", "throb")     # the fl_levels.json "props" keys, one per approval
 
 
 def build(L, level, mohaa_base, files, log=print):
@@ -162,8 +162,9 @@ def build(L, level, mohaa_base, files, log=print):
     return lines
 
 
-def _shader_text(pre, texkey):
-    """the stock tank's / items' lighting (lightingSpherical); cut-outs alpha-tested, soft cards blended"""
+def _shader_text(pre, texkey, flat=False):
+    """the stock tank's / items' lighting (lightingSpherical; flat: none, full brightness); cut-outs alpha-tested, soft
+    cards blended"""
     sh = []
     for key, (tp, mode) in sorted(texkey.items()):
         if mode == "blend":
@@ -172,7 +173,7 @@ def _shader_text(pre, texkey):
         else:
             st = "\t\talphaFunc GE128\n" if mode else ""
             head = "\tcull none\n"
-        sh.append("%s_%s\n{\n%s\t{\n\t\tmap %s\n%s\t\trgbGen lightingSpherical\n\t}\n}\n" % (pre, key, head, tp, st))
+        sh.append("%s_%s\n{\n%s\t{\n\t\tmap %s\n%s\t\trgbGen %s\n\t}\n}\n" % (pre, key, head, tp, st, "identity" if flat else "lightingSpherical"))
     return "\n".join(sh)
 
 
@@ -205,6 +206,11 @@ SMALL = {
     "health50": {"prop": "health", "mesh": "MedicalKit.msh",
                  "tik": "items/item_50_healthbox.tik", "bone": ("Box01", (0.0, 90.0, 0.0))},
     "phone": {"prop": "phone", "mesh": "Field_Phone_1_1.msh",
+              "tik": "miscobj/phone_squarebase.tik", "bone": ("Box03", (0.0, 90.0, 90.0))},
+    # [fl-scenes 2026-12-12] 1_3's plant marker (ThrobbingBox recs 165 / 166 / 169 / 171): a 0.25 m cube with red corner
+    # brackets (cut-out texture, white vertex colours = drawn at full brightness: "flat"). Its pulse is a uniform scale
+    # change (builtin 110), which a brush model cannot do: a model on the phone's one-bone skeleton, scaled by the map
+    "throb": {"prop": "throb", "mesh": "throbbingbox.msh", "flat": True,
               "tik": "miscobj/phone_squarebase.tik", "bone": ("Box03", (0.0, 90.0, 90.0))},
 }
 
@@ -344,7 +350,7 @@ def _small(L, level, mohaa_base, files, lines, log, kind, spec):
     lo, hi, rad = _bounds(ss, scale)
     ch = eaprops.local_channels([bone], {bone: None}, {bone: fr}, scale)
     files["%s/%s.skc" % (mdir, kind)] = eaprops.write_skc(0.05, [bone + " pos", bone + " rot"], [ch], (lo, hi), rad)
-    _add_shaders(files, level, _shader_text(pre, texkey))
+    _add_shaders(files, level, _shader_text(pre, texkey, spec.get("flat", False)))
     t = eaprops._retarget_tik(tik, mdir, "%s.skd" % kind, _surf_lines(ss, pre))
     t = re.sub(r"(?im)^(\s*idle\s+)\S+\.skc", lambda mm: mm.group(1) + "%s.skc" % kind, t)
     name = "models/%s/fl_%s_%s.tik" % (sub, level, kind)
