@@ -9,9 +9,11 @@ import check_tex_pak_baseline as cb
 
 SRC = r"C:\mohaa-coop-dev\hzm-mohaa-coop-mod"
 REL_PAK = r"G:\GOG\Medal of Honor - Allied Assault War Chest\maintt\zzzzzz_co-op_hzm_mod_assets_tex.pk3"
-STAGE = r"H:\hzm_work\rel1037\tey_stage"
-OUT = r"H:\hzm_work\rel1037\paks\zzzzzz_co-op_hzm_mod_assets_tey.pk3"
-LIST = r"H:\hzm_work\rel1037\tey_touched.txt"
+# build.ps1 copies the side pak from here and the restore step reads tey_stage: keep the three in one folder
+TEY = os.environ.get("HZM_TEY_DIR") or r"H:\hzm_work\rel1038"
+STAGE = os.path.join(TEY, "tey_stage")
+OUT = os.path.join(TEY, "paks", "zzzzzz_co-op_hzm_mod_assets_tey.pk3")
+LIST = os.path.join(TEY, "tey_touched.txt")
 
 meta, base = cb.read_baseline(os.path.join(r"C:\mohaa-coop-dev\docs\tools", "tex_pak_baseline.tsv"))
 tree = cb.scan(SRC)
