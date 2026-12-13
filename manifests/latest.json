@@ -1,7 +1,7 @@
 ﻿{
     "manifestVersion":  1,
-    "version":  "1.10.104",
-    "created":  "2026-12-09T15:23:12Z",
+    "version":  "1.10.105",
+    "created":  "2026-12-13T03:14:50Z",
     "files":  [
                   {
                       "path":  "openmohaa.exe",
@@ -11,15 +11,15 @@
                   },
                   {
                       "path":  "cgame.dll",
-                      "size":  1551360,
-                      "sha256":  "316e7e89b6f5540525ee4e4ccca1de5aab585569f3b1f130632699b40364293d",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.104/cgame.dll"
+                      "size":  1551872,
+                      "sha256":  "78f30225bcdef96f46552d375ddeb400896f675fefecb9168da278ad45f16482",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/cgame.dll"
                   },
                   {
                       "path":  "game.dll",
-                      "size":  3739648,
-                      "sha256":  "10ee768732e9050dd311ccb5cf9cdf9431ced4bffda203f92fce7b61da26124f",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.102/game.dll"
+                      "size":  3742208,
+                      "sha256":  "1a7d8c3ff4ad02ea3ff9c5cb2b15dd941075eac20429643e1778b927061b5697",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/game.dll"
                   },
                   {
                       "path":  "renderer_opengl1.dll",
@@ -29,9 +29,9 @@
                   },
                   {
                       "path":  "renderer_opengl2.dll",
-                      "size":  1863680,
-                      "sha256":  "7f19a22d0f1af7b2ed8f5a1f491fec9417fc4779e07b7020ee52d0ae21433dfe",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.104/renderer_opengl2.dll"
+                      "size":  1866752,
+                      "sha256":  "cc2264e25d4b7b6dcef5f74a2d674248072c05cd3eba4547638ff493e24799e9",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/renderer_opengl2.dll"
                   },
                   {
                       "path":  "omohaaded.exe",
@@ -95,9 +95,9 @@
                   },
                   {
                       "path":  "home/maintt/zzzzzz_co-op_hzm_mod_code.pk3",
-                      "size":  33436521,
-                      "sha256":  "be4c27671dea9e6363f97838b6318d93b8fa46baa7ebe3692f80a7b55ceffe61",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.104/zzzzzz_co-op_hzm_mod_code.pk3"
+                      "size":  33458232,
+                      "sha256":  "81156fb65a04d425211c969c0c32b77ef940070905ca85ca38e3b07d9b89f1b2",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/zzzzzz_co-op_hzm_mod_code.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzz_coop_terrain.pk3",
@@ -185,15 +185,15 @@
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzzz_coop_t1l1sky2.pk3",
-                      "size":  162697,
-                      "sha256":  "48e384b91bb8081481b4ec55ccff0c71e1c80e1fb3d8d62d6b48011779d1fbcb",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.104/zzzzzzzzzz_coop_t1l1sky2.pk3"
+                      "size":  162759,
+                      "sha256":  "5e2c0379b4d93a28a47b54520b49644eb3bf25ebfb95e959f1df01e2be69d19f",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/zzzzzzzzzz_coop_t1l1sky2.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzzz_coop_t1l1drop.pk3",
-                      "size":  199121,
-                      "sha256":  "b7483e87c5d8ed0a4f8459e1209d56e8631a60779ee426115553cf5bae9184ca",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.104/zzzzzzzzzz_coop_t1l1drop.pk3"
+                      "size":  287149,
+                      "sha256":  "1bbafd51b0b928886dab325c89c62751fad11f00caa6c5ed5040bd297b7270a3",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/zzzzzzzzzz_coop_t1l1drop.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzzz_coop_hd_wpn_1low.pk3",
@@ -269,9 +269,9 @@
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzzzzzz_coop_stress.pk3",
-                      "size":  9427484,
-                      "sha256":  "f53b79f5783c225367706265fb80a3561a8ddcf1540bc52b8679a2a06f6b0123",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.99/zzzzzzzzzzzzz_coop_stress.pk3"
+                      "size":  9437297,
+                      "sha256":  "5ac675b2be13f204763a556771f8e56ef1ae43929a2bcc6a63e22a128da126a9",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/zzzzzzzzzzzzz_coop_stress.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzzzzzzz_coop_late.pk3",
@@ -449,9 +449,9 @@
                   },
                   {
                       "path":  "hzmconv.zip",
-                      "size":  79185832,
-                      "sha256":  "bc70e76c0dc3958813d340497f2b88a7f795c897020ee48a6cc26715a235d1d7",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.102/hzmconv.zip"
+                      "size":  79189881,
+                      "sha256":  "97232f917ac62b4a92a86bfd4b43d4cc8284124c9673b0feb468cbd42e368caa",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/hzmconv.zip"
                   },
                   {
                       "path":  "hzm_server_gui.ps1",
@@ -473,9 +473,9 @@
                   },
                   {
                       "path":  "hzm_server_settings.json",
-                      "size":  625393,
-                      "sha256":  "9c462a5f2d2fef271165dbd1063fa3fbb3206ec21f70431c5d83fb6a27c3860f",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.104/hzm_server_settings.json"
+                      "size":  626068,
+                      "sha256":  "bafb7f3849b234719c2f595bbda2f78f8a92c0f4402d5bd644cef5bd5790541c",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/hzm_server_settings.json"
                   }
               ],
     "delete":  [
