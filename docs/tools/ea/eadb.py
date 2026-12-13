@@ -41,7 +41,10 @@ def is_group(w):
     channels) and the 0x11xxxx-0x1dxxxx ids that sit in the same target lists (other id spaces; harmless when
     nothing we port belongs to them)"""
     h = w >> 12
-    return h in (0x291, 0x2a1, 0x2e1) or 0x20000 <= w < 0x21000 or (0x110 <= h <= 0x1df and (w & 0xfff) != 0)
+    # [ea-scenes 2026-12-13] 0x40097: the house corner's group (gag "Explosion" Activates it; members: three XD_108
+    # smart objects and RUS1_house). It is the only 0x40xxx word in the level's records, always in a group slot
+    return (h in (0x291, 0x2a1, 0x2e1) or 0x20000 <= w < 0x21000 or w == 0x40097
+            or (0x110 <= h <= 0x1df and (w & 0xfff) != 0))
 
 
 class DB:
