@@ -25,7 +25,22 @@ import collections
 L11 = r"H:/hzm_work/flpolish/cbs_decode/listings"
 L13 = r"H:/hzm_work/flbulk/lst13"
 L31 = r"H:/hzm_work/nij31/gaps9/lst31"     # [nij31 pass 9]
-L31_CLASSES = ("SoldierA_ScriptedSniperA", "SoldierA_ScriptedSniperB")
+# [nij31-scenes 2026-12-13] + the other classes 3_1 places that carry a family of their own (FIDELITY NB62-NB64)
+L31_CLASSES = ("SoldierA_ScriptedSniperA", "SoldierA_ScriptedSniperB", "LeaningWallGuard", "Idle_Sitter1_Ground",
+               "Idle_Sitter2_Ground", "Idle_Sitter3_Ground", "Worker_Reactive_Hammer", "Worker_Reactive_Screwdriver",
+               "Worker_Reactive_Supervisor", "SoldierA_SniperA", "SoldierA_SniperB", "SoldierA_SniperC",
+               "AmmoMan_Gravity")
+# their roots that the class inherits from its parent (own_roots lists only the states of the class's own listing)
+L31_ROOTS = {"Worker_Reactive_Hammer": (1, 1001), "Worker_Reactive_Screwdriver": (1, 1001),
+             "Worker_Reactive_Supervisor": (1, 1024), "AmmoMan_Gravity": (998, 1004),
+             "SoldierA_SniperB": (16, 60), "SoldierA_SniperC": (16, 60)}
+# the root the MOHAA side asks for (1 idle, 16 curious) -> the family behaviour 0 starts there: AmmoMan b0 80 -> b1 998;
+# Worker_Worker b0 81 (he hears something, event 52) -> b1 1001; Worker_Reactive_Supervisor b0 80 -> b1 1024
+L31_ASK = {("AmmoMan_Gravity", 1): 998, ("Worker_Reactive_Hammer", 16): 1001,
+           ("Worker_Reactive_Screwdriver", 16): 1001, ("Worker_Reactive_Supervisor", 16): 1024}
+# the sitters' cigarette (m75, Idle_Sitter3 m74: an object taken from the record's links, bi_d5 / bi_d6, and its smoke 0x0368cb81) is not
+# made: it starts 0 = 'has it already', so the code that fetches it never runs
+CIG = ("Idle_Sitter2_Ground", "Idle_Sitter3_Ground")
 PLAY = ("PLAYANIMATION", "bi_4c")
 why_note = []          # 'taken as' notes from expr(), drained into the family's notes      # bi_4c (0x4c, XBE 0x1ff20) = PLAYANIMATION with actor byte +0x23d1 = 0
 NOOP_CALLS = ("SENDEVENTSELF", "SENDEVENT", "SENDEVENTPARENT", "AISENDFLAG", "SENDMESSAGE", "SETGRAVITY")
@@ -40,6 +55,7 @@ EXTFAM = {("SoldierA_MachineGunNest", 999): (110, 79), ("SoldierA_MachineGunNest
           # [nij31 pass 9] 3_1's bridge-top snipers: scene driven by the level's messages (watchers), falls end on 133
           ("SoldierA_ScriptedSniperA", 1): (133,), ("SoldierA_ScriptedSniperB", 1): (133,)}
 CUR_EXT = [False]
+TOLD = {53, 54}   # the messages plain families exchange (Idle_Sitter2 / 3_Ground)
 FATAL = {}      # [flgroups] family key -> states whose clip ends into a state that sets m29.f0 = 0 (he dies there)
 # the MG crew's builtins with no MOHAA meaning (the gun's waypoint, the gun carried in the hands, the turret's own
 # fire): dropped, listed per family
@@ -94,11 +110,16 @@ class Listing:
                 continue
             m = re.match(r"\s+[0-9a-f]+\s+\(left on stack\) (.+)$", ln)
             if m:
+                if self.cls in CIG and re.match(r"attr\(|bi_d6\(", m.group(1)):
+                    continue
                 cur["code"].append(("stack", m.group(1).strip()))
                 continue
             m = re.match(r"\s+[0-9a-f]{4}\s+(.+)$", ln)
             if m:
-                cur["code"].append(("op", m.group(1).strip()))
+                t = m.group(1).strip()
+                if self.cls in CIG:
+                    t = re.sub(r"^(m7[45]) = (-1|bi_d5\(.*\))$", r"\1 = 0", t)
+                cur["code"].append(("op", t))
 
 
 LIST = {}
@@ -303,6 +324,12 @@ def family(level, cls, root):
     CUR_EXT[0] = bool(ext)
     key = "%s_%d" % (cls, root)
     states, todo = [], [root]
+    if not ext:
+        _L, sr = find_state(level, cls, root)     # the states its message watchers jump to (TOLD)
+        for lb, p1, p2 in (sr or {}).get("wmsg", []):
+            if (p2 & 0xffff) in TOLD:
+                WL, idx = walk(level, _L.cls, lb, why, notes)
+                todo += [int(x[1][9:]) for x in (WL.beh[1]["code"][i] for i in idx) if re.match(r"setstate \d+$", x[1])]
     pend_ext = []
     blocks = {}          # (state, ev or None) -> label
     owner = {}           # label -> listing
@@ -401,6 +428,24 @@ def family(level, cls, root):
     out.append("\t\tself.fm_s = %d" % root)
     out.append("\t\tself.fm_e = NIL")
     out.append("\t}")
+    if not ext:
+        # [nij31-scenes] a message watcher of the root whose block only sets members / a state (the sitters' 53 / 54: whose turn it
+        # is): anim/fl_fsm.scr::tell leaves the message on him, taken here before his next clip
+        _L, sr = find_state(level, cls, root)
+        for lb, p1, p2 in (sr or {}).get("wmsg", []):
+            WL, idx = walk(level, _L.cls, lb, why, notes)
+            ops = [WL.beh[1]["code"][i][1] for i in idx if WL.beh[1]["code"][i][0] == "op"] if WL else []
+            if ops and ops[-1] == "wait" and all(re.match(r"m\d+ = \d+$|setstate \d+$", o) for o in ops[:-1]):
+                mg = p2 & 0xffff
+                out += ["\tif (self.fm_tell != NIL && self.fm_tell[%d] == 1)" % mg, "\t{",
+                        "\t\tself.fm_tell[%d] = 0" % mg]
+                for o in ops[:-1]:
+                    if o.startswith("setstate"):     # taken at his clip's end (the disc cuts the clip)
+                        out += ["\t\tself.fm_s = %s" % o[9:], "\t\tself.fm_e = NIL"]
+                    else:
+                        out.append("\t\tself.fm_%s = %s" % tuple(o.split(" = ")))
+                out.append("\t}")
+                notes[:] = [n for n in notes if not n.startswith("state %d watcher ignored" % root)]
     out.append("\tlocal.play = NIL")
     out.append("\tlocal.pev = NIL")
     out.append("\tlocal.guard = 0")
@@ -585,6 +630,13 @@ def ABBR(c):
 def op(t, P, A, why, notes):
     if t == "wait":
         return ["goto %syield" % P]
+    if not CUR_EXT[0]:
+        m = re.match(r"SENDMESSAGE\((\d+), 0\)$", t)
+        if m and int(m.group(1)) in TOLD:
+            return ["waitthread tell %s" % m.group(1)]
+        if t.startswith("CREATEPARTICLESYSTEMBYTYPE(0x0368cb81,"):
+            notes.append("the cigarette and its smoke (0x0368cb81) are not made")
+            return []
     if CUR_EXT[0]:
         m = re.match(r"SENDMESSAGE\((\d+), (.*)\)$", t)
         if m:
@@ -704,6 +756,14 @@ FAMILIES = [
 # the families the MOHAA side plays (anim/fl_walk.scr::idle roots 1 / 16 / 60, maps/coop_fl_1_3.scr fl_ambush13 roots
 # 1 / 1000 / 1005, maps/coop_fl_1_1.scr fl_talker root 1); only their clips go into the converter's FSM table
 HOOKED = {("SoldierA_ScriptedSniperA", 1), ("SoldierA_ScriptedSniperB", 1),    # [nij31 pass 9]
+          # [nij31-scenes 2026-12-13] 3_1's leaning / sitting men, the bunker crew, the ammo men, the platform snipers
+          ("LeaningWallGuard", 1), ("Idle_Sitter1_Ground", 1), ("Idle_Sitter2_Ground", 1), ("Idle_Sitter3_Ground", 1),
+          ("Worker_Reactive_Hammer", 1), ("Worker_Reactive_Hammer", 1001), ("Worker_Reactive_Screwdriver", 1),
+          ("Worker_Reactive_Screwdriver", 1001), ("Worker_Reactive_Supervisor", 1),
+          ("Worker_Reactive_Supervisor", 1024), ("AmmoMan_Gravity", 998), ("AmmoMan_Gravity", 1004),
+          ("SoldierA_SniperA", 1), ("SoldierA_SniperA", 16), ("SoldierA_SniperA", 60),
+          ("SoldierA_SniperB", 1), ("SoldierA_SniperB", 16), ("SoldierA_SniperB", 60),
+          ("SoldierA_SniperC", 1), ("SoldierA_SniperC", 16), ("SoldierA_SniperC", 60),
           ("SoldierB_Roamer", 1), ("SoldierB_Roamer", 16), ("SoldierC_Roamer", 1), ("SoldierC_Roamer", 16),
           ("SoldierA_Balcony", 1), ("SoldierA_Balcony", 16), ("SoldierA_Balcony", 60),
           ("Worker_Soldier_Hammer", 1), ("Worker_Soldier_Hammer", 60), ("Worker_Soldier_ScrewDriver", 1),
@@ -751,6 +811,33 @@ send local.msg local.p:
 			continue
 		}
 		local.m waitthread post ("w" + local.msg) local.p
+	}
+end
+
+// [nij31-scenes 2026-12-13] a plain family's SENDMESSAGE: left on every living man who shares his category-2 link
+// (self.fl_lk2, set by his map script; level.fl_lk2n / fl_lk2m), taken before that man's next clip
+tell local.msg:
+	if (self.fl_lk2 == NIL)
+	{
+		end
+	}
+	if (level.fl_lk2n[self.fl_lk2] == NIL)
+	{
+		end
+	}
+	println ("^~^~^ FLTELL " + self.entnum + " sends " + local.msg + " over link " + self.fl_lk2 + " t " + level.time)
+	for (local.i = 1; local.i <= level.fl_lk2n[self.fl_lk2]; local.i++)
+	{
+		local.m = level.fl_lk2m[self.fl_lk2][local.i]
+		if (local.m == NIL || local.m == NULL)
+		{
+			continue
+		}
+		if (local.m == self || !(isalive local.m))
+		{
+			continue
+		}
+		local.m.fm_tell[local.msg] = 1
 	}
 end
 
@@ -813,11 +900,47 @@ def own_roots(level, cls):
     return out
 
 
+def asks(f):
+    """the roots the MOHAA side may ask for that start this family: its own, and L31_ASK's"""
+    return [f["root"]] + [r for (c, r), to in sorted(L31_ASK.items()) if c == f["cls"] and to == f["root"]]
+
+
+def splice(old, new):
+    """[nij31-scenes] the 3_1 classes' rows and families put into an existing fl_fsm.scr (the 1_1 / 1_3 listings are not
+    needed): the dispatcher rows, the families, the helper 'tell'. Everything else of the old file stays byte for byte"""
+    def parts(t):
+        a = t.index("next local.cls local.root:\n")
+        b = t.index("has local.cls local.root:\n")
+        c = t.index("end 0\n", b)
+        return a, b, c
+    a, b, c = parts(new)
+    rn = new[a + len("next local.cls local.root:\n"):new.rindex("end\n", a, b)]
+    rh = new[b + len("has local.cls local.root:\n"):c]
+    fam = new[new.index("\nfsm_"):] if "\nfsm_" in new else ""
+    a, b, c = parts(old)
+    e = old.rindex("end\n", a, b)
+    keep = lambda rows, into: "".join(x for x in re.findall(r"\tif \(.*\)\n\t\{\n(?:\t\t.*\n)+\t\}\n", rows)
+                                      if x.split("\n")[0] not in into)
+    out = old[:e] + keep(rn, old[a:b]) + old[e:c] + keep(rh, old[b:c]) + old[c:]
+    i = new.index("// [nij31-scenes 2026-12-13] a plain family's SENDMESSAGE")
+    j = new.index("// queue an event for this man's family")
+    if "\ntell local.msg:" not in out:
+        k = out.index("// queue an event for this man's family")
+        out = out[:k] + new[i:j] + out[k:]
+    for blk in re.split(r"(?m)^(?=fsm_\w+:$)", fam.lstrip("\n")):
+        if blk and "\n" + blk.split("\n")[0] + "\n" not in out:
+            out = out.rstrip("\n") + "\n\n" + blk.rstrip("\n") + "\n"
+    return out
+
+
 def main():
+    """usage: flfsm31.py <out.scr> <report.tsv> <ids.json> [--into <existing fl_fsm.scr>]: with --into only the 3_1
+    classes are translated and spliced into that file"""
     out_scr, out_rep, out_ids = sys.argv[1], sys.argv[2], sys.argv[3]
+    into = sys.argv[5] if len(sys.argv) > 5 and sys.argv[4] == "--into" else None
     fams = {}
     rep = []
-    for level in ("1_1", "1_3", "3_1"):
+    for level in (("3_1",) if into else ("1_1", "1_3", "3_1")):
         for cls in classes(level):
             L = listing(level, cls)
             if L is None or not L.parent and cls != "SoldierA_Roamer":
@@ -832,7 +955,7 @@ def main():
                 c = LL.parent if LL else None
             if not ok or cls == "SoldierA_Roamer":
                 continue
-            for r in own_roots(level, cls):
+            for r in sorted(set(own_roots(level, cls)) | set(L31_ROOTS.get(cls, ()) if level == "3_1" else ())):
                 f = family(level, cls, r)
                 if not f["ids"]:
                     continue
@@ -848,7 +971,7 @@ def main():
                 fams[k] = f
     # SoldierA_Roamer's own families played by the MOHAA side (the same code on both levels): 909 = the hit after-effect
     # (anim/fl_walk.scr::aftereffect after a disc hit reaction whose variant carries one)
-    for r in (909, 72, 75):     # [flanim100] + 72 / 75 (FL FIDELITY AN46)
+    for r in (() if into else (909, 72, 75)):     # [flanim100] + 72 / 75 (FL FIDELITY AN46)
         f = family("1_1", "SoldierA_Roamer", r)
         f.update(levels=["1_1", "1_3"], cls="SoldierA_Roamer", root=r)
         fams[f["key"]] = f
@@ -860,13 +983,14 @@ def main():
     for k, f in sorted(fams.items()):
         if not f["ok"] or (f["cls"], f["root"]) not in HOOKED:
             continue
-        lines += ["\tif (local.cls == \"%s\" && local.root == %d)" % (f["cls"], f["root"]), "\t{",
-                  "\t\tlocal.r = waitthread fsm_%s" % k, "\t\tend local.r", "\t}"]
+        for r_ in asks(f):
+            lines += ["\tif (local.cls == \"%s\" && local.root == %d)" % (f["cls"], r_), "\t{",
+                      "\t\tlocal.r = waitthread fsm_%s" % k, "\t\tend local.r", "\t}"]
     lines += ["end", "", "has local.cls local.root:"]
     for k, f in sorted(fams.items()):
         if f["ok"] and (f["cls"], f["root"]) in HOOKED:
-            lines += ["\tif (local.cls == \"%s\" && local.root == %d)" % (f["cls"], f["root"]), "\t{", "\t\tend 1",
-                      "\t}"]
+            for r_ in asks(f):
+                lines += ["\tif (local.cls == \"%s\" && local.root == %d)" % (f["cls"], r_), "\t{", "\t\tend 1", "\t}"]
     lines += ["end 0", "",
               "// his weapon class as the disc's L0104 reads his gun (anim/fl_walk.scr::alertcover, FIDELITY AN21)",
               "wclass:", "\tif (self.weapongroup == \"pistol\")", "\t{", "\t\tend 5", "\t}",
@@ -889,7 +1013,10 @@ def main():
             lines += f["code"] + [""]
         rep.append("\t".join([k, ",".join(f["levels"]), "OK" if f["ok"] else "NO", str(len(f["ids"])),
                               " ".join(map(str, f["ids"])), "; ".join(f["why"]), "; ".join(f["notes"])]))
-    open(out_scr, "w", newline="\r\n").write("\n".join(lines) + "\n")
+    txt = "\n".join(lines) + "\n"
+    if into:
+        txt = splice(open(into, "rb").read().decode("latin-1").replace("\r\n", "\n"), txt)
+    open(out_scr, "w", newline="\r\n", encoding="latin-1").write(txt)
     open(out_rep, "w", newline="\n").write("key\tlevels\tok\tnids\tids\twhy\tnotes\n" + "\n".join(rep) + "\n")
     json.dump({k: {"cls": f["cls"], "root": f["root"], "levels": f["levels"], "ok": f["ok"], "ids": f["ids"]}
                for k, f in fams.items()}, open(out_ids, "w"), indent=1)
