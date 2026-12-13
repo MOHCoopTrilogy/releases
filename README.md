@@ -50,7 +50,7 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
-### v1.10.105 - (title TBD)
+### v1.10.105 - Torn Open
 
 - **A flak hit tears the tail off your own C-47.** A flak hit now tears the tail off your own C-47 just before the Spearhead night jump: the whole stick is sucked out of the back in a storm of fire, debris and screams, and you are dragged out after them into the spinning night sky.
 - **Co-op players get the plane ride too.** Players who join while the mission is loading now ride the C-47 and jump with the host.
