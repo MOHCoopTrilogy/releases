@@ -208,9 +208,10 @@ SMALL = {
     "phone": {"prop": "phone", "mesh": "Field_Phone_1_1.msh",
               "tik": "miscobj/phone_squarebase.tik", "bone": ("Box03", (0.0, 90.0, 90.0))},
     # [fl-scenes 2026-12-12] 1_3's plant marker (ThrobbingBox recs 165 / 166 / 169 / 171): a 0.25 m cube with red corner
-    # brackets (cut-out texture, white vertex colours = drawn at full brightness: "flat"). Its pulse is a uniform scale
+    # brackets (cut-out texture). LIT like every object, not full bright: filmed in the original its front face is dark red
+    # (48..80 of 255) and only the faces turned to the light reach 200+. Its pulse is a uniform scale
     # change (builtin 110), which a brush model cannot do: a model on the phone's one-bone skeleton, scaled by the map
-    "throb": {"prop": "throb", "mesh": "throbbingbox.msh", "flat": True,
+    "throb": {"prop": "throb", "mesh": "throbbingbox.msh",
               "tik": "miscobj/phone_squarebase.tik", "bone": ("Box03", (0.0, 90.0, 90.0))},
 }
 
