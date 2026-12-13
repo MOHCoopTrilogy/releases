@@ -4,6 +4,9 @@ Out of band like the sky2 / ring / trees paks: the tex pak baseline gate (check_
 under the mod tree's models/, a release build restores the shipped tey pak (TRAPS: new models/ files vanish), and a new
 .wav under sound/ would re-pack the 631 MB assets_snd pak. Contents (docs/tools/t1l1_drop/, copied verbatim):
   models/fx/coop_drop_*.tik, coop_sky_*.tik, coop_skyfx_*.tik   room-1 sky + world fx (sh_drop make_sky_tikis_v2.py & co)
+  models/fx/coop_brk_*.tik, models/static/coop_brk_c47t.tik + C47_Interior/coop_brk_c47t.skd,
+  models/vehicles/coop_c47ft_tail.tik + coop_c47ft/c47ft_tail.skd   the player's C-47 losing its tail (v1.10.105,
+                                                                 gags/coop_t1l1_breakup.scr)
   sound/vehicle/coop_c47_dive.wav                                stock t1l1_PlaneCrash.wav 2.20-5.95 s (SOURCES.txt)
 The scripts that spawn them (gags/coop_t1l1_*.scr, maps/t1l1*.scr), the shaders (scripts/zz_coop_sky_fx*.shader,
 zz_coop_drop_drama.shader) and the ubersound aliases (ubersound/coop_t1l1drop.scr) are in the code pak. Ship this pak to

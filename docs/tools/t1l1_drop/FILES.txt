@@ -1,3 +1,6 @@
+models/fx/coop_brk_dust.tik
+models/fx/coop_brk_fire.tik
+models/fx/coop_brk_fireball.tik
 models/fx/coop_drop_aa20.tik
 models/fx/coop_drop_aa37.tik
 models/fx/coop_drop_c47.tik
@@ -55,5 +58,9 @@ models/fx/coop_sky_townglow.tik
 models/fx/coop_sky_wreck.tik
 models/fx/coop_sky_wreckfire.tik
 models/fx/coop_skyfx_c47imp.tik
+models/static/C47_Interior/coop_brk_c47t.skd
+models/static/coop_brk_c47t.tik
+models/vehicles/coop_c47ft/c47ft_tail.skd
+models/vehicles/coop_c47ft_tail.tik
 sound/vehicle/SOURCES.txt
 sound/vehicle/coop_c47_dive.wav

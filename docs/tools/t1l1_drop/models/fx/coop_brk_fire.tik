@@ -1,0 +1,55 @@
+TIKI
+// HZM coop [sh_drop breakup 2026-12-10] fire only (coop_drop_planefire without its smoke: lit by the cabin fill
+// lights the 6 s smoke puffs drew as grey cylinders across the aisle, b9-b13)
+// Derived from coop_drop_planefire.tik. World scale: spawned only by gags/coop_t1l1_breakup.scr. Visual only.
+setup
+{
+	scale 1.0
+	path models/fx/dummy
+	skelmodel dummy3.skd
+}
+
+init
+{
+	server
+	{
+		classname effectentity
+		notsolid
+		rendereffects +dontdraw
+	}
+	client
+	{
+			cache campFire_01.spr
+		originemitter pfire
+		(
+			spawnrate 18
+			model campFire_01.spr
+			color 1 .55 .25
+			alpha 0.95
+			life 0.55
+			scalemin 0.8
+			scalemax 1.3
+			scalerate -0.9
+			randvel crandom 25 crandom 25 range 10 35
+			fade
+		)
+	}
+}
+
+animations
+{
+	idle dummy3.skc
+	{
+		client
+		{
+			enter emitteroff pfire
+		}
+	}
+	start dummy3.skc
+	{
+		client
+		{
+			enter emitteron pfire
+		}
+	}
+}
