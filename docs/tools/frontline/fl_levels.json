@@ -60,12 +60,7 @@
    "interrog_4": 10,
    "interrog_5": 11,
    "interrog_6": 12,
-   "dock_1": 13,
-   "dock_2": 14,
-   "dock_3": 15,
-   "grenade_nest": 16,
    "mg_hurt": 17,
-   "panzer": 18,
    "conway_tower": 19,
    "bark_incoming": 22,
    "bark_cover": 23,
@@ -79,10 +74,7 @@
   "speakers": {
    "interrog": "German officer",
    "castro": "Pvt. Castro",
-   "dock": "Dock worker",
-   "grenade_nest": "Sergeant",
    "mg_hurt": "Wounded gunner",
-   "panzer": "GI",
    "conway_tower": "Sergeant"
   },
   "date": "1944-08-17",

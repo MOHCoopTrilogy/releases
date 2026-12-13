@@ -1438,3 +1438,4 @@ Rule for every voice below: a script's PLAYSOUND(n) takes its sample from the OB
 | FS6 House blast (rec 96) sound 61 | silent | CORRECT: rec 96 links no sound set. Its own shake (10 m reach) falls on the same tick as bomb B's, which already shakes every view | - |
 | FS7 Drums hint (rec 213) sound 81 | silent | CORRECT: set 453 id 81 points at run 3 entries 0-2 of 11ScrBnk, all three slots empty | - |
 | FS8 Balcony clips 14385 / 14387 | not converted | CORRECT: states 1069 / 1077 that play them are never entered by any script | - |
+| FS9 Five extra lines in Sealed Orders (dock_1-3, grenade_nest, panzer) | played by distance to the dock, the nest and the tank | no script on the disc sends them: removed (user decision 2026-12-13), with their triggers and samples | user |
