@@ -285,7 +285,7 @@ if (-not $mpiOk) {
 # a pre-build split, so split here, right before the gate: every added/changed tex file goes to the assets_tey side pak (copied
 # into the mod root, which the out-of-band deploy loop ships) and the tree gets the released bytes back.
 if ($env:HZM_SPLIT_TEX -eq '1') {
-    & python -I "H:\hzm_work\rel1037\split_tex.py"
+    & python -I (Join-Path $PSScriptRoot "docs\tools\split_tex.py")
     if ($LASTEXITCODE -ne 0) { throw "BUILD BLOCKED: split_tex failed" }
     Copy-Item -LiteralPath "H:\hzm_work\rel1038\paks\zzzzzz_co-op_hzm_mod_assets_tey.pk3" -Destination (Join-Path $srcDir "zzzzzz_co-op_hzm_mod_assets_tey.pk3") -Force
     Write-Host "  split_tex: generator output moved to the assets_tey side pak" -ForegroundColor DarkGray
