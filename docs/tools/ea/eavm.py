@@ -330,6 +330,19 @@ def build(db, X, spot, ground, text, lines, log=print):
         _tsv = r.s(23) if len(r.w) > 23 else ""
         if _tsv and _tsv.lower().endswith(".xdd") and "Tactic" in _tsv:
             L(f'\tlevel.ea_so_tl[{n}] = {S(base(_tsv))}')
+        # [ea-scenes 2026-12-13] TargetGroup (baa082bc, schema +0x28 = record word 25's list, the second inline list): while
+        # the objective holds, its squad attacks ONLY members of those groups (DEFAULT.XBE 0x1cc60: list +0x74 = include,
+        # +0x78 = 4f637913 = exclude). Where every member is a smart object (1_11's two Target_InvisColl panels in the
+        # graveyard) it is a scripted fire point: the woman's gun at JA_Target_SmartObject02, then 03
+        _q = 48
+        _own = r.u(_q) if len(r.w) > _q else 0
+        _q += 1 + (_own or 0)
+        _tn = r.u(_q) if len(r.w) > _q else 0
+        if _tn and _tn < 8:
+            _tg = [t for t in db.of("SmartObject") if t.group() in r.w[_q + 1:_q + 1 + _tn]]
+            if len(_tg) == 1:
+                _tp = X(_tg[0].pos)
+                L(f"\tlevel.ea_so_tg[{n}] = ( {_tp[0]:.0f} {_tp[1]:.0f} {_tp[2]:.0f} )")
         # 0.7.38: on ObjectiveReached (a member inside the objective's sphere, radius w16 in m) the original sends every
         # message of w47 to the target list w27 (code-decode agent: DEFAULT.XBE 0x1ce30 -> 0x1ccf0). Here: the group run
         # just before the message run (the inline lists after the fixed words); 20 objectives on 1_11, e.g. the railgun
@@ -915,6 +928,19 @@ def build(db, X, spot, ground, text, lines, log=print):
                 L(f"\tlevel.ea_ga_time[{key}] = {a.u(17) or 0}")       # 0 = out, 1 = in
                 if len(a.w) > 22:       # [ea-scenes] its seconds (float, word 22: 0 / 4.0 / 1.5 / 1.5 on 1_11)
                     L(f"\tlevel.ea_ga_dur[{key}] = {round(a.f(22) or 0.0, 2)}")
+            elif act == "EndTheLevel":
+                # [ea-scenes] word 18 (ab11f11e, capped at 60 s; DEFAULT.XBE 0x3ea90 / 0x3eb70): the seconds the result
+                # text stays up while the screen fades to black; the level is over when they have run
+                if len(a.w) > 18:
+                    L(f"\tlevel.ea_ga_dur[{key}] = {round(min(a.f(18) or 0.0, 60.0), 2)}")
+            elif act == "StaticCamera":
+                # [ea-scenes] word 17 = the CameraID of the CameraAttachNode (word 16) every player's view goes to (0x3fc20
+                # -> 0x156b40); the node's two angles (words 17 / 18) have no reader in the executable
+                for c in db.of("CameraAttachNode"):
+                    if a.u(17) and c.u(16) == a.u(17):
+                        q = X(c.pos)
+                        L(f"\tlevel.ea_ga_cam[{key}] = ( {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} )")
+                        L(f"\tlevel.ea_ga_camyaw[{key}] = {(c.yaw + 90) % 360:.0f}")
             elif act == "GoToScriptedGag":
                 L(f"\tlevel.ea_ga_to[{key}] = {S(a.s(17))}")
             elif act == "CameraShake":
