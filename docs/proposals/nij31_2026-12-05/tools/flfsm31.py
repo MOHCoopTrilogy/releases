@@ -31,7 +31,7 @@ L31_CLASSES = ("SoldierA_ScriptedSniperA", "SoldierA_ScriptedSniperB", "LeaningW
                "Worker_Reactive_Supervisor", "SoldierA_SniperA", "SoldierA_SniperB", "SoldierA_SniperC",
                "AmmoMan_Gravity")
 # their roots that the class inherits from its parent (own_roots lists only the states of the class's own listing)
-L31_ROOTS = {"Worker_Reactive_Hammer": (1, 1001), "Worker_Reactive_Screwdriver": (1, 1001),
+L31_ROOTS = {"Worker_Reactive_Hammer": (1, 1001, 1017, 1020), "Worker_Reactive_Screwdriver": (1, 1001, 1017, 1020),
              "Worker_Reactive_Supervisor": (1, 1024, 1038), "AmmoMan_Gravity": (998, 1004),
              "SoldierA_SniperB": (16, 60, 906, 957), "SoldierA_SniperC": (16, 60, 906, 957)}
 # the root the MOHAA side asks for (1 idle, 16 curious) -> the family behaviour 0 starts there: AmmoMan b0 80 -> b1 998;
@@ -88,6 +88,7 @@ class Listing:
             m = re.match(r"; ==== behaviour (\d+)", ln)
             if m:
                 cur = {"states": {}, "code": [], "labels": {}}
+                skip = False
                 self.beh[int(m.group(1))] = cur
                 continue
             if cur is None:
@@ -110,6 +111,7 @@ class Listing:
                 continue
             m = re.match(r"(L[0-9a-f]+):", ln)
             if m:
+                skip = False
                 cur["labels"][m.group(1)] = len(cur["code"])
                 cur["code"].append(("label", m.group(1)))
                 continue
@@ -129,6 +131,12 @@ class Listing:
                 t = m.group(1).strip()
                 if self.cls in CIG:
                     t = re.sub(r"^(m7[45]) = (-1|bi_d5\(.*\))$", r"\1 = 0", t)
+                # b1 1033: the record's attribute 42 (a hiding place); records 206 / 207 / 569 have none -> 1026, he cowers here
+                if self.cls == "Worker_Worker" and "lst31" in path and t == "m29.f23 = attr(0,42)":
+                    cur["code"].append(("op", "setstate 1026"))
+                    skip = True
+                if skip:
+                    continue
                 # [fl-pass 2026-12-14] the bunker workers: their curious family (b1 1001) ends in state 1008, which sends
                 # their behaviour 0 event 35 (82); b0 82 starts b1 1002 (the second, longer look: 2876, 2877 x 4-8, 2880 /
                 # 2881, 2882 x 4-8) and that one ends in 1039 = event 35 (83) -> alert or back to work. Read as one family
@@ -775,7 +783,8 @@ FAMILIES = [
 HOOKED = {("SoldierA_ScriptedSniperA", 1), ("SoldierA_ScriptedSniperB", 1),    # [nij31 pass 9]
           # [nij31-scenes 2026-12-13] 3_1's leaning / sitting men, the bunker crew, the ammo men, the platform snipers
           ("LeaningWallGuard", 1), ("Idle_Sitter1_Ground", 1), ("Idle_Sitter2_Ground", 1), ("Idle_Sitter3_Ground", 1),
-          ("Worker_Reactive_Hammer", 1), ("Worker_Reactive_Hammer", 1001), ("Worker_Reactive_Screwdriver", 1),
+          ("Worker_Reactive_Hammer", 1), ("Worker_Reactive_Hammer", 1001), ("Worker_Reactive_Hammer", 1017), ("Worker_Reactive_Hammer", 1020),
+          ("Worker_Reactive_Screwdriver", 1017), ("Worker_Reactive_Screwdriver", 1020), ("Worker_Reactive_Screwdriver", 1),
           ("Worker_Reactive_Screwdriver", 1001), ("Worker_Reactive_Supervisor", 1),
           ("Worker_Reactive_Supervisor", 1024), ("Worker_Reactive_Supervisor", 1038), ("AmmoMan_Gravity", 998), ("AmmoMan_Gravity", 1004),
           ("SoldierA_SniperA", 1), ("SoldierA_SniperA", 16), ("SoldierA_SniperA", 60), ("SoldierA_SniperA", 906),
