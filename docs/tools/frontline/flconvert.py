@@ -632,6 +632,23 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         if soft and part < 0.25 and sum(1 for a in rgba[3::4] if a == 0) / n_px >= 0.40 and tex_flat.get(key, 0) >= 0.5:
             soft = False
             stats["foliage_cutout"] = stats.get("foliage_cutout", 0) + 1
+        # [fl-pass 2026-12-14] the disc's own blend bit decides (flcore.tex_blend; FIDELITY AN218). Not set = never blended:
+        # every texel above alpha 0 is drawn solid. Set on a card / railing / rope (no vertex alpha, drawn as a cut-out so
+        # far) = its edge is blended: the solid texels keep the cut-out pass with depth, a second pass lays the soft edge
+        dblend = getattr(L, "tex_blend", {}).get(key)
+        if dblend is False and soft and key not in vtx_alpha:
+            stats["disc_solid"] = stats.get("disc_solid", 0) + 1
+            shader_lines.append(f"{name}\n{{\n\tsurfaceparm nolightmap\n\tcull none\n\t{{\n\t\tmap {name}.tga\n"
+                                f"\t\talphaFunc GT0\n\t\trgbGen vertex\n\t\tdepthWrite\n\t}}\n}}\n")
+            tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
+            return tex_names[key]
+        if dblend and has_alpha and not soft and key not in vtx_alpha:
+            stats["soft_edge_cards"] = stats.get("soft_edge_cards", 0) + 1
+            shader_lines.append(f"{name}\n{{\n\tsurfaceparm nolightmap\n\tcull none\n\t{{\n\t\tmap {name}.tga\n"
+                                f"\t\talphaFunc GE128\n\t\trgbGen vertex\n\t\tdepthWrite\n\t}}\n"
+                                f"\t{{\n\t\tmap {name}.tga\n\t\tblendFunc blend\n\t\trgbGen vertex\n\t}}\n}}\n")
+            tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
+            return tex_names[key]
         if key in vtx_alpha or soft:
             # translucent: Frontline's water carries its opacity in the vertex alpha (203); soft-edged decals
             # (grass fringes along hedges) carry it in the texture - alpha-TEST turned their pale fringe opaque
