@@ -419,7 +419,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             return tex_names[key]
         t = L.texture(key)
         short = key.replace(f"{level}_ART", "").replace(".cpt", "").replace("@", "_").replace("#", "_").replace("+", "_").strip("_")
-        name = tdir + short
+        name = tdir + short.replace(".", "_")
         if key in getattr(L, "fx", {}):
             # [eapass 2026-12-14] wet smears, firelight cards, light beams: eacptfx.py (decoded shaders)
             import eacptfx
@@ -625,7 +625,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         _ground = eacptfx.Ground(meshes, L.texture, L.texture2, med_light)
         for m in meshes:
             if m["tex"] in _fx:
-                m["cols"] = eacptfx.vertex_colours(m, _ground, _fx[m["tex"]], L.texture, stats)
+                m["cols"] = eacptfx.vertex_colours(m, _fx[m["tex"]], L.texture)
+                if m["tex"].endswith("#wet"):
+                    _k = eacptfx.bucket(m, _ground, stats)
+                    _fx[_k] = _fx[m["tex"]]
+                    m["tex"] = _k
                 stats["cptfx_draws"] = stats.get("cptfx_draws", 0) + 1
     if getattr(L, "dropped", None):
         raise SystemExit(f"{level}: {len(L.dropped)} level-art draws not decoded: {L.dropped[:5]}")
