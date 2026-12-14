@@ -33,7 +33,7 @@ L31_CLASSES = ("SoldierA_ScriptedSniperA", "SoldierA_ScriptedSniperB", "LeaningW
 # their roots that the class inherits from its parent (own_roots lists only the states of the class's own listing)
 L31_ROOTS = {"Worker_Reactive_Hammer": (1, 1001), "Worker_Reactive_Screwdriver": (1, 1001),
              "Worker_Reactive_Supervisor": (1, 1024), "AmmoMan_Gravity": (998, 1004),
-             "SoldierA_SniperB": (16, 60), "SoldierA_SniperC": (16, 60)}
+             "SoldierA_SniperB": (16, 60, 906, 957), "SoldierA_SniperC": (16, 60, 906, 957)}
 # the root the MOHAA side asks for (1 idle, 16 curious) -> the family behaviour 0 starts there: AmmoMan b0 80 -> b1 998;
 # Worker_Worker b0 81 (he hears something, event 52) -> b1 1001; Worker_Reactive_Supervisor b0 80 -> b1 1024
 L31_ASK = {("AmmoMan_Gravity", 1): 998, ("Worker_Reactive_Hammer", 16): 1001,
@@ -53,7 +53,10 @@ EXTFAM = {("SoldierA_MachineGunNest", 999): (110, 79), ("SoldierA_MachineGunNest
           # 0x565cb / 0x67138: posted when the airborne body comes to rest on a surface whose normal . up >= 0.8)
           ("SoldierA_Balcony", 906): (133,),
           # [nij31 pass 9] 3_1's bridge-top snipers: scene driven by the level's messages (watchers), falls end on 133
-          ("SoldierA_ScriptedSniperA", 1): (133,), ("SoldierA_ScriptedSniperB", 1): (133,)}
+          ("SoldierA_ScriptedSniperA", 1): (133,), ("SoldierA_ScriptedSniperB", 1): (133,),
+          # [fl-pass 2026-12-14] the platform snipers' hit (906) and death (957) machines; 508 falls until 133
+          ("SoldierA_SniperA", 906): (), ("SoldierA_SniperB", 906): (), ("SoldierA_SniperC", 906): (),
+          ("SoldierA_SniperA", 957): (133,), ("SoldierA_SniperB", 957): (133,), ("SoldierA_SniperC", 957): (133,)}
 CUR_EXT = [False]
 TOLD = {53, 54}   # the messages plain families exchange (Idle_Sitter2 / 3_Ground)
 FATAL = {}      # [flgroups] family key -> states whose clip ends into a state that sets m29.f0 = 0 (he dies there)
@@ -62,7 +65,9 @@ FATAL = {}      # [flgroups] family key -> states whose clip ends into a state t
 EXT_DROP = ("ATTACHTOWAYPOINT", "DETACHFROMWAYPOINT", "bi_fd(", "bi_fe(", "RESETMMG", "bi_3d(", "bi_3e(", "bi_41(",
             "bi_3f(", "bi_ff(", "bi_100(", "bi_1a(", "SETOBJINFO", "DETACHFROMSOLDIER", "bi_19(", "bi_dc(", "bi_df(",
             # [nij31 pass 9] the 3_1 snipers: aim straight ahead while falling, the rifle (m29.f23) to / off the hand
-            "ACTORAIMFORWARD", "bi_24(", "bi_25(")
+            "ACTORAIMFORWARD", "bi_24(", "bi_25(",
+            # bi_50 (XBE 0x1edb0): posts event 133 at once when he already stands on something: the fall driver does
+            "bi_50(", "bi_10f(")
 
 
 class Listing:
@@ -111,6 +116,11 @@ class Listing:
             m = re.match(r"\s+[0-9a-f]+\s+\(left on stack\) (.+)$", ln)
             if m:
                 if self.cls in CIG and re.match(r"attr\(|bi_d6\(", m.group(1)):
+                    continue
+                # [fl-pass 2026-12-14] SoldierA_SniperA b1 1030 on event 26: the value the next lines read as local3
+                if self.cls == "SoldierA_SniperA" and m.group(1).strip() == "GETRANDOMINTEGER(1, 100)":
+                    at = max(i_ for i_, c_ in enumerate(cur["code"]) if c_[0] == "label") + 1
+                    cur["code"].insert(at, ("op", "local3 = GETRANDOMINTEGER(1, 100)"))
                     continue
                 cur["code"].append(("stack", m.group(1).strip()))
                 continue
@@ -326,7 +336,8 @@ def family(level, cls, root):
     """translate one family. Returns dict: ok, why, notes, ids, code (MOHAA lines), states"""
     why, notes = [], []
     ext = EXTFAM.get((cls, root))
-    CUR_EXT[0] = bool(ext)
+    CUR_EXT[0] = ext is not None
+    ext_fam, ext = ext is not None, ext or ()
     key = "%s_%d" % (cls, root)
     states, todo = [], [root]
     if not ext:
@@ -766,7 +777,9 @@ HOOKED = {("SoldierA_ScriptedSniperA", 1), ("SoldierA_ScriptedSniperB", 1),    #
           ("Worker_Reactive_Hammer", 1), ("Worker_Reactive_Hammer", 1001), ("Worker_Reactive_Screwdriver", 1),
           ("Worker_Reactive_Screwdriver", 1001), ("Worker_Reactive_Supervisor", 1),
           ("Worker_Reactive_Supervisor", 1024), ("AmmoMan_Gravity", 998), ("AmmoMan_Gravity", 1004),
-          ("SoldierA_SniperA", 1), ("SoldierA_SniperA", 16), ("SoldierA_SniperA", 60),
+          ("SoldierA_SniperA", 1), ("SoldierA_SniperA", 16), ("SoldierA_SniperA", 60), ("SoldierA_SniperA", 906),
+          ("SoldierA_SniperA", 957), ("SoldierA_SniperB", 906), ("SoldierA_SniperB", 957), ("SoldierA_SniperC", 906),
+          ("SoldierA_SniperC", 957),
           ("SoldierA_SniperB", 1), ("SoldierA_SniperB", 16), ("SoldierA_SniperB", 60),
           ("SoldierA_SniperC", 1), ("SoldierA_SniperC", 16), ("SoldierA_SniperC", 60),
           ("SoldierB_Roamer", 1), ("SoldierB_Roamer", 16), ("SoldierC_Roamer", 1), ("SoldierC_Roamer", 16),

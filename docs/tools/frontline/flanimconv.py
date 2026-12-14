@@ -582,6 +582,12 @@ COMBAT_FIRE = (14001, 14008, 14012, 14031, 14033, 14050, 2201, 2203, 2205,
                14124)       # [flbulk] SoldierA_Balcony's fire grid (b1 1090)
 # [flbulk] grids played once (no loop flag, no shot): the balcony man's rebolt 14125 (b1 1091, weapon class 6)
 GRID_ONCE = (14125,)
+# [fl-pass 2026-12-14] 3_1's platform snipers (SoldierA_SniperA / B / C b1 227, off the 'player above' flag m34): 504 aim
+# x 1-2, 505 fire, 506 rebolt - their own three grids, crouched; 581 = their hit draw (b1 1030), class 1200 as 8300, its
+# three variants told apart by the force class only. Built for their definitions only
+SNIPER_CLS = ("SoldierA_SniperA", "SoldierA_SniperB", "SoldierA_SniperC")
+SNIPER_PATH = (503, 582, 510)
+SNIPER_AIM, SNIPER_FIRE, SNIPER_ONCE, SNIPER_HIT = (504,), (505,), (506,), (581,)
 
 
 def _blend2(fa, fb):
@@ -1123,6 +1129,16 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
                 else:
                     rows.append("%s\t\tanim/%s/%s.skc" % (pa, label, pa))
             ex.setdefault("fsmap%d" % aid, '\tlevel.fl_fsm_ap[%d] = 1' % aid)
+        if aid in SNIPER_PATH and move:
+            # [fl-pass 2026-12-14] SETGRAVITY(0): the hit man goes over the edge and swings on his line; the engine's walk
+            # physics would drop him, so the script carries him along the clip's own root path (units, forward / left)
+            _s, kf_ = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
+            p0_ = kf_[0]["Bip01 pos"]
+            ex.setdefault("fsmry%d" % aid, "\n".join(
+                ["\tlevel.fl_fsm_rn[%d] = %d" % (aid, len(kf_))] +
+                ["\tlevel.fl_fsm_rx[%d][%d] = %.1f\n\tlevel.fl_fsm_ry[%d][%d] = %.1f" % (
+                    aid, k_, (f_["Bip01 pos"][0] - p0_[0]) * 0.52, aid, k_, (f_["Bip01 pos"][1] - p0_[1]) * 0.52)
+                 for k_, f_ in enumerate(kf_, 1)]))
         # [flgroups 2026-12-01] every FSM clip's length (the MG crew driver waits on it; the gunner's burst range)
         ex.setdefault("fsmt%d" % aid, '\tlevel.fl_fsm_t[%d] = %.3f' % (aid, info["secs"]))
         if aid in FSM_SHOTS:     # [flmg99] the shot marks (anim/fl_mg.scr::marks)
@@ -1236,9 +1252,11 @@ FSM = {
     "Idle_Sitter2_Ground": ('3_1', (755, 756, 757, 758, 759, 760, 761, 762, 794, 864,)),
     "Idle_Sitter3_Ground": ('3_1', (750, 751, 752, 753, 754, 866,)),
     "LeaningWallGuard": ('3_1', (14438, 14439, 14440, 14441, 14442, 14443, 14444,)),
-    "SoldierA_SniperA": ('3_1', (550, 551, 552, 553, 564, 565, 566, 567,)),
-    "SoldierA_SniperB": ('3_1', (555, 556, 557, 558, 559, 564, 565, 566, 567,)),
-    "SoldierA_SniperC": ('3_1', (561, 562, 564, 565, 566, 567, 574, 575, 576, 577,)),
+    "SoldierA_SniperA": ('3_1', (503, 507, 508, 509, 510, 550, 551, 552, 553, 564, 565, 566, 567, 571, 572, 573, 580, 582,)),
+    "SoldierA_SniperB": ('3_1', (503, 507, 508, 509, 510, 555, 556, 557, 558, 559, 564, 565, 566, 567, 571, 572, 573, 580,
+            582,)),
+    "SoldierA_SniperC": ('3_1', (503, 507, 508, 509, 510, 561, 562, 564, 565, 566, 567, 571, 572, 573, 574, 575, 576, 577,
+            580, 582,)),
     "Worker_Reactive_Hammer": ('3_1', (2419, 2420, 2421, 2422, 2423, 2424, 2425, 2426, 2427, 2428, 2429, 2430, 2431, 2432,
             2433, 2870, 2873, 2876, 2877, 2880, 2881, 2882, 2892,)),
     "Worker_Reactive_Screwdriver": ('3_1', (2381, 2434, 2435, 2436, 2437, 2438, 2439, 2440, 2441, 2442, 2443, 2872, 2875,
@@ -1478,14 +1496,15 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
             done.add(aid)
         # [animgaps-8] the aim / fire grids as fl_c<id> + _up / _down (FIDELITY AN5)
-        for aid in COMBAT_AIM + COMBAT_FIRE + GRID_ONCE:
+        snip = any(c in SNIPER_CLS for c in (classes or ()))
+        for aid in COMBAT_AIM + COMBAT_FIRE + GRID_ONCE + (SNIPER_AIM + SNIPER_FIRE + SNIPER_ONCE if snip else ()):
             if aid not in emt.anims:
                 continue
             alias = "fl_c%d" % aid
             path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
             if path not in files:
                 try:
-                    trip, cc = convert_grid(emt, aid, skl, B, bones, aid in COMBAT_AIM)
+                    trip, cc = convert_grid(emt, aid, skl, B, bones, aid in COMBAT_AIM + SNIPER_AIM)
                 except Exception as e:
                     log("flanimconv: %s skipped (%s)" % (alias, e))
                     continue
@@ -1494,7 +1513,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 ev = []
                 if aid in PISTOL_LEFT:
                     ev.append("			0 weaponcommand mainhand attachtohand offhand")
-                if aid in COMBAT_FIRE:
+                if aid in COMBAT_FIRE + SNIPER_FIRE:
                     nfr = max(1, struct.unpack_from("<i", trip[""], 44)[0])
                     for kind_, v_, t_ in emt.events(cc):
                         if kind_ == "op" and v_[0] == 0xc804:
@@ -1528,11 +1547,11 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
     if os.environ.get("FL_DEATH", "1") == "1":
         dd = DEATH_DONE.setdefault(level, [])
         have = {(r[0], r[1]) for r in dd}
-        for aid in DEATH_IDS:
+        for aid in DEATH_IDS + (SNIPER_HIT if any(c in SNIPER_CLS for c in (classes or ())) else ()):
             a = emt.anims.get(aid)
             if not a:
                 continue
-            kind = 1 if aid == 8300 else 0
+            kind = 1 if aid == 8300 else 2 if aid in SNIPER_HIT else 0
             for ci, _w, prm in a["variants"]:
                 ae_ = struct.unpack_from("<9I", emt.d, prm + 4)[6:8] if prm else (0, 0)
                 # OFF by default (flgroups run b1): + 62 clips per 1_3 body pushed the session's skeletor cache past
