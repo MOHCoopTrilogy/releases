@@ -232,6 +232,13 @@ PICK_STOCK = {"grenade": ("items/item_grenade_ammobox.tik", "grenades", (0.0, 90
               "h50": ("items/item_50_healthbox.tik", "Box01", (0.0, 90.0, 0.0))}
 
 
+# [fl-pass 2026-12-14] fl_levels props "pickups_rec": a level that runs its compiled logic (3_1) makes a pickup by
+# CREATECHILD, so the map script needs the model per RECORD: level.fl_pk_rec[<record + 1>]. The weapon / ammo classes
+# draw their record's own mesh (disc: a SilencedPistolWeapon is a box of pistol rounds) on the stock ammo item of the
+# same ammunition. Not here: GewehrSniperWeapon 402 (its rifle is object record 524, attr 5 Gewehr43Rifle.msh)
+VM_PICK = {"SilencedPistolWeapon": "pistol", "GewehrSniperAmmo": "rifle", "MP40Weapon": "smg"}
+
+
 def pickup_mesh(L, e):
     """the .msh a StartPowerup record names, or None (not a powerup record / a mesh this level does not carry)"""
     if "StartPowerup" not in e.get("strs", ()) or len(e.get("raw", b"")) < 76:
@@ -254,6 +261,8 @@ def _pickups(L, level, mohaa_base, files, lines, log):
     """one model per (kind, mesh) the level's powerup records name (the kind from flpack's AMMO / HEALTH tables)"""
     import flpack
     want, drop = {}, {}
+    vm = bool((flpack.spec(level).get("props") or {}).get("pickups_rec"))
+    recs = []
     for e in L.entities():
         msh = pickup_mesh(L, e)
         cls = e["strs"][-1] if e.get("strs") else ""
@@ -263,9 +272,15 @@ def _pickups(L, level, mohaa_base, files, lines, log):
             kind = flpack.AMMO[cls]
         elif cls in flpack.HEALTH:
             kind = "h50" if flpack.HEALTH[cls] >= 50 else "h25"
+        elif vm and cls in VM_PICK:
+            kind = VM_PICK[cls]
         else:
             continue
+        if vm:
+            recs.append((e["i"], pickup_key(kind, msh)))
         want[(kind, msh)] = want.get((kind, msh), 0) + 1
+    for i_, k_ in recs:
+        lines.append('\tlevel.fl_pk_rec[%d] = "%s"' % (i_ + 1, k_))
     for (kind, msh), n in sorted(want.items()):
         tik, bone, ang = PICK_STOCK[kind]
         k = pickup_key(kind, msh)
