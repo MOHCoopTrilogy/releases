@@ -149,7 +149,8 @@ SCENES = {
 # [nij31 pass 3] 3_1: Captain Tarver's own clips - Captain_Tarver_Intro b1 PLAYANIMATION(6255 / 6252 / 6253 / 6251 / 6254,
 # 26, 0) and Captain_Tarver_Idle b1 (6251 ..., 8300); the class re-issues a clip on its completion event 26 (counted
 # repeats of 6251), so none is a loop here
-SCENES_LEVEL = {"1_3": {560: False, 14109: False, 14105: False},
+# 1_1: the interrogation's end (message 452): prisoner 902, officer 904 (FL FIDELITY AN219)
+SCENES_LEVEL = {"1_1": {902: False, 904: False}, "1_3": {560: False, 14109: False, 14105: False},
                 "3_1": {6251: False, 6252: False, 6253: False, 6254: False, 6255: False, 8300: False}}
 
 
@@ -1377,6 +1378,20 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             except Exception as e:      # never fail the conversion: this alias is left out
                 log("flanimconv: %s clip %d skipped (%s)" % (alias, ci, e))
                 continue
+            if level == "1_1" and aid in (902, 903, 904) and len(seen) == 1:
+                # [fl-pass 2026-12-14] the interrogation's clips: length, and the root path (units) and yaw (degrees) of the
+                # officer's turn 903, which the script carries him along (anim_scripted moves nobody)
+                fr_ = emt.frames(ci)
+                tl_ = ['\tlevel.fl_fsm_t[%d] = %.3f' % (aid, emt.events(ci)[-1][2] / flanim.TICKS_PER_SECOND)]
+                if aid == 903:
+                    ys_ = _unwrap([r_["yaw"] for _t, r_, _a in fr_])
+                    _s, kf_ = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
+                    p0_ = kf_[0]["Bip01 pos"]
+                    tl_.append("\tlevel.fl_fsm_rn[903] = %d" % len(fr_))
+                    for k_, (f_, y_) in enumerate(zip(kf_, ys_), 1):
+                        tl_.append("\tlevel.fl_fsm_rx[903][%d] = %.1f\n\tlevel.fl_fsm_ry[903][%d] = %.1f\n\tlevel.fl_fsm_rw[903][%d] = %.1f"
+                                   % (k_, (f_["Bip01 pos"][0] - p0_[0]) * 0.52, k_, (f_["Bip01 pos"][1] - p0_[1]) * 0.52, k_, y_ - ys_[0]))
+                EXTRA_LINES.setdefault(level, {})["fsmint%d" % aid] = "\n".join(tl_)
             if loop:
                 skc = skc[:8] + struct.pack("<i", struct.unpack_from("<i", skc, 8)[0] | 0x20) + skc[12:]
             files[path] = skc
