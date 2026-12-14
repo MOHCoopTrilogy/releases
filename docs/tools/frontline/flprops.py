@@ -482,6 +482,45 @@ def _mirror_n(n):
     return (-n[1], n[0], n[2])
 
 
+# [1_1 tracks 2026-12-14] THE PANZER'S TRACKS MOVE. Tank_PIV_Tread01 / 02.mpk hold 6 frames each (road wheels, drive
+# sprocket and idler turned, the band's u moved 0.192 a frame). TankVehicle behaviour 4: state 1 = native 0xe7 (part 5 /
+# 6, rate 1, frames 0..0) = run, state 2 = rate 0 = hold. Default.xbe 0x6ae80 stores the rate at +0x240, 0x698f4 counts
+# 60 Hz ticks and steps the frame each time they reach it, wrapping at the frame count: one frame a tick, 10 loops a second.
+# A model surface cannot change its mesh by itself, so every frame is its own surface: skin 0 shows frame 0 only (the hold),
+# skin 1 shows frame i in its own sixth of the loop (two square waves move it under the ground the rest of the time).
+# The map script sets skin 1 while the tank drives
+TREAD_FRAMES = 6
+TREAD_HZ = 60.0
+_HIDE = "0 0 -4096"
+
+
+def _tread_parts(L, name):
+    """[[sub-mesh indices that differ between the frames]] - read from the meshes themselves"""
+    fr = [L.mesh("%s#%d" % (name, k)) for k in range(TREAD_FRAMES)]
+
+    def soup(m):        # the drawn triangles, not the vertex order (one frame lists a still part in another order)
+        c = [tuple(round(x, 3) for x in m["verts"][i]) + tuple(round(x, 3) for x in m["uvs"][i])
+             for i in range(len(m["verts"]))]
+        return sorted(tuple(sorted(c[i] for i in t)) for t in m["tris"])
+    mov = []
+    for j, a in enumerate(fr[0]):
+        if any(soup(a) != soup(f[j]) for f in fr[1:]):
+            mov.append(j)
+    return mov
+
+
+def _merged(ms):
+    """sub-meshes with the same texture joined (an entity carries at most 32 surface states)"""
+    by = {}
+    for pos, uv, tris, sh in ms:
+        g = by.setdefault(sh, ([], [], []))
+        b = len(g[0])
+        g[0].extend(pos)
+        g[1].extend(uv)
+        g[2].extend(tuple(x + b for x in t) for t in tris)
+    return [(g[0], g[1], g[2], sh) for sh, g in by.items()]
+
+
 def _panzer(L, level, mohaa_base, files, lines, log):
     body_ap = attach_points(_file_of(L, INTACT["body"]))
     tur_ap = attach_points(_file_of(L, INTACT["turret"]))
@@ -529,7 +568,33 @@ def _panzer(L, level, mohaa_base, files, lines, log):
     bb, bn = skd_of("vehicles/panzer_tank_europe.tik")
     ib = bn.index("panzer_IV")
     hull_s = _surf_tris(hull, "flpz_hull", lambda k, j: (ib, frame(SB, "panzer_IV"), SB["scale"]))
-    files["%s/panzer_base.skd" % mdir] = eaprops.write_skd("fl_panzer_base", bb, len(bn), [s[:3] for s in hull_s])
+    # the live tank: the still parts joined per texture, then the moving parts of both tracks, one surface per frame
+    still, frames = [], []
+    still += _mesh(L, INTACT["body"], (0, 0, 0), texkey, files, tdir)
+    for part, at in (("tread_r", tr_r), ("tread_l", tr_l)):
+        mpk = INTACT[part].split("#")[0]
+        mov = _tread_parts(L, mpk)
+        for k in range(TREAD_FRAMES):
+            ms = _mesh(L, "%s#%d" % (mpk, k), at, texkey, files, tdir)
+            if k == 0:
+                still += [m for j, m in enumerate(ms) if j not in mov]
+            while len(frames) <= k:
+                frames.append([])
+            frames[k] += [ms[j] for j in mov]
+    still += _mesh(L, INTACT["mg"], mg_at, texkey, files, tdir)
+    live = _merged(shifted(still))
+    lframe = [None] * len(live)
+    for k, ms in enumerate(frames):
+        mm = _merged(shifted(ms))
+        live += mm
+        lframe += [k] * len(mm)
+    live_s = _surf_tris(live, "flpz_hull", lambda k, j: (ib, frame(SB, "panzer_IV"), SB["scale"]))
+    if len(live_s) == len(live) and len(live_s) <= 32:
+        base_s = live_s
+    else:
+        log("flprops: Panzer IV tracks: %d surfaces do not fit an entity's 32; they stay still" % len(live_s))
+        base_s, lframe = hull_s, None
+    files["%s/panzer_base.skd" % mdir] = eaprops.write_skd("fl_panzer_base", bb, len(bn), [s[:3] for s in base_s])
     # 2. turret + gun: the cannon entity's own space = map space - turret0 (after the hull shift)
     cb, cn = skd_of("vehicles/panzer_cannon_europe.tik")
     off = (shift[0] - t0[0], shift[1] - t0[1], -t0[2])
@@ -587,7 +652,28 @@ def _panzer(L, level, mohaa_base, files, lines, log):
     for key, (tp, cut) in sorted(texkey.items()):
         sh.append("%s_%s\n{\n\tcull none\n\t{\n\t\tmap %s\n%s\t\trgbGen lightingSpherical\n\t}\n}\n" % (
             pre, key, tp, "\t\talphaFunc GE128\n" if cut else ""))
+    if lframe:
+        half = 1.0 / TREAD_FRAMES
+        for key in sorted({s[3] for s, k in zip(base_s, lframe) if k is not None and s[3]}):
+            tp, cut = texkey[key]
+            for k in range(TREAD_FRAMES):
+                df = "".join("\tdeformVertexes move %s square 1 1 %.6f %g\n" % (_HIDE, ph, TREAD_HZ / TREAD_FRAMES)
+                             for ph in (1.5 - k * half - 1.0 * (k < 3), 1.0 - (k + 1) * half))
+                sh.append("%s_%s_t%d\n{\n\tcull none\n%s\t{\n\t\tmap %s\n%s\t\trgbGen lightingSpherical\n\t}\n}\n" % (
+                    pre, key, k, df, tp, "\t\talphaFunc GE128\n" if cut else ""))
+        sh.append("%s_tnone\n{\n\tcull none\n\tdeformVertexes move %s sin 1 0 0 0\n\t{\n\t\tmap %s\n\t\trgbGen "
+                  "lightingSpherical\n\t}\n}\n" % (pre, _HIDE, texkey[base_s[-1][3]][0]))
     _add_shaders(files, level, "\n".join(sh))
+
+    def live_lines():
+        out = []
+        for s, k in zip(base_s, lframe):
+            if k is None:
+                out.append("\tsurface %s shader %s_%s" % (s[0], pre, s[3]))
+                continue
+            out.append("\tsurface %s shader %s" % (s[0], "%s_%s" % (pre, s[3]) if k == 0 else pre + "_tnone"))
+            out.append("\tsurface %s shader %s_%s_t%d" % (s[0], pre, s[3], k))
+        return out
 
     def surf_lines(ss):
         seen, out = set(), []
@@ -596,7 +682,8 @@ def _panzer(L, level, mohaa_base, files, lines, log):
                 seen.add(s[0])
                 out.append("\tsurface %s shader %s_%s" % (s[0], pre, s[3]))
         return out
-    tank = eaprops._retarget_tik(tiks["vehicles/panzer_tank_europe.tik"], mdir, "panzer_base.skd", surf_lines(hull_s),
+    tank = eaprops._retarget_tik(tiks["vehicles/panzer_tank_europe.tik"], mdir, "panzer_base.skd",
+                                 live_lines() if lframe else surf_lines(base_s),
                                  "models/vehicles/panzer_iv",
                                  replace=(("vehicles/panzer_cannon_europe.tik", "vehicles/fl_%s_panzer_cannon.tik" % level),))
     can = eaprops._retarget_tik(tiks["vehicles/panzer_cannon_europe.tik"], mdir, "panzer_cannon.skd", surf_lines(can_s))
@@ -613,8 +700,10 @@ def _panzer(L, level, mohaa_base, files, lines, log):
     lines.append('\tlevel.fl_prop_tik["panzer_static"] = "models/vehicles/fl_%s_panzer_static.tik"' % level)
     lines.append('\tlevel.fl_prop_tik["panzer_wreck"] = "models/vehicles/fl_%s_panzer_wreck.tik"' % level)
     lines.append('\tlevel.fl_prop_own["panzer"] = 1')     # built only once approved (the fl_levels key)
+    if lframe:
+        lines.append('\tlevel.fl_tank_tread = 1')
     log("flprops: Panzer IV -> fl_%s_panzer.tik (hull %d / turret+gun %d / static %d / wreck %d surfaces, %d textures; "
-        "ring shift %.1f %.1f; trunnion %s muzzle %s)" % (level, len(hull_s), len(can_s), len(st_s), len(wr_s),
+        "ring shift %.1f %.1f; trunnion %s muzzle %s)" % (level, len(base_s), len(can_s), len(st_s), len(wr_s),
                                                            len(texkey), shift[0], shift[1],
                                                            tuple(round(v, 1) for v in trn), tuple(round(v, 1) for v in muz)))
 
