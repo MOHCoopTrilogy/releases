@@ -974,7 +974,12 @@ def _build_pickups(stream, level, mohaa_base, files, lines, log):
 # ("...RUSred") [PROV: EA's run-time tint and pulse are not decoded]. The meshes keep the record's local axes (entity
 # angles = ( 0 <record yaw> 0 ): the level's world transform has no rotation) at the world scale, origin = the record's.
 OBJECTS = {"charge_mark": ("explosives_csa_Art_1", 1), "charge": ("explosives_mesh_Art_0", 0),
-           "plunger": ("S_XS_THandlePlungerRUSred_Art_1", 1), "plunger_down": ("S_XS_THandlePlungerRUS_down_Art_0", 0)}
+           "plunger": ("S_XS_THandlePlungerRUSred_Art_1", 1), "plunger_down": ("S_XS_THandlePlungerRUS_down_Art_0", 0),
+           # [eapass 2026-12-14] the dossier the nemesis leaves (was the stock papers model); it lies on the floor
+           "dossier": ("XP_OSS_Documents_Art_0", 0),
+           # the placed stick-grenade pickups' look (the weapon entity under it stays the stock one: ammo, pick-up code)
+           "grenade": ("NpcWpn_StickGrenade_Art_0", 0)}
+OBJECT_FLOOR = ("dossier",)      # origin moved to the mesh's lowest point
 OBJECT_BONE_TIK = "items/item_25_healthbox.tik"     # only its one-bone skeleton block is borrowed (bone Box01)
 
 
@@ -1013,8 +1018,9 @@ def _build_objects(stream, level, mohaa_base, files, lines, log):
             log("eaprops: object %s: no mesh %s" % (kind, part))
             continue
         pm = {"meshes": [(m["pos"], m["uv"], m["tris"], (m["tex"] or "").split("+")[0]) for m in ms], "skin": None}
+        zlo = min(v[2] for m in ms for v in m["pos"]) if kind in OBJECT_FLOOR else 0.0
         surfs = surfaces_for(pm, range(len(ms)), lambda k, j, p: (p[0] * WORLD_SCALE, p[1] * WORLD_SCALE,
-                                                                  p[2] * WORLD_SCALE),
+                                                                  (p[2] - zlo) * WORLD_SCALE),
                              lambda k, j: (0, fr, 1.0), "ob")
         stem = "ob_%s" % kind
         files["%s/%s.skd" % (mdir, stem)] = write_skd("ea_" + stem, bb, len(bn), [(x[0], x[1], x[2]) for x in surfs])

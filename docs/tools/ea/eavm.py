@@ -195,7 +195,7 @@ def build(db, X, spot, ground, text, lines, log=print):
         for lst in lsts:
             for x in lst:
                 if eadb.is_group(x):
-                    dead_pts.append((x, ic.pos, ic.name))
+                    dead_pts.append((x, ic.pos, ic.name, ic.yaw))
     for r in db.of("NPCSpawnPoint"):
         npc = r.npc()
         team = eadb.team_of(npc["character"])
@@ -263,10 +263,11 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f"\tlevel.ea_sp_dN[{n}] = {max(1, r.u(55) or 1) if len(r.w) > 55 else 1}")
         L(f"\tlevel.ea_sp_name[{n}] = {S(r.name)}")
         sp_ix[r.name] = n
-        dp = sorted((((pp[0] - r.pos[0]) ** 2 + (pp[1] - r.pos[1]) ** 2) ** 0.5, pp, nm2) for gg, pp, nm2 in dead_pts if r.group() and gg == r.group())
+        dp = sorted((((pp[0] - r.pos[0]) ** 2 + (pp[1] - r.pos[1]) ** 2) ** 0.5, pp, nm2, yy) for gg, pp, nm2, yy in dead_pts if r.group() and gg == r.group())
         if dp:
             dq = spot(X(dp[0][1])) or X(dp[0][1])
             L(f"\tlevel.ea_sp_dead[{n}] = 1")
+            L(f"\tlevel.ea_sp_deadYaw[{n}] = {(dp[0][3] + 90) % 360:.0f}")      # [eapass] the rig's facing, as ea_ps_yaw
             L(f"\tlevel.ea_sp_deadAt[{n}] = ( {dq[0]:.0f} {dq[1]:.0f} {dq[2] + 24:.0f} )")
             log("  dead body %s at its pose point %s (%.1f m)" % (r.name, dp[0][2], dp[0][0]))
         ms = _re2.match(r"^(?:JA|BR|JP|AG|END|DR)_NPCSpawnPoint_(.+?)_(\d+)$", r.name)

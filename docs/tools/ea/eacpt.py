@@ -58,7 +58,9 @@ def find_index(d, lo, hi):
     return None
 
 
-def meshes(d):
+def meshes(d, dropped=None):
+    """dropped (a list): filled with (offset, vertices) of every position stream that could not be read"""
+    dropped = [] if dropped is None else dropped
     st = streams(d)
     res = []
     for k, (p, size, typ) in enumerate(st):
@@ -79,12 +81,20 @@ def meshes(d):
         # (Texture1 meshes tag this block "Colours", Texture2 meshes "NVerts" with an extra matrix.)
         c = d.rfind(CONST, max(0, p - 0x4000), p)
         if c < 0:
+            dropped.append((p, n))
             continue
-        sc = struct.unpack_from("<4f", d, c + 0x20)
-        org = struct.unpack_from("<3f", d, c + 0x40)
-        uvs = struct.unpack_from("<f", d, c + 0x50)[0]
-        if not (0 < sc[0] < 1 and sc[3] == 1.0):
+        # [eapass 2026-12-14] three shaders carry constants of their own between that vector and the scale
+        # (SubAlphaEnvMap (1, .875, .5, 2), Falloff_Texture1 its fade terms): read at the fixed offset they failed the
+        # scale test and 68 draws of 1_11 were dropped without a word. The scale is the next (s, s, s, 1) with 0 < s < 1.
+        so = next((o for o in range(c + 0x20, min(c + 0x90, p), 0x10)
+                   if 0 < struct.unpack_from("<f", d, o)[0] < 1 and d[o:o + 4] == d[o + 4:o + 8] == d[o + 8:o + 12]
+                   and struct.unpack_from("<f", d, o + 12)[0] == 1.0), None)
+        if so is None:
+            dropped.append((p, n))
             continue
+        sc = struct.unpack_from("<4f", d, so)
+        org = struct.unpack_from("<3f", d, so + 0x20)
+        uvs = struct.unpack_from("<f", d, so + 0x30)[0]
         prev = res[-1]["end"] if res else 0
         ib = find_index(d, prev, c)
         if ib:
@@ -103,8 +113,9 @@ def meshes(d):
                 lst.append(i)
             idx = tuple(lst)
         if max(idx) >= n:
+            dropped.append((p, n))
             continue
-        sh = re.search(rb"([\w]+_RM) = (Moh3_\w+)", d[last:last + 0x1000])
+        sh = re.search(rb"([\w]+_RM) = (Moh\d_\w+)", d[last:last + 0x1000])
         pos = [tuple(struct.unpack_from("<3h", d, p + 6 * i)[j] * sc[j] + org[j] for j in range(3)) for i in range(n)]
         uv = [tuple(v * uvs for v in struct.unpack_from("<2h", d, att["uv"] + 4 * i)) for i in range(n)] if "uv" in att else None
         col = [d[att["col"] + 4 * i: att["col"] + 4 * i + 4] for i in range(n)] if "col" in att else None

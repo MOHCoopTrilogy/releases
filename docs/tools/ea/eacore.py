@@ -27,6 +27,9 @@ def level_dir(level):
     return f"DATA/{level.split('_')[0]}/{level}/"
 
 
+FX_SHADERS = {"Moh4_Cpt_SubAlphaEnvMap": "wet", "Moh4_Cpt_Texture1AlphaMap": "flick", "Moh3_Cpt_Falloff_Texture1": "beam"}
+
+
 class Level:
     def __init__(self, disc, level):
         self.disc, self.level = disc, level
@@ -38,6 +41,8 @@ class Level:
             self.rez[key] = rez.payload(data, e)
         self.stream = disc.read(d + "level_a.str")
         self._tex = None
+        self.fx = {}            # tex key -> its shapes, for the FX_SHADERS draws
+        self.dropped = []       # (cell, object, offset, vertices) of every draw the reader could not decode
         self.cells = sorted((k for k in self.rez if k.endswith(".cpt")),
                             key=lambda k: int(re.search(r"_c(\d+)\.cpt$", k).group(1)))
 
@@ -117,14 +122,22 @@ class Level:
                     s = c.state_in(v, hi)
                     if s:
                         state[n] = s
-            for k, m in enumerate(eacpt.meshes(cpt)):
+            lost = []
+            got = eacpt.meshes(cpt, lost)
+            self.dropped += [(cell, _obj) + x for x in lost]
+            for k, m in enumerate(got):
                 name = m["name"][:-3] if m["name"].endswith("_RM") else m["name"]
                 shapes = bind.get(name, [])
                 tex = shapes[0][0] if shapes else None
                 if tex and len(shapes) > 1 and m.get("uv2"):
                     tex = shapes[0][0] + "+" + shapes[1][0]   # two-layer terrain: base + top (vertex-alpha blended)
                 st = state.get(name)
-                if tex and st and st["blend"] and not st["zwrite"]:
+                fx = FX_SHADERS.get(m["shader"])
+                if fx and shapes:
+                    # [eapass] shaders with a composite of their own (eacptfx.py writes them from the decoded programs)
+                    tex = shapes[0][0] + "#" + fx
+                    self.fx[tex] = [x[0] for x in shapes]
+                elif tex and st and st["blend"] and not st["zwrite"]:
                     tex += "#glow"        # translucent light card (blend, no depth write): drawn blended, not opaque
                 cols = [(min(255, 2 * b[2]), min(255, 2 * b[1]), min(255, 2 * b[0]), b[3]) for b in m["col"]]  # x2: shader const if m["col"] else [(255, 255, 255, 255)] * len(m["pos"])
                 uvs = m["uv"] or [(0.0, 0.0)] * len(m["pos"])
