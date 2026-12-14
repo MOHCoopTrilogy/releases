@@ -600,6 +600,28 @@ animations
 """
 
 
+def _one_shot(txt, burst):
+    """an originemitter block of a one-burst system -> an "enter originspawn" block for the start animation.
+    [ea-scenes] `emitteron` stamps the emitter's clock with the current time (cgame EmitterOn / GetEmitTime), so the
+    engine's "a bursting system emits the moment it starts" branch, which wants an unset clock, never ran, and the next
+    emission of `convfx emit 0.001` is 1000 s away: no one-shot burst of any package was ever drawn (the bridge's
+    fireball, planks and glow; only its timed smoke showed). originspawn fires the whole burst on the animation's frame"""
+    out = []
+    for ln in txt.split("\n"):
+        s = ln.strip()
+        if s.startswith("originemitter"):
+            out.append("\t\t\tenter originspawn")
+        elif s.startswith("spawnrate"):
+            out.append("\t\t\t\tcount %d" % burst)
+        elif s.startswith(("convfx emit", "convfx preroll")):
+            continue
+        elif s in ("(", ")"):
+            out.append("\t\t\t" + s)
+        elif s:
+            out.append("\t\t\t\t" + s)
+    return "\n".join(out) + "\n"
+
+
 def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600, far_gain=1.0, extra=None):
     """Write the emitters of every effects package into `files`; append the script table to `lines`.
     used: {package name as the script knows it: number of always-on placements} (None = every package once)
@@ -661,17 +683,26 @@ def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600,
             missing.append(name)
             continue
         safe = re.sub(r"[^a-z0-9_]", "_", low)
-        for k, on in enumerate(sorted(parts), 1):
-            p = parts[on]
+        # an animation holds 256 client commands (engine), a one-shot system is ~25 of them: at most 8 systems a file
+        split = [(on, {"txt": parts[on]["txt"][j:j + 8], "names": parts[on]["names"][j:j + 8], "tail": parts[on]["tail"]})
+                 for on in sorted(parts) for j in range(0, len(parts[on]["txt"]), 8)]
+        for k, (on, p) in enumerate(split, 1):
             rel = "models/emitters/ea_%s_%s_%d.tik" % (level, safe, k)
-            files[rel] = (TIK % ("".join(p["txt"]),
-                                 "".join("\t\t\tenter emitteron %s\n" % e for e in p["names"]),
-                                 "".join("\t\t\tenter emitteroff %s\n" % e for e in p["names"]))).encode("latin-1")
+            emits, start, stop = [], [], []
+            for t_, e_ in zip(p["txt"], p["names"]):
+                m_ = re.search(r"convfx emit 0\.001 (\d+)", t_)
+                if m_:
+                    start.append(_one_shot(t_, int(m_.group(1))))
+                else:
+                    emits.append(t_)
+                    start.append("\t\t\tenter emitteron %s\n" % e_)
+                    stop.append("\t\t\tenter emitteroff %s\n" % e_)
+            files[rel] = (TIK % ("".join(emits), "".join(start), "".join(stop))).encode("latin-1")
             lines.append('\tlevel.ea_fxg_mdl["%s_%d"] = "emitters/ea_%s_%s_%d.tik"' % (name, k, level, safe, k))
             lines.append('\tlevel.ea_fxg_on["%s_%d"] = %s' % (name, k, _f(on)))
             lines.append('\tlevel.ea_fxg_tail["%s_%d"] = %s' % (name, k, _f(p["tail"])))
             made += 1
-        lines.append('\tlevel.ea_fxg["%s"] = %d' % (name, len(parts)))
+        lines.append('\tlevel.ea_fxg["%s"] = %d' % (name, len(split)))
     files["scripts/ea_%s_fx.shader" % level] = ("// GENERATED on this PC by the European Assault converter\n\n"
                                                 + "".join(sprites.order)).encode("latin-1")
     log("eafx: %d packages -> %d emitter files, %d sprite shaders, always-on load %.0f particles (rate x%.2f)%s"
