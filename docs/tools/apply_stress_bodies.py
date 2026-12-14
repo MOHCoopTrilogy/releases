@@ -11,6 +11,8 @@ import os
 import zipfile
 
 REL = "models/weapons/byo/body"
+EXTRA = ["models/player/base/anims_shared.txt", "models/static/coop_para_canopy.tik",
+         "models/static/coop_para_canopy/coop_para_canopy.skd", "models/static/coop_para_canopy/coop_para_canopy.skc"]  # the player clip list: t1l1 canopy poses (2026-12-13)
 STAMP = (2026, 12, 12, 0, 0, 0)
 
 ap = argparse.ArgumentParser()
@@ -30,6 +32,11 @@ for f in sorted(os.listdir(d)):
         if not data.strip(b"\0 \r\n\t"):
             raise SystemExit("empty or NUL-filled body: " + f)
         new[(REL + "/" + f).lower()] = (REL + "/" + f, data)
+for rel in EXTRA:
+    data = open(os.path.join(a.mod, *rel.split("/")), "rb").read()
+    if not data.strip(b"\0 \r\n\t"):
+        raise SystemExit("empty or NUL-filled file: " + rel)
+    new[rel.lower()] = (rel, data)
 
 zin = zipfile.ZipFile(a.src)
 same = changed = added = 0

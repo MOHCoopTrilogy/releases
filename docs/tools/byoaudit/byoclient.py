@@ -257,7 +257,7 @@ def join_client(srv, c, name, timeout=300):
     t = time.time()
     while time.time() - t < timeout:
         s = srv.text()
-        if re.search(re.escape(name) + r" has joined the (Allies|American)", s, re.I):
+        if re.search(re.escape(name) + r"(?: ,\S+)? has joined the (Allies|American)", s, re.I):
             # joined is not spawned: on a fresh server the rifle is still banned at the first F9, so the first client
             # joined the team without a weapon and stayed a spectator (2026-12-13: one of the two walkers, all walk
             # long). The mod prints PLAYER HIT BACKUP SPAWN every frame for such a player; F9 again picks the weapon

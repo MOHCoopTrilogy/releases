@@ -50,6 +50,20 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.106 - Under Canopy
+
+- **Everyone gets a parachute on the Spearhead night jump.** The whole squad leaves the C-47 and comes down under its own canopy, hands on the straps, spread out across the sky.
+- **Steer your own fall.** Joining players can drift a little on the way down. You can't leave the drop zone or steer into the planes. Player one gets the same view, but still comes down on the barn.
+- **No gun until your chute is cut.** Your weapon comes up once you are on the ground and free.
+- **Smoother night sky.** The planes, parachutes, searchlights and fires move evenly instead of in small steps, and distant parachutes hang the right way up.
+- **Their Dying Breath: scripted scenes play like the original.** The bridge can be blown up, the house corner collapses as you walk up, soldiers wait at their posts for their cue, and the mission ends on the original's closing shot.
+- **Explosions from your European Assault disc show up.** Short bursts of fire, sparks and debris from the disc never played before.
+- **Sealed Orders: the jeep and the radio.** The jeep crew sits in its seats and rocks over the bumps, and the field phone plays the right call. Five voice lines the original never plays are gone.
+- **Escape the U-Boat Base: more of the original.** The supply trucks drive past, and a pulsing marker shows where each truck charge goes.
+- **Your own disc missions convert again** the next time the game starts after this update.
+
+<img src="docs/screenshots/v10106-canopies.gif" width="60%" alt="Paratroopers come down under their canopies between the searchlights">
+
 ### v1.10.105 - Torn Open
 
 - **A flak hit tears the tail off your own C-47.** It happens just before the Spearhead night jump: the whole stick is sucked out of the back in a storm of fire, debris and screams, and you are dragged out after them into the spinning night sky.
