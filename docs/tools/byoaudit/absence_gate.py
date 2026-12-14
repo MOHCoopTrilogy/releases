@@ -4,7 +4,10 @@ bug-11569 bullets blocked over railings, bug-11568 fire escape only crouched, bu
 "The mission runs" is not enough: these five checks prove that what should be there IS there.
 
   python absence_gate.py run   [--maps coop_fl_1_1,coop_fl_1_3,coop_ea_1_11] [--paks DIR] [--out DIR]
-                               [--offline] [--walk coop_fl_1_1=<server log>] [--no-draw]
+                               [--offline] [--walk coop_fl_1_1=<server log>] [--no-draw] [--mod MOD_CHECKOUT]
+        --mod: test this mod checkout (default: the mod installed in the game folder). Old mod paks and loose scripts in
+        the harness homes are moved out first and the engine's own `which` must name the script under test, else the run
+        stops (scriptpin.py: the 1.10.105 gate had passed on 1.10.102 scripts)
         runs every audit on the converted paks in --paks (default H:\\hzm_work\\rel1092\\verify\\paks - the paks the
         CURRENT converter produced from the user's discs), applies absence_waivers.json, writes
         <out>/ABSENCE_REPORT.md + absence_report.json and stamps absence_gate.json with the converter digest
@@ -81,6 +84,12 @@ def sh(args, log):
     return r.returncode
 
 
+def must(args, log):
+    """an audit that did not run must not pass on an older result"""
+    if sh(args, log) != 0:
+        raise SystemExit("ABSENCE GATE STOPPED: %s failed, see %s" % (os.path.basename(args[1]), log))
+
+
 def slot(what, minutes=15, agent="absence"):
     # never the words solo / fps / frame time in `what`: screen_slot runs such a hold ALONE and stalls everyone
     return subprocess.run([PY, "-I", SLOT, "acquire", agent, str(minutes), what]).returncode == 0
@@ -105,16 +114,20 @@ def walk(mapname, outdir, paks=PAKS):
         _init = byoclient.Server.__init__
 
         def init(self, map, sets=(), **kw):
-            _init(self, map, sets=list(sets) + [("coop_dev", "1"), ("coop_flRouteDwell", "5")], **kw)
+            _init(self, map, sets=list(sets) + [("coop_dev", "1"), ("coop_flRouteDwell", "5"),
+                                                  ("coop_flDefendSecs", "60")], **kw)
         byoclient.Server.__init__ = init
         byoclient.Server._absence = True
+    import scriptpin  # noqa: E402
+    scriptpin.pin(WALKER, ("srvhome", "home", "home2"), paks, scriptpin.mod_dir())
     link_paks(WALKER, ("srvhome", "home", "home2"), paks)
     ea = "_ea_" in mapname
     if not slot("absence walk %s 2 clients muted capped 60" % mapname, agent="absence2"):
         raise RuntimeError("no screen slot")
     try:
         aiaudit.run(mapname, outdir, "mission", clients=2, test="1" if ea else "9", minutes=40 if ea else 30,
-                    game="ea" if ea else "fl")
+                    game="ea" if ea else "fl",
+                    pk3=os.path.join(paks, "zzzz_%s.pk3" % mapname))
     finally:
         unslot("absence2")
     return os.path.join(outdir, "server_qconsole.log")
@@ -346,6 +359,8 @@ def cmd_run(a):
     out = os.path.join(a.out, ver)
     os.makedirs(out, exist_ok=True)
     W = waivers()
+    if a.mod:
+        os.environ["BYO_MOD"] = os.path.abspath(a.mod)
     walks = dict(kv.split("=", 1) for kv in (a.walk or []))
     results = []
     for m in a.maps.split(","):
@@ -357,11 +372,14 @@ def cmd_run(a):
         sh([PY, os.path.join(HERE, "drawnshot.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "stepaudit.py"), pk3, m, mdir], log)
         if not a.offline:
+            sys.path.insert(0, HERE)
+            import scriptpin  # noqa: E402
+            scriptpin.pin(CLIENT, ("home",), a.paks, scriptpin.mod_dir())
             link_paks(CLIENT, ("home",), a.paks)
             if not a.no_draw:
                 if slot("absence drawaudit %s SP client muted capped 60" % m):
                     try:
-                        sh([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT], log)
+                        must([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT], log)
                     finally:
                         unslot()
             wl = walks.get(m) or walk(m, os.path.join(mdir, "walk"), a.paks)
@@ -427,6 +445,7 @@ def main():
     r.add_argument("--offline", action="store_true")
     r.add_argument("--no-draw", action="store_true")
     r.add_argument("--walk", action="append", help="<map>=<server qconsole.log of a finished walk>")
+    r.add_argument("--mod", help="mod checkout under test (default: the installed mod)")
     sub.add_parser("check")
     p = sub.add_parser("report")
     p.add_argument("out")

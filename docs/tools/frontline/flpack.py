@@ -1598,6 +1598,11 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             nl_ = lists.get(cls, 0) + 1
             lists[cls] = nl_
             lines.append(f'\tlevel.fl_list["{cls}"][{nl_}] = {o}')
+            if cls == "ThrobbingBox":
+                # [fl-scenes 2026-12-12] the marker's own place and turn (the list entry above is on the floor)
+                q_ = X(e["pos"])
+                lines.append(f'\tlevel.fl_throb[{nl_}] = ( {q_[0]:.1f} {q_[1]:.1f} {q_[2]:.1f} )')
+                lines.append(f'\tlevel.fl_throb_yaw[{nl_}] = {yaw_:.1f}')
         elif cls == "MMGPoint":
             # [flfix2 bug-11024] Frontline's machine gun waypoint: where a soldier stands to man a MountedMachineGun
             # (every soldier class carries Logic:RunToMountedMachineGun, which needs one). 1_1 has three, at guns
@@ -1635,9 +1640,12 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
                     lines.append(f'\tlevel.fl_coop_spawn_yaw[{k_}] = {cs_[3]}')
     # [decodeaudit 2026-11-22, gap 21] every trigger record's own volume (flscene.volume = the native test 0x32d90):
     # shape 0 sphere / 1 upright cylinder (radius, z band) / 2 turned box (half extents along two axes, z band)
+    # [fl-scenes 2026-12-12] fl_levels "object_volumes": placed objects whose own slots act when a player enters THEIR volume
+    # (1_1 rec 387, the field phone: slot 0 sends 71 to itself -> PLAYSOUND 40), with the record's place (level.fl_vol_org)
     nv_ = 0
+    objv_ = set(spec(level).get("object_volumes") or ())
     for e in L.entities():
-        if flscene.kind(e) != 1:
+        if flscene.kind(e) != 1 and e["i"] not in objv_:
             continue
         v_ = flscene.volume(e)
         if not v_:
@@ -1645,6 +1653,9 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         nv_ += 1
         ri_ = e["i"]
         lines.append(f'\tlevel.fl_vol_shape[{ri_}] = {v_["shape"]}')
+        if ri_ in objv_:
+            q_ = X(e["pos"])
+            lines.append(f'\tlevel.fl_vol_org[{ri_}] = ( {q_[0]:.0f} {q_[1]:.0f} {q_[2]:.0f} )')
         lines.append(f'\tlevel.fl_vol_r[{ri_}] = {v_["r"] * X.s:.0f}')
         lines.append(f'\tlevel.fl_vol_zlo[{ri_}] = {v_["zlo"] * X.s:.0f}')
         lines.append(f'\tlevel.fl_vol_zhi[{ri_}] = {v_["zhi"] * X.s:.0f}')
