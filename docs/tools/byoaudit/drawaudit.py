@@ -699,6 +699,8 @@ def main():
             c._noclip = None          # [sogate4] cam() re-reads the state from the log
 
         ready()
+        import scriptpin  # noqa: E402
+        scriptpin.verify(c, a.map, pk3, scriptpin.mod_dir())      # the scripts under test, or stop here
         log0 = c.text()
         # characters at their spawns (the map script's own load lines)
         for rx in LOADSPAWN:
