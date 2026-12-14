@@ -727,6 +727,7 @@ def main():
             e["log_at"] = len(c.text())          # [left102] where its check sits in the log (broken_breakables)
             e["dump"] = dump_at(c, e["tag"], e["vantage"],
                                 target=(np.array(e["lo"]) + np.array(e["hi"])) / 2)
+            e["log_end"] = len(c.text())         # [int106] a break DURING the check counts too (crate 15, 2 s into e52)
         for e in todo:
             rows = e.pop("dump") or []
             e["dumped"] = bool(rows)
@@ -788,7 +789,7 @@ def main():
         by_name = {e.get("name"): e for e in man}
         for e in todo:
             b = brk.get(e.get("name"))
-            if e.get("sub") or not e.get("dumped") or not b or b[0] > e.get("log_at", -1):
+            if e.get("sub") or not e.get("dumped") or not b or b[0] > e.get("log_end", e.get("log_at", -1)):
                 continue
             v = by_name.get(b[1])
             if not v or not v.get("model") or not v.get("vantage"):

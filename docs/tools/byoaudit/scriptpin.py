@@ -115,7 +115,7 @@ def verify(run, mapname, pk3, mod=None):
                 continue
             raise RuntimeError("scriptpin: %s is in neither the checkout nor the installed mod" % name)
         m = None
-        for _ in range(5):
+        for _ in range(60):         # a big map still links its AI paths after 'Spawning Entities Done': no rcon answer till then
             at = len(run.text())
             reply = run.rcon("which " + name)
             time.sleep(1)
