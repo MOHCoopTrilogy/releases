@@ -119,6 +119,11 @@ class Listing:
                 t = m.group(1).strip()
                 if self.cls in CIG:
                     t = re.sub(r"^(m7[45]) = (-1|bi_d5\(.*\))$", r"\1 = 0", t)
+                # [fl-pass 2026-12-14] the bunker workers: their curious family (b1 1001) ends in state 1008, which sends
+                # their behaviour 0 event 35 (82); b0 82 starts b1 1002 (the second, longer look: 2876, 2877 x 4-8, 2880 /
+                # 2881, 2882 x 4-8) and that one ends in 1039 = event 35 (83) -> alert or back to work. Read as one family
+                if self.cls == "Worker_Worker" and "lst31" in path and t == "SENDEVENTSELF(35, 82)":
+                    t = "setstate 1002"
                 cur["code"].append(("op", t))
 
 
@@ -930,6 +935,10 @@ def splice(old, new):
     for blk in re.split(r"(?m)^(?=fsm_\w+:$)", fam.lstrip("\n")):
         if blk and "\n" + blk.split("\n")[0] + "\n" not in out:
             out = out.rstrip("\n") + "\n\n" + blk.rstrip("\n") + "\n"
+        elif blk:            # [fl-pass 2026-12-14] a family that is there already takes its new text
+            k = out.index("\n" + blk.split("\n")[0] + "\n") + 1
+            m = re.search(r"(?m)^fsm_\w+:$", out[k + 1:])
+            out = out[:k] + blk.rstrip("\n") + "\n" + (("\n" + out[k + 1 + m.start():]) if m else "")
     return out
 
 
