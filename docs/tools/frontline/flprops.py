@@ -133,7 +133,7 @@ def enabled(level, prop):
         return False
 
 
-PROPS = ("panzer", "mg42", "health", "phone", "pickups", "throb")     # the fl_levels.json "props" keys, one per approval
+PROPS = ("panzer", "mg42", "health", "phone", "pickups", "throb", "chair")     # the fl_levels.json "props" keys, one per approval
 
 
 def build(L, level, mohaa_base, files, log=print):
@@ -153,6 +153,8 @@ def build(L, level, mohaa_base, files, log=print):
                 _mg42(L, level, mohaa_base, files, lines, log)
             elif p == "pickups":
                 _pickups(L, level, mohaa_base, files, lines, log)
+            elif p == "chair":
+                _chair(L, level, mohaa_base, files, lines, log)
             else:
                 for kind, spec in SMALL.items():
                     if spec["prop"] == p:
@@ -328,6 +330,85 @@ def _stock(mohaa_base, tik):
     skd = re.search(r"(?im)^\s*skelmodel\s+(\S+)", t).group(1)
     sk = eaprops.effective_file(mohaa_base, path + "/" + skd)
     return (t,) + (eaprops.skd_bones(sk) if sk else (None, None))
+
+
+def _seat_back(tris):
+    """(seat centre xy, the way from the seat to the back, floor z) of a chair's triangles (entity space, units)"""
+    lo = min(v[2] for t in tris for v in t)
+    sx = sy = sa = 0.0
+    for t in tris:
+        n = eaprops._cross(eaprops._sub(t[1], t[0]), eaprops._sub(t[2], t[0]))
+        a = math.sqrt(eaprops._dot(n, n)) / 2
+        z = sum(v[2] for v in t) / 3 - lo
+        if a > 0 and abs(n[2]) / (2 * a) > 0.9 and 18 < z < 30:
+            sx, sy, sa = sx + a * sum(v[0] for v in t) / 3, sy + a * sum(v[1] for v in t) / 3, sa + a
+    c = (sx / sa, sy / sa)
+    top = [v for t in tris for v in t if v[2] - lo > 36]
+    return c, math.atan2(sum(v[1] for v in top) / len(top) - c[1], sum(v[0] for v in top) / len(top) - c[0]), lo
+
+
+def _chair(L, level, mohaa_base, files, lines, log):
+    """[fl-pass 2026-12-14] 1_1's interrogation chair: the disc draws it as part of the map (fl_levels "chair": cell, texture).
+    Our scene (user: "I want to keep ours") stages the prisoner on the stock chair's tags, turned to the officer, so the
+    map's copy stays hidden and its mesh goes onto the stock chair's own skeleton: same tags, same poses, the disc's
+    chair. Lined up on the seat's centre, the back's side and the floor"""
+    import flpack
+    spec = flpack.spec(level)["chair"]
+    stock = "furniture/interrogationchair.tik"
+    tik, bb, bn = _stock(mohaa_base, stock)
+    path = re.search(r"(?im)^\s*path\s+(\S+)", tik).group(1)
+    skc = eaprops.effective_file(mohaa_base, path + "/" + re.search(r"(?im)^\s*idle\s+(\S+)", tik).group(1))
+    skd = eaprops.effective_file(mohaa_base, path + "/" + re.search(r"(?im)^\s*skelmodel\s+(\S+)", tik).group(1))
+    scale = float(re.search(r"(?im)^\s*scale\s+([\d.]+)", tik).group(1))
+    fr0 = __import__("mohskel").read_skc(skc)["frames"][0]
+    q, bp = fr0[bn[0] + " rot"], [v * scale for v in fr0[bn[0] + " pos"][:3]]
+    x, y, z, w = -q[0], -q[1], -q[2], q[3]
+    # rows = the bone's axes in entity space (the engine's QuatToMat)
+    ax = [[1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)],
+          [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)],
+          [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]]
+    # the stock chair's triangles in entity space
+    st = []
+    ns, _nb, _ob, o = struct.unpack_from("<4i", skd, 72)
+    for _ in range(ns):
+        nt, nv, _s, ot, ov, _oc, oe = struct.unpack_from("<7i", skd, o + 68)
+        vs, p = [], o + ov
+        for _v in range(nv):
+            nw, nm = struct.unpack_from("<2i", skd, p + 20)
+            p += 28 + nm * 16
+            off = struct.unpack_from("<3f", skd, p + 8)
+            p += 20 * nw
+            vs.append(tuple(bp[k] + scale * sum(off[j] * ax[j][k] for j in range(3)) for k in range(3)))
+        st += [tuple(vs[i] for i in struct.unpack_from("<3i", skd, o + ot + 12 * t)) for t in range(nt)]
+        o += oe
+    texkey, ms, tdir = {}, [], "textures/fl_%s_props" % level
+    import hashlib
+    for d in L.meshes():
+        if d["cell"] != spec["cell"] or not (d["tex"] or "").endswith("@" + spec["tex"]) or not d["tris"]:
+            continue
+        t = L.texture(d["tex"])
+        shape = hashlib.md5(bytes(t["rgba"])).hexdigest()[:8]
+        files.setdefault("%s/%s.tga" % (tdir, shape), eaprops._tga(t))
+        texkey[shape] = ("%s/%s.tga" % (tdir, shape), False)
+        ms.append([[to_map(v) for v in d["verts"]], d["uvs"], list(d["tris"]), shape])
+    (cx, cy), a, lo = _seat_back([tuple(m[0][i] for i in t) for m in ms for t in m[2]])
+    (sx, sy), b, so = _seat_back(st)
+    c, s = math.cos(b - a), math.sin(b - a)
+    for m in ms:
+        m[0] = [(sx + (v[0] - cx) * c - (v[1] - cy) * s, sy + (v[0] - cx) * s + (v[1] - cy) * c, v[2] - lo + so) for v in m[0]]
+    ss = _surf_tris([tuple(m) for m in ms], "flchair", lambda k, j: (0, (tuple(bp), ax), scale))
+    mdir, pre = "models/furniture/fl_%s" % level, "fl_%s_chair" % level
+    files[mdir + "/chair.skd"] = eaprops.write_skd("fl_chair", bb, len(bn), [x_[:3] for x_ in ss])
+    files[mdir + "/chair.skc"] = skc
+    _add_shaders(files, level, _shader_text(pre, texkey))
+    t = eaprops._retarget_tik(tik, mdir, "chair.skd", _surf_lines(ss, pre))
+    t = re.sub(r"(?im)^(\s*idle\s+)\S+\.skc", lambda mm: mm.group(1) + "chair.skc", t)
+    files["models/furniture/fl_%s_chair.tik" % level] = t.encode("latin-1")
+    lines.append('\tlevel.fl_prop_tik["chair"] = "models/furniture/fl_%s_chair.tik"' % level)
+    lines.append('\tlevel.fl_prop_own["chair"] = 1')
+    log("flprops: the map's chair %s@%s on the stock chair's skeleton (%d surfaces, turned %.0f, stock seat %s back %.0f floor %.1f)" % (
+        spec["cell"], spec["tex"], len(ss), math.degrees(b - a), (round(sx, 1), round(sy, 1)), math.degrees(b), so))
+    return st, ms
 
 
 def _bounds(surfs, scale, pad=0.0):
