@@ -32,7 +32,7 @@ L31_CLASSES = ("SoldierA_ScriptedSniperA", "SoldierA_ScriptedSniperB", "LeaningW
                "AmmoMan_Gravity")
 # their roots that the class inherits from its parent (own_roots lists only the states of the class's own listing)
 L31_ROOTS = {"Worker_Reactive_Hammer": (1, 1001), "Worker_Reactive_Screwdriver": (1, 1001),
-             "Worker_Reactive_Supervisor": (1, 1024), "AmmoMan_Gravity": (998, 1004),
+             "Worker_Reactive_Supervisor": (1, 1024, 1038), "AmmoMan_Gravity": (998, 1004),
              "SoldierA_SniperB": (16, 60, 906, 957), "SoldierA_SniperC": (16, 60, 906, 957)}
 # the root the MOHAA side asks for (1 idle, 16 curious) -> the family behaviour 0 starts there: AmmoMan b0 80 -> b1 998;
 # Worker_Worker b0 81 (he hears something, event 52) -> b1 1001; Worker_Reactive_Supervisor b0 80 -> b1 1024
@@ -777,7 +777,7 @@ HOOKED = {("SoldierA_ScriptedSniperA", 1), ("SoldierA_ScriptedSniperB", 1),    #
           ("LeaningWallGuard", 1), ("Idle_Sitter1_Ground", 1), ("Idle_Sitter2_Ground", 1), ("Idle_Sitter3_Ground", 1),
           ("Worker_Reactive_Hammer", 1), ("Worker_Reactive_Hammer", 1001), ("Worker_Reactive_Screwdriver", 1),
           ("Worker_Reactive_Screwdriver", 1001), ("Worker_Reactive_Supervisor", 1),
-          ("Worker_Reactive_Supervisor", 1024), ("AmmoMan_Gravity", 998), ("AmmoMan_Gravity", 1004),
+          ("Worker_Reactive_Supervisor", 1024), ("Worker_Reactive_Supervisor", 1038), ("AmmoMan_Gravity", 998), ("AmmoMan_Gravity", 1004),
           ("SoldierA_SniperA", 1), ("SoldierA_SniperA", 16), ("SoldierA_SniperA", 60), ("SoldierA_SniperA", 906),
           ("SoldierA_SniperA", 957), ("SoldierA_SniperB", 906), ("SoldierA_SniperB", 957), ("SoldierA_SniperC", 906),
           ("SoldierA_SniperC", 957),
