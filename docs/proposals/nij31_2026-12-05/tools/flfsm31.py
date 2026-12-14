@@ -38,8 +38,8 @@ L31_ROOTS = {"Worker_Reactive_Hammer": (1, 1001), "Worker_Reactive_Screwdriver":
 # Worker_Worker b0 81 (he hears something, event 52) -> b1 1001; Worker_Reactive_Supervisor b0 80 -> b1 1024
 L31_ASK = {("AmmoMan_Gravity", 1): 998, ("Worker_Reactive_Hammer", 16): 1001,
            ("Worker_Reactive_Screwdriver", 16): 1001, ("Worker_Reactive_Supervisor", 16): 1024}
-# the sitters' cigarette (m75, Idle_Sitter3 m74: an object taken from the record's links, bi_d5 / bi_d6, and its smoke 0x0368cb81) is not
-# made: it starts 0 = 'has it already', so the code that fetches it never runs
+# the sitters' cigarette itself (m75, Idle_Sitter3 m74: an object taken from the record's links, bi_d5 / bi_d6) is not made: 3_1
+# places no such object. It starts 0 = 'has it already', so the code that fetches it never runs. Their smoke is made (op())
 CIG = ("Idle_Sitter2_Ground", "Idle_Sitter3_Ground")
 PLAY = ("PLAYANIMATION", "bi_4c")
 why_note = []          # 'taken as' notes from expr(), drained into the family's notes      # bi_4c (0x4c, XBE 0x1ff20) = PLAYANIMATION with actor byte +0x23d1 = 0
@@ -650,9 +650,10 @@ def op(t, P, A, why, notes):
         m = re.match(r"SENDMESSAGE\((\d+), 0\)$", t)
         if m and int(m.group(1)) in TOLD:
             return ["waitthread tell %s" % m.group(1)]
-        if t.startswith("CREATEPARTICLESYSTEMBYTYPE(0x0368cb81,"):
-            notes.append("the cigarette and its smoke (0x0368cb81) are not made")
-            return []
+        # [fl-pass 2026-12-14] the sitters' breath of smoke (smoke_cigarette_blow, 0.5 m up his own axes, two at once)
+        m = re.match(r"CREATEPARTICLESYSTEMBYTYPE\((0x[0-9a-f]+), (\S+?)f?, (\S+?)f?, (\S+?)f?\)$", t)
+        if m and all(re.match(r"-?[0-9.]+$", x) for x in m.groups()[1:]) and "-" not in "".join(m.groups()[1:]):
+            return ["waitthread anim/fl_walk.scr::ptsys \"h%d\" %s %s %s" % ((int(m.group(1), 16),) + m.groups()[1:])]
     if CUR_EXT[0]:
         m = re.match(r"SENDMESSAGE\((\d+), (.*)\)$", t)
         if m:
