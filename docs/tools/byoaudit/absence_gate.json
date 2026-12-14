@@ -1,11 +1,11 @@
 {
  "_doc": "written by docs/tools/byoaudit/absence_gate.py run; read by 'check' (publish_release.ps1). Counts only.",
- "converter_digest": "1e4cdd66982a527065fe7a38d818a8c60e599a0e9c7995825c4825dbe15cc527",
- "converter_version": "1.10.105.3",
- "paks": "H:/hzm_work/rel1105/verify/paks",
- "paks_id": "1245782f6d7ef900",
- "date": "2026-12-12T00:20:06",
- "report": "H:\\hzm_work\\absence\\runs\\1.10.105.3\\ABSENCE_REPORT.md",
+ "converter_digest": "5111c084bc7dae1a803e2f38fc11b06b3aefeca9b4f104afea21f1b5d5299b4c",
+ "converter_version": "1.10.106.3",
+ "paks": "H:\\hzm_work\\rel1106\\verify\\paks",
+ "paks_id": "127e46c50df3b0dc",
+ "date": "2026-12-14T11:36:11",
+ "report": "H:\\hzm_work\\absence\\runs\\1.10.106.3\\ABSENCE_REPORT.md",
  "maps": {
   "coop_fl_1_1": {
    "draw": 0,
