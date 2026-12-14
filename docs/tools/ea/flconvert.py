@@ -407,6 +407,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
 
     debug_ids = {}
 
+    def _slide(lv, key):
+        import eacptfx
+        return eacptfx.slide_tcmod(lv, key)
+
     def tex_shader(key):
         if key in tex_names:
             return tex_names[key]
@@ -538,7 +542,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         else:
             # two-sided: Frontline mixes windings inside one mesh (terrain skirts, facades)
             shader_lines.append(f"{name}\n{{\n\tsurfaceparm nolightmap\n\tcull none\n\t{{\n\t\tmap {name}.tga\n"
-                                f"\t\trgbGen vertex\n\t}}\n}}\n")
+                                + (_slide(level, key) if game == "ea" else "") + "\t\trgbGen vertex\n\t}\n}\n")
         tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
         return tex_names[key]
 

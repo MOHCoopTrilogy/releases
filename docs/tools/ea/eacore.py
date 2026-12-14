@@ -20,6 +20,7 @@ import eacpt
 import eacdb
 import eartc
 import shpx
+import eacptfx
 from flcore import Disc  # noqa: F401  (same XDVDFS disc reader)
 
 
@@ -136,6 +137,9 @@ class Level:
                 if fx and shapes:
                     # [eapass] shaders with a composite of their own (eacptfx.py writes them from the decoded programs)
                     tex = shapes[0][0] + "#" + fx
+                    if fx == "flick":       # the cell's own flicker track + the column its card starts on
+                        _r = eacptfx.flick_rate(self._cell_objects(cell)[0][0])
+                        tex += ".%d.%d" % (round(_r * 1000), round((m["uv2"][0][0] % 1.0) * 256))
                     self.fx[tex] = [x[0] for x in shapes]
                 elif tex and st and st["blend"] and not st["zwrite"]:
                     tex += "#glow"        # translucent light card (blend, no depth write): drawn blended, not opaque
