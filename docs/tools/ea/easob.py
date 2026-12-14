@@ -279,6 +279,10 @@ def _placement(S, r, sob, light):
             allc = [c for m in ms for c in m["cols"]]
             mean = sum(c[0] + c[1] + c[2] for c in allc) / (3.0 * max(1, len(allc)))
             k = light / mean if mean > 1 else 1.0
+            # ... but not the XD_108 house corner: side by side with the original (free camera, 2026-12-13) its snow roof came
+            # out 3.2 times too bright, which is this gain; its own colours land on the original
+            if sob.startswith("XD_108"):
+                k = 1.0
             for m in ms:
                 m["cols"] = [(min(255, int(c[0] * k)), min(255, int(c[1] * k)), min(255, int(c[2] * k)), c[3])
                              for c in m["cols"]]

@@ -30,9 +30,14 @@ import shpx
 T_PARTICLE = 0x472c4c34
 T_TEXTURE = 0x1c1d93ac
 TICK = 30.0
+# [ea-scenes] a system with a limited life counts its EmitDelay in 60 Hz ticks: the bridge blast's spark system (4 a tick,
+# 0.479 s) shows 94 sparks at once in the original with part of the blast out of view; 30 Hz makes 57 in all. The
+# always-on fires and smokes keep the 30 they were matched to footage with
+TICK_SHOT = 60.0
+ONE_SHOT_S = 0.1         # a system that emits for no longer is one burst; anything longer runs for its own time
 SIZE_K = float(__import__("os").environ.get("EA_FX_SIZEK", "2.0"))   # stored sizes are half extents
 BURST_ON = 0.25          # seconds the script keeps a one-burst part switched on
-BURST_MAX = 128
+BURST_MAX = 160
 # [0.7.67] the original's flame sheet and fire glow (the texture ids of every 1_11 fire system, smoke&fire PLAN 6c):
 # their additive sprite shaders carry qer_hzmFireMask, so the smokefire-eng renderer keeps them out of OUR bloom and
 # FXAA (the halo and smear that softened the original's crisp tongues, bug-11705). Engine-difference compensation, not
@@ -47,6 +52,10 @@ def _k(name):
 K_FILE = 0x654f240d
 K_TEX = 0x81728b86
 K_ACC = (0x36356113, 0x41325185, 0xd83b003f)
+# [ea-scenes] the original draws these sparks stretched along their flight (flag, factor); our sprites cannot, so the round
+# spark is given the stretched one's area: 57 px against 10-14 px, scaled to the same view (bridge blast, film10 / xemu)
+K_STRETCH = (0x5081a8fe, 0xdee8da06)
+SPARK_K = 1.7
 K_SPIN = (0x8edb31ba, 0xcbd97238)
 
 
@@ -441,13 +450,14 @@ def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0, off=(0.0, 0.0, 0.0), a
     n = max(1, int(g("EmitRate", 1)))
     delay = max(1, int(g("EmitDelay", 1)))
     sys = max(0.0, g("SysLifetime", 0.0))
-    eps = TICK / delay
-    if sys > 0 and sys <= 0.5:                      # one burst
-        burst = min(BURST_MAX, max(1, int(round(sys * TICK / delay))) * n)
+    tick = TICK_SHOT if sys > 0 else TICK
+    eps = tick / delay
+    if sys > 0 and sys <= ONE_SHOT_S:               # one burst
+        burst = min(BURST_MAX, max(1, int(round(sys * tick / delay))) * n)
         stock_rate, emit, on, live = burst / BURST_ON, (0.001, burst), BURST_ON, burst
     else:
         eps *= rate_scale
-        stock_rate, emit, on = eps * n, ((eps, n) if n > 1 else None), (round(sys, 2) if sys > 0 else 0.0)
+        stock_rate, emit, on = eps * n, ((eps, n) if n > 1 else None), (max(0.1, round(sys * 20) / 20.0) if sys > 0 else 0.0)
         live = eps * n * (min(life, sys + 0.1) if sys > 0 else life)
     w0, w1 = abs(g("SizeMinWidth", 1.0)), abs(g("SizeMaxWidth", 1.0))
     h0, h1 = abs(g("SizeMinHeight", 1.0)), abs(g("SizeMaxHeight", 1.0))
@@ -455,6 +465,8 @@ def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0, off=(0.0, 0.0, 0.0), a
     # width, every fire was a scatter of specks and every smoke column a string of beads; against footage of
     # the level the flame masses and plumes are about twice that. EA_FX_SIZEK overrides for an A/B.
     w0, w1, h0, h1 = (v * SIZE_K * size_k for v in (w0, w1, h0, h1))
+    if int(g(K_STRETCH[0], 0)) == 1 and g(K_STRETCH[1], 1.0) < 1.0 and int(g("RenderType", 0)) == 0:
+        w0, w1, h0, h1 = (v * SPARK_K for v in (w0, w1, h0, h1))
     w0, w1 = min(w0, w1), max(w0, w1)
     wm, hm = max(1e-3, (w0 + w1) / 2), max(1e-3, (h0 + h1) / 2)
     # Width and height each have their own end scale. A MOHAA sprite has one scale, so the picture is cut to the
@@ -600,6 +612,28 @@ animations
 """
 
 
+def _one_shot(txt, burst):
+    """an originemitter block of a one-burst system -> an "enter originspawn" block for the start animation.
+    [ea-scenes] `emitteron` stamps the emitter's clock with the current time (cgame EmitterOn / GetEmitTime), so the
+    engine's "a bursting system emits the moment it starts" branch, which wants an unset clock, never ran, and the next
+    emission of `convfx emit 0.001` is 1000 s away: no one-shot burst of any package was ever drawn (the bridge's
+    fireball, planks and glow; only its timed smoke showed). originspawn fires the whole burst on the animation's frame"""
+    out = []
+    for ln in txt.split("\n"):
+        s = ln.strip()
+        if s.startswith("originemitter"):
+            out.append("\t\t\tenter originspawn")
+        elif s.startswith("spawnrate"):
+            out.append("\t\t\t\tcount %d" % burst)
+        elif s.startswith(("convfx emit", "convfx preroll")):
+            continue
+        elif s in ("(", ")"):
+            out.append("\t\t\t" + s)
+        elif s:
+            out.append("\t\t\t\t" + s)
+    return "\n".join(out) + "\n"
+
+
 def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600, far_gain=1.0, extra=None):
     """Write the emitters of every effects package into `files`; append the script table to `lines`.
     used: {package name as the script knows it: number of always-on placements} (None = every package once)
@@ -661,17 +695,26 @@ def build(stream, db, X, level, files, lines, used=None, log=print, budget=2600,
             missing.append(name)
             continue
         safe = re.sub(r"[^a-z0-9_]", "_", low)
-        for k, on in enumerate(sorted(parts), 1):
-            p = parts[on]
+        # an animation holds 256 client commands (engine), a one-shot system is ~25 of them: at most 8 systems a file
+        split = [(on, {"txt": parts[on]["txt"][j:j + 8], "names": parts[on]["names"][j:j + 8], "tail": parts[on]["tail"]})
+                 for on in sorted(parts) for j in range(0, len(parts[on]["txt"]), 8)]
+        for k, (on, p) in enumerate(split, 1):
             rel = "models/emitters/ea_%s_%s_%d.tik" % (level, safe, k)
-            files[rel] = (TIK % ("".join(p["txt"]),
-                                 "".join("\t\t\tenter emitteron %s\n" % e for e in p["names"]),
-                                 "".join("\t\t\tenter emitteroff %s\n" % e for e in p["names"]))).encode("latin-1")
+            emits, start, stop = [], [], []
+            for t_, e_ in zip(p["txt"], p["names"]):
+                m_ = re.search(r"convfx emit 0\.001 (\d+)", t_)
+                if m_:
+                    start.append(_one_shot(t_, int(m_.group(1))))
+                else:
+                    emits.append(t_)
+                    start.append("\t\t\tenter emitteron %s\n" % e_)
+                    stop.append("\t\t\tenter emitteroff %s\n" % e_)
+            files[rel] = (TIK % ("".join(emits), "".join(start), "".join(stop))).encode("latin-1")
             lines.append('\tlevel.ea_fxg_mdl["%s_%d"] = "emitters/ea_%s_%s_%d.tik"' % (name, k, level, safe, k))
             lines.append('\tlevel.ea_fxg_on["%s_%d"] = %s' % (name, k, _f(on)))
             lines.append('\tlevel.ea_fxg_tail["%s_%d"] = %s' % (name, k, _f(p["tail"])))
             made += 1
-        lines.append('\tlevel.ea_fxg["%s"] = %d' % (name, len(parts)))
+        lines.append('\tlevel.ea_fxg["%s"] = %d' % (name, len(split)))
     files["scripts/ea_%s_fx.shader" % level] = ("// GENERATED on this PC by the European Assault converter\n\n"
                                                 + "".join(sprites.order)).encode("latin-1")
     log("eafx: %d packages -> %d emitter files, %d sprite shaders, always-on load %.0f particles (rate x%.2f)%s"

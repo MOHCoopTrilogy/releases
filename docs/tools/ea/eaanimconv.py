@@ -1604,7 +1604,9 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
         put("mmgc_idle", MMG_CROUCH, True, gun_yaw(bank, skel, bones, MMG_CROUCH))
     for rig, hs in SCENES.items():
         for n, hx in enumerate(hs.split()):
-            put("ics_%s_%d" % (rig, n + 1), int(hx, 16), n == 0 and rig not in ("explainsplan", "partisanleadersaysgofight", "callsplayer", "guardstopsplayer"),
+            # [ea-scenes] the scene rigs' IDLE clips loop: their actor holds them until the Play (rig graph state IDLE)
+            put("ics_%s_%d" % (rig, n + 1), int(hx, 16), (n == 0 and rig not in ("explainsplan", "partisanleadersaysgofight", "callsplayer"))
+                or (rig, n) in (("explainsplan", 1), ("callsplayer", 3)),
                 objtag=ICS_PROP.get(rig), yaw=ICS_TURN.get(rig, 0.0))
     if os.environ.get("EA_ICSPOSE", "1") == "1":
         for rig, sts in sorted(SCENE_POSES.items()):
@@ -1644,7 +1646,9 @@ def build(stream, level, skd_bytes, files, log=print, stock=None):
                     pre, key = "mmg_", "ea_mmg"
                 else:
                     continue        # cover / prone / grenade / melee / noncover: their entries are wired by their own code
-                for kind in ("entry", "exit"):
+                # [ea-scenes] the ACTION state too (|action): a point that holds its IDLE until Play goes ACTION, EXIT
+                r["action"] = [zlib.crc32(b"ACTION") & 0xffffffff] if pre.startswith("ics_") else []
+                for kind in ("entry", "exit", "action"):
                     for st in r[kind]:
                         sname = next((n_ for n_ in states if (zlib.crc32(n_.encode()) & 0xffffffff) == st), None)
                         if not sname:

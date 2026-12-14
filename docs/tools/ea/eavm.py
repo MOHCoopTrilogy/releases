@@ -24,6 +24,7 @@ import re
 import zlib
 
 import eadb
+import easettle
 
 TRIGGERS = ("BasicTrigger", "SoundDialogueTrigger", "GagDialogueTrigger", "GagTrigger", "CSATrigger",
             "DirectDamageTrigger")
@@ -330,6 +331,19 @@ def build(db, X, spot, ground, text, lines, log=print):
         _tsv = r.s(23) if len(r.w) > 23 else ""
         if _tsv and _tsv.lower().endswith(".xdd") and "Tactic" in _tsv:
             L(f'\tlevel.ea_so_tl[{n}] = {S(base(_tsv))}')
+        # [ea-scenes 2026-12-13] TargetGroup (baa082bc, schema +0x28 = record word 25's list, the second inline list): while
+        # the objective holds, its squad attacks ONLY members of those groups (DEFAULT.XBE 0x1cc60: list +0x74 = include,
+        # +0x78 = 4f637913 = exclude). Where every member is a smart object (1_11's two Target_InvisColl panels in the
+        # graveyard) it is a scripted fire point: the woman's gun at JA_Target_SmartObject02, then 03
+        _q = 48
+        _own = r.u(_q) if len(r.w) > _q else 0
+        _q += 1 + (_own or 0)
+        _tn = r.u(_q) if len(r.w) > _q else 0
+        if _tn and _tn < 8:
+            _tg = [t for t in db.of("SmartObject") if t.group() in r.w[_q + 1:_q + 1 + _tn]]
+            if len(_tg) == 1:
+                _tp = X(_tg[0].pos)
+                L(f"\tlevel.ea_so_tg[{n}] = ( {_tp[0]:.0f} {_tp[1]:.0f} {_tp[2]:.0f} )")
         # 0.7.38: on ObjectiveReached (a member inside the objective's sphere, radius w16 in m) the original sends every
         # message of w47 to the target list w27 (code-decode agent: DEFAULT.XBE 0x1ce30 -> 0x1ccf0). Here: the group run
         # just before the message run (the inline lists after the fixed words); 20 objectives on 1_11, e.g. the railgun
@@ -396,6 +410,13 @@ def build(db, X, spot, ground, text, lines, log=print):
         for k, g in enumerate(t_, 1):
             L(f'\tlevel.ea_ic_t["{n}_{k}"] = {gid(g)}')
     L(f"\tlevel.ea_ic_n = {n}")
+    ic_names = {m_.group(1) for m_ in (_re.match(r'\tlevel\.ea_ic_name\[\d+\] = "(.*)"', x) for x in lines) if m_}
+    # [ea-scenes 2026-12-13] the ICS state machine (DEFAULT.XBE 0x2ff838 active / 0x2ff940 inactive) read in full: w27
+    # StartActive, w28 OneShot, w29 Loop, w30 hold IDLE until Play; A (list 1) Activate / Deactivate / Play the point, a
+    # bound actor (ev 9cd82900) sends slot 1, his release slot 2 - both only while the point is active. The block above
+    # took w15 for a relay flag: it is HeadTurn, so only 3 of 12 slot-1 lists went out (the others: FIDELITY ea-scenes).
+    # ea_icsSt = 1 tells the map this pak carries ea_ps_sa / os / lp / hi, ea_sc_sa / hi and slot 1 in ea_isl_*
+    L("\tlevel.ea_icsSt = 1")
     # ---- 0.7.32 (EA) ICS send slots 2-7 (sweep 2026-11-15: only slot 1 was relayed). Every ICS point, any flag:
     # slot k's targets (list 3+k-1) and every message (list 10+k-1). [trigrec5, EA XBE] ICSPoint's handler table
     # (0x2ff838.., state 0x2ff928) maps one incoming event per slot to 0x1d620(messages, targets, scalar): slot 1 = ev
@@ -418,7 +439,9 @@ def build(db, X, spot, ground, text, lines, log=print):
         if len(icl) < 17:
             continue
         sl = []
-        for k in range(1, 7):
+        for k in range(0, 7):
+            if k == 0 and r.name in ic_names:
+                continue            # relayed by ea_ic_* (the scene holds its squad orders back until it ends)
             tg = [x for x in icl[3 + k] if eadb.is_group(x)]
             # [trigrec5 2026-11-30] every message of the slot (was Activate / Deactivate only): OpenGate s2 also sends
             # Disable + h7cbb21c1, GermanDemoBridge_01 s2 StartTimer; the map's ea_send acts on the ones it knows
@@ -519,6 +542,9 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f"\tlevel.ea_sc_pos[{n}] = ( {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} )")
         L(f"\tlevel.ea_sc_yaw[{n}] = {(r.yaw + 90) % 360:.0f}")
         L(f"\tlevel.ea_sc_a[{n}] = {gid(icl[0][0])}")
+        if r.cls == "ICSPoint":       # [ea-scenes] StartActive, OneShot, Loop, hold IDLE until Play
+            for _f, _k in (("sa", 27), ("os", 28), ("lp", 29), ("hi", 30)):
+                L(f"\tlevel.ea_sc_{_f}[{n}] = {1 if r.u(_k) == 1 else 0}")
         # 0.7.42: the ICSPoint's HeadTurn (record w15, CRC 0x48980d64): the emulator shows the leader's head tracking the
         # player through his plan scene, the body on the point's yaw (ref_xemu anim/poses/leader_facing, 2026-11-17)
         if r.cls == "ICSPoint" and len(r.w) > 15 and r.u(15) == 1:
@@ -598,6 +624,11 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f"\tlevel.ea_ps_b[{n}] = {gid(b_groups[0]) if b_groups else chr(34) * 2}")
         a_groups = [x for x in icl[0] if eadb.is_group(x)]
         L(f"\tlevel.ea_ps_a[{n}] = {gid(a_groups[0]) if a_groups else chr(34) * 2}")
+        if r.cls == "ICSPoint":       # [ea-scenes] StartActive, OneShot, Loop, hold IDLE until Play
+            for _f, _k in (("sa", 27), ("os", 28), ("lp", 29), ("hi", 30)):
+                L(f"\tlevel.ea_ps_{_f}[{n}] = {1 if r.u(_k) == 1 else 0}")
+        if len(b_groups) > 1:
+            L(f"\tlevel.ea_ps_b2[{n}] = {gid(b_groups[1])}")
         L(f"\tlevel.ea_ps_sp[{n}] = {ps_sp}")
         L(f"\tlevel.ea_ps_sq[{n}] = {S(ps_sq)}")
         L(f"\tlevel.ea_ps_fall[{n}] = {1 if 'DeathFromAbove' in rig else 0}")
@@ -606,11 +637,19 @@ def build(db, X, spot, ground, text, lines, log=print):
     L(f"\tlevel.ea_ps_n = {n}")
     # ---- logic objects ----
     music_events = set()
+    dlg_targets = set()         # [ea-scenes] groups a SoundDialogueTrigger sends Activate to (its list 5)
+    for r in db.of("SoundDialogueTrigger"):
+        _i, _l = 37, []
+        while _i < len(r.w) and len(_l) < 5 and r.w[_i] <= 8:
+            _l.append(list(r.w[_i + 1:_i + 1 + r.w[_i]]))
+            _i += r.w[_i] + 1
+        dlg_targets |= {x for x in (_l[4] if len(_l) > 4 else []) if eadb.is_group(x)}
     n = 0
     for r in db.recs:
         if r.cls not in TRIGGERS + ("Dispatcher", "Counter", "BasicTimer", "DemoCharge", "SoundMusicTrigger"):
             continue
         listen, targets, send, fire, gag, cnt, dur, lmsg = [], [], [], "enter", "", 0, 0, ""
+        start_on = None
         mus = None
 
         def G(ls):
@@ -632,14 +671,32 @@ def build(db, X, spot, ground, text, lines, log=print):
             if r.cls == "GagTrigger":
                 gag = r.s(26) or ""
                 listen = G(ls)
-                fire = "activate" if listen else "enter"
+                # [ea-scenes] w22 = 2 is a volume, 4 a trigger fired by its group's Activate. A volume with a group
+                # (GagTrigger07, the house corner; BR_Dispatcher_Deactivate_HouseGAG switches it off) is still entered
+                fire = "activate" if listen and r.u(22) != 2 else "enter"
+                start_on = 1 if fire == "enter" and listen else None
             elif r.cls == "GagDialogueTrigger":
                 gag = next((t for _k, t in r.strings()
                             if t in {a.s(16) for a in db.recs if a.cls.startswith("Action_")}), "")
                 listen = G(ls)
                 fire = "activate" if listen else "enter"
-            elif r.cls == "SoundDialogueTrigger" and len(gl) >= 2:
-                listen, targets = gl[0], [x for v in gl[1:] for x in v]
+            elif r.cls == "SoundDialogueTrigger" and len(r.w) > 40:
+                # [ea-scenes] the record's own lists from word 37, each with its count: 1 the trigger's own group
+                # (Activate arms it, Deactivate switches it off), 2 and 3 actors, 4, 5 the targets, 6, then the messages.
+                # w29 = StartActive. Checked on all 11 of the level: the six with w29 = 0 each have a sender of Activate
+                # to list 1 (dispatchers 389 / 637, tank 284 + objective 286, gag Russian_Leader_Dialog, the squad
+                # g291141's group, MMG point 207 when the partisan woman mans it); the five with 1 have no list 1 or
+                # only a switch-off (dispatcher 572 -> 393). The old reading took a lone list 1 for the targets and
+                # the actor lists for targets too
+                dl, _i = [], 37
+                while _i < len(r.w) and len(dl) < 7 and r.w[_i] <= 8:
+                    dl.append(list(r.w[_i + 1:_i + 1 + r.w[_i]]))
+                    _i += r.w[_i] + 1
+                dl += [[]] * (7 - len(dl))
+                listen = [x for x in dl[0] if eadb.is_group(x)]
+                targets = [x for x in dl[4] if eadb.is_group(x)]
+                ml = [[eadb.MSG.get(x) or eadb.NAMES.get(x) or "h%08x" % x for x in dl[6] if x]] if dl[6] else []
+                start_on = 1 if r.u(29) == 1 else 0
             elif r.cls in ("CSATrigger", "DirectDamageTrigger"):
                 ls = lists(r, 22)
                 targets, ml = G(ls), Ms(ls)
@@ -690,7 +747,7 @@ def build(db, X, spot, ground, text, lines, log=print):
             if len(r.w) > 34 and r.u(34) == 0 and len(gl_) >= 2:
                 listen = gl_[0]
                 targets = [x for v in gl_[1:] for x in v]
-        if not (targets or listen or gag or mus is not None):
+        if not (targets or listen or gag or mus is not None or (r.cls == "SoundDialogueTrigger" and say_of(r))):
             continue
         n += 1
         q = X(r.pos)
@@ -736,6 +793,14 @@ def build(db, X, spot, ground, text, lines, log=print):
         # plan speech; the original plays it only from the speech's own timer
         if r.cls == "BasicTrigger" and len(r.w) > 25 and r.u(25) == 0:
             L(f"\tlevel.ea_lo_dis[{n}] = 1")
+            # [ea-scenes] its group list is its own group as well (the four AG_BLUMAN triggers are switched off through
+            # theirs): BR_BasicTrigger_22 (the leader's go-back line) is armed by the "Honoured" line's Activate
+            # (SoundDialogueTrigger 638, target g2e1508), never by a timer. The others' only senders are themselves and a
+            # mission objective the map does not send from: they stay as they were
+            if set(targets) & dlg_targets:
+                listen = [x for x in targets if x in dlg_targets]
+        if start_on is not None and listen:
+            L(f"\tlevel.ea_lo_sa[{n}] = {start_on}")
         # [eafull r4 2026-12-06, FIDELITY C319] OneShot (6672b460, word 26): the BasicTrigger state table 0x308598
         # leaves SentMessages for PermanentlyDeactivatedState only when OneShot (guard 0x870f0); else (0x87110) back to
         # ActiveState, where the next entry (event 47) sends again
@@ -809,9 +874,12 @@ def build(db, X, spot, ground, text, lines, log=print):
                     if set(gs) & set(hg):
                         after[h] = g
                         break
-    want |= set(after.values())
+    # [ea-scenes 2026-12-13] not chained any more: no record, gag or rig of the level names these gags, so the original
+    # never runs them. The one case (BAR_PartisanLeader_GoBackTimer after the plan speech's gag) opened the cellar
+    # door, completed "Partisan Fighters Located" and armed the go-back line while the leader had just begun his 22 s
+    # speech; the disc does all three from his release (PLE_03 slot 2 -> dispatchers 478 / 630 / 637)
     for h, g in sorted(after.items()):
-        L(f"\tlevel.ea_ga_after[{S(h)}] = {S(g)}")
+        log("  gag %s: named by nothing on the disc, not run (was chained after %s)" % (g, h))
     ng = 0
     for g in sorted(acts):
         if g not in want:
@@ -858,7 +926,22 @@ def build(db, X, spot, ground, text, lines, log=print):
                     L(f'\tlevel.ea_ga_snd[{key}] = "%08x"' % a.u(20))
                     ga_snd.append("%08x" % a.u(20))
             elif act == "Fade":
-                L(f"\tlevel.ea_ga_time[{key}] = {a.u(17) or 0}")
+                L(f"\tlevel.ea_ga_time[{key}] = {a.u(17) or 0}")       # 0 = out, 1 = in
+                if len(a.w) > 22:       # [ea-scenes] its seconds (float, word 22: 0 / 4.0 / 1.5 / 1.5 on 1_11)
+                    L(f"\tlevel.ea_ga_dur[{key}] = {round(a.f(22) or 0.0, 2)}")
+            elif act == "EndTheLevel":
+                # [ea-scenes] word 18 (ab11f11e, capped at 60 s; DEFAULT.XBE 0x3ea90 / 0x3eb70): the seconds the result
+                # text stays up while the screen fades to black; the level is over when they have run
+                if len(a.w) > 18:
+                    L(f"\tlevel.ea_ga_dur[{key}] = {round(min(a.f(18) or 0.0, 60.0), 2)}")
+            elif act == "StaticCamera":
+                # [ea-scenes] word 17 = the CameraID of the CameraAttachNode (word 16) every player's view goes to (0x3fc20
+                # -> 0x156b40); the node's two angles (words 17 / 18) have no reader in the executable
+                for c in db.of("CameraAttachNode"):
+                    if a.u(17) and c.u(16) == a.u(17):
+                        q = X(c.pos)
+                        L(f"\tlevel.ea_ga_cam[{key}] = ( {q[0]:.0f} {q[1]:.0f} {q[2]:.0f} )")
+                        L(f"\tlevel.ea_ga_camyaw[{key}] = {(c.yaw + 90) % 360:.0f}")
             elif act == "GoToScriptedGag":
                 L(f"\tlevel.ea_ga_to[{key}] = {S(a.s(17))}")
             elif act == "CameraShake":
@@ -908,6 +991,13 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f'\tlevel.ea_pr_sob[{n}] = {S(base(r.s(15)))}')
         L(f"\tlevel.ea_pr_name[{n}] = {S(r.name)}")
         L(f"\tlevel.ea_pr_grp[{n}] = {gid(g) if g else chr(34) * 2}")
+        # [ea-scenes] the house corner's two falling pieces: the offset and the angles they come to rest at
+        _rest = easettle.REST.get(base(r.s(15)))
+        if _rest:
+            q0, q1 = X((0.0, 0.0, 0.0)), X(_rest[0])
+            L(f"\tlevel.ea_pr_fall[{n}] = ( {q1[0] - q0[0]:.1f} {q1[1] - q0[1]:.1f} {q1[2] - q0[2]:.1f} )")
+            L(f"\tlevel.ea_pr_fallt[{n}] = {math.sqrt(-2.0 * _rest[0][2] / 9.81):.2f}")        # free fall over its drop
+            L(f"\tlevel.ea_pr_fallang[{n}] = ( {_rest[1][0]} {_rest[1][1]} {_rest[1][2]} )")
         # [dbfix] a breakable smart object names its break package at word 18 (the tombstones' dust and debris)
         bx = r.s(18) if r.cls.startswith(("SX_", "S_X")) else None
         if bx and bx.lower().endswith(".xpd"):
@@ -1150,6 +1240,15 @@ def build(db, X, spot, ground, text, lines, log=print):
         L(f"\tlevel.ea_mg_tower[{n}] = {1 if 'Tower' in (r.s(22) or '') else 0}")
         if len(r.w) > 43 and eadb.is_group(r.w[43]):
             L(f"\tlevel.ea_mg_grp[{n}] = {gid(r.w[43])}")
+        # [ea-scenes] the point's lists from word 42: own group, the squad it is for, the groups it sends to when it
+        # is manned (messages three lists later). One on 1_11: JA_Church_Floor2_MMGPoint02, the partisan woman's
+        # gun, Activates her line's trigger (SoundDialogueTrigger04)
+        _gl, _i = [], 42
+        while _i < len(r.w) and len(_gl) < 7 and r.w[_i] <= 8:
+            _gl.append(list(r.w[_i + 1:_i + 1 + r.w[_i]]))
+            _i += r.w[_i] + 1
+        if len(_gl) > 2 and _gl[2] and eadb.is_group(_gl[2][0]):
+            L(f"\tlevel.ea_mg_sg[{n}] = {gid(_gl[2][0])}")
     L(f"\tlevel.ea_mg_n = {n}")
     n = 0
     for r in db.of("MissionObjective"):
