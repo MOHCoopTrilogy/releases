@@ -730,6 +730,10 @@ emitter's offsetalongaxis/randvelaxis IGNORE the carrier's angles (identity tag_
 help): use `convfx entityaxis` (bug-11686) - it turns the emit box ONLY; launch, accel and sprites stay world / camera, as EA's tilted fires rise straight up (bug-11703). Counts scale by `cg_effectdetail` (mod 1.0, retail 0.2):
 x5-for-retail = 5x too dense (2477, 2507).
 
+**Scripted motion with `wait 0.05` / `wait 0.1` stutters: our servers run `sv_fps 40`**, so the entity moves every 2nd / 4th frame
+(bug-13221). Step on every frame: `waitthread gags/coop_t1l1_glide.scr::step` in the SAME thread - a second thread beside the loop
+runs before or after it by start order and jumps back and forth (bug-13223).
+
 **`playlocalsound <alias> 1` writes ONE FIELD, not a channel.** The loop branch of
 `Player::PlayLocalSound` sets `edict->s.loopSound` (`player.cpp:18183`), one int, so a second local loop on the same entity **silently overwrites the first**, and
 `stoplocalsound` also kills the CHAN_LOCAL one-shot; `dbno.scr` started three, only the last played
