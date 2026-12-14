@@ -1,7 +1,7 @@
 ﻿{
     "manifestVersion":  1,
-    "version":  "1.10.105",
-    "created":  "2026-12-13T03:14:50Z",
+    "version":  "1.10.106",
+    "created":  "2026-12-14T17:45:57Z",
     "files":  [
                   {
                       "path":  "openmohaa.exe",
@@ -95,9 +95,9 @@
                   },
                   {
                       "path":  "home/maintt/zzzzzz_co-op_hzm_mod_code.pk3",
-                      "size":  33458232,
-                      "sha256":  "81156fb65a04d425211c969c0c32b77ef940070905ca85ca38e3b07d9b89f1b2",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/zzzzzz_co-op_hzm_mod_code.pk3"
+                      "size":  33479245,
+                      "sha256":  "dfc41262b742ce50ff2f00de6f8e48c3e14a63f8d4c42f1f830d99335dc8990f",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.106/zzzzzz_co-op_hzm_mod_code.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzz_coop_terrain.pk3",
@@ -269,9 +269,9 @@
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzzzzzz_coop_stress.pk3",
-                      "size":  9437297,
-                      "sha256":  "5ac675b2be13f204763a556771f8e56ef1ae43929a2bcc6a63e22a128da126a9",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/zzzzzzzzzzzzz_coop_stress.pk3"
+                      "size":  9468694,
+                      "sha256":  "a4c2edd36b897d4275c24d8fb32e2b7385d0bbf5d97deeea512da2764031081d",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.106/zzzzzzzzzzzzz_coop_stress.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzzzzzzz_coop_late.pk3",
@@ -449,9 +449,9 @@
                   },
                   {
                       "path":  "hzmconv.zip",
-                      "size":  79189881,
-                      "sha256":  "97232f917ac62b4a92a86bfd4b43d4cc8284124c9673b0feb468cbd42e368caa",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/hzmconv.zip"
+                      "size":  79190258,
+                      "sha256":  "61bdae4da91c5e5f8108fe985283ad75d47e13ba866bedc1eb6c6b84a0ffee8a",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.106/hzmconv.zip"
                   },
                   {
                       "path":  "hzm_server_gui.ps1",
@@ -474,8 +474,8 @@
                   {
                       "path":  "hzm_server_settings.json",
                       "size":  626068,
-                      "sha256":  "bafb7f3849b234719c2f595bbda2f78f8a92c0f4402d5bd644cef5bd5790541c",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.105/hzm_server_settings.json"
+                      "sha256":  "4429328032a9934cd46585aae954e2bcda31e3d7c7ce39ee29cfb62fa1d6f655",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.106/hzm_server_settings.json"
                   }
               ],
     "delete":  [
