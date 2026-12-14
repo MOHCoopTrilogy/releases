@@ -21,6 +21,7 @@ re-aimed at her own wrists; every vertex rides the nearest bone segment rigidly.
 import math
 import struct
 import zipfile
+import zlib
 import glob
 import os
 
@@ -116,8 +117,34 @@ def _strip_tris(idx):
     return [t for t in eacpt.strip_tris(idx) if len(set(t)) == 3]
 
 
-def read_model(d, name):
-    """{meshes: [(pos, uv, tris, shape)], textures: {shape: shpx image}} or None"""
+def _def_tex(d, q):
+    """the texture chunk ids the character definition round the model reference at q lists"""
+    ids = []
+    for o in range(max(0, q - 600), min(q + 600, len(d) - 20), 4):
+        if struct.unpack_from("<III", d, o)[:3] == (KEY_TEXTURE, 6, 8):
+            tid, tty = struct.unpack_from("<II", d, o + 12)
+            if tty == CHUNK_TEX and tid not in ids:
+                ids.append(tid)
+    return ids
+
+
+def _tex_images(d, tex_ids):
+    textures = {}
+    for p2, cid2, typ2, sz2 in _chunks(d):
+        if typ2 == CHUNK_TEX and cid2 in tex_ids:
+            s = d.find(b"SHPX", p2, p2 + sz2)
+            if s >= 0:
+                for im in shpx.decode(d, s):
+                    if im.get("rgba") is not None:
+                        textures.setdefault(im["name"], im)
+    return textures
+
+
+def read_model(d, name, chr_names=()):
+    """{meshes: [(pos, uv, tris, shape)], textures: {shape: shpx image}, outfits: {character: textures}} or None.
+    [ea-scenes] outfits: characters that share this body but name their own texture chunks (RussianPartisanA: dark vest,
+    pale sleeves, A2: blue shirt, A3: cream sheepskin vest). Only the first definition used to be read, so every partisan
+    wore A3's vest, which looked lit from inside in the dark cellar"""
     key = ("__Model:::%s.mesh" % name).encode()
     at = d.find(key)
     if at < 0:
@@ -158,26 +185,26 @@ def read_model(d, name):
         # an alpha-blended sub-mesh (the face's eye cards, the cap) is cut out at half alpha: '#a' on its shape
         meshes.append((pos, uv, _strip_tris(idx), (shape + "#a") if shape and blend else shape))
     # textures: the character definition naming this model chunk lists its texture chunks
-    tex_ids = []
     ref = struct.pack("<II", cid, CHUNK_MODEL)
     q = d.find(ref, p + sz)
     if q < 0:
         q = d.find(ref, 0, p)
-    if q >= 0:
-        for o in range(max(0, q - 600), q + 600, 4):
-            if struct.unpack_from("<III", d, o)[:3] == (KEY_TEXTURE, 6, 8):
-                tid, tty = struct.unpack_from("<II", d, o + 12)
-                if tty == CHUNK_TEX and tid not in tex_ids:
-                    tex_ids.append(tid)
-    textures = {}
-    for p2, cid2, typ2, sz2 in _chunks(d):
-        if typ2 == CHUNK_TEX and cid2 in tex_ids:
-            s = d.find(b"SHPX", p2, p2 + sz2)
-            if s >= 0:
-                for im in shpx.decode(d, s):
-                    if im.get("rgba") is not None:
-                        textures.setdefault(im["name"], im)
-    return {"meshes": meshes, "textures": textures}
+    tex_ids = _def_tex(d, q) if q >= 0 else []
+    textures = _tex_images(d, tex_ids)
+    # one definition per character: the CRC32 of its name stands just before its model reference
+    outfits, q = {}, -1
+    while len(chr_names) > 1:
+        q = d.find(ref, q + 1)
+        if q < 0:
+            break
+        if p <= q < p + sz:
+            continue
+        at = {n: d.rfind(struct.pack("<I", zlib.crc32(n.encode())), max(0, q - 400), q) for n in chr_names}
+        n = max(at, key=at.get)
+        ids = _def_tex(d, q)
+        if at[n] >= 0 and ids and set(ids) != set(tex_ids):
+            outfits[n] = _tex_images(d, ids)
+    return {"meshes": meshes, "textures": textures, "outfits": outfits}
 
 
 # ---------------- small vector helpers ----------------
@@ -891,6 +918,11 @@ def build(stream, level, mohaa_base, files, lines, log=print):
                                           files, log=log, stock=_stock_reader(mohaa_base))
             for _rig, _turn in sorted(eaanimconv.ICS_TURN.items()):     # the map script turns the head look with it
                 lines.append('\tlevel.ea_icsTurn["%s"] = %g' % (_rig, _turn))
+            # [eafull r3] the scene rigs' single-frame state poses (EA FIDELITY C316: maps/coop_ea_1_11.scr ea_ics_pose)
+            for _k, _al in sorted(eaanimconv.SCENE_POSE_OUT.get(level, {}).items()):
+                lines.append('\tlevel.ea_icsPose["%s"] = "%s"' % (_k, _al))
+            # [eafull r7] the rig entry / exit definitions (EA FIDELITY C330 / C331: maps/coop_ea_1_11.scr ea_rig_play)
+            lines.extend(eaanimconv.RIG_IO_OUT.get(level, []))
             # [animgaps-14] the cover enter / exit clips' travel (world units: the tik's scale 0.52) and length, for the
             # engine's stop envelope (anim/idle.scr / runto_inopen.scr through coop_flstop)
             for _w, (_d, _t) in sorted(eaanimconv.COVER3_MOVE.get(level, {}).items()):
@@ -946,7 +978,7 @@ def build(stream, level, mohaa_base, files, lines, log=print):
         except Exception as e:     # never fail the conversion: the scene keeps the actor's own weapon
             log("eachar: held props skipped (%s)" % e)
     for mname, chr_names, label in CHARS:
-        m = read_model(stream, mname)
+        m = read_model(stream, mname, chr_names)
         if not m or not m["meshes"]:
             continue
         sd = easkin.skin_data(stream, mname)
@@ -956,39 +988,42 @@ def build(stream, level, mohaa_base, files, lines, log=print):
         skd, surfs = skin(m, sd, skel, bone_block, nbones, bidx, label)
         mdir = "models/human/ea_%s" % level
         files["%s/%s.skd" % (mdir, label)] = skd
-        shader_lines, tik_surf = [], []
-        for sn, shape_f in surfs:
-            shape, cut = (shape_f.split("#")[0], "#a" in shape_f) if shape_f else (None, False)
-            im = m["textures"].get(shape) if shape else None
-            if im is None:
-                continue
-            tname = "textures/ea_%s/%s_%s.tga" % (level, label, shape.lower())
-            files[tname] = _tga(im)
-            shname = "ea_%s_%s_%s%s" % (level, label, shape.lower(), "_a" if cut else "")
-            if shname not in shader_lines:
-                shader_lines.append(shname)
-                files.setdefault("scripts/ea_%s_chars.shader" % level, b"")
-                files["scripts/ea_%s_chars.shader" % level] += (
-                    "%s\n{\n\tcull none\n\t{\n\t\tmap %s\n%s\t\trgbGen %s\n\t}\n}\n\n" % (
-                        shname, tname, "\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA\n\t\tdepthWrite\n" if cut
-                        else "", CHAR_RGBGEN)).encode()
-                # '#a' (GeoPrimState ABM_BLEND) pieces are alpha-BLENDED as on the disc: the German helmet carries a
-                # soft shadow card under its brim (alpha 0..222 gradient) that an alpha test drew as a solid black
-                # band across his eyes; the opaque texels still write depth
-            tik_surf.append("\tsurface %s shader %s\n" % (sn, shname))
-        axis = label.startswith(("german", "ss_"))   # as the stock German tiks: 'german' and the German dialogue
-        tik = ("TIKI\nsetup\n{\n\tscale 0.52\n\tpath %s\n\tskelmodel %s.skd\n%s\tpath models/human/protoanimations\n"
-               "\tradius 20\n}\n\ninit\n{\n\tserver\n\t{\n\t\tclassname Actor\n\t\tsetsize \"-16 -16 0\" \"16 16 92\"\n"
-               "\t\t%s\n\t\thealth 100\n\t}\n}\n\n$include models/human/animation/dialogue/%s.tik\n"
-               "%s\n$include models/human/new_generic_human.tik\n") % (
-            mdir, label, "".join(tik_surf), "german" if axis else "american",
-            "generic_dialogue_german" if axis else "generic_dialogue_ru", anim_block)
-        tikp = "models/human/ea_%s_%s.tik" % (level, label)
-        files[tikp] = tik.encode()
-        for chr_name in chr_names:
-            lines.append('\tlevel.ea_chr_tik["%s"] = "%s"' % (chr_name, tikp))
-            if chr_name in OWN:
-                lines.append('\tlevel.ea_chr_own["%s"] = 1' % chr_name)
+        sets = [(label, m["textures"], tuple(n for n in chr_names if n not in m["outfits"]))]
+        sets += [("%s_%s" % (label, n.lower()[-2:].lstrip("n")), t, (n,)) for n, t in sorted(m["outfits"].items())]
+        for wear, tex_set, wearers in sets:
+            shader_lines, tik_surf = [], []
+            for sn, shape_f in surfs:
+                shape, cut = (shape_f.split("#")[0], "#a" in shape_f) if shape_f else (None, False)
+                im = tex_set.get(shape) if shape else None
+                if im is None:
+                    continue
+                tname = "textures/ea_%s/%s_%s.tga" % (level, wear, shape.lower())
+                files[tname] = _tga(im)
+                shname = "ea_%s_%s_%s%s" % (level, wear, shape.lower(), "_a" if cut else "")
+                if shname not in shader_lines:
+                    shader_lines.append(shname)
+                    files.setdefault("scripts/ea_%s_chars.shader" % level, b"")
+                    files["scripts/ea_%s_chars.shader" % level] += (
+                        "%s\n{\n\tcull none\n\t{\n\t\tmap %s\n%s\t\trgbGen %s\n\t}\n}\n\n" % (
+                            shname, tname, "\t\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA\n\t\tdepthWrite\n" if cut
+                            else "", CHAR_RGBGEN)).encode()
+                    # '#a' (GeoPrimState ABM_BLEND) pieces are alpha-BLENDED as on the disc: the German helmet carries a
+                    # soft shadow card under its brim (alpha 0..222 gradient) that an alpha test drew as a solid black
+                    # band across his eyes; the opaque texels still write depth
+                tik_surf.append("\tsurface %s shader %s\n" % (sn, shname))
+            axis = label.startswith(("german", "ss_"))   # as the stock German tiks: 'german' and the German dialogue
+            tik = ("TIKI\nsetup\n{\n\tscale 0.52\n\tpath %s\n\tskelmodel %s.skd\n%s\tpath models/human/protoanimations\n"
+                   "\tradius 20\n}\n\ninit\n{\n\tserver\n\t{\n\t\tclassname Actor\n\t\tsetsize \"-16 -16 0\" \"16 16 92\"\n"
+                   "\t\t%s\n\t\thealth 100\n\t}\n}\n\n$include models/human/animation/dialogue/%s.tik\n"
+                   "%s\n$include models/human/new_generic_human.tik\n") % (
+                mdir, label, "".join(tik_surf), "german" if axis else "american",
+                "generic_dialogue_german" if axis else "generic_dialogue_ru", anim_block)
+            tikp = "models/human/ea_%s_%s.tik" % (level, wear)
+            files[tikp] = tik.encode()
+            for chr_name in wearers:
+                lines.append('\tlevel.ea_chr_tik["%s"] = "%s"' % (chr_name, tikp))
+                if chr_name in OWN:
+                    lines.append('\tlevel.ea_chr_own["%s"] = 1' % chr_name)
         log("eachar: %s -> %s (%d sub-meshes, %d verts, textures %s, %s)" % (
             mname, tikp, len(surfs), sum(len(x[0]) for x in m["meshes"]), sorted(m["textures"]),
             "smoothed" if m.get("smoothed") else "own mesh"))

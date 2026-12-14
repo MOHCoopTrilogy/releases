@@ -32,7 +32,7 @@ kills the entire file and the map runs with no script at all.
 > trailing `=` is legal continuation, so it is fatal only when the next code line is itself an
 > assignment. `docs/tools/check_empty_rhs.py` runs every build.
 >
-> **All three scanners pass a file that cannot compile** (braces, line shape, strings - not *expression* syntax: bug-1751 an unparenthesized `+` in `println`; bug-2632 builtin args are SPACE-separated, a 2-arg builtin is `local.x = f a b`, a getter is `p.userinfo`). **Not verified until a server has loaded the map with no `parse error` in the log.**
+> **All three scanners pass a file that cannot compile** (they check braces, line shape, strings - not expressions: bug-1751 bare `+` in `println`; bug-2632 builtin args are SPACE-separated, `local.x = f a b`, a getter is `p.userinfo`). **Verified only when a server loads the map with no `parse error`.**
 >
 >**A comment that lost its `//` scans perfectly** (twice; a fixer put `//` on a multi-line comment's first line only) - **`prosecheck.py` catches it.**
 
@@ -89,7 +89,7 @@ and stays, never the reported line.
 | **Upscaler**: sharpen the 3x3 tile BEFORE cropping, clamp to source. **DXT**: Pillow DXT5 tilts normals ~14 deg (use `gen_terrain_pak_*.py`); DXT1/.jpg DROPS alpha (the Thompson peep went solid): cut see-through into the MESH. **TGA: bottom-up** (loader ignores the top-down bit). | 1247, 2953, 2994, 3019, 11150 |
 | PowerShell `$home` is a **built-in automatic variable**: assigning it no-ops (logs landed in the user profile). | ps-home-var |
 | A generator edit **only on a side branch** (f804844b), output in the mod: the next main regen (v1.10.78) reverted the MP per-gun ladder. Pre-regen `check` must be EXACT. Saved data: frozen append-only index (`MP_FIN_INDEX`), never `sorted()`. | 11308, 11309, 11311 |
-| **hzmconv frozen paths:** data files sit IN `sys._MEIPASS` (`_internal`), so `dirname(_MEIPASS or __file__)` works from source and breaks only in the release exe. Optional steps (guns, films) swallow errors, so the add still says done: grep the frozen smoke log for `skipped` and check every expected pak exists. | 11427 |
+| **hzmconv frozen paths:** data sits IN `sys._MEIPASS` (`_internal`); `dirname(_MEIPASS or __file__)` breaks only in the release exe. Optional steps (guns, films) swallow errors: grep the frozen smoke log for `skipped`, check every pak exists. | 11427 |
 
 - **Binary mode on BOTH sides, repo files included.** `open(p, encoding=...)` translates newlines on
   *read*, so a CRLF file arrives as LF and `\r\n` patterns match nothing; `newline=""` on write then
@@ -163,11 +163,7 @@ after `ClientThink` set them - **the cure is a different call site, not a differ
 dangerous variant lands somewhere real instead (bug-1238 moved the 3P pivot).
 
 **The UI corollary - never trade a working widget for an unverified one; ADD ALONGSIDE IT.** A `.urc`
-cannot be run or diffed from here, so the only oracle is the user's screenshot (bug-1546). **A `UICheckBox`
-always draws a raised 3D bevel** whatever its `borderstyle` (`uicheckbox.cpp` Draw); it vanishes only
-because `bgcolor` also sets the border colour and alpha 0 propagates through `UBorderColor`, so an
-invisible whole-row click target needs `bgcolor` alpha 0 AND a fully transparent checked/unchecked
-shader (`textures/mohmenu/trans_click`, bug-2578). And when you
+cannot be run or diffed from here, so the only oracle is the user's screenshot (bug-1546). **A `UICheckBox` always draws a bevel**; an invisible click row needs `bgcolor` alpha 0 AND a transparent checked/unchecked shader (`textures/mohmenu/trans_click`, bug-2578). And when you
 fix a silent-discard branch, **add the warning even though you also raised the limit** -
 `sv_snapshot.c:549-553` does.
 
@@ -181,7 +177,7 @@ fix a silent-discard branch, **add the warning even though you also raised the l
 **`int / int` IS C INTEGER DIVISION AND SILENTLY ZEROES (OR MULTIPLIES) WHOLE FEATURES** (bugs
 2424/2425, 2497). `scriptvariable.cpp:1671` divides ints as ints: **`38 / 100` is `0`**, `750 / 100` is
 `7` (a 7x scale, 2497). `wait ( 34 / 24 )` waits **1**.
-**Write `* 0.01`, or `* 1.0` before dividing.** A ratio is safe only if you can NAME the float
+**Write `* 0.01`, or `* 1.0` before dividing.** **A builtin takes the WHOLE expression after it as its argument:** `randomint 3 != 0` is `randomint (3 != 0)` = `randomint 1` = always 0 - bracket it, `(randomint 3) != 0` (bug-12147). A ratio is safe only if you can NAME the float
 operand - `vector_length` results are; counts never are. **The build never compiles GLSL**: after any `.glsl` edit
 OR merge run `glsl_variant_lint.py --emit` + glslang on its output; the lint cannot see a duplicate local (bug-2971, 3252). **Float compares have a 1e-4 dead band**
 (`scriptvariable.cpp`): thresholds < 1e-4 never fire - scale first (bug-2963).
@@ -269,11 +265,7 @@ kill field - or a TARGET_PLAYER generator (= client 0) - hunts only the host; pi
 (bugs 1624, 1632, 1665). Numbers always bind; an entity passed to `thread label a b c` may not survive
 the boundary (and `ent thread label x` binds at most ONE arg). Park it in a **level array keyed by
 numbers** (`level.coop_bpEnt[n + "_" + entnum] = ent`; precedent `level.coop_itemPapers`), pass numbers
-only, re-read each tick. **⭐ bug-1665, NINE attempts:** `player_closestTo` returned **NULL on 90
-consecutive measured samples** while a probe twelve lines below read both players fine (`hp=750
-team=allies act=1 noclip=0`) - the label declares TWO params (`local.object local.origin`) and every
-caller passes ONE. **When a helper "returns nothing", print INSIDE it and inline the same scan in the
-caller; if the inline scan works, stop using the helper.**
+only, re-read each tick. **⭐ bug-1665 (nine attempts): a helper declaring TWO params called with ONE returned NULL while an inline scan worked - when a helper "returns nothing", print INSIDE it and inline the scan; if that works, drop the helper.**
 
 ---
 
@@ -294,7 +286,7 @@ changes.
 | **A junction hides loose files from your tools** | `G:\mohaa-gl2\{main,mainta,maintt}` -> GOG: use `find -L` (bug-2336/2386). |
 | Dev-only content skews audits **both ways** | bugs 2020, 2952, 2991. **Scope by the SHIPPED set (`manifests/latest.json`), never the install or the tool's own pak.** |
 | **`newanim/<path>` beats `<path>` for every `.skc`** | tiki_files.cpp ~565 opens `newanim/`+path FIRST (Pak0 ships 2,415): a same-path clip override never loads (bug-3452). Ship a NEW `coop_` path, repoint the row. |
-| **A fresh engine configure bakes the renderer INTO the exe** | `USE_RENDERER_DLOPEN` defaults OFF: a bigger exe that ignores the shipped renderer DLLs (its copy mangled Norway `.dds`, bug-10367; again in a new worktree, bug-10754). Pass `-DUSE_RENDERER_DLOPEN=ON`; from Git-Bash give MSBuild `-m:4`, MSYS mangles `/m:4`. |
+| **A fresh engine configure bakes the renderer INTO the exe** | `USE_RENDERER_DLOPEN` defaults OFF: the exe ignores the shipped renderer DLLs (mangled Norway `.dds`, bug-10367, bug-10754). Pass `-DUSE_RENDERER_DLOPEN=ON`; from Git-Bash give MSBuild `-m:4`, MSYS mangles `/m:4`. |
 | Homepath `maintt/` beats basepath | **bug-1633:** stale cfgs in the live profile's `maintt/` shadowed every deploy (build.ps1 now deploys cfgs to all three targets); watch 0-byte decoys (bug-595). |
 | **Release builds restore the SHIPPED tey pak** | `HZM_SPLIT_TEX=1` moves changed `models/ textures/ gfx/ env/` files into tey; the shipped tey is copied back: they vanish (gunsync bodies, v1.10.99). Ship in coop_stress (`apply_stress_bodies.py`). |
 
@@ -415,9 +407,7 @@ claim on draw, re-send the hide: `coop_mod/hudresend.scr` (MP twin). Cases + bug
 
 **A width-0 `ihuddraw` quad draws at the texture's NATIVE pixel size** (`0<w<1` truncates to 0; the rank bar's
 promotion "gold square", bug-3076): hide a 0% fill with alpha.
-**Hold-progress = the HD ring, by shader NAME** (bug-4035): a huddraw pair `textures/hud/coop_hold_track` +
-`coop_hold_<revive|heal|place|use|objective>` (fill = slot+1, fraction = fill/track w) is drawn by `cgame/cg_hdprogress.c`
-round the crosshair; `ihuddraw_color` ignored. `R_DrawTrianglePic` (exe+cgame together) culls back faces (`HD_Tri`). The pristine omconfig has `coop_hardcore 1` = NO bleed ring/crosshair in a harness: `seta coop_hardcore 0`.
+The pristine omconfig has `coop_hardcore 1` = NO bleed ring/crosshair in a harness: `seta coop_hardcore 0`.
 
 ## T9 - Same-frame spawn / model / solid race
 
@@ -463,7 +453,7 @@ refuses while the game runs (the user then tests the PREVIOUS build); a wrong `c
 `game.dll` *and* `cgame.dll`, so a movement change in it desyncs client prediction from server truth if
 either ships alone (bug-2149); a protocol-constant change ships exe + cgame + game together.
 
-**Push nav is DIRECTED** (bug-2870/2871): fall links are one-way; after nav changes run `push_spawn_sweep.py` + `nav_sinks.py` (bug-2901). The mesh bakes at level spawn, BEFORE MP scripts seed spawns / clear debris: keep it reversible. **Coop helpers reachable from MP must test `level.coop_mpRun == 1` before `inCoopMode`** (bug-2968).
+**Push nav is DIRECTED** (bug-2870/2871): fall links are one-way; after nav edits run `push_spawn_sweep.py` + `nav_sinks.py` (bug-2901). The mesh bakes at spawn, BEFORE MP scripts seed spawns / clear debris. **Coop helpers reachable from MP must test `level.coop_mpRun == 1` before `inCoopMode`** (bug-2968).
 
 **A bot feature that logs its DECISION proves nothing - log the ACT** (`nadeloose`, BOTPROBE `cov=`; bugs 2875-2877:
 no bot grenade ever flew; `TurnThink` stops inside 20 deg - exact aim needs `SetPrecise`).
@@ -507,13 +497,7 @@ only working automated verification - lives in a directory named `_research`, wh
 treats as disposable; **promote it out**. Related: four uppercase map scripts (`M1*`, `M3*`, `M5*`,
 `M6*.scr`) sit alongside lowercase counterparts, unchecked for case-collision in a pak.
 
-**The same trap one level down: two subsystems sharing a `level.*` name** (bug-1612).
-`coop_mod/ambience.scr:42` owns `level.coop_ambEnt` as a single `script_model`; the telephone-gag work
-later added `level.coop_ambEnt[alias] = emitter` as a **dictionary**. The entity wins, so every indexed
-read throws `[] applied to invalid type 'listener'` once per ambient on every map - skipped not fatal,
-so nothing crashed, and the sole casualty was m1l2b's ringing-telephone gag, which polls that dictionary
-100x0.1 s and so always burned 10 s and printed `PHONEGAG FAIL`. **Grep the mod tree before adding
-a `level.coop_*` name — the error names the type, never the other owner.**
+**Two subsystems sharing a `level.*` name** (bug-1612: `level.coop_ambEnt`, an entity in ambience.scr and a dictionary in the phone gag; reads threw `[] applied to invalid type 'listener'`, non-fatal). **Grep the mod before adding a `level.coop_*` name - the error never names the other owner.**
 
 **And inside ONE label: a local used as an int flag, then as an array** (bug-2483). `local.ok = 1`
 in a wait loop, `local.ok[n] = x` ninety lines later: `[]` on an int throws, the store is skipped,
@@ -558,10 +542,8 @@ bullets, crouch-only stairs, lost spawns: `byoaudit/absence_gate.py`.
 SERVER: `coop_tinnitusBaseVol 0`, `coop_tinnitusMuffle 0`, `coop_woundMuffleVol 0`; run `watch_audio=True`.
 **Cheats die three ways**: `ui_startdmmap` sets `cheats 0`; `map` does with `developer 0` (autoexec); EV_CHEAT
 (`testthread`) does unless the server has `thereisnomonkey 1`. A `map` restart for cheats lost the weather (bug-3174). **one frame = `wait 1; wait 1`** (bug-3314), **`cg_drawviewmodel 1` hides
-the arms**, **one frame keeps ONE `screenshot` name** (static fileName): own frame per shot (bug-3253); it reads a BACK BUFFER (lags at a load: use `capture_png`); rcon ~1/s max (bug-11404). A client is in `status` before its Player exists (`Could not find entity *0`). **A test client boots SPECTATING**; `join_team` alone leaves it out: send `primarydmweapon rifle` (smg is BANNED) then `+attackprimary`. Launch via `harness_window.py` (bug-3147). **A violation-planting self-test** writes only `zzselftest` names and
-anchors in the checker's comment-stripped view (bug-2579).
-**`god` is a no-op - the cheat is `dog`** (`god` = a NULL forwarder; bare `god` in rkeep/vcl/lt_ab did
-nothing). Send `dog 1`/`notarget 1` and require `CHEAT: godmode ON`; add `g_ai 0`,
+the arms**, **one frame keeps ONE `screenshot` name** (static fileName): own frame per shot (bug-3253); it reads a BACK BUFFER (lags at a load: use `capture_png`); rcon ~1/s max (bug-11404). A client is in `status` before its Player exists (`Could not find entity *0`). **A test client boots SPECTATING**: send `primarydmweapon rifle` (smg BANNED) then `+attackprimary`; `join_team` alone is not enough. Launch via `harness_window.py` (bug-3147).
+**`god` is a no-op - the cheat is `dog`** (a NULL forwarder). Send `dog 1`/`notarget 1` and require `CHEAT: godmode ON`; add `g_ai 0`,
 `coop_dbno 0`, `ui_gmbox 0`+`ui_checkrestart` or AI fire, shell shock, gmbox text hit frames (bug-3182).
 
 ## T16 — Waits that never complete: failsafe recursion, missing anims, unguarded `waittill`
@@ -581,13 +563,8 @@ no `runto`/`walkto`/`waittill turndone`/`waittill animdone`, no unbounded
 `while (vector_length(...) > N)`. Place them directly (the **tail** of the vanilla routine); grep the
 recovery path for `waittill`; check the *next* stage too.
 
-**Two engine facts make actor waits unsafe** (bug-1368): `Unregister(STRING_TURNDONE)` exists in exactly
-one place, `Actor::IdleTurn` (`actor.cpp:5032`), which no runner think reaches - so a failed `runto` pins
-the actor in `THINK_RUNNER` and any `waittill turndone` there blocks **forever**, while `waittill
-movedone` is safe because `CheckUnregister` (`actor.cpp:7793`) fires it even on `parm.movefail`.
-**`runto` → `turndone` hangs; `runto` → `movedone` does not.** **And `runto <vector>` only works where the mapper baked
-pathnodes** (bug-2246): a bare vector is a patrol node (`SetPath()`): no nodes, no step,
-`Path not found`. **Pushes need `leash 4096` + `resetleash`**: at the default
+**Actor waits** (bug-1368): `movedone` fires even on `parm.movefail`, but `turndone` only from `Actor::IdleTurn`, which a runner never reaches: **after `runto` wait for `movedone`, never `turndone`.** **`runto <vector>` needs
+baked pathnodes** (bug-2246; a bare vector is a patrol node: no nodes = `Path not found`). **Pushes need `leash 4096` + `resetleash`**: at the default
 512 a fighting actor stops 512u from home (bug-11331). The `IsSubclassOfWaypoint` branch instead does `SetDest` + `ANIM_MODE_DEST` and walks straight at
 the point with no graph at all (`actor.cpp:3998`) - so for coop actors placed anywhere the map's own AI
 does not go, **`spawn info_waypoint`, move it, and `runto` that**. Related: **never invent an
@@ -710,6 +687,7 @@ work**.
 silent (bug-2248); with NEITHER `maps` nor `always` it registers nowhere - never strip
 `always` to hush a warning (bug-2728/3098). Grep **name AND maps**; tokens are PREFIXES (`m4` covers `m4l3`, `m3l1b` not
 `m3l1a`; bug-2394). A `loaded` alias's `maxDist` is a hard START gate; `streamed` ones go 2D (bug-2309).
+**The FIRST ubersound declaration of an alias wins; later ones drop silently.** The engine reads `ubersound/maps/<map>.scr` first (G_/CG_CoopAliasFilter: map pools replace stock); `coop_aliasOverride 0` = off.
 **playsound names are PREFIX pools** (`X1` draws `X10..19`). Voice letter `n` = Manon, MP `z` = SAS; BT nation = speaker id `_AS/_BS/_RS` (bug-3385..3387).
 
 **A `random` alias group registers under its digit-stripped STEM.** `crouch_beach_idle01..05 ...
@@ -733,6 +711,8 @@ a looping alias never fires ANIMDONE so a following `waittill animdone` parks fo
 case: an unmatched key (getter name, `shotgun`, init weapon) drops all case content - the BODY where it is
 built there, else identity gear (radio, helmet). Use `coop_actorArm`; keep identity gear
 outside cases; `audit_actor_surfaces.py` checks both. Dying under `physics_off` skipped KILLED (bug-3324).
+**A MOHAA gun on its tag points +x to the muzzle with +z DOWN.** A converted anim that never keys `tag_weapon_right`
+borrows the grip from whatever stock anim is blending (or identity): upside-down / hanging guns (EA FIDELITY C338).
 
 **A TIKI's `init { server { ... } }` runs even when you `spawn script_model model "<path>"`.**
 `fx_tank_explosion.tik` carries `classname Explosion` / `radiusdamage 120` there: a cosmetic set
@@ -749,6 +729,10 @@ belongs in an animation's `enter` frame commands, as retail exp_flak_near does (
 emitter's offsetalongaxis/randvelaxis IGNORE the carrier's angles (identity tag_axis; `notagaxis` no
 help): use `convfx entityaxis` (bug-11686) - it turns the emit box ONLY; launch, accel and sprites stay world / camera, as EA's tilted fires rise straight up (bug-11703). Counts scale by `cg_effectdetail` (mod 1.0, retail 0.2):
 x5-for-retail = 5x too dense (2477, 2507).
+
+**Scripted motion with `wait 0.05` / `wait 0.1` stutters: our servers run `sv_fps 40`**, so the entity moves every 2nd / 4th frame
+(bug-13221). Step on every frame: `waitthread gags/coop_t1l1_glide.scr::step` in the SAME thread - a second thread beside the loop
+runs before or after it by start order and jumps back and forth (bug-13223).
 
 **`playlocalsound <alias> 1` writes ONE FIELD, not a channel.** The loop branch of
 `Player::PlayLocalSound` sets `edict->s.loopSound` (`player.cpp:18183`), one int, so a second local loop on the same entity **silently overwrites the first**, and
@@ -942,15 +926,17 @@ every `startsolid` candidate discarded all sixteen. Skip the trace while embedde
 
 `PM_StepSlideMove` tests the lift (18u/9u; BYO 38u + capsule) where the player stands, then slides on: a stair under a
 104u header stops a step up; a door header under floor+136 makes a 4u sill a wall (lift every lintel row, bug-11462);
-a step onto a >0.7 slope is undone. Prove it with the engine step code (dbfix `tools/pmsim.py`, doorsweep `engsim.py`).
+a step onto a >0.7 slope is undone. Prove it with `pmsim.py` (dbfix) / `engsim.py` (doorsweep).
 
 ## T26 - BYO placement: collision is not what is drawn
 
-Roof collision and drawn roofs part by up to 40u; cut-out tree/wire cards carry collision (`fl_coll_drawn`). A
-collision-only picker put snipers in tree crowns (bug-11466): use `byoaudit/perchcheck.py` + a still.
+Roof collision and drawn roofs part by up to 40u; cut-out tree/wire cards carry collision (`fl_coll_drawn`). Snipers
+landed in tree crowns (bug-11466): `byoaudit/perchcheck.py` + a still.
 
-**xemu rewrites its toml on exit**; edits near one emptied it 3x (bug-11856): run xemu only via `ref_xemu\xemu_safe_launch.sh`.
+**xemu rewrites its toml on exit** (bug-11856): launch it only via `ref_xemu\xemu_safe_launch.sh`.
 **`aliascache` = a sound index at LOAD**; past MAX_SOUNDS sounds go silent. BYO bridge ~1,600: pools stay `alias` (bug-11927).
+**Server-played weapon sounds (`noammosound` etc.) resolve GLOBAL aliases only**, never a tik client aliascache:
+ship a global ubersound alias + a server `noammosound` line (bug-12567).
 
 ## T24 - A text fix applied per call site never holds: route the channel, then check the sink
 

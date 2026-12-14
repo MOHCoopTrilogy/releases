@@ -17,6 +17,7 @@ What the hooks play (engine names; the disc events by CRC32 against Audio.ubr, n
   - <model>_mount / <model>_overheat  the player mounts the MG42 / it overheats under him
                                       <- WpnMount_PC_MG42 / WpnFire_PC_MG42_Overheat_END
   - <stem>_pc                         the gun the local player mans (cgame Sound)       <- WpnFire_PC_MG42_LP
+  - <stem>_pc_iron                    the same, aimed (coop ADS button held)            <- WpnFire_PC_MG42_IRON
   - tank_snd_tilt / _tilt_stop        the Panzer's gun tilt (VehicleTurretGun::UpdateSound)
                                       <- Veh_Panzer_IV_Gun_Tilt_LP / Veh_Panzer_IV_Gun_Tilt
 and, for every engine (eadiscsfx's own file), the per-round LOOP SLICES of the AI guns (slices()).
@@ -59,9 +60,21 @@ HELMET_MODELS = ("german_infantry",)
 SLICED = {"ea_npcfire_mp40": ("WpnFire_NPC_MP40_LP", "WpnFire_NPC_MP40_END"),
           "ea_npcfire_ppsh": ("WpnFire_NPC_PPSH_LP", "WpnFire_NPC_PPSH_END"),
           "ea_npcfire_mg42": ("WpnFire_NPC_MG42_LP", "WpnFire_NPC_MG42_END")}
+# [eafull 2026-12-05, FIDELITY C301] the per-ROUND single shot of the same guns. DEFAULT.XBE: the per-round fire routine
+# (0x189ca0..0x18a053) builds its sound message with the loop / end / iron flags cleared (0x189d60..0x189d75; iron = the
+# aimed bit 0x2000000, 0x189e44) and sends it to the name builder 0x142e00 on EVERY round, the NPC path through the
+# 20-voice single-shot pool (0x142f07); the _LP bed is started apart, once per trigger pull, by 0x188390 when the weapon
+# definition's SoundLoop (6428f6ed, CRC32-named: 1 on NpcWpn_mp40 / _PPSH / MG42, 0 on the Gewehr and the grenades) is
+# set (0x187d40 / 0x187de9 -> +0x2bc). So the original plays WpnFire_NPC_<gun> (thump + crack + tail, 3 layers) on each
+# round OVER the pitched-up loop bed. One round = one alias here (sync): each slice is mixed with one single-shot take
+# (every take used, pairs cycled). The MG42 has no single event on 1_11 (loop only). EA_NPC_SINGLE=0 = slices only
+SINGLE = {"ea_npcfire_mp40": "WpnFire_NPC_MP40", "ea_npcfire_ppsh": "WpnFire_NPC_PPSH"}
 # the player on the disc MG42: its own loop (cgame <stem>_pc), tail, mount and overheat stop
 PC_MG42 = {"loop": "WpnFire_PC_MG42_LP", "tail": "WpnFire_PC_MG42_END", "mount": "WpnMount_PC_MG42",
-           "overheat": "WpnFire_PC_MG42_Overheat_END"}
+           "overheat": "WpnFire_PC_MG42_Overheat_END",
+           # [left102] the AIMED fire (LT held on the disc): a per-round single shot, 3 layers, no loop / no _END of
+           # its own - the gun-fire name builder's "_IRON" suffix (XBE 0x143111 sprintf "WpnFire_%s_%s" + "_IRON")
+           "iron": "WpnFire_PC_MG42_IRON"}
 MG42_TIKS = ("models/statweapons/ea_%s_mg42.tik", "models/statweapons/ea_%s_mg42_pole.tik")
 GAIN = {}          # {sliced stem: the gain its slices were written at} - the tails keep the disc's relative level
 
@@ -215,6 +228,25 @@ def build_slices(ev, crc, sample, stem, vol, chan, files, lines, level, log=prin
         log("easndhooks: no loop for", stem)
         return False
     sl, per, mind, maxd = r
+    sg = None
+    if stem in SINGLE and os.environ.get("EA_NPC_SINGLE", "1") != "0":
+        sg = _bake(ev, crc, sample, SINGLE[stem], "mix", pitch_abs=True)
+    if sg and sg[0]:
+        import numpy as np
+        singles = sg[0]
+        import math
+        n = max(len(sl), len(singles), min(16, len(sl) * len(singles) // math.gcd(len(sl), len(singles))))
+        mixed = []
+        for k in range(n):
+            a, b = sl[k % len(sl)], singles[k % len(singles)]
+            m = np.zeros(max(len(a), len(b)))
+            m[:len(a)] += a
+            m[:len(b)] += b
+            mixed.append(m)
+        mind, maxd = min(mind, sg[3]), max(maxd, sg[4])
+        log("easndhooks: %s + %s: %d single takes over %d slices -> %d round variants" % (
+            stem, SINGLE[stem], len(singles), len(sl), len(mixed)))
+        sl = mixed
     GAIN[stem] = _emit(files, lines, level, stem, sl, 1.0, 0.0, mind, maxd, chan, vol=vol, tag="norm", log=log)
     log("easndhooks: %s <- %s, %d one-round slices, period %.1f ms, dist %d %d" % (
         stem, SLICED[stem][0], len(sl), (per or 0) * 1000.0, mind, maxd))
@@ -283,6 +315,11 @@ def build_map_file(ev, crc, sample, files, level, stock_parms, log=print):
             done.add("ea_npcfire_mg42_pc")
             log("easndhooks: ea_npcfire_mg42_pc <- %s, %d slices, period %.1f ms" % (PC_MG42["loop"], len(sl),
                                                                                       (per or 0) * 1000.0))
+            # [left102] the aimed shot: cgame plays "<alias>_pc_iron" while the coop ADS button is held on the gun
+            # (same channel, so the tik's stopaliaschannel still cuts it per round; same gain = the disc's level
+            # of loop slice vs aimed shot)
+            pool("ea_npcfire_mg42_pc_iron", [PC_MG42["iron"]], "mix", chan=chan_, gain=GAIN["ea_npcfire_mg42"],
+                 pitch_abs=True, vol=vol_)
         for tpl in MG42_TIKS:
             rel = tpl % level
             if rel not in files:

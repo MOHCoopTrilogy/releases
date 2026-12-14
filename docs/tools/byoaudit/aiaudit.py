@@ -74,7 +74,7 @@ def parse(text):
     return rep
 
 
-def run(mapname, outdir, mode, clients=1, test="1", minutes=12.0, game="fl"):
+def run(mapname, outdir, mode, clients=1, test="1", minutes=12.0, game="fl", pk3=None):
     os.makedirs(outdir, exist_ok=True)
     sets = [("coop_aiaudit", "1"), ("coop_dbno", "0"), ("coop_health", "20000")]
     if mode == "faceoff":
@@ -88,6 +88,9 @@ def run(mapname, outdir, mode, clients=1, test="1", minutes=12.0, game="fl"):
     with byoclient.Server(mapname, sets=sets, port=base) as srv:
         if not srv.wait(r"Spawning Entities Done|AIA_START|FLAI ", 420):
             raise RuntimeError("server never loaded the map")
+        if pk3:          # the scripts under test, or stop here (scriptpin.py)
+            import scriptpin
+            scriptpin.verify(srv, mapname, pk3, scriptpin.mod_dir())
         cl = []
         try:
             for i, nm in enumerate(names):
@@ -103,6 +106,7 @@ def run(mapname, outdir, mode, clients=1, test="1", minutes=12.0, game="fl"):
             end_pat = r"FLFACEOFF spawned" if mode == "faceoff" else r"FLTEST end|FLMISSION complete"
             limit = minutes * 60
             done_at = None
+            uses = 0
             while time.time() - t0 < limit:
                 for c in cl:
                     c.check()
@@ -116,7 +120,13 @@ def run(mapname, outdir, mode, clients=1, test="1", minutes=12.0, game="fl"):
                     done_at = time.time()
                 if done_at and time.time() - done_at > (150 if mode == "faceoff" else 30):
                     break
-                time.sleep(5)
+                for _ in range(10):      # the map's test route asks for the use key (a server cannot press it)
+                    n = srv.text().count("FLROUTE wants use")
+                    if n > uses:
+                        uses = n
+                        for c in cl:
+                            c.c.post_key(byoclient.VK_F10, 500)
+                    time.sleep(0.5)
         finally:
             for c in cl:
                 c.__exit__(None, None, None)

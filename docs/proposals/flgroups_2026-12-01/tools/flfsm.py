@@ -200,6 +200,15 @@ def expr(s, why):
             out.append("self.fm_tgt")                  # [flgroups] his target: 1 when the MOHAA side gives him one
         elif CUR_EXT[0] and t in ("GUNPT", "GUNOBJ", "TGTANG"):
             out.append({"GUNPT": "self.fm_gunpt", "GUNOBJ": "self.fm_gun", "TGTANG": "self.fm_tgtang"}[t])
+        elif t == "m29.f9":
+            # [flrest102] the roamer's mode byte (b1 329 / 438 / 504 / 624: 0 = he holds his aim, no roll): taken as
+            # set for every soldier, as nativeai101's dive (FL FIDELITY AN51) [PROV]
+            out.append("1")
+            why_note.append("m29.f9 (roamer mode) taken as 1")
+        elif t == "TGTB":
+            out.append("self.fm_tgtb")                 # [flrest102] GETOBJINFO(17, target): his bearing, radians
+        elif re.match(r"LCLR\d$", t):
+            out.append("local.clr%s" % t[4:])          # [flrest102] an AICOLLISIONTEST result computed before the if
         elif re.match(r"m29\.f(16|29)$", t):
             out.append("0")                            # [flbulk] his target object / its state: taken as none (listed)
             why_note.append("m29.f%s (target) taken as 0" % t[5:])
@@ -406,6 +415,7 @@ def family(level, cls, root):
     out.append("\t\tself.fm_k = NIL")
     out.append("\t\tend")
     out.append("\t}")
+    out.append("\tlocal.l0 = 0")       # [flrest102] a block's locals start at 0 (the lister drops the 0 it pushes)
     out.append("\tlocal.ns = NIL")
     out.append("\tlocal.s = self.fm_s")
     out.append("\tlocal.ev = self.fm_e")
@@ -493,6 +503,8 @@ def family(level, cls, root):
                         out.insert(lastl1, "\tlocal.l1 = int ((self.fm_tgtang * 180) / 3.14159)")
                         lastl1 = None
                         continue
+                if t == "GETOBJINFO(17, m29.f16, 0)":
+                    t = "TGTB"      # [flrest102] the signed angle from his facing to his target (radians)
                 if t.startswith("GETOBJINFO(27,"):
                     why_note.append("GETOBJINFO(27) (a test on his target, not decoded) taken as 0")
                     t = "0"
@@ -625,12 +637,28 @@ def op(t, P, A, why, notes):
             return ["self.fm_grav = 0"]
         if t == "m29.f0 = 0":
             return ["self.fm_dead = 1"]
+    # [flrest102 2026-12-05] the b0 45 stance machines (b1 324 / 433 / 499 / 619; FL FIDELITY AN57): L0307 sets his
+    # range bands m21..m25 and bi_06 registers event 75 when his target leaves [m21 - 1, m24 + 1] m (75 -> b0 122:
+    # b0 picks again) - the MOHAA attack think does that picking; SETOBJINFO(4, 0, m29.f31) writes his record
+    if t == "call L0307()" or t.startswith("bi_06(") or t.startswith("SETOBJINFO("):
+        notes.append("%s dropped (b0's range re-pick / record write)" % re.sub(r"\(.*", "", t))
+        return []
     m = re.match(r"if \((.*)\) goto (L[0-9a-f]+)$", t)
     if m:
-        e = expr(m.group(1), why)
+        cond, pre = m.group(1), []
+        # [flrest102] L03b3(dir, mult, n) = AICOLLISIONTEST(dir, mult * n) == -1 (FL FIDELITY AN50): 1 = the move is
+        # clear. anim/fl_walk.scr::mvclear runs the disc's three traces; computed before the test (no waitthread in
+        # an expression)
+        for k_, mm in enumerate(list(re.finditer(r"call L03b3\(([^,()]+), ([^,()]+), ([^,()]+)\)", cond))):
+            a_, b_, c_ = (expr(x_, why) for x_ in mm.groups())
+            if None in (a_, b_, c_):
+                return None
+            pre.append("local.clr%d = waitthread anim/fl_walk.scr::mvclear %s (%s * %s)" % (k_, a_, b_, c_))
+            cond = cond.replace(mm.group(0), "LCLR%d" % k_, 1)
+        e = expr(cond, why)
         if e is None:
             return None
-        return ["if (%s)" % e, "{", "\tgoto %s%s_%s" % (P, A, m.group(2)), "}"]
+        return pre + ["if (%s)" % e, "{", "\tgoto %s%s_%s" % (P, A, m.group(2)), "}"]
     m = re.match(r"goto (L[0-9a-f]+)$", t)
     if m:
         return ["goto %s%s_%s" % (P, A, m.group(1))]
@@ -710,7 +738,10 @@ HOOKED = {("SoldierB_Roamer", 1), ("SoldierB_Roamer", 16), ("SoldierC_Roamer", 1
           ("SoldierA_Balcony", 906),
           # [flanim100 2026-12-04] b0 44 'stand up first' (b1 72: anim/fl_walk.scr::standfirst, from idle.scr's crouch /
           # prone branches) and b0 57 'leave the cover pose' (b1 75: anim/fl_walk.scr::leavelow); FL FIDELITY AN46
-          ("SoldierA_Roamer", 72), ("SoldierA_Roamer", 75)}
+          ("SoldierA_Roamer", 72), ("SoldierA_Roamer", 75),
+          # [flrest102 2026-12-05] b0 45 (attacking with no cover point, no shot yet) -> b1 324 long gun / 433 magazine
+          # gun / 499 Panzerschreck / 619 pistol (anim/fl_stance.scr::round from anim/aim.scr; FL FIDELITY AN57)
+          ("SoldierA_Roamer", 324), ("SoldierA_Roamer", 433), ("SoldierA_Roamer", 499), ("SoldierA_Roamer", 619)}
 
 
 HELP = r"""
@@ -840,7 +871,7 @@ def main():
                 fams[k] = f
     # SoldierA_Roamer's own families played by the MOHAA side (the same code on both levels): 909 = the hit after-effect
     # (anim/fl_walk.scr::aftereffect after a disc hit reaction whose variant carries one)
-    for r in (909, 72, 75):     # [flanim100] + 72 / 75 (FL FIDELITY AN46)
+    for r in (909, 72, 75, 324, 433, 499, 619):     # [flanim100] + 72 / 75 (AN46); [flrest102] + b0 45's (AN57)
         f = family("1_1", "SoldierA_Roamer", r)
         f.update(levels=["1_1", "1_3"], cls="SoldierA_Roamer", root=r)
         fams[f["key"]] = f

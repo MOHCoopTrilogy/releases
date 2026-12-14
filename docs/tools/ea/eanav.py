@@ -28,6 +28,13 @@ import zlib
 
 NAV_TYPE = 0x99503409
 RIG_TYPE = 0xa760df16
+# [eafull 2026-12-05, EA FIDELITY C306] the rig tag list -> the cover tactic's option bits, in the order the original's
+# rig loader sets them (DEFAULT.XBE ~0x21410: runtime field +0x11a4, 0x400 << k). Tag names by CRC32: High / Middle /
+# Low x Left / Center / Right, then the rig's open sides Left / Right / Back
+CV_TAGBITS = {zlib.crc32(n.encode()) & 0xffffffff: 0x400 << k for k, n in enumerate((
+    "HighLeft", "MiddleLeft", "LowLeft", "HighCenter", "MiddleCenter", "LowCenter", "HighRight", "MiddleRight", "LowRight",
+    "Left", "Right", "Back"))}
+COVER_BITS = {}     # (x, y) of a cover node (map units, as written) -> (option bits, the rig's yaw deg = its +X axis)
 _C = {zlib.crc32(s.encode()) & 0xffffffff: s for s in ("Left", "Right", "Back", "")}
 
 
@@ -91,9 +98,14 @@ def cover(stream):
         if 0x6dfd3ee1 in f and len(f[0x6dfd3ee1][1]) >= 8:
             side = _C.get(struct.unpack("<2I", f[0x6dfd3ee1][1][:8])[1])
         tl = f.get(0x2d3c0eb7, (0, b""))[1]
-        tags = [_C.get(w, "%08x" % w) for w in struct.unpack("<%dI" % (len(tl) // 4), tl)]
+        _w = struct.unpack("<%dI" % (len(tl) // 4), tl)
+        tags = [_C.get(w, "%08x" % w) for w in _w]
+        bits = 0
+        for w in _w:
+            bits |= CV_TAGBITS.get(w, 0)
         c09 = struct.unpack("<I", f[0xc09fb315][1][:4])[0] if 0xc09fb315 in f else None
-        out.append({"id": cid, "pos": pos, "yaw": yaw, "side": side, "tags": [t for t in tags if t], "c09": c09})
+        out.append({"id": cid, "pos": pos, "yaw": yaw, "side": side, "tags": [t for t in tags if t], "c09": c09,
+                    "bits": bits})
     return out
 
 
@@ -281,6 +293,7 @@ def build(stream, X, grid, level_spec=None):
     st.update({"nodes": len(nodes), "nofit_dropped": nofit, "nudged": moved})
     # cover
     cov, ck = [], {"crate": 0, "corner_left": 0, "corner_right": 0, "cover": 0, "nofit": 0}
+    COVER_BITS.clear()
     for c in cover(stream):
         p = X(c["pos"])
         F = c["yaw"] + 90.0
@@ -319,6 +332,7 @@ def build(stream, X, grid, level_spec=None):
             continue
         ck[kind] += 1
         cov.append((spot[0], spot[1], spot[2], flags, yaw % 360))
+        COVER_BITS[(int(spot[0]), int(spot[1]))] = (c["bits"], c["yaw"] % 360)
     st["cover"] = ck
     return nodes, cov, st
 

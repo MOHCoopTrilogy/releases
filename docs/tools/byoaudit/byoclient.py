@@ -59,10 +59,12 @@ class Client:
         for fn in os.listdir(self.maintt):
             if fn.lower().endswith(".pid") or fn == "qconsole.log":
                 os.remove(os.path.join(self.maintt, fn))
+        # bug-12190: since bug-11702 a client binds an ephemeral port unless it hosts a multiplayer map; the draw
+        # client runs a single-player listen map, so without net_clientEphemeral 0 nothing listens on net_port for rcon
         base = [("com_target_game", "2"), ("fs_basepath", GOG), ("fs_homepath", self.home),
                 ("cl_renderer", self.renderer), ("r_mode", "-1"), ("r_customwidth", str(self.w)),
                 ("r_customheight", str(self.h)), ("r_fullscreen", "0"), ("developer", "1"), ("logfile", "2"),
-                ("net_port", str(self.port)), ("net_ip", "127.0.0.1"), ("in_gamepad", "0"), ("in_joystick", "0"),
+                ("net_port", str(self.port)), ("net_clientEphemeral", "0"), ("net_ip", "127.0.0.1"), ("in_gamepad", "0"), ("in_joystick", "0"),
                 ("in_mouse", "0"), ("in_nograb", "1"), ("s_volume", "0"), ("name", self.name),
                 ("cheats", "1"), ("thereisnomonkey", "1")] + self.sets
         args = [os.path.join(self.folder, "openmohaa.exe")]
@@ -77,7 +79,7 @@ class Client:
             args += ["+set", "g_gametype", "0", "+exec", "byoaudit_on.cfg", "+map", self.map]
         d = hw.test_display()
         args, late = hw.apply_policy(args, width=self.w, height=self.h, display=d)
-        on = QUIET + ([JOIN_BIND] if self.connect else []) + ["set rconPassword %s" % self.pw, "set sv_maxbots 0", "set sv_numbots 0", "set coop_dev 1",
+        on = QUIET + ([JOIN_BIND, USE_BIND] if self.connect else []) + ["set rconPassword %s" % self.pw, "set sv_maxbots 0", "set sv_numbots 0", "set coop_dev 1",
                       "set g_teamswitchdelay 0"] + self.cfg + late
         open(os.path.join(self.maintt, "byoaudit_on.cfg"), "w", newline="\n").write("\n".join(on) + "\n")
         self.c = hw.launch_background(args[0], args[1:], self.folder, policy=False, display=d, below_normal=True,
@@ -243,6 +245,8 @@ class Server:
             s.close()
 
 
+VK_F10 = 0x79
+USE_BIND = 'bind F10 "+use"'      # a test route's use press: a joined client has no rcon, the key is the way in
 JOIN_BIND = ('bind F9 "popmenu 0; wait 10; primarydmweapon rifle; wait 5; join_team allies; wait 30; popmenu 0; '
              'wait 30; popmenu 0"')
 VK_F9 = 0x78
@@ -253,8 +257,18 @@ def join_client(srv, c, name, timeout=300):
     t = time.time()
     while time.time() - t < timeout:
         s = srv.text()
-        if re.search(re.escape(name) + r" has joined the (Allies|American)", s, re.I):
-            return True
+        if re.search(re.escape(name) + r"(?: ,\S+)? has joined the (Allies|American)", s, re.I):
+            # joined is not spawned: on a fresh server the rifle is still banned at the first F9, so the first client
+            # joined the team without a weapon and stayed a spectator (2026-12-13: one of the two walkers, all walk
+            # long). The mod prints PLAYER HIT BACKUP SPAWN every frame for such a player; F9 again picks the weapon
+            for _ in range(12):
+                n = srv.text().count("PLAYER HIT BACKUP SPAWN")
+                time.sleep(2)
+                if srv.text().count("PLAYER HIT BACKUP SPAWN") == n:
+                    return True
+                c.c.post_key(VK_F9)
+                time.sleep(2)
+            raise RuntimeError("join_client: %s joined the team but never spawned" % name)
         if ("CS_ACTIVE for " + name) in s or "entered the battle" in s:
             c.c.post_key(VK_F9)
         c.check()

@@ -342,6 +342,64 @@ def stage_sounds(disc, lv=LEVEL):
     return out
 
 
+# [flsnd 2026-12-05] the full-rate takes: 7_1 (the level the guns pak reads, which has every gun) keeps some handling
+# clips at 22050 Hz, while the level whose player carries the gun keeps the same recording at 44100 Hz (Sealed Orders'
+# Colt reload: 11GunBnk module 6 set 0x86a entries 34..36 = streams 34..36, 7_1 the same set entries at half the rate;
+# normalised correlation 0.85..0.94 after resampling, the same take). Each 7_1 stream of these guns' refs is replaced by
+# the stream at the SAME module-6 set position of HIQ_LEVELS[key], when that level has it at a higher sample rate.
+HIQ_LEVELS = {"fl_colt": "1_1", "fl_mp40": "1_3"}    # 1_3: the MP40 out / in / bolt (0x86a 7..9) at 44100 Hz
+
+
+def _set_pos(abk, module=6):
+    """-> {bnk slot: (set id, index)} for every 04.0b set of the module"""
+    import flaudio
+    g = flaudio.aems_graph(abk, module)
+    out = {}
+    for nd in g.values():
+        if nd["type"] == (4, 11):
+            for i, sl in enumerate(flaudio.aems_set_slots(abk, nd)):
+                out.setdefault(sl, (nd["id"], i))
+    return out
+
+
+def hiq_refs(disc, sounds, vgm=None, src=LEVEL):
+    """{key: {alias: ref or [ref]}} -> the same with HIQ_LEVELS' refs moved onto the higher-rate level's streams"""
+    import flcore
+    import flaudio
+    import struct as _st
+    banks = {}
+
+    def bank(lv):
+        if lv not in banks:
+            abk = disc.read(flcore.level_dir(lv) + lv.replace("_", "") + "GunBnk.abk")
+            live = flaudio.bnk_live_streams(abk)
+            pos = _set_pos(abk)
+            banks[lv] = ({s: pos.get(sl) for sl, s in live.items()}, {pos.get(sl): s for sl, s in live.items()},
+                         flaudio.bnk_stream_rates(abk) if hasattr(flaudio, "bnk_stream_rates") else {})
+        return banks[lv]
+
+    def move(ref, lv):
+        if not isinstance(ref, str) or not ref.startswith(src + "|"):
+            return ref
+        s_pos, _p, s_rate = bank(src)
+        _s, d_by_pos, d_rate = bank(lv)
+        parts = []
+        for tok in ref.split("|")[1].split("+"):
+            s, ms = (int(x) for x in tok.split("@"))
+            d = d_by_pos.get(s_pos.get(s))
+            if d is None or (s_rate and d_rate and d_rate.get(d, 0) <= s_rate.get(s, 0)):
+                return ref
+            parts.append("%d@%d" % (d, ms))
+        return "%s|%s" % (lv, "+".join(parts))
+    for key, lv in HIQ_LEVELS.items():
+        for alias, ref in list(sounds.get(key, {}).items()):
+            new = [move(r, lv) for r in ref] if isinstance(ref, list) else move(ref, lv)
+            sounds[key][alias] = new
+            if isinstance(ref, str) and new != ref and ref in REF_LABELS:
+                REF_LABELS[new] = REF_LABELS[ref]
+    return sounds
+
+
 def retime_stages(sounds, vfs, report=None):
     """[rlsync] {key: {alias: ref}} -> the same with every labelled whole-reload ref moved onto the base reload anim's
     frames (flgunrl), measured from the body this install has. A ref that cannot be anchored stays as it was."""
@@ -453,6 +511,7 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
         # [snd round 3] the disc's own handling sounds (reload stages, bolt, pump, ping) over the stock slots
         try:
             st = stage_sounds(disc)
+            st = hiq_refs(disc, st)          # [flsnd] the full-rate takes where a level keeps them
             try:                        # [rlsync] the reload stages onto the base anim's frames
                 st = retime_stages(st, flgunvfs, report)
             except Exception as e:      # never fails the conversion: the disc timing stays

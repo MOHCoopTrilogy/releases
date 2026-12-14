@@ -1,0 +1,104 @@
+TIKI
+// HZM coop [sh_drop breakup r5/r6 2026-12-10] the fireball of the hit in the cabin: flames (campFire_01) rolling up the
+// aisle toward the eye, two stock fireball_pj puffs, dark smoke following, metal flung. No white flash, and only two
+// fireball_pj: that shader is alphaadd with no rgbGen (colour does nothing), so its white-hot first frames stacked
+// into a white disc in the hole (b23-b27).
+// One shot on "start". World scale: spawned only by gags/coop_t1l1_breakup.scr. Visual only.
+setup
+{
+	scale 1.0
+	path models/fx/dummy
+	skelmodel dummy3.skd
+}
+
+init
+{
+	server
+	{
+		classname effectentity
+		notsolid
+		rendereffects +dontdraw
+	}
+	client
+	{
+		cache fireball_pj.spr
+		cache campFire_01.spr
+		cache vsssource2.spr
+		cache models/fx/metal_section.tik
+	}
+}
+
+animations
+{
+	idle dummy3.skc
+	start dummy3.skc
+	{
+		client
+		{
+			enter originspawn
+			(
+				spawnrate 1
+				model campFire_01.spr
+				count 10
+				color 1 0.58 0.26
+				alpha 0.9
+				offset crandom 34 crandom 24 crandom 28
+				scalemin 0.6
+				scalemax 1.1
+				life 1.0
+				scalerate 0.9
+				randvel crandom 70 range -160 -180 crandom 55
+				friction 1.2
+				randomroll
+				fade
+			)
+			enter originspawn
+			(
+				spawnrate 1
+				model fireball_pj.spr
+				count 2
+				color 0.8 0.5 0.25
+				alpha 0.45
+				offset crandom 30 crandom 30 crandom 30
+				scalemin 0.6
+				scalemax 1.1
+				life 0.8
+				scalerate 1.1
+				randvel crandom 140 crandom 120 crandom 110
+				randomroll
+				fade
+			)
+			enter originspawn
+			(
+				spawnrate 1
+				model vsssource2.spr
+				count 5
+				color 0.14 0.11 0.09
+				alpha 0.6
+				scalemin 1.2
+				scalemax 2.2
+				life 1.3
+				scalerate 1.2
+				randvel crandom 60 range -40 -120 crandom 40
+				friction 1.5
+				fadein 0.25
+				fade
+				randomroll
+			)
+			enter originspawn
+			(
+				spawnrate 1
+				model models/fx/metal_section.tik
+				count 5
+				color 1 1 1
+				scalemin 0.12
+				scalemax 0.3
+				life 0.9
+				randvel crandom 220 range -150 -270 crandom 160
+				accel 0 0 -300
+				avelocity crandom 500 crandom 500 crandom 400
+				fade
+			)
+		}
+	}
+}

@@ -211,6 +211,36 @@ class MapGeo:
         n = self.files.get(name.lower())
         return self._z.read(n) if n else None
 
+    def _model_poses(self, ents):
+        """[ea-scenes 2026-12-13] surface -> [(rows or None, origin)]: an inline model with an "origin" is drawn there (its
+        triangles are stored around it), and a piece the map script drops (EA level.ea_pr_fall / _fallang: the 1_11 house
+        corner) is drawn twice, where it stands and where it lies: the disc's rubble collision under it is seen then"""
+        import math
+        import re
+        scr = (self.read(f"maps/{self.mapname}_data.scr") or b"").decode("latin-1")
+
+        def tab(k, pat):
+            return dict(re.findall(r"level\.%s\[(\d+)\] = %s" % (k, pat), scr))
+        name, off, ang = tab("ea_pr_name", r'"([^"]*)"'), tab("ea_pr_fall", r"\(([^)]*)\)"), tab("ea_pr_fallang", r"\(([^)]*)\)")
+        rest = {"ea_sob_" + name[i]: (off[i], ang[i]) for i in off if i in name and i in ang}
+        out = {}
+        for e in ents:
+            m = str(e.get("model", ""))
+            if not m.startswith("*") or not e.get("origin"):
+                continue
+            o = np.array([float(v) for v in e["origin"].split()])
+            ps = [(None, o)]
+            if e.get("targetname") in rest:
+                d, a = ([float(v) for v in s.split()] for s in rest[e["targetname"]])
+                (sp, cp), (sy, cy), (sr, cr) = ((math.sin(math.radians(v)), math.cos(math.radians(v))) for v in a)
+                R = np.array([[cp * cy, cp * sy, -sp], [sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, sr * cp],
+                              [cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp]])
+                ps.append((R, o + d))
+            _b = self.models[int(m[1:])]
+            for s in range(_b[6], _b[6] + _b[7]):
+                out[s] = ps
+        return out
+
     def _parse(self, data):
         ident, ver, _ck = struct.unpack_from("<4sii", data, 0)
         lumps = [struct.unpack_from("<ii", data, 12 + 8 * i) for i in range(28)]
@@ -276,6 +306,7 @@ class MapGeo:
         for i in range(nv):
             xyz[i] = struct.unpack_from("<3f", dv, i * vstride)
         tris, tsh = [], []
+        poses = self._model_poses(_ents)
         ssz = struct.calcsize("<12i3f9f2if")
         for i in range(0, len(srf), ssz):
             if i // ssz in _hs:
@@ -287,8 +318,9 @@ class MapGeo:
                 continue
             idx = di[fi:fi + ni] + fv
             t = xyz[idx].reshape(-1, 3, 3)
-            tris.append(t)
-            tsh += [shader] * len(t)
+            for R, o in poses.get(i // ssz, ((None, None),)):
+                tris.append(t if o is None else (t if R is None else t @ R) + o)
+                tsh += [shader] * len(t)
         self.rtri = np.concatenate(tris) if tris else np.zeros((0, 3, 3))
         self.rshader = np.array(tsh, np.int64)
         allp = self.rtri.reshape(-1, 3)

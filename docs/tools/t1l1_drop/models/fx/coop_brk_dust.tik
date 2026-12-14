@@ -1,0 +1,50 @@
+TIKI
+// HZM coop [sh_drop breakup r6 2026-12-10] the decompression: dust and grit streaming aft past the eye into the torn tail
+// (+y world = aft in the breakup cabin). World scale: spawned only by gags/coop_t1l1_breakup.scr::decomp. Visual only.
+setup
+{
+	scale 1.0
+	path models/fx/dummy
+	skelmodel dummy3.skd
+}
+
+init
+{
+	server
+	{
+		classname effectentity
+		notsolid
+		rendereffects +dontdraw
+	}
+	client
+	{
+		cache vsssource2.spr
+		originemitter brkdust
+		(
+			spawnrate 36
+			model vsssource2.spr
+			color 0.42 0.39 0.35
+			alpha 0.28
+			scalemin 0.12
+			scalemax 0.32
+			life 0.55
+			offset crandom 55 range 10 60 crandom 40
+			randvel crandom 40 range 550 450 crandom 40
+			scalerate 0.8
+			randomroll
+			fade
+		)
+	}
+}
+
+animations
+{
+	idle dummy3.skc
+	start dummy3.skc
+	{
+		client
+		{
+			enter emitteron brkdust
+		}
+	}
+}

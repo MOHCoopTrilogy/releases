@@ -1,0 +1,33 @@
+XBE: {'text': 0, 'crc': 0, 'id': 0}
+DATA/1/1_1/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:41f95d47': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_11/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:c6524629': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_15/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:06eb2cbf': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_2/LEVEL_A.STR text {'4c8fa6d7:fc333189': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_21/LEVEL_A.STR text {'4c8fa6d7:ba3363f2': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_22/LEVEL_A.STR text {'4c8fa6d7:07f90f3c': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_24/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:a71cd0e1': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_4/LEVEL_A.STR text {'4c8fa6d7:5cd6ee54': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_5/LEVEL_A.STR text {'4c8fa6d7:814037d1': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_8/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:c66c57af': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_9/LEVEL_A.STR text {'4c8fa6d7:1bfa8e2a': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/1/1_99/LEVEL_A.STR text {'4c8fa6d7:af088b72': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_51/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:1cb0a0a2': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_52/LEVEL_A.STR text {'4c8fa6d7:a17acc6c': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_53/LEVEL_A.STR text {'4c8fa6d7:7cec15e9': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_54/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:019f13b1': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_55/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:dc09ca34': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_56/LEVEL_A.STR text {'4c8fa6d7:61c3a6fa': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_57/LEVEL_A.STR text {'4c8fa6d7:bc557f7f': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_58/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:9b25aa4a': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_59/LEVEL_A.STR text {'4c8fa6d7:46b373cf': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_60/LEVEL_A.STR text {'4c8fa6d7:bd475cfc': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_61/LEVEL_A.STR text {'4c8fa6d7:60d18579': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_62/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:dd1be9b7': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_63/LEVEL_A.STR text {'4c8fa6d7:008d3032': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_64/LEVEL_A.STR text {'42161ecc:abb94290': 2, '4c8fa6d7:7dfe366a': 7} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+DATA/2/2_66/LEVEL_A.STR text {'4c8fa6d7:1da28321': 7, '42161ecc:abb94290': 2} | crc {'StaticObjectType:b095be01': 1} | id {'StaticObjectType:b095be01': 1}
+TOTAL by owner type:
+  crc   StaticObjectType                     27
+  id    StaticObjectType                     27
+  text  42161ecc                             54
+  text  4c8fa6d7                             189

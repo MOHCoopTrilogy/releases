@@ -1,0 +1,151 @@
+--- ea_audit_before_eafull.py	2026-12-05 21:59:33.704932600 -0600
++++ ea_audit.py	2026-12-05 22:28:24.400530600 -0600
+@@ -1018,7 +1018,141 @@
+             % (c, len(_NS_LVL)))
+ 
+ 
++# [eafull 2026-12-05] a 1_11 bank sample whose decoded PCM is identical (sha1 over the vgmstream frames) to a sample of
++# ANOTHER level that the guns pak plays (eaguns layer tables: a gun built from its best copy on that level, e.g. the player
++# MP40 from 1_1): the same sound reaches the game through that take. Computed here from the disc, cached by bank sha1.
++def _gun_refs_other(o, out):
++    if isinstance(o, tuple) and len(o) == 2 and isinstance(o[0], str) and isinstance(o[1], list):
++        for pull in o[1]:
++            for it in (pull if isinstance(pull, list) else []):
++                if isinstance(it, tuple) and it and isinstance(it[0], int) and o[0] != LV:
++                    out.add((o[0], it[0] + 1))
++    elif isinstance(o, dict):
++        for v in o.values():
++            _gun_refs_other(v, out)
++    elif isinstance(o, (list, tuple)):
++        for v in o:
++            _gun_refs_other(v, out)
++
++
++_DUP_REFS = set()
++for _v in list(vars(eaguns).values()):
++    if isinstance(_v, dict):
++        _gun_refs_other(_v, _DUP_REFS)
++_DUP_TMP = tempfile.mkdtemp(prefix="eadup_")
++_DUP_BANK = {}
++
++
++def _pcm_sha(level, sub):
++    path = "DATA/1/%s/SOUND/SCR.ABK" % level
++    if path not in D.index:
++        return None
++    raw = D.read(path)
++    key = "pcm|%s|%s|%d" % (path, hashlib.sha1(raw).hexdigest()[:16], sub)
++    if key in CACHE:
++        return CACHE[key]
++    if level not in _DUP_BANK:
++        _DUP_BANK[level] = os.path.join(_DUP_TMP, "scr_%s.abk" % level)
++        open(_DUP_BANK[level], "wb").write(raw)
++    o = os.path.join(_DUP_TMP, "%s_%d.wav" % (level, sub))
++    subprocess.run([VGM, "-s", str(sub), "-o", o, _DUP_BANK[level]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++    h = None
++    if os.path.exists(o):
++        import wave
++        w = wave.open(o)
++        h = hashlib.sha1(w.readframes(w.getnframes())).hexdigest()
++        w.close()
++    CACHE[key] = h
++    return h
++
++
++_DUP_IDX = None
++
++
++def _dup_sample(r):
++    global _DUP_IDX
++    if r["type"] != "bank.sample" or r["cls"] != "D" or not r["uid"].startswith("SCR.ABK:"):
++        return None
++    if _DUP_IDX is None:
++        _DUP_IDX = {}
++        for l_, s_ in sorted(_DUP_REFS):
++            h_ = _pcm_sha(l_, s_)
++            if h_:
++                _DUP_IDX.setdefault(h_, "%s SCR.ABK:%d" % (l_, s_))
++    h = _pcm_sha(LV, int(r["uid"].split(":")[1]))
++    if h and h in _DUP_IDX:
++        return ("decoded PCM identical (sha1 %s) to %s, which the guns pak plays (eaguns layer tables: the gun is built "
++                "from that level's copy): the same take reaches the game" % (h[:12], _DUP_IDX[h]))
++    return None
++
++
++# [eafull 2026-12-05, user-approved 2026-12-05 'Yes covered', EA FIDELITY C302] a one- to three-frame POSE clip (<= 0.1 s:
++# the graph's rig entry / exit holds, ICS enter poses, fire-start holds) whose pose is the first or last frame of a clip
++# the converter DOES write, from the same graph: the max joint rotation difference (all joints but the root, quaternion
++# angle) under POSE_TOL degrees. That pose is on screen as that frame. EA_DUP_POSE=0 = rule off.
++POSE_TOL = 1.0
++_PD = None
++
++
++def _dup_pose(r):
++    global _PD
++    if r["type"] != "anim.clip" or r["cls"] != "D" or os.environ.get("EA_DUP_POSE", "1") == "0":
++        return None
++    import math
++    import eaanim
++    import eagraph
++    if _PD is None:
++        B_ = eaanim.Bank(d)
++        gof = {}
++        for gid_, g_ in eagraph.graphs(d).items():
++            for st_ in g_.states:
++                if st_["tree"]:
++                    for c_ in eagraph.clips_of(g_.node(st_["tree"])):
++                        gof.setdefault(c_, gid_)
++        conv = {int(x["uid"], 16) for x in rows if x["type"] == "anim.clip" and x["cls"] == "C"}
++        roots = {eaanim.eahash(n) for n in ("character_root", "JO_root", "root", "JO_character_root")}
++        ends = {}
++
++        def pz(h, t):
++            c_ = B_.clip(h)
++            return B_.sample(c_, min(max(0.0, t), c_["duration"])), c_["duration"]
++
++        def ang(a, b):
++            dot = abs(sum(x * y for x, y in zip(a, b)))
++            n_ = math.sqrt(sum(x * x for x in a) * sum(y * y for y in b)) or 1.0
++            return math.degrees(2 * math.acos(min(1.0, dot / n_)))
++        _PD = (B_, gof, conv, roots, ends, pz, ang)
++    B_, gof, conv, roots, ends, pz, ang = _PD
++    h = int(r["uid"], 16)
++    if h not in gof:
++        return None
++    p0, dur = pz(h, 0.0)
++    if dur > 0.1:
++        return None
++    best = (999.0, None)
++    for v in conv:
++        if gof.get(v) != gof[h]:
++            continue
++        if v not in ends:
++            a_, dv = pz(v, 0.0)
++            ends[v] = (a_, pz(v, dv)[0])
++        for which, q in zip(("first", "last"), ends[v]):
++            js = [j for j in p0 if j in q and j not in roots]
++            if len(js) < 10:
++                continue
++            m_ = max(ang(p0[j][0], q[j][0]) for j in js)
++            if m_ < best[0]:
++                best = (m_, "%08x %s" % (v, which))
++    if best[0] <= POSE_TOL:
++        return ("%.2f s pose clip: its pose is the %s frame of the converted clip %s of the same graph %08x (max joint "
++                "rotation difference %.2f deg over every joint but the root, tolerance %.1f): that pose is on screen as "
++                "that frame" % (dur, best[1].split()[1], best[1].split()[0], gof[h], best[0], POSE_TOL))
++    return None
++
++
+ NEVERCLEAN = common.reclass(rows, [
++    ("duplicate_pose", _dup_pose),
++    ("duplicate_take", _dup_sample),
+     ("never_sent_line", _never_sent_line),
+     ("duplicate_take", lambda r: r["note"] if r["type"] == "ast.stream" and r["cls"] == "NA" and
+      r["evidence"] == "byte-identical copy" else None),
+@@ -1040,5 +1174,6 @@
+     tot[r["file"]] += int(r["bytes"])
+ for fpath in FILES + SHARED:
+     assert tot[fpath] == D.index[fpath][0], (fpath, tot[fpath], D.index[fpath][0])
++json.dump(CACHE, open(CACHE_P, "w"))
+ common.write_tsv(os.path.join(HERE, "units_ea_1_11.tsv"), rows)
+ print(len(rows), "rows;", sum(tot.values()), "bytes")

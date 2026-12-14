@@ -1729,6 +1729,11 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             nl_ = lists.get(cls, 0) + 1
             lists[cls] = nl_
             lines.append(f'\tlevel.fl_list["{cls}"][{nl_}] = {o}')
+            if cls == "ThrobbingBox":
+                # [fl-scenes 2026-12-12] the marker's own place and turn (the list entry above is on the floor)
+                q_ = X(e["pos"])
+                lines.append(f'\tlevel.fl_throb[{nl_}] = ( {q_[0]:.1f} {q_[1]:.1f} {q_[2]:.1f} )')
+                lines.append(f'\tlevel.fl_throb_yaw[{nl_}] = {yaw_:.1f}')
         elif cls == "MMGPoint":
             # [flfix2 bug-11024] Frontline's machine gun waypoint: where a soldier stands to man a MountedMachineGun
             # (every soldier class carries Logic:RunToMountedMachineGun, which needs one). 1_1 has three, at guns
@@ -1759,9 +1764,8 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             elif cls == "Player":
                 nplayer_ = 1
                 yaw = math.degrees(math.atan2(-p[1], -p[0])) % 360     # face the level centre
-                # [nij31 9j] fl_levels "start_facing": "record" = the Player record's own quaternion (words 7-10, the
-                # same reading as every placed record). 3_1: record 255 vs centre 64; the disc's first frame (xemu
-                # runs/xb x_v0) faces 255. Gated per level: 1_1 / 1_3 keep the centre guess until decided
+                # [nij31 9j, ported to fl-beats] fl_levels "start_facing": "record" = the Player record's own quaternion
+                # (words 7-10, the same reading as every placed record) instead of the level-centre guess
                 if spec(level).get("start_facing") == "record":
                     yaw = flscene.yaw(e, X.m < 0)
                 lines.append(f'\tlevel.fl_start = {o}')
@@ -1773,9 +1777,12 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
                     lines.append(f'\tlevel.fl_coop_spawn_yaw[{k_}] = {cs_[3]}')
     # [decodeaudit 2026-11-22, gap 21] every trigger record's own volume (flscene.volume = the native test 0x32d90):
     # shape 0 sphere / 1 upright cylinder (radius, z band) / 2 turned box (half extents along two axes, z band)
+    # [fl-scenes 2026-12-12] fl_levels "object_volumes": placed objects whose own slots act when a player enters THEIR volume
+    # (1_1 rec 387, the field phone: slot 0 sends 71 to itself -> PLAYSOUND 40), with the record's place (level.fl_vol_org)
     nv_ = 0
+    objv_ = set(spec(level).get("object_volumes") or ())
     for e in L.entities():
-        if flscene.kind(e) != 1:
+        if flscene.kind(e) != 1 and e["i"] not in objv_:
             continue
         v_ = flscene.volume(e)
         if not v_:
@@ -1783,12 +1790,16 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         nv_ += 1
         ri_ = e["i"]
         lines.append(f'\tlevel.fl_vol_shape[{ri_}] = {v_["shape"]}')
+        if ri_ in objv_:
+            q_ = X(e["pos"])
+            lines.append(f'\tlevel.fl_vol_org[{ri_}] = ( {q_[0]:.0f} {q_[1]:.0f} {q_[2]:.0f} )')
         lines.append(f'\tlevel.fl_vol_r[{ri_}] = {v_["r"] * X.s:.0f}')
         lines.append(f'\tlevel.fl_vol_zlo[{ri_}] = {v_["zlo"] * X.s:.0f}')
         lines.append(f'\tlevel.fl_vol_zhi[{ri_}] = {v_["zhi"] * X.s:.0f}')
         if v_["shape"] == 2:
             # the disc's rows are disc-space directions; MOHAA's y is mirrored (X.m), so a row's y flips with it
-            for nm_, r_ in (("ax", v_["rows"][0]), ("ay", v_["rows"][1])):
+            # [fl-beats] az too: the z band (zlo / zhi) is along the box's own third axis (XBE 0x32ca0)
+            for nm_, r_ in (("ax", v_["rows"][0]), ("ay", v_["rows"][1]), ("az", v_["rows"][2])):
                 lines.append(f'\tlevel.fl_vol_{nm_}[{ri_}] = ( {r_[0]:.4f} {r_[1] * X.m:.4f} {r_[2]:.4f} )')
             lines.append(f'\tlevel.fl_vol_hx[{ri_}] = {v_["hx"] * X.s:.0f}')
             lines.append(f'\tlevel.fl_vol_hy[{ri_}] = {v_["hy"] * X.s:.0f}')
@@ -1809,6 +1820,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         lines.append(f'\tlevel.fl_trig_r[{nt}] = {r_m * X.s:.0f}')
         lines.append(f'\tlevel.fl_trig_rec[{nt}] = {e["i"]}')      # [decodeaudit] its volume: level.fl_vol_*[rec]
         lines.append(f'\tlevel.fl_trig_code[{nt}] = {code}')
+        # [fl-beats 2026-12-09] an ACTION-only volume (slot 0 empty, slot 4 sends): the map waits for a use inside it, not
+        # an enter (1_3 252 / 274 fired on proximity, up to 6.9 s before the disc's use)
+        if not _slots(e, 0) and _slots(e, 4):
+            lines.append(f'\tlevel.fl_trigUse[{nt}] = 1')
         for j, g in enumerate(sends, 1):
             lines.append(f'\tlevel.fl_trig_send[{nt}][{j}] = {g}')
         lines.append(f'\tlevel.fl_trig_nsend[{nt}] = {len(sends)}')
@@ -2093,8 +2108,9 @@ DEATH_DROP = {0x8efb8e12: "rifle",     # W14, ammo type 7: the player's M1 Garan
 # [decodeaudit r100 guns, senders 1 / 3c] GunBnk module 1, the AI's gun fire: body = the bank stream of the gun's ammo
 # type (table 0x721), the near tail from set 0xa59 (table 0xad4 + random 0..2: the Garand 21-23 at random, MP40 /
 # Thompson 24 once in three - the other two picks are empty slots, here the bank's own silent stream 14). The body falls
-# off along table 0x5ff: 0.73 at 1 m, about linear to 0 at 63 m (48 u/m). The far layer (tables 0x2233 / 0x628: 0 at the
-# gun, a peak at ~26 m, 0 at 66 m) cannot be an alias (MOHAA only falls off with distance) and is left out. Each gun
+# off along table 0x5ff: 0.73 at 1 m, about linear to 0 at 63 m (48 u/m). The second layer (set 0x6d5 via table 0x2233)
+# is the spent cases, 350..400 ms late and gone by 12 m, not a far layer; the 0x628 band is silent (eng102 snd, S52 at
+# MG42_SHELL below: wired for the MG42 only, the hand guns' case layers 15..18 are still left out). Each gun
 # becomes an AI-only copy of the stock tik the player's install loads (same name, so the reload / fire anims key; only
 # the fire alias changes): models/weapons/coop_fl<l>_<key>.tik, level.fl_gun_tik["<stock name, lower case>"]
 #
@@ -2157,6 +2173,29 @@ AI_GUNS["1_1"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [10]}
 # gun does, so no loop and no second (HD) fire sound. -> level.fl_nest_tik. FL_NESTSND=0: the stock nest sound
 AI_GUNS["1_1"]["nest"] = {"tik": "models/statweapons/mg42_gun.tik", "alias": "mg42_gun_snd_fire", "body": [10],
                           "name": "coop_fl11_mg42nest"}
+# [eng102 snd 2026-12-05, FIDELITY S52; corrects S49 and row 11d's "far layer"] GunBnk module 1's second layer is
+# set 0x6d5 (slots 41..54 = 1_1 streams 15..20, 1_3 13..18): slot = table 0x2233[ammo type] + random 0..1, so the MG42
+# (ammo 27 / 28) plays slot 45 or 46 = 1_1 streams 19 / 20 = 1_3 17 / 18 (the same PCM). Port 7 is a one-shot timer
+# (12.02, handler 0xbbaf0: one pulse once p1 ms have run since the event began) on random 350..400 ms (08.01 0x6e9)
+# through a 19.01 start: the layer starts 350..400 ms AFTER the round. Volume = table 0xa17 on arg 0x3aa = the
+# listener to the SHOOTER (1/256 m, 4 m per entry): 0.733 at 0-4 m, 0.384 at 4-8 m, 0.038 at 8-12 m, 0 from 12 m;
+# pitch random 0.928..1.025 (08.01 0x6e1); pan port constant 0. The samples are bright clinks with 5 / 11 onsets
+# (first-difference / energy 1.7 against the shot's 0.16): the spent cases landing. It is NOT a far layer. The band
+# table 0x628 (0 at the gun, a peak of 0.385 at 26-28 m, 0 from 66 m, on arg 0x3f5 = the listener to the round's
+# bullet object) feeds sets 0x2cd / 0xa32, whose slots 32..35 hold one live stream (1_1 14, 1_3 12: digital
+# silence, peak 1 LSB) and three empty slots: silent on both levels, nothing to wire.
+# Wired: <pre>_mg42_shell1..6 = the two cases x a 0 / 25 / 50 ms lead, played by the copy's fire anim right after the
+# shot as `entry commanddelay 0.35 sound <pre>_mg42_shell` (the 350..400 ms delay to +-12.5 ms); 0.73, pitch 0.93 +
+# 0.1, linear falloff 96..501 u (2..10.4 m: hits the step table's 2 / 6 / 10 m centres to +-0.01), channel auto (the
+# next round's stopaliaschannel never cuts it). The copy's own stock case sound (bouncesoundonce snd_rifle_shell) is
+# dropped: the disc's case layer replaces it. level.fl_mg42_shell = the alias, for the jeep generators' scripted
+# rounds (coop_fl_1_1.scr fl_jeep_gens).
+# [user 2026-12-05] OFF by default (FIDELITY S52 deviation): MOHAA's stock snd_rifle_shell bounce stays on the disc
+# MG guns and no case layer is made. FL_MGSHELL=1 opts in to the disc case layer (which then replaces the bounce)
+MG42_SHELL = {"delay": 0.35, "leads_ms": (0, 25, 50), "parms": "soundparms 0.73 0.0 0.93 0.1 96 501"}
+AI_GUNS["1_1"]["nest"]["shell"] = [19, 20]
+AI_GUNS["1_1"]["turret"]["shell"] = [19, 20]
+AI_GUNS["1_3"]["turret"]["shell"] = [17, 18]
 # [nij31 pass 3 2026-12-06, coordinator tag sweep: the 3_1 pak had no gun copies, its soldiers held stock guns] 3_1: the
 # 1_1 gun set on 31GunBnk. 31GunBnk is NOT 13GunBnk's renumbering: its slots are 1_1's + 61 (decoded PCM byte-identical
 # to 11GunBnk for 31 slots: 1_1 slot 3 / 14 / 26 / 32 / 55..58 = 3_1 slot 64 / 75 / 87 / 93 / 116..119), so P38 = stream
@@ -2305,7 +2344,66 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 log("ai guns: GunBnk stream", st, "not decoded")
         return done[st]
 
+    shell_made = {}
+
+    def shell_layer(sts, stem=None, env="FL_MGSHELL"):
+        """[eng102 snd, FIDELITY S52] the MG42 case layer: <pre>_mg42_shell1..n (each case x each lead) -> the stem,
+        or None (FL_MGSHELL not 1 - the default, user 2026-12-05 - or nothing decoded)"""
+        if os.environ.get(env, "0") != "1" or not sts:  # [user 2026-12-05 / 2026-12-06] opt-in
+            return None
+        stem = stem or f"{pre}_mg42_shell"
+        if stem in shell_made:
+            return shell_made[stem]
+        import io
+        import wave
+        k = 0
+        for st in sts:
+            rel = sample(st)
+            if not rel:
+                continue
+            with wave.open(io.BytesIO(files[rel]), "rb") as w:
+                ch, sw, rate, raw = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.readframes(w.getnframes())
+            for lead in MG42_SHELL["leads_ms"]:
+                rel2 = rel
+                if lead:
+                    rel2 = rel[:-4] + "_lead%03d.wav" % lead
+                    out = io.BytesIO()
+                    with wave.open(out, "wb") as w:
+                        w.setnchannels(ch)
+                        w.setsampwidth(sw)
+                        w.setframerate(rate)
+                        w.writeframes(b"\0" * (ch * sw * (rate * lead // 1000)) + raw)
+                    files[rel2] = out.getvalue()
+                k += 1
+                ali.append(f'aliascache {stem}{k} {rel2} {MG42_SHELL["parms"]} auto loaded maps "coop_fl"')
+        shell_made[stem] = stem if k else None
+        if k and stem.endswith("_mg42_shell"):
+            lines.append(f'\tlevel.fl_mg42_shell = "{stem}"')
+            log("ai guns: MG42 case layer", stem, "GunBnk streams", sts, "x leads", MG42_SHELL["leads_ms"], "=", k)
+        return shell_made[stem]
+
+    def add_shell(t, fire, stem):
+        """[eng102 snd] the case layer after each per-round shot line; the stock case bounce sound off -> (t, n, nb)"""
+        t, n = _re.subn(r"(?im)^([ \t]*)entry[ \t]+sound[ \t]+" + _re.escape(fire) + r"[ \t]*$",
+                        lambda m: m.group(0) + "\n" + m.group(1) + "entry commanddelay %g sound %s" % (MG42_SHELL["delay"], stem), t)
+        t, nb = _re.subn(r"(?im)^([ \t]*)(bouncesoundonce[ \t]+snd_rifle_shell\b)",
+                         lambda m: m.group(1) + "//" + m.group(2) + " (FIDELITY S52: the disc's case layer replaces it)", t)
+        return t, n, nb
+
     parms = f'soundparms {spec["volume"]} 0.0 1.0 0.0 {spec["min"]} {spec["max"]}' if spec.get("bank") else ""
+    # [flsnd 2026-12-05, FIDELITY SX9] the pitch randomiser of the module-1 sets (port 0 = a 08.01 random range, 0x1000 =
+    # 1.0): body 0x2c2 3800..4500 (0.928 + 0.171), tail 0xa59 4000..4300 (0.977 + 0.073); MOHAA draws base + random x mod
+    parms_tail = parms
+    if spec.get("bank"):
+        try:
+            pb, pt = flaudio.set_pitch_range(abk, 1, 0x2C2), flaudio.set_pitch_range(abk, 1, 0xA59)
+            if pb:
+                parms = parms.replace(" 1.0 0.0 ", " %.3f %.3f " % (pb[0] / 4096.0, (pb[1] - pb[0]) / 4096.0), 1)
+            parms_tail = parms if not pt else parms.split(" ")[0] + " " + " ".join(
+                [parms.split(" ")[1], parms.split(" ")[2], "%.3f" % (pt[0] / 4096.0), "%.3f" % ((pt[1] - pt[0]) / 4096.0)]
+                + parms.split(" ")[5:])
+        except Exception as e:          # never fails the conversion: pitch 1.0 stays
+            log("ai guns: pitch range not read (%s)" % e)
     flash = None
     sheet = None
     if L is not None:
@@ -2348,9 +2446,21 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 for k, rel in enumerate(body, 1):
                     ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
                 for k, rel in enumerate(tails, 1):
-                    ali.append(f'aliascache {tail}{k} {rel} {parms} auto loaded maps "coop_fl"')
+                    ali.append(f'aliascache {tail}{k} {rel} {parms_tail} auto loaded maps "coop_fl"')
             else:
                 log("ai guns:", g["tik"], "has no", g["alias"], "line;", name, "keeps the stock fire")
+            # [flsnd 2026-12-06, user decision 2, FIDELITY SX19] the hand guns' spent-case layer (set 0x6d5, slot = table
+            # 0x2233[ammo type] + random 0..1: pistol / SMG 1_1 15-16 (1_3 13-14), rifle 17-18 (15-16)), as the MG42's: OFF
+            # by default, MOHAA's stock case bounce stays; FL_GUNSHELL=1 opts in (the disc layer then replaces the bounce)
+            if nsub and os.environ.get("FL_GUNSHELL", "0") == "1":
+                try:
+                    cs = _case_streams(abk, g.get("body", []))
+                    stem = shell_layer(cs, f"{pre}_{g['key']}_shell", "FL_GUNSHELL") if cs else None
+                    if stem:
+                        t, ns_, nb_ = add_shell(t, fire, stem)
+                        log("ai guns:", name, "case layer", cs, "shots", ns_, "bounce off", nb_)
+                except Exception as e:      # never fails the conversion: the stock bounce stays
+                    log("ai guns:", name, "case layer skipped (%s)" % e)
         if g.get("proj"):
             for a, b in PROJ_STUBS:
                 if eaprops.effective_file(mohaa_base, b):
@@ -2420,6 +2530,10 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         t, nsub = _re.subn(r"(?im)^([ \t]*entry[ \t]+(?:stopaliaschannel|sound)[ \t]+)" + _re.escape(tg["alias"]) +
                            r"[ \t]*$", lambda m: m.group(1) + fire, files[rel_t].decode("latin-1"))
         if body and nsub:
+            stem = shell_layer(tg.get("shell"))
+            if stem:
+                t, ns, nb = add_shell(t, fire, stem)
+                log("ai guns: mounted MG42", rel_t, "case layer lines", ns, "stock case sounds off", nb)
             files[rel_t] = t.encode("latin-1")
             for k, rel in enumerate(body, 1):
                 ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
@@ -2442,9 +2556,13 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
                 log("ai guns: nest", src, "has no", ng["alias"], "line; the nest keeps the stock fire")
                 made = []
                 break
+            stem = shell_layer(ng.get("shell"))
+            if stem:
+                t, ns, nb = add_shell(t, fire, stem)
+                log("ai guns: nest", src, "case layer lines", ns, "stock case sounds off", nb)
             hd, nl_, rest = t.partition("\n")
             t = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: a copy of " + src + " (this install's "
-                 "own) whose per-round fire sound is the disc's MG42 shot (FIDELITY S46)\n" + rest)
+                 "own) whose per-round fire sound is the disc's MG42 shot (FIDELITY S46) and case layer (S52)\n" + rest)
             made.append((f"models/statweapons/{ng['name']}{suf}.tik", t, nsub))
         for rel, t, nsub in made:
             files[rel] = t.encode("latin-1")
@@ -2486,6 +2604,15 @@ def _actor_ai(e, side, n):
         out.append('\tlevel.fl_%s_dropn[%d] = %d' % (side, n, r[0x71]))
     elif dh:
         out.append('\t//[r100 guns] death drop %08x x%d: not mapped' % (dh, r[0x71]))
+    # [flfull r10] weapon slot 1 = the u32 at 0x9c (record word 39): his grenade - CRC32 'StickGrenade' 0x83674487 (1_3:
+    # 11 Germans), 'Grenade' 0xa55dda2d (1_1: 12 AlliedSoldier_A); 0 = none (no 1_1 German has one). The port gives
+    # him MOHAA grenade ammo (Actor::DecideToThrowGrenade needs it); FL FIDELITY AN215. FL_AIGREN=0: none
+    if os.environ.get("FL_AIGREN", "1") == "1" and len(r) >= 0xa0:
+        gh_ = struct.unpack_from("<I", r, 0x9c)[0]
+        if gh_ in (0x83674487, 0xa55dda2d):
+            out.append('\tlevel.fl_%s_gren[%d] = "%s"' % (side, n, "stick" if gh_ == 0x83674487 else "frag"))
+        elif gh_:
+            out.append('\t//[flfull r10] weapon slot 1 %08x: not mapped' % gh_)
     out.append('\tlevel.fl_%s_aim[%d] = %d' % (side, n, r[0x73]))
     # [trigrec5 2026-11-30] his cover-search aggression and reach (FIDELITY TR14): the Roamer's state 11 entry calls
     # bi_05 = native 0x25cb0, which copies his record into his handle struct (entity + 0x10, op 0x1b field n = +4n):
@@ -2516,3 +2643,23 @@ def _actor_ai(e, side, n):
         for m, ho in (("idle", 0x82), ("curious", 0x8c), ("alert", 0x8e)):
             out.append('\tlevel.fl_%s_hear[%d]["%s"] = %.1f' % (side, n, m, s16(ho) / 16.0))
     return out
+
+
+def _case_streams(abk, body):
+    """[flsnd 2026-12-06] a gun's spent-case streams: its ammo type = body set 0x2c2 index + 1 of its body stream; the
+    case set 0x6d5 slots table 0x2233[ammo type] and the next one (+ random 0..1) -> live streams, [] when none"""
+    g = flaudio.aems_graph(abk, 1)
+    def node(i, ty):
+        n_ = [nd for nd in g.values() if nd["id"] == i and nd["type"] == ty]
+        return n_[0]
+    live = flaudio.bnk_live_streams(abk)
+    bslots = flaudio.aems_set_slots(abk, node(0x2C2, (4, 0x0B)))
+    cslots = flaudio.aems_set_slots(abk, node(0x6D5, (4, 0x0B)))
+    tab = flaudio.aems_table(abk, node(0x2233, (0x1E, 0x01)))
+    for i, sl in enumerate(bslots):
+        if live.get(sl) in body:
+            base = tab.get(i + 1)
+            if base is None:
+                return []
+            return [live[cslots[j]] for j in (base, base + 1) if j < len(cslots) and live.get(cslots[j])]
+    return []

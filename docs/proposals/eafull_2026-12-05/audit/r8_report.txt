@@ -1,0 +1,13 @@
+mission	measure	total	C	D	P	U	NA	headline	decoded	visible_types
+ea_1_11	bytes	82575108	63.71	4.90	0.72	0.21	30.45	92.00	99.49	47.25
+ea_1_11	types	159	22.64	3.77	43.40	16.98	13.21	92.00	99.49	47.25
+ea_1_11	instances	10657	45.92	3.38	33.63	1.77	15.30	92.00	99.49	47.25
+ea_1_11_before_eafull	bytes	82575108	63.34	5.36	0.72	0.22	30.36	91.31	99.46	45.24
+ea_1_11_before_eafull	types	159	21.38	3.77	43.40	18.24	13.21	91.31	99.46	45.24
+ea_1_11_before_eafull	instances	10657	44.30	4.48	33.63	2.54	15.05	91.31	99.46	45.24
+ea_1_11_before_r2	bytes	82575108	63.60	5.02	0.72	0.22	30.44	91.81	99.47	45.35
+ea_1_11_before_r2	types	159	21.38	3.77	43.40	18.24	13.21	91.81	99.47	45.35
+ea_1_11_before_r2	instances	10657	44.78	3.81	33.63	2.54	15.24	91.81	99.47	45.35
+ea_1_11	raw 92.00	real-gaps 94.37	approved visible bytes 1360785
+ea_1_11_before_eafull	raw 91.31	real-gaps 91.31	approved visible bytes 0
+ea_1_11_before_r2	raw 91.81	real-gaps 91.81	approved visible bytes 0

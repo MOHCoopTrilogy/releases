@@ -220,13 +220,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         import easob
         import eadb as _eadb
         _placed = easob.placed(L.stream, _eadb.DB(L.stream))
-        # 0.7.31 (EA, user-approved 2026-11-15): the pieces the original drops at load (<sob>__falling: the XD_108
-        # building corners) are settled onto the .cdb here, no run-time fall (easettle.py, FIDELITY C21)
+        # [ea-scenes 2026-12-13] the XD_108 house corner stands until its group fires, then two of its objects fall
+        # (easettle.py: measured in the original): those two are dynamic, built around their own origin
         import easettle
-        easettle.apply(L.stream, _placed, coll)
         for rec, sob, ms in _placed:
             base_ = sob[:-2] if sob.endswith(("_D", "_d")) else sob
-            (sob_dyn if base_ in easob.DYNAMIC or base_ in easob.BREAKABLE else sob_static).append((rec, sob, ms))
+            (sob_dyn if base_ in easob.DYNAMIC or base_ in easob.BREAKABLE or base_ in easettle.REST else sob_static).append((rec, sob, ms))
         for _r, _s, ms in sob_static:
             meshes += ms
     rup, rdown = floor_vote([(m["verts"][a], m["verts"][b], m["verts"][c]) for m in meshes for a, b, c in m["tris"]])
@@ -762,7 +761,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         sids, tri_world = [], []
         # hinged leaves (the gates) are built around their hinge - the placement's own origin - and the entity's
         # "origin" puts them back: a script_object rotates about that point, so the gate swings instead of vanishing
-        piv = X(rec.pos) if "Gate" in sob else (0.0, 0.0, 0.0)
+        piv = X(rec.pos) if "Gate" in sob or sob in easettle.REST else (0.0, 0.0, 0.0)
         for m in ms:
             P = [tuple(q[k] - piv[k] for k in range(3)) for q in (X(v) for v in m["verts"])]
             tris = [wind(a, b, c, flip_render) for a, b, c in m["tris"]]
@@ -1042,6 +1041,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         import flsheets
         rtris = [tuple(X(v) for v in (m["verts"][a], m["verts"][b], m["verts"][c])) for m in meshes for a, b, c in m["tris"]]
         rtris += [tuple(tuple(v[k] + pv[k] for k in range(3)) for v in t) for _r, _s, _sid, tw, pv in sob_models for t in tw]
+        for _r, _s, _sid, tw, pv in sob_models:
+            if _s in easettle.REST:     # the fallen house corner is drawn over the .cdb's rubble: that stays collision
+                rtris += [tuple(tuple(v[k] + pv[k] for k in range(3)) for v in t)
+                          for t in easettle.at_rest(_s, tw, abs(X((1.0, 0.0, 0.0))[0] - X((0.0, 0.0, 0.0))[0]))]
         RG = flgeom.TriGrid(rtris, cell=128.0)
 
         def drawn_near(t, r):
@@ -1563,6 +1566,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         _sf = {8: ("snow", 0x4000000), 11: ("snow", 0x4000000), 1: ("wood", 0x4000), 5: ("wood", 0x4000),
                3: ("rock", 0x10000), 7: ("rock", 0x10000), 6: ("sand", 0x1000000), 4: ("metal", 0x8000),
                10: ("metal", 0x8000), 9: ("glass", 0x400000)}
+        # [flrest102 2026-12-05, EA FIDELITY C182] type 5 is the disc's OTHER wood: its type-table record's +6 surface is
+        # 4 WoodHollow (type 1: 5 WoodSolid), read by DEFAULT.XBE 0x70810 (table[type].u16 @ +6, the table at
+        # [0x3bc9f4]) from the hit triangle's type, and the bullet impact event is built from that surface
+        # (0x1432d0: "%sProjType_%s_%s" -> PC_/ProjType_Bullet_WoodHollow, its own hollow knock). It keeps MOHAA's
+        # SURF_WOOD (steps, decal, bullet physics) under its OWN shader name, so the client's fxmap 'hitsnd' line can
+        # give it the hollow impact (eadiscsfx coop_ea_bh_woodhollow); the hitsfx prefix fl_collision_wood still covers
+        # it (types 1 and 5 name the same particle). EA_WOODHOLLOW=0: one wood shader (the old conversion)
+        if os.environ.get("EA_WOODHOLLOW", "1") != "0":
+            _sf[5] = ("woodhollow", 0x4000)
         _shs = {}
         for k_, (nm_, fl_) in _sf.items():
             if nm_ not in _shs:
@@ -1730,7 +1742,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         return out_
     for _r, _s, ms in sob_static:
         tw = [tuple(X(v) for v in (m["verts"][a], m["verts"][b], m["verts"][c])) for m in ms for a, b, c in m["tris"]]
-        # 0.7.63 (EA, C71): the fallen pieces (easettle) take no slabs or floor columns of their own: the .cdb sand rubble is the
+        # 0.7.63 (EA, C71): the falling pieces (easettle) take no slabs or floor columns of their own: the .cdb sand rubble is the
         # original's collision for them (the player stands on it, xemu walk logs); EA_SETTLE_SAND=1 = the old slabs
         if os.environ.get("EA_SETTLE_SAND") != "1" and _s in _falling_sobs:
             stats["sob_fallen_noslab"] = stats.get("sob_fallen_noslab", 0) + 1
@@ -1831,7 +1843,9 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     sob_ents = []
     for rec, sob, sids, tri_world, piv in sob_models:
         tw_world = [tuple(tuple(v[k] + piv[k] for k in range(3)) for v in t) for t in tri_world]
-        if own_coll(tw_world):
+        if sob in easettle.REST:
+            bids = []           # the house corner's falling pieces: the .cdb's rubble is their collision (C71, above)
+        elif own_coll(tw_world):
             # the .cdb already carries its collision (1:1), but for floor it leaves out (0.7.24, floor_gaps)
             bids = [b for k_ in floor_gaps(tw_world) for b in _columns(tri_world[k_], sobclip, depth=8.0, gap_off=piv)]
             stats["sob_own_coll"] = stats.get("sob_own_coll", 0) + 1
@@ -1945,7 +1959,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         _db3 = _eadb3.DB(L.stream)
         for tv in _db3.of("TreadedVehicle"):
             sq = tv.s(29) or ""
-            pts = sorted((int(m.group(1)), r.pos) for r in _db3.of("SquadObjective_New")
+            # [eafull r5, FIDELITY C324] the legs follow the objectives' own short names (<squad>_OBJ_<n>, word 43):
+            # Panzer3's record _04 is its OBJ_1 by its placement, its _01 the last point (OBJ_4)
+            def _ownnum(r, num):
+                _om = _re3.match(r"^" + _re3.escape(sq) + r"_OBJ_(\d+)$", (r.s(43) if len(r.w) > 43 else "") or "")
+                return int(_om.group(1)) if _om else num
+            pts = sorted((_ownnum(r, int(m.group(1))), r.pos) for r in _db3.of("SquadObjective_New")
                          for m in [_re3.match(r"^(?:JA|BR)_SquadObjective_" + _re3.escape(sq) + r"_(\d+)$", r.name)] if m)
             prev = X(tv.pos)
             for num, pm in pts:
@@ -2628,6 +2647,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         dk = f"maps/coop_ea_{level}_data.scr"
         if sob_static or sob_dyn:      # [eapolish] the smart objects are real geometry: the script drops its stand-ins
             files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", b"\tlevel.ea_sob = 1\n\tlevel.ea_data_ok = 1")
+        if os.environ.get("EA_CVBITS", "1") != "0" and dk in files and "eanav" in sys.modules:
+            # [eafull 2026-12-05, EA FIDELITY C306] every cover node's rig option bits, keyed by the node's
+            # x_y: anim/ea_cover.scr picks the fire / peek side and the idle stance by them (CoverPointTactic)
+            _cb = sys.modules["eanav"].COVER_BITS
+            if _cb:
+                _cl = "".join("\tlevel.ea_cvb[\"%d_%d\"] = %d\n" % (k[0], k[1], v[0]) for k, v in sorted(_cb.items()))
+                files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", (_cl + "\tlevel.ea_cvbits = 1\n").encode(
+                    "latin-1") + b"\tlevel.ea_data_ok = 1", 1)
+                stats["ea_cvbits"] = len(_cb)
         if stats.get("dawn_layers"):  # [2026-11-22] the sky carries the dawn layers: coop_mod/eadawn.scr may run
             files[dk] = files[dk].replace(b"\tlevel.ea_data_ok = 1", b"\tlevel.ea_dawnSky = 1\n\tlevel.ea_data_ok = 1")
         if stats.get("clip_stairs") and dk in files:   # [0.7.59] the map lets the pocket Nemesis spawn in place

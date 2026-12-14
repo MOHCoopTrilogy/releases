@@ -15,6 +15,9 @@ param(
     [string]$NotesFile = "",
     [switch]$DryRun,
     [switch]$SkipBuild,
+    # [v1.10.102] tree whose docs/tools + hzm-mohaa-coop-mod + openmohaa-hzm describe the SHIPPED code (an int worktree
+    # with junctions to the release mod/engine worktrees). Default = this checkout, whose engine may lag the release.
+    [string]$CatalogueRoot = "",
     # [v1.10.68] the bring-your-own-disc converter, built by docs/tools/frontline/build_hzmconv.py (our code + LGPL /
     # permissive runtimes, no disc data); installer/byo_convert.ps1 unpacks it beside the exe on first use
     [string]$HzmconvZip = "H:\hzm_work\frontline_tools\hzmconv_release\hzmconv.zip",
@@ -84,6 +87,13 @@ if (Test-Path $cardPath) {
         throw "What's New card still says v$cardVer but you are publishing v$Version. Update the title AND the six FIX:/NEW: lines in $cardPath to describe THIS release, then re-run."
     }
     Write-Host "What's New card matches v$Version"
+}
+# [2026-12-07] the README's "What's new" (the GitHub front page) was hand-updated per release and silently stopped at
+# v1.10.92 for ten releases. Require this release's entry before publishing.
+if (-not $DryRun) {
+    $readmeHit = Select-String -Path "$dev\README.md" -Pattern ("^### v" + [regex]::Escape($Version) + " ") -Quiet
+    if (-not $readmeHit) { throw "README.md has no '### v$Version - <name>' entry under What's new (the GitHub front page). Add it, then re-run." }
+    Write-Host "README What's new has v$Version"
 }
 
 # --- 2. build ---
@@ -175,6 +185,17 @@ $stage["home/maintt/zzzzzzzzzz_coop_fixes.pk3"]  = "$mod\zzzzzzzzzz_coop_fixes.p
 # [2026-09-29, m3l2 ground] m3l2 courtyard/barnyard/road ground + patched m3l2.bsp (docs/proposals/m3l2_ground_2026-09-29)
 # - copied by build.ps1 the same way. Ship it to players and servers together (pure-pak alignment; the map checksum field is unchanged).
 $stage["home/maintt/zzzzzzzzzz_coop_m3l2ground.pk3"]  = "$mod\zzzzzzzzzz_coop_m3l2ground.pk3"
+# [2026-12-06, t1l1 drop ground] HD skybox ground for the Spearhead night drop (docs/tools/gen_groundportal_hd.py) - copied
+# by build.ps1 the same way; staged only if built (client-side art only, a server without it is fine).
+if (Test-Path "$mod\zzzzzzzzzz_coop_groundportal.pk3") { $stage["home/maintt/zzzzzzzzzz_coop_groundportal.pk3"] = "$mod\zzzzzzzzzz_coop_groundportal.pk3" }
+# [2026-12-07, sh_drop] t1l1 drop countryside ring + 3D-tree t1l1_sml.bsp (gen_t1l1_ring.py / gen_t1l1_trees.py) - copied by
+# build.ps1 the same way; staged only if built. The bsp keeps its header checksum: a server or client without the pak still
+# matches (it just shows the retail card trees). Ship to players and servers together all the same (pure-pak alignment).
+# [sh_drop r24] + zzzzzzzzzz_coop_t1l1sky2.pk3 (build_t1l1_sky2.py) and zzzzzzzzzz_coop_t1l1drop.pk3 (build_t1l1_drop.py: the drop's
+# fx tikis + coop_c47_dive.wav). The drop pak is REQUIRED by the code pak's t1l1 drop scripts - build it before publishing.
+foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3')) {
+    if (Test-Path "$mod\$t1Pak") { $stage["home/maintt/$t1Pak"] = "$mod\$t1Pak" }
+}
 # [2026-10-05, weapon HD] Weapon HD texture paks (docs/tools/weapon_hd/gen_weapon_hd_pak.py) - copied by build.ps1 the same
 # way; each staged only if it was built. Large (hundreds of MB in total): the release notes must say so.
 foreach ($wpnPakName in @('zzzzzzzzzz_coop_hd_wpn_1low.pk3', 'zzzzzzzzzz_coop_hd_wpn_2hd.pk3', 'zzzzzzzzzz_coop_hd_wpn_3var.pk3',
@@ -230,14 +251,16 @@ $serverGuiKeys = @('hzm_server_gui.ps1', 'hzm_server_gui.vbs', 'mohcoop_server.i
 $stage["hzm_server_gui.ps1"]       = "$dev\installer\servergui\hzm_server_gui.ps1"
 $stage["hzm_server_gui.vbs"]       = "$dev\installer\servergui\hzm_server_gui.vbs"
 $stage["mohcoop_server.ico"]       = "$dev\installer\servergui\mohcoop_server.ico"
-$stage["hzm_server_settings.json"] = "$dev\docs\generated\server_settings.json"
+if (-not $CatalogueRoot) { $CatalogueRoot = $dev }
+$catFile = "$CatalogueRoot\docs\generated\server_settings.json"
+$stage["hzm_server_settings.json"] = $catFile
 # KUN weapons pack (Surgical Ops KUN HD guns) removed per design - no longer built or shipped.
 # NOTE: omconfig default is deliberately NOT in the update manifest - the installer seeds it
 # once; auto-updates never stomp player settings.
 
 foreach ($k in $stage.Keys) { if (-not (Test-Path $stage[$k])) { throw "staged file missing: $($stage[$k])" } }
 # the server GUI's catalogue must describe the mod being shipped: regenerate it in memory (~10 s) and compare
-& python "$dev\docs\tools\gen_server_catalogue.py" --check "$dev\docs\generated\server_settings.json"
+& python "$CatalogueRoot\docs\tools\gen_server_catalogue.py" --check $catFile
 if ($LASTEXITCODE -ne 0) { throw "docs/generated/server_settings.json is stale - run: python docs\tools\docgen.py build" }
 
 # >>> GFX FLIP GUARD [2026-09-25, gl2 MSAA/shadow plan section 3.5]. That work is built in an isolated engine copy

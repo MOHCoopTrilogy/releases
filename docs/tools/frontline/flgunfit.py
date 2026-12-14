@@ -118,7 +118,68 @@ SOUNDS = {
     # the Kar98: the AI soldiers' Kar98 fire of 1_1 ("<level>:<stream>" = a stream of THAT level's GunBnk; flpack AI_GUNS 1_1
     # kar98 body 4) - the disc has no player Kar98 clip
     "fl_kar98": {"kar98_snd_fire": "1_1:4"},
+    # [flsnd 2026-12-06, FIDELITY SX2, emulator trace xt/gren11] a player frag throw sends GunBnk module 1 event 26 (the
+    # fire body = the grenade's ammo type, 0x991d6) and 4 ms later event 24 (0x98fc8: only for projectile 3, the frag) at
+    # the RELEASE; a cooked (held) throw sends event 20 at the press (Player.cbs, 0x29f4d), then the same 26 + 24 at the
+    # release; a tap sends nothing at the press. So 20 is the pin / cook and 26 + 24 the throw: the stock anims play the
+    # pull at the pullout and the throw at the throw's first frame. 7_1 streams = module 1 body index + 1 (20 / 24 / 26,
+    # PCM-identical to 1_1 streams 7 / 8 / 9). Pitch = the body set's port 0 random 3800..4500 (0.928 + 0.171)
+    "fl_markIIgrenade": {"m2frag_snd_grenade_pull": 20, "m2frag_snd_grenade_throw": "7_1|26@0+24@4"},
+    # the stick grenade (W34, projectile 4): no 24 (0x98fc8 tests projectile 3); its release sends the fire body 26 only
+    # (1_3 stream 7) - the disc stick throw is 26 alone; its pin / cook is event 21 (1_3 stream 6, 7_1 stream 21)
+    "fl_stickgrenade": {"steilhandgranate_snd_grenade_pull": 21, "steilhandgranate_snd_grenade_throw": 26},
 }
+# [flsnd 2026-12-06, user decision 3, FIDELITY SX20] the weapon-switch sound: GunBnk module 10 set 0xa98, its slot = table
+# 0xaa4[the selected weapon's ammo type] (1-6 pistol 0, 7-13 rifle 1, 20-26 grenade 4, 27-30 MG 6; trace xt/gren11: one
+# sender, 0x5c9b1, at each selection and at the spawn); 7_1 streams 47 / 48 / 51 (1_1 25 / 26 / 27). The body's `raise`
+# anim plays it (gen_disc_stubs.RAISE); slot 6 (MG, ammo 27-30) is only ever a MOUNTED gun on FL and the disc sends
+# nothing at a mount (FIDELITY S50 traces), so it is not wired
+# (key, raise alias, 7_1 stream): 47 pistol, 48 rifle / shotgun, 49 SMG, 50 StG 44 / BAR, 51 grenade, 52 launcher
+RAISE_SND = [
+    ("fl_colt", "fl_colt45_snd_raise", 47),
+    ("fl_p38", "fl_p38_snd_raise", 47),
+    ("fl_silpis", "fl_silpis_snd_raise", 47),
+    ("fl_m1", "fl_m1_snd_raise", 48),
+    ("fl_spring", "fl_spring_snd_raise", 48),
+    ("fl_g43", "fl_g43_snd_raise", 48),
+    ("fl_sg", "fl_shotgun_snd_raise", 48),
+    ("fl_th", "fl_thompson_snd_raise", 49),
+    ("fl_mp40", "fl_mp40_snd_raise", 49),
+    ("fl_stg44", "fl_mp44_snd_raise", 50),
+    ("fl_bar", "fl_bar_snd_raise", 50),
+    ("fl_markIIgrenade", "fl_m2frag_snd_raise", 51),
+    ("fl_stickgrenade", "fl_stick_snd_raise", 51),
+    ("fl_bazooka", "fl_bazooka_snd_raise", 52),
+    ("fl_panzer", "fl_panzer_snd_raise", 52),
+]
+for _k, _a, _st in RAISE_SND:
+    SOUNDS[_k][_a] = _st
+# [flsnd 2026-12-06, FIDELITY SX23] the dry-fire click: Player.cbs sends GunBnk module 1 event 31 (0x29fd1, trace
+# xt/gren13: after "fire" with the gun empty) for every gun = body set 0x2c2 index 30 = 7_1 stream 31 (0.026 s;
+# PCM-identical to 1_1 stream 12 / 1_3 stream 10). MOHAA plays the gun's noammosound on the same trigger
+# (Weapon::Fire with no ammo). Grenades: no click (MOHAA puts an empty grenade away; the stock alias is null.wav)
+NOAMMO_SND = [("fl_colt", "colt45_snd_noammo", "DryFirePistol1"), ("fl_p38", "p38_snd_noammo", "DryFirePistol1"),
+              ("fl_silpis", "silencer_snd_noammo", "DryFirePistol1"), ("fl_m1", "m1_snd_noammo", "DryFireRifle1"),
+              ("fl_spring", "springfield_snd_noammo", "DryFireRifle1"), ("fl_g43", "springfield_snd_noammo", "DryFireRifle1"),
+              ("fl_sg", "shotgun_snd_noammo", "DryFireRifle1"), ("fl_th", "thompson_snd_noammo", "DryFireMachineGun1"),
+              ("fl_mp40", "mp40_snd_noammo", "DryFireMachineGun1"), ("fl_stg44", "mp44_snd_noammo", "DryFireMachineGun1"),
+              ("fl_bar", "bar_snd_noammo", "DryFireMachineGun1"), ("fl_bazooka", "bazooka_snd_noammo", "DryFireBazooka1"),
+              ("fl_panzer", "panzerschreck_snd_noammo", "DryFireBazooka1")]
+if os.environ.get("FL_DRYCLICK", "1") == "1":
+    for _k, _a, _w in NOAMMO_SND:
+        SOUNDS[_k][_a] = 31
+# [flsnd 2026-12-06, FIDELITY SX26, xemu trace xt/ev32] the melee: R3 -> Player.cbs state 7 (anim 8007), 20 ticks in it
+# sends GunBnk module 1 event 32 = body set 0x2c2 index 31 = 7_1 stream 32 (0.804 s; PCM-identical to 1_1 stream 13 /
+# 1_3 stream 11) for every gun but the grenades. The body's secondaryfire anim plays it (gen_disc_stubs.BASH)
+# (key, alias, the gun's fire alias for the gain: no stock melee sound to match)
+BASH_SND = [("fl_colt", "fl_colt45_snd_bash", "colt45_snd_fire"), ("fl_p38", "fl_p38_snd_bash", "P38_snd_fire"),
+            ("fl_silpis", "fl_silpis_snd_bash", "silencer_snd_fire"), ("fl_m1", "fl_m1_snd_bash", "m1_snd_fire"),
+            ("fl_sg", "fl_shotgun_snd_bash", "shotgun_snd_fire"), ("fl_th", "fl_thompson_snd_bash", "thompson_snd_fire"),
+            ("fl_mp40", "fl_mp40_snd_bash", "mp40_snd_fire"), ("fl_stg44", "fl_mp44_snd_bash", "mp44_snd_fire"),
+            ("fl_bar", "fl_bar_snd_bash", "bar_snd_fire")]
+if os.environ.get("FL_BASHSND", "1") == "1":
+    for _k, _a, _f in BASH_SND:
+        SOUNDS[_k][_a] = 32
 # base wav each slot is loudness-matched to, and its soundparms (copied from the effective ubersound alias)
 BASE_SND = {
     "thompson_snd_fire": ("sound/weapons/fire/ThompsonFire1.wav", "1.82 0.01 0.95 0.1 480 8000 weapon"),
@@ -138,6 +199,27 @@ BASE_SND = {
     "bazooka_snd_fire": ("sound/weapons/fire/BazookaFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "panzerschreck_snd_fire": ("sound/weapons/fire/PanzershrekFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "kar98_snd_fire": ("sound/weapons/fire/Mauser98Fire1.wav", "1.22 0.1 0.8 0.1 480 8000 weapon"),
+    "m2frag_snd_grenade_pull": ("sound/weapons/foley/Grenade_Pull.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
+    "m2frag_snd_grenade_throw": ("sound/weapons/foley/Grenade_Throw.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
+    "steilhandgranate_snd_grenade_pull": ("sound/weapons/fire/Grenade_Pull.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
+    "steilhandgranate_snd_grenade_throw": ("sound/weapons/fire/Grenade_Throw.wav", "0.9 0.0 0.928 0.171 160 1000 weapon"),
+    # [flsnd SX20] the switch sounds: no stock sound to match, so "=<alias>" = the gain and volume of that gun's own disc
+    # clip (the disc's level between the two kept); pitch = set 0xa98's port-0 random 3900..4400 (0.952 + 0.122)
+    "fl_colt45_snd_raise": ("=colt45_snd_fire", "1.70 0.0 0.952 0.122 160 1000 item"),
+    "fl_p38_snd_raise": ("=P38_snd_fire", "1.42 0.0 0.952 0.122 160 1000 item"),
+    "fl_silpis_snd_raise": ("=silencer_snd_fire", "1.10 0.0 0.952 0.122 160 1000 item"),
+    "fl_m1_snd_raise": ("=m1_snd_fire", "1.69 0.0 0.952 0.122 160 1000 item"),
+    "fl_spring_snd_raise": ("=springfield_snd_fire", "1.69 0.0 0.952 0.122 160 1000 item"),
+    "fl_g43_snd_raise": ("=gewehr43_snd_fire", "1.52 0.0 0.952 0.122 160 1000 item"),
+    "fl_shotgun_snd_raise": ("=shotgun_snd_fire", "1.95 0.0 0.952 0.122 160 1000 item"),
+    "fl_thompson_snd_raise": ("=thompson_snd_fire", "1.82 0.0 0.952 0.122 160 1000 item"),
+    "fl_mp40_snd_raise": ("=mp40_snd_fire", "1.32 0.0 0.952 0.122 160 1000 item"),
+    "fl_mp44_snd_raise": ("=mp44_snd_fire", "1.32 0.0 0.952 0.122 160 1000 item"),
+    "fl_bar_snd_raise": ("=bar_snd_fire", "1.82 0.0 0.952 0.122 160 1000 item"),
+    "fl_m2frag_snd_raise": ("=m2frag_snd_grenade_throw", "0.9 0.0 0.952 0.122 160 1000 item"),
+    "fl_stick_snd_raise": ("=steilhandgranate_snd_grenade_throw", "0.9 0.0 0.952 0.122 160 1000 item"),
+    "fl_bazooka_snd_raise": ("=bazooka_snd_fire", "1.95 0.0 0.952 0.122 160 1000 item"),
+    "fl_panzer_snd_raise": ("=panzerschreck_snd_fire", "1.95 0.0 0.952 0.122 160 1000 item"),
     # [snd round 3] the handling slots flguns.STAGE_SLOTS fills from the disc (EA's eaguns.BASE_SND rows where it has them)
     "thompson_snd_reload": ("sound/weapons/foley/ThompsonReload1a.wav", "0.9 0.2 0.95 0.1 160 1000 item"),
     "coop_thompson_snd_reload_loaded": ("sound/weapons/foley/coop_thompson_snd_reload_loaded.wav", "1.5 0.0 1.0 0.05 160 1000 item"),
@@ -164,7 +246,15 @@ BASE_SND = {
     "bazooka_snd_reload": ("sound/weapons/foley/BazookaReload1.wav", "0.9 0.2 1.0 0.0 160 1000 item"),
     "panzerschreck_snd_reload": ("sound/weapons/foley/PanzerReload1.wav", "0.9 0.2 1.0 0.05 160 1000 item"),
 }
-MAPS = 'always maps "m e t dm lib obj train c b"'
+# [flsnd SX23] the click is loudness-matched to the stock dry-fire wav of the gun's class, at the stock alias's volume;
+# pitch = the body set 0x2c2's port-0 random 3800..4500 (0.928 + 0.171), as the disc draws it
+for _k, _a, _w in NOAMMO_SND:
+    BASE_SND.setdefault(_a, ("sound/weapons/foley/%s.wav" % _w, "%s 0.0 0.928 0.171 160 1000 item" % (
+        "1.5" if _a == "colt45_snd_noammo" else "1.2")))
+# [flsnd SX26] the melee clip at its gun's fire gain and volume (as the switch sounds), pitch the body set's random
+for _k, _a, _f in BASH_SND:
+    BASE_SND.setdefault(_a, ("=" + _f, "%s 0.0 0.928 0.171 160 1000 item" % BASE_SND[_f][1].split()[0]))
+MAPS ='always maps "m e t dm lib obj train c b"'
 
 
 def _wav_read(b):
@@ -221,6 +311,7 @@ def sound_files(key, stub, snd_paths):
     disc's; a list with a clip missing keeps the base sound for that slot."""
     files, lines = {}, []
     seen = {}                                  # [gunsync] wav bytes -> pak path: per-row clips that came out the same
+    gains = {}                                 # [flsnd SX20] alias -> the gain its clip got ("=<alias>" rows reuse it)
     for alias, idx in SOUNDS.get(key, {}).items():
         refs = idx if isinstance(idx, list) else [idx]
         if not refs or any(r not in snd_paths for r in refs):
@@ -229,8 +320,8 @@ def sound_files(key, stub, snd_paths):
         if (key, alias) in TIMED:
             p_ = parms.split()
             parms = " ".join([p_[0], p_[1], "1.0", "0.0"] + p_[4:])
-        bb = vfs.read(bpath)
-        g = None
+        bb = None if bpath.startswith("=") else vfs.read(bpath)
+        g = gains.get(bpath[1:], 1.0) if bpath.startswith("=") else None
         for n, ref in enumerate(refs):
             a, sr = _wav_read(open(snd_paths[ref], "rb").read())
             if g is None:
@@ -238,11 +329,14 @@ def sound_files(key, stub, snd_paths):
                 if bb is not None:
                     ba, _ = _wav_read(bb)
                     g = _active_rms(ba) / max(1e-6, _active_rms(a))
+            gains.setdefault(alias, g)
             a = a * g
             pk = np.abs(a).max()
             if pk > 32000:
                 a = a * (32000 / pk)
             fi, fo = int(sr * 0.004), int(sr * 0.03)       # 4 ms fade-in / 30 ms fade-out: no click at the clip edges
+            if len(a) < 4 * fo:     # [flsnd SX23] a clip under 120 ms (the 26 ms dry-fire click): a tenth of it
+                fi, fo = max(1, min(fi, len(a) // 20)), max(1, len(a) // 10)
             a[:fi] *= np.linspace(0, 1, fi)
             a[-fo:] *= np.linspace(1, 0, fo)
             out = io.BytesIO()
@@ -772,6 +866,17 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
     fill_rows(key, (vfs.read("models/weapons/byo/body/%s.txt" % body) or b"").decode("latin-1"))     # [gunsync]
     sf, al = sound_files(key, stub, snd_paths)
     files.update(sf)
+    # [flsnd SX23] the dry-fire click is played by the SERVER (Weapon::Fire -> Sound(m_NoAmmoSound)), which resolves the
+    # alias in the global list only (a weapon tik's client aliascache never reaches the server's): a global alias of
+    # its own name, fl_<alias>, in a guns-pak ubersound file (the server parses every ubersound/*.scr; maps "coop_fl" =
+    # the disc missions only), and the gun's noammosound pointed at it by a second init block after the body's
+    noammo = {a for _k, a, _w in NOAMMO_SND if _k == key}
+    dry = [ln for ln in al if ln.split()[1] in noammo]
+    al = [ln for ln in al if ln.split()[1] not in noammo]
+    if dry:
+        files["ubersound/byo_guns_fl_%s.scr" % stub] = ("// HZM coop discguns: CONVERTED on this PC (never shipped)\n" + "".join(
+            "aliascache fl_%s %s maps \"coop_fl\"\n" % (ln.split()[1], " ".join(ln.split()[2:]).split(" always maps ")[0])
+            for ln in dry)).encode()
     if al:
         tik += ["init", "{", "\tclient", "\t{", "\t\t// the disc's own clips, tiki-local: only this converted gun hears them"] \
             + al + ["\t}", "}", ""]
@@ -782,6 +887,8 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
         ["// HZM coop discguns: CONVERTED on this PC (never shipped) - models/weapons/byo/%s.tik without its body" % stub]
         + tik[3:]).encode()
     tik += ["$include models/weapons/byo/body/%s.txt" % body, ""]
+    if dry:      # [flsnd SX23] after the body: its init sets the stock noammosound, init blocks run in file order
+        tik += ["init", "{", "\tserver", "\t{"] + ["\t\tnoammosound fl_%s" % ln.split()[1] for ln in dry] + ["\t}", "}", ""]
     files["models/weapons/byo/%s.tik" % stub] = "\n".join(tik).encode()
     row = base["row"]
     if fr["kind"] == "none":

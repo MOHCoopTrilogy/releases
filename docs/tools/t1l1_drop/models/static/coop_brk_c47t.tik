@@ -1,0 +1,65 @@
+TIKI
+// HZM coop [sh_drop breakup tail 2026-12-10] the C-47 cabin with its TAIL torn off: the stock interior minus everything
+// aft of the door (model y < -330) and the black aft cap; cockpit + forward bulkhead kept. Mesh from
+// H:/hzm_work/sh_drop/tools/c47brk_cabin.py (mode tail). No jump lights of its own. Spawned only by
+// gags/coop_t1l1_breakup.scr.
+setup
+{
+	scale 0.52
+	path models/static/C47_Interior
+	skelmodel coop_brk_c47t.skd
+	surface c47i_Bars shader c47i_Bars
+	surface c47i_Floor_piece shader c47i_Floor_piece
+	surface c47i_cockpit shader c47i_cockpit
+	surface c47i_Wall_cp shader c47i_Wall_cp
+	surface c47i_Wall_side shader c47i_Wall_side
+	surface c47i_Floor shader c47i_Floor
+	surface c47i_Metal_panel_1 shader c47i_Metal_panel_1
+	surface c47i_Steel shader c47i_Steel
+	surface c47i_Cushin shader c47i_Cushin
+	surface c47i_Support_beam shader c47i_Support_beam
+	surface c47i_Light_case shader c47i_Light_case
+//	surface c47i_Seat_indent shader c47i_Seat_indent
+	surface c47i_Light_box shader c47i_Light_box
+	surface c47i_Light_box shader c47i_Light_box_red
+	surface c47i_Light_box shader c47i_Light_box_green
+	surface c47i_light shader c47i_light
+}
+
+init
+{
+	server
+	{
+		classname object
+	}
+}
+
+animations
+{
+	idle	C47_Interior.skc
+	{
+		server
+		{
+			entry surface c47i_Light_box -skin1
+			entry surface c47i_Light_box -skin2
+		}
+	}
+	red	C47_Interior.skc
+	{
+		server
+		{
+			entry surface c47i_Light_box -skin2
+			entry surface c47i_Light_box +skin1
+		}
+	}
+
+	green	C47_Interior.skc
+	{
+		server
+		{
+			entry surface c47i_Light_box -skin1
+			entry surface c47i_Light_box +skin2
+		}
+	}
+
+}

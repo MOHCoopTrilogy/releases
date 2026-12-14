@@ -1899,3 +1899,6 @@ text and corrupts 1–2px chrome.
   runs the increment on `continue`; `while` does not. `aihandler.scr`'s actor sweep is a `while` at
   `:302` incrementing at `:484`. Wrap the body in an inverted `if`, and **check the loop KIND and where
   the increment lives before writing any early-skip.**
+
+- (moved from TRAPS T14 Harness, 2026-12-06, size ceiling) **A violation-planting self-test** writes only `zzselftest` names and anchors in the checker's comment-stripped view (bug-2579).
+- (moved from TRAPS T8, 2026-12-06, size ceiling) **Hold-progress = the HD ring, by shader NAME** (bug-4035): a huddraw pair `textures/hud/coop_hold_track` + `coop_hold_<revive|heal|place|use|objective>` (fill = slot+1, fraction = fill/track w) is drawn by `cgame/cg_hdprogress.c` round the crosshair; `ihuddraw_color` ignored. `R_DrawTrianglePic` (exe+cgame together) culls back faces (`HD_Tri`).

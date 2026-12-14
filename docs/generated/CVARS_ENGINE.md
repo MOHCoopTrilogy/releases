@@ -7,31 +7,34 @@
      ============================================================ -->
 # Engine cvar inventory (generated)
 Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name is a string literal. Anchors are `path:line` relative to that directory. Defaults and flags are verbatim from source.
-- **2509** distinct cvars across **3262** registration sites in **174** translation units.
-- **43** call sites use a computed name (a variable or `va()`) and cannot be listed here. That number is reported rather than hidden - if it grows, something is registering cvars this inventory cannot see.
-- **59** cvars are registered with **different defaults** in different files. Those are real (usually renderergl1 vs renderergl2), not transcription errors.
+- **2997** distinct cvars across **3905** registration sites in **214** translation units.
+- **59** call sites use a computed name (a variable or `va()`) and cannot be listed here. That number is reported rather than hidden - if it grows, something is registering cvars this inventory cannot see.
+- **58** cvars are registered with **different defaults** in different files. Those are real (usually renderergl1 vs renderergl2), not transcription errors.
 
 ## Registrations by prefix
 | prefix | distinct cvars |
 |---|---:|
-| `coop_` | 623 |
-| `r_` | 589 |
-| `cg_` | 338 |
-| `g_` | 203 |
+| `coop_` | 803 |
+| `r_` | 671 |
+| `cg_` | 374 |
+| `g_` | 205 |
+| `sv_` | 123 |
 | `bot_` | 99 |
-| `sv_` | 95 |
-| `ui_` | 74 |
-| `(no prefix)` | 66 |
-| `cl_` | 65 |
-| `s_` | 65 |
+| `cl_` | 93 |
+| `demo_` | 83 |
+| `ui_` | 82 |
+| `(no prefix)` | 68 |
+| `s_` | 66 |
 | `com_` | 33 |
 | `lod_` | 29 |
 | `dcl_` | 23 |
+| `in_` | 23 |
 | `vm_` | 23 |
 | `dm_` | 20 |
-| `net_` | 18 |
+| `net_` | 20 |
 | `snd_` | 18 |
 | `vss_` | 18 |
+| `joy_` | 16 |
 | `ai_` | 14 |
 | `fs_` | 11 |
 | `cam_` | 10 |
@@ -39,11 +42,10 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `tow_` | 10 |
 | `ter_` | 9 |
 | `cm_` | 8 |
-| `in_` | 7 |
+| `sq_` | 6 |
 | `m_` | 5 |
 | `nav_` | 4 |
 | `flood_` | 3 |
-| `joy_` | 3 |
 | `sys_` | 3 |
 | `pmove_` | 2 |
 | `scoreboard_` | 2 |
@@ -53,192 +55,193 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `dlg_` | 1 |
 | `logfile_` | 1 |
 | `low_` | 1 |
+| `lp_` | 1 |
 | `tiki_` | 1 |
 
 ## Conflicting defaults (same cvar, different value per file)
 | cvar | default | flags | anchor |
 |---|---|---|---|
-| `cg_adsLeanRoll` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2555` |
-| `cg_adsLeanRoll` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8287` |
-| `cg_crosshair_friend` | `textures/hud/crosshair_friend` | `CVAR_ARCHIVE` | `cgame/cg_main.c:204` |
-| `cg_crosshair_friend` | `textures/hud/crosshair` | `CVAR_ARCHIVE` | `cgame/cg_main.c:208` |
-| `cg_shadows` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:184` |
-| `cg_shadows` | `1` | `0` | `renderergl1/tr_init.c:1653` |
-| `cg_shadows` | `1` | `0` | `renderergl2/tr_init.c:2119` |
-| `cheats` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `cgame/cg_main.c:254` |
-| `cheats` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:402` |
-| `cheats` | `1` | `CVAR_LATCH \| CVAR_SYSTEMINFO` | `qcommon/cvar.c:1845` |
-| `cheats` | `1` | `CVAR_LATCH \| CVAR_SYSTEMINFO` | `server/sv_init.c:1144` |
-| `cl_running` |  | `0` | `fgame/gamecvars.cpp:725` |
-| `cl_running` | `0` | `CVAR_ROM` | `qcommon/common.c:1983` |
-| `com_protocol` |  | `0` | `cgame/cg_main.c:933` |
-| `com_protocol` |  | `0` | `fgame/g_main.cpp:403` |
-| `com_protocol` | `va("%i", PROTOCOL_VERSION)` | `CVAR_INIT` | `qcommon/common.c:2010` |
-| `com_target_game` | `0` | `0` | `cgame/cg_main.c:934` |
-| `com_target_game` | `0` | `0` | `fgame/g_main.cpp:404` |
-| `com_target_game` |  | `0` | `fgame/gamecvars.cpp:549` |
-| `com_target_game` | `0` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/common.c:1819` |
-| `coop_blindfireRaise` | `26` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1692` |
-| `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1720` |
-| `coop_compassBarExe` |  | `0` | `cgame/cg_drawtools.cpp:2645` |
-| `coop_compassBarExe` | `1` | `CVAR_ROM` | `client/cl_ui.cpp:5914` |
-| `coop_proneHold` | `0.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:14847` |
-| `coop_proneHold` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:18577` |
-| `deathmatch` | `1` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:314` |
-| `deathmatch` | `0` | `0` | `qcommon/common.c:1966` |
+| `cg_adsLeanRoll` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4207` |
+| `cg_adsLeanRoll` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10133` |
+| `cg_crosshair_friend` | `textures/hud/crosshair_friend` | `CVAR_ARCHIVE` | `cgame/cg_main.c:206` |
+| `cg_crosshair_friend` | `textures/hud/crosshair` | `CVAR_ARCHIVE` | `cgame/cg_main.c:210` |
+| `cg_shadows` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:186` |
+| `cg_shadows` | `1` | `0` | `renderergl1/tr_init.c:1670` |
+| `cg_shadows` | `1` | `0` | `renderergl2/tr_init.c:2154` |
+| `cheats` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `cgame/cg_main.c:256` |
+| `cheats` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:409` |
+| `cheats` | `1` | `CVAR_LATCH \| CVAR_SYSTEMINFO` | `qcommon/cvar.c:1846` |
+| `cheats` | `1` | `CVAR_LATCH \| CVAR_SYSTEMINFO` | `server/sv_init.c:1186` |
+| `cl_running` |  | `0` | `fgame/gamecvars.cpp:733` |
+| `cl_running` | `0` | `CVAR_ROM` | `qcommon/common.c:2107` |
+| `com_protocol` |  | `0` | `cgame/cg_main.c:999` |
+| `com_protocol` |  | `0` | `fgame/g_main.cpp:428` |
+| `com_protocol` | `va("%i", PROTOCOL_VERSION)` | `CVAR_INIT` | `qcommon/common.c:2134` |
+| `com_target_game` | `0` | `0` | `cgame/cg_main.c:1000` |
+| `com_target_game` | `0` | `0` | `fgame/g_main.cpp:429` |
+| `com_target_game` |  | `0` | `fgame/gamecvars.cpp:556` |
+| `com_target_game` | `0` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/common.c:1941` |
+| `coop_compassBarExe` |  | `0` | `cgame/cg_drawtools.cpp:3275` |
+| `coop_compassBarExe` | `1` | `CVAR_ROM` | `client/cl_ui.cpp:6194` |
+| `coop_proneHold` | `0.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:15269` |
+| `coop_proneHold` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:19264` |
+| `deathmatch` | `1` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:315` |
+| `deathmatch` | `0` | `0` | `qcommon/common.c:2090` |
 | `dedicated` | `1` | `0` | `fgame/entity.cpp:3697` |
-| `dedicated` | `1` | `CVAR_LATCH` | `fgame/gamecvars.cpp:313` |
-| `dedicated` | `1` | `CVAR_INIT` | `qcommon/common.c:1943` |
-| `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:1946` |
-| `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:1979` |
-| `dedicated` | `0` | `0` | `qcommon/common.c:2623` |
-| `developer` | `0` | `0` | `cgame/cg_main.c:187` |
-| `developer` | `0` | `0` | `fgame/gamecvars.cpp:309` |
-| `developer` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1814` |
-| `developer` |  | `0` | `renderergl1/tr_init.c:1739` |
-| `developer` |  | `0` | `renderergl2/tr_init.c:2317` |
+| `dedicated` | `1` | `CVAR_LATCH` | `fgame/gamecvars.cpp:314` |
+| `dedicated` | `1` | `CVAR_INIT` | `qcommon/common.c:2067` |
+| `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:2070` |
+| `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:2103` |
+| `dedicated` | `0` | `0` | `qcommon/common.c:2760` |
+| `developer` | `0` | `0` | `cgame/cg_main.c:189` |
+| `developer` | `0` | `0` | `fgame/gamecvars.cpp:310` |
+| `developer` | `0` | `0` | `fgame/weaputils.cpp:3763` |
+| `developer` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1936` |
+| `developer` |  | `0` | `renderergl1/tr_init.c:1757` |
+| `developer` |  | `0` | `renderergl2/tr_init.c:2355` |
 | `fraglimit` | `0` | `CVAR_SERVERINFO` | `fgame/dm_manager.cpp:1119` |
 | `fraglimit` | `0` | `0` | `fgame/dm_manager.cpp:1196` |
-| `fraglimit` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:333` |
-| `fraglimit` | `20` | `CVAR_SERVERINFO` | `server/sv_init.c:1118` |
-| `g_gametypestring` | `Free-For-All` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:497` |
-| `g_gametypestring` | `0` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1121` |
-| `g_healrate` | `10` | `0` | `fgame/gamecvars.cpp:506` |
-| `g_healrate` | `0` | `0` | `fgame/gamecvars.cpp:511` |
-| `g_obituarylocation` | `0` | `0` | `fgame/gamecvars.cpp:693` |
-| `g_obituarylocation` | `1` | `0` | `fgame/gamecvars.cpp:696` |
-| `g_success` |  | `0` | `cgame/cg_view.c:9635` |
-| `g_success` |  | `0` | `cgame/cg_view.c:9667` |
-| `g_success` |  | `0` | `cgame/cg_view.c:9686` |
-| `g_success` |  | `0` | `cgame/cg_view.c:9716` |
-| `g_success` | `0` | `0` | `fgame/gamecvars.cpp:594` |
+| `fraglimit` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:334` |
+| `fraglimit` | `20` | `CVAR_SERVERINFO` | `server/sv_init.c:1160` |
+| `g_gametypestring` | `Free-For-All` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:504` |
+| `g_gametypestring` | `0` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1163` |
+| `g_healrate` | `10` | `0` | `fgame/gamecvars.cpp:513` |
+| `g_healrate` | `0` | `0` | `fgame/gamecvars.cpp:518` |
+| `g_obituarylocation` | `0` | `0` | `fgame/gamecvars.cpp:701` |
+| `g_obituarylocation` | `1` | `0` | `fgame/gamecvars.cpp:704` |
+| `g_success` |  | `0` | `cgame/cg_view.c:11618` |
+| `g_success` |  | `0` | `cgame/cg_view.c:11650` |
+| `g_success` |  | `0` | `cgame/cg_view.c:11669` |
+| `g_success` |  | `0` | `cgame/cg_view.c:11699` |
+| `g_success` | `0` | `0` | `fgame/gamecvars.cpp:601` |
 | `g_TOW_winstate` |  | `0` | `fgame/dm_manager.cpp:1212` |
-| `g_TOW_winstate` | `0` | `0` | `fgame/gamecvars.cpp:672` |
+| `g_TOW_winstate` | `0` | `0` | `fgame/gamecvars.cpp:680` |
 | `lod_pitch_val` |  | `0` | `fgame/lodthing.cpp:219` |
-| `lod_pitch_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1553` |
-| `lod_pitch_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2303` |
+| `lod_pitch_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1570` |
+| `lod_pitch_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2341` |
 | `lod_position` |  | `0` | `fgame/lodthing.cpp:232` |
-| `lod_position` | `0 0 0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1561` |
-| `lod_position` | `0 0 0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2311` |
+| `lod_position` | `0 0 0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1578` |
+| `lod_position` | `0 0 0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2349` |
 | `lod_zee_val` |  | `0` | `fgame/lodthing.cpp:235` |
-| `lod_zee_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1554` |
-| `lod_zee_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2304` |
-| `m_filter` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4362` |
-| `m_filter` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4364` |
-| `mapname` | `unknown` | `0` | `fgame/actor.cpp:13678` |
-| `mapname` |  | `0` | `fgame/scriptmaster.cpp:420` |
-| `mapname` |  | `0` | `fgame/scriptthread.cpp:7458` |
-| `mapname` | `nomap` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1124` |
-| `name` | `UnnamedSoldier` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4129` |
-| `name` | `va("UnnamedSoldier#%d", rand() % 100000)` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4420` |
-| `net_enabled` | `1` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1431` |
-| `net_enabled` | `3` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1435` |
+| `lod_zee_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1571` |
+| `lod_zee_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2342` |
+| `m_filter` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4704` |
+| `m_filter` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4706` |
+| `mapname` | `unknown` | `0` | `fgame/actor.cpp:14473` |
+| `mapname` |  | `0` | `fgame/g_main.cpp:1246` |
+| `mapname` |  | `0` | `fgame/scriptmaster.cpp:423` |
+| `mapname` |  | `0` | `fgame/scriptthread.cpp:7523` |
+| `mapname` | `nomap` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1166` |
+| `name` | `UnnamedSoldier` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4469` |
+| `name` | `va("UnnamedSoldier#%d", rand() % 100000)` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4773` |
+| `net_enabled` | `1` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1521` |
+| `net_enabled` | `3` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1525` |
 | `net_ip` | `localhost` | `CVAR_LATCH` | `gamespy/sv_gamespy.c:355` |
-| `net_ip` | `0.0.0.0` | `CVAR_LATCH` | `qcommon/net_ip.c:1440` |
-| `net_mcast6iface` | `0` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1462` |
-| `net_mcast6iface` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1464` |
+| `net_ip` | `0.0.0.0` | `CVAR_LATCH` | `qcommon/net_ip.c:1530` |
+| `net_mcast6iface` | `0` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1553` |
+| `net_mcast6iface` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1555` |
 | `net_port` | `12203` | `CVAR_LATCH` | `gamespy/sv_gamespy.c:179` |
-| `net_port` | `va( "%i", PORT_SERVER )` | `CVAR_LATCH` | `qcommon/net_ip.c:1448` |
-| `pmove_msec` | `8` | `0` | `cgame/cg_main.c:182` |
-| `pmove_msec` | `0` | `CVAR_SYSTEMINFO` | `fgame/gamecvars.cpp:524` |
-| `protocol` | `com_legacyprotocol->string` | `CVAR_SERVERINFO \| CVAR_ROM` | `qcommon/common.c:2020` |
-| `protocol` | `com_protocol->string` | `CVAR_SERVERINFO \| CVAR_ROM` | `qcommon/common.c:2023` |
-| `protocol` | `va( "%i", PROTOCOL_VERSION )` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1123` |
-| `r_ext_texture_env_add` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1370` |
-| `r_ext_texture_env_add` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1372` |
-| `r_ext_texture_env_add` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1471` |
-| `r_inGameVideo` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4347` |
-| `r_inGameVideo` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4349` |
-| `r_inGameVideo` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2029` |
-| `r_largemap` | `0` | `0` | `cgame/cg_main.c:314` |
-| `r_largemap` | `0` | `0` | `client/cl_main.cpp:219` |
-| `r_largemap` | `0` | `0` | `null/null_client.c:149` |
-| `r_largemap` | `1` | `0` | `renderergl1/tr_init.c:1388` |
-| `r_largemap` | `0` | `0` | `renderergl1/tr_init.c:1390` |
-| `r_mapOverBrightBits` | `1` | `CVAR_LATCH` | `renderergl1/tr_init.c:1438` |
-| `r_mapOverBrightBits` | `2` | `CVAR_LATCH` | `renderergl2/tr_init.c:2009` |
-| `r_overBrightBits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1406` |
-| `r_overBrightBits` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1516` |
-| `r_ppContrast` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1483` |
-| `r_ppContrast` | `0.951289` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:234` |
-| `r_ppExposure` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1482` |
-| `r_ppExposure` | `0.889971` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:233` |
-| `r_ppFXAA` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1485` |
-| `r_ppFXAA` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1151` |
-| `r_ppHeatAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1498` |
-| `r_ppHeatAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1264` |
-| `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3521` |
-| `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1492` |
-| `r_ppLowHealthAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1337` |
-| `r_ppSaturation` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1484` |
-| `r_ppSaturation` | `1.031519` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:235` |
-| `r_ppSSAO` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1472` |
-| `r_ppSSAO` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1588` |
-| `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3600` |
-| `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1495` |
-| `r_ppSuppressAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1451` |
-| `r_stencilbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1401` |
-| `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1403` |
-| `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1512` |
-| `r_swapInterval` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1513` |
-| `r_swapInterval` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2038` |
-| `r_swapInterval` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2041` |
-| `r_textureMode` | `GL_LINEAR_MIPMAP_NEAREST` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1512` |
-| `r_textureMode` | `GL_LINEAR_MIPMAP_LINEAR` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2034` |
-| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:1950` |
-| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:1989` |
-| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:2220` |
-| `r_weaponshifty` | `-0.05` | `0` | `renderergl1/tr_init.c:1459` |
-| `r_weaponshifty` | `-0.05` | `0` | `renderergl2/tr_init.c:2210` |
-| `rate` | `90000` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4421` |
-| `rate` | `5000` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_uiserverlist.cpp:668` |
+| `net_port` | `va( "%i", PORT_SERVER )` | `CVAR_LATCH` | `qcommon/net_ip.c:1538` |
+| `pmove_msec` | `8` | `0` | `cgame/cg_main.c:184` |
+| `pmove_msec` | `0` | `CVAR_SYSTEMINFO` | `fgame/gamecvars.cpp:531` |
+| `protocol` | `com_legacyprotocol->string` | `CVAR_SERVERINFO \| CVAR_ROM` | `qcommon/common.c:2144` |
+| `protocol` | `com_protocol->string` | `CVAR_SERVERINFO \| CVAR_ROM` | `qcommon/common.c:2147` |
+| `protocol` | `va( "%i", PROTOCOL_VERSION )` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1165` |
+| `r_ext_texture_env_add` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1384` |
+| `r_ext_texture_env_add` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1386` |
+| `r_ext_texture_env_add` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1491` |
+| `r_inGameVideo` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4689` |
+| `r_inGameVideo` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4691` |
+| `r_inGameVideo` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2064` |
+| `r_largemap` | `0` | `0` | `cgame/cg_main.c:316` |
+| `r_largemap` | `0` | `0` | `client/cl_main.cpp:229` |
+| `r_largemap` | `0` | `0` | `null/null_client.c:156` |
+| `r_largemap` | `1` | `0` | `renderergl1/tr_init.c:1402` |
+| `r_largemap` | `0` | `0` | `renderergl1/tr_init.c:1404` |
+| `r_mapOverBrightBits` | `1` | `CVAR_LATCH` | `renderergl1/tr_init.c:1452` |
+| `r_mapOverBrightBits` | `2` | `CVAR_LATCH` | `renderergl2/tr_init.c:2041` |
+| `r_overBrightBits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1420` |
+| `r_overBrightBits` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1547` |
+| `r_ppContrast` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1500` |
+| `r_ppContrast` | `0.951289` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:268` |
+| `r_ppExposure` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1499` |
+| `r_ppExposure` | `0.889971` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:267` |
+| `r_ppFXAA` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1502` |
+| `r_ppFXAA` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1680` |
+| `r_ppHeatAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1515` |
+| `r_ppHeatAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1800` |
+| `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4235` |
+| `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1509` |
+| `r_ppLowHealthAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1908` |
+| `r_ppSaturation` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1501` |
+| `r_ppSaturation` | `1.031519` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:269` |
+| `r_ppSSAO` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1489` |
+| `r_ppSSAO` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1619` |
+| `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4314` |
+| `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1512` |
+| `r_ppSuppressAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2022` |
+| `r_stencilbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1415` |
+| `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1417` |
+| `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1543` |
+| `r_swapInterval` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1530` |
+| `r_swapInterval` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2073` |
+| `r_swapInterval` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2076` |
+| `r_textureMode` | `GL_LINEAR_MIPMAP_NEAREST` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1529` |
+| `r_textureMode` | `GL_LINEAR_MIPMAP_LINEAR` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2069` |
+| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:2518` |
+| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:2557` |
+| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:2803` |
+| `r_weaponshifty` | `-0.05` | `0` | `renderergl1/tr_init.c:1476` |
+| `r_weaponshifty` | `-0.05` | `0` | `renderergl2/tr_init.c:2247` |
+| `rate` | `90000` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4774` |
+| `rate` | `5000` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_uiserverlist.cpp:959` |
 | `s_alAvailableDevices` | `devicenames` | `CVAR_ROM \| CVAR_NORESTART` | `client/snd_openal.c:2594` |
-| `s_alAvailableDevices` | `devicenames` | `CVAR_ROM \| CVAR_NORESTART` | `client/snd_openal_new.cpp:671` |
-| `s_alAvailableDevices` |  | `CVAR_ROM` | `client/snd_openal_new.cpp:921` |
-| `s_alAvailableDevices` |  | `CVAR_ROM` | `client/snd_openal_new.cpp:968` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:3125` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:8738` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:8754` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:8782` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:8793` |
+| `s_alAvailableDevices` | `devicenames` | `CVAR_ROM \| CVAR_NORESTART` | `client/snd_openal_new.cpp:753` |
+| `s_alAvailableDevices` |  | `CVAR_ROM` | `client/snd_openal_new.cpp:1033` |
+| `s_alAvailableDevices` |  | `CVAR_ROM` | `client/snd_openal_new.cpp:1080` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:4787` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:10613` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:10629` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:10657` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:10668` |
 | `s_musicvolume` | `0.9` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:106` |
 | `s_musicvolume` | `0.25` | `CVAR_ARCHIVE` | `client/snd_main.c:480` |
-| `s_volume` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_servercmds.c:395` |
+| `s_volume` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_servercmds.c:405` |
 | `s_volume` | `0.9` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:105` |
 | `s_volume` | `0.8` | `CVAR_ARCHIVE` | `client/snd_main.c:479` |
-| `snaps` | `40` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4422` |
-| `snaps` |  | `0` | `client/cl_main.cpp:5690` |
-| `sv_invulnerabletime` | `3.0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:431` |
-| `sv_invulnerabletime` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:434` |
-| `sv_maxclients` | `8` | `0` | `client/cl_dedicated.cpp:401` |
-| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:4353` |
-| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:4690` |
-| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:5597` |
-| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:5626` |
-| `sv_maxclients` | `1` | `0` | `fgame/gamecvars.cpp:317` |
-| `sv_maxclients` | `0` | `CVAR_LATCH \| CVAR_SERVERINFO` | `server/sv_ccmds.c:2503` |
-| `sv_maxclients` | `8` | `0` | `server/sv_init.c:452` |
-| `sv_maxclients` | `1` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1130` |
-| `sv_sprinton` | `1` | `0` | `fgame/gamecvars.cpp:420` |
-| `sv_sprinton` | `0` | `0` | `fgame/gamecvars.cpp:423` |
+| `snaps` | `40` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4775` |
+| `snaps` |  | `0` | `client/cl_main.cpp:6050` |
+| `sv_invulnerabletime` | `3.0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:438` |
+| `sv_invulnerabletime` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:441` |
+| `sv_maxclients` | `8` | `0` | `client/cl_dedicated.cpp:405` |
+| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:4600` |
+| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:4937` |
+| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:5872` |
+| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:5901` |
+| `sv_maxclients` | `1` | `0` | `fgame/gamecvars.cpp:318` |
+| `sv_maxclients` | `0` | `CVAR_LATCH \| CVAR_SERVERINFO` | `server/sv_ccmds.c:2526` |
+| `sv_maxclients` | `8` | `0` | `server/sv_init.c:463` |
+| `sv_maxclients` | `1` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1172` |
+| `sv_sprinton` | `1` | `0` | `fgame/gamecvars.cpp:427` |
+| `sv_sprinton` | `0` | `0` | `fgame/gamecvars.cpp:430` |
 | `sv_sprinton` | `1` | `0` | `gamespy/sv_gamespy.c:187` |
-| `sv_team_spawn_interval` | `15` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:432` |
-| `sv_team_spawn_interval` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:435` |
-| `ui_compass_scale` | `0.75` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_ui.cpp:4216` |
-| `ui_compass_scale` | `0.55` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_ui.cpp:4219` |
-| `ui_newvidmode` | `va("%d", r_mode)` | `CVAR_RESETSTRING` | `client/cl_ui.cpp:1572` |
-| `ui_newvidmode` | `-1` | `0` | `client/cl_ui.cpp:5915` |
+| `sv_team_spawn_interval` | `15` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:439` |
+| `sv_team_spawn_interval` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:442` |
+| `ui_compass_scale` | `0.75` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_ui.cpp:4444` |
+| `ui_compass_scale` | `0.55` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_ui.cpp:4447` |
+| `ui_newvidmode` | `va("%d", r_mode)` | `CVAR_RESETSTRING` | `client/cl_ui.cpp:1600` |
+| `ui_newvidmode` | `-1` | `0` | `client/cl_ui.cpp:6195` |
 
 ## All registrations
 | cvar | default | flags | anchor |
 |---|---|---|---|
-| `activeAction` |  | `CVAR_TEMP` | `client/cl_main.cpp:4212` |
-| `ai_debug_grenades` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:494` |
+| `activeAction` |  | `CVAR_TEMP` | `client/cl_main.cpp:4552` |
+| `ai_debug_grenades` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:501` |
 | `ai_debugpath` | `0` | `0` | `fgame/navigate.cpp:2294` |
 | `ai_editmode` | `0` | `CVAR_LATCH` | `fgame/navigate.cpp:2301` |
 | `ai_fallheight` | `96` | `0` | `fgame/navigate.cpp:2293` |
-| `ai_health_kar` | `6` | `CVAR_CHEAT` | `fgame/sentient.cpp:5304` |
-| `ai_health_mp40points` | `2` | `CVAR_CHEAT` | `fgame/sentient.cpp:5305` |
+| `ai_health_kar` | `6` | `CVAR_CHEAT` | `fgame/sentient.cpp:5583` |
+| `ai_health_mp40points` | `2` | `CVAR_CHEAT` | `fgame/sentient.cpp:5584` |
 | `ai_pathcheckdist` | `4096` | `CVAR_CHEAT` | `fgame/navigate.cpp:2296` |
 | `ai_pathchecktime` | `1.5` | `CVAR_CHEAT` | `fgame/navigate.cpp:2295` |
 | `ai_showallnode` | `0` | `0` | `fgame/navigate.cpp:2291` |
@@ -247,8 +250,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `ai_showpath` | `0` | `0` | `fgame/navigate.cpp:2292` |
 | `ai_showroutes` | `0` | `0` | `fgame/navigate.cpp:2287` |
 | `ai_showroutes_distance` | `1000` | `0` | `fgame/navigate.cpp:2288` |
-| `autopaused` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:1968` |
-| `bosshealth` | `0` | `0` | `fgame/gamecvars.cpp:371` |
+| `autopaused` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:2092` |
+| `bosshealth` | `0` | `0` | `fgame/gamecvars.cpp:378` |
 | `bot_aimAngErr` | `1.1` | `0` | `fgame/playerbot.cpp:2273` |
 | `bot_aimConvMs` | `1800` | `0` | `fgame/playerbot.cpp:2274` |
 | `bot_aimHoldMs` | `200` | `0` | `fgame/playerbot.cpp:2275` |
@@ -361,7 +364,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `bot_navSteepHardDeg` | `38` | `0` | `fgame/navigation_recast_load.cpp:46` |
 | `bot_navStraightWalk` | `1` | `0` | `fgame/navigation_recast_load_ext.cpp:569` |
 | `bot_navStraightWalk` | `1` | `0` | `fgame/navigation_recast_load_ext.cpp:1234` |
-| `bot_noBrace` | `1` | `0` | `fgame/player.cpp:16024` |
+| `bot_noBrace` | `1` | `0` | `fgame/player.cpp:16546` |
 | `bot_objective_spread` | `260` | `CVAR_ARCHIVE` | `fgame/playerbot_movement.cpp:2859` |
 | `bot_obstacleMinRadius` | `55` | `CVAR_ARCHIVE` | `fgame/navigation_recast_obstacle.cpp:546` |
 | `bot_obstacleMinRadius` | `55` | `CVAR_ARCHIVE` | `fgame/navigation_recast_obstacle.cpp:587` |
@@ -407,6 +410,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `bot_visionRifle` | `1` | `0` | `fgame/playerbot.cpp:1847` |
 | `bot_voice` | `1` | `0` | `fgame/playerbot.cpp:3373` |
 | `bot_wallslide` | `1` | `CVAR_ARCHIVE` | `fgame/playerbot_movement.cpp:1557` |
+| `byo` |  | `CVAR_USERINFO \| CVAR_ROM` | `client/cl_bugreport.cpp:3877` |
 | `cam_angles_pitch` |  | `0` | `fgame/camera.cpp:2042` |
 | `cam_angles_roll` |  | `0` | `fgame/camera.cpp:2046` |
 | `cam_angles_yaw` |  | `0` | `fgame/camera.cpp:2038` |
@@ -419,167 +423,181 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cam_speed` |  | `0` | `fgame/camera.cpp:2068` |
 | `cam_target` |  | `0` | `fgame/camera.cpp:2052` |
 | `cam_watch` |  | `0` | `fgame/camera.cpp:2056` |
-| `cg_3rd_person` | `0` | `0` | `cgame/cg_main.c:168` |
-| `cg_acidtrip` | `0` | `CVAR_CHEAT` | `cgame/cg_main.c:198` |
-| `cg_adsAnimGateTable` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3143` |
-| `cg_adsAnimGateTable` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7598` |
-| `cg_adsBreathVignette` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2215` |
-| `cg_adsCrouchPitch` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:274` |
-| `cg_adsCrouchRoll` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:276` |
-| `cg_adsCrouchShiftX` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:282` |
-| `cg_adsCrouchShiftY` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:283` |
-| `cg_adsCrouchYaw` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:275` |
-| `cg_adsForward` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:294` |
-| `cg_adsFpFlip` | `0.7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6258` |
-| `cg_adsGuides` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2089` |
-| `cg_adsGunZoom` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_main.c:260` |
-| `cg_adsHideOffHand` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3865` |
-| `cg_adsHideOffHandRig` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3928` |
-| `cg_adsHideOffHandSkip` | `Thompson` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3866` |
-| `cg_adsLeanLower` | `0` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:1239` |
-| `cg_adsLeanLower` | `0` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:1244` |
-| `cg_adsLeanRoll` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2555` |
-| `cg_adsLeanRoll` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8287` |
-| `cg_adsLeanShift` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2644` |
-| `cg_adsMode` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:289` |
+| `cg_3rd_person` | `0` | `0` | `cgame/cg_main.c:170` |
+| `cg_acidtrip` | `0` | `CVAR_CHEAT` | `cgame/cg_main.c:200` |
+| `cg_adsAnimGateTable` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:4536` |
+| `cg_adsAnimGateTable` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9368` |
+| `cg_adsBreathVignette` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2831` |
+| `cg_adsCrouchPitch` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:276` |
+| `cg_adsCrouchRoll` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:278` |
+| `cg_adsCrouchShiftX` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:284` |
+| `cg_adsCrouchShiftY` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:285` |
+| `cg_adsCrouchYaw` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:277` |
+| `cg_adsForward` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:296` |
+| `cg_adsFpFlip` | `0.7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7973` |
+| `cg_adsGuides` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2705` |
+| `cg_adsGunZoom` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_main.c:262` |
+| `cg_adsHideOffHand` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:5283` |
+| `cg_adsHideOffHandRig` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:5346` |
+| `cg_adsHideOffHandSkip` | `Thompson` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:5284` |
+| `cg_adsLeanLower` | `0` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:1746` |
+| `cg_adsLeanLower` | `0` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:1751` |
+| `cg_adsLeanRoll` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4207` |
+| `cg_adsLeanRoll` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10133` |
+| `cg_adsLeanShift` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4299` |
+| `cg_adsMode` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:291` |
+| `cg_adsPeepLock` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3979` |
 | `cg_adsPistolKick` | `1` | `0` | `cgame/cg_view.c:297` |
-| `cg_adsPistolKick` | `1` | `0` | `cgame/cg_view.c:3214` |
-| `cg_adsPistolKickBack` | `0.14` | `0` | `cgame/cg_view.c:3439` |
-| `cg_adsPistolKickDebug` | `0` | `0` | `cgame/cg_view.c:3217` |
-| `cg_adsPistolKickDebug` | `0` | `0` | `cgame/cg_view.c:3441` |
-| `cg_adsPistolKickDeg` | `4.0` | `0` | `cgame/cg_view.c:3215` |
+| `cg_adsPistolKick` | `1` | `0` | `cgame/cg_view.c:4878` |
+| `cg_adsPistolKickBack` | `0.14` | `0` | `cgame/cg_view.c:5123` |
+| `cg_adsPistolKickDebug` | `0` | `0` | `cgame/cg_view.c:4881` |
+| `cg_adsPistolKickDebug` | `0` | `0` | `cgame/cg_view.c:5125` |
+| `cg_adsPistolKickDeg` | `4.0` | `0` | `cgame/cg_view.c:4879` |
 | `cg_adsPistolKickOther` | `0.8` | `0` | `cgame/cg_view.c:289` |
-| `cg_adsPistolKickPivot` | `2.5` | `0` | `cgame/cg_view.c:3440` |
-| `cg_adsPistolKickRate` | `26` | `0` | `cgame/cg_view.c:3216` |
-| `cg_adsPistolKickUp` | `0.06` | `0` | `cgame/cg_view.c:3438` |
-| `cg_adsPitch` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:264` |
-| `cg_adsRecoil` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2968` |
-| `cg_adsRefAspect` | `2.388889` | `0` | `cgame/cg_view.c:7622` |
-| `cg_adsRefFov` | `80` | `0` | `cgame/cg_view.c:7623` |
-| `cg_adsRefGunZoom` | `0.3` | `0` | `cgame/cg_view.c:7625` |
-| `cg_adsRefZoom` | `0.5` | `0` | `cgame/cg_view.c:7624` |
-| `cg_adsRigBlendRate` | `22` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2048` |
-| `cg_adsRigFollowRate` | `16` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2092` |
-| `cg_adsRigFreshGun` | `1` | `0` | `cgame/cg_view.c:2110` |
-| `cg_adsRigGateRate` | `14` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2047` |
-| `cg_adsRight` | `-2` | `CVAR_ARCHIVE` | `cgame/cg_main.c:295` |
-| `cg_adsRigReliefBias` | `0` | `0` | `cgame/cg_view.c:2233` |
-| `cg_adsRigSmooth` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2276` |
-| `cg_adsRigSmoothBeta` | `1000` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2278` |
-| `cg_adsRigSmoothMin` | `3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2277` |
-| `cg_adsRigSolve` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1977` |
-| `cg_adsRigSolve` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2093` |
-| `cg_adsRoll` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:270` |
-| `cg_adsRotStep` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:411` |
-| `cg_adsShiftInvariant` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7621` |
-| `cg_adsShiftStep` | `0.005` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:412` |
-| `cg_adsShiftX` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:280` |
-| `cg_adsShiftY` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:281` |
-| `cg_adsShoulder` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5929` |
-| `cg_adsShoulderArc` | `26` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1076` |
-| `cg_adsShoulderDist` | `45` | `CVAR_ARCHIVE` | `cgame/cg_view.c:954` |
-| `cg_adsShoulderProneDist` | `85` | `CVAR_ARCHIVE` | `cgame/cg_view.c:964` |
-| `cg_adsShoulderProneUp` | `38` | `CVAR_ARCHIVE` | `cgame/cg_view.c:965` |
-| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:638` |
-| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `cgame/cg_ui.cpp:257` |
-| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6010` |
-| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4434` |
-| `cg_adsShoulderSide` | `26` | `CVAR_ARCHIVE` | `cgame/cg_view.c:955` |
-| `cg_adsShoulderSpeed` | `10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5975` |
-| `cg_adsShoulderSpeed` | `10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6209` |
-| `cg_adsShoulderUp` | `20` | `CVAR_ARCHIVE` | `cgame/cg_view.c:956` |
-| `cg_adsShoulderZoom` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7474` |
-| `cg_adsSightDebug` | `0` | `0` | `cgame/cg_modelanim.c:1820` |
-| `cg_adsSightDebug` | `0` | `0` | `cgame/cg_modelanim.c:1985` |
-| `cg_adsSightDebug` | `0` | `0` | `cgame/cg_view.c:2091` |
-| `cg_adsSightSignX` | `-1` | `0` | `cgame/cg_modelanim.c:1821` |
-| `cg_adsSightSignX` | `-1` | `0` | `cgame/cg_modelanim.c:1986` |
-| `cg_adsSightSignY` | `1` | `0` | `cgame/cg_modelanim.c:1822` |
-| `cg_adsSightSignY` | `1` | `0` | `cgame/cg_modelanim.c:1987` |
-| `cg_adsSightSolve` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1819` |
-| `cg_adsStage` | `0` | `0` | `cgame/cg_view.c:5962` |
-| `cg_adsSway` | `0.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2966` |
-| `cg_adsSwaySpeed` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2967` |
-| `cg_adsTune` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:288` |
-| `cg_adsUp` | `6` | `CVAR_ARCHIVE` | `cgame/cg_main.c:293` |
-| `cg_adsYaw` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:267` |
-| `cg_adsZoom` | `0.70` | `CVAR_ARCHIVE` | `cgame/cg_main.c:256` |
-| `cg_allowvote` | `1` | `0` | `client/cl_ui.cpp:2760` |
-| `cg_animationviewmodel` | `0` | `CVAR_SYSTEMINFO` | `cgame/cg_main.c:196` |
-| `cg_animspeed` | `1` | `CVAR_CHEAT` | `cgame/cg_main.c:155` |
-| `cg_autoswitch` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4405` |
-| `cg_breathCooldown` | `5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1867` |
-| `cg_breathCooldown` | `5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3016` |
-| `cg_breathCooldown` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:18879` |
-| `cg_breathDuck` | `0.7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3121` |
-| `cg_breathHoldTime` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1856` |
-| `cg_breathHoldTime` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3015` |
-| `cg_breathHoldTime` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5699` |
-| `cg_breathHoldTime` | `7` | `CVAR_ARCHIVE` | `fgame/player.cpp:18878` |
-| `cg_breathZoom` | `0.85` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7482` |
-| `cg_cameradist` | `120` | `CVAR_ARCHIVE` | `cgame/cg_main.c:171` |
-| `cg_cameraheight` | `18` | `CVAR_ARCHIVE` | `cgame/cg_main.c:170` |
-| `cg_camerascale` | `0.3` | `CVAR_ARCHIVE` | `cgame/cg_main.c:176` |
-| `cg_camerasideoffset` | `18` | `CVAR_ARCHIVE` | `cgame/cg_main.c:174` |
-| `cg_cameraverticaldisplacement` | `-2` | `CVAR_ARCHIVE` | `cgame/cg_main.c:175` |
-| `cg_crosshair` | `textures/hud/crosshair` | `CVAR_ARCHIVE` | `cgame/cg_main.c:202` |
-| `cg_crosshair3p` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1670` |
-| `cg_crosshair_friend` | `textures/hud/crosshair_friend` | `CVAR_ARCHIVE` | `cgame/cg_main.c:204` |
-| `cg_crosshair_friend` | `textures/hud/crosshair` | `CVAR_ARCHIVE` | `cgame/cg_main.c:208` |
-| `cg_crosshairSize` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1654` |
-| `cg_cullTempModels` | `1` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:321` |
-| `cg_dbnoCamDist` | `100` | `CVAR_ARCHIVE` | `cgame/cg_view.c:943` |
-| `cg_dbnoCamHeight` | `16` | `CVAR_ARCHIVE` | `cgame/cg_view.c:944` |
-| `cg_dbnoCamSide` | `14` | `CVAR_ARCHIVE` | `cgame/cg_view.c:946` |
+| `cg_adsPistolKickPivot` | `2.5` | `0` | `cgame/cg_view.c:5124` |
+| `cg_adsPistolKickRate` | `26` | `0` | `cgame/cg_view.c:4880` |
+| `cg_adsPistolKickUp` | `0.06` | `0` | `cgame/cg_view.c:5122` |
+| `cg_adsPitch` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:266` |
+| `cg_adsRecoil` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4623` |
+| `cg_adsRefAspect` | `2.388889` | `0` | `cgame/cg_view.c:9392` |
+| `cg_adsRefFov` | `80` | `0` | `cgame/cg_view.c:9393` |
+| `cg_adsRefGunZoom` | `0.3` | `0` | `cgame/cg_view.c:9395` |
+| `cg_adsRefZoom` | `0.5` | `0` | `cgame/cg_view.c:9394` |
+| `cg_adsRigBlendRate` | `22` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3352` |
+| `cg_adsRigEaseFirst` | `1` | `0` | `cgame/cg_view.c:3729` |
+| `cg_adsRigFollowRate` | `16` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3568` |
+| `cg_adsRigFreshGun` | `1` | `0` | `cgame/cg_view.c:3586` |
+| `cg_adsRigGateRate` | `14` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3351` |
+| `cg_adsRight` | `-2` | `CVAR_ARCHIVE` | `cgame/cg_main.c:297` |
+| `cg_adsRigReliefBias` | `0` | `0` | `cgame/cg_view.c:3717` |
+| `cg_adsRigSettle` | `0` | `0` | `cgame/cg_view.c:3774` |
+| `cg_adsRigSmooth` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3840` |
+| `cg_adsRigSmoothBeta` | `1000` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3842` |
+| `cg_adsRigSmoothMin` | `3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3841` |
+| `cg_adsRigSolve` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3268` |
+| `cg_adsRigSolve` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3569` |
+| `cg_adsRoll` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:272` |
+| `cg_adsRotStep` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:482` |
+| `cg_adsShiftInvariant` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9391` |
+| `cg_adsShiftStep` | `0.005` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:483` |
+| `cg_adsShiftX` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:282` |
+| `cg_adsShiftY` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:283` |
+| `cg_adsShoulder` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7640` |
+| `cg_adsShoulderArc` | `26` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1953` |
+| `cg_adsShoulderDist` | `45` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1792` |
+| `cg_adsShoulderProneDist` | `85` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1802` |
+| `cg_adsShoulderProneUp` | `38` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1803` |
+| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:709` |
+| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `cgame/cg_ui.cpp:262` |
+| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `cgame/cg_ui.cpp:284` |
+| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7721` |
+| `cg_adsShoulderRight` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4787` |
+| `cg_adsShoulderSide` | `26` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1793` |
+| `cg_adsShoulderSpeed` | `10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7686` |
+| `cg_adsShoulderSpeed` | `10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7924` |
+| `cg_adsShoulderUp` | `20` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1794` |
+| `cg_adsShoulderZoom` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9244` |
+| `cg_adsSightDebug` | `0` | `0` | `cgame/cg_modelanim.c:2388` |
+| `cg_adsSightDebug` | `0` | `0` | `cgame/cg_modelanim.c:2553` |
+| `cg_adsSightDebug` | `0` | `0` | `cgame/cg_view.c:3567` |
+| `cg_adsSightSignX` | `-1` | `0` | `cgame/cg_modelanim.c:2389` |
+| `cg_adsSightSignX` | `-1` | `0` | `cgame/cg_modelanim.c:2554` |
+| `cg_adsSightSignY` | `1` | `0` | `cgame/cg_modelanim.c:2390` |
+| `cg_adsSightSignY` | `1` | `0` | `cgame/cg_modelanim.c:2555` |
+| `cg_adsSightSolve` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2387` |
+| `cg_adsStage` | `0` | `0` | `cgame/cg_ui.cpp:276` |
+| `cg_adsStage` | `0` | `0` | `cgame/cg_view.c:7673` |
+| `cg_adsSway` | `0.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4621` |
+| `cg_adsSwaySpeed` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4622` |
+| `cg_adsTune` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:290` |
+| `cg_adsUp` | `6` | `CVAR_ARCHIVE` | `cgame/cg_main.c:295` |
+| `cg_adsYaw` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:269` |
+| `cg_adsZoom` | `0.70` | `CVAR_ARCHIVE` | `cgame/cg_main.c:258` |
+| `cg_allowvote` | `1` | `0` | `client/cl_ui.cpp:2838` |
+| `cg_animationviewmodel` | `0` | `CVAR_SYSTEMINFO` | `cgame/cg_main.c:198` |
+| `cg_animspeed` | `1` | `CVAR_CHEAT` | `cgame/cg_main.c:157` |
+| `cg_autoswitch` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4758` |
+| `cg_breathCooldown` | `5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3086` |
+| `cg_breathCooldown` | `5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4678` |
+| `cg_breathCooldown` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:19566` |
+| `cg_breathDuck` | `0.7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4783` |
+| `cg_breathHoldTime` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3075` |
+| `cg_breathHoldTime` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4677` |
+| `cg_breathHoldTime` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7395` |
+| `cg_breathHoldTime` | `7` | `CVAR_ARCHIVE` | `fgame/player.cpp:19565` |
+| `cg_breathZoom` | `0.85` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9252` |
+| `cg_cameradist` | `120` | `CVAR_ARCHIVE` | `cgame/cg_main.c:173` |
+| `cg_cameraheight` | `18` | `CVAR_ARCHIVE` | `cgame/cg_main.c:172` |
+| `cg_camerascale` | `0.3` | `CVAR_ARCHIVE` | `cgame/cg_main.c:178` |
+| `cg_camerasideoffset` | `18` | `CVAR_ARCHIVE` | `cgame/cg_main.c:176` |
+| `cg_cameraverticaldisplacement` | `-2` | `CVAR_ARCHIVE` | `cgame/cg_main.c:177` |
+| `cg_camPitchDebug` | `0` | `0` | `cgame/cg_view.c:1915` |
+| `cg_camYawDebug` | `0` | `0` | `cgame/cg_view.c:1914` |
+| `cg_crosshair` | `textures/hud/crosshair` | `CVAR_ARCHIVE` | `cgame/cg_main.c:204` |
+| `cg_crosshair3p` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2194` |
+| `cg_crosshair_friend` | `textures/hud/crosshair_friend` | `CVAR_ARCHIVE` | `cgame/cg_main.c:206` |
+| `cg_crosshair_friend` | `textures/hud/crosshair` | `CVAR_ARCHIVE` | `cgame/cg_main.c:210` |
+| `cg_crosshairSize` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2178` |
+| `cg_cullTempModels` | `1` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:496` |
+| `cg_dbnoCamDist` | `100` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1781` |
+| `cg_dbnoCamHeight` | `16` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1782` |
+| `cg_dbnoCamSide` | `14` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1784` |
 | `cg_dbnoCamSpeed` | `6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:811` |
-| `cg_dbnoCamVert` | `-30` | `CVAR_ARCHIVE` | `cgame/cg_view.c:945` |
-| `cg_dbnoEyeDrop` | `50` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5091` |
-| `cg_dbnoForceFirstPerson` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8458` |
-| `cg_debuganim` | `0` | `CVAR_CHEAT` | `cgame/cg_main.c:156` |
-| `cg_debuganimwatch` | `0` | `CVAR_CHEAT` | `cgame/cg_main.c:157` |
-| `cg_debugfootsteps` | `0` | `CVAR_CHEAT` | `cgame/cg_main.c:178` |
-| `cg_dofStrength` | `0.6` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2187` |
-| `cg_drawsvlag` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:201` |
-| `cg_drawviewmodel` | `2` | `CVAR_ARCHIVE` | `cgame/cg_main.c:169` |
-| `cg_effect_physicsrate` | `10` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:313` |
-| `cg_effectdetail` | `0.2` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:310` |
-| `cg_errordecay` | `100` | `0` | `cgame/cg_main.c:158` |
-| `cg_eyeDebug` | `0` | `0` | `cgame/cg_view.c:2452` |
+| `cg_dbnoCamVert` | `-30` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1783` |
+| `cg_dbnoEyeDrop` | `50` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6775` |
+| `cg_dbnoForceFirstPerson` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10311` |
+| `cg_debuganim` | `0` | `CVAR_CHEAT` | `cgame/cg_main.c:158` |
+| `cg_debuganimwatch` | `0` | `CVAR_CHEAT` | `cgame/cg_main.c:159` |
+| `cg_debugfootsteps` | `0` | `CVAR_CHEAT` | `cgame/cg_main.c:180` |
+| `cg_dofStrength` | `0.6` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2803` |
+| `cg_drawsvlag` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:203` |
+| `cg_drawviewmodel` | `2` | `CVAR_ARCHIVE` | `cgame/cg_main.c:171` |
+| `cg_effect_physicsrate` | `10` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:488` |
+| `cg_effectdetail` | `0.2` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:485` |
+| `cg_engraveCheck` | `0` | `0` | `cgame/cg_engrave.c:86` |
+| `cg_engraveDebug` | `0` | `0` | `cgame/cg_engrave.c:84` |
+| `cg_engraveDev` |  | `0` | `cgame/cg_engrave.c:83` |
+| `cg_engraveFaceCheck` |  | `0` | `cgame/cg_engrave.c:87` |
+| `cg_engraveLift` | `0.03` | `0` | `cgame/cg_engrave.c:85` |
+| `cg_engraveQuadNow` | `0` | `0` | `cgame/cg_engrave.c:165` |
+| `cg_engraveQuadNow` | `0` | `0` | `cgame/cg_engrave.c:373` |
+| `cg_errordecay` | `100` | `0` | `cgame/cg_main.c:160` |
+| `cg_eyeDebug` | `0` | `0` | `cgame/cg_view.c:4101` |
 | `cg_footprintDebug` | `0` | `0` | `cgame/cg_footprints.c:97` |
 | `cg_footprintMax` | `200` | `0` | `cgame/cg_footprints.c:96` |
 | `cg_footprints` | `1` | `CVAR_ARCHIVE` | `cgame/cg_footprints.c:94` |
 | `cg_footprintTime` | `45` | `0` | `cgame/cg_footprints.c:95` |
-| `cg_forceModel` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:195` |
-| `cg_fov` | `80` | `CVAR_ARCHIVE` | `cgame/cg_main.c:253` |
-| `cg_fpBody` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2536` |
-| `cg_fpBodyBack` | `10` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2537` |
-| `cg_fpBodyDebug` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2539` |
-| `cg_fpBodyHide` | `head hand us_helmet us_helmet_inside bob_helmet_camo inside outside` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2538` |
-| `cg_fpBodyShadow` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:4053` |
-| `cg_freeAim` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8197` |
-| `cg_freeAimBoxPitch` | `2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8200` |
-| `cg_freeAimBoxYaw` | `3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8199` |
-| `cg_freeAimGun` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4814` |
-| `cg_freeAimReturn` | `3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8201` |
-| `cg_freeAimSmooth` | `10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8202` |
-| `cg_freecam` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6141` |
-| `cg_freecam` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4433` |
-| `cg_freecamCapture` | `0` | `0` | `cgame/cg_view.c:6210` |
-| `cg_freecamCapture` | `0` | `0` | `client/cl_input.cpp:682` |
-| `cg_freecamCapture` | `0` | `0` | `client/cl_input.cpp:941` |
-| `cg_freecamCapture` | `0` | `0` | `client/cl_input.cpp:1002` |
-| `cg_freecamDist` | `100` | `CVAR_ARCHIVE` | `cgame/cg_view.c:928` |
-| `cg_freecamFold` | `0` | `0` | `client/cl_input.cpp:683` |
-| `cg_freecamFold` | `0` | `0` | `client/cl_input.cpp:940` |
-| `cg_gametype` | `0` | `0` | `client/cl_main.cpp:4397` |
+| `cg_forceModel` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:197` |
+| `cg_fov` | `80` | `CVAR_ARCHIVE` | `cgame/cg_main.c:255` |
+| `cg_fpBody` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3121` |
+| `cg_fpBodyBack` | `10` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3122` |
+| `cg_fpBodyDebug` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3124` |
+| `cg_fpBodyHide` | `head hand us_helmet us_helmet_inside bob_helmet_camo inside outside` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3123` |
+| `cg_fpBodyShadow` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:5510` |
+| `cg_freeAim` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10043` |
+| `cg_freeAimBoxPitch` | `2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10046` |
+| `cg_freeAimBoxYaw` | `3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10045` |
+| `cg_freeAimGun` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6498` |
+| `cg_freeAimReturn` | `3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10047` |
+| `cg_freeAimSmooth` | `10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10048` |
+| `cg_freecam` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7856` |
+| `cg_freecam` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4786` |
+| `cg_freecamCapture` | `0` | `0` | `cgame/cg_view.c:7925` |
+| `cg_freecamCapture` | `0` | `0` | `client/cl_input.cpp:1036` |
+| `cg_freecamCapture` | `0` | `0` | `client/cl_input.cpp:1295` |
+| `cg_freecamCapture` | `0` | `0` | `client/cl_input.cpp:1440` |
+| `cg_freecamDist` | `100` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1766` |
+| `cg_freecamFold` | `0` | `0` | `client/cl_input.cpp:1037` |
+| `cg_freecamFold` | `0` | `0` | `client/cl_input.cpp:1294` |
+| `cg_gametype` | `0` | `0` | `client/cl_main.cpp:4750` |
 | `cg_gametype` | `0` | `CVAR_SERVERINFO \| CVAR_LATCH` | `tiki/tiki_parse.cpp:329` |
-| `cg_headbob` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2713` |
-| `cg_headbobScale` | `1.35` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2714` |
-| `cg_hidetempmodels` | `0` | `0` | `cgame/cg_main.c:162` |
-| `cg_hitmessages` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:197` |
-| `cg_hud` | `0` | `0` | `cgame/cg_main.c:199` |
-| `cg_huddraw_force` | `0` | `CVAR_SAVEGAME` | `cgame/cg_main.c:200` |
-| `cg_hudScore` | `0` | `0` | `cgame/cg_coopfeed.c:671` |
+| `cg_headbob` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4368` |
+| `cg_headbobScale` | `1.35` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4369` |
+| `cg_hidetempmodels` | `0` | `0` | `cgame/cg_main.c:164` |
+| `cg_hitmessages` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:199` |
+| `cg_hud` | `0` | `0` | `cgame/cg_main.c:201` |
+| `cg_huddraw_force` | `0` | `CVAR_SAVEGAME` | `cgame/cg_main.c:202` |
+| `cg_hudScore` | `0` | `0` | `cgame/cg_coopfeed.c:790` |
 | `cg_hzmAcDebug` | `0` | `0` | `cgame/cg_hzm_aircraft.c:62` |
 | `cg_hzmAcFog` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzm_aircraft.c:58` |
 | `cg_hzmAcFogEdge` | `1500` | `0` | `cgame/cg_hzm_aircraft.c:64` |
@@ -589,92 +607,111 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cg_hzmAcFogMax` | `0.92` | `0` | `cgame/cg_hzm_aircraft.c:61` |
 | `cg_hzmAcFogSlope` | `0.3` | `0` | `cgame/cg_hzm_aircraft.c:60` |
 | `cg_hzmAcFogStart` | `0.55` | `0` | `cgame/cg_hzm_aircraft.c:59` |
+| `cg_hzmByoFx` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzm_byofx.c:205` |
+| `cg_hzmConvFxAll` | `1` | `0` | `cgame/cg_commands.cpp:2550` |
+| `cg_hzmConvFxCull` | `0` | `0` | `cgame/cg_tempmodels.cpp:1359` |
+| `cg_hzmConvFxStat` | `0` | `0` | `cgame/cg_tempmodels.cpp:1358` |
+| `cg_hzmDebrief` | `1` | `CVAR_USERINFO \| CVAR_ROM` | `cgame/cg_coopdebrief.c:111` |
 | `cg_hzmDoppler` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzm_aircraft.c:56` |
 | `cg_hzmDopplerC` | `18000` | `0` | `cgame/cg_hzm_aircraft.c:57` |
-| `cg_hzmEmitLeakFix` | `1` | `0` | `cgame/cg_commands.cpp:3615` |
+| `cg_hzmEmitLeakFix` | `1` | `0` | `cgame/cg_commands.cpp:3808` |
+| `cg_hzmEntAxisVel` | `0` | `0` | `cgame/cg_tempmodels.cpp:2042` |
 | `cg_hzmFeed` | `1` | `CVAR_USERINFO \| CVAR_ROM` | `cgame/cg_coopfeed.c:132` |
+| `cg_hzmFireDarken` | `-1` | `0` | `cgame/cg_view.c:8360` |
+| `cg_hzmFireDarkenK` | `0.5` | `0` | `cgame/cg_view.c:8361` |
 | `cg_hzmForeignLocal` | `1` | `0` | `cgame/cg_sound.cpp:120` |
 | `cg_hzmForeignLocalDebug` | `0` | `0` | `cgame/cg_sound.cpp:66` |
-| `cg_hzmGradeKeep` | `-1` | `0` | `cgame/cg_main.c:847` |
-| `cg_hzmGradeKeep` | `-1` | `0` | `cgame/cg_main.c:1025` |
-| `cg_hzmGradeKept` |  | `0` | `cgame/cg_main.c:892` |
-| `cg_hzmGradeKept` |  | `0` | `cgame/cg_main.c:1026` |
-| `cg_hzmHeadlights` | `-1` | `0` | `cgame/cg_view.c:6471` |
-| `cg_hzmHeadlightsBeam` | `0.35` | `0` | `cgame/cg_view.c:6483` |
-| `cg_hzmHeadlightsBeamPitch` | `2` | `0` | `cgame/cg_view.c:6484` |
-| `cg_hzmHeadlightsBeamStop` | `-1` | `0` | `cgame/cg_view.c:6497` |
-| `cg_hzmHeadlightsColor` | `1.5 1.15 0.75` | `0` | `cgame/cg_view.c:6476` |
-| `cg_hzmHeadlightsDarkFog` | `0.3` | `0` | `cgame/cg_view.c:6485` |
-| `cg_hzmHeadlightsDay` | `0` | `0` | `cgame/cg_view.c:6493` |
-| `cg_hzmHeadlightsDebug` | `0` | `0` | `cgame/cg_view.c:6486` |
-| `cg_hzmHeadlightsFlare` | `1` | `0` | `cgame/cg_view.c:6494` |
-| `cg_hzmHeadlightsFwd` | `140` | `0` | `cgame/cg_view.c:6477` |
-| `cg_hzmHeadlightsGlow` | `1` | `0` | `cgame/cg_view.c:6479` |
-| `cg_hzmHeadlightsGlowSize` | `3` | `0` | `cgame/cg_view.c:6482` |
-| `cg_hzmHeadlightsMax` | `4` | `0` | `cgame/cg_view.c:6472` |
-| `cg_hzmHeadlightsPoolFade` | `0.3` | `0` | `cgame/cg_view.c:6495` |
-| `cg_hzmHeadlightsRadius` | `400` | `0` | `cgame/cg_view.c:6473` |
-| `cg_hzmHeadlightsSpotInner` | `12` | `0` | `cgame/cg_view.c:6489` |
-| `cg_hzmHeadlightsSpotOuter` | `28` | `0` | `cgame/cg_view.c:6490` |
-| `cg_hzmHeadlightsSpotPitch` | `3` | `0` | `cgame/cg_view.c:6491` |
-| `cg_hzmHeadlightsSpotRange` | `1100` | `0` | `cgame/cg_view.c:6488` |
-| `cg_hzmHeadlightsSpotUp` | `16` | `0` | `cgame/cg_view.c:6492` |
-| `cg_hzmHeadlightsUp` | `48` | `0` | `cgame/cg_view.c:6478` |
+| `cg_hzmFxSet` | `0` | `0` | `cgame/cg_specialfx.cpp:427` |
+| `cg_hzmGradeKeep` | `-1` | `0` | `cgame/cg_main.c:908` |
+| `cg_hzmGradeKeep` | `-1` | `0` | `cgame/cg_main.c:1107` |
+| `cg_hzmGradeKept` |  | `0` | `cgame/cg_main.c:953` |
+| `cg_hzmGradeKept` |  | `0` | `cgame/cg_main.c:1108` |
+| `cg_hzmHeadlights` | `-1` | `0` | `cgame/cg_view.c:8186` |
+| `cg_hzmHeadlightsBeam` | `0.35` | `0` | `cgame/cg_view.c:8198` |
+| `cg_hzmHeadlightsBeamPitch` | `2` | `0` | `cgame/cg_view.c:8199` |
+| `cg_hzmHeadlightsBeamStop` | `-1` | `0` | `cgame/cg_view.c:8212` |
+| `cg_hzmHeadlightsColor` | `1.5 1.15 0.75` | `0` | `cgame/cg_view.c:8191` |
+| `cg_hzmHeadlightsDarkFog` | `0.3` | `0` | `cgame/cg_view.c:8200` |
+| `cg_hzmHeadlightsDay` | `0` | `0` | `cgame/cg_view.c:8208` |
+| `cg_hzmHeadlightsDebug` | `0` | `0` | `cgame/cg_view.c:8201` |
+| `cg_hzmHeadlightsFlare` | `1` | `0` | `cgame/cg_view.c:8209` |
+| `cg_hzmHeadlightsFwd` | `140` | `0` | `cgame/cg_view.c:8192` |
+| `cg_hzmHeadlightsGlow` | `1` | `0` | `cgame/cg_view.c:8194` |
+| `cg_hzmHeadlightsGlowSize` | `3` | `0` | `cgame/cg_view.c:8197` |
+| `cg_hzmHeadlightsMax` | `4` | `0` | `cgame/cg_view.c:8187` |
+| `cg_hzmHeadlightsPoolFade` | `0.3` | `0` | `cgame/cg_view.c:8210` |
+| `cg_hzmHeadlightsRadius` | `400` | `0` | `cgame/cg_view.c:8188` |
+| `cg_hzmHeadlightsSpotInner` | `12` | `0` | `cgame/cg_view.c:8204` |
+| `cg_hzmHeadlightsSpotOuter` | `28` | `0` | `cgame/cg_view.c:8205` |
+| `cg_hzmHeadlightsSpotPitch` | `3` | `0` | `cgame/cg_view.c:8206` |
+| `cg_hzmHeadlightsSpotRange` | `1100` | `0` | `cgame/cg_view.c:8203` |
+| `cg_hzmHeadlightsSpotUp` | `16` | `0` | `cgame/cg_view.c:8207` |
+| `cg_hzmHeadlightsUp` | `48` | `0` | `cgame/cg_view.c:8193` |
+| `cg_hzmJoinCard` | `1` | `CVAR_USERINFO \| CVAR_ROM` | `cgame/cg_coopjoincard.c:85` |
 | `cg_hzmLightning` | `-1` | `0` | `cgame/cg_hzmlightning.c:290` |
 | `cg_hzmLightningBolts` | `-1` | `0` | `cgame/cg_hzmlightning.c:292` |
 | `cg_hzmLightningMode` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzmlightning.c:291` |
 | `cg_hzmLightningTune` |  | `0` | `cgame/cg_hzmlightning.c:294` |
 | `cg_hzmLt` | `1` | `CVAR_USERINFO \| CVAR_ROM` | `cgame/cg_hzmlightning.c:298` |
-| `cg_hzmScope` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzmscope.c:104` |
+| `cg_hzmScope` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzmscope.c:123` |
+| `cg_hzmScorchVar` | `0` | `0` | `cgame/cg_marks.c:1026` |
+| `cg_hzmScoresOpen` | `0` | `0` | `cgame/cg_consolecmds.c:177` |
+| `cg_hzmSmokeGridLight` | `0` | `0` | `cgame/cg_tempmodels.cpp:499` |
 | `cg_hzmSpotMax` | `4` | `0` | `cgame/cg_hzmspot.c:51` |
+| `cg_hzmSprRemap` | `0` | `0` | `cgame/cg_tempmodels.cpp:120` |
 | `cg_hzmStorm` | `-1` | `0` | `cgame/cg_hzmstorm.c:65` |
 | `cg_hzmStormDebug` | `0` | `0` | `cgame/cg_hzmstorm.c:67` |
 | `cg_hzmStormKept` |  | `0` | `cgame/cg_hzmstorm.c:66` |
 | `cg_hzmStormTune` |  | `0` | `cgame/cg_hzmstorm.c:70` |
-| `cg_hzmTempLeaf` | `1` | `0` | `cgame/cg_tempmodels.cpp:323` |
-| `cg_hzmTempLeafDist` | `24` | `0` | `cgame/cg_tempmodels.cpp:325` |
-| `cg_hzmTempLeafMs` | `100` | `0` | `cgame/cg_tempmodels.cpp:324` |
-| `cg_lagometer` | `0` | `0` | `cgame/cg_main.c:165` |
-| `cg_limpCamSpeed` | `4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2673` |
-| `cg_limpDepth` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2763` |
-| `cg_limpDrag` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2689` |
-| `cg_limpRoll` | `1.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2781` |
-| `cg_limpRollAds` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2785` |
-| `cg_marks_add` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:153` |
-| `cg_marks_max` | `256` | `CVAR_ARCHIVE \| CVAR_LATCH` | `cgame/cg_main.c:154` |
-| `cg_max_tempmodels` | `1100` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:314` |
-| `cg_nopredict` | `0` | `0` | `cgame/cg_main.c:159` |
-| `cg_pmove_msec` | `8` | `0` | `cgame/cg_main.c:183` |
+| `cg_hzmTempLeaf` | `1` | `0` | `cgame/cg_tempmodels.cpp:498` |
+| `cg_hzmTempLeafDist` | `24` | `0` | `cgame/cg_tempmodels.cpp:501` |
+| `cg_hzmTempLeafMs` | `100` | `0` | `cgame/cg_tempmodels.cpp:500` |
+| `cg_lagometer` | `0` | `0` | `cgame/cg_main.c:167` |
+| `cg_limpCamSpeed` | `4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4328` |
+| `cg_limpDepth` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4418` |
+| `cg_limpDrag` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4344` |
+| `cg_limpRoll` | `1.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4436` |
+| `cg_limpRollAds` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4440` |
+| `cg_marks_add` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:155` |
+| `cg_marks_max` | `256` | `CVAR_ARCHIVE \| CVAR_LATCH` | `cgame/cg_main.c:156` |
+| `cg_max_tempmodels` | `1100` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:489` |
+| `cg_nopredict` | `0` | `0` | `cgame/cg_main.c:161` |
+| `cg_pmove_msec` | `8` | `0` | `cgame/cg_main.c:185` |
 | `cg_rain` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:61` |
 | `cg_rain_drawcoverage` | `0` | `CVAR_SAVEGAME \| CVAR_RESETSTRING \| CVAR_SYSTEMINFO` | `cgame/cg_nature.cpp:63` |
-| `cg_recoilRot` | `6.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3335` |
-| `cg_recoilRotMax` | `8.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3336` |
-| `cg_reserve_tempmodels` | `200` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:317` |
-| `cg_scopeDebug` | `0` | `0` | `cgame/cg_hzmscope.c:110` |
-| `cg_scopeInTime` | `0.22` | `0` | `cgame/cg_hzmscope.c:108` |
-| `cg_scopeOutTime` | `0.14` | `0` | `cgame/cg_hzmscope.c:109` |
-| `cg_scopeRadius` | `0.465` | `0` | `cgame/cg_hzmscope.c:106` |
-| `cg_scopeShadow` | `1` | `0` | `cgame/cg_hzmscope.c:107` |
-| `cg_scopeSway` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3155` |
-| `cg_scopeTrueMag` | `1` | `0` | `cgame/cg_hzmscope.c:105` |
-| `cg_shadowdebug` | `0` | `0` | `cgame/cg_main.c:186` |
-| `cg_shadows` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:184` |
-| `cg_shadows` | `1` | `0` | `renderergl1/tr_init.c:1653` |
-| `cg_shadows` | `1` | `0` | `renderergl2/tr_init.c:2119` |
-| `cg_shadowscount` | `8` | `0` | `cgame/cg_main.c:185` |
-| `cg_showemitters` | `0` | `0` | `cgame/cg_commands.cpp:5626` |
-| `cg_showmiss` | `0` | `0` | `cgame/cg_main.c:160` |
-| `cg_showtempmodels` | `0` | `0` | `cgame/cg_tempmodels.cpp:307` |
-| `cg_smoothClients` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:179` |
-| `cg_smoothClientsTime` | `100` | `CVAR_ARCHIVE` | `cgame/cg_main.c:180` |
-| `cg_sprintLower` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4837` |
-| `cg_sprintLowerAmount` | `3.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4838` |
-| `cg_sprintLowerBack` | `1.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4839` |
-| `cg_sprintLowerTilt` | `1.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4840` |
-| `cg_stanceEase` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2397` |
-| `cg_stanceEaseRate` | `28` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2398` |
-| `cg_stats` | `0` | `0` | `cgame/cg_main.c:161` |
-| `cg_stereosep` | `0.4` | `CVAR_ARCHIVE` | `cgame/cg_main.c:164` |
+| `cg_recoilPatCam` | `0.3` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:6622` |
+| `cg_recoilPatCamYaw` | `0.15` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:6623` |
+| `cg_recoilRot` | `6.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5009` |
+| `cg_recoilRotMax` | `8.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5010` |
+| `cg_reserve_tempmodels` | `200` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:492` |
+| `cg_scopeDebug` | `0` | `0` | `cgame/cg_hzmscope.c:129` |
+| `cg_scopeInTime` | `0.22` | `0` | `cgame/cg_hzmscope.c:127` |
+| `cg_scopeLensFade` | `0.3` | `0` | `cgame/cg_hzmscope.c:137` |
+| `cg_scopeOutTime` | `0.14` | `0` | `cgame/cg_hzmscope.c:128` |
+| `cg_scopePip` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzmscope.c:132` |
+| `cg_scopeRadius` | `0.465` | `0` | `cgame/cg_hzmscope.c:125` |
+| `cg_scopeRaise` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzmscope.c:134` |
+| `cg_scopeShadow` | `1` | `0` | `cgame/cg_hzmscope.c:126` |
+| `cg_scopeSway` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4817` |
+| `cg_scopeTrueMag` | `1` | `0` | `cgame/cg_hzmscope.c:124` |
+| `cg_shadowdebug` | `0` | `0` | `cgame/cg_main.c:188` |
+| `cg_shadows` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:186` |
+| `cg_shadows` | `1` | `0` | `renderergl1/tr_init.c:1670` |
+| `cg_shadows` | `1` | `0` | `renderergl2/tr_init.c:2154` |
+| `cg_shadowscount` | `8` | `0` | `cgame/cg_main.c:187` |
+| `cg_showemitters` | `0` | `0` | `cgame/cg_commands.cpp:6141` |
+| `cg_showmiss` | `0` | `0` | `cgame/cg_main.c:162` |
+| `cg_showtempmodels` | `0` | `0` | `cgame/cg_tempmodels.cpp:482` |
+| `cg_smoothClients` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:181` |
+| `cg_smoothClientsTime` | `100` | `CVAR_ARCHIVE` | `cgame/cg_main.c:182` |
+| `cg_sprintLower` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6521` |
+| `cg_sprintLowerAmount` | `3.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6522` |
+| `cg_sprintLowerBack` | `1.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6523` |
+| `cg_sprintLowerTilt` | `1.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6524` |
+| `cg_stanceEase` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4046` |
+| `cg_stanceEaseRate` | `28` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4047` |
+| `cg_stats` | `0` | `0` | `cgame/cg_main.c:163` |
+| `cg_stereosep` | `0.4` | `CVAR_ARCHIVE` | `cgame/cg_main.c:166` |
 | `cg_te_accel_x` | `0` | `0` | `cgame/cg_testemitter.cpp:2002` |
 | `cg_te_accel_y` | `0` | `0` | `cgame/cg_testemitter.cpp:2003` |
 | `cg_te_accel_z` | `0` | `0` | `cgame/cg_testemitter.cpp:2004` |
@@ -773,99 +810,139 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cg_te_xangles` | `0` | `0` | `cgame/cg_testemitter.cpp:2081` |
 | `cg_te_yangles` | `0` | `0` | `cgame/cg_testemitter.cpp:2082` |
 | `cg_te_zangles` | `0` | `0` | `cgame/cg_testemitter.cpp:2083` |
-| `cg_traceinfo` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:177` |
-| `cg_tracerGlow` | `1.8` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:458` |
-| `cg_treadmark_test` | `0` | `0` | `cgame/cg_marks.c:1015` |
-| `cg_vmHandDebug` | `0` | `0` | `cgame/cg_modelanim.c:2168` |
-| `cg_vmHandFix` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9540` |
-| `cg_voicechat` | `1` | `0` | `cgame/cg_main.c:241` |
-| `cg_weaponBreath` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4426` |
-| `cg_weaponFootfall` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3530` |
-| `cg_weaponLag` | `0.7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4609` |
-| `cg_weaponLagADS` | `0.35` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4612` |
-| `cg_weaponLagBody` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3309` |
-| `cg_weaponLagBody` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4760` |
-| `cg_weaponLagDamping` | `0.62` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4606` |
-| `cg_weaponLagHeft` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4608` |
-| `cg_weaponLagMax` | `3.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4610` |
-| `cg_weaponLagRefFps` | `60` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4607` |
-| `cg_weaponLagRot` | `0.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5744` |
-| `cg_weaponLagRotMax` | `2.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5745` |
-| `cg_weaponLagStiffness` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4611` |
-| `cheats` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `cgame/cg_main.c:254` |
-| `cheats` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:402` |
-| `cheats` | `1` | `CVAR_LATCH \| CVAR_SYSTEMINFO` | `qcommon/cvar.c:1845` |
-| `cheats` | `1` | `CVAR_LATCH \| CVAR_SYSTEMINFO` | `server/sv_init.c:1144` |
-| `cl_allowDownload` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4247` |
-| `cl_altbindings` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4341` |
-| `cl_anglespeedkey` | `1.5` | `0` | `client/cl_main.cpp:4228` |
-| `cl_anonymous` | `0` | `CVAR_INIT\|CVAR_SYSTEMINFO` | `client/cl_main.cpp:1333` |
-| `cl_autoRecordDemo` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4219` |
-| `cl_aviFrameRate` | `25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4220` |
-| `cl_aviMotionJpeg` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4221` |
-| `cl_browserdetailedcolors` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:152` |
-| `cl_connect_timeout` | `15` | `0` | `client/cl_main.cpp:4201` |
-| `cl_consoleKeys` | `~ ` 0x7e 0x60` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4417` |
-| `cl_conXOffset` | `0` | `0` | `client/cl_main.cpp:4344` |
-| `cl_ctrlbindings` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4342` |
-| `cl_cURLLib` | `DEFAULT_CURL_LIB` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4249` |
-| `cl_debugMove` | `0` | `0` | `client/cl_input.cpp:1483` |
-| `cl_forceavidemo` | `0` | `0` | `client/cl_main.cpp:4222` |
-| `cl_forceModel` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4408` |
-| `cl_freecamAimPitch` | `1` | `CVAR_ARCHIVE` | `client/cl_input.cpp:728` |
-| `cl_freecamAutoFace` | `1` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1003` |
-| `cl_freecamFoldAds` | `1` | `CVAR_ARCHIVE` | `client/cl_input.cpp:777` |
-| `cl_freecamTurnRate` | `480` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1004` |
-| `cl_freelook` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4236` |
-| `cl_freezeDemo` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4210` |
-| `cl_greenfps` | `0` | `1` | `client/cl_ui.cpp:5951` |
-| `cl_guid` |  | `CVAR_USERINFO \| CVAR_ROM` | `client/cl_main.cpp:4491` |
-| `cl_guidServerUniq` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4401` |
-| `cl_lanForcePackets` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4399` |
-| `cl_langamerefreshstatus` | `Ready` | `0` | `client/cl_main.cpp:4393` |
-| `cl_loadProbe` | `0` | `0` | `client/cl_ui.cpp:5882` |
-| `cl_master` | `MASTER_SERVER_NAME` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4203` |
-| `cl_maxpackets` | `100` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4230` |
-| `cl_maxPing` | `800` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4407` |
-| `cl_memorial` | `1` | `0` | `client/cl_ui.cpp:5884` |
-| `cl_memorialShot` |  | `0` | `client/cl_ui.cpp:5275` |
-| `cl_memorialSkip` | `1` | `0` | `client/cl_ui.cpp:5885` |
-| `cl_memorialSkipAfter` | `1` | `0` | `client/cl_ui.cpp:5886` |
-| `cl_memorialTimes` | `1 4 1` | `0` | `client/cl_ui.cpp:5887` |
-| `cl_motd` | `0` | `0` | `client/cl_main.cpp:4198` |
-| `cl_motdString` |  | `CVAR_ROM` | `client/cl_main.cpp:4391` |
-| `cl_mouseAccel` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4235` |
-| `cl_mouseAccelOffset` | `5` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4242` |
-| `cl_mouseAccelStyle` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4239` |
-| `cl_movieaudio` | `1` | `0` | `client/cl_ui.cpp:5953` |
-| `cl_netprofile` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4206` |
-| `cl_netprofileoverlay` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4207` |
-| `cl_nodelta` | `0` | `0` | `client/cl_input.cpp:1482` |
-| `cl_noprint` | `0` | `0` | `client/cl_main.cpp:4196` |
-| `cl_packetdelay` | `0` | `0` | `qcommon/common.c:1980` |
-| `cl_packetdup` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4231` |
-| `cl_pitchspeed` | `140` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4227` |
-| `cl_playintro` | `1` | `0` | `client/cl_ui.cpp:5952` |
-| `cl_radar_blink_time` | `0.333` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4396` |
-| `cl_radar_icon_size` | `10` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4394` |
-| `cl_radar_speak_time` | `3` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4395` |
-| `cl_renderer` | `opengl1` | `0` | `cgame/cg_drawtools.cpp:3492` |
+| `cg_traceinfo` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:179` |
+| `cg_tracerGlow` | `1.8` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:496` |
+| `cg_treadmark_test` | `0` | `0` | `cgame/cg_marks.c:1851` |
+| `cg_vmDbgF` | `0` | `0` | `cgame/cg_modelanim.c:5387` |
+| `cg_vmDbgFix` | `0` | `0` | `cgame/cg_view.c:10204` |
+| `cg_vmDbgR` | `0` | `0` | `cgame/cg_modelanim.c:5388` |
+| `cg_vmDbgU` | `0` | `0` | `cgame/cg_modelanim.c:5389` |
+| `cg_vmHandDebug` | `0` | `0` | `cgame/cg_modelanim.c:2751` |
+| `cg_vmHandFix` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:11520` |
+| `cg_voicechat` | `1` | `0` | `cgame/cg_main.c:243` |
+| `cg_weaponBreath` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6110` |
+| `cg_weaponFootfall` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5214` |
+| `cg_weaponLag` | `0.7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6293` |
+| `cg_weaponLagADS` | `0.35` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6296` |
+| `cg_weaponLagBody` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:4702` |
+| `cg_weaponLagBody` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6444` |
+| `cg_weaponLagDamping` | `0.62` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6290` |
+| `cg_weaponLagHeft` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6292` |
+| `cg_weaponLagMax` | `3.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6294` |
+| `cg_weaponLagRefFps` | `60` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6291` |
+| `cg_weaponLagRot` | `0.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7440` |
+| `cg_weaponLagRotMax` | `2.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7441` |
+| `cg_weaponLagStiffness` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6295` |
+| `cg_wheelDebug` | `0` | `0` | `cgame/cg_consolecmds.c:1149` |
+| `cg_wheelOpen` | `0` | `0` | `cgame/cg_consolecmds.c:1597` |
+| `cg_wheelOpen` | `0` | `0` | `client/cl_input.cpp:469` |
+| `cheats` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `cgame/cg_main.c:256` |
+| `cheats` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:409` |
+| `cheats` | `1` | `CVAR_LATCH \| CVAR_SYSTEMINFO` | `qcommon/cvar.c:1846` |
+| `cheats` | `1` | `CVAR_LATCH \| CVAR_SYSTEMINFO` | `server/sv_init.c:1186` |
+| `cl_allowDownload` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4589` |
+| `cl_altbindings` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4683` |
+| `cl_anglespeedkey` | `1.5` | `0` | `client/cl_main.cpp:4570` |
+| `cl_anonymous` | `0` | `CVAR_INIT\|CVAR_SYSTEMINFO` | `client/cl_main.cpp:1494` |
+| `cl_autoRecordDemo` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4559` |
+| `cl_aviAudio` | `1` | `CVAR_ARCHIVE` | `client/cl_avi_audio.cpp:267` |
+| `cl_aviFrameRate` | `25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4560` |
+| `cl_aviMotionJpeg` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4561` |
+| `cl_aviMp4` | `1` | `CVAR_ARCHIVE` | `client/cl_avi_mp4.cpp:905` |
+| `cl_aviVolume` | `1` | `CVAR_ARCHIVE` | `client/cl_avi_audio.cpp:268` |
+| `cl_browserdetailedcolors` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:350` |
+| `cl_connect_timeout` | `15` | `0` | `client/cl_main.cpp:4541` |
+| `cl_consoleKeys` | `~ ` 0x7e 0x60` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4770` |
+| `cl_conXOffset` | `0` | `0` | `client/cl_main.cpp:4686` |
+| `cl_ctrlbindings` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4684` |
+| `cl_cURLLib` | `DEFAULT_CURL_LIB` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4591` |
+| `cl_custEdit` |  | `0` | `cgame/cg_engrave.c:89` |
+| `cl_custEditKey` |  | `0` | `cgame/cg_engrave.c:88` |
+| `cl_custWords` |  | `0` | `cgame/cg_engrave.c:217` |
+| `cl_debugMove` | `0` | `0` | `client/cl_input.cpp:1963` |
+| `cl_engrave` | `1` | `CVAR_ARCHIVE` | `cgame/cg_engrave.c:81` |
+| `cl_engrave` | `1` | `CVAR_ARCHIVE` | `client/cl_engrave.cpp:556` |
+| `cl_engraveSlot1Key` |  | `0` | `cgame/cg_engrave.c:394` |
+| `cl_engraveText` |  | `CVAR_ARCHIVE` | `cgame/cg_engrave.c:82` |
+| `cl_engraveText` |  | `CVAR_ARCHIVE` | `client/cl_engrave.cpp:557` |
+| `cl_engraveText` |  | `CVAR_ARCHIVE` | `client/cl_engrave.cpp:2097` |
+| `cl_ffmpegPath` |  | `CVAR_ARCHIVE \| CVAR_PROTECTED` | `client/cl_avi_mp4.cpp:906` |
+| `cl_forceavidemo` | `0` | `0` | `client/cl_main.cpp:4564` |
+| `cl_forceModel` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4761` |
+| `cl_freecamAimPitch` | `1` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1082` |
+| `cl_freecamAutoFace` | `1` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1441` |
+| `cl_freecamFoldAds` | `1` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1131` |
+| `cl_freecamTurnRate` | `480` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1442` |
+| `cl_freelook` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4578` |
+| `cl_freezeDemo` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4550` |
+| `cl_greenfps` | `0` | `1` | `client/cl_ui.cpp:6231` |
+| `cl_guid` |  | `0` | `cgame/cg_coopsync.c:118` |
+| `cl_guid` |  | `CVAR_USERINFO \| CVAR_ROM` | `client/cl_main.cpp:4850` |
+| `cl_guidServerUniq` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4754` |
+| `cl_lanForcePackets` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4752` |
+| `cl_langamerefreshstatus` | `Ready` | `0` | `client/cl_main.cpp:4746` |
+| `cl_loadCineFadeMs` | `450` | `0` | `client/cl_loadcine.cpp:408` |
+| `cl_loadCineFps` | `30` | `0` | `client/cl_loadcine.cpp:407` |
+| `cl_loadCinematic` | `1` | `CVAR_ARCHIVE` | `client/cl_loadcine.cpp:405` |
+| `cl_loadCineSpeed` | `1` | `0` | `client/cl_loadcine.cpp:409` |
+| `cl_loadCineThread` | `1` | `0` | `client/cl_loadcine.cpp:410` |
+| `cl_loadCineVsync` | `1` | `0` | `client/cl_loadcine.cpp:406` |
+| `cl_loadMusic` | `1` | `CVAR_ARCHIVE` | `client/cl_loadmusic.cpp:31` |
+| `cl_loadMusicDefault` | `frontline_m5l1_crossroads` | `0` | `client/cl_loadmusic.cpp:33` |
+| `cl_loadMusicFadeMs` | `1500` | `0` | `client/cl_loadmusic.cpp:32` |
+| `cl_loadMusicLog` | `0` | `0` | `client/cl_loadmusic.cpp:34` |
+| `cl_loadProbe` | `0` | `0` | `client/cl_ui.cpp:6160` |
+| `cl_master` | `MASTER_SERVER_NAME` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4543` |
+| `cl_maxpackets` | `100` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4572` |
+| `cl_maxPing` | `800` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4760` |
+| `cl_memorial` | `1` | `0` | `client/cl_ui.cpp:6162` |
+| `cl_memorialShot` |  | `0` | `client/cl_ui.cpp:5532` |
+| `cl_memorialSkip` | `1` | `0` | `client/cl_ui.cpp:6163` |
+| `cl_memorialSkipAfter` | `1` | `0` | `client/cl_ui.cpp:6164` |
+| `cl_memorialTimes` | `1 4 1` | `0` | `client/cl_ui.cpp:6165` |
+| `cl_motd` | `0` | `0` | `client/cl_main.cpp:4538` |
+| `cl_motdString` |  | `CVAR_ROM` | `client/cl_main.cpp:4744` |
+| `cl_mouseAccel` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4577` |
+| `cl_mouseAccelOffset` | `5` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4584` |
+| `cl_mouseAccelStyle` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4581` |
+| `cl_movieaudio` | `1` | `0` | `client/cl_ui.cpp:6233` |
+| `cl_netProbe` | `0` | `0` | `client/cl_input.cpp:1704` |
+| `cl_netprofile` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4546` |
+| `cl_netprofileoverlay` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4547` |
+| `cl_nodelta` | `0` | `0` | `client/cl_input.cpp:1962` |
+| `cl_noprint` | `0` | `0` | `client/cl_main.cpp:4536` |
+| `cl_packetdelay` | `0` | `0` | `qcommon/common.c:2104` |
+| `cl_packetdup` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4573` |
+| `cl_padAimTarget` | `0` | `0` | `client/cl_input.cpp:657` |
+| `cl_padAimTarget` | `0` | `0` | `client/cl_input.cpp:678` |
+| `cl_pitchspeed` | `140` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4569` |
+| `cl_playintro` | `1` | `0` | `client/cl_ui.cpp:6232` |
+| `cl_radar_blink_time` | `0.333` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4749` |
+| `cl_radar_icon_size` | `10` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4747` |
+| `cl_radar_speak_time` | `3` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4748` |
+| `cl_recordFull` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:431` |
+| `cl_recordLast` | `lastclip` | `0` | `client/cl_main.cpp:474` |
+| `cl_recordPlay` | `demo lastclip` | `0` | `client/cl_main.cpp:475` |
+| `cl_renderer` | `opengl1` | `0` | `cgame/cg_drawtools.cpp:4206` |
 | `cl_renderer` | `opengl1` | `0` | `cgame/cg_hzmspot.c:49` |
-| `cl_renderer` | `opengl1` | `0` | `cgame/cg_view.c:6498` |
-| `cl_renderer` | `opengl1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_main.cpp:3429` |
-| `cl_run` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4233` |
-| `cl_running` |  | `0` | `fgame/gamecvars.cpp:725` |
-| `cl_running` | `0` | `CVAR_ROM` | `qcommon/common.c:1983` |
-| `cl_serverStatusResendTime` | `750` | `0` | `client/cl_main.cpp:4352` |
-| `cl_showmouserate` | `0` | `0` | `client/cl_main.cpp:4245` |
-| `cl_shownet` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4205` |
+| `cl_renderer` | `opengl1` | `0` | `cgame/cg_view.c:8213` |
+| `cl_renderer` | `opengl1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_main.cpp:3764` |
+| `cl_replay` | `120` | `CVAR_ARCHIVE` | `client/cl_filmroom.cpp:1435` |
+| `cl_run` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4575` |
+| `cl_running` |  | `0` | `fgame/gamecvars.cpp:733` |
+| `cl_running` | `0` | `CVAR_ROM` | `qcommon/common.c:2107` |
+| `cl_serverStatusResendTime` | `750` | `0` | `client/cl_main.cpp:4694` |
+| `cl_showmouserate` | `0` | `0` | `client/cl_main.cpp:4587` |
+| `cl_shownet` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4545` |
 | `cl_shownet` | `0` | `CVAR_TEMP` | `null/null_client.c:34` |
-| `cl_showSend` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4208` |
-| `cl_showTimeDelta` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4209` |
-| `cl_timedemoLog` |  | `CVAR_ARCHIVE` | `client/cl_main.cpp:4218` |
-| `cl_timeNudge` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4204` |
-| `cl_timeout` | `200` | `0` | `client/cl_main.cpp:4200` |
-| `cl_yawspeed` | `140` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4226` |
+| `cl_showSend` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4548` |
+| `cl_showTimeDelta` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4549` |
+| `cl_timedemoLog` |  | `CVAR_ARCHIVE` | `client/cl_main.cpp:4558` |
+| `cl_timeNudge` | `0` | `CVAR_TEMP` | `client/cl_main.cpp:4544` |
+| `cl_timeout` | `200` | `0` | `client/cl_main.cpp:4540` |
+| `cl_wheelX` | `0` | `0` | `cgame/cg_consolecmds.c:1350` |
+| `cl_wheelY` | `0` | `0` | `cgame/cg_consolecmds.c:1350` |
+| `cl_yawspeed` | `140` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4568` |
 | `cm_debugSize` | `2` | `0` | `qcommon/cm_patch.c:1599` |
 | `cm_FCMcacheall` | `0` | `CVAR_CHEAT` | `qcommon/cm_load.c:1126` |
 | `cm_FCMdebug` | `0` | `CVAR_CHEAT` | `qcommon/cm_load.c:1127` |
@@ -879,843 +956,1093 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cm_variant` |  | `0` | `qcommon/cm_load.c:1129` |
 | `cm_variant` |  | `0` | `renderergl1/tr_staticmodels.cpp:52` |
 | `cm_variant` |  | `0` | `renderergl2/tr_staticmodels.cpp:61` |
-| `com_abnormalExit` | `0` | `CVAR_ROM` | `qcommon/common.c:1992` |
-| `com_altivec` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:1964` |
-| `com_altivec` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1461` |
-| `com_ansiColor` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1986` |
-| `com_basegame` | `BASEGAME` | `CVAR_INIT` | `qcommon/common.c:1836` |
-| `com_blood` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:369` |
-| `com_buildScript` | `0` | `0` | `qcommon/common.c:1984` |
-| `com_busyWait` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1993` |
-| `com_dropsim` | `0` | `CVAR_CHEAT` | `qcommon/common.c:1973` |
+| `com_abnormalExit` | `0` | `CVAR_ROM` | `qcommon/common.c:2116` |
+| `com_altivec` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:2088` |
+| `com_altivec` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1481` |
+| `com_ansiColor` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:2110` |
+| `com_basegame` | `BASEGAME` | `CVAR_INIT` | `qcommon/common.c:1960` |
+| `com_blood` | `1` | `0` | `cgame/cg_marks.c:1274` |
+| `com_blood` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:376` |
+| `com_buildScript` | `0` | `0` | `qcommon/common.c:2108` |
+| `com_busyWait` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:2117` |
+| `com_dropsim` | `0` | `CVAR_CHEAT` | `qcommon/common.c:2097` |
 | `com_freezeWatch` | `1` | `0` | `qcommon/hzm_diag.c:1079` |
-| `com_gamename` |  | `CVAR_SERVERINFO \| CVAR_INIT \| CVAR_USERINFO \| CVAR_SERVERINFO` | `qcommon/common.c:2008` |
-| `com_homepath` |  | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/common.c:1837` |
-| `com_legacyprotocol` | `va("%i", PROTOCOL_LEGACY_VERSION)` | `CVAR_INIT` | `qcommon/common.c:2012` |
-| `com_maxfps` | `85` | `CVAR_ARCHIVE` | `qcommon/common.c:1965` |
-| `com_maxfpsMinimized` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1991` |
-| `com_maxfpsUnfocused` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1989` |
-| `com_minimized` | `0` | `CVAR_ROM` | `qcommon/common.c:1990` |
-| `com_overlayGuard` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:1828` |
-| `com_pipefile` |  | `CVAR_ARCHIVE\|CVAR_LATCH` | `qcommon/common.c:2076` |
-| `com_preciseFps` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:1994` |
-| `com_protocol` |  | `0` | `cgame/cg_main.c:933` |
-| `com_protocol` |  | `0` | `fgame/g_main.cpp:403` |
-| `com_protocol` | `va("%i", PROTOCOL_VERSION)` | `CVAR_INIT` | `qcommon/common.c:2010` |
-| `com_radar_range` | `1024` | `0` | `cgame/cg_drawtools.cpp:3146` |
-| `com_radar_range` | `1024` | `0` | `cgame/cg_radar.cpp:135` |
-| `com_radar_range` | `1024` | `CVAR_ARCHIVE \| CVAR_SYSTEMINFO` | `qcommon/common.c:1985` |
-| `com_showtrace` | `0` | `CVAR_CHEAT` | `qcommon/common.c:1972` |
+| `com_gamename` |  | `CVAR_SERVERINFO \| CVAR_INIT \| CVAR_USERINFO \| CVAR_SERVERINFO` | `qcommon/common.c:2132` |
+| `com_homepath` |  | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/common.c:1961` |
+| `com_legacyprotocol` | `va("%i", PROTOCOL_LEGACY_VERSION)` | `CVAR_INIT` | `qcommon/common.c:2136` |
+| `com_maxfps` | `85` | `CVAR_ARCHIVE` | `qcommon/common.c:2089` |
+| `com_maxfpsMinimized` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:2115` |
+| `com_maxfpsUnfocused` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:2113` |
+| `com_minimized` | `0` | `CVAR_ROM` | `qcommon/common.c:2114` |
+| `com_overlayGuard` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:1952` |
+| `com_pipefile` |  | `CVAR_ARCHIVE\|CVAR_LATCH` | `qcommon/common.c:2200` |
+| `com_preciseFps` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:2118` |
+| `com_protocol` |  | `0` | `cgame/cg_main.c:999` |
+| `com_protocol` |  | `0` | `fgame/g_main.cpp:428` |
+| `com_protocol` | `va("%i", PROTOCOL_VERSION)` | `CVAR_INIT` | `qcommon/common.c:2134` |
+| `com_radar_range` | `1024` | `0` | `cgame/cg_drawtools.cpp:3817` |
+| `com_radar_range` | `1024` | `0` | `cgame/cg_radar.cpp:139` |
+| `com_radar_range` | `1024` | `CVAR_ARCHIVE \| CVAR_SYSTEMINFO` | `qcommon/common.c:2109` |
+| `com_showtrace` | `0` | `CVAR_CHEAT` | `qcommon/common.c:2096` |
 | `com_soundMegs` | `XSTRING(DEF_COMSOUNDMEGS)` | `CVAR_LATCH \| CVAR_ARCHIVE` | `client/snd_mem.c:85` |
-| `com_speeds` | `0` | `0` | `qcommon/common.c:1977` |
-| `com_standalone` | `0` | `CVAR_ROM` | `qcommon/common.c:1835` |
-| `com_target_demo` | `0` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/common.c:1820` |
-| `com_target_extension` |  | `CVAR_ROM` | `qcommon/common.c:1834` |
-| `com_target_game` | `0` | `0` | `cgame/cg_main.c:934` |
-| `com_target_game` | `0` | `0` | `fgame/g_main.cpp:404` |
-| `com_target_game` |  | `0` | `fgame/gamecvars.cpp:549` |
-| `com_target_game` | `0` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/common.c:1819` |
-| `com_target_shortversion` | `0.00` | `CVAR_ROM` | `qcommon/common.c:1832` |
-| `com_target_version` |  | `CVAR_ROM` | `qcommon/common.c:1833` |
-| `com_unfocused` | `0` | `CVAR_ROM` | `qcommon/common.c:1988` |
-| `com_updatecheck_enabled` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:2014` |
-| `com_updatecheck_interval` | `15` | `0` | `qcommon/common.c:2015` |
-| `con_autochat` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:2026` |
-| `config` | `omconfig.cfg` | `0` | `qcommon/common.c:1866` |
-| `convertAnim` | `0` | `0` | `qcommon/common.c:1963` |
-| `coop_actionFoley` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9166` |
-| `coop_adsFloorCap` | `0.85` | `CVAR_ARCHIVE` | `fgame/player.cpp:5267` |
-| `coop_adsHeft` | `0.45` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9480` |
-| `coop_adsSpeedMult` | `1.0` | `CVAR_ARCHIVE` | `fgame/player.cpp:5035` |
-| `coop_adsSpeedMult3p` | `0.7` | `CVAR_ARCHIVE` | `fgame/player.cpp:5226` |
-| `coop_adsSpread` | `0.55` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2058` |
-| `coop_adsSpread` | `0.55` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2459` |
-| `coop_adsTrace` | `0` | `0` | `cgame/cg_view.c:4281` |
-| `coop_adsTrace` | `0` | `0` | `cgame/cg_view.c:5246` |
-| `coop_adsTrace` | `0` | `0` | `cgame/cg_view.c:9768` |
+| `com_speeds` | `0` | `0` | `qcommon/common.c:2101` |
+| `com_standalone` | `0` | `CVAR_ROM` | `qcommon/common.c:1959` |
+| `com_target_demo` | `0` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/common.c:1942` |
+| `com_target_extension` |  | `CVAR_ROM` | `qcommon/common.c:1958` |
+| `com_target_game` | `0` | `0` | `cgame/cg_main.c:1000` |
+| `com_target_game` | `0` | `0` | `fgame/g_main.cpp:429` |
+| `com_target_game` |  | `0` | `fgame/gamecvars.cpp:556` |
+| `com_target_game` | `0` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/common.c:1941` |
+| `com_target_shortversion` | `0.00` | `CVAR_ROM` | `qcommon/common.c:1956` |
+| `com_target_version` |  | `CVAR_ROM` | `qcommon/common.c:1957` |
+| `com_unfocused` | `0` | `CVAR_ROM` | `qcommon/common.c:2112` |
+| `com_updatecheck_enabled` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:2138` |
+| `com_updatecheck_interval` | `15` | `0` | `qcommon/common.c:2139` |
+| `con_autochat` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:2150` |
+| `config` | `omconfig.cfg` | `0` | `qcommon/common.c:1990` |
+| `convertAnim` | `0` | `0` | `qcommon/common.c:2087` |
+| `coop_act` | `0` | `0` | `cgame/cg_coopfeed.c:2471` |
+| `coop_actH` | `0` | `0` | `cgame/cg_coopfeed.c:2472` |
+| `coop_actionFoley` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:11066` |
+| `coop_adsFloorCap` | `0.85` | `CVAR_ARCHIVE` | `fgame/player.cpp:5361` |
+| `coop_adsHeft` | `0.45` | `CVAR_ARCHIVE` | `cgame/cg_view.c:11460` |
+| `coop_adsSightDz` | `0` | `0` | `cgame/cg_modelanim.c:2258` |
+| `coop_adsSightDz` | `0` | `0` | `cgame/cg_view.c:3194` |
+| `coop_adsSightRelief` | `-1` | `0` | `cgame/cg_modelanim.c:2258` |
+| `coop_adsSightRelief` | `-1` | `0` | `cgame/cg_view.c:3194` |
+| `coop_adsSpeedMult` | `1.0` | `CVAR_ARCHIVE` | `fgame/player.cpp:5129` |
+| `coop_adsSpeedMult3p` | `0.7` | `CVAR_ARCHIVE` | `fgame/player.cpp:5320` |
+| `coop_adsSpread` | `0.55` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2161` |
+| `coop_adsSpread` | `0.55` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2535` |
+| `coop_adsTrace` | `0` | `0` | `cgame/cg_view.c:5965` |
+| `coop_adsTrace` | `0` | `0` | `cgame/cg_view.c:6930` |
+| `coop_adsTrace` | `0` | `0` | `cgame/cg_view.c:11753` |
 | `coop_aiBehav` | `0` | `0` | `fgame/actor_cover.cpp:534` |
 | `coop_aiBehav` | `0` | `0` | `fgame/actor_turret.cpp:149` |
 | `coop_aiBehav` | `0` | `0` | `fgame/actor_turret.cpp:166` |
 | `coop_aiBehav` | `0` | `0` | `fgame/actor_turret.cpp:288` |
-| `coop_aiBehav` | `0` | `0` | `fgame/g_main.cpp:369` |
-| `coop_aiBound` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:386` |
+| `coop_aiBehav` | `0` | `0` | `fgame/g_main.cpp:394` |
+| `coop_aiBound` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:411` |
 | `coop_aiChargeRange` | `1.0` | `0` | `fgame/actor_turret.cpp:129` |
 | `coop_aiCoverRelocateMs` | `12000` | `CVAR_ARCHIVE` | `fgame/actor_cover.cpp:501` |
-| `coop_aiCoverThink` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:373` |
-| `coop_aiDynamic` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:363` |
+| `coop_aiCoverThink` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:398` |
+| `coop_aiDynamic` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:388` |
 | `coop_aiHideMaxMs` | `15000` | `0` | `fgame/actor_cover.cpp:41` |
-| `coop_aiHideMaxMs` | `15000` | `0` | `fgame/g_main.cpp:319` |
+| `coop_aiHideMaxMs` | `15000` | `0` | `fgame/g_main.cpp:339` |
 | `coop_aiHideMinMs` | `4000` | `0` | `fgame/actor_cover.cpp:38` |
 | `coop_aiJinkMs` | `0` | `0` | `fgame/actor_turret.cpp:267` |
-| `coop_aimAssist` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:5882` |
-| `coop_aimAssistFov` | `8` | `CVAR_ARCHIVE` | `fgame/player.cpp:5883` |
-| `coop_aimAssistPull` | `0.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:5885` |
-| `coop_aimAssistRange` | `2048` | `CVAR_ARCHIVE` | `fgame/player.cpp:5884` |
+| `coop_aimAssist` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:6096` |
+| `coop_aimAssistFov` | `8` | `CVAR_ARCHIVE` | `fgame/player.cpp:6097` |
+| `coop_aimAssistPull` | `0.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:6099` |
+| `coop_aimAssistRange` | `2048` | `CVAR_ARCHIVE` | `fgame/player.cpp:6098` |
 | `coop_aiRetargetMs` | `5000` | `0` | `fgame/actor_turret.cpp:120` |
 | `coop_aiRetargetMs` | `5000` | `0` | `fgame/actor_turret.cpp:199` |
-| `coop_aiRetargetMs` | `5000` | `0` | `fgame/actor_turret.cpp:440` |
-| `coop_aiRetargetMs` | `5000` | `0` | `fgame/g_main.cpp:320` |
+| `coop_aiRetargetMs` | `5000` | `0` | `fgame/actor_turret.cpp:446` |
+| `coop_aiRetargetMs` | `5000` | `0` | `fgame/g_main.cpp:340` |
 | `coop_aiRunawayRange` | `1.0` | `0` | `fgame/actor_turret.cpp:126` |
-| `coop_aiSquad` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:364` |
-| `coop_aiSuppress` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11589` |
-| `coop_aiSuppress` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2689` |
-| `coop_aiSuppressAccuracy` | `0.2` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11590` |
-| `coop_aiSuppressChance` | `15` | `0` | `fgame/actor_turret.cpp:443` |
-| `coop_aiSuppressCover` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11603` |
-| `coop_aiSuppressRadius` | `150` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2691` |
-| `coop_aiSuppressTime` | `1.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2692` |
-| `coop_allyFireDebug` | `0` | `0` | `fgame/weaputils.cpp:3306` |
+| `coop_aiShotLog` | `0` | `0` | `fgame/actor.cpp:6258` |
+| `coop_aiShotLog` | `0` | `0` | `fgame/actor.cpp:7783` |
+| `coop_aiShotLog` | `0` | `0` | `fgame/weaputils.cpp:3411` |
+| `coop_aiSquad` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:389` |
+| `coop_aiStat` | `0` | `0` | `fgame/g_main.cpp:747` |
+| `coop_aiSuppress` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:12380` |
+| `coop_aiSuppress` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2746` |
+| `coop_aiSuppressAccuracy` | `0.2` | `CVAR_ARCHIVE` | `fgame/actor.cpp:12381` |
+| `coop_aiSuppressChance` | `15` | `0` | `fgame/actor_turret.cpp:449` |
+| `coop_aiSuppressCover` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:12394` |
+| `coop_aiSuppressRadius` | `150` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2748` |
+| `coop_aiSuppressTime` | `1.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2749` |
+| `coop_aliasOverride` | `1` | `0` | `cgame/cg_main.c:389` |
+| `coop_aliasOverride` | `1` | `0` | `fgame/g_main.cpp:1245` |
+| `coop_allyFireDebug` | `0` | `0` | `fgame/weaputils.cpp:3398` |
 | `coop_armoryStatus` |  | `0` | `cgame/cg_coopfeed.c:129` |
-| `coop_artery` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4415` |
-| `coop_arteryBleedTime` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4568` |
-| `coop_arteryChance` | `25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4416` |
-| `coop_arteryMax` | `4` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4417` |
+| `coop_artery` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4687` |
+| `coop_arteryBleedTime` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4847` |
+| `coop_arteryChance` | `25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4688` |
+| `coop_arteryMax` | `4` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4689` |
 | `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_snapshot.c:198` |
 | `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_snapshot.c:280` |
-| `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1796` |
-| `coop_barrelSmoke` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:575` |
-| `coop_bleedIconRange` | `1200` | `CVAR_ARCHIVE` | `cgame/cg_coopbleed.c:318` |
-| `coop_bleedNumber` | `0` | `CVAR_ARCHIVE` | `cgame/cg_coopbleed.c:213` |
-| `coop_blindfireOut` | `20` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2245` |
-| `coop_blindfireRaise` | `26` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1692` |
-| `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1720` |
-| `coop_blindfireSpread` | `3.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2197` |
-| `coop_blindfireYaw` | `50` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2244` |
-| `coop_bloodDebug` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5025` |
-| `coop_bloodDebug` | `0` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3028` |
-| `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2501` |
-| `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2607` |
-| `coop_bloodSplatScale` | `1.0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5209` |
-| `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1364` |
-| `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1387` |
-| `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1410` |
-| `coop_bloodTrail` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4927` |
-| `coop_bloodTrailChance` | `0.8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5002` |
-| `coop_bloodTrailDist` | `56` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4983` |
-| `coop_bloodTrailHealthFrac` | `0.5` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4938` |
-| `coop_bloodTrailInterval` | `0.45` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4974` |
-| `coop_bloodTrailScale` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4962` |
-| `coop_bobLock` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3557` |
-| `coop_boneDebug` | `0` | `0` | `fgame/player.cpp:17041` |
-| `coop_botInput` | `0` | `0` | `fgame/player.cpp:5989` |
-| `coop_botRange` | `700` | `0` | `fgame/player.cpp:5855` |
-| `coop_botTargetMode` | `0` | `0` | `fgame/player.cpp:5795` |
-| `coop_brace` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:16681` |
-| `coop_braceArc` | `40` | `CVAR_ARCHIVE` | `client/cl_input.cpp:829` |
-| `coop_braceArcDown` | `20` | `CVAR_ARCHIVE` | `client/cl_input.cpp:831` |
-| `coop_braceArcUp` | `25` | `CVAR_ARCHIVE` | `client/cl_input.cpp:830` |
-| `coop_braceAvail` | `0` | `0` | `cgame/cg_view.c:8963` |
-| `coop_braceBloom` | `0.85` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2004` |
-| `coop_braceBloom` | `0.85` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2405` |
-| `coop_braceDebug` | `0` | `0` | `fgame/player.cpp:16685` |
-| `coop_braceDelay` | `0.12` | `CVAR_ARCHIVE` | `fgame/player.cpp:16683` |
-| `coop_braceDist` | `36` | `CVAR_ARCHIVE` | `fgame/player.cpp:16682` |
-| `coop_braceFlinch` | `0.80` | `CVAR_ARCHIVE` | `fgame/player.cpp:15669` |
-| `coop_braceGrace` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:16684` |
-| `coop_braceGunDown` | `1.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3286` |
-| `coop_braceGunFwd` | `2.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3285` |
-| `coop_braceGunReach` | `4.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3288` |
-| `coop_braceKick` | `0.75` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2894` |
-| `coop_braceKick` | `0.75` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2988` |
-| `coop_braceLag` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4623` |
-| `coop_braceMounted` | `0` | `0` | `cgame/cg_view.c:5852` |
-| `coop_braceProbe` | `0` | `0` | `fgame/player.cpp:16036` |
-| `coop_braceProbe` | `0` | `0` | `fgame/player.cpp:16906` |
-| `coop_braceProneScale` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:15520` |
-| `coop_braceRest` | `0` | `0` | `cgame/cg_view.c:3287` |
-| `coop_braceShove` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2987` |
-| `coop_braceSideDist` | `24` | `CVAR_ARCHIVE` | `fgame/player.cpp:16816` |
-| `coop_braceSpread` | `0.35` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2038` |
-| `coop_braceSpread` | `0.35` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2439` |
-| `coop_braceStress` | `0.50` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9097` |
-| `coop_braceStress` | `0.50` | `CVAR_ARCHIVE` | `fgame/player.cpp:15483` |
-| `coop_braceStress` | `0.50` | `CVAR_ARCHIVE` | `fgame/player.cpp:17160` |
-| `coop_braceSway` | `0.10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2986` |
-| `coop_braceUseFirst` | `-1` | `0` | `fgame/player.cpp:16035` |
-| `coop_braceView` | `0` | `0` | `cgame/cg_view.c:8982` |
-| `coop_braceView` | `0` | `0` | `client/cl_input.cpp:827` |
-| `coop_braceYaw` | `0` | `0` | `client/cl_input.cpp:828` |
-| `coop_brassLife` | `45` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:1517` |
-| `coop_breathAccuracy` | `0.10` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2144` |
-| `coop_breathAccuracy` | `0.10` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2490` |
-| `coop_breathReArm` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3054` |
-| `coop_breathReArm` | `0.25` | `CVAR_ARCHIVE` | `fgame/player.cpp:18885` |
-| `coop_breathShareStamina` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3053` |
-| `coop_breathShareStamina` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18884` |
-| `coop_build_repeatDelay` | `260` | `CVAR_ARCHIVE` | `client/cl_keys.cpp:1353` |
-| `coop_build_repeatRate` | `90` | `CVAR_ARCHIVE` | `client/cl_keys.cpp:1356` |
-| `coop_bulletCrack` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1030` |
-| `coop_bulletCrackDist` | `120` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1031` |
-| `coop_caliber` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2768` |
-| `coop_caliberDebug` | `0` | `0` | `fgame/weaputils.cpp:2534` |
+| `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3015` |
+| `coop_barrelSmoke` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:652` |
+| `coop_bfGateReach` | `14` | `CVAR_ARCHIVE` | `fgame/player.cpp:19737` |
+| `coop_bfHoldAuto` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:20850` |
+| `coop_blastKnock` | `0.45` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4514` |
+| `coop_blastMinDmg` | `60` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4516` |
+| `coop_blastReact` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4498` |
+| `coop_blastShake` | `1` | `0` | `cgame/cg_view.c:2842` |
+| `coop_blastShakeDbg` | `0` | `0` | `cgame/cg_view.c:2871` |
+| `coop_blastStagger` | `0.22` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4515` |
+| `coop_bleedIconRange` | `1200` | `CVAR_ARCHIVE` | `cgame/cg_coopbleed.c:310` |
+| `coop_bleedNumber` | `0` | `CVAR_ARCHIVE` | `cgame/cg_coopbleed.c:206` |
+| `coop_blindCue` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1977` |
+| `coop_blindCue` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2255` |
+| `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1978` |
+| `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2223` |
+| `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1008` |
+| `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `fgame/player.cpp:19801` |
+| `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1767` |
+| `coop_blindfireSpread` | `3.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2300` |
+| `coop_bloodDebug` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5304` |
+| `coop_bloodDebug` | `0` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3102` |
+| `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2773` |
+| `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2879` |
+| `coop_bloodSplatScale` | `1.0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5488` |
+| `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1472` |
+| `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1495` |
+| `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1518` |
+| `coop_bloodTrail` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5206` |
+| `coop_bloodTrailChance` | `0.8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5281` |
+| `coop_bloodTrailDist` | `56` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5262` |
+| `coop_bloodTrailHealthFrac` | `0.5` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5217` |
+| `coop_bloodTrailInterval` | `0.45` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5253` |
+| `coop_bloodTrailScale` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5241` |
+| `coop_bobLock` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5241` |
+| `coop_boneDebug` | `0` | `0` | `fgame/player.cpp:17673` |
+| `coop_botInput` | `0` | `0` | `fgame/player.cpp:6203` |
+| `coop_botRange` | `700` | `0` | `fgame/player.cpp:6069` |
+| `coop_botTargetMode` | `0` | `0` | `fgame/player.cpp:6009` |
+| `coop_brace` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17292` |
+| `coop_braceArc` | `40` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1183` |
+| `coop_braceArcDown` | `20` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1185` |
+| `coop_braceArcUp` | `25` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1184` |
+| `coop_braceAvail` | `0` | `0` | `cgame/cg_view.c:10838` |
+| `coop_braceBloom` | `0.85` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2107` |
+| `coop_braceBloom` | `0.85` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2481` |
+| `coop_braceDebug` | `0` | `0` | `fgame/player.cpp:17296` |
+| `coop_braceDelay` | `0.12` | `CVAR_ARCHIVE` | `fgame/player.cpp:17294` |
+| `coop_braceDist` | `36` | `CVAR_ARCHIVE` | `fgame/player.cpp:17293` |
+| `coop_braceFlinch` | `0.80` | `CVAR_ARCHIVE` | `fgame/player.cpp:16191` |
+| `coop_braceFlush` | `1` | `0` | `cgame/cg_modelanim.c:3298` |
+| `coop_braceFlushDbg` | `0` | `0` | `cgame/cg_modelanim.c:3363` |
+| `coop_braceFlushDbg` | `0` | `0` | `cgame/cg_view.c:10011` |
+| `coop_braceFlushMax` | `8` | `0` | `cgame/cg_view.c:9994` |
+| `coop_braceFlushRate` | `8` | `0` | `cgame/cg_view.c:9995` |
+| `coop_braceGrace` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:17295` |
+| `coop_braceGunDown` | `1.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4950` |
+| `coop_braceGunFwd` | `2.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4949` |
+| `coop_braceGunReach` | `4.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4952` |
+| `coop_braceKick` | `0.75` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3343` |
+| `coop_braceKick` | `0.75` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3457` |
+| `coop_braceKickMG` | `0.92` | `0` | `fgame/weapon.cpp:3338` |
+| `coop_braceKickMG` | `0.92` | `0` | `fgame/weapon.cpp:3452` |
+| `coop_braceLag` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6307` |
+| `coop_braceMounted` | `0` | `0` | `cgame/cg_view.c:7563` |
+| `coop_braceProbe` | `0` | `0` | `fgame/player.cpp:16558` |
+| `coop_braceProbe` | `0` | `0` | `fgame/player.cpp:17534` |
+| `coop_braceProneScale` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:15995` |
+| `coop_braceRest` | `0` | `0` | `cgame/cg_modelanim.c:3296` |
+| `coop_braceRest` | `0` | `0` | `cgame/cg_view.c:4951` |
+| `coop_braceShove` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4642` |
+| `coop_braceShoveMG` | `0.15` | `0` | `cgame/cg_view.c:4667` |
+| `coop_braceSideDist` | `24` | `CVAR_ARCHIVE` | `fgame/player.cpp:17444` |
+| `coop_braceSpread` | `0.35` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2141` |
+| `coop_braceSpread` | `0.35` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2515` |
+| `coop_braceStress` | `0.50` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10997` |
+| `coop_braceStress` | `0.50` | `CVAR_ARCHIVE` | `fgame/player.cpp:15958` |
+| `coop_braceStress` | `0.50` | `CVAR_ARCHIVE` | `fgame/player.cpp:17792` |
+| `coop_braceSway` | `0.10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4641` |
+| `coop_braceTop` | `0` | `0` | `cgame/cg_modelanim.c:3295` |
+| `coop_braceUseFirst` | `-1` | `0` | `fgame/player.cpp:16557` |
+| `coop_braceView` | `0` | `0` | `cgame/cg_view.c:10857` |
+| `coop_braceView` | `0` | `0` | `client/cl_input.cpp:1181` |
+| `coop_braceViewKick` | `1.0` | `0` | `cgame/cg_view.c:10922` |
+| `coop_braceViewKickMG` | `0.1` | `0` | `cgame/cg_view.c:10921` |
+| `coop_braceYaw` | `0` | `0` | `client/cl_input.cpp:1182` |
+| `coop_brassLife` | `45` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:1913` |
+| `coop_breathAccuracy` | `0.10` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2247` |
+| `coop_breathAccuracy` | `0.10` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2566` |
+| `coop_breathReArm` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4716` |
+| `coop_breathReArm` | `0.25` | `CVAR_ARCHIVE` | `fgame/player.cpp:19572` |
+| `coop_breathShareStamina` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4715` |
+| `coop_breathShareStamina` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19571` |
+| `coop_build_repeatDelay` | `260` | `CVAR_ARCHIVE` | `client/cl_keys.cpp:1734` |
+| `coop_build_repeatRate` | `90` | `CVAR_ARCHIVE` | `client/cl_keys.cpp:1737` |
+| `coop_bulletCrack` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1138` |
+| `coop_bulletCrackDist` | `120` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1139` |
+| `coop_byoAll` | `` | `0` | `server/sv_client.c:461` |
+| `coop_byoBusy` | `0` | `0` | `client/cl_bugreport.cpp:3888` |
+| `coop_byoGunsEa` | `0` | `CVAR_ROM` | `client/cl_bugreport.cpp:3883` |
+| `coop_byoGunsFl` | `0` | `CVAR_ROM` | `client/cl_bugreport.cpp:3882` |
+| `coop_byoStatus` |  | `0` | `client/cl_bugreport.cpp:3889` |
+| `coop_caliber` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2825` |
+| `coop_caliberDebug` | `0` | `0` | `fgame/weaputils.cpp:2590` |
 | `coop_camMotion` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:158` |
-| `coop_camTurnInertia` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5589` |
-| `coop_caseEjectMax` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6348` |
-| `coop_cineHud` | `0` | `0` | `cgame/cg_drawtools.cpp:1440` |
-| `coop_cineHud` | `0` | `0` | `cgame/cg_main.c:217` |
+| `coop_campaignNext` |  | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:369` |
+| `coop_camTurnInertia` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7273` |
+| `coop_caseEjectMax` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6637` |
+| `coop_charMax` | `24` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1641` |
+| `coop_charTime` | `300` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1642` |
+| `coop_cineHud` | `0` | `0` | `cgame/cg_drawtools.cpp:1859` |
+| `coop_cineHud` | `0` | `0` | `cgame/cg_main.c:219` |
 | `coop_clipStripZones` |  | `0` | `cgame/cg_predict.c:601` |
-| `coop_clipStripZones` |  | `0` | `fgame/g_utils.cpp:2596` |
-| `coop_compassBar` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2632` |
-| `coop_compassBarExe` |  | `0` | `cgame/cg_drawtools.cpp:2645` |
-| `coop_compassBarExe` | `1` | `CVAR_ROM` | `client/cl_ui.cpp:5914` |
-| `coop_compassBarLive` | `0` | `0` | `cgame/cg_drawtools.cpp:2640` |
-| `coop_compassBarLive` | `0` | `0` | `client/cl_ui.cpp:5913` |
-| `coop_compassBarMates` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2636` |
-| `coop_compassBarObj` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2635` |
-| `coop_compassBarOpacity` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2634` |
-| `coop_compassBarScale` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2633` |
-| `coop_compassProbe` | `0` | `0` | `cgame/cg_drawtools.cpp:2646` |
-| `coop_corpseGore` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3689` |
-| `coop_corpseGoreBudget` | `6` | `0` | `fgame/sentient.cpp:3690` |
-| `coop_corpseImpulse` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3120` |
-| `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:13140` |
+| `coop_clipStripZones` |  | `0` | `fgame/g_utils.cpp:2621` |
+| `coop_compassBar` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3262` |
+| `coop_compassBarExe` |  | `0` | `cgame/cg_drawtools.cpp:3275` |
+| `coop_compassBarExe` | `1` | `CVAR_ROM` | `client/cl_ui.cpp:6194` |
+| `coop_compassBarLive` | `0` | `0` | `cgame/cg_drawtools.cpp:887` |
+| `coop_compassBarLive` | `0` | `0` | `cgame/cg_drawtools.cpp:3270` |
+| `coop_compassBarLive` | `0` | `0` | `client/cl_ui.cpp:6193` |
+| `coop_compassBarMates` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3266` |
+| `coop_compassBarObj` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3265` |
+| `coop_compassBarOpacity` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3264` |
+| `coop_compassBarScale` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3263` |
+| `coop_compassProbe` | `0` | `0` | `cgame/cg_drawtools.cpp:3276` |
+| `coop_corpseGore` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3961` |
+| `coop_corpseGoreBudget` | `6` | `0` | `fgame/sentient.cpp:3962` |
+| `coop_corpseImpulse` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3392` |
+| `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:13935` |
 | `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/body.cpp:87` |
-| `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:3772` |
-| `coop_coverAuto` | `1` | `0` | `fgame/player.cpp:19201` |
-| `coop_coverAutoDelay` | `0.9` | `0` | `fgame/player.cpp:19202` |
-| `coop_coverAutoShoulder` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6044` |
-| `coop_coverFaceOpen` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:19756` |
-| `coop_coverGrace` | `0.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:19258` |
+| `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:3857` |
+| `coop_coverAimCam` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1519` |
+| `coop_coverAimHold` | `1500` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1520` |
+| `coop_coverArc` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:999` |
+| `coop_coverArc` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1488` |
+| `coop_coverArcC` | `0` | `0` | `client/cl_input.cpp:1367` |
+| `coop_coverArcH` | `0` | `0` | `client/cl_input.cpp:1368` |
+| `coop_coverAuto` | `1` | `0` | `fgame/player.cpp:20526` |
+| `coop_coverAutoDelay` | `0.9` | `0` | `fgame/player.cpp:20527` |
+| `coop_coverAutoFace` | `1000` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1088` |
+| `coop_coverAutoShoulder` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7755` |
+| `coop_coverAutoWallDelay` | `0.5` | `0` | `fgame/player.cpp:20528` |
+| `coop_coverCamGap` | `10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2029` |
+| `coop_coverCamLowRise` | `12` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1840` |
+| `coop_coverCamMinSide` | `26` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2044` |
+| `coop_coverCamMinSide` | `26` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2139` |
+| `coop_coverCamOut` | `26` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1982` |
+| `coop_coverCamPast` | `18` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1981` |
+| `coop_coverCamPeek` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1980` |
+| `coop_coverCamPull` | `14` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1832` |
+| `coop_coverCamPullLow` | `8` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1833` |
+| `coop_coverCamReach` | `56` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1983` |
+| `coop_coverCamSide` | `30` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1834` |
+| `coop_coverGrace` | `0.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:20616` |
+| `coop_coverHidTgt` |  | `0` | `cgame/cg_view.c:1646` |
+| `coop_coverHugCam` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1302` |
+| `coop_coverHugDamp` | `9` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1309` |
+| `coop_coverHugDist` | `92` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1303` |
+| `coop_coverHugEdgeAround` | `65` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1421` |
+| `coop_coverHugEdgeBack` | `56` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1406` |
+| `coop_coverHugEdgeMode` | `2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1405` |
+| `coop_coverHugEdgeMode` | `2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1667` |
+| `coop_coverHugEdgeOut` | `30` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1407` |
+| `coop_coverHugEdgePast` | `45` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1420` |
+| `coop_coverHugLat` | `34` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1306` |
+| `coop_coverHugLowClear` | `26` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1365` |
+| `coop_coverHugLowLook` | `320` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1460` |
+| `coop_coverHugLowLookUp` | `24` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1461` |
+| `coop_coverHugLowUp` | `22` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1308` |
+| `coop_coverHugMin` | `40` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1567` |
+| `coop_coverHugPeekYaw` | `20` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1691` |
+| `coop_coverHugReach` | `64` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1307` |
+| `coop_coverHugSwing` | `58` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1305` |
+| `coop_coverHugUp` | `10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1304` |
 | `coop_coverLean` | `1` | `CVAR_ARCHIVE` | `cgame/cg_predict.c:657` |
-| `coop_coverLean` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:4594` |
+| `coop_coverLean3p` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17813` |
 | `coop_coverLeanMax` | `28` | `CVAR_ARCHIVE` | `cgame/cg_predict.c:658` |
-| `coop_coverLeanMax` | `28` | `CVAR_ARCHIVE` | `fgame/player.cpp:4595` |
-| `coop_coverLeanRoll` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8299` |
-| `coop_coverLowDist` | `48` | `CVAR_ARCHIVE` | `fgame/player.cpp:19256` |
-| `coop_coverLowHeight` | `72` | `CVAR_ARCHIVE` | `fgame/player.cpp:19257` |
-| `coop_coverProbe` | `0` | `0` | `cgame/cg_view.c:6073` |
-| `coop_coverProbe` | `0` | `0` | `fgame/player.cpp:19572` |
-| `coop_coverProbe` | `0` | `0` | `fgame/player.cpp:19607` |
+| `coop_coverLeanRoll` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10145` |
+| `coop_coverLookPitch` | `25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1480` |
+| `coop_coverLookYaw` | `60` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1479` |
+| `coop_coverLowDist` | `48` | `CVAR_ARCHIVE` | `fgame/player.cpp:20614` |
+| `coop_coverLowHeight` | `72` | `CVAR_ARCHIVE` | `fgame/player.cpp:20615` |
+| `coop_coverProbe` | `0` | `0` | `cgame/cg_drawtools.cpp:2007` |
+| `coop_coverProbe` | `0` | `0` | `cgame/cg_view.c:932` |
+| `coop_coverProbe` | `0` | `0` | `cgame/cg_view.c:1612` |
+| `coop_coverProbe` | `0` | `0` | `cgame/cg_view.c:7784` |
+| `coop_coverProbe` | `0` | `0` | `fgame/player.cpp:19802` |
+| `coop_coverProbe` | `0` | `0` | `fgame/player.cpp:20119` |
+| `coop_coverProbe` | `0` | `0` | `fgame/player.cpp:20134` |
+| `coop_coverProbe` | `0` | `0` | `fgame/player.cpp:20479` |
+| `coop_coverProbe` | `0` | `0` | `fgame/player.cpp:20894` |
+| `coop_coverProbe` | `0` | `0` | `fgame/player.cpp:21130` |
+| `coop_coverProbe` | `0` | `0` | `fgame/weapon.cpp:2059` |
+| `coop_coverProbe` | `0` | `0` | `fgame/weapon.cpp:2373` |
+| `coop_coverProbe` | `0` | `0` | `fgame/weaputils.cpp:922` |
 | `coop_coverSide` | `0` | `0` | `cgame/cg_predict.c:659` |
-| `coop_coverSide` | `0` | `0` | `cgame/cg_view.c:6045` |
-| `coop_coverSideCommitMs` | `180` | `CVAR_ARCHIVE` | `fgame/player.cpp:19403` |
-| `coop_coverSideHeadZ` | `62` | `CVAR_ARCHIVE` | `fgame/player.cpp:19401` |
-| `coop_coverSideIntentDead` | `0.25` | `CVAR_ARCHIVE` | `fgame/player.cpp:19402` |
-| `coop_coverSideMaxDelta` | `10` | `CVAR_ARCHIVE` | `fgame/player.cpp:19404` |
-| `coop_coverSideScanMax` | `72` | `CVAR_ARCHIVE` | `fgame/player.cpp:19399` |
-| `coop_coverSideScanMin` | `16` | `CVAR_ARCHIVE` | `fgame/player.cpp:19398` |
-| `coop_coverSideScanStep` | `14` | `CVAR_ARCHIVE` | `fgame/player.cpp:19400` |
-| `coop_coverSnapBody` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19709` |
-| `coop_coverView` | `0` | `0` | `cgame/cg_drawtools.cpp:1691` |
-| `coop_coverView` | `0` | `0` | `cgame/cg_view.c:848` |
-| `coop_coverViewRaise` | `16` | `CVAR_ARCHIVE` | `cgame/cg_view.c:849` |
-| `coop_coverWallDist` | `40` | `CVAR_ARCHIVE` | `fgame/player.cpp:19255` |
-| `coop_covtrace` | `0` | `0` | `cgame/cg_servercmds.c:440` |
-| `coop_covtrace` | `0` | `0` | `cgame/cg_servercmds.c:518` |
+| `coop_coverSide` | `0` | `0` | `cgame/cg_view.c:7756` |
+| `coop_coverSteer` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1100` |
+| `coop_coverSteerMode` | `0` | `0` | `client/cl_input.cpp:1337` |
+| `coop_coverSteerRate` | `4` | `CVAR_ARCHIVE` | `client/cl_input.cpp:1339` |
+| `coop_coverSteerTo` | `0` | `0` | `client/cl_input.cpp:1338` |
+| `coop_coverThrow` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19798` |
+| `coop_coverThrowMax` | `1100` | `CVAR_ARCHIVE` | `fgame/player.cpp:19799` |
+| `coop_coverThrowPose` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:20011` |
+| `coop_coverThrowRoll` | `0.4` | `CVAR_ARCHIVE` | `fgame/player.cpp:19804` |
+| `coop_coverThrowShort` | `450` | `CVAR_ARCHIVE` | `fgame/player.cpp:19803` |
+| `coop_coverThrowSkip` | `0.55` | `CVAR_ARCHIVE` | `fgame/player.cpp:20098` |
+| `coop_coverThrowSpeed` | `1150` | `CVAR_ARCHIVE` | `fgame/player.cpp:19800` |
+| `coop_coverView` | `0` | `0` | `cgame/cg_view.c:979` |
+| `coop_coverView` | `0` | `0` | `cgame/cg_view.c:1214` |
+| `coop_coverViewRaise` | `16` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1215` |
+| `coop_coverWallDist` | `40` | `CVAR_ARCHIVE` | `fgame/player.cpp:20613` |
+| `coop_covtrace` | `0` | `0` | `cgame/cg_servercmds.c:450` |
+| `coop_covtrace` | `0` | `0` | `cgame/cg_servercmds.c:539` |
 | `coop_covtrace` | `0` | `0` | `cgame/cg_servercmds_filter.cpp:112` |
 | `coop_covtrace` | `0` | `0` | `fgame/entity.cpp:3725` |
 | `coop_covtrace` | `0` | `0` | `fgame/entity.cpp:3830` |
-| `coop_covtrace` | `0` | `0` | `fgame/scriptmaster.cpp:737` |
+| `coop_covtrace` | `0` | `0` | `fgame/scriptmaster.cpp:820` |
 | `coop_covtrace` | `0` | `0` | `fgame/trigger.cpp:523` |
-| `coop_crawlDebug` | `0` | `0` | `fgame/player.cpp:5402` |
-| `coop_crouchSpread` | `0.80` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2021` |
-| `coop_crouchSpread` | `0.80` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2422` |
-| `coop_crouchWeight` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3691` |
+| `coop_crawlDebug` | `0` | `0` | `fgame/player.cpp:5503` |
+| `coop_crouchSpread` | `0.80` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2124` |
+| `coop_crouchSpread` | `0.80` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2498` |
+| `coop_crouchWeight` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5375` |
 | `coop_cueCut` | `1` | `0` | `client/snd_dma_new.cpp:119` |
 | `coop_cueCut` | `1` | `0` | `client/snd_dma_new.cpp:340` |
-| `coop_cueCut` | `1` | `0` | `client/snd_openal_new.cpp:4325` |
-| `coop_daylight` | `1` | `0` | `cgame/cg_view.c:6501` |
-| `coop_daylight` | `1` | `0` | `cgame/cg_view.c:9229` |
-| `coop_daylight` | `1` | `0` | `fgame/player.cpp:16984` |
-| `coop_dbnoSwayMult` | `1.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8332` |
-| `coop_dbnoView` | `0` | `0` | `cgame/cg_drawtools.cpp:2418` |
+| `coop_cueCut` | `1` | `0` | `client/snd_openal_new.cpp:4607` |
+| `coop_dailyDebug` | `0` | `0` | `fgame/player.cpp:21772` |
+| `coop_daylight` | `1` | `0` | `cgame/cg_view.c:8216` |
+| `coop_daylight` | `1` | `0` | `cgame/cg_view.c:11129` |
+| `coop_daylight` | `1` | `0` | `fgame/player.cpp:17607` |
+| `coop_dbnoSwayMult` | `1.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10178` |
+| `coop_dbnoView` | `0` | `0` | `cgame/cg_demoedit.c:328` |
+| `coop_dbnoView` | `0` | `0` | `cgame/cg_drawtools.cpp:3038` |
 | `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:810` |
-| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:5332` |
-| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:6142` |
-| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:7655` |
-| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:8331` |
-| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:8437` |
-| `coop_dbnoView` | `0` | `0` | `renderergl2/tr_postprocess.c:1116` |
-| `coop_dbnoView` | `0` | `0` | `renderergl2/tr_postprocess.c:1405` |
-| `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3121` |
-| `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3904` |
-| `coop_decapBudget` | `3` | `0` | `fgame/sentient.cpp:3123` |
-| `coop_decapBudget` | `3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3906` |
-| `coop_decapChance` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3122` |
-| `coop_decapChance` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3905` |
-| `coop_decapGoreProps` | `3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4288` |
-| `coop_decapLife` | `0` | `CVAR_ARCHIVE` | `fgame/object.cpp:577` |
-| `coop_decapMax` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3818` |
-| `coop_dedKeep` | `0` | `CVAR_ARCHIVE` | `client/cl_dedicated.cpp:727` |
-| `coop_dedLog` | `0` | `0` | `client/cl_dedicated.cpp:729` |
-| `coop_dedStatus` | `Dedicated: your game starts a separate server, then joins it` | `0` | `client/cl_dedicated.cpp:728` |
-| `coop_dedTimeout` | `120` | `0` | `client/cl_dedicated.cpp:730` |
-| `coop_distantFire` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:628` |
-| `coop_distantFireDist` | `2500` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:629` |
+| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:7016` |
+| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:7857` |
+| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:9425` |
+| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:10177` |
+| `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:10289` |
+| `coop_dbnoView` | `0` | `0` | `renderergl2/tr_postprocess.c:1645` |
+| `coop_dbnoView` | `0` | `0` | `renderergl2/tr_postprocess.c:1976` |
+| `coop_debrief2Debug` | `0` | `0` | `cgame/cg_coopdebrief.c:109` |
+| `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3393` |
+| `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4176` |
+| `coop_decapBudget` | `3` | `0` | `fgame/sentient.cpp:3395` |
+| `coop_decapBudget` | `3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4178` |
+| `coop_decapChance` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3394` |
+| `coop_decapChance` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4177` |
+| `coop_decapGoreProps` | `3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4560` |
+| `coop_decapLife` | `0` | `CVAR_ARCHIVE` | `fgame/object.cpp:583` |
+| `coop_decapMax` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4090` |
+| `coop_dedChrono` | `1` | `CVAR_ROM` | `client/cl_dedicated.cpp:747` |
+| `coop_dedKeep` | `0` | `CVAR_ARCHIVE` | `client/cl_dedicated.cpp:743` |
+| `coop_dedLog` | `0` | `0` | `client/cl_dedicated.cpp:745` |
+| `coop_dedStatus` | `Dedicated: your game starts a separate server, then joins it` | `0` | `client/cl_dedicated.cpp:744` |
+| `coop_dedTimeout` | `120` | `0` | `client/cl_dedicated.cpp:746` |
+| `coop_discMuzzleOwn` | `0` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:622` |
+| `coop_distantFire` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:712` |
+| `coop_distantFireDist` | `2500` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:713` |
 | `coop_dizzy` | `0` | `0` | `cgame/cg_view.c:766` |
 | `coop_dizzyTime` | `4.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:767` |
-| `coop_dmgFalloff` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2970` |
-| `coop_dmgFalloffAI` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2971` |
-| `coop_dmgIndicator` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3693` |
-| `coop_dmgIndicatorRadius` | `0.17` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3695` |
-| `coop_dmgIndicatorTime` | `1200` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3694` |
-| `coop_dmgProbe` | `0` | `0` | `fgame/player.cpp:12008` |
-| `coop_dmgProbe` | `0` | `0` | `fgame/player.cpp:12042` |
-| `coop_dmgProbe` | `0` | `0` | `fgame/player.cpp:12056` |
-| `coop_droop` | `2.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5794` |
-| `coop_droopMove` | `1.8` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5795` |
-| `coop_duckAmbientInDur` | `4` | `0` | `cgame/cg_view.c:8828` |
-| `coop_duckAmbientOutDur` | `12` | `0` | `cgame/cg_view.c:8829` |
-| `coop_duckAmbientTarget` | `0` | `0` | `cgame/cg_view.c:8827` |
-| `coop_duckAmbientTrigger` | `0` | `0` | `cgame/cg_view.c:8815` |
-| `coop_duckMusicInDur` | `4` | `0` | `cgame/cg_view.c:8791` |
-| `coop_duckMusicOutDur` | `12` | `0` | `cgame/cg_view.c:8792` |
-| `coop_duckMusicTarget` | `1` | `0` | `cgame/cg_view.c:8790` |
-| `coop_duckMusicTrigger` | `0` | `0` | `cgame/cg_view.c:8778` |
-| `coop_duckSaveAmbient` | `-1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8727` |
-| `coop_duckSaveMusic` | `-1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8735` |
-| `coop_duckSaveVolume` | `-1` | `CVAR_ARCHIVE` | `cgame/cg_servercmds.c:394` |
-| `coop_duckSrvVolume` | `-1` | `CVAR_ARCHIVE` | `cgame/cg_servercmds.c:404` |
-| `coop_duckUnlatchDone` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8747` |
-| `coop_dynLights` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1760` |
-| `coop_dynRainGlobal` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:428` |
-| `coop_ecLine` |  | `0` | `cgame/cg_coopfeed.c:777` |
-| `coop_explLight` | `420` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1455` |
+| `coop_dmgFalloff` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3044` |
+| `coop_dmgFalloffAI` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3045` |
+| `coop_dmgIndicator` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4407` |
+| `coop_dmgIndicatorRadius` | `0.17` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4409` |
+| `coop_dmgIndicatorTime` | `1200` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4408` |
+| `coop_dmgProbe` | `0` | `0` | `fgame/player.cpp:12409` |
+| `coop_dmgProbe` | `0` | `0` | `fgame/player.cpp:12443` |
+| `coop_dmgProbe` | `0` | `0` | `fgame/player.cpp:12457` |
+| `coop_droop` | `2.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7490` |
+| `coop_droopMove` | `1.8` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7491` |
+| `coop_duckAmbientInDur` | `4` | `0` | `cgame/cg_view.c:10703` |
+| `coop_duckAmbientOutDur` | `12` | `0` | `cgame/cg_view.c:10704` |
+| `coop_duckAmbientTarget` | `0` | `0` | `cgame/cg_view.c:10702` |
+| `coop_duckAmbientTrigger` | `0` | `0` | `cgame/cg_view.c:10690` |
+| `coop_duckMusicInDur` | `4` | `0` | `cgame/cg_view.c:10666` |
+| `coop_duckMusicOutDur` | `12` | `0` | `cgame/cg_view.c:10667` |
+| `coop_duckMusicTarget` | `1` | `0` | `cgame/cg_view.c:10665` |
+| `coop_duckMusicTrigger` | `0` | `0` | `cgame/cg_view.c:10653` |
+| `coop_duckSaveAmbient` | `-1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10602` |
+| `coop_duckSaveMusic` | `-1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10610` |
+| `coop_duckSaveVolume` | `-1` | `CVAR_ARCHIVE` | `cgame/cg_servercmds.c:404` |
+| `coop_duckSrvVolume` | `-1` | `CVAR_ARCHIVE` | `cgame/cg_servercmds.c:414` |
+| `coop_duckUnlatchDone` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10622` |
+| `coop_dynLights` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2979` |
+| `coop_dynRainGlobal` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:532` |
+| `coop_ecLine` |  | `0` | `cgame/cg_coopfeed.c:896` |
+| `coop_emoteU` |  | `0` | `cgame/cg_consolecmds.c:1119` |
+| `coop_emoteU` |  | `0` | `cgame/cg_drawtools.cpp:3277` |
+| `coop_explLight` | `420` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1563` |
 | `coop_explosionShake` | `1` | `CVAR_ARCHIVE` | `fgame/explosion.cpp:131` |
-| `coop_eyeGib` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3079` |
+| `coop_eyeGib` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3351` |
 | `coop_feed` | `1` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:114` |
 | `coop_feedDebug` | `0` | `0` | `cgame/cg_coopfeed.c:126` |
 | `coop_feedX` | `22` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:116` |
 | `coop_feedYv` | `70` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:125` |
-| `coop_fingerAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2321` |
-| `coop_fingerAxis` | `2` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2326` |
-| `coop_fingerLife` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2320` |
-| `coop_fingerTrigRest` | `3.5` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2322` |
-| `coop_fireDebug` | `0` | `0` | `fgame/player.cpp:7244` |
-| `coop_fireDebug` | `0` | `0` | `fgame/player_conditionals.cpp:375` |
-| `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:1839` |
-| `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:2340` |
-| `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:3140` |
-| `coop_fovPunch` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3171` |
+| `coop_ffLine` | `1` | `0` | `fgame/actor.cpp:4838` |
+| `coop_ffLine` | `1` | `0` | `fgame/g_main.cpp:764` |
+| `coop_ffLineRadius` | `40` | `0` | `fgame/actor.cpp:4839` |
+| `coop_fingerAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2904` |
+| `coop_fingerAxis` | `2` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2909` |
+| `coop_fingerLife` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2903` |
+| `coop_fingerTrigRest` | `3.5` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2905` |
+| `coop_fireDebug` | `0` | `0` | `cgame/cg_drawtools.cpp:2561` |
+| `coop_fireDebug` | `0` | `0` | `fgame/player.cpp:7498` |
+| `coop_fireDebug` | `0` | `0` | `fgame/player_conditionals.cpp:378` |
+| `coop_fireDebug` | `0` | `0` | `fgame/vehicleturret.cpp:856` |
+| `coop_fireDebug` | `0` | `0` | `fgame/vehicleturret.cpp:866` |
+| `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:1910` |
+| `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:1921` |
+| `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:2416` |
+| `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:3648` |
+| `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:6066` |
+| `coop_fireLightDist` | `1500` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:5559` |
+| `coop_flBlastKill` | `0` | `0` | `fgame/g_main.cpp:347` |
+| `coop_flBlastKill` | `0` | `0` | `fgame/weaputils.cpp:4591` |
+| `coop_flBlastLog` | `0` | `0` | `fgame/actor.cpp:9351` |
+| `coop_flBlastThrow` | `1` | `0` | `fgame/actor.cpp:9368` |
+| `coop_flBlastThrow` | `1` | `0` | `fgame/g_main.cpp:346` |
+| `coop_flBlastThrow` | `1` | `0` | `fgame/weaputils.cpp:4555` |
+| `coop_fovPunch` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4833` |
 | `coop_gfxRecCmd` |  | `CVAR_ROM` | `client/cl_hzm_recommend.cpp:161` |
 | `coop_gfxRecDebugRating` | `0` | `0` | `client/cl_hzm_recommend.cpp:162` |
 | `coop_gfxRecommended` | `0` | `CVAR_ROM` | `client/cl_hzm_recommend.cpp:160` |
-| `coop_gloveIdx` | `0` | `0` | `cgame/cg_modelanim.c:3717` |
+| `coop_gloveIdx` | `0` | `0` | `cgame/cg_modelanim.c:5134` |
 | `coop_gmboxBoldFont` | `verdana-14` | `CVAR_ARCHIVE` | `client/cl_uigmbox.cpp:331` |
-| `coop_goreChunkBudget` | `6` | `0` | `fgame/sentient.cpp:3035` |
-| `coop_goreChunkLife` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3041` |
-| `coop_goreChunks` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3034` |
-| `coop_goreDebug` | `0` | `0` | `cgame/cg_ents.c:432` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2420` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2502` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2608` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2800` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3557` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3691` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3907` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4418` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4569` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4698` |
-| `coop_goreDrip` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2680` |
-| `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:321` |
-| `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2685` |
-| `coop_goreDripDamage` | `70` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2681` |
-| `coop_goreDripHealthFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2683` |
-| `coop_goreDripWoundTime` | `20` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2684` |
-| `coop_goreGibSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3555` |
-| `coop_goreHeadshotFace` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2990` |
-| `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2854` |
-| `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3450` |
-| `coop_gorePool` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2542` |
-| `coop_goreSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2805` |
-| `coop_goreSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3556` |
-| `coop_goreSkinSnap` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1590` |
-| `coop_goreSkinSnap` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2190` |
-| `coop_goreSkinSnapDist` | `26` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1594` |
-| `coop_goreSkinSnapDist` | `26` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2194` |
-| `coop_goreSkinWoundScale` | `1.4` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1584` |
-| `coop_goreSkinWoundScale` | `1.4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2184` |
-| `coop_goreTier1Dmg` | `35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2808` |
-| `coop_goreTier1Frac` | `0.22` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2806` |
-| `coop_goreTier2Dmg` | `90` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2809` |
-| `coop_goreTier2Frac` | `0.50` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2807` |
-| `coop_goreWoundMax` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3266` |
-| `coop_goreWoundPivot` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3392` |
-| `coop_goreWoundProud` | `0.25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3347` |
-| `coop_goreWounds` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3215` |
-| `coop_goreWoundScale` | `1.6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3363` |
-| `coop_grenadeKick` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:20553` |
-| `coop_grenDebug` | `0` | `CVAR_ARCHIVE` | `fgame/actor.cpp:10765` |
-| `coop_gunBlood` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9371` |
-| `coop_gunFoley` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1305` |
-| `coop_gunHeft` | `0` | `0` | `cgame/cg_view.c:9531` |
-| `coop_gunnerProbe` | `0` | `0` | `fgame/player.cpp:6160` |
-| `coop_gunNoneStrips` | `1` | `0` | `fgame/actor.cpp:5474` |
-| `coop_gunSub` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1877` |
-| `coop_gunSubGap` | `0.11` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1878` |
-| `coop_gunSubVol` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1879` |
-| `coop_gunTail` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:971` |
-| `coop_gunTailDist` | `1400` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:972` |
-| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_ents.c:739` |
-| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:81` |
-| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:2729` |
-| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3977` |
-| `coop_headLook` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17247` |
-| `coop_headLookDebug` | `0` | `0` | `fgame/player.cpp:17335` |
-| `coop_headLookRange` | `1400` | `CVAR_ARCHIVE` | `fgame/player.cpp:17248` |
-| `coop_headshotFx` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2417` |
-| `coop_headshotFxSplatDist` | `140` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2418` |
-| `coop_headshotFxSplatSize` | `16` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2419` |
-| `coop_heatFade` | `1.3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7847` |
-| `coop_heatGun` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:592` |
-| `coop_heatGunRadius` | `350` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:595` |
-| `coop_heatRadius` | `700` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1441` |
-| `coop_heftHearing` | `0.8` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2647` |
-| `coop_heftStamina` | `0.6` | `CVAR_ARCHIVE` | `fgame/player.cpp:18776` |
-| `coop_heftSuppress` | `0.6` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2702` |
-| `coop_heftTorsoLag` | `0.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:17376` |
-| `coop_hideObjCards` | `0` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_keys.cpp:1039` |
+| `coop_goreChunkBudget` | `6` | `0` | `fgame/sentient.cpp:3307` |
+| `coop_goreChunkLife` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3313` |
+| `coop_goreChunks` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3306` |
+| `coop_goreDebug` | `0` | `0` | `cgame/cg_ents.c:472` |
+| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:1429` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2439` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2534` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2774` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2880` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3072` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3829` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3963` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4179` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4690` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4848` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4977` |
+| `coop_goreDrip` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2952` |
+| `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:341` |
+| `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2957` |
+| `coop_goreDripDamage` | `70` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2953` |
+| `coop_goreDripHealthFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2955` |
+| `coop_goreDripWoundTime` | `20` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2956` |
+| `coop_goreGibSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3827` |
+| `coop_goreHeadshotFace` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3262` |
+| `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3126` |
+| `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3722` |
+| `coop_gorePool` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2814` |
+| `coop_goreSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3077` |
+| `coop_goreSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3828` |
+| `coop_goreSkinSnap` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1607` |
+| `coop_goreSkinSnap` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2227` |
+| `coop_goreSkinSnapDist` | `26` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1611` |
+| `coop_goreSkinSnapDist` | `26` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2231` |
+| `coop_goreSkinWoundScale` | `1.4` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1601` |
+| `coop_goreSkinWoundScale` | `1.4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2221` |
+| `coop_goreTier1Dmg` | `35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3080` |
+| `coop_goreTier1Frac` | `0.22` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3078` |
+| `coop_goreTier2Dmg` | `90` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3081` |
+| `coop_goreTier2Frac` | `0.50` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3079` |
+| `coop_goreWoundMax` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3538` |
+| `coop_goreWoundPivot` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3664` |
+| `coop_goreWoundProud` | `0.25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3619` |
+| `coop_goreWounds` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3487` |
+| `coop_goreWoundScale` | `1.6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3635` |
+| `coop_grenadeKick` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:21648` |
+| `coop_grenDebug` | `0` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11543` |
+| `coop_gunBlood` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:11346` |
+| `coop_gunFoley` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2312` |
+| `coop_gunHeft` | `0` | `0` | `cgame/cg_view.c:11511` |
+| `coop_gunnerProbe` | `0` | `0` | `fgame/player.cpp:6397` |
+| `coop_gunNoneStrips` | `1` | `0` | `fgame/actor.cpp:5843` |
+| `coop_gunSub` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1959` |
+| `coop_gunSubGap` | `0.11` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1960` |
+| `coop_gunSubVol` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1961` |
+| `coop_gunTail` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1062` |
+| `coop_gunTailDist` | `1400` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1063` |
+| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_ents.c:806` |
+| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:333` |
+| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3544` |
+| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:5410` |
+| `coop_handMgHeat` | `1` | `0` | `fgame/weapon.cpp:3607` |
+| `coop_hazeMaxDist` | `1400` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2734` |
+| `coop_hazeSpots` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2733` |
+| `coop_hdRingTest` | `0` | `0` | `cgame/cg_coopbleed.c:100` |
+| `coop_headLook` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17913` |
+| `coop_headLookDebug` | `0` | `0` | `fgame/player.cpp:18001` |
+| `coop_headLookRange` | `1400` | `CVAR_ARCHIVE` | `fgame/player.cpp:17914` |
+| `coop_headshotFx` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2436` |
+| `coop_headshotFxSplatDist` | `140` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2437` |
+| `coop_headshotFxSplatSize` | `16` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2438` |
+| `coop_heatFade` | `1.3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9617` |
+| `coop_heatGun` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:669` |
+| `coop_heatGunAds` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2937` |
+| `coop_heatGunAdsFade` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9637` |
+| `coop_heatGunRadius` | `350` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:672` |
+| `coop_heatRadius` | `700` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1549` |
+| `coop_heatScreen` | `0.35` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1556` |
+| `coop_heftHearing` | `0.8` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2723` |
+| `coop_heftStamina` | `0.6` | `CVAR_ARCHIVE` | `fgame/player.cpp:19463` |
+| `coop_heftSuppress` | `0.6` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2759` |
+| `coop_heftTorsoLag` | `0.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:18042` |
+| `coop_hideObjCards` | `0` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_keys.cpp:1406` |
 | `coop_hints` | `1` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:115` |
 | `coop_hintSeen` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:127` |
-| `coop_hintSeen` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:250` |
-| `coop_hintSeen` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:261` |
+| `coop_hintSeen` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:300` |
+| `coop_hintSeen` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:311` |
 | `coop_hintSeen2` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:128` |
-| `coop_hintSeen2` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:251` |
-| `coop_hintSeen2` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:262` |
-| `coop_hitBloodFade` | `2.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7829` |
-| `coop_hitFlinch` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4540` |
-| `coop_hitMarker` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3819` |
-| `coop_hitSeverity` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7757` |
-| `coop_holsterHold` | `1` | `0` | `fgame/actor.cpp:12385` |
-| `coop_hsCue` | `0` | `0` | `cgame/cg_view.c:9206` |
-| `coop_hstest` | `0` | `0` | `fgame/weaputils.cpp:2176` |
-| `coop_hudFade` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2351` |
-| `coop_hudFadeDebug` | `0` | `0` | `cgame/cg_drawtools.cpp:2329` |
-| `coop_hudFadeTime` | `5` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2352` |
-| `coop_hudPoke` | `0` | `0` | `cgame/cg_drawtools.cpp:2377` |
-| `coop_idleBolt` | `0` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:820` |
-| `coop_idleInspect` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3751` |
-| `coop_immobileDeathState` | `1` | `0` | `fgame/player.cpp:7196` |
-| `coop_impactSnap` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:939` |
-| `coop_impactSnapDist` | `200` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:940` |
-| `coop_injuryShake` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4393` |
-| `coop_injuryShakeAds` | `1.15` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4394` |
-| `coop_injuryStart` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8314` |
-| `coop_injurySway` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8313` |
-| `coop_inspectBodyTurn` | `12` | `0` | `cgame/cg_view.c:4158` |
-| `coop_inspectBothSides` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4036` |
-| `coop_inspectCentre` | `6.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3971` |
-| `coop_inspectGrip` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4155` |
-| `coop_inspectGripGain` | `0.6` | `0` | `cgame/cg_view.c:4161` |
-| `coop_inspectMinDist` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3928` |
-| `coop_inspectPull` | `5.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3902` |
-| `coop_inspectRaise` | `5.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3880` |
-| `coop_inspectTime` | `3600` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3823` |
-| `coop_inspectTurn` | `1.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4002` |
-| `coop_isCoopSession` | `0` | `0` | `cgame/cg_drawtools.cpp:1502` |
-| `coop_isCoopSession` | `0` | `0` | `cgame/cg_drawtools.cpp:1519` |
-| `coop_isCoopSession` | `0` | `0` | `cgame/cg_drawtools.cpp:2641` |
-| `coop_isCoopSession` | `0` | `0` | `cgame/cg_servercmds.c:137` |
+| `coop_hintSeen2` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:301` |
+| `coop_hintSeen2` |  | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:312` |
+| `coop_hitBloodFade` | `2.2` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9599` |
+| `coop_hitFlinch` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6224` |
+| `coop_hitMarker` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4533` |
+| `coop_hitSeverity` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9527` |
+| `coop_holdIcon` |  | `0` | `cgame/cg_hdprogress.c:299` |
+| `coop_holsterHold` | `1` | `0` | `fgame/actor.cpp:13176` |
+| `coop_hsCue` | `0` | `0` | `cgame/cg_view.c:11106` |
+| `coop_hstest` | `0` | `0` | `fgame/weaputils.cpp:2232` |
+| `coop_hudAspect` |  | `0` | `cgame/cg_drawtools.cpp:922` |
+| `coop_hudFade` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2971` |
+| `coop_hudFadeDebug` | `0` | `0` | `cgame/cg_drawtools.cpp:2945` |
+| `coop_hudFadeTime` | `5` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2972` |
+| `coop_hudPoke` | `0` | `0` | `cgame/cg_drawtools.cpp:2997` |
+| `coop_hudSquad` |  | `0` | `cgame/cg_coopsquad.c:83` |
+| `coop_hudTextStyle` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:700` |
+| `coop_idleBolt` | `0` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:1111` |
+| `coop_idleInspect` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5435` |
+| `coop_immobileDeathState` | `1` | `0` | `fgame/player.cpp:7450` |
+| `coop_impactSnap` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1030` |
+| `coop_impactSnapDist` | `200` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1031` |
+| `coop_injuryShake` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6077` |
+| `coop_injuryShakeAds` | `1.15` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6078` |
+| `coop_injuryStart` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10160` |
+| `coop_injurySway` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10159` |
+| `coop_inspectBodyTurn` | `12` | `0` | `cgame/cg_view.c:5842` |
+| `coop_inspectBothSides` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5720` |
+| `coop_inspectCentre` | `6.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5655` |
+| `coop_inspectGrip` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5839` |
+| `coop_inspectGripGain` | `0.6` | `0` | `cgame/cg_view.c:5845` |
+| `coop_inspectMinDist` | `7` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5612` |
+| `coop_inspectPull` | `5.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5586` |
+| `coop_inspectRaise` | `5.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5564` |
+| `coop_inspectTime` | `3600` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5507` |
+| `coop_inspectTurn` | `1.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5686` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_consolecmds.c:1108` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_coopfeed.c:729` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_coopfeed.c:1228` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_coopfeed.c:1507` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_coopsquad.c:82` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_drawtools.cpp:701` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_drawtools.cpp:1922` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_drawtools.cpp:1939` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_drawtools.cpp:3271` |
+| `coop_isCoopSession` | `0` | `0` | `cgame/cg_servercmds.c:140` |
 | `coop_isCoopSession` | `0` | `0` | `renderergl2/tr_gore.c:590` |
-| `coop_kickHeft` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3005` |
-| `coop_ldDebug` | `0` | `0` | `fgame/actor.cpp:8262` |
-| `coop_lensBlood` | `0` | `0` | `cgame/cg_view.c:8080` |
-| `coop_lensSplash` | `0` | `0` | `cgame/cg_view.c:7353` |
-| `coop_limp` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:317` |
-| `coop_limp` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:14558` |
-| `coop_limpMinFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:5187` |
-| `coop_limpSpeedMult` | `0.60` | `CVAR_ARCHIVE` | `fgame/player.cpp:5169` |
-| `coop_limpSpeedMult` | `0.60` | `CVAR_ARCHIVE` | `fgame/player.cpp:5295` |
-| `coop_limpStart` | `0.30` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:318` |
-| `coop_limpStart` | `0.30` | `CVAR_ARCHIVE` | `fgame/player.cpp:14559` |
-| `coop_limpStart` | `0.30` | `CVAR_ARCHIVE` | `fgame/player.cpp:14620` |
-| `coop_limpView` | `0` | `0` | `cgame/cg_view.c:2672` |
-| `coop_lobbyCamFov` | `70` | `0` | `cgame/cg_consolecmds.c:511` |
-| `coop_lobbyCamMode` | `0` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:484` |
-| `coop_lobbyCamTune` | `0` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:481` |
-| `coop_lobbyCamX` | `-5347` | `0` | `cgame/cg_consolecmds.c:508` |
-| `coop_lobbyCamY` | `-100` | `0` | `cgame/cg_consolecmds.c:509` |
-| `coop_lobbyCamZ` | `-205` | `0` | `cgame/cg_consolecmds.c:510` |
-| `coop_lobbyCursorSens` | `0.03` | `0` | `fgame/player.cpp:19995` |
-| `coop_lobbyLookX` | `-5347` | `0` | `cgame/cg_consolecmds.c:513` |
-| `coop_lobbyLookY` | `-427` | `0` | `cgame/cg_consolecmds.c:514` |
-| `coop_lobbyLookZ` | `-245` | `0` | `cgame/cg_consolecmds.c:515` |
-| `coop_loGlove` | `0` | `0` | `client/cl_invrender.cpp:319` |
-| `coop_loHelmOnChar` | `1` | `0` | `client/cl_invrender.cpp:286` |
-| `coop_lootCone` | `7` | `0` | `fgame/player.cpp:16115` |
-| `coop_lootH` | `0` | `0` | `cgame/cg_coopfeed.c:1571` |
-| `coop_lootHoldTime` | `0.5` | `0` | `fgame/player.cpp:16116` |
-| `coop_lootProbe` | `0` | `0` | `fgame/player.cpp:16119` |
-| `coop_lootProbe` | `0` | `0` | `fgame/weapon.cpp:4203` |
-| `coop_lootProbe` | `0` | `0` | `fgame/weapon.cpp:4334` |
-| `coop_lootRange` | `80` | `0` | `fgame/player.cpp:16114` |
-| `coop_lootSearch` | `1` | `0` | `fgame/player.cpp:16118` |
-| `coop_lootSearchTime` | `1.75` | `0` | `fgame/player.cpp:16117` |
-| `coop_lootT` | `0` | `0` | `cgame/cg_coopfeed.c:1570` |
-| `coop_lootUse` | `1` | `0` | `fgame/weapon.cpp:4238` |
-| `coop_loSpinSens` | `0.6` | `CVAR_ARCHIVE` | `client/cl_uistd.cpp:594` |
-| `coop_lowAmmoTell` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3767` |
-| `coop_loWpnOnChar` | `1` | `0` | `client/cl_invrender.cpp:288` |
-| `coop_ltStrike` |  | `0` | `fgame/g_main.cpp:605` |
-| `coop_magEject` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:343` |
-| `coop_magEject` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6172` |
-| `coop_magEjectBudget` | `4` | `0` | `fgame/g_main.cpp:346` |
-| `coop_magEjectBudget` | `4` | `0` | `fgame/sentient.cpp:6174` |
-| `coop_magEjectDebug` | `0` | `0` | `fgame/g_main.cpp:348` |
-| `coop_magEjectDebug` | `0` | `0` | `fgame/sentient.cpp:6176` |
-| `coop_magEjectLife` | `20` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:344` |
-| `coop_magEjectLife` | `20` | `CVAR_ARCHIVE` | `fgame/object.cpp:629` |
-| `coop_magEjectMax` | `48` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:345` |
-| `coop_magEjectMax` | `48` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6173` |
-| `coop_magEjectMinGap` | `0.35` | `0` | `fgame/g_main.cpp:347` |
-| `coop_magEjectMinGap` | `0.35` | `0` | `fgame/sentient.cpp:6175` |
-| `coop_magEjectOwnerHide` | `0.5` | `0` | `fgame/sentient.cpp:6268` |
-| `coop_magLandSurface` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:735` |
-| `coop_magLandSurface` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:767` |
-| `coop_magRestFlat` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:726` |
-| `coop_mapGrade` |  | `0` | `cgame/cg_main.c:874` |
-| `coop_mapGrade` |  | `0` | `cgame/cg_view.c:9297` |
+| `coop_joinCardDebug` | `0` | `0` | `cgame/cg_coopjoincard.c:84` |
+| `coop_kickHeft` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4660` |
+| `coop_lbKeys` | `0` | `0` | `cgame/cg_coopfeed.c:2780` |
+| `coop_ldDebug` | `0` | `0` | `fgame/actor.cpp:8756` |
+| `coop_lensBlood` | `0` | `0` | `cgame/cg_view.c:9885` |
+| `coop_lensSplash` | `0` | `0` | `cgame/cg_view.c:9087` |
+| `coop_limp` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:337` |
+| `coop_limp` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:14980` |
+| `coop_limpMinFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:5281` |
+| `coop_limpSpeedMult` | `0.60` | `CVAR_ARCHIVE` | `fgame/player.cpp:5263` |
+| `coop_limpSpeedMult` | `0.60` | `CVAR_ARCHIVE` | `fgame/player.cpp:5389` |
+| `coop_limpStart` | `0.30` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:338` |
+| `coop_limpStart` | `0.30` | `CVAR_ARCHIVE` | `fgame/player.cpp:14981` |
+| `coop_limpStart` | `0.30` | `CVAR_ARCHIVE` | `fgame/player.cpp:15042` |
+| `coop_limpView` | `0` | `0` | `cgame/cg_view.c:4327` |
+| `coop_lobbyCamFov` | `70` | `0` | `cgame/cg_consolecmds.c:582` |
+| `coop_lobbyCamMode` | `0` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:555` |
+| `coop_lobbyCamTune` | `0` | `CVAR_ARCHIVE` | `cgame/cg_consolecmds.c:552` |
+| `coop_lobbyCamX` | `-5347` | `0` | `cgame/cg_consolecmds.c:579` |
+| `coop_lobbyCamY` | `-100` | `0` | `cgame/cg_consolecmds.c:580` |
+| `coop_lobbyCamZ` | `-205` | `0` | `cgame/cg_consolecmds.c:581` |
+| `coop_lobbyCursorSens` | `0.03` | `0` | `fgame/player.cpp:21044` |
+| `coop_lobbyLookX` | `-5347` | `0` | `cgame/cg_consolecmds.c:584` |
+| `coop_lobbyLookY` | `-427` | `0` | `cgame/cg_consolecmds.c:585` |
+| `coop_lobbyLookZ` | `-245` | `0` | `cgame/cg_consolecmds.c:586` |
+| `coop_loGlove` | `0` | `0` | `client/cl_invrender.cpp:371` |
+| `coop_loHelmOnChar` | `1` | `0` | `client/cl_invrender.cpp:338` |
+| `coop_lootCone` | `7` | `0` | `fgame/player.cpp:16639` |
+| `coop_lootH` | `0` | `0` | `cgame/cg_coopfeed.c:2099` |
+| `coop_lootHoldTime` | `0.5` | `0` | `fgame/player.cpp:16640` |
+| `coop_lootProbe` | `0` | `0` | `fgame/player.cpp:16643` |
+| `coop_lootProbe` | `0` | `0` | `fgame/weapon.cpp:4478` |
+| `coop_lootProbe` | `0` | `0` | `fgame/weapon.cpp:4755` |
+| `coop_lootProbe` | `0` | `0` | `fgame/weapon.cpp:4893` |
+| `coop_lootRange` | `80` | `0` | `fgame/player.cpp:16638` |
+| `coop_lootSearch` | `1` | `0` | `fgame/player.cpp:16642` |
+| `coop_lootSearchTime` | `1.75` | `0` | `fgame/player.cpp:16641` |
+| `coop_lootT` | `0` | `0` | `cgame/cg_coopfeed.c:2098` |
+| `coop_lootT` | `0` | `0` | `cgame/cg_coopfeed.c:2473` |
+| `coop_lootUse` | `1` | `0` | `fgame/weapon.cpp:4790` |
+| `coop_loSpinSens` | `0.6` | `CVAR_ARCHIVE` | `client/cl_uistd.cpp:664` |
+| `coop_lowAmmoTell` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5451` |
+| `coop_loWpnOnChar` | `1` | `0` | `client/cl_invrender.cpp:340` |
+| `coop_ltStrike` |  | `0` | `fgame/g_main.cpp:667` |
+| `coop_magEject` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:368` |
+| `coop_magEject` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6461` |
+| `coop_magEjectBudget` | `4` | `0` | `fgame/g_main.cpp:371` |
+| `coop_magEjectBudget` | `4` | `0` | `fgame/sentient.cpp:6463` |
+| `coop_magEjectDebug` | `0` | `0` | `fgame/g_main.cpp:373` |
+| `coop_magEjectDebug` | `0` | `0` | `fgame/sentient.cpp:6465` |
+| `coop_magEjectLife` | `20` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:369` |
+| `coop_magEjectLife` | `20` | `CVAR_ARCHIVE` | `fgame/object.cpp:635` |
+| `coop_magEjectMax` | `48` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:370` |
+| `coop_magEjectMax` | `48` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6462` |
+| `coop_magEjectMinGap` | `0.35` | `0` | `fgame/g_main.cpp:372` |
+| `coop_magEjectMinGap` | `0.35` | `0` | `fgame/sentient.cpp:6464` |
+| `coop_magEjectOwnerHide` | `0.5` | `0` | `fgame/sentient.cpp:6557` |
+| `coop_magLandSurface` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:864` |
+| `coop_magLandSurface` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:896` |
+| `coop_magRestFlat` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:855` |
+| `coop_mapGrade` |  | `0` | `cgame/cg_main.c:935` |
+| `coop_mapGrade` |  | `0` | `cgame/cg_view.c:11197` |
 | `coop_maptest` | `0` | `0` | `fgame/g_utils.cpp:2119` |
-| `coop_maptest` | `0` | `0` | `fgame/scriptthread.cpp:3853` |
-| `coop_medkitView` | `0` | `0` | `cgame/cg_view.c:3616` |
-| `coop_mg42AiAimOff` | `100` | `0` | `fgame/weapturret.cpp:1745` |
-| `coop_mg42AiBurst` | `1` | `0` | `fgame/weapturret.cpp:1765` |
-| `coop_mg42AiDamage` | `40` | `0` | `fgame/weapturret.cpp:1696` |
-| `coop_mg42AiOverheat` | `1` | `0` | `fgame/weapturret.cpp:1775` |
-| `coop_mg42AiSpread` | `180` | `0` | `fgame/weapturret.cpp:1723` |
+| `coop_maptest` | `0` | `0` | `fgame/scriptthread.cpp:3890` |
+| `coop_medkitView` | `0` | `0` | `cgame/cg_view.c:5300` |
+| `coop_mg42AiAimOff` | `100` | `0` | `fgame/weapturret.cpp:2147` |
+| `coop_mg42AiBurst` | `1` | `0` | `fgame/weapturret.cpp:2167` |
+| `coop_mg42AiDamage` | `40` | `0` | `fgame/weapturret.cpp:2098` |
+| `coop_mg42AiOverheat` | `1` | `0` | `fgame/weapturret.cpp:2177` |
+| `coop_mg42AiSpread` | `180` | `0` | `fgame/weapturret.cpp:2125` |
 | `coop_mgStay` | `1` | `0` | `fgame/actor_machinegunner.cpp:41` |
-| `coop_mgStay` | `1` | `0` | `fgame/actor_machinegunner.cpp:286` |
-| `coop_modVersion` |  | `0` | `client/cl_ui.cpp:2000` |
-| `coop_moveSpread` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2085` |
-| `coop_moveSpreadSettle` | `0.6` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2086` |
-| `coop_mp_glove` | `0` | `0` | `cgame/cg_modelanim.c:3734` |
-| `coop_mp_session` | `0` | `0` | `cgame/cg_consolecmds.c:707` |
-| `coop_mp_session` | `0` | `0` | `cgame/cg_coopfeed.c:669` |
-| `coop_mp_session` | `0` | `0` | `cgame/cg_modelanim.c:3730` |
-| `coop_mpa_Char` | `models/player/american_ranger_nohat.tik` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4326` |
-| `coop_mpa_Helm` | `models/coop_helmets/coop_std_us_helmet_private_net.tik` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4327` |
-| `coop_mpCompass` | `0` | `0` | `cgame/cg_drawtools.cpp:2643` |
+| `coop_mgStay` | `1` | `0` | `fgame/actor_machinegunner.cpp:320` |
+| `coop_modVersion` |  | `0` | `client/cl_ui.cpp:2028` |
+| `coop_moveSpread` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2188` |
+| `coop_moveSpreadSettle` | `0.6` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2189` |
+| `coop_mp_glove` | `0` | `0` | `cgame/cg_modelanim.c:5151` |
+| `coop_mp_session` | `0` | `0` | `cgame/cg_consolecmds.c:778` |
+| `coop_mp_session` | `0` | `0` | `cgame/cg_coopfeed.c:788` |
+| `coop_mp_session` | `0` | `0` | `cgame/cg_modelanim.c:5147` |
+| `coop_mpa_Char` | `models/player/american_ranger_nohat.tik` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4668` |
+| `coop_mpa_Helm` | `models/coop_helmets/coop_std_us_helmet_private_net.tik` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4669` |
+| `coop_mpCompass` | `0` | `0` | `cgame/cg_drawtools.cpp:3273` |
 | `coop_mpCorpseLinger` | `300` | `CVAR_ARCHIVE` | `fgame/body.cpp:90` |
 | `coop_mpCorpseMax` | `48` | `CVAR_ARCHIVE` | `fgame/body.cpp:93` |
-| `coop_mpProgBlob` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `cgame/cg_main.c:1069` |
-| `coop_mpx_Char` | `models/player/german_wehrmacht_soldier_nohat.tik` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4328` |
-| `coop_mpx_Helm` | `models/coop_helmets/coop_helmet_ger_helmet.tik` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4329` |
+| `coop_mpProgBlob` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `cgame/cg_main.c:1171` |
+| `coop_mpx_Char` | `models/player/german_wehrmacht_soldier_nohat.tik` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4670` |
+| `coop_mpx_Helm` | `models/coop_helmets/coop_helmet_ger_helmet.tik` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4671` |
 | `coop_muffle` | `0` | `0` | `client/snd_dma_new.cpp:120` |
 | `coop_muffle` | `0` | `0` | `client/snd_dma_new.cpp:351` |
-| `coop_muffle` | `0` | `0` | `client/snd_openal_new.cpp:2998` |
-| `coop_muzzleLight` | `160` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:613` |
-| `coop_nadeThrowMin` | `420` | `CVAR_ARCHIVE` | `fgame/player.cpp:17416` |
-| `coop_nadeThrowSpeed` | `900` | `CVAR_ARCHIVE` | `fgame/player.cpp:17415` |
-| `coop_nadeThrowUp` | `9` | `CVAR_ARCHIVE` | `fgame/player.cpp:17417` |
-| `coop_navRecSpacing` | `96` | `CVAR_ARCHIVE` | `fgame/player.cpp:19157` |
-| `coop_noPlayerClip` | `0` | `0` | `fgame/player.cpp:4329` |
-| `coop_objKey` |  | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_keys.cpp:1035` |
-| `coop_objOpen` | `0` | `0` | `cgame/cg_drawtools.cpp:2459` |
-| `coop_padLookScale` | `1.0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4389` |
-| `coop_painTierHi` | `15` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:332` |
-| `coop_painTierHi` | `15` | `CVAR_ARCHIVE` | `fgame/player.cpp:4060` |
-| `coop_painTierLo` | `5` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:331` |
-| `coop_painTierLo` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:4059` |
-| `coop_painTiers` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:330` |
-| `coop_painTiers` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:4058` |
-| `coop_pickupOneMag` | `1` | `0` | `fgame/weapon.cpp:3983` |
-| `coop_pin1` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4273` |
-| `coop_pin2` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4274` |
-| `coop_pin3` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4275` |
-| `coop_pin4` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4276` |
-| `coop_pin5` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4277` |
-| `coop_pinCount` | `va("%d/%d", initCount, COOP_PIN_MAX)` | `0` | `client/cl_main.cpp:4288` |
-| `coop_pinResult` |  | `0` | `client/cl_main.cpp:4290` |
-| `coop_playerBloodTrail` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:20536` |
-| `coop_playerRifleSpread` | `0.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2784` |
-| `coop_prone` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:14768` |
-| `coop_prone` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:14844` |
-| `coop_proneAdsTurnRate` | `25` | `CVAR_ARCHIVE` | `fgame/player.cpp:15902` |
-| `coop_proneAimGate` | `45` | `CVAR_ARCHIVE` | `fgame/player.cpp:6103` |
-| `coop_proneAimGate` | `45` | `CVAR_ARCHIVE` | `fgame/player.cpp:15880` |
-| `coop_proneAimLead` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17127` |
-| `coop_proneDebug` | `0` | `0` | `fgame/player.cpp:14900` |
-| `coop_proneDebug` | `0` | `0` | `fgame/player.cpp:15010` |
-| `coop_proneDebug` | `0` | `0` | `fgame/player.cpp:15135` |
-| `coop_proneDebug` | `0` | `0` | `fgame/player.cpp:15287` |
-| `coop_proneFromCrouch` | `1` | `0` | `fgame/player.cpp:14769` |
-| `coop_proneHold` | `0.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:14847` |
-| `coop_proneHold` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:18577` |
-| `coop_proneMoveNoFire` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:6076` |
+| `coop_muffle` | `0` | `0` | `client/snd_openal_new.cpp:3114` |
+| `coop_musicNoDuck` | `0` | `0` | `client/snd_openal_new.cpp:4663` |
+| `coop_muzzleHazeDbg` | `0` | `0` | `cgame/cg_modelanim.c:3384` |
+| `coop_muzzleHazeFollow` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9653` |
+| `coop_muzzleLight` | `160` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:697` |
+| `coop_nadeThrowMin` | `420` | `CVAR_ARCHIVE` | `fgame/player.cpp:18082` |
+| `coop_nadeThrowSpeed` | `900` | `CVAR_ARCHIVE` | `fgame/player.cpp:18081` |
+| `coop_nadeThrowUp` | `9` | `CVAR_ARCHIVE` | `fgame/player.cpp:18083` |
+| `coop_navRecSpacing` | `96` | `CVAR_ARCHIVE` | `fgame/player.cpp:20321` |
+| `coop_noPlayerClip` | `0` | `0` | `fgame/player.cpp:4425` |
+| `coop_objKey` |  | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_keys.cpp:1402` |
+| `coop_objOpen` | `0` | `0` | `cgame/cg_drawtools.cpp:3079` |
+| `coop_padLookScale` | `1.0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4742` |
+| `coop_painTierHi` | `15` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:357` |
+| `coop_painTierHi` | `15` | `CVAR_ARCHIVE` | `fgame/player.cpp:4151` |
+| `coop_painTierLo` | `5` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:356` |
+| `coop_painTierLo` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:4150` |
+| `coop_painTiers` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:355` |
+| `coop_painTiers` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:4149` |
+| `coop_pickupOneMag` | `1` | `0` | `fgame/weapon.cpp:4535` |
+| `coop_pin1` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4615` |
+| `coop_pin2` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4616` |
+| `coop_pin3` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4617` |
+| `coop_pin4` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4618` |
+| `coop_pin5` |  | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4619` |
+| `coop_pinCount` | `va("%d/%d", initCount, COOP_PIN_MAX)` | `0` | `client/cl_main.cpp:4630` |
+| `coop_pinResult` |  | `0` | `client/cl_main.cpp:4632` |
+| `coop_playerBloodTrail` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:21631` |
+| `coop_playerRifleSpread` | `0.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2841` |
+| `coop_prone` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15190` |
+| `coop_prone` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15266` |
+| `coop_proneAdsTurnRate` | `25` | `CVAR_ARCHIVE` | `fgame/player.cpp:16424` |
+| `coop_proneAimGate` | `45` | `CVAR_ARCHIVE` | `fgame/player.cpp:6340` |
+| `coop_proneAimGate` | `45` | `CVAR_ARCHIVE` | `fgame/player.cpp:16402` |
+| `coop_proneAimLead` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17759` |
+| `coop_proneDebug` | `0` | `0` | `fgame/player.cpp:15322` |
+| `coop_proneDebug` | `0` | `0` | `fgame/player.cpp:15432` |
+| `coop_proneDebug` | `0` | `0` | `fgame/player.cpp:15557` |
+| `coop_proneDebug` | `0` | `0` | `fgame/player.cpp:15709` |
+| `coop_proneFromCrouch` | `1` | `0` | `fgame/player.cpp:15191` |
+| `coop_proneHold` | `0.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:15269` |
+| `coop_proneHold` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:19264` |
+| `coop_proneMoveNoFire` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:6313` |
 | `coop_proneReloadFlat` | `1` | `CVAR_ARCHIVE` | `fgame/player_animation.cpp:450` |
-| `coop_proneRoll` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:14983` |
+| `coop_proneRoll` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15405` |
 | `coop_proneRollBank` | `14` | `CVAR_ARCHIVE` | `cgame/cg_view.c:362` |
 | `coop_proneRollBankAds` | `0.35` | `CVAR_ARCHIVE` | `cgame/cg_view.c:363` |
 | `coop_proneRollBankPeak` | `0.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:364` |
 | `coop_proneRollDebug` | `0` | `0` | `cgame/cg_view.c:486` |
-| `coop_proneRollImpulse` | `170` | `CVAR_ARCHIVE` | `fgame/player.cpp:14984` |
-| `coop_proneSpeed` | `0.42` | `CVAR_ARCHIVE` | `fgame/player.cpp:5062` |
-| `coop_proneSpeed` | `0.42` | `CVAR_ARCHIVE` | `fgame/player.cpp:5195` |
-| `coop_proneSpeed` | `0.42` | `CVAR_ARCHIVE` | `fgame/player.cpp:5282` |
-| `coop_proneSpine` | `-5` | `CVAR_ARCHIVE` | `fgame/player.cpp:17039` |
-| `coop_proneSpineAction` | `35` | `CVAR_ARCHIVE` | `fgame/player.cpp:17042` |
-| `coop_proneSpineSplit` | `0.6` | `CVAR_ARCHIVE` | `fgame/player.cpp:17040` |
-| `coop_proneSpread` | `0.35` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2020` |
-| `coop_proneSpread` | `0.35` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2421` |
-| `coop_proneStillTurnRate` | `55` | `CVAR_ARCHIVE` | `fgame/player.cpp:15901` |
-| `coop_proneTurnRate` | `120` | `CVAR_ARCHIVE` | `fgame/player.cpp:15703` |
-| `coop_proneWhy` | `0` | `0` | `fgame/player.cpp:14724` |
-| `coop_proneWhy` | `0` | `0` | `fgame/player.cpp:14779` |
-| `coop_proneWhy` | `0` | `0` | `fgame/player.cpp:14798` |
-| `coop_proneWhy` | `0` | `0` | `fgame/player.cpp:15362` |
-| `coop_qdraw` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17697` |
+| `coop_proneRollImpulse` | `170` | `CVAR_ARCHIVE` | `fgame/player.cpp:15406` |
+| `coop_proneSpeed` | `0.42` | `CVAR_ARCHIVE` | `fgame/player.cpp:5156` |
+| `coop_proneSpeed` | `0.42` | `CVAR_ARCHIVE` | `fgame/player.cpp:5289` |
+| `coop_proneSpeed` | `0.42` | `CVAR_ARCHIVE` | `fgame/player.cpp:5376` |
+| `coop_proneSpine` | `-5` | `CVAR_ARCHIVE` | `fgame/player.cpp:17671` |
+| `coop_proneSpineAction` | `35` | `CVAR_ARCHIVE` | `fgame/player.cpp:17674` |
+| `coop_proneSpineSplit` | `0.6` | `CVAR_ARCHIVE` | `fgame/player.cpp:17672` |
+| `coop_proneSpread` | `0.35` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2123` |
+| `coop_proneSpread` | `0.35` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2497` |
+| `coop_proneStillTurnRate` | `55` | `CVAR_ARCHIVE` | `fgame/player.cpp:16423` |
+| `coop_proneTurnRate` | `120` | `CVAR_ARCHIVE` | `fgame/player.cpp:16225` |
+| `coop_proneWhy` | `0` | `0` | `fgame/player.cpp:15146` |
+| `coop_proneWhy` | `0` | `0` | `fgame/player.cpp:15201` |
+| `coop_proneWhy` | `0` | `0` | `fgame/player.cpp:15220` |
+| `coop_proneWhy` | `0` | `0` | `fgame/player.cpp:15784` |
+| `coop_qdraw` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18384` |
 | `coop_qdrawAside` | `50 48 18 0 6 -4` | `0` | `cgame/cg_qdrawmotion.c:237` |
 | `coop_qdrawAsideMs` | `240` | `0` | `cgame/cg_qdrawmotion.c:242` |
 | `coop_qdrawClasses` | `14` | `0` | `cgame/cg_qdrawmotion.c:310` |
-| `coop_qdrawClasses` | `14` | `CVAR_ARCHIVE` | `fgame/player.cpp:17703` |
-| `coop_qdrawCooldown` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17707` |
-| `coop_qdrawDelay` | `0.18` | `CVAR_ARCHIVE` | `fgame/player.cpp:17698` |
-| `coop_qdrawDrawAnim` | `idle` | `0` | `fgame/player.cpp:17722` |
-| `coop_qdrawFoley` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1426` |
-| `coop_qdrawFoleyGap` | `0.08` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1427` |
-| `coop_qdrawHoldAng` | `14 55 17` | `0` | `cgame/cg_modelanim.c:1519` |
-| `coop_qdrawHoldFlip` | `2` | `0` | `cgame/cg_modelanim.c:1523` |
-| `coop_qdrawHoldFromAng` | `18 3 0` | `0` | `cgame/cg_modelanim.c:1521` |
-| `coop_qdrawHoldFromOfs` | `14 2 -13` | `0` | `cgame/cg_modelanim.c:1520` |
-| `coop_qdrawHoldMs` | `320` | `0` | `cgame/cg_modelanim.c:1522` |
-| `coop_qdrawHoldOfs` | `16 10 -7` | `0` | `cgame/cg_modelanim.c:1510` |
+| `coop_qdrawClasses` | `14` | `CVAR_ARCHIVE` | `fgame/player.cpp:18390` |
+| `coop_qdrawCooldown` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:18394` |
+| `coop_qdrawDelay` | `0.18` | `CVAR_ARCHIVE` | `fgame/player.cpp:18385` |
+| `coop_qdrawDrawAnim` | `idle` | `0` | `fgame/player.cpp:18409` |
+| `coop_qdrawFoley` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2433` |
+| `coop_qdrawFoleyGap` | `0.08` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2434` |
+| `coop_qdrawHoldAng` | `14 55 17` | `0` | `cgame/cg_modelanim.c:1798` |
+| `coop_qdrawHoldFlip` | `2` | `0` | `cgame/cg_modelanim.c:1802` |
+| `coop_qdrawHoldFromAng` | `18 3 0` | `0` | `cgame/cg_modelanim.c:1800` |
+| `coop_qdrawHoldFromOfs` | `14 2 -13` | `0` | `cgame/cg_modelanim.c:1799` |
+| `coop_qdrawHoldMs` | `320` | `0` | `cgame/cg_modelanim.c:1801` |
+| `coop_qdrawHoldOfs` | `16 10 -7` | `0` | `cgame/cg_modelanim.c:1789` |
 | `coop_qdrawHolster` | `46 -16 0 0 0 -2` | `0` | `cgame/cg_qdrawmotion.c:247` |
 | `coop_qdrawHolsterMs` | `100` | `0` | `cgame/cg_qdrawmotion.c:248` |
-| `coop_qdrawInterrupt` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17711` |
+| `coop_qdrawInterrupt` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18398` |
 | `coop_qdrawLead` | `0` | `0` | `cgame/cg_qdrawmotion.c:254` |
 | `coop_qdrawLeadMs` | `100` | `0` | `cgame/cg_qdrawmotion.c:255` |
-| `coop_qdrawMaxHold` | `12` | `CVAR_ARCHIVE` | `fgame/player.cpp:17701` |
+| `coop_qdrawMaxHold` | `12` | `CVAR_ARCHIVE` | `fgame/player.cpp:18388` |
 | `coop_qdrawMinHold` | `0.30` | `0` | `cgame/cg_qdrawmotion.c:606` |
-| `coop_qdrawMinHold` | `0.30` | `CVAR_ARCHIVE` | `fgame/player.cpp:17700` |
+| `coop_qdrawMinHold` | `0.30` | `CVAR_ARCHIVE` | `fgame/player.cpp:18387` |
 | `coop_qdrawMotion` | `1` | `0` | `cgame/cg_qdrawmotion.c:234` |
 | `coop_qdrawMotionDbg` | `0` | `0` | `cgame/cg_qdrawmotion.c:235` |
-| `coop_qdrawOn` | `0` | `0` | `cgame/cg_modelanim.c:1473` |
-| `coop_qdrawOn` | `0` | `0` | `cgame/cg_modelanim.c:3150` |
+| `coop_qdrawOn` | `0` | `0` | `cgame/cg_modelanim.c:1752` |
+| `coop_qdrawOn` | `0` | `0` | `cgame/cg_modelanim.c:4543` |
 | `coop_qdrawOn` | `0` | `0` | `cgame/cg_qdrawmotion.c:519` |
 | `coop_qdrawOn` | `0` | `0` | `cgame/cg_qdrawmotion.c:605` |
-| `coop_qdrawOn` | `0` | `0` | `cgame/cg_view.c:1425` |
-| `coop_qdrawParkAng` | `0 0 -25` | `CVAR_ARCHIVE` | `fgame/player.cpp:17706` |
-| `coop_qdrawParkOfs` | `-6 5 -4` | `CVAR_ARCHIVE` | `fgame/player.cpp:17705` |
+| `coop_qdrawOn` | `0` | `0` | `cgame/cg_view.c:2432` |
+| `coop_qdrawParkAng` | `0 0 -25` | `CVAR_ARCHIVE` | `fgame/player.cpp:18393` |
+| `coop_qdrawParkOfs` | `-6 5 -4` | `CVAR_ARCHIVE` | `fgame/player.cpp:18392` |
 | `coop_qdrawRaise` | `17 -10 -6 0 -1 -1` | `0` | `cgame/cg_qdrawmotion.c:244` |
 | `coop_qdrawRaiseMs` | `180` | `0` | `cgame/cg_qdrawmotion.c:245` |
 | `coop_qdrawRefuseMs` | `220` | `0` | `cgame/cg_qdrawmotion.c:257` |
 | `coop_qdrawRegrip` | `30 30 10 0 3 -2` | `0` | `cgame/cg_qdrawmotion.c:250` |
 | `coop_qdrawRegripMs` | `250` | `0` | `cgame/cg_qdrawmotion.c:251` |
-| `coop_qdrawReturn` | `0.25` | `CVAR_ARCHIVE` | `fgame/player.cpp:17699` |
-| `coop_qdrawReturnAnim` | `idle` | `0` | `fgame/player.cpp:17717` |
-| `coop_qdrawShowPrimary` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17704` |
+| `coop_qdrawReturn` | `0.25` | `CVAR_ARCHIVE` | `fgame/player.cpp:18386` |
+| `coop_qdrawReturnAnim` | `idle` | `0` | `fgame/player.cpp:18404` |
+| `coop_qdrawShowPrimary` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18391` |
 | `coop_qdrawSticky` | `0` | `0` | `cgame/cg_qdrawmotion.c:607` |
-| `coop_qdrawSticky` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17702` |
-| `coop_qdrawVDbg` | `0` | `0` | `cgame/cg_modelanim.c:1524` |
-| `coop_quickNade` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17469` |
-| `coop_quickNade` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17587` |
-| `coop_quickNadeCook` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17526` |
-| `coop_quickNadeInstant` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17507` |
-| `coop_quickNadeReturn` | `0.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:17567` |
-| `coop_ragdoll` | `1` | `CVAR_ARCHIVE` | `cgame/cg_ragdoll.c:387` |
-| `coop_ragdollAnchor` | `0.10` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:418` |
-| `coop_ragdollBuriedMax` | `5` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:431` |
-| `coop_ragdollCarry` | `0.85` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:398` |
-| `coop_ragdollCarryWake` | `1` | `0` | `cgame/cg_ragdoll.c:443` |
-| `coop_ragdollCouple` | `1.1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:409` |
-| `coop_ragdollDrive` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:393` |
-| `coop_ragdollFaceFix` | `1` | `0` | `cgame/cg_ragdoll.c:444` |
-| `coop_ragdollFeet` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:434` |
-| `coop_ragdollImpact` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:410` |
-| `coop_ragdollKeepCap` | `1` | `0` | `cgame/cg_ragdoll.c:445` |
-| `coop_ragdollLeash` | `128` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:400` |
-| `coop_ragdollLimits` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:437` |
-| `coop_ragdollLinear` | `0.30` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:415` |
-| `coop_ragdollMode` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:391` |
-| `coop_ragdollRearmGate` | `1` | `0` | `cgame/cg_ragdoll.c:442` |
-| `coop_ragdollRestFix` | `1` | `0` | `cgame/cg_ragdoll.c:446` |
-| `coop_ragdollRotLock` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:396` |
-| `coop_ragdollSelf` | `0.85` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:441` |
-| `coop_ragdollSlew` | `0.12` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:397` |
-| `coop_ragdollStick` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:424` |
-| `coop_ragdollStickMax` | `12` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:428` |
-| `coop_ragdollStiff` | `0.25` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:392` |
-| `coop_ragdollTest` | `0` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:388` |
-| `coop_ragdollTruss` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:407` |
-| `coop_ragdollVelCap` | `8` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:399` |
+| `coop_qdrawSticky` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:18389` |
+| `coop_qdrawVDbg` | `0` | `0` | `cgame/cg_modelanim.c:1803` |
+| `coop_quickNade` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18141` |
+| `coop_quickNade` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18274` |
+| `coop_quickNadeCook` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:18198` |
+| `coop_quickNadeInstant` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18179` |
+| `coop_quickNadeReturn` | `0.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:18254` |
+| `coop_ragdoll` | `1` | `CVAR_ARCHIVE` | `cgame/cg_ragdoll.c:390` |
+| `coop_ragdollAnchor` | `0.10` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:421` |
+| `coop_ragdollBuriedMax` | `5` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:434` |
+| `coop_ragdollCarry` | `0.85` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:401` |
+| `coop_ragdollCarryWake` | `1` | `0` | `cgame/cg_ragdoll.c:446` |
+| `coop_ragdollCouple` | `1.1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:412` |
+| `coop_ragdollDrive` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:396` |
+| `coop_ragdollFaceFix` | `1` | `0` | `cgame/cg_ragdoll.c:447` |
+| `coop_ragdollFeet` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:437` |
+| `coop_ragdollImpact` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:413` |
+| `coop_ragdollKeepCap` | `1` | `0` | `cgame/cg_ragdoll.c:448` |
+| `coop_ragdollLeash` | `128` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:403` |
+| `coop_ragdollLimits` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:440` |
+| `coop_ragdollLinear` | `0.30` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:418` |
+| `coop_ragdollMode` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:394` |
+| `coop_ragdollRearmGate` | `1` | `0` | `cgame/cg_ragdoll.c:445` |
+| `coop_ragdollRestFix` | `1` | `0` | `cgame/cg_ragdoll.c:449` |
+| `coop_ragdollRotLock` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:399` |
+| `coop_ragdollSelf` | `0.85` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:444` |
+| `coop_ragdollSettle` | `1` | `0` | `cgame/cg_ragdoll.c:450` |
+| `coop_ragdollSlew` | `0.12` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:400` |
+| `coop_ragdollStick` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:427` |
+| `coop_ragdollStickMax` | `12` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:431` |
+| `coop_ragdollStiff` | `0.25` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:395` |
+| `coop_ragdollTest` | `0` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:391` |
+| `coop_ragdollTruss` | `1` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:410` |
+| `coop_ragdollVelCap` | `8` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:402` |
 | `coop_rainBrushRoof` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:108` |
-| `coop_rainByTime` | `1` | `0` | `cgame/cg_nature.cpp:361` |
-| `coop_rainEndGate` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:623` |
-| `coop_rainNearCull` | `36` | `0` | `cgame/cg_nature.cpp:390` |
-| `coop_rainRefFps` | `125` | `0` | `cgame/cg_nature.cpp:362` |
-| `coop_rainSeed` | `1` | `0` | `cgame/cg_nature.cpp:335` |
-| `coop_rainSeeOut` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:473` |
+| `coop_rainByTime` | `1` | `0` | `cgame/cg_nature.cpp:465` |
+| `coop_rainEndGate` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:737` |
+| `coop_rainFloor` | `1024` | `0` | `cgame/cg_nature.cpp:191` |
+| `coop_rainMaxBeams` | `4096` | `0` | `cgame/cg_nature.cpp:239` |
+| `coop_rainNearCull` | `36` | `0` | `cgame/cg_nature.cpp:494` |
+| `coop_rainRefFps` | `125` | `0` | `cgame/cg_nature.cpp:466` |
+| `coop_rainSeed` | `1` | `0` | `cgame/cg_nature.cpp:439` |
+| `coop_rainSeeOut` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:580` |
 | `coop_rainSkyStrict` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:109` |
-| `coop_rainSkyStrict` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:472` |
-| `coop_rainSkyStrict` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:573` |
-| `coop_readyUp` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:18794` |
-| `coop_recoilPerGun` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2861` |
-| `coop_recoilRecover` | `0.85` | `CVAR_ARCHIVE` | `fgame/player.cpp:15618` |
-| `coop_recoilScale` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2862` |
+| `coop_rainSkyStrict` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:579` |
+| `coop_rainSkyStrict` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:685` |
+| `coop_rainToGround` | `1` | `0` | `cgame/cg_nature.cpp:160` |
+| `coop_readyUp` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:19481` |
+| `coop_realRof` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2958` |
+| `coop_recoilCrouch` | `0.80` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3158` |
+| `coop_recoilDebug` | `0` | `0` | `fgame/player.cpp:6279` |
+| `coop_recoilDebug` | `0` | `0` | `fgame/sentient_combat.cpp:631` |
+| `coop_recoilDebug` | `0` | `0` | `fgame/weapon.cpp:3162` |
+| `coop_recoilDebug` | `0` | `0` | `fgame/weaputils.cpp:2861` |
+| `coop_recoilHip` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3160` |
+| `coop_recoilMaxClimb` | `12` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3161` |
+| `coop_recoilPatOn` | `0` | `0` | `cgame/cg_commands.cpp:6621` |
+| `coop_recoilPattern` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:6271` |
+| `coop_recoilPattern` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3350` |
+| `coop_recoilPerGun` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3303` |
+| `coop_recoilProbe` | `0` | `0` | `cgame/cg_view.c:10416` |
+| `coop_recoilProne` | `0.55` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3159` |
+| `coop_recoilPullComp` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:16109` |
+| `coop_recoilRecover` | `0.85` | `CVAR_ARCHIVE` | `fgame/player.cpp:16138` |
+| `coop_recoilScale` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3304` |
 | `coop_reloadDebug` | `0` | `0` | `cgame/cg_view.c:537` |
-| `coop_reloadHook` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5143` |
-| `coop_reloadHook` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:8546` |
+| `coop_reloadHook` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6827` |
+| `coop_reloadHook` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10407` |
 | `coop_reloadRetime` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:535` |
 | `coop_reloadSway` | `1.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:533` |
 | `coop_reloadSwayAds` | `0.15` | `CVAR_ARCHIVE` | `cgame/cg_view.c:745` |
 | `coop_reloadSwayMax` | `3.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:536` |
+| `coop_reloadVar` | `0` | `0` | `fgame/player.cpp:10559` |
+| `coop_reloadVarDebug` | `0` | `0` | `fgame/player.cpp:10560` |
+| `coop_reloadVariants` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:10558` |
 | `coop_reloadWeight` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:534` |
-| `coop_reportCategory` | `0` | `0` | `client/cl_bugreport.cpp:3637` |
-| `coop_reportCategoryName` | `s_categories[0]` | `0` | `client/cl_bugreport.cpp:3638` |
-| `coop_reportDryRun` | `0` | `0` | `client/cl_bugreport.cpp:3628` |
-| `coop_reportIncBinds` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3636` |
-| `coop_reportIncCfg` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3631` |
-| `coop_reportIncCrash` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3633` |
-| `coop_reportIncLog` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3630` |
-| `coop_reportIncServer` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3634` |
-| `coop_reportIncShot` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3632` |
-| `coop_reportIncSys` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3635` |
-| `coop_reportLauncher` |  | `0` | `client/cl_bugreport.cpp:3639` |
-| `coop_reportPvTotal` |  | `0` | `client/cl_bugreport.cpp:3640` |
-| `coop_reportResult` |  | `0` | `client/cl_bugreport.cpp:3627` |
-| `coop_reportResult` |  | `0` | `client/cl_main.cpp:4258` |
-| `coop_reportSteps` |  | `0` | `client/cl_bugreport.cpp:3626` |
-| `coop_reportTestUrl` |  | `0` | `client/cl_bugreport.cpp:3629` |
-| `coop_reportText` |  | `0` | `client/cl_bugreport.cpp:3625` |
-| `coop_reportText` |  | `0` | `client/cl_main.cpp:4257` |
-| `coop_reportWebhook` |  | `0` | `client/cl_main.cpp:4256` |
+| `coop_reportCategory` | `0` | `0` | `client/cl_bugreport.cpp:3643` |
+| `coop_reportCategoryName` | `s_categories[0]` | `0` | `client/cl_bugreport.cpp:3644` |
+| `coop_reportDryRun` | `0` | `0` | `client/cl_bugreport.cpp:3634` |
+| `coop_reportIncBinds` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3642` |
+| `coop_reportIncCfg` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3637` |
+| `coop_reportIncCrash` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3639` |
+| `coop_reportIncLog` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3636` |
+| `coop_reportIncServer` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3640` |
+| `coop_reportIncShot` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3638` |
+| `coop_reportIncSys` | `1` | `CVAR_ARCHIVE` | `client/cl_bugreport.cpp:3641` |
+| `coop_reportLauncher` |  | `0` | `client/cl_bugreport.cpp:3645` |
+| `coop_reportPvTotal` |  | `0` | `client/cl_bugreport.cpp:3646` |
+| `coop_reportResult` |  | `0` | `client/cl_bugreport.cpp:3633` |
+| `coop_reportResult` |  | `0` | `client/cl_main.cpp:4600` |
+| `coop_reportSteps` |  | `0` | `client/cl_bugreport.cpp:3632` |
+| `coop_reportTestUrl` |  | `0` | `client/cl_bugreport.cpp:3635` |
+| `coop_reportText` |  | `0` | `client/cl_bugreport.cpp:3631` |
+| `coop_reportText` |  | `0` | `client/cl_main.cpp:4599` |
+| `coop_reportWebhook` |  | `0` | `client/cl_main.cpp:4598` |
 | `coop_ricochet` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:96` |
-| `coop_shadowAuto` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:799` |
-| `coop_shadowAz` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:794` |
-| `coop_shadowDir` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:793` |
-| `coop_shadowEl` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:795` |
-| `coop_shadowLen` | `1.5` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:796` |
-| `coop_shadowStretchMax` | `3.0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:840` |
-| `coop_shake3p` | `1.7` | `CVAR_ARCHIVE` | `fgame/player.cpp:17156` |
-| `coop_shellPan` | `0` | `0` | `client/snd_openal_new.cpp:4066` |
-| `coop_shotDist` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2347` |
-| `coop_sidearmSwap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2032` |
-| `coop_sidearmSwapChance` | `0.6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2033` |
-| `coop_slide` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18559` |
-| `coop_slideCooldown` | `1.2` | `CVAR_ARCHIVE` | `fgame/player.cpp:18561` |
-| `coop_slideSpeed` | `1.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:5087` |
-| `coop_slideStamina` | `0.55` | `CVAR_ARCHIVE` | `fgame/player.cpp:18562` |
-| `coop_slideTime` | `0.75` | `CVAR_ARCHIVE` | `fgame/player.cpp:5088` |
-| `coop_slideTime` | `0.75` | `CVAR_ARCHIVE` | `fgame/player.cpp:18560` |
-| `coop_slideToProne` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18576` |
-| `coop_smgPenetrate` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2746` |
-| `coop_smgPenetrateChance` | `0.1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2748` |
-| `coop_smgPenetratePower` | `8` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2749` |
-| `coop_smokeWhip` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:546` |
-| `coop_smokeWhipImpact` | `0.12` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:554` |
-| `coop_smokeWhipMuzzle` | `0.15` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:547` |
-| `coop_speedProbe` | `0` | `0` | `fgame/player.cpp:5314` |
-| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4834` |
-| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:4988` |
-| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:5018` |
-| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:6124` |
-| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18683` |
-| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player_conditionals.cpp:1278` |
-| `coop_sprintAnimRef` | `1.12` | `CVAR_ARCHIVE` | `fgame/player.cpp:18630` |
-| `coop_sprintBreath` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18834` |
-| `coop_sprintBreathTime` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:18835` |
-| `coop_sprintGear` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:18815` |
-| `coop_sprintMult` | `1.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:5007` |
-| `coop_sprintMult` | `1.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:5265` |
-| `coop_sprintMult` | `1.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:18631` |
-| `coop_sprintNoFire` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:6062` |
-| `coop_sprintProbe` | `0` | `0` | `fgame/player.cpp:5343` |
-| `coop_sprintPump` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4988` |
-| `coop_sprintReArm` | `0.2` | `CVAR_ARCHIVE` | `fgame/player.cpp:18754` |
-| `coop_sprintRegen` | `0.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4836` |
-| `coop_sprintRegen` | `0.6` | `CVAR_ARCHIVE` | `fgame/player.cpp:18685` |
-| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4835` |
-| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:9508` |
-| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:15430` |
-| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:18684` |
-| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:18886` |
-| `coop_sprintToFire` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3752` |
-| `coop_srGenSeen` |  | `CVAR_ARCHIVE` | `client/cl_main.cpp:3945` |
-| `coop_staminaArc` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1866` |
-| `coop_staminaArcH` | `60` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1870` |
-| `coop_staminaArcW` | `256` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1869` |
-| `coop_staminaArcX` | `32` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1867` |
-| `coop_staminaArcY` | `95` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:1868` |
-| `coop_staminaJump` | `1.4` | `CVAR_ARCHIVE` | `fgame/player.cpp:18712` |
-| `coop_staminaRegenDelay` | `1.2` | `CVAR_ARCHIVE` | `fgame/player.cpp:15539` |
-| `coop_staminaVault` | `2.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:20705` |
+| `coop_scopeAuthoredBolt` | `1` | `0` | `cgame/cg_viewmodelanim.c:1375` |
+| `coop_scopeAuthoredRows` | `0` | `0` | `cgame/cg_viewmodelanim.c:1374` |
+| `coop_scopeBoltAds` | `1` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:604` |
+| `coop_scopeBoltAds` | `1` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:1364` |
+| `coop_scopeBoltJolt` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3471` |
+| `coop_scopeChargeIdle` | `1` | `0` | `cgame/cg_viewmodelanim.c:1275` |
+| `coop_scopeEyeHide` | `scopeb` | `0` | `cgame/cg_hzmscope.c:646` |
+| `coop_scopeEyeHideWpn` | `G43 Sniper;StG44 Scoped` | `0` | `cgame/cg_hzmscope.c:645` |
+| `coop_scopeFireHold` | `1` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:1404` |
+| `coop_scopeHoldCycle` | `1` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:669` |
+| `coop_scopeHoldCycle` | `1` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:996` |
+| `coop_scopeHoldCycle` | `1` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:1429` |
+| `coop_scopeOcularGun` | `1` | `0` | `cgame/cg_view.c:3535` |
+| `coop_scopePrefixAds` | `0` | `0` | `cgame/cg_viewmodelanim.c:604` |
+| `coop_scopeReloadKeep` | `0.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3389` |
+| `coop_scopeReloadLive` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3627` |
+| `coop_scopeReloadLower` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3923` |
+| `coop_scopeScale` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzmscope.c:133` |
+| `coop_scorchMax` | `14` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1639` |
+| `coop_scorchTime` | `90` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1640` |
+| `coop_shadowAuto` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1066` |
+| `coop_shadowAz` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1061` |
+| `coop_shadowDir` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1060` |
+| `coop_shadowEl` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1062` |
+| `coop_shadowLen` | `1.5` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1063` |
+| `coop_shadowStretchMax` | `3.0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1107` |
+| `coop_shake3p` | `1.7` | `CVAR_ARCHIVE` | `fgame/player.cpp:17788` |
+| `coop_shellPan` | `0` | `0` | `client/snd_openal_new.cpp:4348` |
+| `coop_shotDist` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2403` |
+| `coop_shrapnel` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:344` |
+| `coop_shrapnel` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4140` |
+| `coop_shrapnelDbg` | `0` | `0` | `fgame/weaputils.cpp:4141` |
+| `coop_sidearmSwap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2051` |
+| `coop_sidearmSwapChance` | `0.6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2052` |
+| `coop_slide` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19246` |
+| `coop_slideCooldown` | `1.2` | `CVAR_ARCHIVE` | `fgame/player.cpp:19248` |
+| `coop_slideSpeed` | `1.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:5181` |
+| `coop_slideStamina` | `0.55` | `CVAR_ARCHIVE` | `fgame/player.cpp:19249` |
+| `coop_slideTime` | `0.75` | `CVAR_ARCHIVE` | `fgame/player.cpp:5182` |
+| `coop_slideTime` | `0.75` | `CVAR_ARCHIVE` | `fgame/player.cpp:19247` |
+| `coop_slideToProne` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19263` |
+| `coop_slopeDebug` | `0` | `0` | `fgame/player.cpp:5529` |
+| `coop_slopeFind` |  | `0` | `fgame/player.cpp:5530` |
+| `coop_slopeTele` |  | `0` | `fgame/player.cpp:5543` |
+| `coop_smgPenetrate` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2803` |
+| `coop_smgPenetrateChance` | `0.1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2805` |
+| `coop_smgPenetratePower` | `8` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2806` |
+| `coop_smokeWhip` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:586` |
+| `coop_smokeWhipImpact` | `0.12` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:594` |
+| `coop_smokeWhipMuzzle` | `0.15` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:587` |
+| `coop_sndHooks` | `1` | `0` | `fgame/object.cpp:674` |
+| `coop_snowBlastSoot` | `0` | `0` | `cgame/cg_parsemsg.cpp:1658` |
+| `coop_specHold` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:647` |
+| `coop_speedProbe` | `0` | `0` | `fgame/player.cpp:5408` |
+| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6518` |
+| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:5082` |
+| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:5112` |
+| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:6361` |
+| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19370` |
+| `coop_sprint` | `1` | `CVAR_ARCHIVE` | `fgame/player_conditionals.cpp:1320` |
+| `coop_sprintAnimRef` | `1.12` | `CVAR_ARCHIVE` | `fgame/player.cpp:19317` |
+| `coop_sprintBreath` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19521` |
+| `coop_sprintBreathTime` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:19522` |
+| `coop_sprintGear` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19502` |
+| `coop_sprintMult` | `1.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:5101` |
+| `coop_sprintMult` | `1.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:5359` |
+| `coop_sprintMult` | `1.15` | `CVAR_ARCHIVE` | `fgame/player.cpp:19318` |
+| `coop_sprintNoFire` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:6299` |
+| `coop_sprintProbe` | `0` | `0` | `fgame/player.cpp:5437` |
+| `coop_sprintPump` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6672` |
+| `coop_sprintReArm` | `0.2` | `CVAR_ARCHIVE` | `fgame/player.cpp:19441` |
+| `coop_sprintRegen` | `0.6` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6520` |
+| `coop_sprintRegen` | `0.6` | `CVAR_ARCHIVE` | `fgame/player.cpp:19372` |
+| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6519` |
+| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:9803` |
+| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:15905` |
+| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:19371` |
+| `coop_sprintStamina` | `5` | `CVAR_ARCHIVE` | `fgame/player.cpp:19573` |
+| `coop_sprintToFire` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5436` |
+| `coop_sqAtkMark` | `1` | `CVAR_ARCHIVE` | `cgame/cg_coopsquad.c:913` |
+| `coop_sqDebug` | `0` | `0` | `cgame/cg_coopsquad.c:148` |
+| `coop_sqDebug` | `0` | `0` | `cgame/cg_coopsquad.c:666` |
+| `coop_sqDebug` | `0` | `0` | `cgame/cg_coopsquad.c:1017` |
+| `coop_sqDebug` | `0` | `0` | `cgame/cg_coopsquad.c:1039` |
+| `coop_sqDebug` | `0` | `0` | `cgame/cg_coopsquad.c:1341` |
+| `coop_sqGhost` | `1` | `CVAR_ARCHIVE` | `cgame/cg_coopsquad.c:93` |
+| `coop_sqGhostOn` | `0` | `0` | `cgame/cg_coopsquad.c:92` |
+| `coop_sqMark` | `none` | `0` | `cgame/cg_coopsquad.c:81` |
+| `coop_sqOrderHold` | `0` | `0` | `fgame/actor.cpp:7683` |
+| `coop_sqStars` | `none` | `0` | `cgame/cg_coopsquad.c:80` |
+| `coop_srGenSeen` |  | `CVAR_ARCHIVE` | `client/cl_main.cpp:4285` |
+| `coop_staminaArc` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2429` |
+| `coop_staminaArcH` | `60` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2433` |
+| `coop_staminaArcW` | `256` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2432` |
+| `coop_staminaArcX` | `32` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:1324` |
+| `coop_staminaArcX` | `32` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2430` |
+| `coop_staminaArcY` | `95` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:2431` |
+| `coop_staminaJump` | `1.4` | `CVAR_ARCHIVE` | `fgame/player.cpp:19399` |
+| `coop_staminaRegenDelay` | `1.2` | `CVAR_ARCHIVE` | `fgame/player.cpp:16014` |
+| `coop_staminaVault` | `2.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:21820` |
 | `coop_storm` |  | `0` | `cgame/cg_hzmstorm.c:64` |
-| `coop_stress` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15428` |
-| `coop_stressBreathAds` | `0.85` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4429` |
-| `coop_stressDebug` | `0` | `0` | `fgame/player.cpp:15432` |
-| `coop_stressSpread` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2179` |
-| `coop_stressSpread` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2525` |
-| `coop_stressSuppFade` | `2.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:15429` |
-| `coop_stressSuppress` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2642` |
-| `coop_stressSuppressRadius` | `255` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2644` |
-| `coop_supine` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:15736` |
-| `coop_supineArms` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15928` |
-| `coop_supineArmsAng` | `180` | `CVAR_ARCHIVE` | `fgame/player.cpp:17193` |
-| `coop_supineCone` | `60` | `CVAR_ARCHIVE` | `fgame/player.cpp:15780` |
-| `coop_supineEnter` | `110` | `CVAR_ARCHIVE` | `fgame/player.cpp:15737` |
-| `coop_supineExit` | `60` | `CVAR_ARCHIVE` | `fgame/player.cpp:15738` |
-| `coop_supineFlipRate` | `200` | `CVAR_ARCHIVE` | `fgame/player.cpp:15834` |
-| `coop_supineMode` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15831` |
-| `coop_supineMove` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:5080` |
-| `coop_supineMove` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:14965` |
-| `coop_supineSpine` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17120` |
-| `coop_supineTest` | `0` | `0` | `fgame/player_conditionals.cpp:1091` |
-| `coop_suppBump` | `0` | `0` | `cgame/cg_view.c:7809` |
-| `coop_suppHold` | `0` | `0` | `cgame/cg_view.c:7799` |
-| `coop_suppressFade` | `1.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7720` |
-| `coop_surfCarry` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11789` |
-| `coop_tinnitusBlast` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:322` |
-| `coop_tinnitusBlast` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3782` |
-| `coop_tinnitusBlastRange` | `500` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3784` |
-| `coop_torsoLag` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17249` |
-| `coop_torsoLagAmount` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:17250` |
-| `coop_tracerFromMuzzle` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1073` |
-| `coop_tracerMuzzleFwd` | `24` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1074` |
-| `coop_tracerMuzzleRight` | `6` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1075` |
-| `coop_tracerMuzzleUp` | `-8` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1076` |
-| `coop_turretCrouch` | `1` | `0` | `fgame/player.cpp:10120` |
-| `coop_turretTune` | `0` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1301` |
-| `coop_turretViewFwd` | `-20` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1302` |
-| `coop_turretViewSide` | `0` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1304` |
-| `coop_turretViewUp` | `16` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1303` |
-| `coop_updateNotice` |  | `0` | `client/cl_ui.cpp:2001` |
-| `coop_uwAir` | `1` | `0` | `cgame/cg_view.c:8031` |
-| `coop_uwAirRate` | `0.6` | `0` | `cgame/cg_view.c:8033` |
-| `coop_uwOutRate` | `3.3` | `0` | `cgame/cg_view.c:8001` |
-| `coop_vault` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:20685` |
-| `coop_vaultAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:1645` |
-| `coop_vaultView` | `0` | `0` | `cgame/cg_view.c:1644` |
+| `coop_stress` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15903` |
+| `coop_stressBreathAds` | `0.85` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6113` |
+| `coop_stressDebug` | `0` | `0` | `fgame/player.cpp:15907` |
+| `coop_stressSpread` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2282` |
+| `coop_stressSpread` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2601` |
+| `coop_stressSuppFade` | `2.5` | `CVAR_ARCHIVE` | `fgame/player.cpp:15904` |
+| `coop_stressSuppress` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2699` |
+| `coop_stressSuppressRadius` | `255` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2701` |
+| `coop_subAlpha` | `0.65` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:1509` |
+| `coop_supine` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:16258` |
+| `coop_supineArms` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:16450` |
+| `coop_supineArmsAng` | `180` | `CVAR_ARCHIVE` | `fgame/player.cpp:17859` |
+| `coop_supineCone` | `60` | `CVAR_ARCHIVE` | `fgame/player.cpp:16302` |
+| `coop_supineEnter` | `110` | `CVAR_ARCHIVE` | `fgame/player.cpp:16259` |
+| `coop_supineExit` | `60` | `CVAR_ARCHIVE` | `fgame/player.cpp:16260` |
+| `coop_supineFlipRate` | `200` | `CVAR_ARCHIVE` | `fgame/player.cpp:16356` |
+| `coop_supineMode` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:16353` |
+| `coop_supineMove` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:5174` |
+| `coop_supineMove` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:15387` |
+| `coop_supineSpine` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17752` |
+| `coop_supineTest` | `0` | `0` | `fgame/player_conditionals.cpp:1094` |
+| `coop_suppBump` | `0` | `0` | `cgame/cg_view.c:9579` |
+| `coop_suppHold` | `0` | `0` | `cgame/cg_view.c:9569` |
+| `coop_suppressFade` | `1.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9490` |
+| `coop_suppressRadius` | `160` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1105` |
+| `coop_surfCarry` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:12580` |
+| `coop_tinnitusBlast` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:342` |
+| `coop_tinnitusBlast` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4378` |
+| `coop_tinnitusBlastRange` | `500` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4380` |
+| `coop_torsoLag` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:17915` |
+| `coop_torsoLagAmount` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:17916` |
+| `coop_tossDebug` | `0` | `0` | `fgame/g_phys.cpp:1203` |
+| `coop_tracerFromMuzzle` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1181` |
+| `coop_tracerMuzzleFwd` | `24` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1182` |
+| `coop_tracerMuzzleRight` | `6` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1183` |
+| `coop_tracerMuzzleUp` | `-8` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1184` |
+| `coop_turretCrouch` | `1` | `0` | `fgame/player.cpp:10433` |
+| `coop_turretJitter` | `0.35` | `0` | `fgame/weapturret.cpp:2856` |
+| `coop_turretTune` | `0` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1703` |
+| `coop_turretViewFwd` | `-20` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1704` |
+| `coop_turretViewSide` | `0` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1706` |
+| `coop_turretViewUp` | `16` | `CVAR_ARCHIVE` | `fgame/weapturret.cpp:1705` |
+| `coop_updateNotice` |  | `0` | `client/cl_ui.cpp:2029` |
+| `coop_utcClock` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:335` |
+| `coop_uwAir` | `1` | `0` | `cgame/cg_view.c:9836` |
+| `coop_uwAirRate` | `0.6` | `0` | `cgame/cg_view.c:9838` |
+| `coop_uwOutRate` | `3.3` | `0` | `cgame/cg_view.c:9806` |
+| `coop_vault` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:21796` |
+| `coop_vaultAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2652` |
+| `coop_vaultView` | `0` | `0` | `cgame/cg_view.c:2651` |
 | `coop_vehicleFx` | `1` | `CVAR_ARCHIVE` | `fgame/vehicle.cpp:5596` |
 | `coop_vehicleFxTime` | `45` | `CVAR_ARCHIVE` | `fgame/vehicle.cpp:5599` |
 | `coop_vehicleScreams` | `1` | `CVAR_ARCHIVE` | `fgame/vehicle.cpp:5620` |
 | `coop_vehicleScreams` | `1` | `CVAR_ARCHIVE` | `fgame/vehicle.cpp:5661` |
 | `coop_vehicleWrecks` | `1` | `CVAR_ARCHIVE` | `fgame/vehicle.cpp:7346` |
-| `coop_vehTurretBack` | `35` | `CVAR_ARCHIVE` | `fgame/vehicleturret.cpp:985` |
-| `coop_vehTurretDown` | `15` | `CVAR_ARCHIVE` | `fgame/vehicleturret.cpp:988` |
-| `coop_vmAdsAnims` | `1` | `0` | `cgame/cg_viewmodelanim.c:952` |
-| `coop_vmAdsInBlend` | `0.06` | `0` | `cgame/cg_viewmodelanim.c:610` |
-| `coop_vmAdsSwapBlend` | `0.25` | `0` | `cgame/cg_viewmodelanim.c:602` |
-| `coop_vmAntiPop` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5191` |
-| `coop_vmAntiPopRate` | `9.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5192` |
-| `coop_vmBlend` | `0.12` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:614` |
-| `coop_vmBlendAds` | `0.30` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:640` |
+| `coop_vehTurretBack` | `35` | `CVAR_ARCHIVE` | `fgame/vehicleturret.cpp:1031` |
+| `coop_vehTurretDown` | `15` | `CVAR_ARCHIVE` | `fgame/vehicleturret.cpp:1034` |
+| `coop_vmAdsAnims` | `1` | `0` | `cgame/cg_viewmodelanim.c:1347` |
+| `coop_vmAdsInBlend` | `0.06` | `0` | `cgame/cg_viewmodelanim.c:744` |
+| `coop_vmAdsOthers` | `1` | `0` | `cgame/cg_modelanim.c:3847` |
+| `coop_vmAdsSwapBlend` | `0.25` | `0` | `cgame/cg_viewmodelanim.c:736` |
+| `coop_vmAimedCycle` | `1` | `0` | `cgame/cg_viewmodelanim.c:1018` |
+| `coop_vmAimedReloadGun` | `1` | `0` | `cgame/cg_modelanim.c:3921` |
+| `coop_vmAntiPop` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6875` |
+| `coop_vmAntiPopRate` | `9.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6876` |
+| `coop_vmBlend` | `0.12` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:748` |
+| `coop_vmBlendAds` | `0.30` | `CVAR_ARCHIVE` | `cgame/cg_viewmodelanim.c:774` |
+| `coop_vmEmptyReload` | `1` | `0` | `cgame/cg_viewmodelanim.c:1296` |
+| `coop_vmEmptyReload` | `1` | `0` | `cgame/cg_viewmodelanim.c:1300` |
+| `coop_vmEmptyReload` | `1` | `0` | `cgame/cg_viewmodelanim.c:1309` |
+| `coop_vmFireLast` | `1` | `0` | `cgame/cg_modelanim.c:4106` |
+| `coop_vmGunClipClock` | `1` | `0` | `cgame/cg_modelanim.c:199` |
+| `coop_vmPerWeaponRows` | `1` | `0` | `cgame/cg_viewmodelanim.c:1248` |
 | `coop_vmPrefixTest` |  | `0` | `cgame/cg_viewmodelanim.c:177` |
+| `coop_vmReloadFinish` | `1` | `0` | `cgame/cg_viewmodelanim.c:959` |
+| `coop_vmReloadVar` | `1` | `0` | `cgame/cg_viewmodelanim.c:544` |
+| `coop_vmRoundOthers` | `1` | `0` | `cgame/cg_modelanim.c:3754` |
+| `coop_vmRoundSurfaces` | `1` | `0` | `cgame/cg_modelanim.c:3753` |
+| `coop_vmRoundSurfaces` | `1` | `0` | `cgame/cg_modelanim.c:3996` |
+| `coop_vmSrvProbe` | `0` | `0` | `cgame/cg_modelanim.c:3934` |
+| `coop_vmTrace` | `0` | `0` | `cgame/cg_viewmodelanim.c:1331` |
+| `coop_vmTrace` | `0` | `0` | `cgame/cg_viewmodelanim.c:1453` |
+| `coop_vmTrace` | `0` | `0` | `cgame/cg_viewmodelanim.c:1626` |
 | `coop_voxCut` | `1` | `0` | `client/snd_dma_new.cpp:118` |
 | `coop_voxCut` | `1` | `0` | `client/snd_dma_new.cpp:330` |
-| `coop_voxCut` | `1` | `0` | `client/snd_openal_new.cpp:4273` |
-| `coop_wallProbe` | `0` | `0` | `fgame/player.cpp:4360` |
-| `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:5491` |
-| `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:5530` |
-| `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:12320` |
-| `coop_weapDebug` | `0` | `0` | `fgame/player.cpp:20608` |
-| `coop_weapDebug` | `0` | `0` | `fgame/weapon.cpp:3660` |
-| `coop_weapDebug` | `0` | `0` | `fgame/weapon.cpp:3737` |
-| `coop_weaponCollision` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5010` |
-| `coop_weaponCollisionBack` | `9` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5012` |
-| `coop_weaponCollisionDip` | `4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5013` |
-| `coop_weaponCollisionReach` | `30` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5011` |
+| `coop_voxCut` | `1` | `0` | `client/snd_openal_new.cpp:4555` |
+| `coop_wallBlood` | `1` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1275` |
+| `coop_wallBlood` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2528` |
+| `coop_wallBloodChance` | `0.85` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2531` |
+| `coop_wallBloodDist` | `120` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2529` |
+| `coop_wallBloodForce` | `-1` | `0` | `fgame/sentient.cpp:2533` |
+| `coop_wallBloodInterval` | `0.2` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2532` |
+| `coop_wallBloodMax` | `32` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1655` |
+| `coop_wallBloodRun` | `0.3` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1276` |
+| `coop_wallBloodRun` | `0.3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2535` |
+| `coop_wallBloodSize` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2530` |
+| `coop_wallBloodTime` | `60` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1656` |
+| `coop_wallProbe` | `0` | `0` | `fgame/player.cpp:4456` |
+| `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:5860` |
+| `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:5899` |
+| `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:13111` |
+| `coop_weapDebug` | `0` | `0` | `fgame/player.cpp:21703` |
+| `coop_weapDebug` | `0` | `0` | `fgame/weapon.cpp:4179` |
+| `coop_weapDebug` | `0` | `0` | `fgame/weapon.cpp:4256` |
+| `coop_weaponCollision` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6694` |
+| `coop_weaponCollisionBack` | `9` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6696` |
+| `coop_weaponCollisionDip` | `4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6697` |
+| `coop_weaponCollisionReach` | `30` | `CVAR_ARCHIVE` | `cgame/cg_view.c:6695` |
 | `coop_weaponFeel` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:183` |
-| `coop_weaponLagMove` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3645` |
-| `coop_weaponMass` | `0.35` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2844` |
-| `coop_weaponMassRate` | `14.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2845` |
-| `coop_weaponMoveByClass` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:5129` |
-| `coop_weaponMoveSpeed` | `0.89` | `CVAR_ARCHIVE` | `fgame/player.cpp:5113` |
+| `coop_weaponLagMove` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5329` |
+| `coop_weaponMass` | `0.35` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4499` |
+| `coop_weaponMassRate` | `14.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4500` |
+| `coop_weaponMoveByClass` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:5223` |
+| `coop_weaponMoveSpeed` | `0.89` | `CVAR_ARCHIVE` | `fgame/player.cpp:5207` |
 | `coop_weaponShake` | `0.10` | `CVAR_ARCHIVE` | `cgame/cg_view.c:700` |
-| `coop_wfeelStress` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9045` |
+| `coop_wfeelStress` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:10945` |
 | `coop_wfeelStressAmt` | `0.45` | `CVAR_ARCHIVE` | `cgame/cg_view.c:618` |
-| `coop_wussCount` | `0` | `CVAR_USERINFO` | `cgame/cg_main.c:194` |
-| `CPS` | `1` | `0` | `fgame/g_main.cpp:792` |
-| `curSubtitle` | `0` | `0` | `cgame/cg_commands.cpp:3983` |
+| `coop_wind` |  | `0` | `fgame/g_main.cpp:673` |
+| `coop_wussCount` | `0` | `CVAR_USERINFO` | `cgame/cg_main.c:196` |
+| `coop_xp_totalOwn` |  | `0` | `cgame/cg_coopsync.c:124` |
+| `coop_xp_totalOwn` |  | `0` | `cgame/cg_coopsync.c:319` |
+| `coop_zoneFx` |  | `0` | `cgame/cg_view.c:11261` |
+| `coop_zoneMix` |  | `0` | `client/snd_openal_new.cpp:4169` |
+| `coop_zoomTrace` | `0` | `0` | `fgame/player.cpp:6459` |
+| `coop_zoomTrace` | `0` | `0` | `fgame/player.cpp:11082` |
+| `coop_zoomTrace` | `0` | `0` | `fgame/player.cpp:11099` |
+| `coop_zoomTrace` | `0` | `0` | `fgame/player.cpp:11121` |
+| `CPS` | `1` | `0` | `fgame/g_main.cpp:899` |
+| `curSubtitle` | `0` | `0` | `cgame/cg_commands.cpp:4176` |
 | `curSubtitle` | `0` | `0` | `fgame/entity.cpp:3809` |
 | `dcl_alpha` | `1` | `0` | `renderergl1/tr_marks_permanent.c:1523` |
 | `dcl_alpha` | `1` | `0` | `renderergl2/tr_marks_permanent.c:1523` |
@@ -1763,693 +2090,832 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `dcl_texturescale` | `32` | `0` | `renderergl2/tr_marks_permanent.c:1533` |
 | `dcl_widthscale` | `1` | `0` | `renderergl1/tr_marks_permanent.c:1518` |
 | `dcl_widthscale` | `1` | `0` | `renderergl2/tr_marks_permanent.c:1518` |
-| `deathmatch` | `1` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:314` |
-| `deathmatch` | `0` | `0` | `qcommon/common.c:1966` |
+| `deathmatch` | `1` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:315` |
+| `deathmatch` | `0` | `0` | `qcommon/common.c:2090` |
 | `debuggraph` | `0` | `CVAR_CHEAT` | `client/cl_scrn.cpp:417` |
-| `debugSound` | `0` | `0` | `cgame/cg_commands.cpp:3944` |
+| `debugSound` | `0` | `0` | `cgame/cg_commands.cpp:4137` |
 | `dedicated` | `1` | `0` | `fgame/entity.cpp:3697` |
-| `dedicated` | `1` | `CVAR_LATCH` | `fgame/gamecvars.cpp:313` |
-| `dedicated` | `1` | `CVAR_INIT` | `qcommon/common.c:1943` |
-| `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:1946` |
-| `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:1979` |
-| `dedicated` | `0` | `0` | `qcommon/common.c:2623` |
-| `detail` | `1` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:308` |
-| `detail` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:368` |
-| `developer` | `0` | `0` | `cgame/cg_main.c:187` |
-| `developer` | `0` | `0` | `fgame/gamecvars.cpp:309` |
-| `developer` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1814` |
-| `developer` |  | `0` | `renderergl1/tr_init.c:1739` |
-| `developer` |  | `0` | `renderergl2/tr_init.c:2317` |
-| `dlg_badsave` | `This save game is invalid` | `0` | `client/cl_ui.cpp:5955` |
-| `dm_filter_empty` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:539` |
-| `dm_filter_empty` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1007` |
-| `dm_filter_full` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:540` |
-| `dm_filter_full` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1008` |
-| `dm_filter_listen` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:538` |
-| `dm_filter_pure` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1009` |
-| `dm_free_for_all` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1011` |
-| `dm_liberation_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1016` |
-| `dm_max_ping` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1010` |
-| `dm_max_players` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:534` |
-| `dm_min_players` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:535` |
-| `dm_objective_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1012` |
-| `dm_omit_spearhead` | `0` | `1` | `client/cl_uiserverlist.cpp:703` |
-| `dm_omit_spearhead` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:761` |
-| `dm_omit_spearhead` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1019` |
-| `dm_playergermanmodel` | `german_wehrmacht_soldier` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `cgame/cg_main.c:189` |
-| `dm_playergermanmodel` | `german_wehrmacht_soldier` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4425` |
-| `dm_playermodel` | `american_army` | `3` | `cgame/cg_main.c:188` |
-| `dm_playermodel` | `american_army` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4424` |
-| `dm_realism_mode` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:537` |
-| `dm_round_based_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1013` |
-| `dm_run_fast` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1017` |
-| `dm_run_normal` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1018` |
-| `dm_show_demo_servers` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:536` |
-| `dm_team_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1014` |
-| `dm_tow_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1015` |
-| `dmflags` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:332` |
-| `dmflags` | `0` | `CVAR_SERVERINFO` | `server/sv_init.c:1117` |
-| `dumploadedanims` | `0` | `0` | `qcommon/common.c:1960` |
-| `filterban` | `1` | `0` | `fgame/gamecvars.cpp:330` |
-| `fixedtime` | `0` | `CVAR_CHEAT` | `qcommon/common.c:1971` |
-| `flood_msgs` | `4` | `0` | `fgame/gamecvars.cpp:364` |
-| `flood_persecond` | `4` | `0` | `fgame/gamecvars.cpp:365` |
-| `flood_waitdelay` | `10` | `0` | `fgame/gamecvars.cpp:366` |
-| `fov` | `80` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4429` |
-| `fps` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1969` |
-| `fps` | `0` | `0` | `renderergl1/tr_init.c:1698` |
-| `fps` | `0` | `0` | `renderergl2/tr_init.c:2316` |
+| `dedicated` | `1` | `CVAR_LATCH` | `fgame/gamecvars.cpp:314` |
+| `dedicated` | `1` | `CVAR_INIT` | `qcommon/common.c:2067` |
+| `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:2070` |
+| `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:2103` |
+| `dedicated` | `0` | `0` | `qcommon/common.c:2760` |
+| `demo_animRemap` | `1` | `CVAR_ARCHIVE` | `qcommon/demo_animtab.cpp:274` |
+| `demo_bulletOrbit` | `120` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:9220` |
+| `demo_bulletSec` | `3` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:9219` |
+| `demo_cam` |  | `CVAR_ROM` | `cgame/cg_demoedit.c:43` |
+| `demo_cam` |  | `CVAR_ROM` | `client/cl_demoedit.cpp:10202` |
+| `demo_camSpeed` | `320` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10200` |
+| `demo_captionLen` | `4` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10182` |
+| `demo_cleanOn` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:5517` |
+| `demo_clipIn` | `-` | `CVAR_ROM` | `client/cl_demoedit.cpp:10183` |
+| `demo_clipOut` | `-` | `CVAR_ROM` | `client/cl_demoedit.cpp:10184` |
+| `demo_clipRange` | `-` | `CVAR_ROM` | `client/cl_demoedit.cpp:10185` |
+| `demo_deathCam` | `1` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:8712` |
+| `demo_director` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:5509` |
+| `demo_dof` | `0` | `CVAR_ARCHIVE` | `client/cl_demofx.cpp:250` |
+| `demo_dofFocus` | `0` | `CVAR_ARCHIVE` | `client/cl_demofx.cpp:252` |
+| `demo_dofStrength` | `0.5` | `CVAR_ARCHIVE` | `client/cl_demofx.cpp:251` |
+| `demo_drawSec` | `4` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:9563` |
+| `demo_editor` | `1` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10198` |
+| `demo_fileName` |  | `CVAR_ROM` | `client/cl_demoedit.cpp:10189` |
+| `demo_followDist` | `160` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:8604` |
+| `demo_followKinds` | `0` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:8603` |
+| `demo_followName` | `-` | `CVAR_ROM` | `client/cl_demoedit.cpp:8605` |
+| `demo_followStyle` | `0` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:8602` |
+| `demo_fov` | `90` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10199` |
+| `demo_freecamOn` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:5513` |
+| `demo_fx` |  | `CVAR_ROM` | `client/cl_demofx.cpp:257` |
+| `demo_fx` |  | `CVAR_ROM` | `renderergl2/tr_hzm_demofx.c:202` |
+| `demo_fxLabel` |  | `0` | `cgame/cg_demofx.c:60` |
+| `demo_fxLabel` |  | `0` | `client/cl_demofx.cpp:258` |
+| `demo_handheld` | `0` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:8717` |
+| `demo_hud` | `0` | `CVAR_ROM` | `cgame/cg_demoedit.c:44` |
+| `demo_hud` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:10203` |
+| `demo_letterbox` | `0` | `CVAR_ARCHIVE` | `cgame/cg_demoedit.c:460` |
+| `demo_letterbox` | `0` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10228` |
+| `demo_lockOn` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:5519` |
+| `demo_mblur` | `0` | `CVAR_ARCHIVE` | `client/cl_demofx.cpp:253` |
+| `demo_mblurFrames` | `4` | `CVAR_ARCHIVE` | `client/cl_demofx.cpp:255` |
+| `demo_mblurStrength` | `0.5` | `CVAR_ARCHIVE` | `client/cl_demofx.cpp:254` |
+| `demo_menuOn` | `0` | `0` | `cgame/cg_demoedit.c:46` |
+| `demo_montageInfo` | `0 clips, music none` | `CVAR_ROM` | `client/cl_demomontage.cpp:716` |
+| `demo_musicBed` |  | `CVAR_ARCHIVE` | `client/cl_demorender.cpp:387` |
+| `demo_musicBedName` | `none` | `CVAR_ROM` | `client/cl_demorender.cpp:389` |
+| `demo_musicVolume` | `0.35` | `CVAR_ARCHIVE` | `client/cl_demorender.cpp:388` |
+| `demo_outlines` | `0` | `0` | `cgame/cg_demofx.c:24` |
+| `demo_outlines` | `0` | `CVAR_ARCHIVE` | `client/cl_demofx.cpp:256` |
+| `demo_pathOn` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:5515` |
+| `demo_pathSegTime` | `2` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10201` |
+| `demo_pathShow` | `1` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10144` |
+| `demo_pausedOn` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:5514` |
+| `demo_photoFormat` | `png` | `CVAR_ARCHIVE` | `client/cl_demophoto.cpp:336` |
+| `demo_photoJpgOn` | `0` | `CVAR_ROM` | `client/cl_demophoto.cpp:339` |
+| `demo_photoLast` |  | `CVAR_ROM` | `client/cl_demophoto.cpp:338` |
+| `demo_photoOn` | `0` | `CVAR_ROM` | `cgame/cg_demoedit.c:54` |
+| `demo_photoOn` | `0` | `CVAR_ROM` | `client/cl_demophoto.cpp:337` |
+| `demo_photoScale` | `2` | `CVAR_ARCHIVE` | `client/cl_demophoto.cpp:335` |
+| `demo_pip` |  | `CVAR_ROM` | `cgame/cg_demopip.c:29` |
+| `demo_pip` |  | `CVAR_ROM` | `client/cl_filmroom.cpp:1438` |
+| `demo_pip` |  | `CVAR_ROM` | `renderergl1/tr_hzm_demopip.c:55` |
+| `demo_pip` |  | `CVAR_ROM` | `renderergl2/tr_hzm_demopip.c:169` |
+| `demo_pipCorner` | `1` | `CVAR_ARCHIVE` | `client/cl_filmroom.cpp:1439` |
+| `demo_pipScope` | `1` | `CVAR_ARCHIVE` | `cgame/cg_demopip.c:58` |
+| `demo_pipScopeFov` | `0` | `0` | `renderergl2/tr_hzm_demopip.c:235` |
+| `demo_pipSize` | `0.3` | `CVAR_ARCHIVE` | `client/cl_filmroom.cpp:1440` |
+| `demo_playing` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:10204` |
+| `demo_playing` | `0` | `CVAR_ROM` | `renderergl1/tr_postprocess_gl1.c:912` |
+| `demo_reelLongShot` | `1600` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10108` |
+| `demo_reelMax` | `6` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10107` |
+| `demo_renderPreset` | `0` | `CVAR_ARCHIVE` | `client/cl_demorender.cpp:392` |
+| `demo_renderPresetName` |  | `CVAR_ROM` | `client/cl_demorender.cpp:393` |
+| `demo_renderRange` | `0` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10181` |
+| `demo_roll` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:5518` |
+| `demo_seekKeepGore` | `0` | `0` | `cgame/cg_demoedit.c:660` |
+| `demo_speedCurve` | `1` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:9218` |
+| `demo_speedNow` | `1` | `CVAR_ROM` | `client/cl_demoedit.cpp:5516` |
+| `demo_split` | `0` | `0` | `cgame/cg_demopip.c:90` |
+| `demo_split` | `0` | `0` | `client/cl_filmroom.cpp:1430` |
+| `demo_split1` |  | `CVAR_ROM` | `cgame/cg_demopip.c:91` |
+| `demo_splitName` | `off` | `CVAR_ROM` | `client/cl_filmroom.cpp:1431` |
+| `demo_startPaused` | `0` | `0` | `client/cl_demoedit.cpp:10209` |
+| `demo_stats` | `0` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:8150` |
+| `demo_statsCardSec` | `4` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:8151` |
+| `demo_statsName` | `off` | `CVAR_ROM` | `client/cl_demoedit.cpp:8152` |
+| `demo_status` |  | `CVAR_ROM` | `cgame/cg_demoedit.c:45` |
+| `demo_status` |  | `CVAR_ROM` | `client/cl_demoedit.cpp:10206` |
+| `demo_tacticalOn` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:5520` |
+| `demo_thumbs` | `1` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:7538` |
+| `demo_thumbsCount` | `0` | `CVAR_ROM` | `client/cl_demoedit.cpp:7539` |
+| `demo_timeline` | `1` | `CVAR_ARCHIVE` | `client/cl_demoedit.cpp:10207` |
+| `demo_timeName` | `as recorded` | `CVAR_ROM` | `client/cl_demoedit.cpp:7870` |
+| `demo_tlDump` | `0` | `0` | `client/cl_demoedit.cpp:10208` |
+| `demo_toast` |  | `CVAR_ROM` | `cgame/cg_demoedit.c:574` |
+| `demo_toast` |  | `CVAR_ROM` | `client/cl_demoedit.cpp:5508` |
+| `demo_trails` | `0` | `0` | `client/cl_demoedit.cpp:9800` |
+| `demo_trailsName` | `off` | `CVAR_ROM` | `client/cl_demoedit.cpp:9801` |
+| `demo_undoNow` | `0 / 0` | `CVAR_ROM` | `client/cl_demoedit.cpp:10146` |
+| `demo_weatherName` | `as recorded` | `CVAR_ROM` | `client/cl_demoedit.cpp:7869` |
+| `demo_wpSelNow` | `-` | `CVAR_ROM` | `client/cl_demoedit.cpp:10145` |
+| `detail` | `1` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:483` |
+| `detail` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:375` |
+| `developer` | `0` | `0` | `cgame/cg_main.c:189` |
+| `developer` | `0` | `0` | `fgame/gamecvars.cpp:310` |
+| `developer` | `0` | `0` | `fgame/weaputils.cpp:3763` |
+| `developer` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:1936` |
+| `developer` |  | `0` | `renderergl1/tr_init.c:1757` |
+| `developer` |  | `0` | `renderergl2/tr_init.c:2355` |
+| `dlg_badsave` | `This save game is invalid` | `0` | `client/cl_ui.cpp:6235` |
+| `dm_filter_empty` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:830` |
+| `dm_filter_empty` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1357` |
+| `dm_filter_full` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:831` |
+| `dm_filter_full` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1358` |
+| `dm_filter_listen` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:829` |
+| `dm_filter_pure` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1359` |
+| `dm_free_for_all` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1361` |
+| `dm_liberation_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1366` |
+| `dm_max_ping` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1360` |
+| `dm_max_players` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:825` |
+| `dm_min_players` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:826` |
+| `dm_objective_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1362` |
+| `dm_omit_spearhead` | `0` | `1` | `client/cl_uiserverlist.cpp:994` |
+| `dm_omit_spearhead` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1052` |
+| `dm_omit_spearhead` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1369` |
+| `dm_playergermanmodel` | `german_wehrmacht_soldier` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `cgame/cg_main.c:191` |
+| `dm_playergermanmodel` | `german_wehrmacht_soldier` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4778` |
+| `dm_playermodel` | `american_army` | `3` | `cgame/cg_main.c:190` |
+| `dm_playermodel` | `american_army` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4777` |
+| `dm_realism_mode` | `0` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:828` |
+| `dm_round_based_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1363` |
+| `dm_run_fast` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1367` |
+| `dm_run_normal` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1368` |
+| `dm_show_demo_servers` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:827` |
+| `dm_team_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1364` |
+| `dm_tow_match` | `1` | `CVAR_ARCHIVE` | `client/cl_uiserverlist.cpp:1365` |
+| `dmflags` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:333` |
+| `dmflags` | `0` | `CVAR_SERVERINFO` | `server/sv_init.c:1159` |
+| `dumploadedanims` | `0` | `0` | `qcommon/common.c:2084` |
+| `filterban` | `1` | `0` | `fgame/gamecvars.cpp:331` |
+| `fixedtime` | `0` | `CVAR_CHEAT` | `qcommon/common.c:2095` |
+| `flood_msgs` | `4` | `0` | `fgame/gamecvars.cpp:371` |
+| `flood_persecond` | `4` | `0` | `fgame/gamecvars.cpp:372` |
+| `flood_waitdelay` | `10` | `0` | `fgame/gamecvars.cpp:373` |
+| `fov` | `80` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4782` |
+| `fps` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:2093` |
+| `fps` | `0` | `0` | `renderergl1/tr_init.c:1715` |
+| `fps` | `0` | `0` | `renderergl2/tr_init.c:2354` |
 | `fraglimit` | `0` | `CVAR_SERVERINFO` | `fgame/dm_manager.cpp:1119` |
 | `fraglimit` | `0` | `0` | `fgame/dm_manager.cpp:1196` |
-| `fraglimit` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:333` |
-| `fraglimit` | `20` | `CVAR_SERVERINFO` | `server/sv_init.c:1118` |
+| `fraglimit` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:334` |
+| `fraglimit` | `20` | `CVAR_SERVERINFO` | `server/sv_init.c:1160` |
 | `fs_apppath` | `Sys_DefaultAppPath()` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/files.cpp:3497` |
 | `fs_basegame` |  | `CVAR_INIT` | `qcommon/files.cpp:3444` |
 | `fs_basepath` | `Sys_DefaultInstallPath()` | `CVAR_INIT \| CVAR_PROTECTED` | `qcommon/files.cpp:3443` |
 | `fs_debug` | `0` | `0` | `qcommon/files.cpp:3442` |
 | `fs_filedir` | `FS_BuildOSPath( fs_basepath->string, fs_gamedir, "/maps/" )` | `0` | `qcommon/files.cpp:3563` |
-| `fs_game` |  | `CVAR_INIT\|CVAR_SYSTEMINFO` | `qcommon/common.c:2226` |
+| `fs_game` |  | `CVAR_INIT\|CVAR_SYSTEMINFO` | `qcommon/common.c:2350` |
 | `fs_game` |  | `CVAR_INIT\|CVAR_SYSTEMINFO` | `qcommon/files.cpp:3454` |
 | `fs_gogpath` | `Sys_GogPath()` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/files.cpp:3484` |
 | `fs_homepath` | `homePath` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/files.cpp:3453` |
 | `fs_microsoftstorepath` | `Sys_MicrosoftStorePath()` | `CVAR_INIT \| CVAR_PROTECTED` | `qcommon/files.cpp:3480` |
 | `fs_restrict` |  | `CVAR_INIT` | `qcommon/files.cpp:3455` |
 | `fs_steampath` | `Sys_SteamPath()` | `CVAR_INIT\|CVAR_PROTECTED` | `qcommon/files.cpp:3488` |
-| `g_adsRecoilKick` | `0.5` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2955` |
-| `g_ai` | `1` | `0` | `fgame/gamecvars.cpp:472` |
-| `g_ai_noticescale` | `1` | `0` | `fgame/gamecvars.cpp:492` |
-| `g_ai_notifyradius` | `1024` | `0` | `fgame/gamecvars.cpp:491` |
-| `g_ai_soundscale` | `1` | `0` | `fgame/gamecvars.cpp:493` |
-| `g_aiDamageMult` | `1.0` | `0` | `fgame/sentient.cpp:1761` |
-| `g_aiEngageLog` | `0` | `0` | `fgame/actor.cpp:9184` |
-| `g_aiEngageRestore` | `1` | `0` | `fgame/actor.cpp:9183` |
-| `g_ailongrange` | `1000` | `0` | `fgame/actor.cpp:11617` |
-| `g_aimaxdeviation` | `0.965` | `0` | `fgame/actor.cpp:11573` |
-| `g_aimcoverfactor` | `0.80` | `0` | `fgame/actor.cpp:11572` |
-| `g_aimediumrange` | `700` | `0` | `fgame/actor.cpp:11616` |
-| `g_aiminaccuracy` | `0.33` | `0` | `fgame/actor.cpp:11574` |
-| `g_aimLagTime` | `250` | `0` | `fgame/player.cpp:6763` |
-| `g_aiScatterHeight` | `45.0` | `0` | `fgame/actor.cpp:11576` |
-| `g_aiScatterWide` | `16.0` | `0` | `fgame/actor.cpp:11575` |
-| `g_aishortrange` | `500` | `0` | `fgame/actor.cpp:11615` |
-| `g_aisniperrange` | `2200` | `0` | `fgame/actor.cpp:11618` |
-| `g_aistats` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:675` |
-| `g_aiSupressScatter` | `2.0` | `0` | `fgame/actor.cpp:11571` |
-| `g_allowjointime` | `30` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:336` |
-| `g_allowvote` | `1` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:513` |
-| `g_animdump` | `0` | `0` | `fgame/gamecvars.cpp:486` |
-| `g_breathRecoilMult` | `0.4` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2887` |
-| `g_breathRecoilMult` | `0.4` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2969` |
-| `g_bulletThroughAny` | `70` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2327` |
-| `g_bulletThroughWood` | `100` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2320` |
-| `g_chat_expansions` | `1` | `0` | `fgame/gamecvars.cpp:673` |
-| `g_cinematics_off` | `0` | `0` | `fgame/gamecvars.cpp:676` |
-| `g_coopDisgDebug` | `0` | `0` | `fgame/actor.cpp:8386` |
-| `g_coopDisgDebug` | `0` | `0` | `fgame/actor.cpp:8485` |
+| `g_adsRecoilKick` | `0.5` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3417` |
+| `g_ai` | `1` | `0` | `fgame/gamecvars.cpp:479` |
+| `g_ai_noticescale` | `1` | `0` | `fgame/gamecvars.cpp:499` |
+| `g_ai_notifyradius` | `1024` | `0` | `fgame/gamecvars.cpp:498` |
+| `g_ai_soundscale` | `1` | `0` | `fgame/gamecvars.cpp:500` |
+| `g_aiDamageMult` | `1.0` | `0` | `fgame/sentient.cpp:1779` |
+| `g_aiEngageLog` | `0` | `0` | `fgame/actor.cpp:9931` |
+| `g_aiEngageRestore` | `1` | `0` | `fgame/actor.cpp:9930` |
+| `g_ailongrange` | `1000` | `0` | `fgame/actor.cpp:12408` |
+| `g_aimaxdeviation` | `0.965` | `0` | `fgame/actor.cpp:12364` |
+| `g_aimcoverfactor` | `0.80` | `0` | `fgame/actor.cpp:12363` |
+| `g_aimediumrange` | `700` | `0` | `fgame/actor.cpp:12407` |
+| `g_aiminaccuracy` | `0.33` | `0` | `fgame/actor.cpp:12365` |
+| `g_aimLagTime` | `250` | `0` | `fgame/player.cpp:7017` |
+| `g_aiScatterHeight` | `45.0` | `0` | `fgame/actor.cpp:12367` |
+| `g_aiScatterWide` | `16.0` | `0` | `fgame/actor.cpp:12366` |
+| `g_aishortrange` | `500` | `0` | `fgame/actor.cpp:12406` |
+| `g_aisniperrange` | `2200` | `0` | `fgame/actor.cpp:12409` |
+| `g_aistats` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:683` |
+| `g_aiSupressScatter` | `2.0` | `0` | `fgame/actor.cpp:12362` |
+| `g_allowjointime` | `30` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:337` |
+| `g_allowvote` | `1` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:520` |
+| `g_animdump` | `0` | `0` | `fgame/gamecvars.cpp:493` |
+| `g_blastKillScale` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:6161` |
+| `g_breathRecoilMult` | `0.4` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3329` |
+| `g_breathRecoilMult` | `0.4` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3431` |
+| `g_bulletThroughAny` | `70` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2403` |
+| `g_bulletThroughWood` | `100` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2396` |
+| `g_chat_expansions` | `1` | `0` | `fgame/gamecvars.cpp:681` |
+| `g_cinematics_off` | `0` | `0` | `fgame/gamecvars.cpp:684` |
+| `g_coopDisgDebug` | `0` | `0` | `fgame/actor.cpp:8880` |
+| `g_coopDisgDebug` | `0` | `0` | `fgame/actor.cpp:8979` |
 | `g_coopDisgDebug` | `0` | `0` | `fgame/actor_disguise_common.cpp:36` |
 | `g_coopDisgDebug` | `0` | `0` | `fgame/actorenemy.cpp:364` |
-| `g_coopDisgParity` | `1` | `0` | `fgame/player.cpp:6399` |
-| `g_coopFireProbe` | `0` | `0` | `fgame/player.cpp:6455` |
+| `g_coopDisgParity` | `1` | `0` | `fgame/player.cpp:6644` |
+| `g_coopFireProbe` | `0` | `0` | `fgame/player.cpp:6700` |
 | `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/g_utils.cpp:2238` |
-| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/gamecvars.cpp:362` |
-| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/player.cpp:3613` |
-| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/player.cpp:5893` |
-| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/sentient.cpp:2100` |
-| `g_corpseImpulse` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:489` |
-| `g_ddayfodderguys` | `2` | `CVAR_ARCHIVE` | `server/sv_init.c:1205` |
-| `g_ddayfog` | `0` | `CVAR_ARCHIVE` | `server/sv_init.c:1206` |
-| `g_ddayshingleguys` | `2` | `CVAR_ARCHIVE` | `server/sv_init.c:1207` |
-| `g_debugdamage` | `0` | `0` | `fgame/gamecvars.cpp:463` |
-| `g_debugsmoke` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:649` |
-| `g_debugtargets` | `0` | `0` | `fgame/gamecvars.cpp:462` |
+| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/gamecvars.cpp:363` |
+| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/player.cpp:3694` |
+| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/player.cpp:6107` |
+| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/sentient.cpp:2119` |
+| `g_corpseImpulse` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:496` |
+| `g_ddayfodderguys` | `2` | `CVAR_ARCHIVE` | `server/sv_init.c:1255` |
+| `g_ddayfog` | `0` | `CVAR_ARCHIVE` | `server/sv_init.c:1256` |
+| `g_ddayshingleguys` | `2` | `CVAR_ARCHIVE` | `server/sv_init.c:1257` |
+| `g_debugdamage` | `0` | `0` | `fgame/gamecvars.cpp:470` |
+| `g_debugsmoke` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:657` |
+| `g_debugtargets` | `0` | `0` | `fgame/gamecvars.cpp:469` |
 | `g_doorProbe` | `0` | `0` | `fgame/doors.cpp:762` |
 | `g_doorProbe` | `0` | `0` | `fgame/doors.cpp:865` |
 | `g_doorProbe` | `0` | `0` | `fgame/doors.cpp:1256` |
-| `g_doWarmup` | `1` | `0` | `fgame/gamecvars.cpp:516` |
-| `g_drawattackertime` | `5` | `0` | `fgame/gamecvars.cpp:591` |
-| `g_dropclips` | `2` | `0` | `fgame/gamecvars.cpp:484` |
-| `g_droppeditemlife` | `30` | `0` | `fgame/gamecvars.cpp:483` |
-| `g_entinfo` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:446` |
-| `g_entinfo_max` | `2048` | `0` | `fgame/actor.cpp:4686` |
-| `g_eogmedal0` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:611` |
-| `g_eogmedal1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:612` |
-| `g_eogmedal2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:613` |
+| `g_doWarmup` | `1` | `0` | `fgame/gamecvars.cpp:523` |
+| `g_drawattackertime` | `5` | `0` | `fgame/gamecvars.cpp:598` |
+| `g_dropclips` | `2` | `0` | `fgame/gamecvars.cpp:491` |
+| `g_droppeditemlife` | `30` | `0` | `fgame/gamecvars.cpp:490` |
+| `g_entinfo` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:453` |
+| `g_entinfo_max` | `2048` | `0` | `fgame/actor.cpp:5038` |
+| `g_eogmedal0` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:618` |
+| `g_eogmedal1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:619` |
+| `g_eogmedal2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:620` |
 | `g_eventlimit` | `5000` | `0` | `qcommon/listener.cpp:561` |
 | `g_eventstats` | `0` | `0` | `qcommon/listener.cpp:564` |
-| `g_failed` | `0` | `0` | `fgame/gamecvars.cpp:595` |
-| `g_forceready` | `1` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:518` |
-| `g_forcerespawn` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:519` |
-| `g_forceteamspectate` | `1` | `0` | `fgame/gamecvars.cpp:639` |
-| `g_gametype` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:496` |
-| `g_gametype` | `0` | `CVAR_LATCH \| CVAR_SERVERINFO` | `server/sv_ccmds.c:216` |
-| `g_gametype` | `0` | `CVAR_LATCH \| CVAR_SERVERINFO` | `server/sv_ccmds.c:2502` |
-| `g_gametype` | `0` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1120` |
-| `g_gametypestring` | `Free-For-All` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:497` |
-| `g_gametypestring` | `0` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1121` |
-| `g_gotmedal` | `0` | `0` | `fgame/gamecvars.cpp:596` |
-| `g_healrate` | `10` | `0` | `fgame/gamecvars.cpp:506` |
-| `g_healrate` | `0` | `0` | `fgame/gamecvars.cpp:511` |
-| `g_healthdrop` | `1` | `0` | `fgame/gamecvars.cpp:504` |
-| `g_helmetlife` | `30` | `0` | `fgame/object.cpp:428` |
+| `g_failed` | `0` | `0` | `fgame/gamecvars.cpp:602` |
+| `g_forceready` | `1` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:525` |
+| `g_forcerespawn` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:526` |
+| `g_forceteamspectate` | `1` | `0` | `fgame/gamecvars.cpp:646` |
+| `g_gametype` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:503` |
+| `g_gametype` | `0` | `CVAR_LATCH \| CVAR_SERVERINFO` | `server/sv_ccmds.c:239` |
+| `g_gametype` | `0` | `CVAR_LATCH \| CVAR_SERVERINFO` | `server/sv_ccmds.c:2525` |
+| `g_gametype` | `0` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1162` |
+| `g_gametypestring` | `Free-For-All` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:504` |
+| `g_gametypestring` | `0` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1163` |
+| `g_gotmedal` | `0` | `0` | `fgame/gamecvars.cpp:603` |
+| `g_healrate` | `10` | `0` | `fgame/gamecvars.cpp:513` |
+| `g_healrate` | `0` | `0` | `fgame/gamecvars.cpp:518` |
+| `g_healthdrop` | `1` | `0` | `fgame/gamecvars.cpp:511` |
+| `g_helmetlife` | `30` | `0` | `fgame/object.cpp:434` |
+| `g_hzmProjDelegate` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:290` |
 | `g_immediateswitch` | `0` | `0` | `fgame/player_conditionals.cpp:134` |
-| `g_inactivekick` | `900` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:527` |
-| `g_inactiveSpectate` | `60` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:526` |
-| `g_instamsg_allowed` | `1` | `0` | `fgame/gamecvars.cpp:716` |
-| `g_instamsg_minDelay` | `1000` | `0` | `fgame/gamecvars.cpp:717` |
+| `g_inactivekick` | `900` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:534` |
+| `g_inactiveSpectate` | `60` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:533` |
+| `g_instamsg_allowed` | `1` | `0` | `fgame/gamecvars.cpp:724` |
+| `g_instamsg_minDelay` | `1000` | `0` | `fgame/gamecvars.cpp:725` |
 | `g_invulnoverride` | `0` | `0` | `fgame/level.cpp:1140` |
-| `g_invulnoverride` | `0` | `0` | `fgame/player.cpp:20080` |
-| `g_lastsave` |  | `0` | `client/cl_ui.cpp:1513` |
+| `g_invulnoverride` | `0` | `0` | `fgame/player.cpp:21175` |
+| `g_lastsave` |  | `0` | `client/cl_ui.cpp:1518` |
 | `g_lastsave` |  | `0` | `client/cl_uiloadsave.cpp:234` |
-| `g_lastsave` |  | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:638` |
-| `g_lastsave` |  | `0` | `server/sv_ccmds.c:1727` |
-| `g_logstats` | `0` | `0` | `fgame/gamecvars.cpp:464` |
-| `g_m1l1` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:615` |
-| `g_m1l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:616` |
-| `g_m1l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:617` |
-| `g_m2l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:618` |
-| `g_m2l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:619` |
-| `g_m2l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:620` |
-| `g_m3l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:621` |
-| `g_m3l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:622` |
-| `g_m3l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:623` |
-| `g_m4l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:624` |
-| `g_m4l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:625` |
-| `g_m4l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:626` |
-| `g_m5l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:627` |
-| `g_m5l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:628` |
-| `g_m5l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:629` |
-| `g_m6l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:630` |
-| `g_m6l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:631` |
-| `g_m6l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:632` |
+| `g_lastsave` |  | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:645` |
+| `g_lastsave` |  | `0` | `server/sv_ccmds.c:1750` |
+| `g_logstats` | `0` | `0` | `fgame/gamecvars.cpp:471` |
+| `g_m1l1` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:622` |
+| `g_m1l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:623` |
+| `g_m1l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:624` |
+| `g_m2l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:625` |
+| `g_m2l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:626` |
+| `g_m2l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:627` |
+| `g_m3l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:628` |
+| `g_m3l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:629` |
+| `g_m3l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:630` |
+| `g_m4l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:631` |
+| `g_m4l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:632` |
+| `g_m4l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:633` |
+| `g_m5l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:634` |
+| `g_m5l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:635` |
+| `g_m5l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:636` |
+| `g_m6l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:637` |
+| `g_m6l2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:638` |
+| `g_m6l3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:639` |
 | `g_maprotation_filter` | `ffa` | `0` | `client/cl_uimaprotationsetup.cpp:64` |
 | `g_maprotation_filter` | `ffa` | `0` | `client/cl_uimaprotationsetup.cpp:120` |
 | `g_maprotation_filter` | `ffa` | `0` | `client/cl_uimaprotationsetup.cpp:272` |
 | `g_maprotation_filter` | `ffa` | `0` | `client/cl_uimaprotationsetup.cpp:339` |
-| `g_maprotation_filter` | `ffa` | `0` | `fgame/gamecvars.cpp:514` |
-| `g_maxintermission` | `15` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:520` |
+| `g_maprotation_filter` | `ffa` | `0` | `fgame/gamecvars.cpp:521` |
+| `g_maxintermission` | `15` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:527` |
 | `g_maxplayerhealth` | `250` | `0` | `fgame/game.cpp:87` |
-| `g_maxplayerhealth` | `250` | `0` | `fgame/player.cpp:2899` |
-| `g_medal0` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:598` |
-| `g_medal1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:599` |
-| `g_medal2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:600` |
-| `g_medal3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:601` |
-| `g_medal4` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:602` |
-| `g_medal5` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:603` |
-| `g_medalbt0` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:604` |
-| `g_medalbt1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:605` |
-| `g_medalbt2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:606` |
-| `g_medalbt3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:607` |
-| `g_medalbt4` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:608` |
-| `g_medalbt5` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:609` |
-| `g_mission` |  | `CVAR_ARCHIVE` | `cgame/cg_view.c:9633` |
-| `g_mission` |  | `CVAR_ARCHIVE` | `cgame/cg_view.c:9684` |
-| `g_monitor` |  | `0` | `fgame/gamecvars.cpp:475` |
-| `g_monitorNum` | `-1` | `0` | `fgame/gamecvars.cpp:476` |
-| `g_mpHardcore` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:345` |
-| `g_mpRealismOff` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/gamecvars.cpp:355` |
-| `g_mpRealismOff` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/player.cpp:14638` |
-| `g_navigation_legacy` | `0` | `CVAR_LATCH` | `fgame/gamecvars.cpp:723` |
-| `g_netoptimize` | `1` | `0` | `server/sv_init.c:1187` |
-| `g_no_seasick` | `0` | `0` | `fgame/gamecvars.cpp:678` |
-| `g_nodecheck` | `0` | `0` | `fgame/gamecvars.cpp:468` |
-| `g_numdebuglinedelays` | `0` | `0` | `fgame/gamecvars.cpp:450` |
-| `g_numdebuglines` | `4096` | `CVAR_LATCH` | `fgame/gamecvars.cpp:449` |
-| `g_numdebuglines` | `4096` | `CVAR_LATCH` | `renderergl1/tr_init.c:1440` |
-| `g_numdebuglines` | `4096` | `CVAR_LATCH` | `renderergl2/tr_init.c:2198` |
-| `g_numdebugstrings` | `256` | `CVAR_LATCH` | `fgame/gamecvars.cpp:451` |
-| `g_obituarylocation` | `0` | `0` | `fgame/gamecvars.cpp:693` |
-| `g_obituarylocation` | `1` | `0` | `fgame/gamecvars.cpp:696` |
-| `g_patherror` | `1` | `0` | `fgame/gamecvars.cpp:481` |
-| `g_penChance` | `0.1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2324` |
-| `g_playerdeltamethod` | `0` | `0` | `fgame/gamecvars.cpp:592` |
-| `g_playerdmhealth` | `100` | `0` | `fgame/player.cpp:2900` |
-| `g_playermodel` | `american_army` | `CVAR_SAVEGAME` | `fgame/gamecvars.cpp:458` |
-| `g_qunits_to_feet` | `1` | `0` | `fgame/gamecvars.cpp:674` |
-| `g_rankedserver` | `0` | `0` | `fgame/gamecvars.cpp:704` |
-| `g_realismmode` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:498` |
+| `g_maxplayerhealth` | `250` | `0` | `fgame/player.cpp:2980` |
+| `g_medal0` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:605` |
+| `g_medal1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:606` |
+| `g_medal2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:607` |
+| `g_medal3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:608` |
+| `g_medal4` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:609` |
+| `g_medal5` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:610` |
+| `g_medalbt0` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:611` |
+| `g_medalbt1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:612` |
+| `g_medalbt2` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:613` |
+| `g_medalbt3` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:614` |
+| `g_medalbt4` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:615` |
+| `g_medalbt5` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:616` |
+| `g_mission` |  | `CVAR_ARCHIVE` | `cgame/cg_view.c:11616` |
+| `g_mission` |  | `CVAR_ARCHIVE` | `cgame/cg_view.c:11667` |
+| `g_monitor` |  | `0` | `fgame/gamecvars.cpp:482` |
+| `g_monitorNum` | `-1` | `0` | `fgame/gamecvars.cpp:483` |
+| `g_mpHardcore` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:346` |
+| `g_mpRealismOff` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/gamecvars.cpp:356` |
+| `g_mpRealismOff` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/player.cpp:15060` |
+| `g_navigation_legacy` | `0` | `CVAR_LATCH` | `fgame/gamecvars.cpp:731` |
+| `g_netoptimize` | `1` | `0` | `server/sv_init.c:1237` |
+| `g_no_seasick` | `0` | `0` | `fgame/gamecvars.cpp:686` |
+| `g_nodecheck` | `0` | `0` | `fgame/gamecvars.cpp:475` |
+| `g_numdebuglinedelays` | `0` | `0` | `fgame/gamecvars.cpp:457` |
+| `g_numdebuglines` | `4096` | `CVAR_LATCH` | `fgame/gamecvars.cpp:456` |
+| `g_numdebuglines` | `4096` | `CVAR_LATCH` | `renderergl1/tr_init.c:1454` |
+| `g_numdebuglines` | `4096` | `CVAR_LATCH` | `renderergl2/tr_init.c:2235` |
+| `g_numdebugstrings` | `256` | `CVAR_LATCH` | `fgame/gamecvars.cpp:458` |
+| `g_obituarylocation` | `0` | `0` | `fgame/gamecvars.cpp:701` |
+| `g_obituarylocation` | `1` | `0` | `fgame/gamecvars.cpp:704` |
+| `g_patherror` | `1` | `0` | `fgame/gamecvars.cpp:488` |
+| `g_penChance` | `0.1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2400` |
+| `g_playerdeltamethod` | `0` | `0` | `fgame/gamecvars.cpp:599` |
+| `g_playerdmhealth` | `100` | `0` | `fgame/player.cpp:2981` |
+| `g_playermodel` | `american_army` | `CVAR_SAVEGAME` | `fgame/gamecvars.cpp:465` |
+| `g_qunits_to_feet` | `1` | `0` | `fgame/gamecvars.cpp:682` |
+| `g_rankedserver` | `0` | `0` | `fgame/gamecvars.cpp:712` |
+| `g_realismmode` | `0` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:505` |
 | `g_realismmode` | `0` | `0` | `gamespy/sv_gamespy.c:188` |
-| `g_rifles_for_sweepers` | `0` | `0` | `fgame/gamecvars.cpp:677` |
-| `g_scoreboardpic` |  | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:656` |
-| `g_scoreboardpicover` |  | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:657` |
-| `g_scriptcheck` | `0` | `0` | `fgame/gamecvars.cpp:467` |
-| `g_scriptdebug` | `0` | `0` | `fgame/gamecvars.cpp:469` |
+| `g_rifles_for_sweepers` | `0` | `0` | `fgame/gamecvars.cpp:685` |
+| `g_scoreboardpic` |  | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:664` |
+| `g_scoreboardpicover` |  | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:665` |
+| `g_scriptcheck` | `0` | `0` | `fgame/gamecvars.cpp:474` |
+| `g_scriptdebug` | `0` | `0` | `fgame/gamecvars.cpp:476` |
 | `g_scriptLoopCpu` | `-1` | `0` | `script/scriptvm.cpp:86` |
 | `g_scriptTimeProbe` | `0` | `0` | `script/scriptvm.cpp:1919` |
-| `g_scripttrace` | `0` | `0` | `fgame/gamecvars.cpp:470` |
+| `g_scripttrace` | `0` | `0` | `fgame/gamecvars.cpp:477` |
 | `g_servertype` | `2` | `0` | `tiki/tiki_parse.cpp:328` |
-| `g_showautoaim` | `0` | `0` | `fgame/gamecvars.cpp:461` |
-| `g_showawareness` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:445` |
-| `g_showaxis` | `0` | `0` | `fgame/gamecvars.cpp:441` |
-| `g_showbullettrace` | `0` | `0` | `fgame/gamecvars.cpp:444` |
-| `g_showdamage` | `0` | `0` | `fgame/gamecvars.cpp:488` |
+| `g_showautoaim` | `0` | `0` | `fgame/gamecvars.cpp:468` |
+| `g_showawareness` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:452` |
+| `g_showaxis` | `0` | `0` | `fgame/gamecvars.cpp:448` |
+| `g_showbullettrace` | `0` | `0` | `fgame/gamecvars.cpp:451` |
+| `g_showdamage` | `0` | `0` | `fgame/gamecvars.cpp:495` |
 | `g_showevents` | `0` | `0` | `qcommon/listener.cpp:560` |
 | `g_showflypath` | `0` | `0` | `fgame/scriptslave.cpp:739` |
-| `g_showinfo` | `0` | `0` | `fgame/actor.cpp:7082` |
-| `g_showlookat` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:447` |
-| `g_showmem` | `0` | `0` | `fgame/gamecvars.cpp:438` |
-| `g_shownpc` | `0` | `0` | `fgame/gamecvars.cpp:531` |
-| `g_showopcodes` | `0` | `0` | `fgame/gamecvars.cpp:466` |
-| `g_showplayeranim` | `0` | `0` | `fgame/gamecvars.cpp:443` |
-| `g_showplayerstate` | `0` | `0` | `fgame/gamecvars.cpp:442` |
-| `g_showtokens` | `0` | `0` | `fgame/gamecvars.cpp:465` |
+| `g_showinfo` | `0` | `0` | `fgame/actor.cpp:7534` |
+| `g_showlookat` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:454` |
+| `g_showmem` | `0` | `0` | `fgame/gamecvars.cpp:445` |
+| `g_shownpc` | `0` | `0` | `fgame/gamecvars.cpp:538` |
+| `g_showopcodes` | `0` | `0` | `fgame/gamecvars.cpp:473` |
+| `g_showplayeranim` | `0` | `0` | `fgame/gamecvars.cpp:450` |
+| `g_showplayerstate` | `0` | `0` | `fgame/gamecvars.cpp:449` |
+| `g_showtokens` | `0` | `0` | `fgame/gamecvars.cpp:472` |
 | `g_showvehicleentrypoints` | `0` | `0` | `fgame/vehicle.cpp:1065` |
 | `g_showvehiclemovedebug` | `0` | `0` | `fgame/vehicle.cpp:1064` |
 | `g_showvehiclepath` | `0` | `0` | `fgame/vehicle.cpp:1068` |
 | `g_showvehicleslotpoints` | `0` | `0` | `fgame/vehicle.cpp:1066` |
 | `g_showvehicletags` | `0` | `0` | `fgame/vehicle.cpp:1067` |
-| `g_smoothClients` | `1` | `0` | `fgame/gamecvars.cpp:522` |
-| `g_spawnai` | `1` | `0` | `fgame/gamecvars.cpp:479` |
-| `g_spawnentities` | `1` | `0` | `fgame/gamecvars.cpp:478` |
-| `g_spawnMoveFix` | `1` | `0` | `fgame/player.cpp:2741` |
-| `g_spectate_allow_full_chat` | `0` | `0` | `fgame/gamecvars.cpp:644` |
-| `g_spectatefollow_firstperson` | `0` | `0` | `fgame/gamecvars.cpp:705` |
-| `g_spectatefollow_forward` | `-56` | `0` | `fgame/gamecvars.cpp:640` |
-| `g_spectatefollow_pitch` | `2` | `0` | `fgame/gamecvars.cpp:643` |
-| `g_spectatefollow_right` | `0` | `0` | `fgame/gamecvars.cpp:641` |
-| `g_spectatefollow_up` | `24` | `0` | `fgame/gamecvars.cpp:642` |
-| `g_spiffyplayer` | `0` | `CVAR_LATCH` | `fgame/gamecvars.cpp:453` |
-| `g_spiffyvelocity_x` | `0` | `0` | `fgame/gamecvars.cpp:454` |
-| `g_spiffyvelocity_y` | `0` | `0` | `fgame/gamecvars.cpp:455` |
-| `g_spiffyvelocity_z` | `0` | `0` | `fgame/gamecvars.cpp:456` |
-| `g_statefile` | `global/mike` | `0` | `fgame/gamecvars.cpp:459` |
-| `g_subtitle` | `0` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:3943` |
-| `g_subtitle` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:151` |
+| `g_smoothClients` | `1` | `0` | `fgame/gamecvars.cpp:529` |
+| `g_spawnai` | `1` | `0` | `fgame/gamecvars.cpp:486` |
+| `g_spawnentities` | `1` | `0` | `fgame/gamecvars.cpp:485` |
+| `g_spawnMoveFix` | `1` | `0` | `fgame/player.cpp:2822` |
+| `g_spectate_allow_full_chat` | `0` | `0` | `fgame/gamecvars.cpp:652` |
+| `g_spectatefollow_firstperson` | `0` | `0` | `fgame/gamecvars.cpp:713` |
+| `g_spectatefollow_forward` | `-56` | `0` | `fgame/gamecvars.cpp:648` |
+| `g_spectatefollow_pitch` | `2` | `0` | `fgame/gamecvars.cpp:651` |
+| `g_spectatefollow_right` | `0` | `0` | `fgame/gamecvars.cpp:649` |
+| `g_spectatefollow_up` | `24` | `0` | `fgame/gamecvars.cpp:650` |
+| `g_spiffyplayer` | `0` | `CVAR_LATCH` | `fgame/gamecvars.cpp:460` |
+| `g_spiffyvelocity_x` | `0` | `0` | `fgame/gamecvars.cpp:461` |
+| `g_spiffyvelocity_y` | `0` | `0` | `fgame/gamecvars.cpp:462` |
+| `g_spiffyvelocity_z` | `0` | `0` | `fgame/gamecvars.cpp:463` |
+| `g_statefile` | `global/mike` | `0` | `fgame/gamecvars.cpp:466` |
+| `g_subtitle` | `0` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:4136` |
+| `g_subtitle` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:153` |
 | `g_subtitle` | `0` | `CVAR_ARCHIVE` | `fgame/entity.cpp:3684` |
-| `g_success` |  | `0` | `cgame/cg_view.c:9635` |
-| `g_success` |  | `0` | `cgame/cg_view.c:9667` |
-| `g_success` |  | `0` | `cgame/cg_view.c:9686` |
-| `g_success` |  | `0` | `cgame/cg_view.c:9716` |
-| `g_success` | `0` | `0` | `fgame/gamecvars.cpp:594` |
-| `g_synchronousClients` | `0` | `0` | `cgame/cg_main.c:163` |
-| `g_t2l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:633` |
-| `g_t3l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:634` |
-| `g_teambalance` | `0` | `0` | `fgame/gamecvars.cpp:721` |
-| `g_teamdamage` | `0` | `0` | `fgame/gamecvars.cpp:503` |
-| `g_teamkillkick` | `5` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:529` |
-| `g_teamkillwarn` | `3` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:528` |
-| `g_teamswitchdelay` | `15` | `0` | `fgame/gamecvars.cpp:337` |
-| `g_teamswitchdelay` | `15` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:530` |
+| `g_success` |  | `0` | `cgame/cg_view.c:11618` |
+| `g_success` |  | `0` | `cgame/cg_view.c:11650` |
+| `g_success` |  | `0` | `cgame/cg_view.c:11669` |
+| `g_success` |  | `0` | `cgame/cg_view.c:11699` |
+| `g_success` | `0` | `0` | `fgame/gamecvars.cpp:601` |
+| `g_synchronousClients` | `0` | `0` | `cgame/cg_main.c:165` |
+| `g_t2l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:640` |
+| `g_t3l1` | `0` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:641` |
+| `g_teambalance` | `0` | `0` | `fgame/gamecvars.cpp:729` |
+| `g_teamdamage` | `0` | `0` | `fgame/gamecvars.cpp:510` |
+| `g_teamkillkick` | `5` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:536` |
+| `g_teamkillwarn` | `3` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:535` |
+| `g_teamswitchdelay` | `15` | `0` | `fgame/gamecvars.cpp:338` |
+| `g_teamswitchdelay` | `15` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:537` |
 | `g_tempalliesscore` | `0` | `0` | `fgame/dm_manager.cpp:1168` |
 | `g_tempallieswinsinrow` | `0` | `0` | `fgame/dm_manager.cpp:1169` |
 | `g_tempaxisscore` | `0` | `0` | `fgame/dm_manager.cpp:1166` |
 | `g_tempaxiswinsinrow` | `0` | `0` | `fgame/dm_manager.cpp:1167` |
 | `g_tempmaptime` | `0` | `0` | `fgame/dm_manager.cpp:1181` |
-| `g_textChatTime` | `1` | `0` | `fgame/gamecvars.cpp:648` |
-| `g_textmsg_allowed` | `1` | `0` | `fgame/gamecvars.cpp:718` |
-| `g_textmsg_minDelay` | `1000` | `0` | `fgame/gamecvars.cpp:719` |
-| `g_timeents` | `0` | `0` | `fgame/gamecvars.cpp:439` |
+| `g_textChatTime` | `1` | `0` | `fgame/gamecvars.cpp:656` |
+| `g_textmsg_allowed` | `1` | `0` | `fgame/gamecvars.cpp:726` |
+| `g_textmsg_minDelay` | `1000` | `0` | `fgame/gamecvars.cpp:727` |
+| `g_timeents` | `0` | `0` | `fgame/gamecvars.cpp:446` |
 | `g_timeevents` | `0` | `0` | `qcommon/listener.cpp:562` |
-| `g_timescripts` | `0` | `0` | `fgame/gamecvars.cpp:440` |
+| `g_timescripts` | `0` | `0` | `fgame/gamecvars.cpp:447` |
 | `g_TOW_winstate` |  | `0` | `fgame/dm_manager.cpp:1212` |
-| `g_TOW_winstate` | `0` | `0` | `fgame/gamecvars.cpp:672` |
-| `g_turret_convergetime` | `2` | `0` | `fgame/gamecvars.cpp:668` |
-| `g_turret_spread` | `16` | `0` | `fgame/gamecvars.cpp:671` |
-| `g_turret_suppresstime` | `2` | `0` | `fgame/gamecvars.cpp:669` |
-| `g_turret_suppresswaittime` | `2` | `0` | `fgame/gamecvars.cpp:670` |
-| `g_turretcameras` | `1` | `0` | `fgame/weapturret.cpp:2096` |
-| `g_turretcameras` | `1` | `0` | `fgame/weapturret.cpp:2482` |
-| `g_vehicle` | `1` | `0` | `fgame/gamecvars.cpp:473` |
-| `g_viewkick_dmmult` | `1.0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:589` |
-| `g_viewkick_pitch` | `0.3` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:580` |
-| `g_viewkick_roll` | `0.08` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:588` |
-| `g_viewkick_yaw` | `0.3` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:581` |
-| `g_voiceChat` | `1` | `0` | `fgame/gamecvars.cpp:646` |
-| `g_voiceChatTime` | `2.5` | `0` | `fgame/gamecvars.cpp:647` |
-| `g_warmup` | `20` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:515` |
+| `g_TOW_winstate` | `0` | `0` | `fgame/gamecvars.cpp:680` |
+| `g_turret_convergetime` | `2` | `0` | `fgame/gamecvars.cpp:676` |
+| `g_turret_spread` | `16` | `0` | `fgame/gamecvars.cpp:679` |
+| `g_turret_suppresstime` | `2` | `0` | `fgame/gamecvars.cpp:677` |
+| `g_turret_suppresswaittime` | `2` | `0` | `fgame/gamecvars.cpp:678` |
+| `g_turretcameras` | `1` | `0` | `fgame/weapturret.cpp:2543` |
+| `g_turretcameras` | `1` | `0` | `fgame/weapturret.cpp:2946` |
+| `g_vehicle` | `1` | `0` | `fgame/gamecvars.cpp:480` |
+| `g_viewkick_dmmult` | `1.0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:596` |
+| `g_viewkick_pitch` | `0.3` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:587` |
+| `g_viewkick_roll` | `0.08` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:595` |
+| `g_viewkick_yaw` | `0.3` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:588` |
+| `g_voiceChat` | `1` | `0` | `fgame/gamecvars.cpp:654` |
+| `g_voiceChatTime` | `2.5` | `0` | `fgame/gamecvars.cpp:655` |
+| `g_warmup` | `20` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:522` |
 | `g_watch` | `0` | `0` | `qcommon/listener.cpp:563` |
 | `graphheight` | `32` | `CVAR_CHEAT` | `client/cl_scrn.cpp:418` |
 | `graphscale` | `1` | `CVAR_CHEAT` | `client/cl_scrn.cpp:419` |
 | `graphshift` | `0` | `CVAR_CHEAT` | `client/cl_scrn.cpp:420` |
-| `in_availableJoysticks` |  | `CVAR_ROM` | `sdl/sdl_input.c:486` |
-| `in_availableJoysticks` |  | `CVAR_ROM` | `sdl/sdl_input.c:526` |
-| `in_joystick` | `0` | `CVAR_ARCHIVE\|CVAR_LATCH` | `sdl/sdl_input.c:1330` |
-| `in_joystickNo` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:537` |
-| `in_joystickUseAnalog` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:541` |
-| `in_keyboardDebug` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:1324` |
-| `in_mouse` | `1` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:1327` |
-| `in_nograb` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:1328` |
-| `j_forward` | `-0.25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4369` |
-| `j_forward_axis` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4375` |
-| `j_pitch` | `0.022` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4367` |
-| `j_pitch_axis` | `3` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4373` |
-| `j_side` | `0.25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4370` |
-| `j_side_axis` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4376` |
-| `j_up` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4371` |
-| `j_up_axis` | `4` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4377` |
-| `j_yaw` | `-0.022` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4368` |
-| `j_yaw_axis` | `2` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4374` |
-| `journal` | `0` | `CVAR_INIT` | `qcommon/common.c:1049` |
-| `joy_outerThreshold` | `0.0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4388` |
-| `joy_response` | `1.0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4387` |
-| `joy_threshold` | `0.15` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:1331` |
-| `lod_curve_0_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1548` |
-| `lod_curve_0_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2298` |
-| `lod_curve_0_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1543` |
-| `lod_curve_0_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2293` |
-| `lod_curve_1_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1549` |
-| `lod_curve_1_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2299` |
-| `lod_curve_1_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1544` |
-| `lod_curve_1_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2294` |
-| `lod_curve_2_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1550` |
-| `lod_curve_2_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2300` |
-| `lod_curve_2_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1545` |
-| `lod_curve_2_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2295` |
-| `lod_curve_3_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1551` |
-| `lod_curve_3_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2301` |
-| `lod_curve_3_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1546` |
-| `lod_curve_3_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2296` |
-| `lod_curve_4_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1552` |
-| `lod_curve_4_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2302` |
-| `lod_curve_4_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1547` |
-| `lod_curve_4_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2297` |
-| `lod_edit_0` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1538` |
-| `lod_edit_0` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2288` |
-| `lod_edit_1` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1539` |
-| `lod_edit_1` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2289` |
-| `lod_edit_2` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1540` |
-| `lod_edit_2` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2290` |
-| `lod_edit_3` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1541` |
-| `lod_edit_3` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2291` |
-| `lod_edit_4` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1542` |
-| `lod_edit_4` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2292` |
-| `lod_LOD` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1534` |
-| `lod_LOD` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2284` |
-| `lod_LOD_slider` | `0.5` | `CVAR_TEMP` | `renderergl1/tr_init.c:1537` |
-| `lod_LOD_slider` | `0.5` | `CVAR_TEMP` | `renderergl2/tr_init.c:2287` |
-| `lod_maxLOD` | `0.3` | `CVAR_TEMP` | `renderergl1/tr_init.c:1536` |
-| `lod_maxLOD` | `0.3` | `CVAR_TEMP` | `renderergl2/tr_init.c:2286` |
-| `lod_mesh` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1555` |
-| `lod_mesh` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2305` |
-| `lod_meshname` |  | `CVAR_TEMP` | `renderergl1/tr_init.c:1556` |
-| `lod_meshname` |  | `CVAR_TEMP` | `renderergl2/tr_init.c:2306` |
-| `lod_metric` | `0.0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1558` |
-| `lod_metric` | `0.0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2308` |
-| `lod_minLOD` | `1.0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1535` |
-| `lod_minLOD` | `1.0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2285` |
+| `hzmwire` | `va( "%i", HZM_WIRE )` | `CVAR_USERINFO \| CVAR_ROM` | `client/cl_bugreport.cpp:3876` |
+| `in_availableJoysticks` |  | `CVAR_ROM` | `sdl/sdl_input.c:710` |
+| `in_gamepad` | `1` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2184` |
+| `in_joystick` | `0` | `CVAR_ARCHIVE\|CVAR_LATCH` | `sdl/sdl_input.c:2180` |
+| `in_joystickNo` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2182` |
+| `in_joystickUseAnalog` | `1` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2183` |
+| `in_keyboardDebug` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2174` |
+| `in_mouse` | `1` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2177` |
+| `in_nograb` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2178` |
+| `in_padActive` | `0` | `0` | `cgame/cg_coopfeed.c:1019` |
+| `in_padActive` | `0` | `0` | `cgame/cg_coopfeed.c:1113` |
+| `in_padActive` | `0` | `0` | `cgame/cg_coopfeed.c:2746` |
+| `in_padActive` | `0` | `CVAR_TEMP` | `sdl/sdl_input.c:2188` |
+| `in_padCfgVer` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2192` |
+| `in_padCurveLabel` | `Exponential` | `CVAR_TEMP` | `sdl/sdl_input.c:1097` |
+| `in_padDebug` | `0` | `0` | `client/cl_input.cpp:1473` |
+| `in_padDebug` | `0` | `0` | `sdl/sdl_input.c:2186` |
+| `in_padGame` | `-1` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2189` |
+| `in_padGameLabel` | `Auto` | `CVAR_TEMP` | `sdl/sdl_input.c:1089` |
+| `in_padGameLabel` | `Auto` | `CVAR_TEMP` | `sdl/sdl_input.c:2193` |
+| `in_padPeekLabel` | `Hold peek button` | `CVAR_TEMP` | `sdl/sdl_input.c:1105` |
+| `in_padStatus` | `off` | `CVAR_TEMP` | `sdl/sdl_input.c:711` |
+| `in_padTestGo` | `0` | `CVAR_TEMP` | `sdl/sdl_input.c:2202` |
+| `in_padTestHang` | `0` | `CVAR_INIT` | `sdl/sdl_input.c:2203` |
+| `in_padTestScript` |  | `CVAR_INIT` | `sdl/sdl_input.c:2187` |
+| `in_padType` | `xbox` | `0` | `cgame/cg_coopfeed.c:1079` |
+| `in_padUiAccel` | `1.0` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2200` |
+| `in_padUiDeadzone` | `0.2` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2201` |
+| `in_padUiSpeed` | `0.55` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2185` |
+| `j_forward` | `-0.25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4711` |
+| `j_forward_axis` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4717` |
+| `j_pitch` | `0.022` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4709` |
+| `j_pitch_axis` | `3` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4715` |
+| `j_side` | `0.25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4712` |
+| `j_side_axis` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4718` |
+| `j_up` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4713` |
+| `j_up_axis` | `4` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4719` |
+| `j_yaw` | `-0.022` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4710` |
+| `j_yaw_axis` | `2` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4716` |
+| `journal` | `0` | `CVAR_INIT` | `qcommon/common.c:1171` |
+| `joy_accel` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4739` |
+| `joy_accelMax` | `1.5` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4741` |
+| `joy_accelTime` | `0.6` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4740` |
+| `joy_adsScale` | `0.6` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4735` |
+| `joy_aimAssist` | `1` | `0` | `cgame/cg_consolecmds.c:1527` |
+| `joy_aimAssist` | `1` | `CVAR_ARCHIVE` | `client/cl_input.cpp:656` |
+| `joy_aimFriction` | `0.40` | `CVAR_ARCHIVE` | `client/cl_input.cpp:658` |
+| `joy_aimFrictionAds` | `0.55` | `CVAR_ARCHIVE` | `client/cl_input.cpp:659` |
+| `joy_autoDeadzone` | `1` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:1400` |
+| `joy_curve` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4737` |
+| `joy_invertY` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4738` |
+| `joy_lookX` | `1.0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4733` |
+| `joy_lookY` | `0.8` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4734` |
+| `joy_outerThreshold` | `0.05` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4730` |
+| `joy_response` | `1.0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4729` |
+| `joy_stickPeek` | `2` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4736` |
+| `joy_threshold` | `0.15` | `CVAR_ARCHIVE` | `sdl/sdl_input.c:2181` |
+| `lod_curve_0_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1565` |
+| `lod_curve_0_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2336` |
+| `lod_curve_0_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1560` |
+| `lod_curve_0_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2331` |
+| `lod_curve_1_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1566` |
+| `lod_curve_1_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2337` |
+| `lod_curve_1_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1561` |
+| `lod_curve_1_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2332` |
+| `lod_curve_2_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1567` |
+| `lod_curve_2_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2338` |
+| `lod_curve_2_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1562` |
+| `lod_curve_2_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2333` |
+| `lod_curve_3_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1568` |
+| `lod_curve_3_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2339` |
+| `lod_curve_3_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1563` |
+| `lod_curve_3_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2334` |
+| `lod_curve_4_slider` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1569` |
+| `lod_curve_4_slider` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2340` |
+| `lod_curve_4_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1564` |
+| `lod_curve_4_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2335` |
+| `lod_edit_0` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1555` |
+| `lod_edit_0` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2326` |
+| `lod_edit_1` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1556` |
+| `lod_edit_1` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2327` |
+| `lod_edit_2` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1557` |
+| `lod_edit_2` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2328` |
+| `lod_edit_3` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1558` |
+| `lod_edit_3` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2329` |
+| `lod_edit_4` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1559` |
+| `lod_edit_4` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2330` |
+| `lod_LOD` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1551` |
+| `lod_LOD` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2322` |
+| `lod_LOD_slider` | `0.5` | `CVAR_TEMP` | `renderergl1/tr_init.c:1554` |
+| `lod_LOD_slider` | `0.5` | `CVAR_TEMP` | `renderergl2/tr_init.c:2325` |
+| `lod_maxLOD` | `0.3` | `CVAR_TEMP` | `renderergl1/tr_init.c:1553` |
+| `lod_maxLOD` | `0.3` | `CVAR_TEMP` | `renderergl2/tr_init.c:2324` |
+| `lod_mesh` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1572` |
+| `lod_mesh` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2343` |
+| `lod_meshname` |  | `CVAR_TEMP` | `renderergl1/tr_init.c:1573` |
+| `lod_meshname` |  | `CVAR_TEMP` | `renderergl2/tr_init.c:2344` |
+| `lod_metric` | `0.0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1575` |
+| `lod_metric` | `0.0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2346` |
+| `lod_minLOD` | `1.0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1552` |
+| `lod_minLOD` | `1.0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2323` |
 | `lod_pitch_val` |  | `0` | `fgame/lodthing.cpp:219` |
-| `lod_pitch_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1553` |
-| `lod_pitch_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2303` |
+| `lod_pitch_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1570` |
+| `lod_pitch_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2341` |
 | `lod_position` |  | `0` | `fgame/lodthing.cpp:232` |
-| `lod_position` | `0 0 0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1561` |
-| `lod_position` | `0 0 0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2311` |
-| `lod_save` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1560` |
-| `lod_save` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2310` |
-| `lod_tikiname` |  | `CVAR_TEMP` | `renderergl1/tr_init.c:1557` |
-| `lod_tikiname` |  | `CVAR_TEMP` | `renderergl2/tr_init.c:2307` |
-| `lod_tool` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1562` |
-| `lod_tool` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2312` |
-| `lod_tris` |  | `CVAR_TEMP` | `renderergl1/tr_init.c:1559` |
-| `lod_tris` |  | `CVAR_TEMP` | `renderergl2/tr_init.c:2309` |
+| `lod_position` | `0 0 0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1578` |
+| `lod_position` | `0 0 0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2349` |
+| `lod_save` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1577` |
+| `lod_save` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2348` |
+| `lod_tikiname` |  | `CVAR_TEMP` | `renderergl1/tr_init.c:1574` |
+| `lod_tikiname` |  | `CVAR_TEMP` | `renderergl2/tr_init.c:2345` |
+| `lod_tool` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1579` |
+| `lod_tool` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2350` |
+| `lod_tris` |  | `CVAR_TEMP` | `renderergl1/tr_init.c:1576` |
+| `lod_tris` |  | `CVAR_TEMP` | `renderergl2/tr_init.c:2347` |
 | `lod_zee_val` |  | `0` | `fgame/lodthing.cpp:235` |
-| `lod_zee_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1554` |
-| `lod_zee_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2304` |
-| `logfile` | `0` | `CVAR_TEMP` | `qcommon/common.c:1975` |
-| `logfile_timestamps` | `1` | `CVAR_TEMP` | `qcommon/common.c:1976` |
-| `low_anim_memory` | `0` | `0` | `qcommon/common.c:1961` |
-| `m_filter` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4362` |
-| `m_filter` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4364` |
-| `m_forward` | `0.25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4358` |
-| `m_pitch` | `0.022` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4356` |
-| `m_side` | `0.25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4359` |
-| `m_yaw` | `0.022` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4357` |
+| `lod_zee_val` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1571` |
+| `lod_zee_val` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2342` |
+| `logfile` | `0` | `CVAR_TEMP` | `qcommon/common.c:2099` |
+| `logfile_timestamps` | `1` | `CVAR_TEMP` | `qcommon/common.c:2100` |
+| `low_anim_memory` | `0` | `0` | `qcommon/common.c:2085` |
+| `lp_v` | `1` | `CVAR_USERINFO \| CVAR_ROM` | `cgame/cg_main.c:1141` |
+| `m_filter` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4704` |
+| `m_filter` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4706` |
+| `m_forward` | `0.25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4700` |
+| `m_pitch` | `0.022` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4698` |
+| `m_side` | `0.25` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4701` |
+| `m_yaw` | `0.022` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4699` |
 | `mapdir` |  | `0` | `qcommon/files.cpp:3562` |
-| `mapname` | `unknown` | `0` | `fgame/actor.cpp:13678` |
-| `mapname` |  | `0` | `fgame/scriptmaster.cpp:420` |
-| `mapname` |  | `0` | `fgame/scriptthread.cpp:7458` |
-| `mapname` | `nomap` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1124` |
-| `maxentities` | `4096` | `CVAR_LATCH` | `fgame/gamecvars.cpp:326` |
-| `name` | `UnnamedSoldier` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4129` |
-| `name` | `va("UnnamedSoldier#%d", rand() % 100000)` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4420` |
+| `mapname` | `unknown` | `0` | `fgame/actor.cpp:14473` |
+| `mapname` |  | `0` | `fgame/g_main.cpp:1246` |
+| `mapname` |  | `0` | `fgame/scriptmaster.cpp:423` |
+| `mapname` |  | `0` | `fgame/scriptthread.cpp:7523` |
+| `mapname` | `nomap` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1166` |
+| `maxentities` | `4096` | `CVAR_LATCH` | `fgame/gamecvars.cpp:327` |
+| `name` | `UnnamedSoldier` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_main.cpp:4469` |
+| `name` | `va("UnnamedSoldier#%d", rand() % 100000)` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4773` |
 | `nav_dump` | `0` | `0` | `fgame/navigation_recast_load.cpp:982` |
 | `nav_dump` | `0` | `0` | `fgame/navigation_recast_load.cpp:1610` |
 | `nav_fitprobe` |  | `0` | `fgame/navigation_recast_load.cpp:1621` |
 | `nav_straightDebug` | `0` | `0` | `fgame/navigation_recast_load_ext.cpp:1324` |
 | `nav_straightTrace` |  | `0` | `fgame/navigation_recast_load_ext.cpp:1252` |
-| `net_dropsim` |  | `CVAR_TEMP` | `qcommon/net_ip.c:1489` |
-| `net_enabled` | `1` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1431` |
-| `net_enabled` | `3` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1435` |
+| `net_clientEphemeral` | `1` | `CVAR_LATCH` | `qcommon/net_ip.c:1582` |
+| `net_dropsim` |  | `CVAR_TEMP` | `qcommon/net_ip.c:1580` |
+| `net_enabled` | `1` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1521` |
+| `net_enabled` | `3` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1525` |
 | `net_gamespy_port` | `va("%i", GAMESPY_DEFAULT_PORT)` | `CVAR_LATCH` | `gamespy/sv_gamespy.c:356` |
 | `net_ip` | `localhost` | `CVAR_LATCH` | `gamespy/sv_gamespy.c:355` |
-| `net_ip` | `0.0.0.0` | `CVAR_LATCH` | `qcommon/net_ip.c:1440` |
-| `net_ip6` | `::` | `CVAR_LATCH` | `qcommon/net_ip.c:1444` |
-| `net_mcast6addr` | `NET_MULTICAST_IP6` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1457` |
-| `net_mcast6iface` | `0` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1462` |
-| `net_mcast6iface` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1464` |
+| `net_ip` | `0.0.0.0` | `CVAR_LATCH` | `qcommon/net_ip.c:1530` |
+| `net_ip6` | `::` | `CVAR_LATCH` | `qcommon/net_ip.c:1534` |
+| `net_mcast6addr` | `NET_MULTICAST_IP6` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1548` |
+| `net_mcast6iface` | `0` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1553` |
+| `net_mcast6iface` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1555` |
 | `net_port` | `12203` | `CVAR_LATCH` | `gamespy/sv_gamespy.c:179` |
-| `net_port` | `va( "%i", PORT_SERVER )` | `CVAR_LATCH` | `qcommon/net_ip.c:1448` |
-| `net_port6` | `va( "%i", PORT_SERVER )` | `CVAR_LATCH` | `qcommon/net_ip.c:1452` |
+| `net_port` | `va( "%i", PORT_SERVER )` | `CVAR_LATCH` | `qcommon/net_ip.c:1538` |
+| `net_port6` | `va( "%i", PORT_SERVER )` | `CVAR_LATCH` | `qcommon/net_ip.c:1542` |
+| `net_portStrict` | `0` | `CVAR_LATCH` | `qcommon/net_ip.c:1543` |
 | `net_qport` | `va("%i", port)` | `CVAR_INIT` | `qcommon/net_chan.c:76` |
 | `net_rdv` | `0` | `CVAR_ARCHIVE` | `qcommon/net_rendezvous.c:219` |
 | `net_rdv_code` |  | `CVAR_ARCHIVE` | `qcommon/net_rendezvous.c:220` |
 | `net_rdv_host` | `RDV_DEFAULT_HOST` | `CVAR_ARCHIVE` | `qcommon/net_rendezvous.c:221` |
-| `net_socksEnabled` | `0` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1469` |
-| `net_socksPassword` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1485` |
-| `net_socksPort` | `1080` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1477` |
-| `net_socksServer` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1473` |
-| `net_socksUsername` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1481` |
-| `nextdemo` |  | `CVAR_TEMP` | `client/cl_main.cpp:4215` |
-| `nextmap` |  | `0` | `fgame/gamecvars.cpp:407` |
-| `nextmap` |  | `CVAR_TEMP` | `server/sv_init.c:1168` |
-| `noipx` | `0` | `CVAR_INIT` | `client/cl_ui.cpp:3407` |
-| `noudp` | `0` | `CVAR_INIT` | `client/cl_ui.cpp:3400` |
-| `password` |  | `CVAR_USERINFO` | `client/cl_main.cpp:4423` |
-| `password` |  | `CVAR_USERINFO` | `fgame/gamecvars.cpp:328` |
-| `paused` | `0` | `0` | `cgame/cg_main.c:166` |
-| `paused` | `0` | `64` | `qcommon/common.c:1967` |
-| `pmove_fixed` | `0` | `0` | `cgame/cg_main.c:181` |
-| `pmove_fixed` | `0` | `CVAR_SYSTEMINFO` | `fgame/gamecvars.cpp:523` |
-| `pmove_msec` | `8` | `0` | `cgame/cg_main.c:182` |
-| `pmove_msec` | `0` | `CVAR_SYSTEMINFO` | `fgame/gamecvars.cpp:524` |
-| `protocol` | `com_legacyprotocol->string` | `CVAR_SERVERINFO \| CVAR_ROM` | `qcommon/common.c:2020` |
-| `protocol` | `com_protocol->string` | `CVAR_SERVERINFO \| CVAR_ROM` | `qcommon/common.c:2023` |
-| `protocol` | `va( "%i", PROTOCOL_VERSION )` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1123` |
-| `r_allowExtensions` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1364` |
-| `r_allowExtensions` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1467` |
+| `net_socksEnabled` | `0` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1560` |
+| `net_socksPassword` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1576` |
+| `net_socksPort` | `1080` | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1568` |
+| `net_socksServer` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1564` |
+| `net_socksUsername` |  | `CVAR_LATCH \| CVAR_ARCHIVE` | `qcommon/net_ip.c:1572` |
+| `nextdemo` |  | `CVAR_TEMP` | `client/cl_main.cpp:4555` |
+| `nextmap` |  | `0` | `fgame/gamecvars.cpp:414` |
+| `nextmap` |  | `CVAR_TEMP` | `server/sv_init.c:1218` |
+| `noipx` | `0` | `CVAR_INIT` | `client/cl_ui.cpp:3603` |
+| `noudp` | `0` | `CVAR_INIT` | `client/cl_ui.cpp:3596` |
+| `password` |  | `CVAR_USERINFO` | `client/cl_main.cpp:4776` |
+| `password` |  | `CVAR_USERINFO` | `fgame/gamecvars.cpp:329` |
+| `paused` | `0` | `0` | `cgame/cg_main.c:168` |
+| `paused` | `0` | `64` | `qcommon/common.c:2091` |
+| `pmove_fixed` | `0` | `0` | `cgame/cg_main.c:183` |
+| `pmove_fixed` | `0` | `CVAR_SYSTEMINFO` | `fgame/gamecvars.cpp:530` |
+| `pmove_msec` | `8` | `0` | `cgame/cg_main.c:184` |
+| `pmove_msec` | `0` | `CVAR_SYSTEMINFO` | `fgame/gamecvars.cpp:531` |
+| `protocol` | `com_legacyprotocol->string` | `CVAR_SERVERINFO \| CVAR_ROM` | `qcommon/common.c:2144` |
+| `protocol` | `com_protocol->string` | `CVAR_SERVERINFO \| CVAR_ROM` | `qcommon/common.c:2147` |
+| `protocol` | `va( "%i", PROTOCOL_VERSION )` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1165` |
+| `r_allowExtensions` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1378` |
+| `r_allowExtensions` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1487` |
 | `r_allowResize` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `sdl/sdl_glimp.c:1295` |
 | `r_allowSoftwareGL` | `0` | `CVAR_LATCH` | `sdl/sdl_glimp.c:1293` |
-| `r_alpha_foliage1` | `0.75` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1694` |
-| `r_alpha_foliage2` | `0.75` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1695` |
+| `r_alpha_foliage1` | `0.75` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1711` |
+| `r_alpha_foliage2` | `0.75` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1712` |
 | `r_alphaToCoverage` | `0` | `0` | `renderergl2/tr_msaa.c:185` |
-| `r_ambientScale` | `0.6` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1522` |
-| `r_ambientScale` | `0.6` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2051` |
-| `r_anaglyphMode` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1525` |
-| `r_anaglyphMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2054` |
-| `r_arb_seamless_cube_map` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1497` |
-| `r_arb_vertex_array_object` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1498` |
-| `r_autoExposure` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1551` |
+| `r_ambientScale` | `0.6` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1539` |
+| `r_ambientScale` | `0.6` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2086` |
+| `r_anaglyphMode` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1542` |
+| `r_anaglyphMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2089` |
+| `r_arb_seamless_cube_map` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1528` |
+| `r_arb_vertex_array_object` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1529` |
+| `r_autoExposure` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1582` |
 | `r_availableModes` |  | `CVAR_ROM` | `sdl/sdl_glimp.c:1390` |
-| `r_aviMotionJpegQuality` | `90` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1741` |
-| `r_aviMotionJpegQuality` | `90` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2125` |
-| `r_baseGloss` | `0.3` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1638` |
-| `r_baseNormalX` | `1.0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1630` |
-| `r_baseNormalY` | `1.0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1631` |
-| `r_baseParallax` | `0.05` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1632` |
-| `r_baseSpecular` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1637` |
-| `r_blendbushes` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1697` |
-| `r_blendtrees` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1696` |
-| `r_cameraExposure` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1556` |
+| `r_aviMotionJpegQuality` | `90` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1759` |
+| `r_aviMotionJpegQuality` | `90` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2160` |
+| `r_baseGloss` | `0.3` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1670` |
+| `r_baseNormalX` | `1.0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1662` |
+| `r_baseNormalY` | `1.0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1663` |
+| `r_baseParallax` | `0.05` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1664` |
+| `r_baseSpecular` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1669` |
+| `r_blendbushes` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1714` |
+| `r_blendtrees` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1713` |
+| `r_cameraExposure` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1587` |
 | `r_captureSafe` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `sdl/sdl_glimp.c:1305` |
 | `r_centerWindow` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `sdl/sdl_glimp.c:1296` |
-| `r_charLightDebug` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1929` |
-| `r_charLighting` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1889` |
-| `r_charLightShadow` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1925` |
-| `r_charLightWrap` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1896` |
-| `r_charShadowBiasFactor` | `2` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1812` |
-| `r_charShadowBiasUnits` | `2` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1813` |
-| `r_charShadowBlob` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1816` |
-| `r_charShadowCascade` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1800` |
-| `r_charShadowDist` | `512` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1803` |
-| `r_charShadowLod` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1807` |
-| `r_charShadows` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1791` |
-| `r_clear` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1631` |
-| `r_clear` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2105` |
-| `r_colorbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1398` |
-| `r_colorbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1511` |
-| `r_colorMipLevels` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1394` |
-| `r_colorMipLevels` | `0` | `CVAR_LATCH` | `renderergl2/tr_init.c:1507` |
-| `r_coopRealShadows` | `0` | `0` | `cgame/cg_modelanim.c:775` |
-| `r_coopSunAz` | `45` | `0` | `cgame/cg_modelanim.c:800` |
-| `r_coopSunEl` | `45` | `0` | `cgame/cg_modelanim.c:801` |
-| `r_coopSunPublish` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1859` |
-| `r_coopSunValid` | `0` | `0` | `cgame/cg_modelanim.c:802` |
-| `r_cubemapAuto` | `16` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1626` |
-| `r_cubemapAutoRadius` | `1200` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1627` |
-| `r_cubeMapping` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1598` |
-| `r_cubemapSize` | `128` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1599` |
-| `r_customaspect` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1426` |
-| `r_customheight` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1425` |
-| `r_customheight` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1529` |
-| `r_customPixelAspect` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1530` |
-| `r_customwidth` | `1600` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1424` |
-| `r_customwidth` | `1600` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1528` |
-| `r_debuglight` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2061` |
-| `r_debuglines_depthmask` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1678` |
-| `r_debuglines_depthmask` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2196` |
-| `r_debugSort` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1564` |
-| `r_debugSort` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2062` |
+| `r_charLightDebug` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1961` |
+| `r_charLighting` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1921` |
+| `r_charLightShadow` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1957` |
+| `r_charLightWrap` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1928` |
+| `r_charShadowBiasFactor` | `2` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1844` |
+| `r_charShadowBiasUnits` | `2` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1845` |
+| `r_charShadowBlob` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1848` |
+| `r_charShadowCascade` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1832` |
+| `r_charShadowDist` | `512` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1835` |
+| `r_charShadowLod` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1839` |
+| `r_charShadows` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1823` |
+| `r_clear` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1648` |
+| `r_clear` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2140` |
+| `r_colorbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1412` |
+| `r_colorbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1542` |
+| `r_colorMipLevels` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1408` |
+| `r_colorMipLevels` | `0` | `CVAR_LATCH` | `renderergl2/tr_init.c:1538` |
+| `r_coopRealShadows` | `0` | `0` | `cgame/cg_modelanim.c:1042` |
+| `r_coopSunAz` | `45` | `0` | `cgame/cg_modelanim.c:1067` |
+| `r_coopSunEl` | `45` | `0` | `cgame/cg_modelanim.c:1068` |
+| `r_coopSunPublish` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1891` |
+| `r_coopSunValid` | `0` | `0` | `cgame/cg_modelanim.c:1069` |
+| `r_cubemapAuto` | `16` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1658` |
+| `r_cubemapAutoRadius` | `1200` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1659` |
+| `r_cubeMapping` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1629` |
+| `r_cubemapSize` | `128` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1630` |
+| `r_customaspect` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1440` |
+| `r_customheight` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1439` |
+| `r_customheight` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1560` |
+| `r_customPixelAspect` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1561` |
+| `r_customwidth` | `1600` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1438` |
+| `r_customwidth` | `1600` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1559` |
+| `r_debuglight` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2096` |
+| `r_debuglines_depthmask` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1695` |
+| `r_debuglines_depthmask` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2233` |
+| `r_debugSort` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1581` |
+| `r_debugSort` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2097` |
 | `r_debugSurface` | `0` | `0` | `qcommon/cm_patch.c:1583` |
-| `r_debugSurface` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1624` |
-| `r_debugSurface` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2100` |
+| `r_debugSurface` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1641` |
+| `r_debugSurface` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2135` |
 | `r_debugSurfaceUpdate` | `1` | `0` | `qcommon/cm_patch.c:1325` |
 | `r_debugSurfaceUpdate` | `1` | `0` | `qcommon/cm_patch.c:1464` |
-| `r_deluxeMapping` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1594` |
-| `r_deluxeSpecular` | `0.3` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1628` |
-| `r_depthbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1405` |
-| `r_depthbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1513` |
-| `r_depthPrepass` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1558` |
-| `r_desktopfullscreen` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1716` |
-| `r_desktopfullscreen` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1527` |
-| `r_detailtextures` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1509` |
-| `r_directedScale` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1523` |
-| `r_directedScale` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2052` |
+| `r_deluxeMapping` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1625` |
+| `r_deluxeSpecular` | `0.3` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1660` |
+| `r_depthbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1419` |
+| `r_depthbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1544` |
+| `r_depthPrepass` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1589` |
+| `r_desktopfullscreen` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1733` |
+| `r_desktopfullscreen` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1558` |
+| `r_detailtextures` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1540` |
+| `r_directedScale` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1540` |
+| `r_directedScale` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2087` |
 | `r_displayHz` | `0` | `CVAR_ROM` | `renderergl2/tr_gfxprobe.c:518` |
 | `r_displayHz` | `0` | `CVAR_ROM` | `sdl/sdl_glimp.c:1003` |
-| `r_displayRefresh` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1435` |
-| `r_displayRefresh` | `0` | `CVAR_LATCH` | `renderergl2/tr_init.c:2006` |
-| `r_dlightBacks` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1510` |
-| `r_dlightBacks` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2032` |
-| `r_dlightMode` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1640` |
-| `r_dofBlur` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1503` |
-| `r_dofRadius` | `3` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1504` |
-| `r_drawbrushes` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1597` |
-| `r_drawbrushmodels` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1598` |
-| `r_drawBuffer` | `GL_BACK` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1634` |
-| `r_drawBuffer` | `GL_BACK` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2116` |
-| `r_drawentities` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1579` |
-| `r_drawentities` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2080` |
-| `r_drawentitypoly` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1580` |
-| `r_drawentitypoly` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2167` |
-| `r_drawspherelights` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1601` |
-| `r_drawspherelights` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2173` |
-| `r_drawsprites` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1600` |
-| `r_drawsprites` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2172` |
-| `r_drawstaticdecals` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1518` |
-| `r_drawstaticdecals` | `0` | `0` | `renderergl2/tr_init.c:2170` |
-| `r_drawstaticmodelpoly` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1596` |
-| `r_drawstaticmodelpoly` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2169` |
-| `r_drawstaticmodels` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1595` |
-| `r_drawstaticmodels` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2168` |
-| `r_drawSun` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1509` |
-| `r_drawSun` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2030` |
-| `r_drawSunRays` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1761` |
-| `r_drawterrain` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1599` |
-| `r_drawterrain` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2171` |
-| `r_drawworld` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1568` |
-| `r_drawworld` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2067` |
-| `r_dynamiclight` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2031` |
-| `r_entlight_cubefraction` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1651` |
-| `r_entlight_cubefraction` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2273` |
-| `r_entlight_cubelevel` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1650` |
-| `r_entlight_cubelevel` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2272` |
-| `r_entlight_errbound` | `6` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1649` |
-| `r_entlight_errbound` | `6` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2271` |
-| `r_entlight_maxcalc` | `2` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1652` |
-| `r_entlight_maxcalc` | `2` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2274` |
-| `r_entlight_scale` | `1.3` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1643` |
-| `r_entlight_scale` | `1.3` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2270` |
-| `r_entlight_tikiScale` | `2.2` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1648` |
-| `r_entLightFade` | `15` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1910` |
-| `r_entlightmap` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1637` |
-| `r_entLightSmooth` | `0.10` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1903` |
-| `r_ext_aniso_filter` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1375` |
-| `r_ext_compiled_vertex_array` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1368` |
-| `r_ext_compiled_vertex_array` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1470` |
-| `r_ext_compressed_textures` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1365` |
-| `r_ext_compressed_textures` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1468` |
-| `r_ext_direct_state_access` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1499` |
-| `r_ext_framebuffer_multisample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1712` |
-| `r_ext_framebuffer_multisample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1475` |
-| `r_ext_framebuffer_object` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1473` |
-| `r_ext_gamma_control` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1366` |
-| `r_ext_max_anisotropy` | `2` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1376` |
-| `r_ext_max_anisotropy` | `2` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1503` |
-| `r_ext_multisample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1702` |
-| `r_ext_multisample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1514` |
-| `r_ext_multitexture` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1367` |
-| `r_ext_multitexture` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1469` |
-| `r_ext_texture_env_add` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1370` |
-| `r_ext_texture_env_add` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1372` |
-| `r_ext_texture_env_add` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1471` |
-| `r_ext_texture_env_combine` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1374` |
-| `r_ext_texture_filter_anisotropic` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1717` |
-| `r_ext_texture_filter_anisotropic` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1501` |
-| `r_ext_texture_float` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1474` |
-| `r_externalGLSL` | `0` | `CVAR_LATCH` | `renderergl2/tr_init.c:1539` |
-| `r_facePlaneCull` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1515` |
-| `r_facePlaneCull` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2045` |
-| `r_farclip` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1673` |
-| `r_farclip` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2224` |
-| `r_farplane` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1667` |
-| `r_farplane` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2218` |
-| `r_farplane_bias` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1668` |
-| `r_farplane_bias` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2219` |
-| `r_farplane_color` | `.5 .5 .5` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1669` |
-| `r_farplane_color` | `.5 .5 .5` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2220` |
-| `r_farplane_nocull` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1670` |
-| `r_farplane_nocull` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2221` |
-| `r_farplane_nofog` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1671` |
-| `r_farplane_nofog` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2222` |
-| `r_fastdlights` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1508` |
-| `r_fastentlight` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1638` |
-| `r_fastentlight` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2177` |
-| `r_fastsky` | `0` | `0` | `renderergl1/tr_init.c:1507` |
-| `r_fastsky` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2028` |
-| `r_finish` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1511` |
-| `r_finish` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2033` |
-| `r_flareCoeff` | `FLARE_STDCOEFF` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2073` |
-| `r_flareFade` | `7` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1573` |
-| `r_flareFade` | `7` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2072` |
+| `r_displayRefresh` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1449` |
+| `r_displayRefresh` | `0` | `CVAR_LATCH` | `renderergl2/tr_init.c:2038` |
+| `r_dlightBacks` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1527` |
+| `r_dlightBacks` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2067` |
+| `r_dlightMode` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1672` |
+| `r_dofBlur` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1520` |
+| `r_dofRadius` | `3` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1521` |
+| `r_drawbrushes` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1614` |
+| `r_drawbrushmodels` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1615` |
+| `r_drawBuffer` | `GL_BACK` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1651` |
+| `r_drawBuffer` | `GL_BACK` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2151` |
+| `r_drawentities` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1596` |
+| `r_drawentities` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2115` |
+| `r_drawentitypoly` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1597` |
+| `r_drawentitypoly` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2204` |
+| `r_drawspherelights` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1618` |
+| `r_drawspherelights` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2210` |
+| `r_drawsprites` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1617` |
+| `r_drawsprites` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2209` |
+| `r_drawstaticdecals` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1535` |
+| `r_drawstaticdecals` | `0` | `0` | `renderergl2/tr_init.c:2207` |
+| `r_drawstaticmodelpoly` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1613` |
+| `r_drawstaticmodelpoly` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2206` |
+| `r_drawstaticmodels` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1612` |
+| `r_drawstaticmodels` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2205` |
+| `r_drawSun` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1526` |
+| `r_drawSun` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2065` |
+| `r_drawSunRays` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1793` |
+| `r_drawterrain` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1616` |
+| `r_drawterrain` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2208` |
+| `r_drawworld` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1585` |
+| `r_drawworld` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2102` |
+| `r_dynamiclight` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2066` |
+| `r_entlight_cubefraction` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1668` |
+| `r_entlight_cubefraction` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2311` |
+| `r_entlight_cubelevel` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1667` |
+| `r_entlight_cubelevel` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2310` |
+| `r_entlight_errbound` | `6` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1666` |
+| `r_entlight_errbound` | `6` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2309` |
+| `r_entlight_maxcalc` | `2` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1669` |
+| `r_entlight_maxcalc` | `2` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2312` |
+| `r_entlight_scale` | `1.3` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1660` |
+| `r_entlight_scale` | `1.3` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2308` |
+| `r_entlight_tikiScale` | `2.2` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1665` |
+| `r_entLightFade` | `15` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1942` |
+| `r_entlightmap` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1654` |
+| `r_entLightSmooth` | `0.10` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1935` |
+| `r_ext_aniso_filter` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1389` |
+| `r_ext_compiled_vertex_array` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1382` |
+| `r_ext_compiled_vertex_array` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1490` |
+| `r_ext_compressed_textures` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1379` |
+| `r_ext_compressed_textures` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1488` |
+| `r_ext_direct_state_access` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1530` |
+| `r_ext_framebuffer_multisample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1729` |
+| `r_ext_framebuffer_multisample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1495` |
+| `r_ext_framebuffer_object` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1493` |
+| `r_ext_gamma_control` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1380` |
+| `r_ext_max_anisotropy` | `2` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1390` |
+| `r_ext_max_anisotropy` | `2` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1534` |
+| `r_ext_multisample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1719` |
+| `r_ext_multisample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1545` |
+| `r_ext_multitexture` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1381` |
+| `r_ext_multitexture` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1489` |
+| `r_ext_texture_env_add` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1384` |
+| `r_ext_texture_env_add` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1386` |
+| `r_ext_texture_env_add` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1491` |
+| `r_ext_texture_env_combine` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1388` |
+| `r_ext_texture_filter_anisotropic` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1734` |
+| `r_ext_texture_filter_anisotropic` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1532` |
+| `r_ext_texture_float` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1494` |
+| `r_externalGLSL` | `0` | `CVAR_LATCH` | `renderergl2/tr_init.c:1570` |
+| `r_facePlaneCull` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1532` |
+| `r_facePlaneCull` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2080` |
+| `r_farclip` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1690` |
+| `r_farclip` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2261` |
+| `r_farplane` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1684` |
+| `r_farplane` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2255` |
+| `r_farplane_bias` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1685` |
+| `r_farplane_bias` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2256` |
+| `r_farplane_color` | `.5 .5 .5` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1686` |
+| `r_farplane_color` | `.5 .5 .5` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2257` |
+| `r_farplane_nocull` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1687` |
+| `r_farplane_nocull` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2258` |
+| `r_farplane_nofog` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1688` |
+| `r_farplane_nofog` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2259` |
+| `r_fastdlights` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1525` |
+| `r_fastentlight` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1655` |
+| `r_fastentlight` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2214` |
+| `r_fastsky` | `0` | `0` | `renderergl1/tr_init.c:1524` |
+| `r_fastsky` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2063` |
+| `r_finish` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1528` |
+| `r_finish` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2068` |
+| `r_flareCoeff` | `FLARE_STDCOEFF` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2108` |
+| `r_flareFade` | `7` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1590` |
+| `r_flareFade` | `7` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2107` |
 | `r_flares` | `0` | `0` | `cgame/cg_hzmspot.c:50` |
-| `r_flares` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1448` |
-| `r_flares` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2022` |
-| `r_flareSize` | `40` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1572` |
-| `r_flareSize` | `40` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2071` |
-| `r_floatLightmap` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1542` |
-| `r_forceAutoExposure` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1552` |
-| `r_forceAutoExposureMax` | `2.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1554` |
-| `r_forceAutoExposureMin` | `-2.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1553` |
-| `r_forceClampToEdge` | `0` | `CVAR_ROM` | `renderergl1/tr_init.c:1377` |
-| `r_forceSun` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1758` |
-| `r_forceSunAmbientScale` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1760` |
-| `r_forceSunLightScale` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1759` |
-| `r_forceToneMap` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1546` |
-| `r_forceToneMapAvg` | `-2.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1548` |
-| `r_forceToneMapMax` | `0.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1549` |
-| `r_forceToneMapMin` | `-8.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1547` |
-| `r_fsrSharpness` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1485` |
-| `r_fullbright` | `0` | `CVAR_LATCH\|CVAR_CHEAT` | `renderergl1/tr_init.c:1437` |
-| `r_fullbright` | `0` | `CVAR_LATCH\|CVAR_CHEAT` | `renderergl2/tr_init.c:2008` |
-| `r_fullscreen` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4354` |
-| `r_fullscreen` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1423` |
-| `r_fullscreen` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1519` |
-| `r_gamma` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1514` |
-| `r_gamma` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2044` |
-| `r_geForce3WorkAround` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1378` |
-| `r_genNormalMaps` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1648` |
+| `r_flares` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1462` |
+| `r_flares` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2054` |
+| `r_flareSize` | `40` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1589` |
+| `r_flareSize` | `40` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2106` |
+| `r_floatLightmap` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1573` |
+| `r_forceAutoExposure` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1583` |
+| `r_forceAutoExposureMax` | `2.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1585` |
+| `r_forceAutoExposureMin` | `-2.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1584` |
+| `r_forceClampToEdge` | `0` | `CVAR_ROM` | `renderergl1/tr_init.c:1391` |
+| `r_forceSun` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1790` |
+| `r_forceSunAmbientScale` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1792` |
+| `r_forceSunLightScale` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1791` |
+| `r_forceToneMap` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1577` |
+| `r_forceToneMapAvg` | `-2.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1579` |
+| `r_forceToneMapMax` | `0.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1580` |
+| `r_forceToneMapMin` | `-8.0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:1578` |
+| `r_fsrSharpness` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1505` |
+| `r_fullbright` | `0` | `CVAR_LATCH\|CVAR_CHEAT` | `renderergl1/tr_init.c:1451` |
+| `r_fullbright` | `0` | `CVAR_LATCH\|CVAR_CHEAT` | `renderergl2/tr_init.c:2040` |
+| `r_fullscreen` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4696` |
+| `r_fullscreen` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1437` |
+| `r_fullscreen` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1550` |
+| `r_gamma` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1531` |
+| `r_gamma` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2079` |
+| `r_geForce3WorkAround` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1392` |
+| `r_genNormalMaps` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1680` |
 | `r_gfxLabel` | `0` | `0` | `renderergl2/tr_gfxprobe.c:512` |
 | `r_gfxProbe` | `0` | `0` | `renderergl2/tr_gfxprobe.c:510` |
 | `r_glDebug` | `0` | `0` | `renderergl2/tr_gfxprobe.c:511` |
-| `r_glDriver` | `OPENGL_DRIVER_NAME` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1363` |
-| `r_globalFog` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2228` |
-| `r_globalFogDebug` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2249` |
-| `r_globalFogEndScale` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2231` |
-| `r_globalFogForward` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2260` |
-| `r_globalFogIdentityLight` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2247` |
-| `r_globalFogPreTone` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:2433` |
-| `r_globalFogRadial` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2246` |
-| `r_globalFogScale` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2229` |
-| `r_globalFogSky` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2232` |
-| `r_globalFogStartScale` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2230` |
-| `r_glossType` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1639` |
-| `r_glslVerbose` | `0` | `0` | `renderergl2/tr_glsl.c:634` |
+| `r_glDriver` | `OPENGL_DRIVER_NAME` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1377` |
+| `r_globalFog` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2265` |
+| `r_globalFogDebug` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2287` |
+| `r_globalFogEndScale` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2269` |
+| `r_globalFogForward` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2298` |
+| `r_globalFogIdentityLight` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2285` |
+| `r_globalFogPreTone` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:2580` |
+| `r_globalFogRadial` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2284` |
+| `r_globalFogScale` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2266` |
+| `r_globalFogSky` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2270` |
+| `r_globalFogStartScale` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2268` |
+| `r_glossType` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1671` |
+| `r_glslVerbose` | `0` | `0` | `renderergl2/tr_glsl.c:691` |
 | `r_goreBaseCacheMB` | `192` | `CVAR_ARCHIVE` | `renderergl2/tr_gore.c:345` |
-| `r_goreDebug` | `0` | `0` | `renderergl1/tr_init.c:1582` |
-| `r_goreDebug` | `0` | `0` | `renderergl2/tr_init.c:2182` |
+| `r_goreDebug` | `0` | `0` | `renderergl1/tr_init.c:1599` |
+| `r_goreDebug` | `0` | `0` | `renderergl2/tr_init.c:2219` |
 | `r_goreGpu` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_gore.c:2105` |
 | `r_goreMaxSize` | `4096` | `CVAR_ARCHIVE` | `renderergl2/tr_gore.c:278` |
 | `r_goreTest` |  | `CVAR_TEMP` | `renderergl2/tr_gore.c:2645` |
-| `r_goreUV` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1581` |
-| `r_goreUV` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2181` |
+| `r_goreUV` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1598` |
+| `r_goreUV` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2218` |
 | `r_gpuVramMB` | `0` | `CVAR_ROM` | `client/cl_hzm_recommend.cpp:166` |
 | `r_gpuVramMB` | `0` | `CVAR_ROM` | `renderergl2/tr_msaa.c:167` |
 | `r_grass` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_grass_gl1.c:40` |
@@ -2458,17 +2924,19 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_grassMaxDraw` | `16000` | `CVAR_ARCHIVE` | `renderergl1/tr_grass_gl1.c:45` |
 | `r_grassRadius` | `1280` | `CVAR_ARCHIVE` | `renderergl1/tr_grass_gl1.c:41` |
 | `r_grassWind` | `2.5` | `CVAR_ARCHIVE` | `renderergl1/tr_grass_gl1.c:44` |
-| `r_greyscale` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1536` |
+| `r_greyscale` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1567` |
 | `r_groundVariety` | `-1` | `0` | `renderergl2/tr_hzm_groundvar.c:75` |
 | `r_groundVarietyCell` | `0.50` | `0` | `renderergl2/tr_hzm_groundvar.c:77` |
 | `r_groundVarietyDebug` | `0` | `0` | `renderergl2/tr_hzm_groundvar.c:80` |
 | `r_groundVarietyLuma` | `0.60` | `0` | `renderergl2/tr_hzm_groundvar.c:79` |
 | `r_groundVarietyMacro` | `0.10` | `0` | `renderergl2/tr_hzm_groundvar.c:76` |
 | `r_groundVarietySharp` | `10` | `0` | `renderergl2/tr_hzm_groundvar.c:78` |
-| `r_hdr` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1541` |
+| `r_hdr` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1572` |
 | `r_hzmAB` |  | `0` | `renderergl2/tr_model.cpp:991` |
-| `r_hzmAlphaGenCoord` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1605` |
-| `r_hzmAlphaGenDot` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_glsl.c:2478` |
+| `r_hzmAlphaGenCoord` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1636` |
+| `r_hzmAlphaGenDot` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_glsl.c:2678` |
+| `r_hzmCharGain` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:531` |
+| `r_hzmCharLight` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:530` |
 | `r_hzmClouds` | `-1` | `0` | `renderergl2/tr_hzm_clouds.c:129` |
 | `r_hzmCloudsAll` | `0` | `0` | `renderergl2/tr_hzm_clouds.c:130` |
 | `r_hzmCloudsDebug` | `0` | `0` | `renderergl2/tr_hzm_clouds.c:131` |
@@ -2478,16 +2946,24 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_hzmCloudsProbe` | `0` | `0` | `renderergl2/tr_hzm_clouds.c:133` |
 | `r_hzmCloudsRes` | `0` | `0` | `renderergl2/tr_hzm_clouds.c:135` |
 | `r_hzmCloudsTune` |  | `0` | `renderergl2/tr_hzm_clouds.c:139` |
-| `r_hzmDlightShadowCasters` | `3` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1984` |
-| `r_hzmDlightShadowChars` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1992` |
-| `r_hzmDlightShadowDebug` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1998` |
-| `r_hzmDlightShadowDist` | `1400` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1973` |
-| `r_hzmDlightShadowLights` | `2` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1964` |
-| `r_hzmDlightShadowMax` | `4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1969` |
-| `r_hzmDlightShadowMinRadius` | `120` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1980` |
-| `r_hzmDlightShadows` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1958` |
-| `r_hzmFastPack` | `1` | `0` | `renderergl2/tr_model.cpp:2352` |
-| `r_hzmFlapDeform` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1606` |
+| `r_hzmDlightShadowCasters` | `3` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2016` |
+| `r_hzmDlightShadowChars` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2024` |
+| `r_hzmDlightShadowDebug` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2030` |
+| `r_hzmDlightShadowDist` | `1400` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2005` |
+| `r_hzmDlightShadowLights` | `2` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1996` |
+| `r_hzmDlightShadowMax` | `4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2001` |
+| `r_hzmDlightShadowMinRadius` | `120` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2012` |
+| `r_hzmDlightShadows` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1990` |
+| `r_hzmFastPack` | `1` | `0` | `renderergl2/tr_model.cpp:2358` |
+| `r_hzmFireDarken` | `0` | `0` | `renderergl2/tr_shade.c:2020` |
+| `r_hzmFireGlow` | `0` | `0` | `renderergl2/tr_postprocess.c:1055` |
+| `r_hzmFireGlowBlur` | `1` | `0` | `renderergl2/tr_postprocess.c:1056` |
+| `r_hzmFireMask` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1053` |
+| `r_hzmFireMaskGain` | `4` | `0` | `renderergl2/tr_postprocess.c:1054` |
+| `r_hzmFireTone` | `2` | `0` | `renderergl2/tr_postprocess.c:1239` |
+| `r_hzmFireTone` | `2` | `0` | `renderergl2/tr_postprocess.c:1254` |
+| `r_hzmFireToneGain` | `1.15` | `0` | `renderergl2/tr_postprocess.c:1255` |
+| `r_hzmFlapDeform` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1637` |
 | `r_hzmFlareBudget` | `0.0075` | `0` | `renderergl2/tr_hzm_spot_rb.c:86` |
 | `r_hzmFlareFade` | `0.12` | `0` | `renderergl2/tr_hzm_spot_rb.c:85` |
 | `r_hzmFlareIntensity` | `0.6` | `0` | `renderergl2/tr_hzm_spot_rb.c:81` |
@@ -2495,71 +2971,96 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_hzmFlareNear` | `150` | `0` | `renderergl2/tr_hzm_spot_rb.c:84` |
 | `r_hzmFlareProbe` | `0` | `0` | `renderergl2/tr_hzm_spot_rb.c:89` |
 | `r_hzmFlares` | `-1` | `0` | `cgame/cg_hzmspot.c:47` |
-| `r_hzmFlares` | `-1` | `0` | `cgame/cg_view.c:7088` |
+| `r_hzmFlares` | `-1` | `0` | `cgame/cg_view.c:8822` |
 | `r_hzmFlares` | `-1` | `0` | `renderergl2/tr_hzm_spot_rb.c:77` |
 | `r_hzmFlareSize` | `0.05` | `0` | `renderergl2/tr_hzm_spot_rb.c:80` |
 | `r_hzmFlareSize1` | `0.04` | `0` | `renderergl2/tr_hzm_spot_rb.c:82` |
+| `r_hzmFlipBlend` | `1` | `0` | `renderergl2/tr_init.c:1523` |
+| `r_hzmFlipRandPhase` | `1` | `0` | `renderergl2/tr_init.c:1526` |
 | `r_hzmFogAO` | `0` | `0` | `renderergl2/tr_hzm_lodfog_rb.c:41` |
+| `r_hzmFogCap` | `1` | `0` | `renderergl2/tr_init.c:2267` |
 | `r_hzmFoliageShadows` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderercommon/hzm_lmpatch.h:68` |
-| `r_hzmFrameGen` | `0` | `0` | `renderergl2/tr_hzm_framegen.c:2793` |
-| `r_hzmFrameGenDebug` | `0` | `0` | `renderergl2/tr_hzm_framegen.c:2794` |
-| `r_hzmFrameGenEdge` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2814` |
-| `r_hzmFrameGenFill` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2827` |
-| `r_hzmFrameGenFovStep` | `1.25` | `0` | `renderergl2/tr_hzm_framegen.c:2837` |
-| `r_hzmFrameGenGun` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2820` |
-| `r_hzmFrameGenGunMax` | `2.5` | `0` | `renderergl2/tr_hzm_framegen.c:2834` |
-| `r_hzmFrameGenLayers` |  | `0` | `renderergl2/tr_hzm_framegen.c:2816` |
-| `r_hzmFrameGenOccl` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2824` |
-| `r_hzmFrameGenShadows` | `0` | `0` | `renderergl2/tr_hzm_framegen.c:2809` |
-| `r_hzmFrameGenStats` | `0` | `0` | `renderergl2/tr_hzm_framegen.c:2795` |
-| `r_hzmFrameGenVecBits` | `16` | `0` | `renderergl2/tr_hzm_framegen.c:2831` |
-| `r_hzmFrameGenVectors` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2798` |
-| `r_hzmGenNormalBlur` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1693` |
-| `r_hzmGenNormalBrighten` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1699` |
-| `r_hzmGenNormalDebug` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1708` |
-| `r_hzmGenNormalExclude` |  | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1706` |
-| `r_hzmGenNormalInclude` | `textures/` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1705` |
-| `r_hzmGenNormalMaxSize` | `512` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1689` |
-| `r_hzmGenNormals` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1674` |
-| `r_hzmGenNormalStrength` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1681` |
+| `r_hzmFrameGen` | `0` | `0` | `renderergl2/tr_hzm_framegen.c:2799` |
+| `r_hzmFrameGenDebug` | `0` | `0` | `renderergl2/tr_hzm_framegen.c:2800` |
+| `r_hzmFrameGenEdge` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2820` |
+| `r_hzmFrameGenFill` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2833` |
+| `r_hzmFrameGenFovStep` | `1.25` | `0` | `renderergl2/tr_hzm_framegen.c:2843` |
+| `r_hzmFrameGenGun` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2826` |
+| `r_hzmFrameGenGunMax` | `2.5` | `0` | `renderergl2/tr_hzm_framegen.c:2840` |
+| `r_hzmFrameGenLayers` |  | `0` | `renderergl2/tr_hzm_framegen.c:2822` |
+| `r_hzmFrameGenOccl` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2830` |
+| `r_hzmFrameGenShadows` | `0` | `0` | `renderergl2/tr_hzm_framegen.c:2815` |
+| `r_hzmFrameGenStats` | `0` | `0` | `renderergl2/tr_hzm_framegen.c:2801` |
+| `r_hzmFrameGenVecBits` | `16` | `0` | `renderergl2/tr_hzm_framegen.c:2837` |
+| `r_hzmFrameGenVectors` | `1` | `0` | `renderergl2/tr_hzm_framegen.c:2804` |
+| `r_hzmGenNormalBlur` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1725` |
+| `r_hzmGenNormalBrighten` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1731` |
+| `r_hzmGenNormalDebug` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1740` |
+| `r_hzmGenNormalExclude` |  | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1738` |
+| `r_hzmGenNormalInclude` | `textures/` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1737` |
+| `r_hzmGenNormalMaxSize` | `512` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1721` |
+| `r_hzmGenNormals` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1706` |
+| `r_hzmGenNormalStrength` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1713` |
+| `r_hzmKeepImagePrefixes` | `textures/menu/ textures/mohmenu/` | `CVAR_ARCHIVE` | `renderergl2/tr_image.c:3963` |
+| `r_hzmKeepMenuImages` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_image.c:3962` |
 | `r_hzmLightDirMemo` | `1` | `0` | `renderergl2/tr_light.c:1551` |
-| `r_hzmLightGlow` | `-1` | `0` | `cgame/cg_view.c:6499` |
-| `r_hzmLightGlow` | `-1` | `0` | `renderergl2/tr_init.c:1611` |
-| `r_hzmLightGlowNear` | `-1` | `0` | `renderergl2/tr_init.c:1612` |
-| `r_hzmLightGlowNearRange` | `2` | `0` | `renderergl2/tr_init.c:1613` |
+| `r_hzmLightGlow` | `-1` | `0` | `cgame/cg_view.c:8214` |
+| `r_hzmLightGlow` | `-1` | `0` | `renderergl2/tr_init.c:1642` |
+| `r_hzmLightGlowNear` | `-1` | `0` | `renderergl2/tr_init.c:1643` |
+| `r_hzmLightGlowNearRange` | `2` | `0` | `renderergl2/tr_init.c:1644` |
 | `r_hzmLightning` | `-1` | `0` | `renderergl2/tr_hzm_lightning.c:36` |
 | `r_hzmLodFog` | `0` | `0` | `renderergl2/tr_hzm_lodfog_rb.c:38` |
 | `r_hzmLodFogCap` | `3500` | `0` | `renderergl2/tr_hzm_lodfog_rb.c:39` |
 | `r_hzmLodFogDebug` | `0` | `0` | `renderergl2/tr_hzm_lodfog_rb.c:42` |
 | `r_hzmLodFogOmaha` | `0` | `0` | `renderergl2/tr_hzm_lodfog_rb.c:40` |
 | `r_hzmLtState` | `0` | `0` | `renderergl2/tr_hzm_lightning.c:37` |
-| `r_hzmNormalStrength` | `1.25` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1747` |
-| `r_hzmParallaxDepth` | `0.015` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1742` |
-| `r_hzmParallaxFade` | `800` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1743` |
+| `r_hzmMist` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_hzm_mist.c:141` |
+| `r_hzmNormalStrength` | `1.25` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1779` |
+| `r_hzmParallaxDepth` | `0.015` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1774` |
+| `r_hzmParallaxFade` | `800` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1775` |
 | `r_hzmPerfStats` | `0` | `0` | `renderergl2/tr_model.cpp:1062` |
+| `r_hzmPipLite` | `1` | `0` | `renderergl2/tr_backend.c:37` |
+| `r_hzmPipLite` | `1` | `0` | `renderergl2/tr_hzm_demopip.c:203` |
 | `r_hzmPreload` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_hzm_preload.c:47` |
 | `r_hzmPshadowCharGate` | `-1` | `0` | `renderergl2/tr_hzm_sunstable.c:118` |
 | `r_hzmPuddleNow` | `0` | `0` | `renderergl2/tr_hzm_wet.c:100` |
-| `r_hzmRgbGenDot` | `-1` | `0` | `cgame/cg_view.c:6500` |
-| `r_hzmRgbGenDot` | `-1` | `0` | `renderergl2/tr_init.c:1614` |
+| `r_hzmRainNow` | `0` | `0` | `renderergl2/tr_hzm_water.c:1630` |
+| `r_hzmReflect` | `-1` | `0` | `cgame/cg_modelanim.c:3125` |
+| `r_hzmReflect` | `-1` | `0` | `renderergl2/tr_hzm_reflect.c:99` |
+| `r_hzmReflectDbg` | `0` | `0` | `renderergl2/tr_hzm_reflect.c:106` |
+| `r_hzmReflectDist` | `320` | `0` | `renderergl2/tr_hzm_reflect.c:105` |
+| `r_hzmReflectGlass` | `0.6` | `0` | `renderergl2/tr_hzm_reflect.c:101` |
+| `r_hzmReflectGrazing` | `0.4` | `0` | `renderergl2/tr_hzm_reflect.c:102` |
+| `r_hzmReflectLod` | `0` | `0` | `renderergl2/tr_hzm_reflect.c:104` |
+| `r_hzmReflectMetal` | `0.85` | `0` | `renderergl2/tr_hzm_reflect.c:103` |
+| `r_hzmReflectProbe` | `1.2` | `0` | `renderergl2/tr_hzm_reflect.c:108` |
+| `r_hzmReflectProbes` | `48` | `0` | `renderergl2/tr_hzm_reflect.c:100` |
+| `r_hzmReflectRadius` | `600` | `0` | `renderergl2/tr_hzm_reflect.c:107` |
+| `r_hzmReflectRooms` | `-1` | `0` | `renderergl2/tr_hzm_reflect.c:109` |
+| `r_hzmReflectRoomsDay` | `4.5` | `0` | `renderergl2/tr_hzm_reflect.c:112` |
+| `r_hzmReflectRoomsLamp` | `0.6` | `0` | `renderergl2/tr_hzm_reflect.c:111` |
+| `r_hzmReflectRoomsLit` | `0.3` | `0` | `renderergl2/tr_hzm_reflect.c:110` |
+| `r_hzmRgbGenDot` | `-1` | `0` | `cgame/cg_view.c:8215` |
+| `r_hzmRgbGenDot` | `-1` | `0` | `renderergl2/tr_init.c:1645` |
 | `r_hzmShadowCharReject` | `1` | `0` | `renderergl2/tr_model.cpp:1474` |
-| `r_hzmSkelCache` | `1` | `0` | `renderergl2/tr_model.cpp:3012` |
-| `r_hzmSkelCache` | `1` | `0` | `renderergl2/tr_model.cpp:3339` |
-| `r_hzmSkelCull` | `1` | `0` | `renderergl2/tr_model.cpp:1690` |
+| `r_hzmShadowSpriteSkip` | `1` | `0` | `renderergl2/tr_init.c:1518` |
+| `r_hzmSkelCache` | `1` | `0` | `renderergl2/tr_model.cpp:3018` |
+| `r_hzmSkelCache` | `1` | `0` | `renderergl2/tr_model.cpp:3346` |
+| `r_hzmSkelCull` | `1` | `0` | `renderergl2/tr_model.cpp:1693` |
 | `r_hzmSkelPoseLod` | `2` | `0` | `renderergl2/tr_model.cpp:1228` |
 | `r_hzmSkelPoseLodMs` | `34` | `0` | `renderergl2/tr_model.cpp:1230` |
 | `r_hzmSkelPoseLodSize` | `0.06` | `0` | `renderergl2/tr_model.cpp:1229` |
-| `r_hzmSkinDepth` | `1` | `0` | `renderergl2/tr_model.cpp:2996` |
-| `r_hzmSkinThreads` | `-1` | `0` | `renderergl2/tr_model.cpp:2813` |
-| `r_hzmSkyFog` | `-1` | `0` | `renderergl2/tr_init.c:2234` |
-| `r_hzmSkyFogHeight` | `3000` | `0` | `renderergl2/tr_init.c:2235` |
-| `r_hzmSkyFogPortal` | `0` | `0` | `renderergl2/tr_init.c:2236` |
+| `r_hzmSkinDepth` | `1` | `0` | `renderergl2/tr_model.cpp:3002` |
+| `r_hzmSkinThreads` | `-1` | `0` | `renderergl2/tr_model.cpp:2819` |
+| `r_hzmSkyFog` | `-1` | `0` | `renderergl2/tr_init.c:2272` |
+| `r_hzmSkyFogHeight` | `3000` | `0` | `renderergl2/tr_init.c:2273` |
+| `r_hzmSkyFogPortal` | `0` | `0` | `renderergl2/tr_init.c:2274` |
 | `r_hzmSoftEdge` | `-1` | `0` | `renderergl2/tr_hzm_spot_rb.c:91` |
 | `r_hzmSoftEdgeScale` | `1` | `0` | `renderergl2/tr_hzm_spot_rb.c:92` |
-| `r_hzmSpecular` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1726` |
-| `r_hzmSpecularGloss` | `0.3` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1730` |
+| `r_hzmSpecular` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1758` |
+| `r_hzmSpecularGloss` | `0.3` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1762` |
 | `r_hzmSpot` | `-1` | `0` | `cgame/cg_hzmspot.c:46` |
-| `r_hzmSpot` | `-1` | `0` | `cgame/cg_view.c:7088` |
+| `r_hzmSpot` | `-1` | `0` | `cgame/cg_view.c:8822` |
 | `r_hzmSpot` | `-1` | `0` | `renderergl2/tr_hzm_spot_rb.c:76` |
 | `r_hzmSpotDebug` | `0` | `0` | `renderergl2/tr_hzm_spot_rb.c:78` |
 | `r_hzmSpotEntScale` | `1` | `0` | `renderergl2/tr_hzm_spot_rb.c:79` |
@@ -2568,94 +3069,123 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_hzmSpotShadowCasters` | `2` | `0` | `renderergl2/tr_hzm_spot_rb.c:95` |
 | `r_hzmSpotShadowReach` | `600` | `0` | `renderergl2/tr_hzm_spot_rb.c:96` |
 | `r_hzmSpotShadows` | `-1` | `0` | `renderergl2/tr_hzm_spot_rb.c:94` |
+| `r_hzmSpriteSoftPer` | `0` | `0` | `renderergl2/tr_init.c:1520` |
+| `r_hzmSpriteStats` | `0` | `0` | `renderergl2/tr_init.c:1519` |
 | `r_hzmStormNow` |  | `0` | `cgame/cg_hzmstorm.c:68` |
-| `r_hzmStormNow` |  | `0` | `renderergl2/tr_postprocess.c:72` |
+| `r_hzmStormNow` |  | `0` | `renderergl2/tr_postprocess.c:103` |
 | `r_hzmSunStaticCasters` | `1` | `0` | `renderergl2/tr_hzm_sunstable.c:116` |
 | `r_hzmTerrainHeightNormals` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_surface.c:2043` |
 | `r_hzmTerrainHeightNormals` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_surface.c:2247` |
 | `r_hzmTerrainLightCentre` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_surface.c:2011` |
-| `r_hzmTerrainLightGrid` | `-1` | `0` | `renderergl2/tr_init.c:1751` |
+| `r_hzmTerrainLightGrid` | `-1` | `0` | `renderergl2/tr_init.c:1783` |
 | `r_hzmTerrainMemo` | `1` | `0` | `renderergl2/tr_surface.c:2037` |
 | `r_hzmTerrainMemoKey` | `1` | `0` | `renderergl2/tr_surface.c:2050` |
 | `r_hzmTerTessOnce` | `1` | `0` | `renderergl2/tr_terrain.c:1461` |
-| `r_hzmTessMap` | `1` | `0` | `renderergl2/tr_vbo.c:838` |
-| `r_hzmTessMapSegs` | `64` | `CVAR_LATCH` | `renderergl2/tr_vbo.c:554` |
-| `r_hzmTessStream` | `1` | `0` | `renderergl2/tr_vbo.c:750` |
-| `r_hzmVramBar` | `-1` | `CVAR_ARCHIVE` | `renderergl2/tr_hzm_vram.c:1154` |
-| `r_hzmWater` | `-1` | `0` | `renderergl2/tr_hzm_water.c:329` |
+| `r_hzmTessMap` | `1` | `0` | `renderergl2/tr_vbo.c:849` |
+| `r_hzmTessMapSegs` | `64` | `CVAR_LATCH` | `renderergl2/tr_vbo.c:564` |
+| `r_hzmTessStream` | `1` | `0` | `renderergl2/tr_vbo.c:760` |
+| `r_hzmVolSmoke` | `-1` | `0` | `renderergl2/tr_hzm_volsmoke.c:135` |
+| `r_hzmVolSmokeDebug` | `0` | `0` | `renderergl2/tr_hzm_volsmoke.c:136` |
+| `r_hzmVolSmokeForceFail` | `0` | `0` | `renderergl2/tr_hzm_volsmoke.c:139` |
+| `r_hzmVolSmokeProbe` | `0` | `0` | `renderergl2/tr_hzm_volsmoke.c:137` |
+| `r_hzmVolSmokeTune` |  | `0` | `renderergl2/tr_hzm_volsmoke.c:138` |
+| `r_hzmVramBar` | `-1` | `CVAR_ARCHIVE` | `renderergl2/tr_hzm_vram.c:1201` |
+| `r_hzmWater` | `-1` | `0` | `renderergl2/tr_hzm_water.c:1612` |
+| `r_hzmWaterBody` | `2.0` | `0` | `renderergl2/tr_hzm_water.c:1617` |
+| `r_hzmWaterCaustics` | `-1` | `0` | `renderergl2/tr_hzm_water.c:1627` |
+| `r_hzmWaterContact` | `1` | `0` | `renderergl2/tr_hzm_water.c:1619` |
+| `r_hzmWaterDbg` | `0` | `0` | `renderergl2/tr_hzm_water.c:1613` |
+| `r_hzmWaterFar` | `1` | `0` | `renderergl2/tr_hzm_water.c:1623` |
+| `r_hzmWaterFloe` | `1.0` | `0` | `renderergl2/tr_hzm_water.c:1618` |
+| `r_hzmWaterFxDbg` | `0` | `0` | `renderergl2/tr_hzm_water.c:1628` |
+| `r_hzmWaterHits` |  | `0` | `renderergl2/tr_hzm_water.c:1629` |
+| `r_hzmWaterIce` | `0.7` | `0` | `renderergl2/tr_hzm_water.c:1620` |
+| `r_hzmWaterLookDbg` | `0` | `0` | `renderergl2/tr_hzm_water.c:1622` |
+| `r_hzmWaterOmaha` | `-1` | `0` | `renderergl2/tr_hzm_water.c:1632` |
+| `r_hzmWaterPlanar` | `-1` | `0` | `renderergl2/tr_hzm_water.c:1616` |
+| `r_hzmWaterPlanarDbg` | `0` | `0` | `renderergl2/tr_hzm_water.c:1621` |
+| `r_hzmWaterPlanarRange` | `3000` | `0` | `renderergl2/tr_hzm_water.c:1615` |
+| `r_hzmWaterPreset` | `1` | `0` | `renderergl2/tr_hzm_water.c:1614` |
+| `r_hzmWaterRipples` | `-1` | `0` | `renderergl2/tr_hzm_water.c:1626` |
+| `r_hzmWaterShore` | `-1` | `0` | `renderergl2/tr_hzm_water.c:1625` |
+| `r_hzmWaterSurf` | `-1` | `0` | `renderergl2/tr_hzm_water.c:1631` |
 | `r_hzmWet` | `-1` | `0` | `renderergl2/tr_hzm_wet.c:98` |
 | `r_hzmWetDebug` | `0` | `0` | `renderergl2/tr_hzm_wet.c:103` |
 | `r_hzmWetNow` | `0` | `0` | `renderergl2/tr_hzm_wet.c:99` |
-| `r_ignore` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1606` |
-| `r_ignore` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2081` |
-| `r_ignoreDstAlpha` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2001` |
-| `r_ignoreFastPath` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1428` |
-| `r_ignoreGLErrors` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1506` |
-| `r_ignoreGLErrors` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2027` |
-| `r_ignorehwgamma` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1407` |
-| `r_ignorehwgamma` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1517` |
-| `r_imageUpsample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1645` |
-| `r_imageUpsampleMaxSize` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1646` |
-| `r_imageUpsampleType` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1647` |
-| `r_inGameVideo` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4347` |
-| `r_inGameVideo` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4349` |
-| `r_inGameVideo` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2029` |
-| `r_intensity` | `1` | `CVAR_LATCH` | `renderergl1/tr_init.c:1439` |
-| `r_intensity` | `1` | `CVAR_LATCH` | `renderergl2/tr_init.c:2014` |
-| `r_largemap` | `0` | `0` | `cgame/cg_main.c:314` |
-| `r_largemap` | `0` | `0` | `client/cl_main.cpp:219` |
-| `r_largemap` | `0` | `0` | `null/null_client.c:149` |
-| `r_largemap` | `1` | `0` | `renderergl1/tr_init.c:1388` |
-| `r_largemap` | `0` | `0` | `renderergl1/tr_init.c:1390` |
-| `r_lerpmodels` | `1` | `0` | `cgame/cg_main.c:167` |
-| `r_lerpmodels` | `1` | `0` | `renderergl1/tr_init.c:1446` |
-| `r_light_int_scale` | `0.05` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1662` |
-| `r_light_int_scale` | `0.05` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2267` |
-| `r_light_lines` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1660` |
-| `r_light_lines` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2265` |
-| `r_light_nolight` | `0` | `CVAR_CHEAT \| CVAR_ARCHIVE` | `renderergl1/tr_init.c:1663` |
-| `r_light_nolight` | `0` | `CVAR_CHEAT \| CVAR_ARCHIVE` | `renderergl2/tr_init.c:2268` |
-| `r_light_showgrid` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1664` |
-| `r_light_showgrid` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2269` |
-| `r_light_sun_line` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1661` |
-| `r_light_sun_line` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2266` |
-| `r_lightcoronasize` | `.1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1676` |
-| `r_lightcoronasize` | `.1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2264` |
-| `r_lightmap` | `0` | `0` | `renderergl1/tr_init.c:1569` |
-| `r_lightmap` | `0` | `0` | `renderergl2/tr_init.c:2068` |
-| `r_loadftx` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1700` |
-| `r_loadjpg` | `1` | `CVAR_LATCH` | `renderergl1/tr_init.c:1699` |
-| `r_lockpvs` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1635` |
-| `r_lockpvs` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2117` |
-| `r_lodbias` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2021` |
-| `r_lodcap` | `0.35` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1604` |
-| `r_lodcap` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2280` |
-| `r_lodCurveError` | `250` | `CVAR_ARCHIVE\|CVAR_CHEAT` | `renderergl1/tr_init.c:1447` |
-| `r_lodCurveError` | `250` | `CVAR_ARCHIVE\|CVAR_CHEAT` | `renderergl2/tr_init.c:2020` |
-| `r_lodscale` | `5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1603` |
-| `r_lodscale` | `5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2078` |
-| `r_lodscale` | `5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2279` |
-| `r_lodviewmodelcap` | `0.25` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1605` |
-| `r_lodviewmodelcap` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2281` |
-| `r_logFile` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1623` |
-| `r_logFile` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2099` |
-| `r_mapOverBrightBits` | `1` | `CVAR_LATCH` | `renderergl1/tr_init.c:1438` |
-| `r_mapOverBrightBits` | `2` | `CVAR_LATCH` | `renderergl2/tr_init.c:2009` |
-| `r_mapOverBrightScale` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2013` |
-| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2121` |
-| `r_maxmode` | `6` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1408` |
-| `r_maxpolys` | `va("%d", MAX_POLYS)` | `0` | `renderergl1/tr_init.c:1655` |
-| `r_maxpolys` | `va("%d", MAX_POLYS)` | `0` | `renderergl2/tr_init.c:2128` |
-| `r_maxpolyverts` | `va("%d", MAX_POLYVERTS)` | `0` | `renderergl1/tr_init.c:1656` |
-| `r_maxpolyverts` | `va("%d", MAX_POLYVERTS)` | `0` | `renderergl2/tr_init.c:2129` |
-| `r_maxtermarks` | `va("%d", MAX_TERMARKS)` | `0` | `renderergl1/tr_init.c:1657` |
-| `r_maxtermarks` | `va("%d", MAX_TERMARKS)` | `0` | `renderergl2/tr_init.c:2200` |
-| `r_measureOverdraw` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1577` |
-| `r_measureOverdraw` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2077` |
-| `r_mergeLightmaps` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1644` |
-| `r_mode` | `-2` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1411` |
-| `r_mode` | `-2` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1518` |
-| `r_msaa` | `-1` | `CVAR_ARCHIVE` | `renderergl2/tr_hzm_vram.c:843` |
+| `r_ignore` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1623` |
+| `r_ignore` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2116` |
+| `r_ignoreDstAlpha` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2033` |
+| `r_ignoreFastPath` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1442` |
+| `r_ignoreGLErrors` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1523` |
+| `r_ignoreGLErrors` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2062` |
+| `r_ignorehwgamma` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1421` |
+| `r_ignorehwgamma` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1548` |
+| `r_imageUpsample` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1677` |
+| `r_imageUpsampleMaxSize` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1678` |
+| `r_imageUpsampleType` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1679` |
+| `r_inGameVideo` | `0` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4689` |
+| `r_inGameVideo` | `1` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4691` |
+| `r_inGameVideo` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2064` |
+| `r_intensity` | `1` | `CVAR_LATCH` | `renderergl1/tr_init.c:1453` |
+| `r_intensity` | `1` | `CVAR_LATCH` | `renderergl2/tr_init.c:2046` |
+| `r_largemap` | `0` | `0` | `cgame/cg_main.c:316` |
+| `r_largemap` | `0` | `0` | `client/cl_main.cpp:229` |
+| `r_largemap` | `0` | `0` | `null/null_client.c:156` |
+| `r_largemap` | `1` | `0` | `renderergl1/tr_init.c:1402` |
+| `r_largemap` | `0` | `0` | `renderergl1/tr_init.c:1404` |
+| `r_lerpmodels` | `1` | `0` | `cgame/cg_main.c:169` |
+| `r_lerpmodels` | `1` | `0` | `renderergl1/tr_init.c:1460` |
+| `r_light_int_scale` | `0.05` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1679` |
+| `r_light_int_scale` | `0.05` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2305` |
+| `r_light_lines` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1677` |
+| `r_light_lines` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2303` |
+| `r_light_nolight` | `0` | `CVAR_CHEAT \| CVAR_ARCHIVE` | `renderergl1/tr_init.c:1680` |
+| `r_light_nolight` | `0` | `CVAR_CHEAT \| CVAR_ARCHIVE` | `renderergl2/tr_init.c:2306` |
+| `r_light_showgrid` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1681` |
+| `r_light_showgrid` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2307` |
+| `r_light_sun_line` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1678` |
+| `r_light_sun_line` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2304` |
+| `r_lightcoronasize` | `.1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1693` |
+| `r_lightcoronasize` | `.1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2302` |
+| `r_lightmap` | `0` | `0` | `renderergl1/tr_init.c:1586` |
+| `r_lightmap` | `0` | `0` | `renderergl2/tr_init.c:2103` |
+| `r_loadftx` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1717` |
+| `r_loadjpg` | `1` | `CVAR_LATCH` | `renderergl1/tr_init.c:1716` |
+| `r_lockpvs` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1652` |
+| `r_lockpvs` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2152` |
+| `r_lodbias` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2053` |
+| `r_lodcap` | `0.35` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1621` |
+| `r_lodcap` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2318` |
+| `r_lodCurveError` | `250` | `CVAR_ARCHIVE\|CVAR_CHEAT` | `renderergl1/tr_init.c:1461` |
+| `r_lodCurveError` | `250` | `CVAR_ARCHIVE\|CVAR_CHEAT` | `renderergl2/tr_init.c:2052` |
+| `r_lodscale` | `5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1620` |
+| `r_lodscale` | `5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2113` |
+| `r_lodscale` | `5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2317` |
+| `r_lodviewmodelcap` | `0.25` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1622` |
+| `r_lodviewmodelcap` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2319` |
+| `r_logFile` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1640` |
+| `r_logFile` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2134` |
+| `r_mapOverBrightBits` | `1` | `CVAR_LATCH` | `renderergl1/tr_init.c:1452` |
+| `r_mapOverBrightBits` | `2` | `CVAR_LATCH` | `renderergl2/tr_init.c:2041` |
+| `r_mapOverBrightScale` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2045` |
+| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_ents.c:501` |
+| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:130` |
+| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:821` |
+| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1586` |
+| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2156` |
+| `r_maxmode` | `6` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1422` |
+| `r_maxpolys` | `va("%d", MAX_POLYS)` | `0` | `renderergl1/tr_init.c:1672` |
+| `r_maxpolys` | `va("%d", MAX_POLYS)` | `0` | `renderergl2/tr_init.c:2163` |
+| `r_maxpolyverts` | `va("%d", MAX_POLYVERTS)` | `0` | `renderergl1/tr_init.c:1673` |
+| `r_maxpolyverts` | `va("%d", MAX_POLYVERTS)` | `0` | `renderergl2/tr_init.c:2164` |
+| `r_maxtermarks` | `va("%d", MAX_TERMARKS)` | `0` | `renderergl1/tr_init.c:1674` |
+| `r_maxtermarks` | `va("%d", MAX_TERMARKS)` | `0` | `renderergl2/tr_init.c:2237` |
+| `r_measureOverdraw` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1594` |
+| `r_measureOverdraw` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2112` |
+| `r_mergeLightmaps` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1676` |
+| `r_mode` | `-2` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1425` |
+| `r_mode` | `-2` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1549` |
+| `r_msaa` | `-1` | `CVAR_ARCHIVE` | `renderergl2/tr_hzm_vram.c:890` |
 | `r_msaa` | `-1` | `CVAR_ARCHIVE` | `renderergl2/tr_msaa.c:158` |
 | `r_msaaActive` | `0` | `CVAR_ROM` | `renderergl2/tr_msaa.c:166` |
 | `r_msaaAutoDebugIntel` | `0` | `0` | `renderergl2/tr_msaa.c:160` |
@@ -2668,236 +3198,286 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_msaaForcedOff` |  | `CVAR_ROM` | `renderergl2/tr_msaa.c:168` |
 | `r_msaaOverride` |  | `0` | `renderergl2/tr_msaa.c:154` |
 | `r_msaaShadowMatch` | `1` | `0` | `renderergl2/tr_msaa.c:187` |
-| `r_nobind` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1625` |
-| `r_nobind` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2101` |
-| `r_noborder` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1713` |
-| `r_noborder` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1520` |
-| `r_nocull` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1607` |
-| `r_nocull` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2082` |
-| `r_nocurves` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1567` |
-| `r_nocurves` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2066` |
-| `r_noportals` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1636` |
-| `r_noportals` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2118` |
-| `r_norefresh` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1578` |
-| `r_norefresh` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2079` |
-| `r_normalMapping` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1561` |
-| `r_novis` | `0` | `0` | `renderergl1/tr_init.c:1619` |
-| `r_novis` | `0` | `0` | `renderergl2/tr_init.c:2095` |
-| `r_offsetfactor` | `-1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1632` |
-| `r_offsetfactor` | `-1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2106` |
-| `r_offsetunits` | `-2` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1633` |
-| `r_offsetunits` | `-2` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2107` |
-| `r_overBrightBits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1406` |
-| `r_overBrightBits` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1516` |
-| `r_parallaxMapOffset` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1596` |
-| `r_parallaxMapping` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1595` |
-| `r_parallaxMapShadows` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1597` |
-| `r_pbr` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1629` |
-| `r_picmip` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1381` |
-| `r_picmip` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1505` |
-| `r_picmip_cap` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1382` |
-| `r_portalOnly` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1570` |
-| `r_portalOnly` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2069` |
-| `r_postProcess` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1467` |
-| `r_postProcess` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1543` |
-| `r_ppBlood` | `0` | `0` | `cgame/cg_view.c:8083` |
-| `r_ppBlood` | `0` | `0` | `renderergl2/tr_postprocess.c:1879` |
-| `r_ppBloodAmt` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1880` |
-| `r_ppBloodFx` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1878` |
-| `r_ppBloodRefract` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1887` |
-| `r_ppBloodRun` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1888` |
-| `r_ppBloodScale` | `0.55` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1889` |
-| `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1469` |
-| `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:2454` |
-| `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:885` |
-| `r_ppBloomIntensity` | `1.3` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1471` |
-| `r_ppBloomIntensity` | `1.3` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:887` |
-| `r_ppBloomKnee` | `0.1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:892` |
-| `r_ppBloomMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:2453` |
-| `r_ppBloomMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:891` |
-| `r_ppBloomThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1470` |
-| `r_ppBloomThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:886` |
-| `r_ppChromaticAberration` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1892` |
-| `r_ppChromaticAberrationAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1893` |
-| `r_ppContrast` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1483` |
-| `r_ppContrast` | `0.951289` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:234` |
-| `r_ppDizzy` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1112` |
-| `r_ppDizzy` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1399` |
-| `r_ppDizzyAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1113` |
-| `r_ppDizzyAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1400` |
-| `r_ppDizzyChroma` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1896` |
-| `r_ppDizzyMaxPix` | `22` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1402` |
-| `r_ppDizzyRate` | `0.9` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1403` |
-| `r_ppDizzyStart` | `0.8` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1114` |
-| `r_ppDizzyStart` | `0.8` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1401` |
-| `r_ppDoF` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1477` |
-| `r_ppDoF` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1573` |
-| `r_ppDoFFocus` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1478` |
-| `r_ppDoFFocus` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1724` |
-| `r_ppDoFIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1480` |
-| `r_ppDoFIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1726` |
-| `r_ppDoFRange` | `1200` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1479` |
-| `r_ppDoFRange` | `1200` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1725` |
-| `r_ppExposure` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1482` |
-| `r_ppExposure` | `0.889971` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:233` |
-| `r_ppFilmGrain` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1894` |
-| `r_ppFilmGrainAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1895` |
-| `r_ppFrost` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1890` |
-| `r_ppFrostAmt` | `0` | `0` | `renderergl2/tr_postprocess.c:1891` |
-| `r_ppFXAA` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1485` |
-| `r_ppFXAA` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1151` |
-| `r_ppGrade` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1488` |
-| `r_ppGrade` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:140` |
-| `r_ppGrade` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:237` |
-| `r_ppHealthFrac` | `1` | `0` | `cgame/cg_drawtools.cpp:3515` |
-| `r_ppHealthFrac` | `1` | `0` | `cgame/cg_view.c:4398` |
-| `r_ppHealthFrac` | `1` | `0` | `cgame/cg_view.c:9057` |
-| `r_ppHealthFrac` | `1` | `0` | `renderergl1/tr_init.c:1490` |
-| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:1115` |
-| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:1335` |
-| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:1404` |
-| `r_ppHeat` | `0` | `0` | `renderergl1/tr_init.c:1497` |
-| `r_ppHeat` | `0` | `0` | `renderergl2/tr_postprocess.c:1263` |
-| `r_ppHeatAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1498` |
-| `r_ppHeatAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1264` |
-| `r_ppHeatHaze` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1496` |
-| `r_ppHeatHaze` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1262` |
-| `r_ppHit` | `0` | `0` | `renderergl2/tr_postprocess.c:1481` |
-| `r_ppHitAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1482` |
-| `r_ppHitBlood` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1480` |
-| `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3512` |
-| `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1489` |
-| `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1334` |
-| `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3521` |
-| `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1492` |
-| `r_ppLowHealthAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1337` |
-| `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3524` |
-| `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:775` |
-| `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1338` |
-| `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3518` |
-| `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1491` |
-| `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1336` |
-| `r_ppMapContrast` | `1` | `0` | `renderergl2/tr_postprocess.c:51` |
-| `r_ppMapExposure` | `1` | `0` | `renderergl2/tr_postprocess.c:50` |
-| `r_ppMapGradeOn` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:1022` |
-| `r_ppMapGradeOn` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9298` |
-| `r_ppMapSaturation` | `1` | `0` | `renderergl2/tr_postprocess.c:52` |
-| `r_ppMapTemp` | `0` | `0` | `renderergl2/tr_postprocess.c:53` |
-| `r_ppMotionBlur` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1162` |
-| `r_ppMotionBlurAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1163` |
-| `r_ppMuzzleHeat` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:816` |
-| `r_ppMuzzleHeat` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1265` |
-| `r_ppMuzzleRadius` | `0.28` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:819` |
-| `r_ppMuzzleRadius` | `0.28` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1268` |
-| `r_ppMuzzleX` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:817` |
-| `r_ppMuzzleX` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1266` |
-| `r_ppMuzzleY` | `0.6` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:818` |
-| `r_ppMuzzleY` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1267` |
-| `r_ppNightContrast` | `1` | `0` | `cgame/cg_view.c:9239` |
-| `r_ppNightContrast` | `1` | `0` | `renderergl2/tr_postprocess.c:44` |
-| `r_ppNightExposure` | `1` | `0` | `cgame/cg_view.c:9238` |
-| `r_ppNightExposure` | `1` | `0` | `renderergl2/tr_postprocess.c:43` |
-| `r_ppNightSaturation` | `1` | `0` | `cgame/cg_view.c:9240` |
-| `r_ppNightSaturation` | `1` | `0` | `renderergl2/tr_postprocess.c:45` |
-| `r_ppNightTemp` | `0` | `0` | `cgame/cg_view.c:9241` |
-| `r_ppNightTemp` | `0` | `0` | `renderergl2/tr_postprocess.c:46` |
-| `r_ppPassthrough` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1468` |
-| `r_ppRainAmount` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:839` |
-| `r_ppRainAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1155` |
-| `r_ppRainDrops` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:837` |
-| `r_ppRainDrops` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1154` |
-| `r_ppRainWet` | `0` | `0` | `cgame/cg_view.c:9422` |
-| `r_ppRainWet` | `0` | `0` | `renderergl1/tr_postprocess_gl1.c:838` |
-| `r_ppRainWet` | `0` | `0` | `renderergl2/tr_postprocess.c:1156` |
-| `r_ppSaturation` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1484` |
-| `r_ppSaturation` | `1.031519` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:235` |
-| `r_ppScopeCA` | `1` | `0` | `renderergl2/tr_hzm_scope.c:33` |
-| `r_ppScopeLive` | `0` | `0` | `cgame/cg_hzmscope.c:112` |
+| `r_nobind` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1642` |
+| `r_nobind` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2136` |
+| `r_noborder` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1730` |
+| `r_noborder` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1551` |
+| `r_nocull` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1624` |
+| `r_nocull` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2117` |
+| `r_nocurves` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1584` |
+| `r_nocurves` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2101` |
+| `r_noportals` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1653` |
+| `r_noportals` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2153` |
+| `r_norefresh` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1595` |
+| `r_norefresh` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2114` |
+| `r_normalMapping` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1592` |
+| `r_novis` | `0` | `0` | `renderergl1/tr_init.c:1636` |
+| `r_novis` | `0` | `0` | `renderergl2/tr_init.c:2130` |
+| `r_offsetfactor` | `-1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1649` |
+| `r_offsetfactor` | `-1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2141` |
+| `r_offsetunits` | `-2` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1650` |
+| `r_offsetunits` | `-2` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2142` |
+| `r_overBrightBits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1420` |
+| `r_overBrightBits` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1547` |
+| `r_parallaxMapOffset` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1627` |
+| `r_parallaxMapping` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1626` |
+| `r_parallaxMapShadows` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1628` |
+| `r_pbr` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1661` |
+| `r_photoTiles` | `0` | `CVAR_ROM` | `client/cl_demophoto.cpp:340` |
+| `r_photoTiles` | `0` | `CVAR_ROM` | `renderergl1/tr_init.c:1464` |
+| `r_photoTiles` | `0` | `CVAR_ROM` | `renderergl2/tr_init.c:2059` |
+| `r_photoTileX` | `0` | `CVAR_ROM` | `client/cl_demophoto.cpp:341` |
+| `r_photoTileX` | `0` | `CVAR_ROM` | `renderergl1/tr_init.c:1465` |
+| `r_photoTileX` | `0` | `CVAR_ROM` | `renderergl2/tr_init.c:2060` |
+| `r_photoTileY` | `0` | `CVAR_ROM` | `client/cl_demophoto.cpp:342` |
+| `r_photoTileY` | `0` | `CVAR_ROM` | `renderergl1/tr_init.c:1466` |
+| `r_photoTileY` | `0` | `CVAR_ROM` | `renderergl2/tr_init.c:2061` |
+| `r_picmip` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1395` |
+| `r_picmip` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1536` |
+| `r_picmip_cap` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1396` |
+| `r_portalOnly` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1587` |
+| `r_portalOnly` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2104` |
+| `r_postProcess` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1484` |
+| `r_postProcess` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1574` |
+| `r_ppBlood` | `0` | `0` | `cgame/cg_view.c:9888` |
+| `r_ppBlood` | `0` | `0` | `renderergl2/tr_postprocess.c:2453` |
+| `r_ppBloodAmt` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2454` |
+| `r_ppBloodFx` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2452` |
+| `r_ppBloodRefract` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2461` |
+| `r_ppBloodRun` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2462` |
+| `r_ppBloodScale` | `0.55` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2463` |
+| `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1486` |
+| `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:2603` |
+| `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1348` |
+| `r_ppBloomIntensity` | `1.3` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1488` |
+| `r_ppBloomIntensity` | `1.3` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1350` |
+| `r_ppBloomKnee` | `0.1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1355` |
+| `r_ppBloomMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:2602` |
+| `r_ppBloomMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1354` |
+| `r_ppBloomThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1487` |
+| `r_ppBloomThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1349` |
+| `r_ppChromaticAberration` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2466` |
+| `r_ppChromaticAberrationAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2467` |
+| `r_ppContrast` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1500` |
+| `r_ppContrast` | `0.951289` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:268` |
+| `r_ppDemoGrade` |  | `CVAR_ROM` | `client/cl_demoedit.cpp:7868` |
+| `r_ppDemoGrade` |  | `CVAR_ROM` | `renderergl2/tr_postprocess.c:54` |
+| `r_ppDizzy` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1641` |
+| `r_ppDizzy` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1970` |
+| `r_ppDizzyAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1642` |
+| `r_ppDizzyAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1971` |
+| `r_ppDizzyChroma` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2470` |
+| `r_ppDizzyMaxPix` | `22` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1973` |
+| `r_ppDizzyRate` | `0.9` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1974` |
+| `r_ppDizzyStart` | `0.8` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1643` |
+| `r_ppDizzyStart` | `0.8` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1972` |
+| `r_ppDoF` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1494` |
+| `r_ppDoF` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1604` |
+| `r_ppDoFFocus` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1495` |
+| `r_ppDoFFocus` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2298` |
+| `r_ppDoFIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1497` |
+| `r_ppDoFIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2300` |
+| `r_ppDoFRange` | `1200` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1496` |
+| `r_ppDoFRange` | `1200` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2299` |
+| `r_ppExposure` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1499` |
+| `r_ppExposure` | `0.889971` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:267` |
+| `r_ppFilmGrain` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2468` |
+| `r_ppFilmGrainAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2469` |
+| `r_ppFilter` | `0` | `0` | `cgame/cg_demoedit.c:495` |
+| `r_ppFilter` | `0` | `0` | `client/cl_demoedit.cpp:10205` |
+| `r_ppFilter` | `0` | `0` | `renderergl1/tr_postprocess_gl1.c:1308` |
+| `r_ppFilter` | `0` | `0` | `renderergl2/tr_postprocess.c:2788` |
+| `r_ppFilterStrength` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:1309` |
+| `r_ppFilterStrength` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2789` |
+| `r_ppFrost` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2464` |
+| `r_ppFrostAmt` | `0` | `0` | `renderergl2/tr_postprocess.c:2465` |
+| `r_ppFXAA` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1502` |
+| `r_ppFXAA` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1680` |
+| `r_ppGrade` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1505` |
+| `r_ppGrade` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:171` |
+| `r_ppGrade` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:271` |
+| `r_ppHealthFrac` | `1` | `0` | `cgame/cg_drawtools.cpp:4229` |
+| `r_ppHealthFrac` | `1` | `0` | `cgame/cg_view.c:6082` |
+| `r_ppHealthFrac` | `1` | `0` | `cgame/cg_view.c:10957` |
+| `r_ppHealthFrac` | `1` | `0` | `renderergl1/tr_init.c:1507` |
+| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:1644` |
+| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:1906` |
+| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:1975` |
+| `r_ppHeat` | `0` | `0` | `renderergl1/tr_init.c:1514` |
+| `r_ppHeat` | `0` | `0` | `renderergl2/tr_postprocess.c:1799` |
+| `r_ppHeatAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1515` |
+| `r_ppHeatAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1800` |
+| `r_ppHeatHaze` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1513` |
+| `r_ppHeatHaze` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1798` |
+| `r_ppHit` | `0` | `0` | `renderergl2/tr_postprocess.c:2052` |
+| `r_ppHitAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2053` |
+| `r_ppHitBlood` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2051` |
+| `r_ppHzCount` | `0` | `CVAR_TEMP` | `renderergl2/tr_postprocess.c:1835` |
+| `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4226` |
+| `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1506` |
+| `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1905` |
+| `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4235` |
+| `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1509` |
+| `r_ppLowHealthAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1908` |
+| `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4238` |
+| `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:963` |
+| `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1909` |
+| `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4232` |
+| `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1508` |
+| `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1907` |
+| `r_ppMapContrast` | `1` | `0` | `renderergl2/tr_postprocess.c:82` |
+| `r_ppMapExposure` | `1` | `0` | `renderergl2/tr_postprocess.c:81` |
+| `r_ppMapGradeOn` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:1104` |
+| `r_ppMapGradeOn` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:11198` |
+| `r_ppMapGradeOn` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:11262` |
+| `r_ppMapSaturation` | `1` | `0` | `renderergl2/tr_postprocess.c:83` |
+| `r_ppMapTemp` | `0` | `0` | `renderergl2/tr_postprocess.c:84` |
+| `r_ppMotionBlur` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1691` |
+| `r_ppMotionBlurAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1692` |
+| `r_ppMuzzleAs` | `0` | `0` | `renderergl1/tr_postprocess_gl1.c:1010` |
+| `r_ppMuzzleAs` | `0` | `0` | `renderergl2/tr_postprocess.c:1807` |
+| `r_ppMuzzleAx` | `0.5` | `0` | `renderergl1/tr_postprocess_gl1.c:1008` |
+| `r_ppMuzzleAx` | `0.5` | `0` | `renderergl2/tr_postprocess.c:1805` |
+| `r_ppMuzzleAy` | `0.5` | `0` | `renderergl1/tr_postprocess_gl1.c:1009` |
+| `r_ppMuzzleAy` | `0.5` | `0` | `renderergl2/tr_postprocess.c:1806` |
+| `r_ppMuzzleHeat` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:1004` |
+| `r_ppMuzzleHeat` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1801` |
+| `r_ppMuzzleRadius` | `0.28` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:1007` |
+| `r_ppMuzzleRadius` | `0.28` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1804` |
+| `r_ppMuzzleX` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:1005` |
+| `r_ppMuzzleX` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1802` |
+| `r_ppMuzzleY` | `0.6` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:1006` |
+| `r_ppMuzzleY` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1803` |
+| `r_ppNightContrast` | `1` | `0` | `cgame/cg_view.c:11139` |
+| `r_ppNightContrast` | `1` | `0` | `renderergl2/tr_postprocess.c:75` |
+| `r_ppNightExposure` | `1` | `0` | `cgame/cg_view.c:11138` |
+| `r_ppNightExposure` | `1` | `0` | `renderergl2/tr_postprocess.c:74` |
+| `r_ppNightSaturation` | `1` | `0` | `cgame/cg_view.c:11140` |
+| `r_ppNightSaturation` | `1` | `0` | `renderergl2/tr_postprocess.c:76` |
+| `r_ppNightTemp` | `0` | `0` | `cgame/cg_view.c:11141` |
+| `r_ppNightTemp` | `0` | `0` | `renderergl2/tr_postprocess.c:77` |
+| `r_ppPassthrough` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1485` |
+| `r_ppRainAmount` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:1035` |
+| `r_ppRainAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1684` |
+| `r_ppRainDrops` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:1033` |
+| `r_ppRainDrops` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1683` |
+| `r_ppRainWet` | `0` | `0` | `cgame/cg_view.c:11397` |
+| `r_ppRainWet` | `0` | `0` | `renderergl1/tr_postprocess_gl1.c:1034` |
+| `r_ppRainWet` | `0` | `0` | `renderergl2/tr_postprocess.c:1685` |
+| `r_ppSaturation` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1501` |
+| `r_ppSaturation` | `1.031519` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:269` |
+| `r_ppScopeBlur` | `0.62` | `0` | `renderergl2/tr_hzm_lens.c:108` |
+| `r_ppScopeCA` | `0.5` | `0` | `renderergl2/tr_backend.c:805` |
+| `r_ppScopeCA` | `0.5` | `0` | `renderergl2/tr_hzm_lens.c:109` |
+| `r_ppScopeCA` | `0.5` | `0` | `renderergl2/tr_hzm_scope.c:33` |
+| `r_ppScopeClearDbg` | `0` | `0` | `renderergl2/tr_backend.c:469` |
+| `r_ppScopeCrash` | `0` | `0` | `renderergl2/tr_backend.c:928` |
+| `r_ppScopeCrash` | `0` | `0` | `renderergl2/tr_hzm_lens.c:84` |
+| `r_ppScopeCrash` | `0` | `0` | `renderergl2/tr_hzm_lens.c:91` |
+| `r_ppScopeCrash` | `0` | `0` | `renderergl2/tr_hzm_lens.c:409` |
+| `r_ppScopeDbg` | `0` | `0` | `renderergl2/tr_backend.c:942` |
+| `r_ppScopeDbg` | `0` | `0` | `renderergl2/tr_hzm_lens.c:405` |
+| `r_ppScopeDbg` | `0` | `0` | `renderergl2/tr_hzm_lens.c:420` |
+| `r_ppScopeDbg` | `0` | `0` | `renderergl2/tr_hzm_lens.c:425` |
+| `r_ppScopeGhostFix` | `1` | `0` | `cgame/cg_hzmscope.c:136` |
+| `r_ppScopeGhostFix` | `1` | `0` | `renderergl2/tr_hzm_lens.c:110` |
+| `r_ppScopeLive` | `0` | `0` | `cgame/cg_hzmscope.c:131` |
 | `r_ppScopeLive` | `0` | `0` | `renderergl2/tr_hzm_scope.c:32` |
 | `r_ppScopeOuter` | `1` | `0` | `renderergl2/tr_hzm_scope.c:34` |
-| `r_ppScopeState` | `0` | `0` | `cgame/cg_hzmscope.c:111` |
+| `r_ppScopeOutside` | `0.9` | `0` | `renderergl2/tr_hzm_lens.c:107` |
+| `r_ppScopePip` | `1` | `0` | `renderergl2/tr_hzm_lens.c:103` |
+| `r_ppScopePipLive` | `0` | `0` | `cgame/cg_hzmscope.c:135` |
+| `r_ppScopePipLive` | `0` | `0` | `renderergl2/tr_hzm_lens.c:104` |
+| `r_ppScopeRet` |  | `0` | `renderergl2/tr_hzm_lens.c:333` |
+| `r_ppScopeShadows` | `0` | `0` | `renderergl2/tr_hzm_lens.c:106` |
+| `r_ppScopeState` | `0` | `0` | `cgame/cg_hzmscope.c:130` |
+| `r_ppScopeState` | `0` | `0` | `renderergl2/tr_hzm_lens.c:102` |
 | `r_ppScopeState` | `0` | `0` | `renderergl2/tr_hzm_scope.c:31` |
-| `r_ppSharpen` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1486` |
-| `r_ppSharpen` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1152` |
-| `r_ppSharpenAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1487` |
-| `r_ppSharpenAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1153` |
-| `r_ppSSAO` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1472` |
-| `r_ppSSAO` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1588` |
-| `r_ppSSAOBias` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1475` |
-| `r_ppSSAOBias` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1591` |
-| `r_ppSSAODepthAware` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1476` |
-| `r_ppSSAODepthAware` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1592` |
-| `r_ppSSAOIntensity` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1474` |
-| `r_ppSSAOIntensity` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1590` |
-| `r_ppSSAORadius` | `16` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1473` |
-| `r_ppSSAORadius` | `16` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1589` |
-| `r_ppSunShaftDecay` | `0.95` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1501` |
-| `r_ppSunShaftIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1500` |
-| `r_ppSunShafts` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1499` |
-| `r_ppSunShaftThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1502` |
-| `r_ppSuppress` | `0` | `0` | `cgame/cg_drawtools.cpp:3597` |
-| `r_ppSuppress` | `0` | `0` | `renderergl1/tr_init.c:1494` |
-| `r_ppSuppress` | `0` | `0` | `renderergl2/tr_postprocess.c:1450` |
-| `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3600` |
-| `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1495` |
-| `r_ppSuppressAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1451` |
-| `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3594` |
-| `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1493` |
-| `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1449` |
-| `r_ppTemp` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:236` |
-| `r_ppTonemap` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1481` |
-| `r_ppTonemap` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:139` |
-| `r_ppUnderwater` | `0` | `0` | `renderergl2/tr_postprocess.c:1845` |
-| `r_ppUnderwaterAir` | `1` | `0` | `cgame/cg_view.c:8032` |
-| `r_ppUnderwaterAir` | `1` | `0` | `renderergl2/tr_postprocess.c:1846` |
-| `r_ppUnderwaterAmt` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1850` |
-| `r_ppUnderwaterBlur` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1868` |
-| `r_ppUnderwaterDebug` | `0` | `0` | `renderergl2/tr_postprocess.c:1874` |
-| `r_ppUnderwaterFx` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1844` |
-| `r_ppUnderwaterParticles` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1869` |
-| `r_ppUnderwaterRipple` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1871` |
-| `r_ppUnderwaterShafts` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1870` |
-| `r_ppUnderwaterSilt` | `0.075 0.155 0.135` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1872` |
-| `r_ppUnderwaterSiltBoost` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1873` |
-| `r_ppUnderwaterVis` | `900` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1867` |
-| `r_precacheimages` | `0` | `0` | `renderergl1/tr_init.c:1691` |
+| `r_ppScopeWide` | `0.5` | `0` | `renderergl2/tr_hzm_lens.c:105` |
+| `r_ppSharpen` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1503` |
+| `r_ppSharpen` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1681` |
+| `r_ppSharpenAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1504` |
+| `r_ppSharpenAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1682` |
+| `r_ppSSAO` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1489` |
+| `r_ppSSAO` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1619` |
+| `r_ppSSAOBias` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1492` |
+| `r_ppSSAOBias` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1622` |
+| `r_ppSSAODepthAware` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1493` |
+| `r_ppSSAODepthAware` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1623` |
+| `r_ppSSAOIntensity` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1491` |
+| `r_ppSSAOIntensity` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1621` |
+| `r_ppSSAORadius` | `16` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1490` |
+| `r_ppSSAORadius` | `16` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1620` |
+| `r_ppSunShaftDecay` | `0.95` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1518` |
+| `r_ppSunShaftIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1517` |
+| `r_ppSunShafts` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1516` |
+| `r_ppSunShaftThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1519` |
+| `r_ppSuppress` | `0` | `0` | `cgame/cg_drawtools.cpp:4311` |
+| `r_ppSuppress` | `0` | `0` | `renderergl1/tr_init.c:1511` |
+| `r_ppSuppress` | `0` | `0` | `renderergl2/tr_postprocess.c:2021` |
+| `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4314` |
+| `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1512` |
+| `r_ppSuppressAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2022` |
+| `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4308` |
+| `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1510` |
+| `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2020` |
+| `r_ppTemp` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:270` |
+| `r_ppTonemap` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1498` |
+| `r_ppTonemap` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:170` |
+| `r_ppUnderwater` | `0` | `0` | `renderergl2/tr_postprocess.c:2419` |
+| `r_ppUnderwaterAir` | `1` | `0` | `cgame/cg_view.c:9837` |
+| `r_ppUnderwaterAir` | `1` | `0` | `renderergl2/tr_postprocess.c:2420` |
+| `r_ppUnderwaterAmt` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2424` |
+| `r_ppUnderwaterBlur` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2442` |
+| `r_ppUnderwaterDebug` | `0` | `0` | `renderergl2/tr_postprocess.c:2448` |
+| `r_ppUnderwaterFx` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2418` |
+| `r_ppUnderwaterParticles` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2443` |
+| `r_ppUnderwaterRipple` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2445` |
+| `r_ppUnderwaterShafts` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2444` |
+| `r_ppUnderwaterSilt` | `0.075 0.155 0.135` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2446` |
+| `r_ppUnderwaterSiltBoost` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2447` |
+| `r_ppUnderwaterVis` | `900` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2441` |
+| `r_ppZoneBloom` | `1` | `0` | `renderergl2/tr_postprocess.c:1359` |
+| `r_ppZoneMix` | `0` | `0` | `renderergl2/tr_postprocess.c:1467` |
+| `r_ppZoneMixBlur` | `2` | `CVAR_CHEAT` | `renderergl2/tr_postprocess.c:1468` |
+| `r_precacheimages` | `0` | `0` | `renderergl1/tr_init.c:1708` |
 | `r_preferOpenGLES` | `-1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `sdl/sdl_glimp.c:1300` |
-| `r_primitives` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1520` |
-| `r_printShaders` | `0` | `0` | `renderergl1/tr_init.c:1565` |
-| `r_printShaders` | `0` | `0` | `renderergl2/tr_init.c:2063` |
-| `r_pshadowDist` | `128` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1641` |
-| `r_ragdollDebug` | `0` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:380` |
-| `r_railCoreWidth` | `6` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2048` |
-| `r_railSegmentLength` | `32` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2049` |
-| `r_railWidth` | `16` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2047` |
-| `r_renderScale` | `1.0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1481` |
-| `r_renderScaleDebug` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:1487` |
+| `r_primitives` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1537` |
+| `r_printShaders` | `0` | `0` | `renderergl1/tr_init.c:1582` |
+| `r_printShaders` | `0` | `0` | `renderergl2/tr_init.c:2098` |
+| `r_pshadowDist` | `128` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1673` |
+| `r_ragdollDebug` | `0` | `CVAR_TEMP` | `cgame/cg_ragdoll.c:383` |
+| `r_railCoreWidth` | `6` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2083` |
+| `r_railSegmentLength` | `32` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2084` |
+| `r_railWidth` | `16` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2082` |
+| `r_renderScale` | `1.0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1501` |
+| `r_renderScaleDebug` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:1507` |
 | `r_resAutoDetected` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_glimp.c:584` |
-| `r_reset_tc_array` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1379` |
-| `r_roundImagesDown` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1393` |
-| `r_roundImagesDown` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1506` |
-| `r_saveFontData` | `0` | `0` | `renderergl2/tr_init.c:2064` |
-| `r_screenshotJpegQuality` | `90` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1742` |
-| `r_screenshotJpegQuality` | `90` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2126` |
+| `r_reset_tc_array` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1393` |
+| `r_roundImagesDown` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1407` |
+| `r_roundImagesDown` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1537` |
+| `r_saveFontData` | `0` | `0` | `renderergl2/tr_init.c:2099` |
+| `r_screenshotJpegQuality` | `90` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1760` |
+| `r_screenshotJpegQuality` | `90` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2161` |
 | `r_sdlDriver` |  | `CVAR_ROM` | `sdl/sdl_glimp.c:1294` |
 | `r_shadowBlendBand` | `0.15` | `0` | `renderergl2/tr_hzm_sunstable.c:109` |
-| `r_shadowBlur` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1766` |
-| `r_shadowCascadeZBias` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1770` |
-| `r_shadowCascadeZFar` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1769` |
-| `r_shadowCascadeZNear` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1768` |
+| `r_shadowBlur` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1798` |
+| `r_shadowCascadeZBias` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1802` |
+| `r_shadowCascadeZFar` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1801` |
+| `r_shadowCascadeZNear` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1800` |
 | `r_shadowCasterPad` | `512` | `0` | `renderergl2/tr_hzm_sunstable.c:110` |
-| `r_shadowCastFoliage` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1820` |
+| `r_shadowCastFoliage` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1852` |
 | `r_shadowConstBias` | `0.25` | `0` | `renderergl2/tr_hzm_sunstable.c:107` |
-| `r_shadowDebug` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1853` |
+| `r_shadowDebug` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1885` |
 | `r_shadowDistance` | `2048` | `0` | `renderergl2/tr_hzm_sunstable.c:103` |
 | `r_shadowFboDummy` | `0` | `0` | `renderergl2/tr_gfxprobe.c:517` |
-| `r_shadowFilter` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1765` |
+| `r_shadowFilter` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1797` |
 | `r_shadowFitOffset` | `0` | `0` | `renderergl2/tr_gfxprobe.c:514` |
 | `r_shadowFitYaw` | `0` | `0` | `renderergl2/tr_gfxprobe.c:513` |
 | `r_shadowHarden` | `1` | `0` | `renderergl2/tr_gfxprobe.c:516` |
-| `r_shadowMapBiasFactor` | `4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2114` |
-| `r_shadowMapBiasUnits` | `4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2115` |
-| `r_shadowMapSize` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1767` |
+| `r_shadowMapBiasFactor` | `4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2149` |
+| `r_shadowMapBiasUnits` | `4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2150` |
+| `r_shadowMapSize` | `1024` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1799` |
 | `r_shadowNormalOffset` | `1.0` | `0` | `renderergl2/tr_hzm_sunstable.c:106` |
 | `r_shadowSlopeBias` | `1.5` | `0` | `renderergl2/tr_hzm_sunstable.c:108` |
 | `r_shadowSoftness` | `1.5` | `0` | `renderergl2/tr_hzm_sunstable.c:105` |
@@ -2906,165 +3486,169 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_shadowWBias` | `0.05` | `0` | `renderergl2/tr_hzm_sunstable.c:114` |
 | `r_shadowWFaces` | `1` | `0` | `renderergl2/tr_hzm_sunstable.c:112` |
 | `r_shadowWPush` | `1.5` | `0` | `renderergl2/tr_hzm_sunstable.c:113` |
-| `r_showcluster` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1620` |
-| `r_showcluster` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2096` |
-| `r_showcull` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1608` |
-| `r_showcull` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2319` |
-| `r_showhbox` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1629` |
-| `r_showImages` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1530` |
-| `r_showImages` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2059` |
-| `r_showlod` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1531` |
-| `r_showlod` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2320` |
-| `r_shownormals` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1628` |
-| `r_shownormals` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2104` |
-| `r_showportal` | `0` | `0` | `renderergl1/tr_init.c:1680` |
-| `r_showportal` | `0` | `0` | `renderergl2/tr_init.c:2322` |
-| `r_showSkeleton` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1740` |
-| `r_showsky` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1627` |
-| `r_showsky` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2103` |
-| `r_showstaticbboxes` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1630` |
-| `r_showstaticbboxes` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2318` |
-| `r_showstaticlod` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1532` |
-| `r_showstaticlod` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2321` |
-| `r_showtris` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1626` |
-| `r_showtris` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2102` |
-| `r_simpleMipMaps` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1531` |
-| `r_singleShader` | `0` | `CVAR_CHEAT \| CVAR_LATCH` | `renderergl1/tr_init.c:1441` |
-| `r_singleShader` | `0` | `CVAR_CHEAT \| CVAR_LATCH` | `renderergl2/tr_init.c:2015` |
+| `r_showcluster` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1637` |
+| `r_showcluster` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2131` |
+| `r_showcull` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1625` |
+| `r_showcull` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2357` |
+| `r_showhbox` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1646` |
+| `r_showImages` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1547` |
+| `r_showImages` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2094` |
+| `r_showlod` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1548` |
+| `r_showlod` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2358` |
+| `r_shownormals` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1645` |
+| `r_shownormals` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2139` |
+| `r_showportal` | `0` | `0` | `renderergl1/tr_init.c:1697` |
+| `r_showportal` | `0` | `0` | `renderergl2/tr_init.c:2360` |
+| `r_showSkeleton` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1758` |
+| `r_showsky` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1644` |
+| `r_showsky` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2138` |
+| `r_showstaticbboxes` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1647` |
+| `r_showstaticbboxes` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2356` |
+| `r_showstaticlod` | `0` | `CVAR_TEMP` | `renderergl1/tr_init.c:1549` |
+| `r_showstaticlod` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2359` |
+| `r_showtris` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1643` |
+| `r_showtris` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2137` |
+| `r_simpleMipMaps` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1562` |
+| `r_singleShader` | `0` | `CVAR_CHEAT \| CVAR_LATCH` | `renderergl1/tr_init.c:1455` |
+| `r_singleShader` | `0` | `CVAR_CHEAT \| CVAR_LATCH` | `renderergl2/tr_init.c:2047` |
 | `r_skeldiag` | `0` | `CVAR_TEMP` | `renderergl2/tr_model.cpp:69` |
 | `r_skeldiag` | `0` | `CVAR_TEMP` | `renderergl2/tr_model.cpp:238` |
-| `r_skeldiag` | `0` | `0` | `renderergl2/tr_shade.c:3234` |
-| `r_skeldiag` | `0` | `0` | `renderergl2/tr_shade.c:3424` |
-| `r_skeltrace` | `0` | `CVAR_TEMP` | `renderergl2/tr_main.c:1820` |
+| `r_skeldiag` | `0` | `0` | `renderergl2/tr_shade.c:3527` |
+| `r_skeldiag` | `0` | `0` | `renderergl2/tr_shade.c:3724` |
+| `r_skeltrace` | `0` | `CVAR_TEMP` | `renderergl2/tr_main.c:1851` |
 | `r_skeltrace` | `0` | `CVAR_TEMP` | `renderergl2/tr_model.cpp:82` |
-| `r_skipBackEnd` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1575` |
-| `r_skipBackEnd` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2075` |
-| `r_skybox_farplane` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1672` |
-| `r_skybox_farplane` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2223` |
-| `r_skyHD` | `-1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2244` |
-| `r_skyHDCompare` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2245` |
-| `r_skyportal` | `0` | `0` | `renderergl1/tr_init.c:1665` |
-| `r_skyportal` | `0` | `0` | `renderergl1/tr_init.c:1674` |
-| `r_skyportal` | `0` | `0` | `renderergl2/tr_init.c:2202` |
-| `r_skyportal_origin` | `0 0 0` | `0` | `renderergl1/tr_init.c:1666` |
-| `r_skyportal_origin` | `0 0 0` | `0` | `renderergl1/tr_init.c:1675` |
-| `r_skyportal_origin` | `0 0 0` | `0` | `renderergl2/tr_init.c:2203` |
-| `r_softParticleDistance` | `24` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1494` |
-| `r_softParticles` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1493` |
-| `r_softParticlesDebug` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:1496` |
-| `r_specularMapping` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1568` |
-| `r_speeds` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1621` |
-| `r_speeds` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2097` |
-| `r_sphereCacheScope` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1849` |
-| `r_ssao` | `0` | `CVAR_LATCH \| CVAR_ARCHIVE` | `renderergl2/tr_init.c:1559` |
-| `r_sse` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1682` |
-| `r_static_shaderdata0` | `0` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1683` |
-| `r_static_shaderdata1` | `0` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1684` |
-| `r_static_shaderdata2` | `0` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1685` |
-| `r_static_shaderdata3` | `0` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1686` |
-| `r_static_shadermultiplier0` | `1` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1687` |
-| `r_static_shadermultiplier1` | `1` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1688` |
-| `r_static_shadermultiplier2` | `1` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1689` |
-| `r_static_shadermultiplier3` | `1` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1690` |
-| `r_staticlod` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1602` |
-| `r_staticlod` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2278` |
-| `r_stencilbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1401` |
-| `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1403` |
-| `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1512` |
-| `r_stereo` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1399` |
-| `r_stereoEnabled` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1719` |
-| `r_stereoEnabled` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1535` |
-| `r_stereoSeparation` | `64` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2026` |
-| `r_stipplelines` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1659` |
-| `r_stipplelines` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2197` |
-| `r_subdivisions` | `4` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1429` |
-| `r_subdivisions` | `4` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1534` |
-| `r_sunlightMode` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1762` |
-| `r_sunShadows` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1764` |
-| `r_swapInterval` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1513` |
-| `r_swapInterval` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2038` |
-| `r_swapInterval` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2041` |
+| `r_skipBackEnd` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1592` |
+| `r_skipBackEnd` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2110` |
+| `r_skybox_farplane` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1689` |
+| `r_skybox_farplane` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2260` |
+| `r_skyHD` | `-1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2282` |
+| `r_skyHDCompare` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:2283` |
+| `r_skyportal` | `0` | `0` | `renderergl1/tr_init.c:1682` |
+| `r_skyportal` | `0` | `0` | `renderergl1/tr_init.c:1691` |
+| `r_skyportal` | `0` | `0` | `renderergl2/tr_init.c:2239` |
+| `r_skyportal_origin` | `0 0 0` | `0` | `renderergl1/tr_init.c:1683` |
+| `r_skyportal_origin` | `0 0 0` | `0` | `renderergl1/tr_init.c:1692` |
+| `r_skyportal_origin` | `0 0 0` | `0` | `renderergl2/tr_init.c:2240` |
+| `r_softParticleDistance` | `24` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1514` |
+| `r_softParticles` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1513` |
+| `r_softParticlesDebug` | `0` | `CVAR_TEMP` | `renderergl2/tr_init.c:1527` |
+| `r_specularMapping` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1599` |
+| `r_speeds` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1638` |
+| `r_speeds` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2132` |
+| `r_sphereCacheScope` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1881` |
+| `r_ssao` | `0` | `CVAR_LATCH \| CVAR_ARCHIVE` | `renderergl2/tr_init.c:1590` |
+| `r_sse` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1699` |
+| `r_static_shaderdata0` | `0` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1700` |
+| `r_static_shaderdata1` | `0` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1701` |
+| `r_static_shaderdata2` | `0` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1702` |
+| `r_static_shaderdata3` | `0` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1703` |
+| `r_static_shadermultiplier0` | `1` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1704` |
+| `r_static_shadermultiplier1` | `1` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1705` |
+| `r_static_shadermultiplier2` | `1` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1706` |
+| `r_static_shadermultiplier3` | `1` | `CVAR_SYSTEMINFO` | `renderergl1/tr_init.c:1707` |
+| `r_staticlod` | `1` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1619` |
+| `r_staticlod` | `1` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2316` |
+| `r_stencilbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1415` |
+| `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1417` |
+| `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1543` |
+| `r_stereo` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1413` |
+| `r_stereoEnabled` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1736` |
+| `r_stereoEnabled` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1566` |
+| `r_stereoSeparation` | `64` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2058` |
+| `r_stipplelines` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1676` |
+| `r_stipplelines` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2234` |
+| `r_subdivisions` | `4` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1443` |
+| `r_subdivisions` | `4` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1565` |
+| `r_sunlightMode` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1794` |
+| `r_sunShadows` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1796` |
+| `r_swapInterval` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1530` |
+| `r_swapInterval` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2073` |
+| `r_swapInterval` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2076` |
 | `r_test_forcelod0` | `0` | `0` | `renderergl2/tr_model.cpp:132` |
 | `r_test_forcepose` | `1` | `0` | `renderergl2/tr_model.cpp:131` |
 | `r_test_maskrfx` | `0` | `0` | `renderergl2/tr_model.cpp:133` |
 | `r_test_noprepass` | `0` | `0` | `renderergl2/tr_model.cpp:129` |
 | `r_test_twosided` | `0` | `0` | `renderergl2/tr_model.cpp:130` |
-| `r_test_twosided` | `0` | `0` | `renderergl2/tr_shade.c:3282` |
-| `r_texturebits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1397` |
-| `r_texturebits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1510` |
-| `r_textureDetails` | `1` | `33` | `renderergl1/tr_init.c:1396` |
-| `r_textureMode` | `GL_LINEAR_MIPMAP_NEAREST` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1512` |
-| `r_textureMode` | `GL_LINEAR_MIPMAP_LINEAR` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2034` |
-| `r_toneMap` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1545` |
-| `r_tonemapMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:138` |
-| `r_uiFrameClear` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:1974` |
-| `r_uifullscreen` | `0` | `0` | `renderergl2/tr_init.c:1533` |
-| `r_upscaleFilter` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1483` |
-| `r_useglfog` | `1` | `64` | `renderergl1/tr_init.c:1677` |
-| `r_uselod` | `1` | `CVAR_TEMP` | `renderergl1/tr_init.c:1533` |
-| `r_uselod` | `1` | `CVAR_TEMP` | `renderergl2/tr_init.c:2283` |
-| `r_vaoCache` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2123` |
-| `r_verbose` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1622` |
-| `r_verbose` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2098` |
-| `r_vertexLight` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1427` |
-| `r_vertexLight` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1532` |
-| `r_vidmode1024` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1409` |
-| `r_vidmodemax` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1410` |
-| `r_vramAdapter` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1157` |
-| `r_vramBarAll` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1167` |
-| `r_vramBarBudget` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1168` |
-| `r_vramBarGame` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1165` |
-| `r_vramBarPending` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1166` |
-| `r_vramBudgetMB` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1161` |
-| `r_vramCardMB` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1160` |
-| `r_vramDebugAdapter` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1174` |
-| `r_vramDebugAdapter` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1198` |
-| `r_vramDebugCardMB` | `0` | `0` | `renderergl2/tr_hzm_vram.c:970` |
-| `r_vramDebugCardMB` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1175` |
-| `r_vramDebugNo` | `0` | `0` | `renderergl2/tr_hzm_vram.c:969` |
-| `r_vramDebugNo` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1173` |
-| `r_vramDebugNo` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1197` |
-| `r_vramGameMB` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1162` |
-| `r_vramHot` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1169` |
-| `r_vramHow` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1158` |
-| `r_vramOtherMB` | `-1` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1164` |
-| `r_vramPendingMB` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1163` |
-| `r_vramShortGame` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1170` |
-| `r_vramShortLimit` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1172` |
-| `r_vramShortOther` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1171` |
-| `r_vramShow` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1156` |
-| `r_vramSource` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1159` |
+| `r_test_twosided` | `0` | `0` | `renderergl2/tr_shade.c:3582` |
+| `r_texturebits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1411` |
+| `r_texturebits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1541` |
+| `r_textureDetails` | `1` | `33` | `renderergl1/tr_init.c:1410` |
+| `r_textureMode` | `GL_LINEAR_MIPMAP_NEAREST` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1529` |
+| `r_textureMode` | `GL_LINEAR_MIPMAP_LINEAR` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2069` |
+| `r_toneMap` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1576` |
+| `r_tonemapMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:169` |
+| `r_uiFrameClear` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:2105` |
+| `r_uifullscreen` | `0` | `0` | `renderergl2/tr_init.c:1564` |
+| `r_upscaleFilter` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1503` |
+| `r_useglfog` | `1` | `64` | `renderergl1/tr_init.c:1694` |
+| `r_uselod` | `1` | `CVAR_TEMP` | `renderergl1/tr_init.c:1550` |
+| `r_uselod` | `1` | `CVAR_TEMP` | `renderergl2/tr_init.c:2321` |
+| `r_vaoCache` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2158` |
+| `r_verbose` | `0` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1639` |
+| `r_verbose` | `0` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2133` |
+| `r_vertexLight` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1441` |
+| `r_vertexLight` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1563` |
+| `r_vidmode1024` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1423` |
+| `r_vidmodemax` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1424` |
+| `r_vramAdapter` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1204` |
+| `r_vramBarAll` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1214` |
+| `r_vramBarBudget` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1215` |
+| `r_vramBarGame` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1212` |
+| `r_vramBarPending` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1213` |
+| `r_vramBudgetMB` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1208` |
+| `r_vramCardMB` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1207` |
+| `r_vramDebugAdapter` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1221` |
+| `r_vramDebugAdapter` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1245` |
+| `r_vramDebugCardMB` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1017` |
+| `r_vramDebugCardMB` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1222` |
+| `r_vramDebugNo` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1016` |
+| `r_vramDebugNo` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1220` |
+| `r_vramDebugNo` | `0` | `0` | `renderergl2/tr_hzm_vram.c:1244` |
+| `r_vramGameMB` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1209` |
+| `r_vramHot` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1216` |
+| `r_vramHow` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1205` |
+| `r_vramOtherMB` | `-1` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1211` |
+| `r_vramPendingMB` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1210` |
+| `r_vramShortGame` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1217` |
+| `r_vramShortLimit` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1219` |
+| `r_vramShortOther` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1218` |
+| `r_vramShow` | `0` | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1203` |
+| `r_vramSource` |  | `CVAR_ROM` | `renderergl2/tr_hzm_vram.c:1206` |
 | `r_vsyncActive` | `0` | `CVAR_ROM` | `renderergl2/tr_gfxprobe.c:519` |
 | `r_vsyncActive` | `0` | `CVAR_ROM` | `sdl/sdl_glimp.c:1005` |
-| `r_weaponfovx` | `0` | `0` | `cgame/cg_modelanim.c:1611` |
-| `r_weaponfovx` | `0` | `0` | `renderergl1/tr_init.c:1450` |
-| `r_weaponfovx` | `0` | `0` | `renderergl2/tr_init.c:2205` |
-| `r_weaponshiftx` | `0` | `0` | `cgame/cg_modelanim.c:1949` |
-| `r_weaponshiftx` | `0` | `0` | `cgame/cg_modelanim.c:1988` |
-| `r_weaponshiftx` | `0` | `0` | `cgame/cg_modelanim.c:2219` |
-| `r_weaponshiftx` | `0` | `0` | `renderergl1/tr_init.c:1460` |
-| `r_weaponshiftx` | `0` | `0` | `renderergl2/tr_init.c:2211` |
-| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:1950` |
-| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:1989` |
-| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:2220` |
-| `r_weaponshifty` | `-0.05` | `0` | `renderergl1/tr_init.c:1459` |
-| `r_weaponshifty` | `-0.05` | `0` | `renderergl2/tr_init.c:2210` |
-| `r_weaponznear` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1451` |
-| `r_weaponznear` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2206` |
+| `r_weaponfovx` | `0` | `0` | `cgame/cg_modelanim.c:1890` |
+| `r_weaponfovx` | `0` | `0` | `cgame/cg_modelanim.c:3297` |
+| `r_weaponfovx` | `0` | `0` | `cgame/cg_modelanim.c:3383` |
+| `r_weaponfovx` | `0` | `0` | `renderergl1/tr_init.c:1467` |
+| `r_weaponfovx` | `0` | `0` | `renderergl2/tr_init.c:2242` |
+| `r_weaponProjAlways` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_main.c:627` |
+| `r_weaponProjAlways` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_main.c:2126` |
+| `r_weaponshiftx` | `0` | `0` | `cgame/cg_modelanim.c:2517` |
+| `r_weaponshiftx` | `0` | `0` | `cgame/cg_modelanim.c:2556` |
+| `r_weaponshiftx` | `0` | `0` | `cgame/cg_modelanim.c:2802` |
+| `r_weaponshiftx` | `0` | `0` | `renderergl1/tr_init.c:1477` |
+| `r_weaponshiftx` | `0` | `0` | `renderergl2/tr_init.c:2248` |
+| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:2518` |
+| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:2557` |
+| `r_weaponshifty` | `0` | `0` | `cgame/cg_modelanim.c:2803` |
+| `r_weaponshifty` | `-0.05` | `0` | `renderergl1/tr_init.c:1476` |
+| `r_weaponshifty` | `-0.05` | `0` | `renderergl2/tr_init.c:2247` |
+| `r_weaponznear` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1468` |
+| `r_weaponznear` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2243` |
 | `r_windowDisplay` | `-1` | `0` | `sdl/sdl_glimp.c:1297` |
-| `r_znear` | `4` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1449` |
-| `r_znear` | `4` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2023` |
-| `r_zproj` | `64` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2025` |
-| `rate` | `90000` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4421` |
-| `rate` | `5000` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_uiserverlist.cpp:668` |
-| `rconAddress` |  | `0` | `client/cl_main.cpp:4224` |
-| `rconPassword` |  | `CVAR_TEMP` | `client/cl_main.cpp:4211` |
-| `rconPassword` |  | `CVAR_TEMP` | `server/sv_init.c:1161` |
-| `roundlimit` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:335` |
+| `r_znear` | `4` | `CVAR_CHEAT` | `renderergl1/tr_init.c:1463` |
+| `r_znear` | `4` | `CVAR_CHEAT` | `renderergl2/tr_init.c:2055` |
+| `r_zproj` | `64` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2057` |
+| `rate` | `90000` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4774` |
+| `rate` | `5000` | `CVAR_ARCHIVE \| CVAR_USERINFO` | `client/cl_uiserverlist.cpp:959` |
+| `rconAddress` |  | `0` | `client/cl_main.cpp:4566` |
+| `rconPassword` |  | `CVAR_TEMP` | `client/cl_main.cpp:4551` |
+| `rconPassword` |  | `CVAR_TEMP` | `server/sv_init.c:1203` |
+| `roundlimit` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:336` |
 | `s_alAvailableDevices` | `devicenames` | `CVAR_ROM \| CVAR_NORESTART` | `client/snd_openal.c:2594` |
-| `s_alAvailableDevices` | `devicenames` | `CVAR_ROM \| CVAR_NORESTART` | `client/snd_openal_new.cpp:671` |
-| `s_alAvailableDevices` |  | `CVAR_ROM` | `client/snd_openal_new.cpp:921` |
-| `s_alAvailableDevices` |  | `CVAR_ROM` | `client/snd_openal_new.cpp:968` |
+| `s_alAvailableDevices` | `devicenames` | `CVAR_ROM \| CVAR_NORESTART` | `client/snd_openal_new.cpp:753` |
+| `s_alAvailableDevices` |  | `CVAR_ROM` | `client/snd_openal_new.cpp:1033` |
+| `s_alAvailableDevices` |  | `CVAR_ROM` | `client/snd_openal_new.cpp:1080` |
 | `s_alAvailableInputDevices` | `inputdevicenames` | `CVAR_ROM \| CVAR_NORESTART` | `client/snd_openal.c:2685` |
 | `s_alCapture` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/snd_openal.c:2635` |
 | `s_alDevice` |  | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/snd_openal.c:2521` |
@@ -3079,50 +3663,51 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `s_alPrecache` | `1` | `CVAR_ARCHIVE` | `client/snd_openal.c:2508` |
 | `s_alRolloff` | `2` | `CVAR_CHEAT` | `client/snd_openal.c:2515` |
 | `s_alSources` | `96` | `CVAR_ARCHIVE` | `client/snd_openal.c:2510` |
-| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:3126` |
-| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:8730` |
-| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:8750` |
-| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:8819` |
-| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:8830` |
+| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:4788` |
+| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:10605` |
+| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:10625` |
+| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:10694` |
+| `s_ambientvolume` | `0.6` | `0` | `cgame/cg_view.c:10705` |
 | `s_ambientvolume` | `0.6` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:107` |
 | `s_backend` |  | `CVAR_ROM` | `client/snd_main.c:483` |
-| `s_cueDuck` | `2` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4293` |
-| `s_cueGain` | `1` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4350` |
-| `s_cueGain2` | `1` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4351` |
-| `s_debugmusic` | `0` | `0` | `fgame/gamecvars.cpp:540` |
+| `s_cueDuck` | `2` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4575` |
+| `s_cueGain` | `1` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4632` |
+| `s_cueGain2` | `1` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4633` |
+| `s_debugmusic` | `0` | `0` | `fgame/gamecvars.cpp:547` |
 | `s_dialogscale` | `1` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:127` |
 | `s_doppler` | `1` | `CVAR_ARCHIVE` | `client/snd_main.c:482` |
 | `s_initsound` | `1` | `0` | `client/snd_dma_new.cpp:131` |
 | `s_initsound` | `1` | `0` | `client/snd_main.c:487` |
-| `s_initsound` | `1` | `0` | `client/snd_openal_new.cpp:1117` |
-| `s_initsound` | `1` | `0` | `client/snd_openal_new.cpp:1343` |
+| `s_initsound` | `1` | `0` | `client/snd_openal_new.cpp:1229` |
+| `s_initsound` | `1` | `0` | `client/snd_openal_new.cpp:1455` |
 | `s_khz` | `44` | `CVAR_ARCHIVE \| CVAR_SOUND_LATCH` | `client/snd_dma_new.cpp:122` |
 | `s_loadas8bit` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/snd_dma_new.cpp:123` |
-| `s_milesdriver` | `auto` | `CVAR_SOUND_LATCH \| CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1076` |
+| `s_milesdriver` | `auto` | `CVAR_SOUND_LATCH \| CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1188` |
 | `s_mixahead` | `0.2` | `CVAR_ARCHIVE` | `client/snd_dma.c:1589` |
+| `s_mixDebug` | `0` | `0` | `client/snd_openal_new.cpp:4170` |
 | `s_mixPreStep` | `0.05` | `CVAR_ARCHIVE` | `client/snd_dma.c:1590` |
 | `s_mixPreStep` | `0.05` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:124` |
-| `s_muffleCurve` | `2.0` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1098` |
-| `s_muffleGain` | `0.10` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1097` |
-| `s_muffleHF` | `0.95` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1096` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:3125` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:8738` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:8754` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:8782` |
-| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:8793` |
+| `s_muffleCurve` | `2.0` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1210` |
+| `s_muffleGain` | `0.10` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1209` |
+| `s_muffleHF` | `0.95` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1208` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:4787` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:10613` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:10629` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:10657` |
+| `s_musicvolume` | `0.9` | `0` | `cgame/cg_view.c:10668` |
 | `s_musicvolume` | `0.9` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:106` |
 | `s_musicvolume` | `0.25` | `CVAR_ARCHIVE` | `client/snd_main.c:480` |
 | `s_muted` | `0` | `CVAR_ROM` | `client/snd_main.c:481` |
 | `s_muteWhenMinimized` | `0` | `CVAR_ARCHIVE` | `client/snd_main.c:484` |
 | `s_muteWhenUnfocused` | `0` | `CVAR_ARCHIVE` | `client/snd_main.c:485` |
-| `s_obstruction_cal_time` | `500` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1104` |
-| `s_occlusion` | `1` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1094` |
-| `s_occlusionStrength` | `1.0` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1095` |
-| `s_openaldevice` |  | `CVAR_SOUND_LATCH` | `client/snd_openal_new.cpp:1077` |
-| `s_openaldriver` | `ALDRIVER_DEFAULT` | `CVAR_LATCH \| CVAR_PROTECTED` | `client/snd_openal_new.cpp:1108` |
-| `s_poolProbe` | `0` | `0` | `client/snd_openal_new.cpp:3440` |
-| `s_reverb` | `1` | `CVAR_SOUND_LATCH \| CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1093` |
-| `s_reverbGain` | `3.0` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1099` |
+| `s_obstruction_cal_time` | `500` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1216` |
+| `s_occlusion` | `1` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1206` |
+| `s_occlusionStrength` | `1.0` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1207` |
+| `s_openaldevice` |  | `CVAR_SOUND_LATCH` | `client/snd_openal_new.cpp:1189` |
+| `s_openaldriver` | `ALDRIVER_DEFAULT` | `CVAR_LATCH \| CVAR_PROTECTED` | `client/snd_openal_new.cpp:1220` |
+| `s_poolProbe` | `0` | `0` | `client/snd_openal_new.cpp:3556` |
+| `s_reverb` | `1` | `CVAR_SOUND_LATCH \| CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1205` |
+| `s_reverbGain` | `3.0` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1211` |
 | `s_sdlBits` | `16` | `CVAR_ARCHIVE` | `sdl/sdl_snd.c:196` |
 | `s_sdlCapture` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `sdl/sdl_snd.c:283` |
 | `s_sdlChannels` | `2` | `CVAR_ARCHIVE` | `sdl/sdl_snd.c:198` |
@@ -3130,35 +3715,35 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `s_sdlMixSamps` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_snd.c:200` |
 | `s_sdlSpeed` | `0` | `CVAR_ARCHIVE` | `sdl/sdl_snd.c:197` |
 | `s_separation` | `0.5` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:121` |
-| `s_sfxCount` | `0` | `0` | `cgame/cg_view.c:8878` |
+| `s_sfxCount` | `0` | `0` | `cgame/cg_view.c:10753` |
 | `s_sfxduck` | `1` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:108` |
-| `s_sfxduckVoxFloor` | `1` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4257` |
+| `s_sfxduckVoxFloor` | `1` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4539` |
 | `s_sfxvolume` | `1` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:128` |
 | `s_show` | `0` | `CVAR_CHEAT` | `client/snd_dma.c:1591` |
 | `s_show` | `0` | `CVAR_CHEAT` | `client/snd_dma_new.cpp:125` |
-| `s_show_cpu` | `0` | `0` | `client/snd_openal_new.cpp:1100` |
-| `s_show_num_active_sounds` | `0` | `0` | `client/snd_openal_new.cpp:1101` |
-| `s_show_sounds` | `0` | `0` | `client/snd_openal_new.cpp:1102` |
-| `s_speaker_type` | `0` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1103` |
+| `s_show_cpu` | `0` | `0` | `client/snd_openal_new.cpp:1212` |
+| `s_show_num_active_sounds` | `0` | `0` | `client/snd_openal_new.cpp:1213` |
+| `s_show_sounds` | `0` | `0` | `client/snd_openal_new.cpp:1214` |
+| `s_speaker_type` | `0` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:1215` |
 | `s_testsound` | `0` | `CVAR_CHEAT` | `client/snd_dma.c:1592` |
 | `s_testsound` | `0` | `CVAR_CHEAT` | `client/snd_dma_new.cpp:126` |
 | `s_useOpenAL` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/snd_main.c:501` |
-| `s_volume` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_servercmds.c:395` |
+| `s_volume` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_servercmds.c:405` |
 | `s_volume` | `0.9` | `CVAR_ARCHIVE` | `client/snd_dma_new.cpp:105` |
 | `s_volume` | `0.8` | `CVAR_ARCHIVE` | `client/snd_main.c:479` |
-| `s_voxDuck` | `0.35` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4185` |
-| `s_voxProbe` | `0` | `0` | `client/snd_openal_new.cpp:2015` |
+| `s_voxDuck` | `0.35` | `CVAR_ARCHIVE` | `client/snd_openal_new.cpp:4467` |
+| `s_voxProbe` | `0` | `0` | `client/snd_openal_new.cpp:2127` |
 | `scoreboard_toggle1` |  | `0` | `fgame/dm_manager.cpp:1007` |
 | `scoreboard_toggle2` |  | `0` | `fgame/dm_manager.cpp:1008` |
-| `sensitivity` | `5` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4234` |
+| `sensitivity` | `5` | `CVAR_ARCHIVE` | `client/cl_main.cpp:4576` |
 | `session` | `-1` | `0` | `fgame/g_session.cpp:110` |
-| `shortversion` | `PRODUCT_VERSION` | `CVAR_ROM \| CVAR_USERINFO \| CVAR_SERVERINFO` | `qcommon/common.c:2009` |
+| `shortversion` | `PRODUCT_VERSION` | `CVAR_ROM \| CVAR_USERINFO \| CVAR_SERVERINFO` | `qcommon/common.c:2133` |
 | `showdrop` | `0` | `CVAR_TEMP` | `qcommon/net_chan.c:75` |
-| `showLoad` | `0` | `0` | `qcommon/common.c:1962` |
+| `showLoad` | `0` | `0` | `qcommon/common.c:2086` |
 | `showpackets` | `0` | `CVAR_TEMP` | `qcommon/net_chan.c:74` |
-| `skill` | `1` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:315` |
-| `snaps` | `40` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4422` |
-| `snaps` |  | `0` | `client/cl_main.cpp:5690` |
+| `skill` | `1` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:316` |
+| `snaps` | `40` | `CVAR_USERINFO \| CVAR_ARCHIVE` | `client/cl_main.cpp:4775` |
+| `snaps` |  | `0` | `client/cl_main.cpp:6050` |
 | `snd_chance` |  | `0` | `fgame/soundman.cpp:437` |
 | `snd_currentmood` |  | `0` | `fgame/soundman.cpp:556` |
 | `snd_fallbackmood` |  | `0` | `fgame/soundman.cpp:560` |
@@ -3194,127 +3779,166 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `snd_width` |  | `0` | `fgame/soundman.cpp:620` |
 | `snd_yaw` |  | `0` | `fgame/soundman.cpp:576` |
 | `snd_yaw` |  | `0` | `fgame/soundman.cpp:669` |
-| `soundoverlay` | `0` | `0` | `client/cl_ui.cpp:5878` |
-| `spam` | `1` | `0` | `qcommon/common.c:1959` |
-| `subAlpha` | `0.5` | `0` | `client/cl_uiview3d.cpp:742` |
-| `sv_allowDownload` | `0` | `CVAR_SERVERINFO` | `server/sv_init.c:1170` |
-| `sv_banFile` | `serverbans.dat` | `CVAR_ARCHIVE` | `server/sv_init.c:1193` |
-| `sv_chatter` | `0` | `0` | `server/sv_init.c:1188` |
-| `sv_cinematic` | `0` | `CVAR_ROM` | `fgame/gamecvars.cpp:404` |
-| `sv_cmdPark` | `1` | `0` | `server/sv_init.c:1166` |
-| `sv_crouchspeedmult` | `0.6` | `0` | `fgame/gamecvars.cpp:412` |
+| `soundoverlay` | `0` | `0` | `client/cl_ui.cpp:6156` |
+| `spam` | `1` | `0` | `qcommon/common.c:2083` |
+| `sq_h` | `0` | `CVAR_USERINFO` | `cgame/cg_coopsquad.c:91` |
+| `sq_n` | `0` | `CVAR_USERINFO` | `cgame/cg_coopsquad.c:86` |
+| `sq_v` |  | `CVAR_USERINFO` | `cgame/cg_coopsquad.c:87` |
+| `sq_x` | `0` | `CVAR_USERINFO` | `cgame/cg_coopsquad.c:88` |
+| `sq_y` | `0` | `CVAR_USERINFO` | `cgame/cg_coopsquad.c:89` |
+| `sq_z` | `0` | `CVAR_USERINFO` | `cgame/cg_coopsquad.c:90` |
+| `subAlpha` | `0.5` | `0` | `cgame/cg_coopfeed.c:1508` |
+| `subAlpha` | `0.5` | `0` | `client/cl_uiview3d.cpp:756` |
+| `sv_allowDemoDownload` | `1` | `CVAR_ARCHIVE` | `server/sv_demo.c:1628` |
+| `sv_allowDownload` | `0` | `CVAR_SERVERINFO` | `server/sv_init.c:1220` |
+| `sv_autoRecord` | `1` | `CVAR_ARCHIVE` | `server/sv_demo.c:1474` |
+| `sv_autoRecordMax` | `30` | `CVAR_ARCHIVE` | `server/sv_demo.c:1475` |
+| `sv_autoRecordMaxMB` | `2048` | `CVAR_ARCHIVE` | `server/sv_demo.c:1476` |
+| `sv_banFile` | `serverbans.dat` | `CVAR_ARCHIVE` | `server/sv_init.c:1243` |
+| `sv_capsuleStep` | `0` | `0` | `fgame/player.cpp:5469` |
+| `sv_capsuleStep` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:806` |
+| `sv_chatter` | `0` | `0` | `server/sv_init.c:1238` |
+| `sv_cinematic` | `0` | `CVAR_ROM` | `fgame/gamecvars.cpp:411` |
+| `sv_cmdPark` | `1` | `0` | `server/sv_init.c:1215` |
+| `sv_cmdParkBytes` | `2400` | `0` | `server/sv_init.c:1216` |
+| `sv_crouchspeedmult` | `0.6` | `0` | `fgame/gamecvars.cpp:419` |
 | `sv_debuggamespy` | `0` | `0` | `gamespy/sv_gamespy.c:344` |
-| `sv_deeptracedebug` | `0` | `0` | `server/sv_init.c:1182` |
-| `sv_dlRate` | `100` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1134` |
-| `sv_dlURL` |  | `CVAR_SERVERINFO \| CVAR_ARCHIVE` | `server/sv_init.c:1171` |
-| `sv_dmspeedmult` | `1.1` | `0` | `fgame/gamecvars.cpp:411` |
-| `sv_drawentities` | `1` | `0` | `server/sv_init.c:1181` |
-| `sv_drawtrace` | `0` | `0` | `fgame/gamecvars.cpp:379` |
-| `sv_floodProtect` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1140` |
-| `sv_fps` | `20` | `CVAR_SAVEGAME` | `fgame/gamecvars.cpp:403` |
-| `sv_fps` | `20` | `CVAR_SAVEGAME \| CVAR_SERVERINFO \| CVAR_NORESTART` | `server/sv_init.c:1163` |
-| `sv_friction` | `4` | `0` | `fgame/gamecvars.cpp:397` |
+| `sv_deeptracedebug` | `0` | `0` | `server/sv_init.c:1232` |
+| `sv_dlRate` | `100` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1176` |
+| `sv_dlURL` |  | `CVAR_SERVERINFO \| CVAR_ARCHIVE` | `server/sv_init.c:1221` |
+| `sv_dmspeedmult` | `1.1` | `0` | `fgame/gamecvars.cpp:418` |
+| `sv_drawentities` | `1` | `0` | `server/sv_init.c:1231` |
+| `sv_drawtrace` | `0` | `0` | `fgame/gamecvars.cpp:386` |
+| `sv_floodProtect` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1182` |
+| `sv_fps` | `20` | `CVAR_SAVEGAME` | `fgame/gamecvars.cpp:410` |
+| `sv_fps` | `20` | `CVAR_SAVEGAME \| CVAR_SERVERINFO \| CVAR_NORESTART` | `server/sv_init.c:1205` |
+| `sv_friction` | `4` | `0` | `fgame/gamecvars.cpp:404` |
 | `sv_gamespy` | `1` | `CVAR_LATCH` | `gamespy/sv_gamespy.c:346` |
-| `sv_gravity` | `512` | `0` | `fgame/gamecvars.cpp:376` |
-| `sv_hostname` | `Nameless OpenMoHAA Battle` | `CVAR_SERVERINFO \| CVAR_ARCHIVE` | `server/sv_init.c:1129` |
-| `sv_hzmClientRate` | `10000000` | `CVAR_ARCHIVE` | `server/sv_client.c:1584` |
-| `sv_invulnerabletime` | `3.0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:431` |
-| `sv_invulnerabletime` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:434` |
-| `sv_keywords` |  | `CVAR_SERVERINFO` | `server/sv_init.c:1122` |
-| `sv_killserver` | `0` | `0` | `server/sv_init.c:1179` |
-| `sv_lagProbe` | `0` | `0` | `server/sv_init.c:1164` |
-| `sv_lanForceRate` | `1` | `CVAR_ARCHIVE` | `server/sv_init.c:1189` |
+| `sv_gravity` | `512` | `0` | `fgame/gamecvars.cpp:383` |
+| `sv_hostname` | `Nameless OpenMoHAA Battle` | `CVAR_SERVERINFO \| CVAR_ARCHIVE` | `server/sv_init.c:1171` |
+| `sv_hzmClientRate` | `10000000` | `CVAR_ARCHIVE` | `server/sv_client.c:1767` |
+| `sv_hzmCoverNodes` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:291` |
+| `sv_hzmDiscAnim` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:295` |
+| `sv_hzmEaTactic` | `2` | `CVAR_ROM` | `fgame/g_main.cpp:294` |
+| `sv_hzmFaceLayer` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:299` |
+| `sv_hzmFlBlast` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:301` |
+| `sv_hzmFlMg` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:300` |
+| `sv_hzmFlNoDfw` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:296` |
+| `sv_hzmFlStop` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:298` |
+| `sv_hzmMgHand` | `1` | `0` | `fgame/g_main.cpp:302` |
+| `sv_hzmMgHand` | `1` | `0` | `fgame/weapturret.cpp:510` |
+| `sv_hzmMgHandLog` | `0` | `0` | `fgame/weapturret.cpp:519` |
+| `sv_hzmPathLeft` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:297` |
+| `sv_hzmPlayerTalk` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:292` |
+| `sv_hzmSndHooks` | `1` | `CVAR_ROM \| CVAR_SERVERINFO` | `fgame/g_main.cpp:303` |
+| `sv_hzmSqGhost` | `1` | `CVAR_ROM` | `fgame/g_main.cpp:293` |
+| `sv_hzmwire` | `va("%i", HZM_WIRE)` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1158` |
+| `sv_invulnerabletime` | `3.0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:438` |
+| `sv_invulnerabletime` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:441` |
+| `sv_keywords` |  | `CVAR_SERVERINFO` | `server/sv_init.c:1164` |
+| `sv_killserver` | `0` | `0` | `server/sv_init.c:1229` |
+| `sv_lagProbe` | `0` | `0` | `server/sv_init.c:1207` |
+| `sv_lanForceRate` | `1` | `CVAR_ARCHIVE` | `server/sv_init.c:1239` |
 | `sv_location` | `1` | `CVAR_ARCHIVE` | `gamespy/sv_gamespy.c:345` |
-| `sv_logContext` | `1` | `0` | `server/sv_init.c:1196` |
-| `sv_mapChecksum` |  | `CVAR_ROM \| CVAR_SERVERINFO` | `server/sv_init.c:1180` |
-| `sv_maplist` |  | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:406` |
-| `sv_maplist` |  | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1141` |
-| `sv_mapVariant` |  | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1127` |
-| `sv_master1` | `MASTER_SERVER_NAME` | `0` | `server/sv_init.c:1172` |
-| `sv_maxbots` | `0` | `CVAR_LATCH` | `fgame/gamecvars.cpp:700` |
-| `sv_maxclients` | `8` | `0` | `client/cl_dedicated.cpp:401` |
-| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:4353` |
-| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:4690` |
-| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:5597` |
-| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:5626` |
-| `sv_maxclients` | `1` | `0` | `fgame/gamecvars.cpp:317` |
-| `sv_maxclients` | `0` | `CVAR_LATCH \| CVAR_SERVERINFO` | `server/sv_ccmds.c:2503` |
-| `sv_maxclients` | `8` | `0` | `server/sv_init.c:452` |
-| `sv_maxclients` | `1` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1130` |
-| `sv_maxPing` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1136` |
-| `sv_maxRate` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1133` |
-| `sv_maxvelocity` | `6000` | `0` | `fgame/gamecvars.cpp:375` |
-| `sv_minPing` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1135` |
-| `sv_minPlayers` | `0` | `0` | `fgame/gamecvars.cpp:703` |
-| `sv_minRate` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1132` |
+| `sv_logContext` | `1` | `0` | `server/sv_init.c:1246` |
+| `sv_mapChecksum` |  | `CVAR_ROM \| CVAR_SERVERINFO` | `server/sv_init.c:1230` |
+| `sv_maplist` |  | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:413` |
+| `sv_maplist` |  | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1183` |
+| `sv_mapVariant` |  | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:1169` |
+| `sv_master1` | `MASTER_SERVER_NAME` | `0` | `server/sv_init.c:1222` |
+| `sv_maxbots` | `0` | `CVAR_LATCH` | `fgame/gamecvars.cpp:708` |
+| `sv_maxclients` | `8` | `0` | `client/cl_dedicated.cpp:405` |
+| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:4600` |
+| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:4937` |
+| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:5872` |
+| `sv_maxclients` | `1` | `0` | `client/cl_ui.cpp:5901` |
+| `sv_maxclients` | `1` | `0` | `fgame/gamecvars.cpp:318` |
+| `sv_maxclients` | `0` | `CVAR_LATCH \| CVAR_SERVERINFO` | `server/sv_ccmds.c:2526` |
+| `sv_maxclients` | `8` | `0` | `server/sv_init.c:463` |
+| `sv_maxclients` | `1` | `CVAR_SERVERINFO \| CVAR_LATCH` | `server/sv_init.c:1172` |
+| `sv_maxPing` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1178` |
+| `sv_maxRate` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1175` |
+| `sv_maxvelocity` | `6000` | `0` | `fgame/gamecvars.cpp:382` |
+| `sv_minPing` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1177` |
+| `sv_minPlayers` | `0` | `0` | `fgame/gamecvars.cpp:711` |
+| `sv_minRate` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `server/sv_init.c:1174` |
 | `sv_mpForceArena` | `0` | `0` | `fgame/level.cpp:1636` |
-| `sv_mpProgKey` | `hzm-mp-prog-v1-default-key` | `0` | `fgame/scriptthread.cpp:178` |
-| `sv_netoptimize` | `0` | `0` | `fgame/gamecvars.cpp:690` |
-| `sv_netoptimize` | `0` | `0` | `server/sv_init.c:1185` |
-| `sv_netoptimize_vistime` | `200` | `0` | `server/sv_init.c:1186` |
-| `sv_netprofile` | `0` | `0` | `server/sv_init.c:1183` |
-| `sv_netprofileoverlay` | `0` | `0` | `server/sv_init.c:1184` |
-| `sv_numbots` | `0` | `0` | `fgame/gamecvars.cpp:702` |
-| `sv_packetdelay` | `0` | `0` | `qcommon/common.c:1981` |
-| `sv_padPackets` | `0` | `0` | `server/sv_init.c:1178` |
-| `sv_pakNames` |  | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1156` |
-| `sv_paks` |  | `0` | `client/cl_parse.cpp:650` |
-| `sv_paks` |  | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1155` |
-| `sv_precache` | `1` | `0` | `fgame/gamecvars.cpp:311` |
-| `sv_privateClients` | `0` | `CVAR_SERVERINFO` | `server/sv_init.c:1128` |
-| `sv_privatePassword` |  | `CVAR_TEMP` | `fgame/gamecvars.cpp:329` |
-| `sv_privatePassword` |  | `CVAR_TEMP` | `server/sv_init.c:1162` |
-| `sv_pure` | `0` | `CVAR_SYSTEMINFO` | `server/sv_init.c:1149` |
-| `sv_reconnectlimit` | `3` | `0` | `server/sv_init.c:1176` |
-| `sv_referencedPakNames` |  | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1158` |
-| `sv_referencedPaks` |  | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1157` |
-| `sv_rollangle` | `2` | `0` | `fgame/gamecvars.cpp:374` |
-| `sv_rollspeed` | `2200` | `0` | `fgame/gamecvars.cpp:373` |
-| `sv_running` | `0` | `0` | `cgame/cg_main.c:246` |
-| `sv_running` | `0` | `CVAR_ROM` | `qcommon/common.c:1982` |
-| `sv_running` | `0` | `0` | `renderergl1/tr_postprocess_gl1.c:726` |
-| `sv_runspeed` | `287` | `0` | `cgame/cg_view.c:9073` |
-| `sv_runspeed` | `287` | `0` | `fgame/gamecvars.cpp:409` |
-| `sv_runspeed` | `287` | `0` | `fgame/player.cpp:15431` |
-| `sv_scriptfiles` | `0` | `0` | `fgame/gamecvars.cpp:699` |
-| `sv_serverid` | `0` | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1145` |
-| `sv_sharedbots` | `0` | `CVAR_LATCH` | `fgame/gamecvars.cpp:701` |
-| `sv_showbboxes` | `0` | `0` | `fgame/gamecvars.cpp:380` |
-| `sv_showcameras` | `0` | `0` | `fgame/gamecvars.cpp:394` |
-| `sv_showentnums` | `0` | `0` | `fgame/gamecvars.cpp:395` |
-| `sv_showloss` | `0` | `0` | `server/sv_init.c:1177` |
-| `sv_showtags` | `0` | `0` | `fgame/gamecvars.cpp:381` |
-| `sv_sprintmult` | `1.20` | `0` | `fgame/gamecvars.cpp:415` |
-| `sv_sprintmult_dm` | `1.20` | `0` | `fgame/gamecvars.cpp:417` |
-| `sv_sprinton` | `1` | `0` | `fgame/gamecvars.cpp:420` |
-| `sv_sprinton` | `0` | `0` | `fgame/gamecvars.cpp:423` |
+| `sv_mpProgKey` | `hzm-mp-prog-v1-default-key` | `0` | `fgame/scriptthread.cpp:179` |
+| `sv_netoptimize` | `0` | `0` | `fgame/gamecvars.cpp:698` |
+| `sv_netoptimize` | `0` | `0` | `server/sv_init.c:1235` |
+| `sv_netoptimize_vistime` | `200` | `0` | `server/sv_init.c:1236` |
+| `sv_netProbe` | `0` | `0` | `server/sv_init.c:1206` |
+| `sv_netprofile` | `0` | `0` | `server/sv_init.c:1233` |
+| `sv_netprofileoverlay` | `0` | `0` | `server/sv_init.c:1234` |
+| `sv_numbots` | `0` | `0` | `fgame/gamecvars.cpp:710` |
+| `sv_packetdelay` | `0` | `0` | `qcommon/common.c:2105` |
+| `sv_padPackets` | `0` | `0` | `server/sv_init.c:1228` |
+| `sv_pakNames` |  | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1198` |
+| `sv_paks` |  | `0` | `client/cl_parse.cpp:672` |
+| `sv_paks` |  | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1197` |
+| `sv_precache` | `1` | `0` | `fgame/gamecvars.cpp:312` |
+| `sv_privateClients` | `0` | `CVAR_SERVERINFO` | `server/sv_init.c:1170` |
+| `sv_privatePassword` |  | `CVAR_TEMP` | `fgame/gamecvars.cpp:330` |
+| `sv_privatePassword` |  | `CVAR_TEMP` | `server/sv_init.c:1204` |
+| `sv_pure` | `0` | `CVAR_SYSTEMINFO` | `server/sv_init.c:1191` |
+| `sv_reconnectlimit` | `3` | `0` | `server/sv_init.c:1226` |
+| `sv_referencedPakNames` |  | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1200` |
+| `sv_referencedPaks` |  | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1199` |
+| `sv_replay` | `120` | `CVAR_ARCHIVE` | `server/sv_demo.c:1477` |
+| `sv_rollangle` | `2` | `0` | `fgame/gamecvars.cpp:381` |
+| `sv_rollspeed` | `2200` | `0` | `fgame/gamecvars.cpp:380` |
+| `sv_running` | `0` | `0` | `cgame/cg_coopsync.c:113` |
+| `sv_running` | `0` | `0` | `cgame/cg_main.c:248` |
+| `sv_running` | `0` | `CVAR_ROM` | `qcommon/common.c:2106` |
+| `sv_running` | `0` | `0` | `renderergl1/tr_postprocess_gl1.c:907` |
+| `sv_runspeed` | `287` | `0` | `cgame/cg_view.c:10973` |
+| `sv_runspeed` | `287` | `0` | `fgame/gamecvars.cpp:416` |
+| `sv_runspeed` | `287` | `0` | `fgame/player.cpp:15906` |
+| `sv_scriptfiles` | `0` | `0` | `fgame/gamecvars.cpp:707` |
+| `sv_serverid` | `0` | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1187` |
+| `sv_sharedbots` | `0` | `CVAR_LATCH` | `fgame/gamecvars.cpp:709` |
+| `sv_showbboxes` | `0` | `0` | `fgame/gamecvars.cpp:387` |
+| `sv_showcameras` | `0` | `0` | `fgame/gamecvars.cpp:401` |
+| `sv_showentnums` | `0` | `0` | `fgame/gamecvars.cpp:402` |
+| `sv_showloss` | `0` | `0` | `server/sv_init.c:1227` |
+| `sv_showtags` | `0` | `0` | `fgame/gamecvars.cpp:388` |
+| `sv_sprintmult` | `1.20` | `0` | `fgame/gamecvars.cpp:422` |
+| `sv_sprintmult_dm` | `1.20` | `0` | `fgame/gamecvars.cpp:424` |
+| `sv_sprinton` | `1` | `0` | `fgame/gamecvars.cpp:427` |
+| `sv_sprinton` | `0` | `0` | `fgame/gamecvars.cpp:430` |
 | `sv_sprinton` | `1` | `0` | `gamespy/sv_gamespy.c:187` |
-| `sv_sprinttime` | `5.0` | `0` | `fgame/gamecvars.cpp:414` |
-| `sv_sprinttime_dm` | `5.0` | `0` | `fgame/gamecvars.cpp:416` |
-| `sv_stopspeed` | `100` | `0` | `fgame/gamecvars.cpp:398` |
-| `sv_strictAuth` | `1` | `CVAR_ARCHIVE` | `server/sv_init.c:1191` |
-| `sv_team_spawn_interval` | `15` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:432` |
-| `sv_team_spawn_interval` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:435` |
-| `sv_testloc_num` | `0` | `0` | `fgame/gamecvars.cpp:383` |
-| `sv_testloc_offset2_x` | `0` | `0` | `fgame/gamecvars.cpp:390` |
-| `sv_testloc_offset2_y` | `0` | `0` | `fgame/gamecvars.cpp:391` |
-| `sv_testloc_offset2_z` | `0` | `0` | `fgame/gamecvars.cpp:392` |
-| `sv_testloc_offset_x` | `0` | `0` | `fgame/gamecvars.cpp:386` |
-| `sv_testloc_offset_y` | `0` | `0` | `fgame/gamecvars.cpp:387` |
-| `sv_testloc_offset_z` | `0` | `0` | `fgame/gamecvars.cpp:388` |
-| `sv_testloc_radius` | `1` | `0` | `fgame/gamecvars.cpp:385` |
-| `sv_testloc_radius2` | `1` | `0` | `fgame/gamecvars.cpp:389` |
-| `sv_testloc_secondary` | `0` | `0` | `fgame/gamecvars.cpp:384` |
-| `sv_timeout` | `120` | `CVAR_TEMP` | `server/sv_init.c:1165` |
-| `sv_traceinfo` | `0` | `0` | `fgame/gamecvars.cpp:378` |
-| `sv_voip` | `1` | `CVAR_LATCH` | `server/sv_init.c:1151` |
-| `sv_voipProtocol` | `sv_voip->integer ? "opus" : ""` | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1153` |
-| `sv_walkspeedmult` | `0.6` | `0` | `fgame/gamecvars.cpp:410` |
-| `sv_waterfriction` | `1` | `0` | `fgame/gamecvars.cpp:399` |
-| `sv_waterspeed` | `400` | `0` | `fgame/gamecvars.cpp:400` |
-| `sv_zombietime` | `2` | `CVAR_TEMP` | `server/sv_init.c:1167` |
-| `sys_cpuid` | `0` | `0` | `renderergl1/tr_init.c:1681` |
-| `sys_cpustring` |  | `0` | `renderergl1/tr_init.c:1194` |
+| `sv_sprinttime` | `5.0` | `0` | `fgame/gamecvars.cpp:421` |
+| `sv_sprinttime_dm` | `5.0` | `0` | `fgame/gamecvars.cpp:423` |
+| `sv_stepSize` | `0` | `0` | `fgame/player.cpp:5467` |
+| `sv_stepSize` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:802` |
+| `sv_stopspeed` | `100` | `0` | `fgame/gamecvars.cpp:405` |
+| `sv_strictAuth` | `1` | `CVAR_ARCHIVE` | `server/sv_init.c:1241` |
+| `sv_team_spawn_interval` | `15` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:439` |
+| `sv_team_spawn_interval` | `0` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/gamecvars.cpp:442` |
+| `sv_testloc_num` | `0` | `0` | `fgame/gamecvars.cpp:390` |
+| `sv_testloc_offset2_x` | `0` | `0` | `fgame/gamecvars.cpp:397` |
+| `sv_testloc_offset2_y` | `0` | `0` | `fgame/gamecvars.cpp:398` |
+| `sv_testloc_offset2_z` | `0` | `0` | `fgame/gamecvars.cpp:399` |
+| `sv_testloc_offset_x` | `0` | `0` | `fgame/gamecvars.cpp:393` |
+| `sv_testloc_offset_y` | `0` | `0` | `fgame/gamecvars.cpp:394` |
+| `sv_testloc_offset_z` | `0` | `0` | `fgame/gamecvars.cpp:395` |
+| `sv_testloc_radius` | `1` | `0` | `fgame/gamecvars.cpp:392` |
+| `sv_testloc_radius2` | `1` | `0` | `fgame/gamecvars.cpp:396` |
+| `sv_testloc_secondary` | `0` | `0` | `fgame/gamecvars.cpp:391` |
+| `sv_timeout` | `120` | `CVAR_TEMP` | `server/sv_init.c:1214` |
+| `sv_tpsLog` | `com_dedicated->integer ? "1" : "0"` | `0` | `server/sv_init.c:1210` |
+| `sv_tpsLogInterval` | `60` | `0` | `server/sv_init.c:1212` |
+| `sv_tpsTestSleep` | `0` | `CVAR_TEMP` | `server/sv_init.c:1211` |
+| `sv_traceinfo` | `0` | `0` | `fgame/gamecvars.cpp:385` |
+| `sv_voip` | `1` | `CVAR_LATCH` | `server/sv_init.c:1193` |
+| `sv_voipProtocol` | `sv_voip->integer ? "opus" : ""` | `CVAR_SYSTEMINFO \| CVAR_ROM` | `server/sv_init.c:1195` |
+| `sv_walkspeedmult` | `0.6` | `0` | `fgame/gamecvars.cpp:417` |
+| `sv_waterfriction` | `1` | `0` | `fgame/gamecvars.cpp:406` |
+| `sv_waterspeed` | `400` | `0` | `fgame/gamecvars.cpp:407` |
+| `sv_wideCoords` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `server/sv_init.c:797` |
+| `sv_zombietime` | `2` | `CVAR_TEMP` | `server/sv_init.c:1217` |
+| `sys_cpuid` | `0` | `0` | `renderergl1/tr_init.c:1698` |
+| `sys_cpustring` |  | `0` | `renderergl1/tr_init.c:1208` |
 | `sys_curllib` | `DEFAULT_CURL_LIB` | `0` | `sys/sys_curl.c:71` |
 | `ter_cautiousframes` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_terrain.c:1640` |
 | `ter_cautiousframes` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_terrain.c:1808` |
@@ -3324,24 +3948,24 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `ter_cull` | `1` | `0` | `renderergl2/tr_terrain.c:1802` |
 | `ter_error` | `4` | `CVAR_ARCHIVE` | `renderergl1/tr_terrain.c:1637` |
 | `ter_error` | `4` | `CVAR_ARCHIVE` | `renderergl2/tr_terrain.c:1805` |
-| `ter_fastMarks` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1693` |
+| `ter_fastMarks` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1710` |
 | `ter_lock` | `0` | `CVAR_CHEAT` | `renderergl1/tr_terrain.c:1635` |
 | `ter_lock` | `0` | `CVAR_CHEAT` | `renderergl2/tr_terrain.c:1803` |
 | `ter_maxlod` | `6` | `CVAR_ARCHIVE \| CVAR_TERRAIN_LATCH` | `renderergl1/tr_terrain.c:1631` |
 | `ter_maxlod` | `6` | `CVAR_ARCHIVE \| CVAR_TERRAIN_LATCH` | `renderergl2/tr_terrain.c:1799` |
 | `ter_maxtris` | `24576` | `CVAR_TERRAIN_LATCH` | `renderergl1/tr_terrain.c:1642` |
 | `ter_maxtris` | `24576` | `CVAR_TERRAIN_LATCH` | `renderergl2/tr_terrain.c:1810` |
-| `ter_minMarkRadius` | `8` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1692` |
+| `ter_minMarkRadius` | `8` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1709` |
 | `thereisnomonkey` | `0` | `CVAR_TEMP` | `fgame/entity.cpp:5490` |
 | `tiki_posecheck` | `0` | `CVAR_TEMP` | `tiki/tiki_tag.cpp:204` |
-| `timedemo` | `0` | `0` | `client/cl_main.cpp:4217` |
-| `timedemo` | `0` | `CVAR_CHEAT` | `qcommon/common.c:1978` |
+| `timedemo` | `0` | `0` | `client/cl_main.cpp:4557` |
+| `timedemo` | `0` | `CVAR_CHEAT` | `qcommon/common.c:2102` |
 | `timegraph` | `0` | `CVAR_CHEAT` | `client/cl_scrn.cpp:416` |
 | `timelimit` | `0` | `CVAR_SERVERINFO` | `fgame/dm_manager.cpp:1130` |
 | `timelimit` | `0` | `0` | `fgame/dm_manager.cpp:1207` |
-| `timelimit` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:334` |
-| `timelimit` | `0` | `CVAR_SERVERINFO` | `server/sv_init.c:1119` |
-| `timescale` | `1` | `CVAR_CHEAT \| CVAR_SYSTEMINFO` | `qcommon/common.c:1970` |
+| `timelimit` | `0` | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:335` |
+| `timelimit` | `0` | `CVAR_SERVERINFO` | `server/sv_init.c:1161` |
+| `timescale` | `1` | `CVAR_CHEAT \| CVAR_SYSTEMINFO` | `qcommon/common.c:2094` |
 | `tow_allied_obj1` |  | `0` | `fgame/dm_manager.cpp:983` |
 | `tow_allied_obj2` |  | `0` | `fgame/dm_manager.cpp:984` |
 | `tow_allied_obj3` |  | `0` | `fgame/dm_manager.cpp:985` |
@@ -3352,51 +3976,54 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `tow_axis_obj3` |  | `0` | `fgame/dm_manager.cpp:990` |
 | `tow_axis_obj4` |  | `0` | `fgame/dm_manager.cpp:991` |
 | `tow_axis_obj5` |  | `0` | `fgame/dm_manager.cpp:992` |
-| `tunak` | `0` | `0` | `client/cl_uistd.cpp:1819` |
-| `u_shoulderaim` | `0` | `CVAR_USERINFO` | `cgame/cg_view.c:6104` |
-| `u_view3p` | `0` | `CVAR_USERINFO` | `cgame/cg_view.c:8495` |
-| `ui_Accuracy` | `0` | `0` | `client/cl_ui.cpp:5932` |
-| `ui_compass` | `1` | `0` | `client/cl_ui.cpp:5909` |
-| `ui_compass_scale` | `0.75` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_ui.cpp:4216` |
-| `ui_compass_scale` | `0.55` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_ui.cpp:4219` |
-| `ui_console` | `0` | `1` | `client/cl_ui.cpp:5873` |
-| `ui_consoleposition` |  | `1` | `client/cl_ui.cpp:5872` |
-| `ui_crosshair` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:210` |
-| `ui_crosshair` | `0` | `1` | `client/cl_ui.cpp:5874` |
-| `ui_debugload` | `0` | `0` | `client/cl_ui.cpp:5879` |
+| `tunak` | `0` | `0` | `client/cl_uistd.cpp:1975` |
+| `u_shoulderaim` | `0` | `CVAR_USERINFO` | `cgame/cg_view.c:7819` |
+| `u_view3p` | `0` | `CVAR_USERINFO` | `cgame/cg_view.c:10348` |
+| `ui_Accuracy` | `0` | `0` | `client/cl_ui.cpp:6212` |
+| `ui_compass` | `1` | `0` | `client/cl_ui.cpp:6189` |
+| `ui_compass_scale` | `0.75` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_ui.cpp:4444` |
+| `ui_compass_scale` | `0.55` | `CVAR_ARCHIVE \| CVAR_LATCH` | `client/cl_ui.cpp:4447` |
+| `ui_console` | `0` | `1` | `client/cl_ui.cpp:6151` |
+| `ui_consoleposition` |  | `1` | `client/cl_ui.cpp:6150` |
+| `ui_crosshair` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:212` |
+| `ui_crosshair` | `0` | `1` | `client/cl_ui.cpp:6152` |
+| `ui_debugload` | `0` | `0` | `client/cl_ui.cpp:6157` |
 | `ui_dedicated` | `0` | `0` | `gamespy/sv_gamespy.c:186` |
-| `ui_drawcoords` | `0` | `0` | `client/cl_ui.cpp:5917` |
-| `ui_failed` | `0` | `0` | `client/cl_ui.cpp:5940` |
-| `ui_gmbox` | `1` | `1` | `client/cl_ui.cpp:5871` |
-| `ui_gmboxspam` | `1` | `0` | `client/cl_ui.cpp:5937` |
-| `ui_gotmedal` | `0` | `0` | `client/cl_ui.cpp:5938` |
-| `ui_GroinShots` | `0` | `0` | `client/cl_ui.cpp:5921` |
-| `ui_GunneryEvaluation` | `0` | `0` | `client/cl_ui.cpp:5920` |
-| `ui_HeadShots` | `0` | `0` | `client/cl_ui.cpp:5927` |
-| `ui_health_end` | `0` | `0` | `client/cl_ui.cpp:5919` |
-| `ui_health_start` | `0` | `0` | `client/cl_ui.cpp:5918` |
-| `ui_hudAlpha` | `1` | `0` | `cgame/cg_coopfeed.c:1031` |
-| `ui_hudAlpha` | `1` | `0` | `client/cl_ui.cpp:1914` |
-| `ui_hudHealthAlpha` | `1` | `0` | `client/cl_ui.cpp:1928` |
-| `ui_inventoryfile` | `global/inventory.txt` | `0` | `client/cl_ui.cpp:5916` |
-| `ui_itemsbar` | `0` | `1` | `client/cl_ui.cpp:5877` |
-| `ui_LeftArmShots` | `0` | `0` | `client/cl_ui.cpp:5923` |
-| `ui_LeftLegShots` | `0` | `0` | `client/cl_ui.cpp:5925` |
-| `ui_legalscreen_fadein` | `1` | `0` | `client/cl_ui.cpp:5948` |
-| `ui_legalscreen_fadeout` | `1` | `0` | `client/cl_ui.cpp:5949` |
-| `ui_legalscreen_stay` | `3` | `0` | `client/cl_ui.cpp:5950` |
-| `ui_loadArt` | `-1` | `0` | `client/cl_ui.cpp:5904` |
-| `ui_loadArtOn` | `0` | `0` | `client/cl_ui.cpp:5905` |
-| `ui_loadArtShader` |  | `0` | `client/cl_ui.cpp:5906` |
-| `ui_loadClassic` | `0` | `0` | `client/cl_ui.cpp:5901` |
-| `ui_loadhint` |  | `0` | `client/cl_ui.cpp:5895` |
-| `ui_loadHintNav` | `-1` | `0` | `client/cl_ui.cpp:5899` |
-| `ui_loadHintNavOn` | `0` | `0` | `client/cl_ui.cpp:5900` |
-| `ui_loadHints` | `-1` | `0` | `client/cl_ui.cpp:5891` |
-| `ui_loadHintSecs` | `7` | `0` | `client/cl_ui.cpp:5892` |
-| `ui_loadHintsOn` | `1` | `0` | `client/cl_ui.cpp:5896` |
-| `ui_loadIconScale` | `1` | `0` | `client/cl_ui.cpp:5907` |
-| `ui_loadRedrawMs` | `100` | `0` | `client/cl_ui.cpp:5894` |
+| `ui_drawcoords` | `0` | `0` | `client/cl_ui.cpp:6197` |
+| `ui_failed` | `0` | `0` | `client/cl_ui.cpp:6220` |
+| `ui_frGrid` | `1` | `CVAR_ARCHIVE` | `client/cl_uifilmroom.cpp:569` |
+| `ui_gmbox` | `1` | `1` | `client/cl_ui.cpp:6149` |
+| `ui_gmboxspam` | `1` | `0` | `client/cl_ui.cpp:6217` |
+| `ui_gotmedal` | `0` | `0` | `client/cl_ui.cpp:6218` |
+| `ui_GroinShots` | `0` | `0` | `client/cl_ui.cpp:6201` |
+| `ui_GunneryEvaluation` | `0` | `0` | `client/cl_ui.cpp:6200` |
+| `ui_HeadShots` | `0` | `0` | `client/cl_ui.cpp:6207` |
+| `ui_health_end` | `0` | `0` | `client/cl_ui.cpp:6199` |
+| `ui_health_start` | `0` | `0` | `client/cl_ui.cpp:6198` |
+| `ui_hudAlpha` | `1` | `0` | `cgame/cg_coopfeed.c:1278` |
+| `ui_hudAlpha` | `1` | `0` | `cgame/cg_drawtools.cpp:3349` |
+| `ui_hudAlpha` | `1` | `0` | `client/cl_ui.cpp:1942` |
+| `ui_hudHealthAlpha` | `1` | `0` | `client/cl_ui.cpp:1956` |
+| `ui_inventoryfile` | `global/inventory.txt` | `0` | `client/cl_ui.cpp:6196` |
+| `ui_itemsbar` | `0` | `1` | `client/cl_ui.cpp:6155` |
+| `ui_LeftArmShots` | `0` | `0` | `client/cl_ui.cpp:6203` |
+| `ui_LeftLegShots` | `0` | `0` | `client/cl_ui.cpp:6205` |
+| `ui_legalscreen_fadein` | `1` | `0` | `client/cl_ui.cpp:6228` |
+| `ui_legalscreen_fadeout` | `1` | `0` | `client/cl_ui.cpp:6229` |
+| `ui_legalscreen_stay` | `3` | `0` | `client/cl_ui.cpp:6230` |
+| `ui_loadArt` | `-1` | `0` | `client/cl_ui.cpp:6182` |
+| `ui_loadArtOn` | `0` | `0` | `client/cl_ui.cpp:6183` |
+| `ui_loadArtShader` |  | `0` | `client/cl_ui.cpp:6184` |
+| `ui_loadCineOn` | `0` | `0` | `client/cl_loadcine.cpp:411` |
+| `ui_loadClassic` | `0` | `0` | `client/cl_ui.cpp:6179` |
+| `ui_loadhint` |  | `0` | `client/cl_ui.cpp:6173` |
+| `ui_loadHintNav` | `-1` | `0` | `client/cl_ui.cpp:6177` |
+| `ui_loadHintNavOn` | `0` | `0` | `client/cl_ui.cpp:6178` |
+| `ui_loadHints` | `-1` | `0` | `client/cl_ui.cpp:6169` |
+| `ui_loadHintSecs` | `7` | `0` | `client/cl_ui.cpp:6170` |
+| `ui_loadHintsOn` | `1` | `0` | `client/cl_ui.cpp:6174` |
+| `ui_loadIconScale` | `1` | `0` | `client/cl_ui.cpp:6187` |
+| `ui_loadRedrawMs` | `100` | `0` | `client/cl_ui.cpp:6172` |
 | `ui_maplist_ffa` |  | `0` | `client/cl_uimaprotationsetup.cpp:76` |
 | `ui_maplist_ffa` |  | `0` | `fgame/level.cpp:2175` |
 | `ui_maplist_lib` |  | `0` | `client/cl_uimaprotationsetup.cpp:70` |
@@ -3409,69 +4036,88 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `ui_maplist_team` |  | `0` | `fgame/level.cpp:2179` |
 | `ui_maplist_tow` |  | `0` | `client/cl_uimaprotationsetup.cpp:68` |
 | `ui_maplist_tow` |  | `0` | `fgame/level.cpp:2191` |
-| `ui_minicon` | `0` | `1` | `client/cl_ui.cpp:5870` |
-| `ui_newvidmode` | `va("%d", r_mode)` | `CVAR_RESETSTRING` | `client/cl_ui.cpp:1572` |
-| `ui_newvidmode` | `-1` | `0` | `client/cl_ui.cpp:5915` |
-| `ui_NumComplete` | `0` | `0` | `client/cl_ui.cpp:5934` |
-| `ui_NumEnemysKilled` | `0` | `0` | `client/cl_ui.cpp:5928` |
-| `ui_NumHits` | `0` | `0` | `client/cl_ui.cpp:5935` |
-| `ui_NumHitsTaken` | `0` | `0` | `client/cl_ui.cpp:5930` |
-| `ui_NumObjectives` | `0` | `0` | `client/cl_ui.cpp:5933` |
-| `ui_NumObjectsDestroyed` | `0` | `0` | `client/cl_ui.cpp:5929` |
-| `ui_NumShotsFired` | `0` | `0` | `client/cl_ui.cpp:5936` |
+| `ui_minicon` | `0` | `1` | `client/cl_ui.cpp:6148` |
+| `ui_newvidmode` | `va("%d", r_mode)` | `CVAR_RESETSTRING` | `client/cl_ui.cpp:1600` |
+| `ui_newvidmode` | `-1` | `0` | `client/cl_ui.cpp:6195` |
+| `ui_NumComplete` | `0` | `0` | `client/cl_ui.cpp:6214` |
+| `ui_NumEnemysKilled` | `0` | `0` | `client/cl_ui.cpp:6208` |
+| `ui_NumHits` | `0` | `0` | `client/cl_ui.cpp:6215` |
+| `ui_NumHitsTaken` | `0` | `0` | `client/cl_ui.cpp:6210` |
+| `ui_NumObjectives` | `0` | `0` | `client/cl_ui.cpp:6213` |
+| `ui_NumObjectsDestroyed` | `0` | `0` | `client/cl_ui.cpp:6209` |
+| `ui_NumShotsFired` | `0` | `0` | `client/cl_ui.cpp:6216` |
+| `ui_opsGoMode` |  | `0` | `cgame/cg_coopfeed.c:1511` |
+| `ui_opsGoMode` |  | `0` | `cgame/cg_drawtools.cpp:1533` |
+| `ui_opsGoMode` |  | `0` | `fgame/dm_manager.cpp:1488` |
+| `ui_opsGoMode` |  | `0` | `fgame/g_client.cpp:1075` |
+| `ui_opsGoMode` |  | `0` | `fgame/player.cpp:12256` |
+| `ui_opsLive` | `0` | `0` | `cgame/cg_consolecmds.c:1810` |
+| `ui_opsLive` | `0` | `0` | `cgame/cg_coopfeed.c:1510` |
+| `ui_opsLive` | `0` | `0` | `cgame/cg_drawtools.cpp:1532` |
+| `ui_opsLive` | `0` | `0` | `fgame/dm_manager.cpp:1488` |
+| `ui_opsLive` | `0` | `0` | `fgame/g_client.cpp:1074` |
+| `ui_opsLive` | `0` | `0` | `fgame/g_utils.cpp:2406` |
+| `ui_opsLive` | `0` | `0` | `fgame/player.cpp:4015` |
+| `ui_opsLive` | `0` | `0` | `fgame/player.cpp:4035` |
+| `ui_opsLive` | `0` | `0` | `fgame/player.cpp:12255` |
+| `ui_opsSpent` |  | `CVAR_ARCHIVE` | `client/cl_hzm_ops.cpp:256` |
+| `ui_opsSpent` |  | `CVAR_ARCHIVE` | `client/cl_hzm_ops.cpp:589` |
 | `ui_pickedsound` |  | `0` | `fgame/soundman.cpp:441` |
 | `ui_pickedsound` |  | `0` | `fgame/soundman.cpp:488` |
-| `ui_PreferredWeapon` | `none` | `0` | `client/cl_ui.cpp:5931` |
-| `ui_returnmenu` | `0` | `0` | `client/cl_ui.cpp:5941` |
-| `ui_RightArmShots` | `0` | `0` | `client/cl_ui.cpp:5922` |
-| `ui_RightLegShots` | `0` | `0` | `client/cl_ui.cpp:5924` |
-| `ui_signshader` |  | `0` | `client/cl_ui.cpp:5908` |
-| `ui_skip_eamovie` | `1` | `0` | `client/cl_ui.cpp:5942` |
-| `ui_skip_legalscreen` | `1` | `0` | `client/cl_ui.cpp:5944` |
-| `ui_skip_titlescreen` | `1` | `0` | `client/cl_ui.cpp:5943` |
-| `ui_startmap` |  | `1` | `client/cl_ui.cpp:5954` |
-| `ui_success` | `0` | `0` | `client/cl_ui.cpp:5939` |
-| `ui_timemessage` |  | `0` | `cgame/cg_main.c:243` |
-| `ui_titlescreen_fadein` | `1` | `0` | `client/cl_ui.cpp:5945` |
-| `ui_titlescreen_fadeout` | `1` | `0` | `client/cl_ui.cpp:5946` |
-| `ui_titlescreen_stay` | `3` | `0` | `client/cl_ui.cpp:5947` |
-| `ui_TorsoShots` | `0` | `0` | `client/cl_ui.cpp:5926` |
+| `ui_PreferredWeapon` | `none` | `0` | `client/cl_ui.cpp:6211` |
+| `ui_returnmenu` | `0` | `0` | `client/cl_ui.cpp:6221` |
+| `ui_RightArmShots` | `0` | `0` | `client/cl_ui.cpp:6202` |
+| `ui_RightLegShots` | `0` | `0` | `client/cl_ui.cpp:6204` |
+| `ui_signshader` |  | `0` | `client/cl_ui.cpp:6188` |
+| `ui_skip_eamovie` | `1` | `0` | `client/cl_ui.cpp:6222` |
+| `ui_skip_legalscreen` | `1` | `0` | `client/cl_ui.cpp:6224` |
+| `ui_skip_titlescreen` | `1` | `0` | `client/cl_ui.cpp:6223` |
+| `ui_startmap` |  | `1` | `client/cl_ui.cpp:6234` |
+| `ui_success` | `0` | `0` | `client/cl_ui.cpp:6219` |
+| `ui_timemessage` |  | `0` | `cgame/cg_main.c:245` |
+| `ui_titlescreen_fadein` | `1` | `0` | `client/cl_ui.cpp:6225` |
+| `ui_titlescreen_fadeout` | `1` | `0` | `client/cl_ui.cpp:6226` |
+| `ui_titlescreen_stay` | `3` | `0` | `client/cl_ui.cpp:6227` |
+| `ui_TorsoShots` | `0` | `0` | `client/cl_ui.cpp:6206` |
 | `ui_votestringentry` |  | `0` | `fgame/bg_voteoptions.cpp:607` |
 | `ui_votetype` | `0` | `0` | `fgame/bg_voteoptions.cpp:596` |
-| `ui_weaponsbar` | `1` | `1` | `client/cl_ui.cpp:5875` |
-| `ui_weaponsbartime` | `2500` | `1` | `client/cl_ui.cpp:5876` |
-| `version` | `s` | `CVAR_ROM \| CVAR_SERVERINFO` | `qcommon/common.c:2007` |
+| `ui_weaponsbar` | `1` | `1` | `client/cl_ui.cpp:6153` |
+| `ui_weaponsbartime` | `2500` | `1` | `client/cl_ui.cpp:6154` |
+| `ui_wxAmbience` | `1` | `CVAR_ARCHIVE` | `client/cl_uiscene.cpp:581` |
+| `ui_wxAmbLevel` | `2` | `CVAR_ARCHIVE` | `client/cl_uiscene.cpp:583` |
+| `ui_wxAmbVol` | `1` | `CVAR_ARCHIVE` | `client/cl_uiscene.cpp:582` |
+| `version` | `s` | `CVAR_ROM \| CVAR_SERVERINFO` | `qcommon/common.c:2131` |
 | `vid_xpos` |  | `0` | `sdl/sdl_glimp.c:1298` |
 | `vid_ypos` |  | `0` | `sdl/sdl_glimp.c:1299` |
-| `viewlog` | `0` | `CVAR_CHEAT` | `qcommon/common.c:1974` |
-| `viewmodelanim` | `1` | `0` | `cgame/cg_modelanim.c:399` |
-| `viewmodelanimslot` | `1` | `0` | `cgame/cg_modelanim.c:488` |
+| `viewlog` | `0` | `CVAR_CHEAT` | `qcommon/common.c:2098` |
+| `viewmodelanim` | `1` | `0` | `cgame/cg_modelanim.c:666` |
+| `viewmodelanimslot` | `1` | `0` | `cgame/cg_modelanim.c:755` |
 | `viewmodelentity` |  | `0` | `renderergl1/tr_model.cpp:753` |
 | `viewmodelentity` |  | `0` | `renderergl2/tr_model.cpp:1442` |
-| `viewsize` | `100` | `CVAR_ARCHIVE` | `cgame/cg_main.c:152` |
-| `vm_lean_lower` | `0.1` | `0` | `cgame/cg_main.c:240` |
-| `vm_offset_air_front` | `-3.0` | `0` | `cgame/cg_main.c:223` |
-| `vm_offset_air_side` | `1.5` | `0` | `cgame/cg_main.c:224` |
-| `vm_offset_air_up` | `-6.0` | `0` | `cgame/cg_main.c:225` |
-| `vm_offset_crouch_front` | `-0.5` | `0` | `cgame/cg_main.c:226` |
-| `vm_offset_crouch_side` | `2.25` | `0` | `cgame/cg_main.c:227` |
-| `vm_offset_crouch_up` | `0.2` | `0` | `cgame/cg_main.c:228` |
-| `vm_offset_max` | `8.0` | `0` | `cgame/cg_main.c:218` |
-| `vm_offset_rocketcrouch_front` | `0` | `0` | `cgame/cg_main.c:229` |
-| `vm_offset_rocketcrouch_side` | `0` | `0` | `cgame/cg_main.c:230` |
-| `vm_offset_rocketcrouch_up` | `0` | `0` | `cgame/cg_main.c:231` |
-| `vm_offset_shotguncrouch_front` | `-1` | `0` | `cgame/cg_main.c:232` |
-| `vm_offset_shotguncrouch_side` | `2.5` | `0` | `cgame/cg_main.c:233` |
-| `vm_offset_shotguncrouch_up` | `-1.1` | `0` | `cgame/cg_main.c:234` |
-| `vm_offset_speed` | `8.0` | `0` | `cgame/cg_main.c:219` |
-| `vm_offset_upvel` | `0.0025` | `0` | `cgame/cg_main.c:239` |
-| `vm_offset_vel_base` | `100` | `0` | `cgame/cg_main.c:235` |
-| `vm_offset_vel_front` | `-2.0` | `0` | `cgame/cg_main.c:236` |
-| `vm_offset_vel_side` | `1.5` | `0` | `cgame/cg_main.c:237` |
-| `vm_offset_vel_up` | `-4.0` | `0` | `cgame/cg_main.c:238` |
-| `vm_sway_front` | `0.1` | `0` | `cgame/cg_main.c:220` |
-| `vm_sway_side` | `0.005` | `0` | `cgame/cg_main.c:221` |
-| `vm_sway_up` | `0.003` | `0` | `cgame/cg_main.c:222` |
+| `viewsize` | `100` | `CVAR_ARCHIVE` | `cgame/cg_main.c:154` |
+| `vm_lean_lower` | `0.1` | `0` | `cgame/cg_main.c:242` |
+| `vm_offset_air_front` | `-3.0` | `0` | `cgame/cg_main.c:225` |
+| `vm_offset_air_side` | `1.5` | `0` | `cgame/cg_main.c:226` |
+| `vm_offset_air_up` | `-6.0` | `0` | `cgame/cg_main.c:227` |
+| `vm_offset_crouch_front` | `-0.5` | `0` | `cgame/cg_main.c:228` |
+| `vm_offset_crouch_side` | `2.25` | `0` | `cgame/cg_main.c:229` |
+| `vm_offset_crouch_up` | `0.2` | `0` | `cgame/cg_main.c:230` |
+| `vm_offset_max` | `8.0` | `0` | `cgame/cg_main.c:220` |
+| `vm_offset_rocketcrouch_front` | `0` | `0` | `cgame/cg_main.c:231` |
+| `vm_offset_rocketcrouch_side` | `0` | `0` | `cgame/cg_main.c:232` |
+| `vm_offset_rocketcrouch_up` | `0` | `0` | `cgame/cg_main.c:233` |
+| `vm_offset_shotguncrouch_front` | `-1` | `0` | `cgame/cg_main.c:234` |
+| `vm_offset_shotguncrouch_side` | `2.5` | `0` | `cgame/cg_main.c:235` |
+| `vm_offset_shotguncrouch_up` | `-1.1` | `0` | `cgame/cg_main.c:236` |
+| `vm_offset_speed` | `8.0` | `0` | `cgame/cg_main.c:221` |
+| `vm_offset_upvel` | `0.0025` | `0` | `cgame/cg_main.c:241` |
+| `vm_offset_vel_base` | `100` | `0` | `cgame/cg_main.c:237` |
+| `vm_offset_vel_front` | `-2.0` | `0` | `cgame/cg_main.c:238` |
+| `vm_offset_vel_side` | `1.5` | `0` | `cgame/cg_main.c:239` |
+| `vm_offset_vel_up` | `-4.0` | `0` | `cgame/cg_main.c:240` |
+| `vm_sway_front` | `0.1` | `0` | `cgame/cg_main.c:222` |
+| `vm_sway_side` | `0.005` | `0` | `cgame/cg_main.c:223` |
+| `vm_sway_up` | `0.003` | `0` | `cgame/cg_main.c:224` |
 | `vss_color` | `1` | `0` | `cgame/cg_volumetricsmoke.cpp:266` |
 | `vss_default_b` | `0.4` | `0` | `cgame/cg_volumetricsmoke.cpp:277` |
 | `vss_default_g` | `0.45` | `0` | `cgame/cg_volumetricsmoke.cpp:276` |
@@ -3487,10 +4133,10 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `vss_physics_fps` | `8` | `0` | `cgame/cg_volumetricsmoke.cpp:263` |
 | `vss_repulsion_fps` | `4` | `0` | `cgame/cg_volumetricsmoke.cpp:264` |
 | `vss_showsources` | `1` | `0` | `cgame/cg_volumetricsmoke.cpp:267` |
-| `vss_smoothsmokelight` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1679` |
+| `vss_smoothsmokelight` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1696` |
 | `vss_wind_strength` | `8` | `0` | `cgame/cg_volumetricsmoke.cpp:271` |
 | `vss_wind_x` | `8` | `0` | `cgame/cg_volumetricsmoke.cpp:268` |
 | `vss_wind_y` | `4` | `0` | `cgame/cg_volumetricsmoke.cpp:269` |
 | `vss_wind_z` | `2` | `0` | `cgame/cg_volumetricsmoke.cpp:270` |
-| `whereami` | `0` | `0` | `fgame/gamecvars.cpp:370` |
-| `wombat` | `0` | `0` | `client/cl_main.cpp:4195` |
+| `whereami` | `0` | `0` | `fgame/gamecvars.cpp:377` |
+| `wombat` | `0` | `0` | `client/cl_main.cpp:4535` |

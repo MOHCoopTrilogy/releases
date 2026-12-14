@@ -457,8 +457,10 @@ CASINGS = {
 # static guns). They play through GLOBAL aliases dgh_<stub>_<state> (ubersound file in this pak), started by the mod's
 # weapon state hooks (coop_mod/weaponstate.scr: raise, lower, sight in / out, melee) - not tiki-local: the MOHAA view
 # hands play these moments from the shared hands model, which a converted gun's tik cannot reach. Not ported (no MOHAA
-# moment): Fidget, Death, the M1 Bazooka's SightIn / SightOut and Melee (MOHAA's bazooka has neither), the stick
-# grenade's Melee, the G 43's Melee (MOHAA has no G 43 butt stroke). Loudness-matched to the stock moment's wav.
+# moment): Fidget, Death, the M1 Bazooka's Melee (MOHAA's bazooka has none), the stick grenade's Melee (MOHAA's grenade
+# secondary is a straight throw, no bash), the G 43's Melee (MOHAA has no G 43 butt stroke). Loudness-matched to the
+# stock moment's wav. [left102 2026-12-05] the M1 Bazooka's SightIn / SightOut ARE ported: the bazooka shoulders on the
+# coop ADS button (view only; no AIM torso state), so weaponstate.scr::eaBazSight plays them from coop_mod/ads.scr
 HAND_LEVEL = "1_11"
 HAND_GRAPHS = {"ea_rifle_gewehr": "GewehrHands.aso", "ea_SMG_PPSH": "PPSHHands.aso", "ea_smg_mp40": "MP40Hands.aso",
                "ea_misc_M1bazooka": "M1BazookaHands.aso", "ea_grenade_stick": "StickHands.aso"}
@@ -472,7 +474,7 @@ HAND_STATES = {      # disc state -> (our name, base wav for the loudness match,
     # frame 0 / MP40 frame 10, trace101 high): played by coop_mod/player.scr::manageDead (weaponstate.scr eaDeathDrop)
     "Death": ("death", "sound/characters/body_mvmtgear_04.wav", "1.0 0.0 1.0 0.0 160 1000 auto"),
 }
-HAND_SKIP = {("ea_misc_M1bazooka", "SightIn"), ("ea_misc_M1bazooka", "SightOut"), ("ea_misc_M1bazooka", "Melee"),
+HAND_SKIP = {("ea_misc_M1bazooka", "Melee"),
              ("ea_grenade_stick", "Melee"), ("ea_rifle_gewehr", "Melee")}
 HANDS_FILE = "ubersound/zz_byo_guns_ea_hands.scr"
 _CAS_DONE = []

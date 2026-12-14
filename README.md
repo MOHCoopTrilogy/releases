@@ -50,6 +50,109 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.106 - Under Canopy
+
+- **Everyone gets a parachute on the Spearhead night jump.** The whole squad leaves the C-47 and comes down under its own canopy, hands on the straps, spread out across the sky.
+- **Steer your own fall.** Joining players can drift a little on the way down. You can't leave the drop zone or steer into the planes. Player one gets the same view, but still comes down on the barn.
+- **No gun until your chute is cut.** Your weapon comes up once you are on the ground and free.
+- **Smoother night sky.** The planes, parachutes, searchlights and fires move evenly instead of in small steps, and distant parachutes hang the right way up.
+- **Their Dying Breath: scripted scenes play like the original.** The bridge can be blown up, the house corner collapses as you walk up, soldiers wait at their posts for their cue, and the mission ends on the original's closing shot.
+- **Explosions from your European Assault disc show up.** Short bursts of fire, sparks and debris from the disc never played before.
+- **Sealed Orders: the jeep and the radio.** The jeep crew sits in its seats and rocks over the bumps, and the field phone plays the right call. Five voice lines the original never plays are gone.
+- **Escape the U-Boat Base: more of the original.** The supply trucks drive past, and a pulsing marker shows where each truck charge goes.
+- **Your own disc missions convert again** the next time the game starts after this update.
+
+<img src="docs/screenshots/v10106-canopies.gif" width="60%" alt="Paratroopers come down under their canopies between the searchlights">
+
+### v1.10.105 - Torn Open
+
+- **A flak hit tears the tail off your own C-47.** It happens just before the Spearhead night jump: the whole stick is sucked out of the back in a storm of fire, debris and screams, and you are dragged out after them into the spinning night sky.
+- **Co-op players get the plane ride too.** Players who join while the mission is loading now ride the C-47 and jump with the host.
+- **The other planes fly nose-first.** The C-47s around you no longer drift sideways across the sky.
+- **Frontline missions trigger like the original.** Doors, loudspeakers and events fire where they do on the disc, you start facing the same way, and every soldier wears the same kit as in the original.
+- **Your own disc missions look like the disc.** Same brightness and field of view as the original, without the extra blur and shading.
+- **Bastogne: no more getting stuck after the halftrack.** Leaving the halftrack ride no longer leaves the mission unable to continue.
+- **Schmerzen: the escape train leaves.** No more endless bunker explosion at the end, and no elevator softlock after dying.
+- **Respawn warper fixed on 11 maps.** You respawn at the mission's own checkpoints again instead of back where you died.
+- **Frontline guns sound right.** The guns from your Frontline disc play their own melee and weapon-switch sounds.
+
+<img src="docs/screenshots/v10105-tail-breakup.gif" width="60%" alt="Flak tears the tail off the C-47 and the paratroopers are pulled out into the night">
+
+### v1.10.104 - Into the Night
+
+- **The Spearhead night drop, rebuilt.** The jump into Normandy is a real night battle now: flak bursting around the planes, crashing planes that burn and light up the ground, searchlights sweeping the sky, German squads moving under flares in the distance, a German flare over the barn, and fallen paratroopers waiting after you leave the barn.
+- **You are not falling alone.** Real paratroopers drop around you, land and fight beside you - and the Germans can shoot them in the air. A C-47 roars past and only just misses you, a searchlight catches you on the way down, bullets whizz past, and one trooper is caught on a crashing plane.
+- **Green German smoke again.** The German signal smoke at the barn is green, as in the original.
+- **No rain on the night drop.** That mission stays dry, as it should.
+- **No more flickering sky.** The sky on the night drop no longer flips between blue and black.
+- **Smoother when the alarm sounds.** The frame rate stays steady when the German reinforcements arrive.
+
+### v1.10.103 - Right Size
+
+- **No more giant or half-invisible enemies.** Some German soldiers and officers - most often the officer who arrives with reinforcements - could appear about twice normal height, or show only a floating head and hands. Every enemy now has his full body at the right size.
+- **Burned uniforms on every enemy.** A few enemy types (the colonel, naval troops, motorcycle troops and others) lost some of their burn and blood looks; they show them properly now.
+
+### v1.10.102 - Rolling Steel
+
+- **Frontline missions:** soldiers throw grenades (two each, as in the original), run and slide into cover, get out of a grenade's way, use the original's hit boxes, and pistol soldiers crouch and go prone the original's way. Sealed Orders gunners take over the machine guns.
+- **Their Dying Breath:** soldiers hold their guns the right way up, the Panzers' wheels and treads move, and squads move on through the battle as the original orders.
+- **More of the original sounds** on both games: glass, grenades, empty guns, melee, dives and varied gunfire.
+
+### v1.10.101 - Grenades Out
+
+- **Frontline missions:** soldiers fight by the original's rules - diving from close threats, firing from a crouch, getting blown off their feet by blasts - and machine-gunners aim and take over guns like the original.
+- **Their Dying Breath:** grenades on the original's count and timing, helmet hits, smoother movement, the tower gunner falls when killed, and more of the original sounds.
+
+### v1.10.100 - Up From Cover
+
+- **Frontline missions:** soldiers rise from cover and react to hits in every pose the original way, with the original's movement sounds; the Sealed Orders MG42s fire with the original's sound.
+- **Their Dying Breath:** the original's aim poses and single shots, grenades thrown from cover, machine-gunner deaths, the original's MG42 and objective chimes, and steadier soldiers.
+
+### v1.10.99 - Steady Hands
+
+- **Real Reflections is back in the options** (GRAPHICS, new REFLECTIONS page), on by default.
+- **Every disc gun's reload sounds** match the reload you see, hip or aimed, loaded or empty.
+- **Enemies judge where a grenade will land** on every map, and run, kick, throw back or dive on it accordingly.
+- **Water ripples** are back to their proper size and shape.
+
+### v1.10.98 - Faces Under Fire
+
+- **Their Dying Breath:** more of the original sounds, the original's cover reactions, bodies that fall clear of cover, and each kind of soldier fighting his own way.
+- **Frontline missions:** faces change with what soldiers are doing, hit reactions in every pose, and sounds at the original's pitch.
+- **Sounds play at their intended volumes** everywhere (explosions are louder, as they should be).
+
+### v1.10.97 - Clear Sights (hotfix)
+
+- **Frontline missions:** your own gun smoke no longer covers your view, bullet impacts are the mod's own again, and the silenced pistol no longer racks by hand.
+- **Squad attack marker** no longer shows through walls and squadmates.
+
+### v1.10.96 - Hot Metal
+
+- **Shrapnel:** grenades, shells and rockets throw fragments that cover stops (off on Omaha Beach and the disc missions; `coop_shrapnel 0` turns it off).
+- **Squad commands:** a clear attack marker, spoken orders with lip movement, and attack orders that pick cover with a line of fire.
+- **Disc missions:** lip-sync, Sealed Orders gun crews and groups, the original's impacts and muzzle smoke.
+
+### v1.10.95 - Living Fire
+
+- **Fire spreads** to grass, wood and hay, then burns out (never next to players or spawns; `coop_fireSpread 0` turns it off).
+- **Enemies finish their grenade throws and reloads,** and P38 soldiers reload.
+- **Disc missions:** much more of the original soldiers' behaviour and timed gun sounds.
+
+### v1.10.94 - Squad Ghosts
+
+**Everyone has to update, server hosts included.**
+
+- **See your squad's moves before you give them:** hold the squad key for a ghost of each man where he will go.
+- **Enemies kick grenades away and throw them back** on every map.
+- **Wall blood can run** down to ledges and floors.
+- **The Bridge** can no longer stall at the tank stage, and the server app always frees its port.
+
+### v1.10.93 - Smoke and Fire
+
+- **New fire everywhere,** with charring and scorched ground; **enemies can catch fire** and burn, run and roll.
+- **Better explosions,** a little camera shake, thick smoke over wrecks, and **blood on the walls.**
+- **Squad ATTACK order:** your squad picks cover near the target and attacks.
+
 ### v1.10.92 - Anchor & Anvil (fixes)
 
 - **Anchor & Anvil:** enemies and the opening conversation are there from the start, the fire escape climbs standing, you can shoot over railings and low walls, sharper textures with readable signs.

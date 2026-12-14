@@ -1,0 +1,58 @@
+TIKI
+// HZM coop [sh_drop r16 2026-12-08] island ground mist, WORLD scale: a thin milky bank lying in a low field, so the
+// ground haze reads from altitude (user: "it should read across the whole map from altitude as a low milky mist layer
+// over the fields and hollows"). Same sprite / colour / alpha family as coop_sky_mist.tik (the sky rooms' countryside
+// mist) so the island and the countryside match; ~8 particles alive per bank. Spawned only by
+// gags/coop_t1l1_depth.scr::groundMist, at map load (the camera is in the plane), so a bank never fades in in view.
+// r19: spawnrange 4000 = none spawn within 4 k of the view; with the sh-drop-eng cg_tempmodels near fade the live
+// ones fade out as the view comes near, so a bank never fills the lens on the ground.
+setup
+{
+	scale 1.0
+	path models/fx/dummy
+	skelmodel dummy3.skd
+}
+
+init
+{
+	server
+	{
+		classname effectentity
+		notsolid
+		rendereffects +dontdraw
+	}
+	client
+	{
+		cache tehaoSmoke_light.spr
+		originemitter groundmist
+		(
+			spawnrate 0.12
+			spawnrange 4000 200000
+			model tehaoSmoke_light.spr
+			alpha 0.11
+			color 0.5 0.52 0.58
+			life 40
+			scalemin 6
+			scalemax 9
+			scalerate 0.02
+			offset crandom 1100 crandom 1100 crandom 20
+			randvel crandom 3 crandom 3 0
+			angles 0 0 crandom 180
+			avelocity 0 0 crandom 1
+			fadein 10
+			fadedelay 22
+		)
+	}
+}
+
+animations
+{
+	idle dummy3.skc
+	start dummy3.skc
+	{
+		client
+		{
+			enter emitteron groundmist
+		}
+	}
+}
