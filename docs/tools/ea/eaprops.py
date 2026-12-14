@@ -964,14 +964,12 @@ def _build_pickups(stream, level, mohaa_base, files, lines, log):
 
 # [standins round 6, user: no stand-ins] the demolition kit on the level's own meshes (smart-object art, eadb records):
 #   charge_mark  explosives_csa_Art_1   where a charge goes (the stock pulsating TNT's job): the charge's shape in the
-#                                       CSA highlight texture (B6TP: grey, 59 % alpha)
+#                                       CSA highlight texture (B6TP: grey, 59 % alpha; red by vertex colour)
 #   charge       explosives_mesh_Art_0  the planted charge (stock items/explosive.tik's job)
 #   plunger      S_XS_THandlePlungerRUSred_Art_1   the Nebelwerfer plunger, handle UP, in the same highlight texture:
 #                                       the smart object's ready state (stock miscobj/detonator.tik's job)
 #   plunger_down S_XS_THandlePlungerRUS_down_Art_0 the same plunger pushed (its own texture XYhs): the used state
-# The level has no other art for them (no textured handle-up plunger, no textured charge marker). The highlight is
-# drawn as the stock pulsating TNT is (additive, rgbGen wave sin 0.25 0.25 0 0.75) with the texture tinted red
-# ("...RUSred") [PROV: EA's run-time tint and pulse are not decoded]. The meshes keep the record's local axes (entity
+# The level has no other art for them (no textured handle-up plunger, no textured charge marker). The meshes keep the record's local axes (entity
 # angles = ( 0 <record yaw> 0 ): the level's world transform has no rotation) at the world scale, origin = the record's.
 OBJECTS = {"charge_mark": ("explosives_csa_Art_1", 1), "charge": ("explosives_mesh_Art_0", 0),
            "plunger": ("S_XS_THandlePlungerRUSred_Art_1", 1), "plunger_down": ("S_XS_THandlePlungerRUS_down_Art_0", 0),
@@ -983,13 +981,37 @@ OBJECT_FLOOR = ("dossier",)      # origin moved to the mesh's lowest point
 OBJECT_BONE_TIK = "items/item_25_healthbox.tik"     # only its one-bone skeleton block is borrowed (bone Box01)
 
 
-def _ghost(im):
-    """the CSA highlight texture tinted red and premultiplied by its alpha (drawn additively)"""
+# [eapass 2026-12-14] the highlight as the disc draws it (was: tinted red by eye, additive, pulsing as the stock TNT): shader
+# Moh3_Msh_Texture1 = 2 x vertex colour x texture, blended by the texture's own alpha (0.59). The red and its shading are
+# the mesh's VERTEX COLOURS ((189, 69, 69) to (76, 16, 16)), and the charge marker's texture runs 0 -> 1 along v on its own
+# matrix track: 10 keys at 0.1 keys per 1/30 s = 3.33 s. SKD surfaces have no vertex colours: the triangles are split by
+# colour and each group's colour is baked into its copy of the texture.
+GHOST_SCROLL = {"charge_mark": 0.1 * 30 / 10}
+
+
+def _ghost_split(ms):
+    """meshes [{pos, uv, tris, tex, col}] -> {(r, g, b) of the group: [mesh, ...]}"""
+    out = {}
+    for m in ms:
+        groups = {}
+        for t in m["tris"]:
+            c = tuple(int(round(sum(m["col"][v][k] for v in t) / 3.0 / 16.0)) * 16 for k in (2, 1, 0))
+            groups.setdefault(c, []).append(t)
+        for c, tris in groups.items():
+            ids = sorted({v for t in tris for v in t}); at = {v: n for n, v in enumerate(ids)}
+            out.setdefault(c, []).append({"pos": [m["pos"][v] for v in ids], "uv": [m["uv"][v] for v in ids],
+                                          "tris": [tuple(at[v] for v in t) for t in tris],
+                                          "tex": "%s|%d_%d_%d" % ((m["tex"] or "").split("+")[0], *c)})
+    return out
+
+
+def _ghost(im, key):
+    """the highlight texture x 2 x the group's vertex colour; its alpha stays"""
+    v = [int(x) / 255.0 * 2.0 for x in key.split("|")[1].split("_")]
     rgba = bytearray(im["rgba"])
     for i in range(0, len(rgba), 4):
-        a = rgba[i + 3] / 255.0
-        g = (rgba[i] + rgba[i + 1] + rgba[i + 2]) / 3.0 * a
-        rgba[i], rgba[i + 1], rgba[i + 2], rgba[i + 3] = int(min(255, g * 1.5)), int(g * 0.25), int(g * 0.2), 255
+        for k in range(3):
+            rgba[i + k] = min(255, int(round(rgba[i + k] * v[k])))
     return dict(im, rgba=bytes(rgba))
 
 
@@ -1017,6 +1039,8 @@ def _build_objects(stream, level, mohaa_base, files, lines, log):
         if not ms:
             log("eaprops: object %s: no mesh %s" % (kind, part))
             continue
+        if ghost:
+            ms = [m for _c, g in sorted(_ghost_split(ms).items()) for m in g]
         pm = {"meshes": [(m["pos"], m["uv"], m["tris"], (m["tex"] or "").split("+")[0]) for m in ms], "skin": None}
         zlo = min(v[2] for m in ms for v in m["pos"]) if kind in OBJECT_FLOOR else 0.0
         surfs = surfaces_for(pm, range(len(ms)), lambda k, j, p: (p[0] * WORLD_SCALE, p[1] * WORLD_SCALE,
@@ -1031,18 +1055,22 @@ def _build_objects(stream, level, mohaa_base, files, lines, log):
         files["%s/%s.skc" % (mdir, stem)] = write_skc(0.05, [bone + " pos", bone + " rot"], [ch], (lo, hi),
                                                        math.sqrt(max(_dot(lo, lo), _dot(hi, hi))))
         keys = sorted({x[3] for x in surfs if x[3]})
-        texs = _shapes(stream, set(keys))
+        _base = _shapes(stream, {k.split("|")[0] for k in keys})
+        texs = {k: _base[k.split("|")[0]] for k in keys if k.split("|")[0] in _base}
         pre = "ea_%s_ob%s" % (level, "g" if ghost else "")
         shtxt, sl = [], []
+
+        def _gn(k):     # the two highlighted objects share a texture, but only the marker's scrolls
+            return _pk_name(k.split("|")[0]) + ("_%s_%s" % (kind, k.split("|")[1]) if "|" in k else "")
         for key in keys:
-            sname = "%s_%s" % (pre, _pk_name(key))
+            sname = "%s_%s" % (pre, _gn(key))
             if key in texs and sname.encode() not in files.get(sp, b""):
-                tname = "textures/ea_%s_props/ob%s_%s.tga" % (level, "g" if ghost else "", _pk_name(key))
+                tname = "textures/ea_%s_props/ob%s_%s.tga" % (level, "g" if ghost else "", _gn(key))
                 if ghost:
-                    files[tname] = _tga(_ghost(texs[key]))
+                    files[tname] = _tga(_ghost(texs[key], key))
                     shtxt.append("%s\n{\n\tcull none\n\tsurfaceparm nolightmap\n\t{\n\t\tmap %s\n"
-                                 "\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen wave sin 0.25 0.25 0 0.75\n\t}\n}\n"
-                                 % (sname, tname))
+                                 "\t\tblendFunc blend\n%s\t\trgbGen identity\n\t}\n}\n"
+                                 % (sname, tname, "\t\ttcMod scroll 0 %.3f\n" % GHOST_SCROLL[kind] if kind in GHOST_SCROLL else ""))
                 else:
                     files[tname] = _tga(texs[key])
                     cut = min(texs[key]["rgba"][3::4]) < 250
@@ -1054,7 +1082,7 @@ def _build_objects(stream, level, mohaa_base, files, lines, log):
         for x in surfs:
             if x[0] not in seen and x[3] in texs:
                 seen.add(x[0])
-                sl.append("\tsurface %s shader %s_%s" % (x[0], pre, _pk_name(x[3])))
+                sl.append("\tsurface %s shader %s_%s" % (x[0], pre, _gn(x[3])))
         t = ("TIKI\n// GENERATED on this PC by the European Assault converter: the level's own %s\nsetup\n{\n"
              "\tscale 1.0\n\tpath %s\n\tskelmodel %s.skd\n%s\n}\n\ninit\n{\n\tserver\n\t{\n\t\tclassname animate\n"
              "\t}\n}\n\nanimations\n{\n\tidle %s.skc\n}\n" % (part, mdir, stem, "\n".join(sl), stem))
