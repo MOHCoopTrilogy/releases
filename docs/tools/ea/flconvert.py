@@ -501,7 +501,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             # carry blend flags but which EA draws additively - opaque they read as a solid orange board
             stats["additive"] = stats.get("additive", 0) + 1
             shader_lines.append(name + "\n{\n\tsurfaceparm nolightmap\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n"
-                                "\tcull none\n\t{\n\t\tmap " + name + ".tga\n\t\tblendFunc add\n\t\trgbGen vertex\n\t}\n}\n")
+                                "\tcull none\n\t{\n\t\tmap " + name + ".tga\n\t\tblendFunc add\n"
+                                + (_slide(level, key) if game == "ea" else "") + "\t\trgbGen vertex\n\t}\n}\n")
             tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
             return tex_names[key]
         _hard = (sum(1 for a in rgba[3::4] if 0 < a < 250) / max(1, len(rgba) // 4) < 0.10
