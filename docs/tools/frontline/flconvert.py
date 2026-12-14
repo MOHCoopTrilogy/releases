@@ -1450,7 +1450,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # 3 (GlassPlaneShatter), 4 (RainingGlass) - 1_1 m10 / m13, 1_3 m5 / m14 / m12 / m19 / m16. The bullet sample is
     # ImpBnk set 0x63a index 0 / 3 / 5 (table 0x143a); steps on surfaces 2 / 3 / 4 are class 1, the "glass" family's
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
-                        "glass": 0x400000}[v_]
+                        "glass": 0x400000, "sand": 0x1000000}[v_]
               for k_, v_ in (flpack.spec(level).get("footsteps") or {}).items()}
     def clip_for(tag, floor=False, aipass=False, noshot=False, wclip=False):
         if tag == TAG_CLIFF:

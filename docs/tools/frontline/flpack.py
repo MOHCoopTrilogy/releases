@@ -1174,7 +1174,7 @@ def _impacts(disc, level, files, ali, tmp, d, vgm, imp, log):
 # alias "stone") and the disc class each falls back to when no material of the level carries it (the decode's
 # reading: stone 1, crunch 2, metal 3, wood 5; glass = surface 3 = class 1). Every level writes the same families (its own
 # bridge, ubersound/fl_aliasbridge_<l>.scr, skips them), so no Frontline map has a step family half stock.
-STEP_FAMILIES = {"stone": 1, "glass": 1, "dirt": 2, "gravel": 2, "metal": 3, "wood": 5}
+STEP_FAMILIES = {"stone": 1, "glass": 1, "dirt": 2, "gravel": 2, "metal": 3, "wood": 5}   # + "sand" (3_1 material 19, class 4) where fl_levels "footsteps" names it
 STEP_FAMILY_OF = {"rock": "stone"}
 
 
@@ -1207,6 +1207,8 @@ def _footsteps(disc, L, level, files, ali, tmp, d, vgm, sp, log):
     for mat, fam in (sp.get("footsteps") or {}).items():
         fam = STEP_FAMILY_OF.get(fam, fam)
         s_ = surf.get(int(mat))
+        if fam == "sand":
+            fam_cls.setdefault(fam, 4)
         if fam in fam_cls and s_ is not None:
             seen.setdefault(fam, set()).add(ss["surface"].get(s_, 1))
     for fam, cl in seen.items():
@@ -1266,7 +1268,7 @@ def _footsteps(disc, L, level, files, ali, tmp, d, vgm, sp, log):
         par_ = flaudio.aems_set_params(abk, 4)
         nmv_ = 0
         for key_, m_ in sorted(used_.items()):
-            pr_ = par_.get(kid_.get(0x6ff if m_["set"] == "body" else 0x1c74)) or {}
+            pr_ = par_.get(kid_.get({"body": 0x6ff, "hand": 0x1c82}.get(m_["set"], 0x1c74))) or {}
             vl_ = pr_.get("vol") or (1.0, 1.0)
             pt_ = pr_.get("pitch") or (0.95, 1.05)
             rels_ = [r_ for r_ in (rel_of(s_, "mv") for s_ in m_["slots"] if s_ in live) if r_]

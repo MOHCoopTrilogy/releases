@@ -946,7 +946,7 @@ def _muzzle(L, level, mohaa_base, files, log, msh, kind, label, fallback):
 # The flash lines: the player's own (first-person) view gun shows muzzlePlayer.msh; the same guns seen by the other
 # players show the soldiers' muzzleNPC.msh (the disc has no third-person player flash). One flash per shot as in
 # flpack._disc_flash; the stock corona_util glows are dropped. Guns = the disc guns pak bodies (models/weapons/byo/*_fl).
-DECAL_FAMILY = {"rock": "stone", "dirt": "dirt", "metal": "metal", "wood": "wood", "glass": "glass", "gravel": "gravel"}
+DECAL_FAMILY = {"rock": "stone", "dirt": "dirt", "metal": "metal", "wood": "wood", "glass": "glass", "gravel": "gravel", "sand": "sand"}
 STOCK_HOLE_DIAMETER = {"metal": 3.5}           # CG_MakeBulletHole: radius 2 (metal 1.75), the mark spans 2 x radius
 ROCKET_STUB = "models/projectiles/byo/bazookashell_fl"
 # [standins r8b, user "yes to match"] no gun has a muzzle light (bpd section 5 holds no gun template). Blood marks stay: the user
