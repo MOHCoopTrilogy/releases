@@ -402,6 +402,44 @@
     "1bbd7834"
    ],
    "proof": "EA FIDELITY.md row C168 (eafull r5 search proof); never-referenced credit, coordinator ruling 2026-12-06 (as C313 (b))"
+  },
+  {
+   "item": "[eapass 2026-12-14] EA Spine.aso (23 clips): the first-person rig's stance dips, death fall and revive rise (55 hands-rig joints; FIDELITY C122) - the first-person camera stays MOHAA's",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "anim.clip"
+   ],
+   "uids": [
+    "084f4e25",
+    "1273668f",
+    "192a90ea",
+    "1f11fab9",
+    "32c8921a",
+    "3b7b40c3",
+    "41871d79",
+    "4a0cfbfe",
+    "50320793",
+    "555ec36e",
+    "59eaf9a7",
+    "5b416030",
+    "5b81a3b7",
+    "6e2da07c",
+    "76876ecc",
+    "a0cf22ba",
+    "aac6bef0",
+    "b3a2147a",
+    "bf9d1a2a",
+    "c0438bea",
+    "c0a49430",
+    "c4bc7966",
+    "e2558996"
+   ],
+   "proof": "user 2026-12-14 'Keep the moh camera movement' (via coordinator); EA FIDELITY C122 / C305"
   }
  ],
  "doubtful": [
@@ -471,41 +509,6 @@
     "D"
    ],
    "why": "smoke, so 'Yes modern' may cover it, but it is a projectile trail, not a placed smoke / fire / blast"
-  },
-  {
-   "item": "[eafull 2026-12-05] EA Spine.aso (23 clips): the player's third-person upper-body aim; the player model aims by the engine's torso angles",
-   "missions": [
-    "ea_1_11"
-   ],
-   "types": [
-    "anim.clip"
-   ],
-   "uids": [
-    "084f4e25",
-    "1273668f",
-    "192a90ea",
-    "1f11fab9",
-    "32c8921a",
-    "3b7b40c3",
-    "41871d79",
-    "4a0cfbfe",
-    "50320793",
-    "555ec36e",
-    "59eaf9a7",
-    "5b416030",
-    "5b81a3b7",
-    "6e2da07c",
-    "76876ecc",
-    "a0cf22ba",
-    "aac6bef0",
-    "b3a2147a",
-    "bf9d1a2a",
-    "c0438bea",
-    "c0a49430",
-    "c4bc7966",
-    "e2558996"
-   ],
-   "why": "the 'keep OUR ... coop systems' scope (2026-11-08) covers the player model only by inference; no written approval names the third-person player body (EA FIDELITY C122)"
   }
  ]
 }
