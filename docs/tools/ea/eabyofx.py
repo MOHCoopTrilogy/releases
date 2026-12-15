@@ -398,13 +398,15 @@ def build(L, level, mohaa_base, files, lines, log=print, db=None):
                 out.append((rel, life))
         return out or None
 
-    blk = {"npc": npc_blocks("npc"), "mg42": npc_blocks("mg42")}
+    blk = {"npc": npc_blocks("npc"), "mg42": npc_blocks("mg42"), "tank": npc_blocks("tank")}
     nl = lt.get("NPC_Muzzle_Light")
     for rel in sorted(files):
         if re.match(r"models/weapons/coop_ea%s_\w+\.tik$" % level.replace("_", ""), rel):
             b = blk["npc"]
         elif re.match(r"models/statweapons/ea_%s_mg42\w*\.tik$" % level, rel):
             b = blk["mg42"]
+        elif rel == "models/vehicles/ea_%s_panzer_mg.tik" % level:
+            b = blk["tank"]     # [eapass 2026-12-14] TankMuzzlePuff / 02 = the weapon of Veh_Panzer_IV: its hull MG (20 rounds a burst)
         else:
             continue
         if not b:

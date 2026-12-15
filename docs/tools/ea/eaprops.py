@@ -884,9 +884,10 @@ def _build_mg42(stream, level, mohaa_base, files, lines, log):
 
 # [standins round 4, user: no stand-ins] the pickups on the level's own meshes, on the stock item entity (its bone, its
 # pickup code): the medkits and the dropped health (StaticObjectType 15e448f4, 25) = XP_Canteen, the ammo pouches the dead
-# drop (9fb1a2c1 / ff4f7b1f / a45c12d7, one shared mesh) = ammo_box. [PROV] by elimination: the types' mesh field is not
-# decoded (d21e3d30 / 415d9568 match no name), and these are the level's only pickup meshes besides the floating icon
-# cards (XP_Medkit_cross / XP_CanteenCross_icon / XP_AmmoClip_icon: camera-facing sprites over the pickup, NOT converted).
+# drop (9fb1a2c1 / ff4f7b1f / a45c12d7, one shared mesh) = ammo_box. [eapass 2026-12-14] decoded: field 415d9568 is the
+# type's mesh chunk (the pouches b9a6cbb5 = ammo_box_Art_0, the canteen 164837f4 = XP_Canteen_Art_0; d21e3d30 is the same
+# for all three pouches, 0x4fbdd114, another reference). Not converted: the floating icon cards (XP_Medkit_cross /
+# XP_CanteenCross_icon / XP_AmmoClip_icon: camera-facing sprites over the pickup).
 # Stock bone frames as measured for the Frontline pickups (every item_*_ammobox / item_25_healthbox bone (0 90 90)).
 PICKUPS = {"health": ("XP_Canteen_Art_0", "items/item_25_healthbox.tik", "Box01"),
            "smg": ("ammo_box_Art_0", "items/item_smg_ammobox.tik", "smg ammo"),
@@ -1091,7 +1092,40 @@ def _build_objects(stream, level, mohaa_base, files, lines, log):
         lines.append('\tlevel.ea_obj_tik["%s"] = "%s"' % (kind, name))
         log("eaprops: object %s -> %s (%s, %d surfaces, textures %s)" % (kind, name, part, len(surfs), keys))
         done = 1
+        if kind == "grenade":
+            _thrown(level, mohaa_base, mdir, stem, sl, bone, ch, (lo, hi), files, lines, log)
     return done
+
+
+# [eapass 2026-12-14] the THROWN stick grenade: the game swaps a projectile's tik when the map sets
+# level.coop_proj_<stock name> (game.dll ea-pass107-eng, ProjectileAttack; other maps and other models: unchanged). Each copy
+# is the stock projectile (fuse, bounce, blast, sounds) on the disc mesh. The names keep "granate": the kick prompt and the
+# scripts look for it. The ping clip (two frames of 0.2 s, the AI's grenade alarm at its first) is kept as our own two frames.
+def _thrown(level, mohaa_base, mdir, stem, surf, bone, chan, bounds, files, lines, log):
+    inc = effective_file(mohaa_base, "models/projectiles/steilhandgranate_base.txt")
+    files["%s/%s_ping.skc" % (mdir, stem)] = write_skc(0.2, [bone + " pos", bone + " rot"], [chan, chan], bounds, 12.0)
+    for n in ("steilhandgranate", "steilhandgranate_ai", "steilhandgranate_primary"):
+        raw = effective_file(mohaa_base, "models/projectiles/%s.tik" % n)
+        if not raw or not inc:
+            log("eaprops: thrown grenade: stock %s missing" % n)
+            continue
+        t = raw.decode("latin-1").replace("\r\n", "\n")
+        t, k = re.subn(r"(?mi)^\s*\$include\s+models/projectiles/steilhandgranate_base\.txt\s*$",
+                       lambda m: inc.decode("latin-1").replace("\r\n", "\n"), t)
+        sp = split_setup(t)
+        if not k or not sp:
+            log("eaprops: thrown grenade: %s has another layout, stock mesh kept" % n)
+            continue
+        post, j = re.subn(r"(?mi)^(\s*idle\s+)grenade_ping\.skc", r"\g<1>%s_ping.skc" % stem, sp[2])
+        if j != 1:
+            log("eaprops: thrown grenade: %s has no ping clip, stock mesh kept" % n)
+            continue
+        pre = re.sub(r"(?mi)^\s*TIKI\s*$", "", sp[0]).strip()
+        name = "models/projectiles/ea_%s_%s.tik" % (level, n)
+        files[name] = ("TIKI\n// GENERATED on this PC by the European Assault converter: the stock projectile on the disc's grenade\n"
+                       + pre + "\nsetup\n{\n\tscale 1.0\n\tpath %s\n\tskelmodel %s.skd\n%s\n}\n" % (mdir, stem, "\n".join(surf))
+                       + post).encode("latin-1")
+        lines.append('\tlevel.ea_proj_tik["%s"] = "%s"' % (n, name))
 
 
 # [standins 2026-11-24] the disc missions' AI-held guns (flpack / eapack _ai_guns). An AI-only copy of the stock gun tik:

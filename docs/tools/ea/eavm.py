@@ -966,6 +966,16 @@ def build(db, X, spot, ground, text, lines, log=print):
         g = r.group()
         L(f"\tlevel.ea_pu_pos[{n}] = {P(q)}")
         L(f'\tlevel.ea_pu_item[{n}] = "{it}"')
+        # [eapass 2026-12-14] where and how the pickup's own mesh lies: the record's position (not grounded) and its full
+        # turn (rows = the object's x / y / z axes in the level; the level transform has no rotation) as MOHAA angles.
+        # The stick grenades lie in piles, tilted 70 degrees, every other one turned over
+        fw, lf, up = r.rot[0:3], r.rot[3:6], r.rot[6:9]
+        _pi = math.degrees(math.asin(max(-1.0, min(1.0, -fw[2]))))
+        _ya = math.degrees(math.atan2(fw[1], fw[0])) % 360
+        _ro = math.degrees(math.atan2(lf[2], up[2]))     # AnglesToAxis: left.z = sin r cos p, up.z = cos r cos p
+        _o = X(r.pos)
+        L(f"\tlevel.ea_pu_org[{n}] = ( {_o[0]:.1f} {_o[1]:.1f} {_o[2]:.1f} )")
+        L(f"\tlevel.ea_pu_ang[{n}] = ( {_pi:.1f} {_ya:.1f} {_ro:.1f} )")
         if base(r.s(15)).lower() == "medkit":
             # [sndhooks101] the medkit apart from the revive kit (both are health boxes here): its own pick-up sound
             L(f'\tlevel.ea_pu_kind[{n}] = "medkit"')
