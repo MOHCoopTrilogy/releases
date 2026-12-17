@@ -1633,6 +1633,13 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             nb += 1
             nclip0 += c0
     stats["coll_clip0"] = nclip0
+    # [eawire 2026-12-17] (EA) a class-0 blocker wall (1u movement clip) with no floor on one side and floor on the
+    # other backs onto void: a man whose move crosses 1u in one step (failsafe noclip, an animation's root step) goes
+    # through and falls out of the world (1_11 walk1 ent 510, walk4 ent 482 at 5166 -3901, south of the church). It
+    # gets a 16u clip slab more, outward on the void side only, from its face: nothing drawn, the walkable side
+    # unchanged, shots still pass. EA_VOIDBACK=0 = not added
+    if game == "ea" and os.environ.get("EA_VOIDBACK", "1") != "0" and _clip0:
+        stats["coll_voidback"] = _void_backing(B, clip0, ctris, _clip0, float(os.environ.get("EA_VOIDBACK_THICK", "16")))
     if _shotkeep_on and _shotkeep:
         stats["coll_lifted_moveonly"] = sum(1 for t in ctris if t in _lifted)
         _shs2, _nsk = {}, 0
@@ -2762,6 +2769,67 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     return rep
 
 
+
+def _void_backing(B, shader_ix, ctris, walls, thick, probe=24.0, drop=512.0, cell=128.0):
+    """[eawire 2026-12-17] 16u backing slabs for class-0 walls that stand at the edge of the world -> count added.
+    A wall triangle (|normal z| < 0.5) is probed 24u out on both sides at three points (its centroid and two points
+    between it and the lowest edge), 24u over the lowest vertex: a side is void when no collision triangle that faces
+    up (|nz| >= 0.5) lies under any of its probes within 512u, solid when one lies under at least one. Void on one side
+    and solid on the other -> a slab of `thick` behind the face on the void side (winding chosen so add_prism's
+    non-centered slab grows that way)."""
+    grid = {}
+    for t in ctris:
+        a, b, c = t
+        n = flbsp._norm(flbsp._cross(flbsp._sub(b, a), flbsp._sub(c, a)))
+        if n is None or abs(n[2]) < 0.5:
+            continue
+        x0, x1 = min(a[0], b[0], c[0]), max(a[0], b[0], c[0])
+        y0, y1 = min(a[1], b[1], c[1]), max(a[1], b[1], c[1])
+        for i in range(int(math.floor(x0 / cell)), int(math.floor(x1 / cell)) + 1):
+            for j in range(int(math.floor(y0 / cell)), int(math.floor(y1 / cell)) + 1):
+                grid.setdefault((i, j), []).append((a, b, c, n))
+
+    def floor_under(p):
+        for a, b, c, n in grid.get((int(math.floor(p[0] / cell)), int(math.floor(p[1] / cell))), ()):
+            # inside the triangle in xy
+            d1 = (p[0] - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (p[1] - b[1])
+            d2 = (p[0] - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (p[1] - c[1])
+            d3 = (p[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (p[1] - a[1])
+            if (d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0):
+                continue
+            z = a[2] - (n[0] * (p[0] - a[0]) + n[1] * (p[1] - a[1])) / n[2]
+            if p[2] - drop <= z <= p[2] + 8.0:
+                return True
+        return False
+
+    added = 0
+    for t in walls:
+        a, b, c = t
+        n = flbsp._norm(flbsp._cross(flbsp._sub(b, a), flbsp._sub(c, a)))
+        if n is None or abs(n[2]) >= 0.5:
+            continue
+        h = math.hypot(n[0], n[1])
+        if h < 1e-6:
+            continue
+        nx, ny = n[0] / h, n[1] / h
+        zl = min(a[2], b[2], c[2]) + 24.0
+        cx, cy = (a[0] + b[0] + c[0]) / 3.0, (a[1] + b[1] + c[1]) / 3.0
+        lo = sorted((a, b, c), key=lambda v: v[2])[:2]
+        pts = [(cx, cy)] + [((cx + v[0]) / 2.0, (cy + v[1]) / 2.0) for v in lo]
+        side = {}
+        for s in (1.0, -1.0):
+            side[s] = sum(1 for x, y in pts if floor_under((x + s * nx * probe, y + s * ny * probe, zl)))
+        if side[1.0] == 0 and side[-1.0] > 0:
+            # void in front (+n): the non-centered slab grows along -normal, so flip the winding
+            r = B.add_prism(shader_ix, a, c, b, thickness=thick, centered=False)
+        elif side[-1.0] == 0 and side[1.0] > 0:
+            r = B.add_prism(shader_ix, a, b, c, thickness=thick, centered=False)
+        else:
+            continue
+        added += r is not None
+    return added
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("image")
@@ -2780,3 +2848,4 @@ if __name__ == "__main__":
                 vgm=a.vgmstream, mohaa_base=a.mohaa, game=a.game)
     print(json.dumps({k: r[k] for k in ("map", "brushes", "prism_rejected", "textured_pct", "seconds", "sha256", "votes",
                                         "flip_render", "flip_collision", "pack")}, default=str))
+
