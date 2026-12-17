@@ -1638,8 +1638,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # through and falls out of the world (1_11 walk1 ent 510, walk4 ent 482 at 5166 -3901, south of the church). It
     # gets a 16u clip slab more, outward on the void side only, from its face: nothing drawn, the walkable side
     # unchanged, shots still pass. EA_VOIDBACK=0 = not added
-    if game == "ea" and os.environ.get("EA_VOIDBACK", "1") != "0" and _clip0:
-        stats["coll_voidback"] = _void_backing(B, clip0, ctris, _clip0, float(os.environ.get("EA_VOIDBACK_THICK", "16")))
+    # (run at the end, over every brush the map has by then: see before the BSP write)
     if _shotkeep_on and _shotkeep:
         stats["coll_lifted_moveonly"] = sum(1 for t in ctris if t in _lifted)
         _shs2, _nsk = {}, 0
@@ -2634,6 +2633,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # distance, a Panzer without its turret until he came close.
     B.vis_occluders = flvis.occluders([(X(vs[a]), X(vs[b]), X(vs[c])) for _, vs, ts in coll for a, b, c, _f in ts
                                        if not (game == "ea" and _f == 0)])
+    # [eawire 2026-12-17] void-side backing of the class-0 walls (above), judged against EVERY brush the map now has
+    # (drawn-floor slabs, smart-object slabs, lip boxes and clip stairs are not in the .cdb triangles: a first cut on the
+    # .cdb alone put 2 of 39 slabs across walkable ground) and vetoed by a path node beyond the wall
+    if game == "ea" and os.environ.get("EA_VOIDBACK", "1") != "0" and _clip0:
+        stats["coll_voidback"] = _void_backing(B, clip0, _clip0, float(os.environ.get("EA_VOIDBACK_THICK", "16")))
     bsp_path = out_pk3 + ".bsp.tmp"
     # The engine caches the linked path graph in <home>/maps/<map>.pth and reuses it while the worldspawn "map_time"
     # matches (its file-date test is a stub). Converted maps carried no map_time, so a re-converted map kept the
@@ -2770,36 +2774,54 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
 
 
 
-def _void_backing(B, shader_ix, ctris, walls, thick, probe=24.0, drop=512.0, cell=128.0):
+def _void_backing(B, shader_ix, walls, thick, probe=24.0, drop=512.0, cell=128.0):
     """[eawire 2026-12-17] 16u backing slabs for class-0 walls that stand at the edge of the world -> count added.
-    A wall triangle (|normal z| < 0.5) is probed 24u out on both sides at three points (its centroid and two points
-    between it and the lowest edge), 24u over the lowest vertex: a side is void when no collision triangle that faces
-    up (|nz| >= 0.5) lies under any of its probes within 512u, solid when one lies under at least one. Void on one side
-    and solid on the other -> a slab of `thick` behind the face on the void side (winding chosen so add_prism's
-    non-centered slab grows that way)."""
+    A wall triangle (|normal z| < 0.5) is probed out on both sides (24 / 64 / 96u, at its centroid and two points toward its
+    lowest edge, 24u over its lowest vertex). A probe finds floor when any brush of the map (exact convex column test:
+    the brush's top over that x,y faces up) tops out within 512u under it. Void = no probe 64 / 96u out on that side finds floor AND
+    no path node stands within 96u there; solid = one 64 / 96u out on the other side finds floor. Then a slab of `thick`
+    behind the face on the void side (add_prism's non-centered slab grows along -normal: the winding picks the side)."""
+    P = B.planes
     grid = {}
-    for t in ctris:
-        a, b, c = t
-        n = flbsp._norm(flbsp._cross(flbsp._sub(b, a), flbsp._sub(c, a)))
-        if n is None or abs(n[2]) < 0.5:
-            continue
-        x0, x1 = min(a[0], b[0], c[0]), max(a[0], b[0], c[0])
-        y0, y1 = min(a[1], b[1], c[1]), max(a[1], b[1], c[1])
-        for i in range(int(math.floor(x0 / cell)), int(math.floor(x1 / cell)) + 1):
-            for j in range(int(math.floor(y0 / cell)), int(math.floor(y1 / cell)) + 1):
-                grid.setdefault((i, j), []).append((a, b, c, n))
+    for bi, b in enumerate(B.brushes):
+        lo, hi = b["bounds"]
+        for i in range(int(math.floor(lo[0] / cell)), int(math.floor(hi[0] / cell)) + 1):
+            for j in range(int(math.floor(lo[1] / cell)), int(math.floor(hi[1] / cell)) + 1):
+                grid.setdefault((i, j), []).append(bi)
+    nodes = []
+    for e in B.entities:
+        kv = dict(e)
+        if kv.get("classname") == "info_pathnode" and "origin" in kv:
+            nodes.append(tuple(float(v) for v in kv["origin"].split()))
 
     def floor_under(p):
-        for a, b, c, n in grid.get((int(math.floor(p[0] / cell)), int(math.floor(p[1] / cell))), ()):
-            # inside the triangle in xy
-            d1 = (p[0] - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (p[1] - b[1])
-            d2 = (p[0] - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (p[1] - c[1])
-            d3 = (p[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (p[1] - a[1])
-            if (d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0):
+        for bi in grid.get((int(math.floor(p[0] / cell)), int(math.floor(p[1] / cell))), ()):
+            b = B.brushes[bi]
+            lo, hi = b["bounds"]
+            if not (lo[0] <= p[0] <= hi[0] and lo[1] <= p[1] <= hi[1]) or hi[2] < p[2] - drop or lo[2] > p[2] + 8.0:
                 continue
-            z = a[2] - (n[0] * (p[0] - a[0]) + n[1] * (p[1] - a[1])) / n[2]
-            if p[2] - drop <= z <= p[2] + 8.0:
+            zlo, zhi, top_nz, ok = -1e9, 1e9, 0.0, True
+            for pn, _s in b["sides"]:
+                nx, ny, nz, d = P[pn]
+                r = d - nx * p[0] - ny * p[1]
+                if nz > 1e-4:
+                    z = r / nz
+                    if z < zhi:
+                        zhi, top_nz = z, nz
+                elif nz < -1e-4:
+                    zlo = max(zlo, r / nz)
+                elif r < -0.01:
+                    ok = False
+                    break
+            if ok and zlo <= zhi and top_nz >= 0.5 and p[2] - drop <= zhi <= p[2] + 8.0:
                 return True
+        return False
+
+    def node_near(x, y, z):
+        for q in nodes:
+            if abs(q[0] - x) < 96 and abs(q[1] - y) < 96 and abs(q[2] - z) < 128:
+                if (q[0] - x) ** 2 + (q[1] - y) ** 2 < 96 * 96:
+                    return True
         return False
 
     added = 0
@@ -2816,13 +2838,17 @@ def _void_backing(B, shader_ix, ctris, walls, thick, probe=24.0, drop=512.0, cel
         cx, cy = (a[0] + b[0] + c[0]) / 3.0, (a[1] + b[1] + c[1]) / 3.0
         lo = sorted((a, b, c), key=lambda v: v[2])[:2]
         pts = [(cx, cy)] + [((cx + v[0]) / 2.0, (cy + v[1]) / 2.0) for v in lo]
-        side = {}
+        side, far = {}, {}
         for s in (1.0, -1.0):
-            side[s] = sum(1 for x, y in pts if floor_under((x + s * nx * probe, y + s * ny * probe, zl)))
-        if side[1.0] == 0 and side[-1.0] > 0:
-            # void in front (+n): the non-centered slab grows along -normal, so flip the winding
+            # far: floor 64 / 96u out (a blocker often stands back from the edge with a lip of floor beyond it: 1_11
+            # south of the church the snow runs on 38u past the wall, then stops - the probe at 24u alone saw floor)
+            far[s] = sum(1 for x, y in pts for o in (64.0, 96.0) if floor_under((x + s * nx * o, y + s * ny * o, zl)))
+            side[s] = far[s] + sum(1 for x, y in pts if floor_under((x + s * nx * probe, y + s * ny * probe, zl)))
+            if far[s] == 0 and node_near(cx + s * nx * 48.0, cy + s * ny * 48.0, zl):
+                far[s] = -1         # a path node out there: walkable, never void
+        if far[1.0] == 0 and far[-1.0] > 0:
             r = B.add_prism(shader_ix, a, c, b, thickness=thick, centered=False)
-        elif side[-1.0] == 0 and side[1.0] > 0:
+        elif far[-1.0] == 0 and far[1.0] > 0:
             r = B.add_prism(shader_ix, a, b, c, thickness=thick, centered=False)
         else:
             continue
