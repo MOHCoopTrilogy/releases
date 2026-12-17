@@ -24,6 +24,13 @@ L_SHADERS, L_PLANES, L_SURFACES, L_DRAWVERTS, L_DRAWINDEXES = 0, 1, 3, 4, 5
 L_BRUSHSIDES, L_BRUSHES, L_MODELS, L_ENTITIES = 11, 12, 13, 14
 CONTENTS_SOLID, CONTENTS_PLAYERCLIP = 1, 0x10000
 SURF_SKY, SURF_NODRAW = 0x4, 0x80
+# [eawire 2026-12-17] the EA disc's pure-light level art (eacptfx: Moh3_Cpt_Falloff_Texture1 light beams, the
+# Texture1AlphaMap firelight cards, the SubAlphaEnvMap wet smears) is light added to / taken off the frame, not matter:
+# the .cdb has no collision for any of it and the original's men walk through the beams. As "drawn" it closed the
+# step audit's drawn lines at 40-84u, which re-picked the k-nearest links and turned 3 places beside the 1_11 beams into
+# crouch links that stall on the rock behind (gate FAIL 5480 -2225 / 5531 -2255 / 5353 -2179; release 1.10.106.3, built
+# before the beams were drawn, had none). Not drawn for the audits.
+LIGHT_ART = re.compile(r"^textures/ea/[^/]+/[^/]+_(beam|wet|flick_\d+_\d+)$", re.I)
 CELL = 64.0
 VOX = 8.0
 
@@ -314,7 +321,7 @@ class MapGeo:
             s = struct.unpack_from("<12i", srf, i)
             shader, _fog, _typ, fv, nvv, fi, ni = s[:7]
             nm, sf, cf = self.shaders[shader]
-            if sf & (SURF_SKY | SURF_NODRAW) or "/sky/" in nm:
+            if sf & (SURF_SKY | SURF_NODRAW) or "/sky/" in nm or LIGHT_ART.match(nm):
                 continue
             idx = di[fi:fi + ni] + fv
             t = xyz[idx].reshape(-1, 3, 3)
