@@ -667,7 +667,9 @@ def main():
     with byoclient.Client(a.map, sets=[("coop_dev", "1"), ("coop_fltest", "0"), ("coop_eatest", "0")], coop=False,
                           w=a.w, h=a.h, port=a.port) as c:
         def ready(since=0):
-            if not c.wait(r"Spawning Entities Done|FLAI ", 420, since):
+            # [flwire-14] a reload by rcon `map` prints no "Spawning Entities Done" banner, and Nijmegen (flmission)
+            # has no FLAI line: its own start line "FLM start" counts too
+            if not c.wait(r"Spawning Entities Done|FLAI |FLM start ", 420, since):
                 raise RuntimeError("map never loaded")
             # a map may re-send the gamestate after load (Their Dying Breath does: the 2026-11-24 EA run lost its
             # cheats that way and the auditor died - every still a death screen). Wait until no resend for 20 s.
