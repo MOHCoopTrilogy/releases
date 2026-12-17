@@ -28,6 +28,7 @@ import flpack  # noqa: E402
 import flseam  # noqa: E402
 import flgeom  # noqa: E402
 import flclear
+import flshaderchk  # noqa: E402
 import flsheets  # noqa: E402
 import flglass  # noqa: E402
 import flroutes  # noqa: E402
@@ -2171,6 +2172,9 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             logic_rep = json.load(open(rp_))
         print("mission logic: maps/%s_logic.scr threads %s ops %s untranslated %s" % (
             mapname, logic_rep.get("threads"), logic_rep.get("ops"), logic_rep.get("ops_untranslated")))
+    # [flwire 2026-12-16] a shader keyword the renderer rejects DEFAULTS the whole shader (its plain image, silently):
+    # refuse to write such a pak (flshaderchk; EA agent: a shader-level nofog)
+    stats["shaders_checked"] = flshaderchk.check(files)
     os.makedirs(os.path.dirname(os.path.abspath(out_pk3)), exist_ok=True)
     with zipfile.ZipFile(out_pk3, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for name in sorted(files):
