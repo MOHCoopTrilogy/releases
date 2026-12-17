@@ -502,9 +502,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             # whose alpha is 255 everywhere, z-write on, vertex colour white), and the char overlays (f2MG / jhaZ /
             # 9keQ _glow, object 1, blended, no z-write) go over them: orange showing through the char's flame-shaped
             # holes. Most mkoh triangles ARE the beam's faces (no other surface behind them); the rest sit 0.3-1u
-            # over a base, hence the polygon offset. Drawn additively they made the beams see-through glowing boards
+            # over a base. NO polygon offset: the char overlays lie 0.3-1.4u off the strip and an offset strip
+            # out-depths them (stills shots3: the char vanished). Drawn additively the beams were see-through boards
             stats["opaque_strip"] = stats.get("opaque_strip", 0) + 1
-            shader_lines.append(name + "\n{\n\tsurfaceparm nolightmap\n\tpolygonOffset\n\tcull none\n\t{\n\t\tmap " + name
+            shader_lines.append(name + "\n{\n\tsurfaceparm nolightmap\n\tcull none\n\t{\n\t\tmap " + name
                                 + ".tga\n" + (_slide(level, key) if game == "ea" else "") + "\t\trgbGen vertex\n\t}\n}\n")
             tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
             return tex_names[key]
