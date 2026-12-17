@@ -1462,6 +1462,8 @@ def _cvd_want(a, b):
             return True
         if (a in hides or a in peeks) and b in aims:
             return True
+        if a in peeks and b in hides:       # the peek of a failed fire, down into the idle hide of the rig's height
+            return True
         if (a in CVD_HOLD or a in CVD_ENTER) and b in CVD_APPROACH:
             return True
     return (a, b) in CVD_SIDE or (b, a) in CVD_SIDE
