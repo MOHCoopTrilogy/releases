@@ -57,10 +57,15 @@ def walk_lines(log):
             side = "ally" if m.group(1) in ("ally", "allies") else "axis"
             spawned.setdefault((side, int(m.group(2))), []).append(
                 (int(m.group(3) or 0), float(m.group(4) or 0.0)))
+        # [flwire 2026-12-17] 3_1 runs the disc's own logic (flvm.scr): a soldier record is made by its record's
+        # CREATECHILD, at its own place, and logged by record ("rec" = record index - 1, the same index fl_*_rec holds)
+        m = re.search(r"\^~\^~\^ FLM soldier o\d+ \S+ rec (\d+) own at", ln)
+        if m:
+            spawned.setdefault(("rec", int(m.group(1))), []).append((0, 0.0))
         m = re.search(r"\^~\^~\^ EASPOFF (\d+) ", ln)
         if m:
             off[int(m.group(1))] = ln.split("EASPOFF", 1)[1].strip()
-    done = any(k in log for k in ("FLMISSION complete", "EAMISSION complete", "DISCBOT done", "FLROUTE done", "FLTEST end"))
+    done = any(k in log for k in ("FLMISSION complete", "FLM end ", "EAMISSION complete", "DISCBOT done", "FLROUTE done", "FLTEST end"))
     return fired, refused, spawned, never, skipped, off, done
 
 
@@ -82,7 +87,7 @@ def fl_audit(data, log):
             g = grp.get(i)
             st = sorted(starters.get(g, ()), key=str)
             fired_st = [s for s in st if s in fired or s.startswith("obj:")]
-            sp = spawned.get((side, i))
+            sp = spawned.get((side, i)) or spawned.get(("rec", recs.get(i)))
             r = {"side": side, "i": i, "rec": recs.get(i), "group": g, "class": cls.get(str(i), ""),
                  "start": state.get(str(i), ""), "at": pos.get(str(i), "").strip(), "starters": st,
                  "starters_fired": [s for s in st if s in fired]}
