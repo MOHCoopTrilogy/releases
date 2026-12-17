@@ -4,7 +4,8 @@ ParseShader (renderergl1/gl2 tr_shader.c) returns false on an unknown GENERAL ke
 shader parameter") and ParseStage on an unknown stage keyword ("WARNING: unknown parameter"): the whole shader is
 then DEFAULTED and draws its plain image - a silent texture fail (EA agent 2026-12-16, a shader-level `nofog`).
 check(files) scans every scripts/*.shader the converter wrote against the keywords BOTH renderers accept and
-raises ShaderError listing the offenders, so such a pak is never written.
+raises ShaderError listing the offenders, so such a pak is never written. Also refused: rgbGen / alphaGen const
+with a bracketed vector (const_paren).
 
 The keyword sets are the stricmp/stricmpn tokens of ParseShader / ParseStage in openmohaa-hzm (gl1 and gl2): a
 keyword only one renderer knows is refused too, because a player may run either.
@@ -56,6 +57,23 @@ def scan(text):
     return out
 
 
+def const_paren(text):
+    """[(shader, line)] for rgbGen / alphaGen const written with brackets: both renderers' ParseVector read bare
+    numbers, so "rgbGen const ( r g b )" leaves a number over as an unknown stage parameter and the shader is
+    DEFAULTED (2026-12-16: all three coop scope-lens shaders, fixed in t1l1-dz-combined 51afec401)"""
+    out, name, depth = [], None, 0
+    for line in re.sub(r"//[^\n]*", "", text).splitlines():
+        t = re.findall(r"\{|\}|[^\s{}]+", line)
+        if depth == 0 and t and t[0] not in "{}":
+            name = t[0]
+        low = [x.lower() for x in t]
+        for i in range(len(low) - 2):
+            if low[i] in ("rgbgen", "alphagen") and low[i + 1] in ("const", "constant") and low[i + 2].startswith("("):
+                out.append((name, line.strip()))
+        depth += line.count("{") - line.count("}")
+    return out
+
+
 def check(files):
     """files: {pak path: bytes}. Returns the number of shaders checked; raises ShaderError on any unknown keyword"""
     bad, names = [], set()
@@ -66,6 +84,10 @@ def check(files):
             names.add(sh)
             if not _known(kw, st):
                 bad.append("%s: %s '%s' (%s)" % (path, "stage keyword" if st else "general keyword", kw, sh))
+        for sh, line in const_paren(data.decode("latin-1")):
+            names.add(sh)
+            bad.append("%s: '%s' - ParseVector reads bare numbers, the '(' is an unknown parameter (%s)"
+                       % (path, line, sh))
     if bad:
         raise ShaderError("%d shader keyword(s) the renderer rejects (the shader would be DEFAULTED):\n  %s"
                           % (len(bad), "\n  ".join(bad[:40])))
