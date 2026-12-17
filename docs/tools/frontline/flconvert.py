@@ -2147,6 +2147,30 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     import flhd
     hd_rep = flhd.apply(files, level, flpack.spec(level), mapname)
 
+    # [flwire 2026-12-16] fl_levels "mission_logic": the level's mission classes (.sin / .cbs + bsbifunc.dat from its
+    # level.viv) compiled by flmission.py into maps/coop_fl_<level>_logic.scr, run by coop_mod/flvm.scr. Until now only a
+    # hand-made test overlay carried it (nij31/out), so a player's own conversion of 3_1 had no objectives or scenes
+    logic_rep = None
+    if flpack.spec(level).get("mission_logic"):
+        import tempfile
+        import flmission
+        with tempfile.TemporaryDirectory(prefix="flm_") as td:
+            cd_ = os.path.join(td, "cls")
+            os.makedirs(cd_)
+            for n_, b_ in L.files.items():
+                if n_.lower().endswith((".sin", ".cbs")) or n_.lower() == "bsbifunc.dat":
+                    with open(os.path.join(cd_, os.path.basename(n_)), "wb") as f_:
+                        f_.write(b_)
+            tp_ = os.path.join(td, "chars.bum")
+            with open(tp_, "wb") as f_:
+                f_.write(L.disc.read("DATA/chars.bum"))
+            op_ = os.path.join(td, "%s_logic.scr" % mapname)
+            rp_ = os.path.join(td, "logic.json")
+            flmission.main([cd_, level, op_, "--report", rp_, "--disc", img, "--text", tp_])
+            files["maps/%s_logic.scr" % mapname] = open(op_, "rb").read()
+            logic_rep = json.load(open(rp_))
+        print("mission logic: maps/%s_logic.scr threads %s ops %s untranslated %s" % (
+            mapname, logic_rep.get("threads"), logic_rep.get("ops"), logic_rep.get("ops_untranslated")))
     os.makedirs(os.path.dirname(os.path.abspath(out_pk3)), exist_ok=True)
     with zipfile.ZipFile(out_pk3, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for name in sorted(files):
@@ -2161,7 +2185,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
            "brushes": nb, "prism_rejected": rejected, "bsp": info, "vis": getattr(B, "vis_stats", None), "stats": stats,
            "textured_pct": round(100.0 * stats["tris_textured"] / max(1, stats["tris"]), 2),
            "pk3": os.path.basename(out_pk3), "sha256": sha, "seconds": round(time.time() - t0, 1),
-           "player_start": X(player["pos"]) if player else None, "offset_m": offset, "pack": pack}
+           "player_start": X(player["pos"]) if player else None, "offset_m": offset, "pack": pack,
+           "mission_logic": logic_rep}
     if debug_ids:
         rep["debug_ids"] = {"%d,%d,%d" % k: v for k, v in debug_ids.items()}
     if report:

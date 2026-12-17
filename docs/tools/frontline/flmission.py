@@ -660,7 +660,7 @@ def attrs_for(cls_chain, d):
 
 
 # ---------------------------------------------------------------------------------------------- main
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("clsdir")
     ap.add_argument("level")
@@ -669,7 +669,7 @@ def main():
     ap.add_argument("--disc")
     ap.add_argument("--classes")
     ap.add_argument("--text", help="the disc's chars.bum (text ids -> strings, LOCAL output only)")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     P = Prog(a.clsdir)
     allc = sorted(P.files.values())
     if a.classes:
