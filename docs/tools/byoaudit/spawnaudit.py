@@ -59,7 +59,8 @@ def walk_lines(log):
                 (int(m.group(3) or 0), float(m.group(4) or 0.0)))
         # [flwire 2026-12-17] 3_1 runs the disc's own logic (flvm.scr): a soldier record is made by its record's
         # CREATECHILD, at its own place, and logged by record ("rec" = record index - 1, the same index fl_*_rec holds)
-        m = re.search(r"\^~\^~\^ FLM soldier o\d+ \S+ rec (\d+) own at", ln)
+        m = re.search(r"\^~\^~\^ FLM soldier o\d+ \S+ rec (\d+) own at", ln) or \
+            re.search(r"\^~\^~\^ FL31 (?:ally|axis) \d+ rec (\d+) ", ln)       # an ally (Tarver) is made by the map script
         if m:
             spawned.setdefault(("rec", int(m.group(1))), []).append((0, 0.0))
         m = re.search(r"\^~\^~\^ EASPOFF (\d+) ", ln)
