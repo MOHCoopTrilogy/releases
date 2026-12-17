@@ -80,6 +80,8 @@ def overlay(mod, out):
 
 
 def pin(folder, homes, paks, mod=None):
+    """returns the record restore() needs: [(moved-to, original)] and the files this run added"""
+    rec = {"moved": [], "added": []}
     keep = {f.lower() for f in os.listdir(paks) if f.lower().endswith(".pk3")}
     src = os.path.join(folder, "_audit_mod.pk3")
     if mod:
@@ -96,10 +98,33 @@ def pin(folder, homes, paks, mod=None):
             t = os.path.join(folder, "_stale", time.strftime("%Y%m%d_%H%M%S"), h, f)
             os.makedirs(os.path.dirname(t), exist_ok=True)
             shutil.move(os.path.join(d, f), t)
+            rec["moved"].append((t, os.path.join(d, f)))
             if f != OVERLAY:
                 print("scriptpin: moved out of %s: %s" % (h, f), flush=True)
         if mod:
             shutil.copy2(src, os.path.join(d, OVERLAY))
+            rec["added"].append(os.path.join(d, OVERLAY))
+    return rec
+
+
+def restore(rec):
+    """[flwire-11 2026-12-17] put a harness home back as pin() found it, also after a failed run: the files the run
+    added go, the files pin() (or the gate's link_paks) moved aside come back"""
+    if not rec:
+        return
+    for f in reversed(rec.get("added", [])):
+        if os.path.exists(f):
+            os.remove(f)
+    for t, orig in reversed(rec.get("moved", [])):
+        if os.path.exists(t) and not os.path.exists(orig):
+            os.makedirs(os.path.dirname(orig), exist_ok=True)
+            shutil.move(t, orig)
+            print("scriptpin: restored %s" % orig, flush=True)
+    for t, _o in rec.get("moved", []):
+        dd = os.path.dirname(t)
+        while os.path.isdir(dd) and not os.listdir(dd) and os.path.basename(dd) != "_stale":
+            os.rmdir(dd)
+            dd = os.path.dirname(dd)
 
 
 def verify(run, mapname, pk3, mod=None):
