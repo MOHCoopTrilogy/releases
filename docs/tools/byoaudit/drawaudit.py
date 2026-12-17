@@ -309,7 +309,7 @@ def cue_pass(c, M, mapname, man, sp_items, shots):
     truck 4 at rec 499 after the roster; the sinking U-boat) is hidden at load, so the load-time passes can only call it
     NOT_SUBMITTED - and the 11-24 gate waived those as "hidden until its cue by design" without ever seeing them drawn.
     Each cue: optional pre-aim at a set piece ("aim"), a camera tele onto its trigger ("tele"; "walk": past the noclip
-    bound), cvars ("set"), then its own log line ("until"); then every entity / set piece not yet proven drawn is
+    bound), console lines ("cmds"), cvars ("set"), then its own log line ("until"); then every entity / set piece not yet proven drawn is
     dumped from its vantage again (entities: the pixel pair too). Proven here: OK / SP_OK with "cue" = the cue's name"""
     cues = json.load(open(os.path.join(HERE, "refspots.json"))).get(mapname, {}).get("cues") or []
     if not cues:
@@ -338,6 +338,8 @@ def cue_pass(c, M, mapname, man, sp_items, shots):
             x, y, z = cue["tele"]
             set_noclip(c, not cue.get("walk"))
             step(c, ["tele %.0f %.0f %.0f" % (x, y, z), "wait 300"])
+        if cue.get("cmds"):            # [flwire 2026-12-17] console lines the cue needs (3_1: +use to defuse a charge)
+            step(c, list(cue["cmds"]))
         for cv, val in cue.get("set", []):
             step(c, ["set %s %s" % (cv, val)])
         if c.wait(cue["until"], cue.get("timeout", 40), mark):
