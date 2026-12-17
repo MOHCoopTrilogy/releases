@@ -61,10 +61,11 @@ def shader(key, names, tex, name, files, tga_bytes, env_alpha=1.0):
         files[name + "_m.tga"] = _tga(tga_bytes, a["w"], a["h"], out)
         out = bytearray(e["rgba"]); out[3::4] = b"\xff" * (len(out) // 4)
         files[name + "_e.tga"] = _tga(tga_bytes, e["w"], e["h"], out)
-        # no fog on either stage, as on the disc (the program has none)
-        return (head + "\tnofog\n\tpolygonOffset\n\tcull none\n"
-                + f"\t{{\n\t\tclampmap {name}.tga\n\t\tblendFunc subtract\n\t\trgbGen identityLighting\n{fade}\t}}\n"
-                + f"\t{{\n\t\tmap {name}_e.tga\n\t\tblendFunc alphaadd\n\t\trgbGen identityLighting\n{fade}"
+        # no fog on either stage, as on the disc (the program has none). [eawire 2026-12-16] 'nofog' is a STAGE keyword in
+        # both renderers (gl1 tr_shader.c ParseStage, gl2 the same); at shader level it was ignored with a warning
+        return (head + "\tpolygonOffset\n\tcull none\n"
+                + f"\t{{\n\t\tclampmap {name}.tga\n\t\tblendFunc subtract\n\t\trgbGen identityLighting\n{fade}\t\tnofog\n\t}}\n"
+                + f"\t{{\n\t\tmap {name}_e.tga\n\t\tblendFunc alphaadd\n\t\trgbGen identityLighting\n{fade}\t\tnofog\n"
                 + f"\t\ttcGen hzmViewDir\n\t\ttcMod scale 0.875 0.875\n\t\tnextBundle\n\t\tclampmap {name}_m.tga\n\t}}\n}}\n")
     if kind == "flick":
         # dest + 2 v.rgb * strip(u2 + track) * T1.a * v.a: the whole card lies on one column of the strip
