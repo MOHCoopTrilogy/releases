@@ -533,6 +533,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
 
     debug_ids = {}
 
+    # [flwire 2026-12-16] fl_levels "water_shader": a per-level water shader (it must be on the gl2 water allow list,
+    # hzm_waterwet.h). 1_3: textures/water/subpen_opaque - user 2026-12-16 "dark opaque" for the U-Boat Base canal (the
+    # canal bed showed through; an approved user request, not a disc fact). FL_WATER_SHADER in the environment still wins
+    water_sh = WATER_SHADER if "FL_WATER_SHADER" in os.environ else (flpack.spec(level).get("water_shader") or WATER_SHADER)
     water_keys = set()
     # [nij31 2026-12-05] fl_levels "water_tex": texture keys that ARE open water but are drawn opaque (no vertex alpha),
     # so the test below misses them - 3_1's river is a flat 8x8 dark sheet under the bridge (811 tris, all facing up)
@@ -548,10 +552,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 and (L.texture(key) or {}).get("rgba") and min(L.texture(key)["rgba"][3::4]) >= 250)):
             # [flfix2] Frontline's water (flat meshes with real vertex alpha and an OPAQUE texture; the soft shadow and
             # scorch decals also carry vertex alpha, but their texture has an alpha channel) -> the mod's water shader
-            stats["water_shader"] = WATER_SHADER
+            stats["water_shader"] = water_sh
             water_keys.add(key)
             stats["water_textures"] = stats.get("water_textures", 0) + 1
-            tex_names[key] = B.shader(WATER_SHADER, 0, 0)
+            tex_names[key] = B.shader(water_sh, 0, 0)
             return tex_names[key]
         if key is None:
             name = tdir + "untextured"
