@@ -32,13 +32,13 @@
    "tc_scale": 1.0,
    "reason": "the main snow layer of EA's two-layer terrain (top layer on 6 terrain blends): EA 256px plain white snow; HD Project forstsnow (Spearhead winter set) is 1024px light snow with soft drift relief, same white-blue tone; vertex light and EA's blend weights stay on top"
   },
-  "additive": [
+  "opaque_strip": [
    "mkoh",
    "wsPb"
   ],
-  "_additive_reasons": {
-   "mkoh": "orange-to-black gradient fire-light card inside the burning house (cell 100); EA draws it additively, opaque it showed as a rusty board in the roof hole (visual QA 2026-11-09)",
-   "wsPb": "red-to-black gradient light card, same kind"
+  "_opaque_strip_reasons": {
+   "mkoh": "orange-to-black sliding gradient on the burning beams (cells 0, 87, 100, 114). eawire 2026-12-17: the disc draws it with Moh3_Cpt_Texture1OneBitAlpha in the opaque object (alpha 255, z-write) under the blended char overlays; xemu refs ember0/87/100/114 show black char with orange through it. Was 'additive' from a 2026-11-09 eye QA, which made the beams see-through glowing boards",
+   "wsPb": "red-to-black sliding gradient, same program and state (cell 114)"
   }
  }
 }
