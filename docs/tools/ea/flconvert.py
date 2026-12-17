@@ -2730,6 +2730,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     else:
         pack = flpack.build(L.disc, L, level, X, vgm, files, mohaa_base=mohaa_base, grid=grid) if vgm else None
 
+    # [eawire 2026-12-17] self-check: every shader this pak carries must parse in BOTH renderers. A word the parser
+    # rejects DEFAULTS the whole shader with one console warning (the wet smears' shader-level 'nofog': three white-framed
+    # rectangles). shadercheck.py / shaderkw.json (generated from the engine's tr_shader.c). EA_SHADERCHECK=0 = skip
+    if game == "ea" and os.environ.get("EA_SHADERCHECK", "1") != "0":
+        import shadercheck
+        for name in sorted(files):
+            if name.endswith(".shader"):
+                shadercheck.assert_ok(files[name].decode("latin-1") if isinstance(files[name], bytes) else files[name], name)
+        stats["shadercheck"] = "ok"
     os.makedirs(os.path.dirname(os.path.abspath(out_pk3)), exist_ok=True)
     with zipfile.ZipFile(out_pk3, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for name in sorted(files):
