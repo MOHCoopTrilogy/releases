@@ -177,6 +177,16 @@ def frontier(M, S, seeds):
                         p1 = (p0[0] + d[0] * L_, p0[1] + d[1] * L_, bz + h_)
                         if M.render_ray(p0, p1) * L_ <= sd_ + 16.0 + 8.0:
                             vis_ = True
+                # [flwire 2026-12-17] a drawn plate lying flat over the way (3_1 town: the street surface 57u over a
+                # sunken yard) is parallel to those rays and missed: look straight up from 8..40u past the stall, across
+                # the box, for a drawn face below standing height
+                if not vis_:
+                    for s_ in (8.0, 16.0, 24.0, 32.0, 40.0):
+                        for o_ in (-12.0, 0.0, 12.0):
+                            px_ = last[2][0] + d[0] * s_ - d[1] * o_
+                            py_ = last[2][1] + d[1] * s_ + d[0] * o_
+                            if M.render_ray((px_, py_, last[2][2] + 2.0), (px_, py_, last[2][2] + 94.0)) < 1.0:
+                                vis_ = True
                 if vis_:
                     continue
             hits = []
