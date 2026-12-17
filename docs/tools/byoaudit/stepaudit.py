@@ -162,6 +162,23 @@ def frontier(M, S, seeds):
             if st[0] in ("pass", "jump"):
                 continue
             last = st[2]
+            # [flwire 2026-12-16] a stall where a DRAWN face stands in the way at standing head height is what the
+            # player sees (3_1's battered quay walls lean out over the floor: the collision lies on the drawn face, the
+            # standing head meets it before the feet reach its foot, a crouched one gets further). drawn_headroom looks
+            # straight up and missed it. Drawn geometry along the walk at 44..92u (over the 38u step: a drawn kerb is stepped over), every 4u across the box within
+            # the box's half-width + 8u of where it stalled = a visible obstacle, not an invisible wall
+            if last:
+                sd_ = float(np.hypot(last[2][0] - a[0], last[2][1] - a[1]))
+                L_ = W.g * 4
+                vis_ = False
+                for h_ in (44.0, 60.0, 72.0, 84.0, 92.0):
+                    for o_ in (-16.0, -12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0, 16.0):
+                        p0 = (x - d[1] * o_, y + d[0] * o_, z + h_)
+                        p1 = (p0[0] + d[0] * L_, p0[1] + d[1] * L_, bz + h_)
+                        if M.render_ray(p0, p1) * L_ <= sd_ + 16.0 + 8.0:
+                            vis_ = True
+                if vis_:
+                    continue
             hits = []
             if last:
                 for q in dict.fromkeys(last[1]):
