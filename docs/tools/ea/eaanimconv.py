@@ -1450,6 +1450,20 @@ def _cvd_want(a, b):
     if a in ("cover_stand_enter_center", "cover_stand_enter_left", "cover_stand_enter_right") and b in (
             "crouch_aim_over", "stand_aim_left", "stand_aim_right"):
         return True
+    # [eawire 2026-12-17] (EA FIDELITY C345, D2 = A) the CoverPointTactic never hides between two picks: each think asks
+    # for the state its pick names and the graph moves him straight there - aim to aim (the target crossing over, the
+    # HighCenter rig's low sides after 2 s), a failed fire from the aim into the peek / the idle hide of the rig's
+    # height, the hide or a peek straight into an aim, any pose into a side-step's approach. EA_CVD345=0 = not written
+    if os.environ.get("EA_CVD345", "1") == "1":
+        aims = ("stand_aim_left", "stand_aim_right", "crouch_aim_left", "crouch_aim_right", "crouch_aim_over")
+        hides = ("crouch_hide", "stand_hide")
+        peeks = ("crouch_peek_over", "crouch_peek_left", "crouch_peek_right", "stand_peek_left", "stand_peek_right")
+        if a in aims and (b in aims or b in hides or b in peeks):
+            return True
+        if (a in hides or a in peeks) and b in aims:
+            return True
+        if (a in CVD_HOLD or a in CVD_ENTER) and b in CVD_APPROACH:
+            return True
     return (a, b) in CVD_SIDE or (b, a) in CVD_SIDE
 
 
