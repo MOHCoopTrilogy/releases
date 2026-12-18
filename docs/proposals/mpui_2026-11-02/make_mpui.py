@@ -338,7 +338,11 @@ CAMPAIGNS = [("Training / Secret", "m0", None),
              ("4  Behind Enemy Lines", "m4", None), ("5  The Day of the Tiger", "m5", None), ("6  Return to Schmerzen", "m6", None),
              ("1  Tunisia", "e1", "BREAKTHROUGH"), ("2  Sicily", "e2", None), ("3  Italy", "e3", None),
              ("1  Normandy", "t1", "SPEARHEAD"), ("2  Bastogne", "t2", None), ("3  Berlin", "t3", None),
-             ("1  Brittany", "fl", "FRONTLINE"), ("1  Stalingrad", "ea", "EUROPEAN ASSAULT")]
+             ("1  Brittany", "fl", "FRONTLINE"), ("3  Holland", "fl3", None), ("1  Stalingrad", "ea", "EUROPEAN ASSAULT")]
+# [v1.10.107] a campaign's ui_coopCamp value is its place in the list as it stood, so a value never moves when one is added: a new
+# campaign takes the next free number wherever it is listed (Frontline 3 - Holland, user 2026-12-18: 16, listed under Brittany)
+CAMP_ADDED = ["fl3"]
+CID = {c: n + 1 for n, c in enumerate([c[1] for c in CAMPAIGNS if c[1] not in CAMP_ADDED] + CAMP_ADDED)}
 # [byo69] OWN-DISC missions (user 2026-11-09): listed like every other campaign, always. Converted on the player's PC from their
 # own disc (INTEGRATION.md); without the local pak the tile is LOCKED (padlock) and a click explains and offers OWN DISCS; with it,
 # the tile is an ordinary one. cfg -> ([one tile per own-disc level: (map, the client flag the converter's marker raises, title
@@ -348,6 +352,8 @@ CAMPAIGNS = [("Training / Secret", "m0", None),
 BYO = {"fl": ([("coop_fl_1_1", "coop_flHave_1_1", ("SEALED", "ORDERS", "St. Mathieu 1944"), "SEALED ORDERS"),
                ("coop_fl_1_3", "coop_flHave_1_3", ("ANCHOR", "& ANVIL", "Lorient 1944"), "ANCHOR & ANVIL")],
               "Frontline 1 - Brittany", "Medal of Honor: Frontline"),
+       "fl3": ([("coop_fl_3_1", "coop_flHave_3_1", ("NIJMEGEN", "BRIDGE", "Nijmegen 1944"), "NIJMEGEN BRIDGE")],
+               "Frontline 3 - Holland", "Medal of Honor: Frontline"),
        "ea": ([("coop_ea_1_11", "coop_eaHave_1_11", ("THEIR DYING", "BREATH", "Stalingrad 1943"), "THEIR DYING BREATH")],
               "European Assault 1 - Stalingrad", "Medal of Honor: European Assault")}
 for _cfg, (_tiles, _hdr, _game) in BYO.items():
@@ -394,25 +400,28 @@ for nm, x, w, t in (("Camp", 18, 156, "CAMPAIGN"), ("Miss", 182, 272, "MISSION")
     C += label("rule" + nm, (x, 85, w, 1), bg=RULE)
 # campaigns: a list, one button per campaign (pad-friendly; the pull-down's 13 commands), the picked one marked
 # [byo69] 15 campaigns in 5 groups: rows 17 px apart (were 21), group heads 15 (were 18), from y 88 - the column still ends by 420
+# [v1.10.107] 16 campaigns (+ Frontline 3 - Holland): rows 16 px apart, so the column still ends by 420
 y = 88
+ROWH = 16
 for i, (t, cfg, grp) in enumerate(CAMPAIGNS):
+    i = CID[cfg] - 1
     if grp:
         y += 3
         C += text("grp" + cfg, (22, y, 150, 12), grp, "verdana-12", MUTED, "left")
         y += 12
-    C += label("campLit%d" % (i + 1), (18, y, 156, 17), bg=(0.80, 0.70, 0.50, 1.0), enabledcvar="ui_coopCamp==%d" % (i + 1))
-    C += label("campMark%d" % (i + 1), (18, y, 4, 17), bg=RUST, enabledcvar="ui_coopCamp==%d" % (i + 1))
+    C += label("campLit%d" % (i + 1), (18, y, 156, ROWH), bg=(0.80, 0.70, 0.50, 1.0), enabledcvar="ui_coopCamp==%d" % (i + 1))
+    C += label("campMark%d" % (i + 1), (18, y, 4, ROWH), bg=RUST, enabledcvar="ui_coopCamp==%d" % (i + 1))
     if cfg in BYO:
         cv = BYO[cfg][0][0][1]
         for sfx, gate, first in (("", cv, FIRST[cfg]), ("Lk", "!" + cv, None)):
-            C += W("Button", "camp_" + cfg + sfx, (18, y, 156, 17), title=t if not sfx else t + "  (locked)", fg=INK if not sfx else MUTED,
+            C += W("Button", "camp_" + cfg + sfx, (18, y, 156, ROWH), title=t if not sfx else t + "  (locked)", fg=INK if not sfx else MUTED,
                    bg=CLEAR, border="NONE", font="verdana-12", textalign="left", hovershader=GLOW_P, clicksound="sound/menu/apply.wav",
                    stuffcommand="set ui_coopCamp %d;exec ui/coop_start/%s.cfg%s" % (i + 1, cfg, (";" + first) if first else ""),
                    enabledcvar=gate)
     else:
-        C += W("Button", "camp_" + cfg, (18, y, 156, 17), title=t, fg=INK, bg=CLEAR, border="NONE", font="verdana-12", textalign="left",
+        C += W("Button", "camp_" + cfg, (18, y, 156, ROWH), title=t, fg=INK, bg=CLEAR, border="NONE", font="verdana-12", textalign="left",
                hovershader=GLOW_P, clicksound="sound/menu/apply.wav", stuffcommand="set ui_coopCamp %d;exec ui/coop_start/%s.cfg;%s" % (i + 1, cfg, FIRST[cfg]))
-    y += 17
+    y += ROWH
 assert y <= 420, y
 # [byo69] own-disc tiles: the face (plate + title) is drawn UNDER the generic tile Button (declared before ui/coop_maps.inc), so
 # with the pak the tile clicks and hovers like any other; the lock (padlock, NEEDS YOUR DISC, a Button that opens the lock sheet)
@@ -426,6 +435,7 @@ def byo_lock_id(i, n):
 for i, (t, cfg, grp) in enumerate(CAMPAIGNS):
     if cfg not in BYO:
         continue
+    i = CID[cfg] - 1
     tiles, _hdr, game = BYO[cfg]
     disc = tiles[0][1]
     for n, (_map, cv, lines, ttl) in enumerate(tiles):
@@ -515,6 +525,7 @@ C += W("Label", "coop_startHzmInfo", (120, 452, 336, 12), title="MOH Trilogy Coo
 for i, (t, cfg, grp) in enumerate(CAMPAIGNS):
     if cfg not in BYO:
         continue
+    i = CID[cfg] - 1
     tiles, _hdr, game = BYO[cfg]
     for n, (_map, cv, lines, ttl) in enumerate(tiles):
         cfg_ = cfg if n == 0 else "%s%d" % (cfg, n + 1)     # widget names: tile 1 keeps the old ones
