@@ -36,6 +36,21 @@ import shpx
 VSTRIDE = 28
 
 
+def disc_normal(p):
+    """[flwire 2026-12-17] the vertex's packed u32 after xyz = the disc's own normal, 11-11-10 signed (x bits 0-10 / 1023,
+    y 11-21 / 1023, z 22-31 / 511; |n| 0.999 +- 0.001 over 60k 3_1 tris, agreeing with +cross(b-a, c-a) in this
+    module's tri order: discwire/fl/tools/discnorm.py). Unit vector in disc axes, or None for an empty word"""
+    if not p:
+        return None
+
+    def s(v, b):
+        v &= (1 << b) - 1
+        return v - (1 << b) if v >> (b - 1) else v
+    n = (s(p, 11) / 1023.0, s(p >> 11, 11) / 1023.0, s(p >> 22, 10) / 511.0)
+    ln = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) ** 0.5
+    return (n[0] / ln, n[1] / ln, n[2] / ln) if ln > 1e-6 else None
+
+
 class Disc:
     def __init__(self, image_path):
         self.fs = XDVDFS(image_path)
@@ -120,10 +135,11 @@ class Level:
                 vb, ib, nv, ni = struct.unpack_from("<IIHH", buf, gptr + 12)
                 if nv < 3 or ni < 3 or vb + nv * VSTRIDE > len(buf):
                     continue
-                verts, cols, uvs = [], [], []
+                verts, cols, uvs, nrms = [], [], [], []
                 for k in range(nv):
                     x, y, z, _nrm, col, u, v = struct.unpack_from("<3fII2f", buf, vb + k * VSTRIDE)
                     verts.append((x, y, z))
+                    nrms.append(disc_normal(_nrm))
                     cols.append(((col >> 16) & 255, (col >> 8) & 255, col & 255, (col >> 24) & 255))
                     uvs.append((u, v))
                 idx = struct.unpack_from(f"<{ni}H", buf, ib)
@@ -134,7 +150,7 @@ class Level:
                         continue
                     tris.append((a, b, c) if t % 2 == 0 else (b, a, c))
                 yield {"cell": cell, "draw": i, "tex": resolve(tptr), "verts": verts,
-                       "cols": cols, "uvs": uvs, "tris": tris}
+                       "cols": cols, "uvs": uvs, "tris": tris, "nrms": nrms}
 
     # ---------------- object meshes ----------------
     def mesh(self, name):
@@ -169,10 +185,11 @@ class Level:
                 continue
             rec = struct.unpack_from("<32I", buf, tptr)
             tex = self._tex_from(name, buf, rec) if rec[28] else (self.resolve_base(rec[31]) if rec[25] else None)
-            verts, cols, uvs = [], [], []
+            verts, cols, uvs, nrms = [], [], [], []
             for k in range(nv):
                 x, y, z, _nrm, col, u, v = struct.unpack_from("<3fII2f", buf, vb + k * VSTRIDE)
                 verts.append((x, y, z))
+                nrms.append(disc_normal(_nrm))
                 cols.append(((col >> 16) & 255, (col >> 8) & 255, col & 255, (col >> 24) & 255))
                 uvs.append((u, v))
             idx = struct.unpack_from(f"<{ni}H", buf, ib)
@@ -182,7 +199,7 @@ class Level:
                 if a == b or b == c or a == c or max(a, b, c) >= nv:
                     continue
                 tris.append((a, b, c) if t % 2 == 0 else (b, a, c))
-            out.append({"cell": name, "draw": i, "tex": tex, "verts": verts, "cols": cols, "uvs": uvs, "tris": tris})
+            out.append({"cell": name, "draw": i, "tex": tex, "verts": verts, "cols": cols, "uvs": uvs, "tris": tris, "nrms": nrms})
         return out
 
     # ---------------- collision ----------------

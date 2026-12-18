@@ -1818,7 +1818,20 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 # than the world around them: pale, near-unlit crane cargo and U-boat wires (coordinator QA 2026-11-16) [PROV]
                 if not m.get("local"):      # [trigrec5] a cloned world crate keeps the world's own colour range
                     r_, g_, b_ = (min(255, int(MESH_LIGHT_ * c_)) for c_ in (r_, g_, b_))
-                verts.append((p_, m["uvs"][i], tuple(x / l_ for x in acc[i]), (r_, g_, b_, 255)))
+                # [flwire 2026-12-17, flwire-28] object meshes: the same rule as the world (eawire 52277942): the disc's own
+                # normal (flcore.disc_normal, m["nrms"]) through the Xform's y mirror, else the face average REVERSED; a
+                # cloned world crate ("local": verts already in its own frame) takes the reversed face average.
+                # HZM_NORMALS_OLD=fl = the old face average
+                if "fl" in os.environ.get("HZM_NORMALS_OLD", "").split(","):
+                    onrm_ = tuple(x / l_ for x in acc[i])
+                elif not m.get("local") and m.get("nrms") and len(m["nrms"]) == len(P) and m["nrms"][i]:
+                    _d = m["nrms"][i]; _q = (_d[0], _d[1] * X.m, _d[2]); _ql = math.sqrt(sum(x * x for x in _q)) or 1.0
+                    onrm_ = tuple(x / _ql for x in _q)
+                    stats["normals_disc"] = stats.get("normals_disc", 0) + 1
+                else:
+                    onrm_ = tuple(-x / l_ for x in acc[i])
+                    stats["normals_face_reversed"] = stats.get("normals_face_reversed", 0) + 1
+                verts.append((p_, m["uvs"][i], onrm_, (r_, g_, b_, 255)))
                 for q in range(3):
                     lo_[q] = min(lo_[q], p_[q])
                     hi_[q] = max(hi_[q], p_[q])
