@@ -150,6 +150,30 @@ TEMPLATE_READING = {"ExpSmDirt_Fire1": {"alp": "opac128"}, "ExpSmDirt_Smoke1": {
 # low opacity per sprite, so the stack adds up to a saturated core where all of them cover and falls off where only
 # the larger ones do. Size unchanged (S17: within ~20 %).
 PLACED_READING = {("1_3", r): {"blend": "glow", "alpha": 0.08} for r in range(672, 680)}
+# [flwire 2026-12-18, coordinator] two look rules, both undone by HZM_FLPFX_OLD=1 (the converter then emits what it did
+# before them):
+# FARCLIP - the disc draws nothing past its far plane (3_1 1920u: xtrail31d, the P-38 trail shows only while the plane is
+#   inside it); our levels keep farplane_cull 0 for the sky, so a particle past the far plane drew fully fogged against
+#   the unfogged sky (the 3_1 'string of beads'). flpack sets FARCLIP = farplane + 96 when farplane_cull is 0; every
+#   emitter here gets 'spawnrange FARCLIP' (stock cgame: no particle spawns past that distance from the viewer).
+# DARKEN - a system whose colour darkens over its life (end colour mean below 95 % of the start's, by luminance) draws
+#   the START mean colour and fades its alpha to 0 over the whole life ('fade'), instead of the time-mean colour (MOHAA
+#   sprites hold one colour; colorvelocity is dlight-only). The 3_1 Fireball: the disc's orange blobs, ours dim pink.
+OLD = os.environ.get("HZM_FLPFX_OLD") == "1"
+FARCLIP = 0
+DARKENED = []
+
+
+def _lum(c):
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def darkens(f):
+    s0 = [(f["rgb_a"][i] + f["rgb_b"][i]) / 2.0 for i in range(3)]
+    s1 = [(f["rgb_end_a"][i] + f["rgb_end_b"][i]) / 2.0 for i in range(3)]
+    return _lum(s1) < 0.95 * _lum(s0), s0
+
+
 BURST_MAX_S = 0.4     # a system that emits for at most this long is one burst (anim enter originspawn), not an emitter
 
 
@@ -209,6 +233,11 @@ def emitter_tik(f, spr, X, note="", opt=None):
     rgb, alpha, fd, rate = look(f, opt)
     if "alpha" in (opt or {}):
         alpha = opt["alpha"]
+    dk, s0c = darkens(f)
+    dk = dk and not OLD and "alpha" not in (opt or {})
+    if dk:
+        rgb = [min(1.0, c / 255.0) for c in s0c]
+        DARKENED.append(note)
     rate = max(0.1, rate)
     burst = 0 < f["dur"] <= BURST_MAX_S
 
@@ -230,8 +259,12 @@ def emitter_tik(f, spr, X, note="", opt=None):
     spin = max(abs(f["spin"][0]), abs(f["spin"][1])) * 57.2958
     if spin > 0.5:
         em.append("avelocity 0 0 crandom %.0f" % spin)
-    if fd < 0.999:
+    if dk:
+        em.append("fade")
+    elif fd < 0.999:
         em.append("fadedelay %.2f" % (fd * life))
+    if FARCLIP > 0 and not OLD:
+        em.append("spawnrange %d" % FARCLIP)
     ind = "\t\t\t\t" if burst else "\t\t\t"
     em = [em[0]] + [ind + x for x in em[1:]]
     head = ["TIKI", "// GENERATED on this PC by docs/tools/frontline/flpfx.py from a particle system on the player's own disc",

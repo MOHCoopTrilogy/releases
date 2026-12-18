@@ -1451,7 +1451,12 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     if sp.get("pfx_bytype"):
         try:
             import flpfx
+            # [flwire 2026-12-18] the far-plane clip for every emitter (flpfx FARCLIP; HZM_FLPFX_OLD=1 undoes it)
+            flpfx.FARCLIP = (int(sp["farplane"]) + 96) if sp.get("farplane") and not sp.get("farplane_cull") else 0
+            del flpfx.DARKENED[:]
             flpfx.build(L, X, files, level, sp["pfx_bytype"], lines, log)
+            log("flpfx: farclip %d, colour darkens (start colour + fade) on %d system(s): %s" % (
+                0 if flpfx.OLD else flpfx.FARCLIP, len(flpfx.DARKENED), ", ".join(flpfx.DARKENED)))
             import flnativefx               # [discfx] the world transform for the native effects (flprops.byofx)
             flnativefx.X = X
         except Exception as e_:         # never fail the conversion: the stock stand-ins stay
