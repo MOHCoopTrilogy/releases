@@ -36,7 +36,7 @@ def emit(**kv):
 # ---------------------------------------------------------------- Frontline
 class FrontlineGame:
     TITLE_ID = 0x4541001A           # MOH Frontline, Xbox USA (XBE certificate title id)
-    LEVELS = ["1_1", "1_3"]          # SEALED ORDERS, ANCHOR & ANVIL (v1.10.91); more levels join as they are ported
+    LEVELS = ["1_1", "1_3", "3_1"]   # SEALED ORDERS, ANCHOR & ANVIL (v1.10.91), NIJMEGEN BRIDGE (v1.10.107, user 2026-12-18); more levels join as they are ported
 
     @staticmethod
     def verify(image):
