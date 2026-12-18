@@ -23,6 +23,7 @@ CRC32 of the type name, named from the XBE's strings):
 Nothing here is EA data; run it on the player's own disc only, and keep its output local.
 """
 import math
+import os
 import struct
 import zlib
 
@@ -131,6 +132,15 @@ WALL_INSET = 22.0
 FIT_R = 40
 CHAIN_STEP = 128.0
 AI_COVER, AI_CORNER_LEFT, AI_CORNER_RIGHT, AI_CRATE = 4, 16, 32, 128
+# [eawire 2026-12-18, S53] + AI_LOW_WALL_ARC (256) on every low-cover (crate) node. The engine's Cover_IsValid
+# (actor_cover.cpp) takes a crate node only while the enemy is NOT visible from its STANDING eye, unless the node is
+# concealment / low-wall-arc. Over a low wall (< 1.45 m) a standing eye nearly always sees the enemy, so a low-cover node
+# was refused exactly when it was needed. The church gallery rail sits about 40-55u above the floor (the 4 crate nodes
+# at x 5356: sight to the neuA player blocked at +24u, clear from +40u), so the Nemesis officer never took it and stood,
+# where the disc crouches there in its low-cover states (CoverPoint.aso CROUCH hide; FIDELITY C70). The crate bit still
+# decides the attack (GetSpecialAttack: crate before low-wall-arc -> overattack.scr -> anim/ea_cover.scr). [PROV] the
+# disc's rig test is not decoded (no visibility rejection is assumed). EA_CRATE_LWA_OLD=1 = crate alone (old)
+AI_LOW_WALL_ARC = 256
 
 
 def _in_poly(pt, poly):
@@ -301,7 +311,7 @@ def build(stream, X, grid, level_spec=None):
         fx, fy = math.cos(f_), math.sin(f_)
         hi = _blocked(grid, p, fx, fy, 1.45 * SCALE)
         if not hi:
-            flags, yaw, kind = AI_CRATE, F, "crate"
+            flags, yaw, kind = AI_CRATE | (0 if os.environ.get("EA_CRATE_LWA_OLD") else AI_LOW_WALL_ARC), F, "crate"
         elif c["side"] in ("Left", "Right"):
             # the open side: right of the threat facing for Left (MOHAA corner_left), left for Right
             sg = -1.0 if c["side"] == "Left" else 1.0
