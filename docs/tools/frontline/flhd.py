@@ -116,6 +116,9 @@ def phys_tile(tile, ph):
     tile = tile.convert("RGB")
     tu, tv = [float(v) for v in ph["tile_m"]]
     cx, cy = [float(v) for v in ph["size_cm"]]
+    if ph.get("rot"):        # the CC0 image turned 90 degrees (planks / tread run the disc's way); its size turns with it
+        tile = tile.rotate(90, expand=True)
+        cx, cy = cy, cx
     ppm = tile.width / (cx / 100.0)
     Wp, Hp = max(8, int(tu * ppm)), max(8, int(tv * ppm))
     a = np.asarray(tile)

@@ -1,5 +1,5 @@
 {
- "_comment": "look round 2026-11-12 (user: replace the smudged walls and ground with CC0 textures; listed in FIDELITY as deviations, credited in CREDITS.txt). Merged into fl_levels.json hd.swap by flhd.apply. 41180 (plank wall) withdrawn after QA: every CC0 plank read too new or lost the wall's frame boards; the learned upscale of the disc's own image is used. Round 3 (2026-11-15, user standing permission for online CC0 textures): d080 / 67180 weathered board walls -> weathered_planks, 38280 corrugated sheet -> worn_corrugated_iron, 123b80 dark earth -> brown_mud_dry; tinted and graded to the disc texture by bake().",
+ "_comment": "look round 2026-11-12 (user: replace the smudged walls and ground with CC0 textures; listed in FIDELITY as deviations, credited in CREDITS.txt). Merged into fl_levels.json hd.swap by flhd.apply. 41180 (plank wall) withdrawn after QA: every CC0 plank read too new or lost the wall's frame boards; the learned upscale of the disc's own image is used. Round 3 (2026-11-15, user standing permission for online CC0 textures): d080 / 67180 weathered board walls -> weathered_planks, 38280 corrugated sheet -> worn_corrugated_iron, 123b80 dark earth -> brown_mud_dry; tinted and graded to the disc texture by bake(). Round 2026-12-18 (user 'All 6'): 1_1 c5_156500 smooth concrete -> Concrete036 (real size, 'phys').",
  "1_1": {
   "54200": {
    "asset": "stony_dirt_path",
@@ -83,10 +83,28 @@
    "overlay": 1.0,
    "mortar": 0.3,
    "_doc": "[user 2026-11-15 'Online'] the muddy brick wall -> Poly Haven CC0 dark_brick_wall, two repeats per disc tile, tinted to the disc mean with its smoke stains laid over; mortar toned down (0.3) toward the disc's dark joints"
+  },
+  "c5_156500": {
+   "asset": "Concrete036",
+   "repeat": [
+    1,
+    1
+   ],
+   "overlay": 1.0,
+   "phys": {
+    "tile_m": [
+     3.96,
+     2.67
+    ],
+    "size_cm": [
+     200,
+     200
+    ]
+   }
   }
  },
  "1_3": {
-  "_doc": "[anvil 1_3 HD, v1.10.92] Anchor & Anvil: CC0 Poly Haven swaps for the big homogeneous materials (quay slabs, ground, asphalt, brick and stained concrete walls), repeats chosen so the pattern keeps real-world scale against the disc's texel size; blur 0.012-0.02 keeps the disc's own stains / drips / lichen patches; 'lines' keeps the disc's straight joints (slab joints, string courses); 'out' caps texture memory. Everything else takes the careful upscale (fl_texmap.json 1_3). Corrugated sheets (3ef00 roofs, 1e400 pen roof) were tried with corrugated_iron_02 and withdrawn after the in-game stills: the CC0 ribs are finer than the disc's and wash out to a flat grey at play distance, losing the sheet look - they keep the upscale. Review sheets: H:/hzm_work/anvil/tex13 (local).",
+  "_doc": "[anvil 1_3 HD, v1.10.92] Anchor & Anvil: CC0 Poly Haven swaps for the big homogeneous materials (quay slabs, ground, asphalt, brick and stained concrete walls), repeats chosen so the pattern keeps real-world scale against the disc's texel size; blur 0.012-0.02 keeps the disc's own stains / drips / lichen patches; 'lines' keeps the disc's straight joints (slab joints, string courses); 'out' caps texture memory. Everything else takes the careful upscale (fl_texmap.json 1_3). Corrugated sheets (3ef00 roofs, 1e400 pen roof) were tried with corrugated_iron_02 and withdrawn after the in-game stills: the CC0 ribs are finer than the disc's and wash out to a flat grey at play distance, losing the sheet look - they keep the upscale. Review sheets: H:/hzm_work/anvil/tex13 (local). Round 2026-12-18 (user 'All 6' on H:/hzm_work/discwire/fl/texmore/anchor_anvil_cc0_sheet.jpg): 121400 roof tiles -> ceramic_roof_01, baa80 render -> Concrete044D, 8b000 tread plate -> DiamondPlate001 (the disc's edge band is lost), c6_98500 boards -> brown_planks_09; 'phys' = real size over the tile's measured extent.",
   "e5880": {
    "asset": "concrete_floor_worn_001",
    "tile": 128,
@@ -219,6 +237,81 @@
    "lines": 0.7,
    "blur": 0.012,
    "out": 1024
+  },
+  "121400": {
+   "asset": "ceramic_roof_01",
+   "repeat": [
+    1,
+    1
+   ],
+   "overlay": 1.0,
+   "phys": {
+    "tile_m": [
+     4.05,
+     2.58
+    ],
+    "size_cm": [
+     350,
+     350
+    ]
+   }
+  },
+  "baa80": {
+   "asset": "Concrete044D",
+   "repeat": [
+    1,
+    1
+   ],
+   "overlay": 1.0,
+   "phys": {
+    "tile_m": [
+     3.27,
+     2.67
+    ],
+    "size_cm": [
+     200,
+     200
+    ],
+    "rot": 1
+   }
+  },
+  "8b000": {
+   "asset": "DiamondPlate001",
+   "repeat": [
+    1,
+    1
+   ],
+   "overlay": 1.0,
+   "phys": {
+    "tile_m": [
+     2.76,
+     1.92
+    ],
+    "size_cm": [
+     200,
+     200
+    ],
+    "rot": 1
+   }
+  },
+  "c6_98500": {
+   "asset": "brown_planks_09",
+   "repeat": [
+    1,
+    1
+   ],
+   "overlay": 1.0,
+   "phys": {
+    "tile_m": [
+     1.77,
+     2.99
+    ],
+    "size_cm": [
+     100,
+     100
+    ],
+    "rot": 1
+   }
   }
  }
 }
