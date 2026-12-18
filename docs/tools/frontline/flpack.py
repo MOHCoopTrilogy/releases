@@ -1451,8 +1451,9 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     if sp.get("pfx_bytype"):
         try:
             import flpfx
-            # [flwire 2026-12-18] the far-plane clip for every emitter (flpfx FARCLIP; HZM_FLPFX_OLD=1 undoes it)
-            flpfx.FARCLIP = (int(sp["farplane"]) + 96) if sp.get("farplane") and not sp.get("farplane_cull") else 0
+            # [flwire 2026-12-18] the disc's far clip for every emitter (fl_levels far_clip, else the farplane = fog end, which is
+            # the far clip on 1_1 / 1_3; flpfx FARCLIP; HZM_FLPFX_OLD=1 undoes it)
+            flpfx.FARCLIP = int(sp.get("far_clip") or sp["farplane"]) if sp.get("farplane") and not sp.get("farplane_cull") else 0
             del flpfx.DARKENED[:]
             flpfx.build(L, X, files, level, sp["pfx_bytype"], lines, log)
             log("flpfx: farclip %d, colour darkens (start colour + fade) on %d system(s): %s" % (
