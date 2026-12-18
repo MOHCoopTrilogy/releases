@@ -151,7 +151,7 @@
    "last": [
     "m5l3"
    ],
-   "chrono": 11,
+   "chrono": 12,
    "optional_cvar": null,
    "place": "Brittany, the Brest area (briefing art 'brestmap')"
   },
@@ -361,7 +361,7 @@
    "last": [
     "coop_fl_3_1"
    ],
-   "chrono": 12,
+   "chrono": 11,
    "optional_cvar": "coop_flHave_3_1",
    "place": "Nijmegen Bridge, Holland, 20 Sep 1944 0500 (Medal of Honor: Frontline, NIJMEGEN BRIDGE - from the player's own disc)",
    "byo": {
@@ -370,7 +370,7 @@
     "brief_token": "briefingfl3",
     "title": "NIJMEGEN BRIDGE",
     "game": "Medal of Honor: Frontline",
-    "_chrono": "[v1.10.107] the disc's own date for 3_1 (text 484, 20 September 1944 0500) puts it after AA 5 (20 Aug 1944) and before Spearhead 2 Bastogne; tag spot clear of Bastogne's pin, to be QA'd when the war map is re-baked"
+    "_chrono": "[v1.10.107] placed right after Frontline 1 (Anchor & Anvil -> Nijmegen Bridge -> AA 5), not at its disc date (20 Sep 1944, after AA 5): an own-disc mission must sit between two missions whose vanilla hand-off is the same in the Full Campaign and the chronological one (ng3_tables.py), and AA 5 -> Spearhead 2 is not the Full Campaign's AA 5 -> AA 6. Tag spot clear of Bastogne's pin, to be QA'd when the war map is re-baked"
    }
   },
   {
