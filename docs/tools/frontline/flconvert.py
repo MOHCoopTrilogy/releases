@@ -838,7 +838,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         for i, p in enumerate(P):
             l = math.sqrt(sum(x * x for x in acc[i])) or 1.0
             r, g, b, va = m["cols"][i]
-            if r == g == b == 255:
+            if r == g == b == 255 and os.environ.get("FL_UNLIT_MEDIAN") == "1":
+                # [flwire 2026-12-18, flwire-39] OFF by default: under the disc-linear path (efc6d4fc) white x texture
+                # = texture x1, the disc's own combiner (xlamp13: tex0 x diffuse, no output scale; GPU vertex colour =
+                # file colour on 16,726 matched verts). The median drew the 1_3 lamp bulbs (120600) and their flare
+                # cards (1a5c00, alpha 45) at 23/255 - the missing gantry lamps. FL_UNLIT_MEDIAN=1: the old rule
                 # Frontline marks some draws "unlit" with pure-white vertex colour; under id Tech 3's vertex
                 # overbright that blows out (the white strip along the hedge alley) -> the level's median light
                 r, g, b = med_light
