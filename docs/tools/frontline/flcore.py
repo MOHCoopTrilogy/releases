@@ -78,6 +78,7 @@ class Level:
         self.comp = disc.viv_members(d + "comp.viv")
         self.disc = disc
         self._texcache = {}
+        self.tex_blend = {}
         base = self.files[f"{level}_ART.cpt"]
         h = struct.unpack_from("<5I", base, 0)
         self.base = base
@@ -95,6 +96,10 @@ class Level:
             key = f"{chunk_name}@{rec[28]:x}"
             if key not in self._texcache:
                 self._texcache[key] = next(shpx.decode(buf, rec[28]))
+            # [fl-pass 2026-12-14] word 29 bit 4 = the draw is BLENDED (src alpha, no depth write); clear = not blended, depth
+            # written, texels of alpha 0 killed (TEXCTL alpha kill is on for every draw). Proven on the captured frames of
+            # 3_1 (s31) and 1_3 (fl13g, d13case0/1): 39 textures with and without the bit, no exception
+            self.tex_blend[key] = self.tex_blend.get(key, False) or bool(rec[29] & 4)
             return key
         return None
 

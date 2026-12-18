@@ -39,6 +39,7 @@ def read_data(pk3, mapname):
 
 def walk_lines(log):
     fired, refused, spawned, never, skipped, off = set(), {}, {}, set(), set(), {}
+    hold31, orec, died = {}, {}, set()
     for ln in log.splitlines():
         m = re.search(r"\^~\^~\^ FLTRIG (\w+) fired", ln)
         if m:
@@ -57,15 +58,77 @@ def walk_lines(log):
             side = "ally" if m.group(1) in ("ally", "allies") else "axis"
             spawned.setdefault((side, int(m.group(2))), []).append(
                 (int(m.group(3) or 0), float(m.group(4) or 0.0)))
+        # [flwire 2026-12-17] 3_1 runs the disc's own logic (flvm.scr): a soldier record is made by its record's
+        # CREATECHILD, at its own place, and logged by record ("rec" = record index - 1, the same index fl_*_rec holds)
+        m = re.search(r"\^~\^~\^ FLM soldier o\d+ \S+ rec (\d+) own at", ln) or \
+            re.search(r"\^~\^~\^ FL31 (?:ally|axis) \d+ rec (\d+) ", ln)       # an ally (Tarver) is made by the map script
+        if m:
+            held = hold31.pop(int(m.group(1)), (0, 0.0))
+            spawned.setdefault(("rec", int(m.group(1))), []).append(held)
+        # [flwire 2026-12-17] 3_1's spawn gate (coop_fl_3_1.scr fl31_soldier) prints how long a man waited for a spot no
+        # player saw, before his FLM soldier line: that is his 'waited'; "still in view after 90 s" = made in view
+        m = re.search(r"\^~\^~\^ FL31 spawn rec (\d+) held ([\d.]+) s out of view", ln)
+        if m:
+            v = hold31.get(int(m.group(1)), (0, 0.0))
+            hold31[int(m.group(1))] = (v[0], float(m.group(2)))
+        m = re.search(r"\^~\^~\^ FL31 spawn rec (\d+) still in view after", ln)
+        if m:
+            v = hold31.get(int(m.group(1)), (0, 0.0))
+            hold31[int(m.group(1))] = (1, max(v[1], 90.0))
+        m = re.search(r"\^~\^~\^ FLM soldier o(\d+) \S+ rec (\d+) own at", ln)
+        if m:
+            orec[int(m.group(1))] = int(m.group(2))
+        m = re.search(r"\^~\^~\^ FLM soldier o(\d+) died", ln)
+        if m and int(m.group(1)) in orec:
+            died.add(orec[int(m.group(1))])
+        m = re.search(r"\^~\^~\^ FLM trig rec (\d+) slot (\d+) msg (\d+)", ln)
+        if m:
+            fired.add("rec%s/%s/%s" % m.groups())
         m = re.search(r"\^~\^~\^ EASPOFF (\d+) ", ln)
         if m:
             off[int(m.group(1))] = ln.split("EASPOFF", 1)[1].strip()
-    done = any(k in log for k in ("FLMISSION complete", "EAMISSION complete", "DISCBOT done", "FLROUTE done", "FLTEST end"))
+    done = any(k in log for k in ("FLMISSION complete", "FLM end ", "EAMISSION complete", "DISCBOT done", "FLROUTE done", "FLTEST end"))
+    walk_lines.died = died
     return fired, refused, spawned, never, skipped, off, done
 
 
-def fl_audit(data, log):
+def logic31(logic):
+    """[flwire 2026-12-17] 3_1 runs the disc's logic (flvm): a soldier record's starters are (a) the trigger records
+    (no class) whose slot sends message 4 (start) to a group the record is linked to (link 65536 + group), slot 0 =
+    a player enters, slot 2 = an object (a vehicle) enters; (b) for a StartByIdDeathAmbush record, the soldier records
+    that share one of its 655360+ links: it spawns when one of them dies. Returns {rec: (kind, [starter], why)} with
+    kind 'trig' or 'death', recs 0-based as the FLM lines print them"""
+    if not logic:
+        return {}
+    t = logic.replace("\r", "")
+    lk = {}
+    for r, v in re.findall(r"level\.flm_rlk\[(\d+)\]\[\d+\] = (\d+)", t):
+        lk.setdefault(int(r) - 1, set()).add(int(v))
+    cls = {int(r) - 1: c for r, c in re.findall(r'level\.flm_rcls\[(\d+)\] = "([^"]*)"', t)}
+    child = {int(r) - 1: c for r, c in re.findall(r'level\.flm_rchild\[(\d+)\] = "([^"]*)"', t)}
+    start = {}
+    for r, sl in re.findall(r"level\.flm_rsl\[(\d+)\]\[(\d+)\]\[\d+\] = 4\n", t):
+        if cls.get(int(r) - 1, "") == "":
+            start.setdefault(int(r) - 1, set()).add(int(sl))
+    out = {}
+    for rec, L in lk.items():
+        if not child.get(rec):
+            continue
+        if cls.get(rec) == "StartByIdDeathAmbush":
+            dl = {v for v in L if 655360 <= v < 720896}
+            mates = sorted(q for q, M in lk.items() if q != rec and child.get(q) and (M & dl))
+            out[rec] = ("death", mates, "a death ambush: spawns when a linked soldier dies")
+            continue
+        gs = {v for v in L if 65536 <= v < 65536 + 4096}
+        ts = sorted("rec%d/%d/4" % (q, sl) for q, sls in start.items() if lk.get(q, set()) & gs for sl in sls)
+        out[rec] = ("trig", ts, "")
+    return out
+
+
+def fl_audit(data, log, logic=None):
     fired, refused, spawned, never, skipped, _off, done = walk_lines(log)
+    L31 = logic31(logic) if "FLM soldier" in log else {}
+    died = getattr(walk_lines, "died", set())
     starters = {}
     for t, _j, g in re.findall(r"level\.fl_trig_send\[(\d+)\]\[(\d+)\] = (\d+)", data):
         starters.setdefault(int(g), set()).add(t)
@@ -81,8 +144,14 @@ def fl_audit(data, log):
         for i in sorted(set(recs) | set(int(k) for k in pos)):
             g = grp.get(i)
             st = sorted(starters.get(g, ()), key=str)
+            l31 = L31.get(recs.get(i))
+            if l31 and l31[0] == "trig":
+                st = l31[1]                     # the disc's own start triggers (FLM trig rec R slot S msg 4)
+            elif l31:
+                st = ["died:rec%d" % q for q in l31[1]]
+                fired = fired | {"died:rec%d" % q for q in died}
             fired_st = [s for s in st if s in fired or s.startswith("obj:")]
-            sp = spawned.get((side, i))
+            sp = spawned.get((side, i)) or spawned.get(("rec", recs.get(i)))
             r = {"side": side, "i": i, "rec": recs.get(i), "group": g, "class": cls.get(str(i), ""),
                  "start": state.get(str(i), ""), "at": pos.get(str(i), "").strip(), "starters": st,
                  "starters_fired": [s for s in st if s in fired]}
@@ -101,6 +170,9 @@ def fl_audit(data, log):
                 r["verdict"] = "NO_STARTER"
             elif r["starters_fired"]:
                 r["verdict"] = "MISSED"
+            elif l31 and l31[0] == "death":
+                r["verdict"] = "NOT_REACHED"
+                r["why"] = l31[2] + " (none of %s died in the walk)" % ",".join(st)
             elif fired_st:
                 r["verdict"] = "NOT_REACHED"
                 r["why"] = "only object starters (%s), not seen in the walk" % ",".join(fired_st)
@@ -150,7 +222,16 @@ def main():
     os.makedirs(outdir, exist_ok=True)
     data = read_data(pk3, mapname)
     log = open(logp, "rb").read().decode("latin-1")
-    rows, done, fired = (ea_audit if "_ea_" in mapname else fl_audit)(data, log)
+    if "_ea_" in mapname:
+        rows, done, fired = ea_audit(data, log)
+    else:
+        try:
+            z = zipfile.ZipFile(pk3)
+            nm = {n.lower(): n for n in z.namelist()}.get("maps/%s_logic.scr" % mapname)
+            logic = z.read(nm).decode("latin-1") if nm else None
+        except (OSError, zipfile.BadZipFile):
+            logic = None
+        rows, done, fired = fl_audit(data, log, logic)
     from collections import Counter
     v = Counter(r["verdict"] for r in rows)
     for r in rows:

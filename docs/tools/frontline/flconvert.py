@@ -28,6 +28,7 @@ import flpack  # noqa: E402
 import flseam  # noqa: E402
 import flgeom  # noqa: E402
 import flclear
+import flshaderchk  # noqa: E402
 import flsheets  # noqa: E402
 import flglass  # noqa: E402
 import flroutes  # noqa: E402
@@ -240,6 +241,66 @@ def crate_hits_box(lo, hi, org, yaw, lo2, hi2, org2, yaw2, tol=0.25):
     return True
 
 
+def _rig_ambient(sp, B):
+    """[nij31 9k NB49] fl_levels "model_light" "ambient_from_rig": the worldspawn ambientlight that makes a character's
+    base light equal the disc's folded rig (flglass.fold) where no lighting volume applies. The engine's sphere ambient
+    is (ambientlight + 0.18 x grid) x overbrightMult x r_entlight_scale (gl2 tr_sphere_shade.cpp
+    RB_Sphere_ResetPointColors), clamped at 255 = texture x1; overbrightMult = 2^(r_mapOverBrightBits 2) x
+    r_mapOverBrightScale 0.71 = 2.84 and r_entlight_scale 1.3 (both shipped defaults). With the old 40 40 40 that sum
+    was ~270-317 -> clamped white: every disc character read as texture x1, neutral. The disc's own sniper A reads
+    tex x the folded rig (xemu seeA: 47 52 58 vs bt04 69 61 53 x 0.72 0.88 1.0)."""
+    ml = sp.get("model_light") or {}
+    if not ml.get("ambient_from_rig") or not getattr(B, "light_grid", None):
+        return None
+    k = 2.84 * 1.3
+    g = B.light_grid["default"]
+    return " ".join("%.1f" % max(0.0, g[j] / k - 0.18 * g[j]) for j in range(3))
+
+
+def _split_rig(sp, B, X):
+    """[nij31 9w NB57] fl_levels "model_light" "split_rig": the disc lights a character per vertex with its rig's ambient plus
+    max(N.L, 0) x each directional (gpu_s31 vertex program 3: oD0 = c[88] + max(N.c[82], 0) x c[83]); folding the directional
+    into one flat colour (dir_fold) loses the shading and clamps the blue. Split it: the sphere ambient
+    (ambientlight + 0.18 x grid) x 2.84 x r_entlight_scale 1.3 (gl2 RB_Sphere_ResetPointColors) is solved to the rig's
+    AMBIENT lights in the default region and to each volume's fold inside its box (one ambientlight per channel, grid values
+    per cell), and the directional goes to the engine's character-only sun (fl-linear-eng hzm_charsun_*: colour x 2.84 x 1.3
+    on use, direction = angles whose forward points toward the light, applied only where the grid shows the default colour).
+    Sets B.light_grid in place; returns (ambientlight string, extra worldspawn pairs, report) or None."""
+    ml = sp.get("model_light") or {}
+    if not ml.get("split_rig") or not getattr(B, "light_grid", None):
+        return None
+    k = 2.84 * 1.3
+    rig = ml.get("default_rig", [])
+    amb = [sum(li["rgb"][j] * li["scale"] for li in rig if int(li["type"]) == 1) * 255.0 for j in range(3)]
+    dl = [li for li in rig if int(li["type"]) == 2 and li.get("dir")]
+    if len(dl) != 1:
+        return None                      # one directional is what the engine's character sun carries
+    d = dl[0]
+    v = (d["dir"][0], d["dir"][1] * X.m, d["dir"][2])
+    n = math.sqrt(sum(c * c for c in v))
+    v = tuple(c / n for c in v)
+    pitch = -math.degrees(math.asin(max(-1.0, min(1.0, v[2]))))
+    yaw = math.degrees(math.atan2(v[1], v[0])) % 360.0
+    col = [d["rgb"][j] * d["scale"] * 255.0 / k for j in range(3)]
+    G = B.light_grid
+    targets = [amb] + [list(b[2]) for b in G["boxes"]]
+    a = []
+    for j in range(3):
+        lo = max(t[j] / k for t in targets) - 255.0 * 0.18
+        hi = min(t[j] / k for t in targets) - 1.0 * 0.18
+        a.append(max(0.0, lo) if max(0.0, lo) <= hi else max(0.0, hi))
+    g = lambda t: tuple(max(1.0, min(255.0, (t[j] / k - a[j]) / 0.18)) for j in range(3))
+    G["default"] = g(amb)
+    G["boxes"] = [(lo_, hi_, g(c)) for lo_, hi_, c in G["boxes"]]
+    gi = tuple(int(max(1, min(255, round(c)))) for c in G["default"])
+    err = max(abs((a[j] + 0.18 * gi[j]) * k - min(255.0, amb[j])) for j in range(3))
+    pairs = [("hzm_charsun_color", "%.3f %.3f %.3f" % tuple(col)), ("hzm_charsun_dir", "%.3f %.3f 0" % (pitch, yaw)),
+             ("hzm_charsun_grid", "%d %d %d" % gi)]
+    rep = {"ambient_level": [round(c, 1) for c in amb], "ambientlight": [round(c, 2) for c in a], "grid_default": list(gi),
+           "sun_color": [round(c, 2) for c in col], "sun_angles": [round(pitch, 2), round(yaw, 2)], "default_level_err": round(err, 2)}
+    return " ".join("%.2f" % c for c in a), pairs, rep
+
+
 def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, flip_coll=None, report=None,
             sky_shader=None, vgm=None, mohaa_base=None):
     t0 = time.time()
@@ -291,6 +352,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # its default rig (fl_levels.json "model_light", read from RAM) -> BSP light grid; absent = no grid (flat 150, as before)
     B.light_grid = flglass.light_grid(L, X, flpack.spec(level).get("model_light"))
     if B.light_grid:
+        _sr = _split_rig(flpack.spec(level), B, X)
+        B.hzm_charsun = _sr
+        if _sr:
+            stats["char_sun"] = _sr[2]
         stats["model_light"] = {"default": [round(c) for c in B.light_grid["default"]], "volumes": B.light_grid["volumes"],
                                 "boxes": sorted({tuple(round(c) for c in b[2]) for b in B.light_grid["boxes"]})}
 
@@ -469,13 +534,18 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     debug_ids = {}
 
     water_keys = set()
+    # [nij31 2026-12-05] fl_levels "water_tex": texture keys that ARE open water but are drawn opaque (no vertex alpha),
+    # so the test below misses them - 3_1's river is a flat 8x8 dark sheet under the bridge (811 tris, all facing up)
+    WATER_TEX_ = set(flpack.spec(level).get("water_tex") or [])
+    WATER_TEX_ZMAX_ = flpack.spec(level).get("water_tex_zmax")
     water_flat = []     # [flplay98] the flat drawn water triangles (world), for fl_levels "water_drawn_volume"
 
     def tex_shader(key):
         if key in tex_names:
             return tex_names[key]
-        if (key in vtx_alpha and WATER_SHADER and tex_flat.get(key, 0) >= 0.9 and not os.environ.get("FL_DEBUGCOLOR")
-                and (L.texture(key) or {}).get("rgba") and min(L.texture(key)["rgba"][3::4]) >= 250):
+        if WATER_SHADER and not os.environ.get("FL_DEBUGCOLOR") and (key in WATER_TEX_ or (
+                key in vtx_alpha and tex_flat.get(key, 0) >= 0.9
+                and (L.texture(key) or {}).get("rgba") and min(L.texture(key)["rgba"][3::4]) >= 250)):
             # [flfix2] Frontline's water (flat meshes with real vertex alpha and an OPAQUE texture; the soft shadow and
             # scorch decals also carry vertex alpha, but their texture has an alpha channel) -> the mod's water shader
             stats["water_shader"] = WATER_SHADER
@@ -534,6 +604,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             return tex_names[key]
         rgba = t["rgba"] if t and t["rgba"] else bytes((255, 0, 255, 255)) * 16
         w, h = (t["w"], t["h"]) if t and t["rgba"] else (4, 4)
+        if os.environ.get("FL_DEBUGLIGHT"):
+            # [nij31 9v] QA aid: white texture on the normal shader path -> a screenshot shows the vertex light alone
+            # FL_DEBUGLIGHT=<2..255> = a flat grey of that byte instead of white, so a light over 1 is not clipped
+            _g = int(os.environ["FL_DEBUGLIGHT"]) if os.environ["FL_DEBUGLIGHT"].isdigit() and int(os.environ["FL_DEBUGLIGHT"]) > 1 else 255
+            rgba, w, h = bytes((_g, _g, _g, 255)) * 16, 4, 4
         files[name + ".tga"] = tga_bytes(w, h, rgba)
         stats["textures"] += 1
         if os.environ.get("FL_DEBUGCOLOR"):
@@ -558,6 +633,23 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         if soft and part < 0.25 and sum(1 for a in rgba[3::4] if a == 0) / n_px >= 0.40 and tex_flat.get(key, 0) >= 0.5:
             soft = False
             stats["foliage_cutout"] = stats.get("foliage_cutout", 0) + 1
+        # [fl-pass 2026-12-14] the disc's own blend bit decides (flcore.tex_blend; FIDELITY AN218). Not set = never blended:
+        # every texel above alpha 0 is drawn solid. Set on a card / railing / rope (no vertex alpha, drawn as a cut-out so
+        # far) = its edge is blended: the solid texels keep the cut-out pass with depth, a second pass lays the soft edge
+        dblend = getattr(L, "tex_blend", {}).get(key)
+        if dblend is False and soft and key not in vtx_alpha:
+            stats["disc_solid"] = stats.get("disc_solid", 0) + 1
+            shader_lines.append(f"{name}\n{{\n\tsurfaceparm nolightmap\n\tcull none\n\t{{\n\t\tmap {name}.tga\n"
+                                f"\t\talphaFunc GT0\n\t\trgbGen vertex\n\t\tdepthWrite\n\t}}\n}}\n")
+            tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
+            return tex_names[key]
+        if dblend and has_alpha and not soft and key not in vtx_alpha:
+            stats["soft_edge_cards"] = stats.get("soft_edge_cards", 0) + 1
+            shader_lines.append(f"{name}\n{{\n\tsurfaceparm nolightmap\n\tcull none\n\t{{\n\t\tmap {name}.tga\n"
+                                f"\t\talphaFunc GE128\n\t\trgbGen vertex\n\t\tdepthWrite\n\t}}\n"
+                                f"\t{{\n\t\tmap {name}.tga\n\t\tblendFunc blend\n\t\trgbGen vertex\n\t}}\n}}\n")
+            tex_names[key] = B.shader(name, flbsp.SURF_NOLIGHTMAP, 0)
+            return tex_names[key]
         if key in vtx_alpha or soft:
             # translucent: Frontline's water carries its opacity in the vertex alpha (203); soft-edged decals
             # (grass fringes along hedges) carry it in the texture - alpha-TEST turned their pale fringe opaque
@@ -717,6 +809,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         sh = tex_shader(m["tex"])
         P = [X(v) for v in m["verts"]]
         tris = [wind(a, b, c, flip_render) for a, b, c in m["tris"]]
+        if m["tex"] in WATER_TEX_ and WATER_TEX_ZMAX_ is not None and m["tex"] in water_keys:
+            # [nij31 2026-12-05] fl_levels "water_tex_zmax" (disc units): a water_tex triangle reaching above it is part of a
+            # second sheet stacked over the river (3_1: 11 tris 62u above it round the piers, every one over the main
+            # sheet); drawn as the mod's translucent water it shows as a pale slab with hard edges, so it is dropped
+            n0_ = len(tris)
+            tris = [t_ for t_ in tris if max(m["verts"][i_][2] for i_ in t_) <= WATER_TEX_ZMAX_]
+            stats["water_tex_dropped"] = stats.get("water_tex_dropped", 0) + n0_ - len(tris)
+            if not tris:
+                continue
         if m["tex"] in water_keys:
             for a, b, c in tris:
                 n_ = face_normal(P[a], P[b], P[c])
@@ -1042,6 +1143,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # [anvil] fl_levels "volume_mats": more volume-flagged materials that are not solid (1_3: material 18 = a
     # volume sheet across the health-135 alcove that the original's AI routes pass through; 1_1: none -> unchanged)
     XVOL_ = tuple(flpack.spec(level).get("volume_mats", ()))
+    # [nij31 2026-12-07] fl_levels "river_mat": the collision material whose volume is the river (a bed 160u under it +
+    # the water slab). Default 15 = 1_1 unchanged; null = the level has no such river volume. 3_1's material 15 is 24
+    # bit-0 volume sheets standing up the bridge's end trusses: their "bed" was 835 standing walls (z 697..1363) and a
+    # water volume around the stair towers - the invisible walls of the 2026-12-07 playtest
+    RIVER_MAT_ = flpack.spec(level).get("river_mat", 15)
     riverbed = []
     for name, vs, ts in coll:
         if os.environ.get("FL_COLL_ONLY") and os.environ["FL_COLL_ONLY"] not in name:
@@ -1050,7 +1156,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         for ti_, (a, b, c, f) in enumerate(ts):
             if coll_is_volume(f) or ((f & COLL_VOLUME) and (f & 0x7FF) in XVOL_):
                 volumes += 1
-                if (f & 0x7FF) == 15:
+                if RIVER_MAT_ is not None and (f & 0x7FF) == RIVER_MAT_:
                     # [flpolish] the river: no walkable surface, but a bed 160u under it so a player who falls in
                     # lands (the mission script drowns him there, fl_water) instead of falling out of the world
                     a2, b2, c2 = wind(a, b, c, flip_coll)
@@ -1346,13 +1452,18 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # stay solid as before and also get CONTENTS_WATER + the puddle surface, so a bullet that lands on it makes the mod's
     # stock water splash and sound (cgame CG_MakeBulletHole: contents & CONTENTS_WATER) instead of a dry default puff
     WATER_MATS_ = set(int(m_) for m_ in (flpack.spec(level).get("water_mats") or []))
+    # [nij31 2026-12-07] fl_levels "volume_clip_mats": volume-flagged materials that stay in the player's way but are
+    # player + monster clip, so bullets pass - the disc's shot rule passes every volume (drawnshot). 3_1: material 8, 13
+    # sheets floating at z 86..109 over the river (440u above the drawn water) that stopped every shot at the E-boats.
+    # Absent = none (1_1 / 1_3 unchanged)
+    VCLIP_MATS_ = set(int(m_) for m_ in (flpack.spec(level).get("volume_clip_mats") or []))
     # [audio13 7b] "glass" (SURF_GLASS, surfaceflags.h): 1_3's window panes (material 12, ImpBnk surface 3), so a bullet
     # on them plays the disc's glass impact through snd_bh_glass (fl_levels "impacts").
     # [flsnd 2026-12-05, FIDELITY SX1] every material whose <l>_C.cdb surface (+4) is a glass class: 2 (GlassPointShatter),
     # 3 (GlassPlaneShatter), 4 (RainingGlass) - 1_1 m10 / m13, 1_3 m5 / m14 / m12 / m19 / m16. The bullet sample is
     # ImpBnk set 0x63a index 0 / 3 / 5 (table 0x143a); steps on surfaces 2 / 3 / 4 are class 1, the "glass" family's
     STEPS_ = {int(k_): {"rock": 0x10000, "gravel": 0x800000, "metal": 0x8000, "wood": 0x4000, "dirt": 0x20000,
-                        "glass": 0x400000}[v_]
+                        "glass": 0x400000, "sand": 0x1000000}[v_]
               for k_, v_ in (flpack.spec(level).get("footsteps") or {}).items()}
     def clip_for(tag, floor=False, aipass=False, noshot=False, wclip=False):
         if tag == TAG_CLIFF:
@@ -1396,6 +1507,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                     tag & COLL_VOLUME) and (tag & 0x7FF) in SHOT_BIT0_ and (tag & 0x7FF) != WRAP_MAT)))
             return B.shader("textures/common/fl_coll_" + nm + ("_clip_aipass" if ns_ else "_aipass"),
                             flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x10000 if ns_ else 0x50000)
+        if VCLIP_MATS_ and (tag & 0x7FFFF000) != 0x7FFFF000 and (tag & COLL_VOLUME) and (tag & 0x7FF) in VCLIP_MATS_:
+            return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         if NOSHOT_ and (tag == TAG_CLIFF or ((tag & 0x7FF) == WRAP_MAT and (tag & COLL_SPECIAL) and not _ours)):
             return B.shader("textures/common/fl_coll_" + nm + "_clip", flbsp.SURF_NODRAW | flbsp.SURF_NOLIGHTMAP | sf_, 0x30000)
         # [shotdrawn] shot_rule "disc": every bit-0 material is bullet-through (1_3 adds the window panes m12: the disc's
@@ -1655,6 +1768,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                     om_specs.append(("%s%d" % (spc["name"], n_), spc, e_))
             continue
         om_specs.append((spc["name"], spc, recs_.get(spc.get("object"))))
+    # [nij31 pass 3] every listed spawner record's own mesh, named by its attr 5 (flpack.attr5_meshes): fl_om_r<rec>,
+    # and a .mpk pack's wreck (#1) as fl_om_r<rec>x on the same spot
+    for rec_i_, tag_a_, mesh_a_, sol_a_, wreck_a_ in flpack.attr5_meshes(L, level):
+        om_specs.append((tag_a_, {"mesh": mesh_a_, "solid": 1 if sol_a_ else 0}, recs_.get(rec_i_)))
+        if wreck_a_:
+            om_specs.append((tag_a_ + "x", {"mesh": wreck_a_}, recs_.get(rec_i_)))
     # [trigrec5 2026-11-30] USER-APPROVED COOP ADDITION (not on the disc): fl_levels "coop_crates" = stacks of the level's
     # own crate mesh at map positions (1_3: the crate pocket hiding the coop spawns in the worker yard's north-west corner, FIDELITY TR15)
     cc_ = flpack.spec(level).get("coop_crates") or {}
@@ -1917,7 +2036,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
           # [flfix2 bug-11058] with the far plane as a cull plane the sky hull (further off than the fog end) is never
           # drawn and the void shows the fog colour; the level table can switch the culling off (fog only)
           ("farplane_cull", str(sp.get("farplane_cull", 1))),
-          ("ambientlight", os.environ.get("FL_AMBIENT") or str(sp.get("ambientlight", "40 40 40"))),
+          ("ambientlight", os.environ.get("FL_AMBIENT") or str(sp.get("ambientlight")
+                                                                or (getattr(B, "hzm_charsun", None) or (None,))[0]
+                                                                or _rig_ambient(sp, B) or "40 40 40")),
+          # [nij31 9w NB57] the rig's directional as the engine's character-only sun (fl-linear-eng; older engines ignore it)
+          *((getattr(B, "hzm_charsun", None) or (None, []))[1]),
           # [flpolish] engine extensions this map opts into (HZM engine >= 1.10.73; older engines ignore the keys):
           # entity coordinates past +-8192 (the jeep's start behind the gate) and Frontline's own step height (its body
           # walks over the 19-34u lips and kerbs MOHAA's 18u step snags on). server/sv_init.c reads both.
@@ -2050,6 +2173,33 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     import flhd
     hd_rep = flhd.apply(files, level, flpack.spec(level), mapname)
 
+    # [flwire 2026-12-16] fl_levels "mission_logic": the level's mission classes (.sin / .cbs + bsbifunc.dat from its
+    # level.viv) compiled by flmission.py into maps/coop_fl_<level>_logic.scr, run by coop_mod/flvm.scr. Until now only a
+    # hand-made test overlay carried it (nij31/out), so a player's own conversion of 3_1 had no objectives or scenes
+    logic_rep = None
+    if flpack.spec(level).get("mission_logic"):
+        import tempfile
+        import flmission
+        with tempfile.TemporaryDirectory(prefix="flm_") as td:
+            cd_ = os.path.join(td, "cls")
+            os.makedirs(cd_)
+            for n_, b_ in L.files.items():
+                if n_.lower().endswith((".sin", ".cbs")) or n_.lower() == "bsbifunc.dat":
+                    with open(os.path.join(cd_, os.path.basename(n_)), "wb") as f_:
+                        f_.write(b_)
+            tp_ = os.path.join(td, "chars.bum")
+            with open(tp_, "wb") as f_:
+                f_.write(L.disc.read("DATA/chars.bum"))
+            op_ = os.path.join(td, "%s_logic.scr" % mapname)
+            rp_ = os.path.join(td, "logic.json")
+            flmission.main([cd_, level, op_, "--report", rp_, "--disc", img, "--text", tp_])
+            files["maps/%s_logic.scr" % mapname] = open(op_, "rb").read()
+            logic_rep = json.load(open(rp_))
+        print("mission logic: maps/%s_logic.scr threads %s ops %s untranslated %s" % (
+            mapname, logic_rep.get("threads"), logic_rep.get("ops"), logic_rep.get("ops_untranslated")))
+    # [flwire 2026-12-16] a shader keyword the renderer rejects DEFAULTS the whole shader (its plain image, silently):
+    # refuse to write such a pak (flshaderchk; EA agent: a shader-level nofog)
+    stats["shaders_checked"] = flshaderchk.check(files)
     os.makedirs(os.path.dirname(os.path.abspath(out_pk3)), exist_ok=True)
     with zipfile.ZipFile(out_pk3, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for name in sorted(files):
@@ -2064,7 +2214,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
            "brushes": nb, "prism_rejected": rejected, "bsp": info, "vis": getattr(B, "vis_stats", None), "stats": stats,
            "textured_pct": round(100.0 * stats["tris_textured"] / max(1, stats["tris"]), 2),
            "pk3": os.path.basename(out_pk3), "sha256": sha, "seconds": round(time.time() - t0, 1),
-           "player_start": X(player["pos"]) if player else None, "offset_m": offset, "pack": pack}
+           "player_start": X(player["pos"]) if player else None, "offset_m": offset, "pack": pack,
+           "mission_logic": logic_rep}
     if debug_ids:
         rep["debug_ids"] = {"%d,%d,%d" % k: v for k, v in debug_ids.items()}
     if report:

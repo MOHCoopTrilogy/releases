@@ -47,8 +47,8 @@ WAIVERS = os.path.join(HERE, "absence_waivers.json")
 MAPS = ["coop_fl_1_1", "coop_fl_1_3", "coop_ea_1_11"]
 PAKS = r"H:\hzm_work\rel1092\verify\paks"
 OUT = r"H:\hzm_work\absence\runs"
-CLIENT = r"H:\hzm_work\absence\client"
-WALKER = r"H:\hzm_work\absence\client2"     # the walks' own folder (srvhome, home, home2): they can overlap a draw run
+CLIENT = os.environ.get("BYO_GATE_CLIENT", r"H:\hzm_work\absence\client")   # [flwire-11] env override: an agent's own harness copy
+WALKER = os.environ.get("BYO_GATE_WALKER", r"H:\hzm_work\absence\client2")     # the walks' own folder (srvhome, home, home2): they can overlap a draw run
 SLOT = r"H:\hzm_work\screen_slot.py"
 PY = sys.executable
 
@@ -119,8 +119,15 @@ def walk(mapname, outdir, paks=PAKS):
         byoclient.Server.__init__ = init
         byoclient.Server._absence = True
     import scriptpin  # noqa: E402
-    scriptpin.pin(WALKER, ("srvhome", "home", "home2"), paks, scriptpin.mod_dir())
-    link_paks(WALKER, ("srvhome", "home", "home2"), paks)
+    rec = scriptpin.pin(WALKER, ("srvhome", "home", "home2"), paks, scriptpin.mod_dir())
+    try:
+        link_paks(WALKER, ("srvhome", "home", "home2"), paks, rec)
+        return _walk(mapname, outdir, paks, aiaudit)
+    finally:
+        scriptpin.restore(rec)      # [flwire-11] the walker's homes as they were, pass or fail
+
+
+def _walk(mapname, outdir, paks, aiaudit):
     ea = "_ea_" in mapname
     if not slot("absence walk %s 2 clients muted capped 60" % mapname, agent="absence2"):
         raise RuntimeError("no screen slot")
@@ -133,8 +140,9 @@ def walk(mapname, outdir, paks=PAKS):
     return os.path.join(outdir, "server_qconsole.log")
 
 
-def link_paks(folder, homes, paks):
-    """hardlink (else copy) the converted paks under test into each home of a harness folder"""
+def link_paks(folder, homes, paks, rec=None):
+    """hardlink (else copy) the converted paks under test into each home of a harness folder; with rec (scriptpin.pin's
+    record) a pak it adds is noted, and one it replaces is moved aside, so scriptpin.restore puts the home back"""
     for h in homes:
         d = os.path.join(folder, h, "maintt")
         os.makedirs(d, exist_ok=True)
@@ -145,7 +153,16 @@ def link_paks(folder, homes, paks):
             if os.path.exists(t) and os.path.getsize(t) == os.path.getsize(s) and os.path.getmtime(t) == os.path.getmtime(s):
                 continue
             if os.path.exists(t):
-                os.remove(t)
+                if rec is not None:
+                    import shutil
+                    a = os.path.join(folder, "_stale", time.strftime("%Y%m%d_%H%M%S"), h, p)
+                    os.makedirs(os.path.dirname(a), exist_ok=True)
+                    shutil.move(t, a)
+                    rec["moved"].append((a, t))
+                else:
+                    os.remove(t)
+            if rec is not None:
+                rec["added"].append(t)
             try:
                 os.link(s, t)
             except OSError:
@@ -374,14 +391,17 @@ def cmd_run(a):
         if not a.offline:
             sys.path.insert(0, HERE)
             import scriptpin  # noqa: E402
-            scriptpin.pin(CLIENT, ("home",), a.paks, scriptpin.mod_dir())
-            link_paks(CLIENT, ("home",), a.paks)
-            if not a.no_draw:
-                if slot("absence drawaudit %s SP client muted capped 60" % m):
-                    try:
-                        must([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT], log)
-                    finally:
-                        unslot()
+            rec = scriptpin.pin(CLIENT, ("home",), a.paks, scriptpin.mod_dir())
+            try:
+                link_paks(CLIENT, ("home",), a.paks, rec)
+                if not a.no_draw:
+                    if slot("absence drawaudit %s SP client muted capped 60" % m):
+                        try:
+                            must([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT], log)
+                        finally:
+                            unslot()
+            finally:
+                scriptpin.restore(rec)      # [flwire-11] the draw client's home as it was, pass or fail
             wl = walks.get(m) or walk(m, os.path.join(mdir, "walk"), a.paks)
             sh([PY, os.path.join(HERE, "spawnaudit.py"), pk3, m, wl, mdir], log)
         elif m in walks:
@@ -393,14 +413,39 @@ def cmd_run(a):
 
 
 def stamp(results, digest, ver, paks, out):
+    """[flwire 2026-12-17] MERGE into absence_gate.json: a run with --maps X used to rewrite the file with X alone, dropping
+    every other map's pass (and the release check then failed on "maps missing" or, worse, a hand revert was needed after
+    each partial run). Now only the maps this run judged are replaced; each map carries its own stamp (converter digest /
+    version, paks, date, report), and the file passes only when every map in MAPS is present, passing and stamped with
+    the current converter digest. Only the shipping maps (MAPS) decide the pass; any other map (coop_fl_3_1 on its
+    branch) is recorded with its own stamp and does not block a release"""
     paks_id = hashlib.sha256("".join("%s:%d" % (p, os.path.getsize(os.path.join(paks, p))) for p in sorted(os.listdir(paks))
                                      if p.endswith(".pk3")).encode()).hexdigest()[:16]
-    g = {"_doc": "written by docs/tools/byoaudit/absence_gate.py run; read by 'check' (publish_release.ps1). Counts only.",
-         "converter_digest": digest, "converter_version": ver, "paks": paks, "paks_id": paks_id,
-         "date": time.strftime("%Y-%m-%dT%H:%M:%S"), "report": os.path.join(out, "ABSENCE_REPORT.md"),
-         "maps": {r["map"]: {k: (v["fails"] if v["ran"] else "not run") for k, v in r["audits"].items()} | {"pass": r["pass"]}
-                  for r in results},
-         "pass": all(r["pass"] for r in results) and {r["map"] for r in results} >= set(MAPS)}
+    now = time.strftime("%Y-%m-%dT%H:%M:%S")
+    rep = os.path.join(out, "ABSENCE_REPORT.md")
+    try:
+        old = json.load(open(GATE))
+    except (OSError, ValueError):
+        old = {}
+    maps = {}
+    for m, v in (old.get("maps") or {}).items():
+        v = dict(v)
+        for k in ("converter_digest", "converter_version", "paks", "paks_id", "date", "report"):
+            v.setdefault(k, old.get(k))      # an entry from before per-map stamps inherits the file's own
+        maps[m] = v
+    for r in results:
+        e = {k: (v["fails"] if v["ran"] else "not run") for k, v in r["audits"].items()}
+        e.update({"pass": r["pass"], "converter_digest": digest, "converter_version": ver, "paks": paks,
+                  "paks_id": paks_id, "date": now, "report": rep})
+        maps[r["map"]] = e
+    rel = {m: v for m, v in maps.items() if m in MAPS}     # the release judges the shipping maps; others ride along
+    digests = {v.get("converter_digest") for v in rel.values()}
+    g = {"_doc": "written by docs/tools/byoaudit/absence_gate.py run (merged per map since 2026-12-17: a run replaces only "
+                 "the maps it judged); read by 'check' (publish_release.ps1). Counts only.",
+         "converter_digest": digest if digests == {digest} else "mixed",
+         "converter_version": ver, "paks": paks, "paks_id": paks_id, "date": now, "report": rep,
+         "maps": maps,
+         "pass": all(v.get("pass") for v in rel.values()) and set(rel) >= set(MAPS) and digests == {digest}}
     json.dump(g, open(GATE, "w"), indent=1)
 
 
@@ -412,12 +457,19 @@ def cmd_check(_a):
               "current converter produced")
         return 1
     digest, ver = conv_state()
-    if g.get("converter_digest") != digest:
-        print("ABSENCE GATE: the converter changed since the last absence run (stamped %s, %s; now %s) - re-convert "
-              "and re-run absence_gate.py run" % (g.get("converter_version"), g.get("date"), ver))
+    stale = sorted(m for m, v in g.get("maps", {}).items()
+                   if m in MAPS and v.get("converter_digest", g.get("converter_digest")) != digest)
+    if g.get("converter_digest") != digest or stale:
+        print("ABSENCE GATE: the converter changed since the last absence run of %s (stamped %s, %s; now %s) - re-convert "
+              "and re-run absence_gate.py run --maps %s" % (", ".join(stale) or "the gate", g.get("converter_version"),
+                                                           g.get("date"), ver, ",".join(stale) or "<all>"))
+        return 1
+    missing = sorted(set(MAPS) - set(g.get("maps", {})))
+    if missing:
+        print("ABSENCE GATE: no absence run recorded for %s - run absence_gate.py run --maps %s" % (", ".join(missing), ",".join(missing)))
         return 1
     if not g.get("pass"):
-        bad = {m: v for m, v in g.get("maps", {}).items() if not v.get("pass")}
+        bad = {m: v for m, v in g.get("maps", {}).items() if m in MAPS and not v.get("pass")}
         print("ABSENCE GATE: FAIL %s - see %s; fix, or waive each finding with a reason in absence_waivers.json"
               % (json.dumps(bad), g.get("report")))
         return 1

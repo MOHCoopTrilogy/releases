@@ -146,7 +146,11 @@ SCENES = {
 # leap across a gap)
 # [fx13 r2] + the alarm user's clips: b1 state 960 (GETRANDOMINTEGER(0, 99) < 49 -> 962) plays 14109 (clip 1249, ring
 # marker 0xc804 at tick 36), else 963 plays 14105 (clip 867, marker at tick 28), once each
-SCENES_LEVEL = {"1_3": {560: False, 14109: False, 14105: False}}
+# [nij31 pass 3] 3_1: Captain Tarver's own clips - Captain_Tarver_Intro b1 PLAYANIMATION(6255 / 6252 / 6253 / 6251 / 6254,
+# 26, 0) and Captain_Tarver_Idle b1 (6251 ..., 8300); the class re-issues a clip on its completion event 26 (counted
+# repeats of 6251), so none is a loop here
+SCENES_LEVEL = {"1_3": {560: False, 14109: False, 14105: False},
+                "3_1": {6251: False, 6252: False, 6253: False, 6254: False, 6255: False, 8300: False}}
 
 
 # [animgaps-6 2026-11-30] the walk sets (FIDELITY AN1): SoldierA_Roamer's path mode (m11 == 3) picks a set by cue
@@ -578,6 +582,12 @@ COMBAT_FIRE = (14001, 14008, 14012, 14031, 14033, 14050, 2201, 2203, 2205,
                14124)       # [flbulk] SoldierA_Balcony's fire grid (b1 1090)
 # [flbulk] grids played once (no loop flag, no shot): the balcony man's rebolt 14125 (b1 1091, weapon class 6)
 GRID_ONCE = (14125,)
+# [fl-pass 2026-12-14] 3_1's platform snipers (SoldierA_SniperA / B / C b1 227, off the 'player above' flag m34): 504 aim
+# x 1-2, 505 fire, 506 rebolt - their own three grids, crouched; 581 = their hit draw (b1 1030), class 1200 as 8300, its
+# three variants told apart by the force class only. Built for their definitions only
+SNIPER_CLS = ("SoldierA_SniperA", "SoldierA_SniperB", "SoldierA_SniperC")
+SNIPER_PATH = (503, 582, 510)
+SNIPER_AIM, SNIPER_FIRE, SNIPER_ONCE, SNIPER_HIT = (504,), (505,), (506,), (581,)
 
 
 def _blend2(fa, fb):
@@ -664,8 +674,10 @@ def _mv(a, v):
     return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
 
 
-def fl_globals(skl, angles, root, keep_root=True):
-    """[(R column-vector 3x3, t (m))] per disc bone, disc model space, for one decoded pose"""
+def fl_globals(skl, angles, root, keep_root=True, root_loc=False):
+    """[(R column-vector 3x3, t (m))] per disc bone, disc model space, for one decoded pose. root_loc [nij31 9s]: the
+    root bone stands at its bind loc xy (+ the clip's root xy), as the disc's skin constants place it (Top loc y -0.079:
+    skin Hip y = -0.066 = the bind; 3_1 sniper A clip 550, 1_1 fl_square_5 BM01 clip 14457); z stays the clip's root z"""
     n = len(skl["names"])
     G = [None] * n
     for i in range(n):
@@ -675,8 +687,9 @@ def fl_globals(skl, angles, root, keep_root=True):
             yaw = math.radians(root["yaw"]) if (keep_root or not root["yaw_motion"]) else 0.0
             c, s = math.cos(yaw), math.sin(yaw)
             on = keep_root or not root["xy_motion"]
+            l0 = skl["loc"][i] if root_loc else (0.0, 0.0, 0.0)
             G[i] = (_mm([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]], R),
-                    [root["x"] if on else 0.0, root["y"] if on else 0.0, root["z"]])
+                    [l0[0] + (root["x"] if on else 0.0), l0[1] + (root["y"] if on else 0.0), root["z"]])
         else:
             Rp, tp = G[p]
             G[i] = (_mm(Rp, R), [tp[k] + _mv(Rp, skl["loc"][i])[k] for k in range(3)])
@@ -709,6 +722,11 @@ TAG_HOLD = {
 PISTOL_LEFT = (2209, 2210, 2219, 2201, 2203, 2205, 2202, 2204, 2206,
                # [flfull 2026-12-05] the prone aim 2211 and the prone rolls 2207 / 2208 between the prone shots 2205
                2211, 2207, 2208)
+# [nij31 pass 3 2026-12-06, coordinator tag sweep] the SCENE copies (fl_a<id>, PLAYANIMATION / scenes) of the left-hand
+# pistol family carried no hand change: the clip keys tag_weapon_left but the gun stayed on tag_weapon_right. Levels
+# listed here get the frame-0 'attachtohand offhand' server event on those copies too (1_1 / 1_3 not listed: same gap,
+# reported to the coordinator, unchanged)
+PISTOL_LEFT_SCENES = ("3_1",)
 MAG_FAMILY = (14144, 14031, 14033, 14050, 14032, 14034, 14145, 14052, 14054, 14190, 2258, 2267, 2268, 2278,
               # [animgaps-13] the magazine-gun attack moves and turn-fire (MOVEFIRE / TURNFIRE below)
               14039, 14040, 14041, 14042, 14035, 14036, 14037, 14038, 14044, 14043, 14045, 14046, 14095,
@@ -805,6 +823,67 @@ def tag_hold(aid):
 # the stock grip point, its turn is that frame in the stock hand's frame (MOHAA tag: +x muzzle, +z DOWN - pak0
 # pistol_aim / pistol_crate_aim key tag_weapon_right z at world -1; the weapon models' sights sit at -z). FIDELITY AN8
 GUN_ATTACH = {"tag_weapon_right": "rt_hand", "tag_weapon_left": "lt_hand"}
+# [nij31 9u 2026-12-09] the disc's gun hold, DECODED (FIDELITY NB58; supersedes the direction-only rule above on the
+# levels in DISC_HOLD_LEVELS). A gun .msh carries attach records of 0x50 bytes: a row-vector 4x4 (3 rotation rows + a
+# translation row) then a u32 hash (XBE 0x67c84 scans [rec+0x40], stride 0x50). Weapon select (XBE 0x27570, reached
+# from SETOBJINFO key 4 value slot | k << 7 and from builtin 0xdf) puts the gun in lt_hand with record 0x4c83c769 or
+# in rt_hand with 0xd58a96d3 by the parity of (weapon def byte 0x4a + k); ATTACHTOSOLDIER 0xd1 / builtin 0xfd
+# (0x2a770) take the hand as 0 = lt_hand / 1 = rt_hand and the record hash. Which record a gun mesh carries names its
+# hand: KAR98 / EnemyGewehr43 / WaltherP38 4c83c769 (left), mp40 / enemythompson d58a96d3 (right). The drawn gun =
+# G(hand bone) x S(skl attach, column form A^T + at) x E^-1 (E column form = the record rows transposed): on the
+# GPU frame (gpu_s31, sniper A at seeA, tools/rifletag.py) 0.000 deg / 0.0 mm. 0xe6e804d5 (identity + the muzzle
+# offset) is the flash point (0x67c00 -> +0x36f0). KAR98 and EnemyGewehr43 share the record's rotation (0.0 deg),
+# only the grip point differs, so the tag carries hand x S x E_rot^-1 at the hand point and each AI rifle mesh puts its
+# origin on its own record's point (flprops.ai_msh_gun "grip"): exact for both. The rifle family only (the magazine and
+# pistol guns are byo stubs whose frame is not the disc mesh's). FL_DISCHOLD=0: the old rule
+DISC_HOLD_LEVELS = ("3_1",)
+GUN_REC = {}
+REC_HAND = {0x4c83c769: "lt_hand", 0xd58a96d3: "rt_hand"}
+RIFLE_MSH = ("EnemyGewehr43.msh", "KAR98.msh")
+_LEVEL = [None]
+
+
+def msh_record(b, h):
+    """(3x3 rotation rows, translation) of the .msh attach record with hash h (row-vector), None"""
+    i = b.find(struct.pack("<I", h)) if b else -1
+    if i < 64 or (i % 16):
+        return None
+    m = struct.unpack_from("<16f", b, i - 64)
+    return [list(m[0:3]), list(m[4:7]), list(m[8:11])], list(m[12:15])
+
+
+def set_level_guns(level, files):
+    """the level's decoded rifle hold -> GUN_REC[level]["rifle"] = (hand, rotation rows)"""
+    GUN_REC.pop(level, None)
+    if level not in DISC_HOLD_LEVELS or os.environ.get("FL_DISCHOLD", "1") == "0":
+        return
+    for nm in RIFLE_MSH:
+        for h, hand in REC_HAND.items():
+            r = msh_record(files.get(nm), h)
+            if r:
+                GUN_REC[level] = {"rifle": (hand, r[0])}
+                return
+
+
+def disc_hold(skl, G, Rz, s, P, rec):
+    """(local pos, local quat) of tag_weapon_right holding the gun the way the disc draws it (rec = (hand, record
+    rotation rows)); the weapon model frame is flgunfit.fit_center's: +X = disc mesh +y, +Y = disc +x, +Z = disc -z"""
+    hand, M3 = rec
+    att = skl.get("attach", {}).get(hand)
+    if not att or P is None:
+        return None
+    bi, A, at = att
+    Rh, ph = G[bi]
+    Rhs = _mm(Rh, _tr([list(r) for r in A]))
+    phs = [ph[k] + _mv(Rh, list(at))[k] for k in range(3)]
+    Rg = _mm(Rhs, M3)
+    col = lambda j: [Rg[0][j], Rg[1][j], Rg[2][j]]
+    mp = lambda d: _mv(Rz, _mv(C3, d))
+    rows = [mp(col(1)), mp(col(0)), mp([-c for c in col(2)])]
+    o = _mv(Rz, list(flchar.to_moh(phs, s)))
+    d = [o[k] - P[3][k] for k in range(3)]
+    lp = [sum(d[k] * P[j][k] for k in range(3)) for j in range(3)]
+    return tuple(lp) + (0.0,), mohskel.rows_to_quat(_mm(rows, _tr([list(r) for r in P[:3]])))
 
 
 def _nv(v):
@@ -846,12 +925,16 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
     info = emt.clip_info(ci)
     poses = emt.frames(ci)
     hip0 = bind["Hip"][1]
+    hipm = flchar.to_moh(hip0, s)
     hold = tag_hold(aid)
+    drec = None             # [nij31 9u] the decoded disc hold (rifle family, DISC_HOLD_LEVELS)
+    if hold.get("tag_weapon_right") == TAG_HOLD["rifle"]["tag_weapon_right"]:
+        drec = GUN_REC.get(_LEVEL[0], {}).get("rifle")
     frames = []
     for k_, (_tick, root, ang) in enumerate(poses):
         if root_fix:            # [animgaps-13] e.g. the turn-fire's yaw as a residual about the engine's turn
             root = root_fix(k_, root)
-        G = fl_globals(skl, ang, root, keep_root)
+        G = fl_globals(skl, ang, root, keep_root, root_loc=True)
         rows = {}
         for m, e in PRIMARY.items():
             if e not in idx or m not in J or e not in bind:
@@ -865,7 +948,9 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch = {}
         dp = [G[idx["Hip"]][1][k] - hip0[k] for k in range(3)]
         dpm = [dp[1] * 100.0 * s, -dp[0] * 100.0 * s, dp[2] * 100.0 * s]
-        porg = _mv(Rz, [J["Bip01 Pelvis"][0][k] + dpm[k] for k in range(3)])
+        # [nij31 9s] the pelvis is anchored at the disc hip bind (to_moh), not the stock rest pelvis: the disc model origin
+        # is the entity origin, and the stock pelvis sat 5.8 cm ahead of his hip (vertcheck.py, sniper A + 1_1 BM01)
+        porg = _mv(Rz, [hipm[k] + dpm[k] for k in range(3)])
         ch["Bip01 pos"] = (porg[0], porg[1], porg[2], 0.0)
         ch["Bip01 rot"] = (0.0, 0.0, 0.0, 1.0)
         ch["Bip01 Pelvis pos"] = (0.0, 0.0, 0.0, 0.0)
@@ -906,6 +991,11 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
         for tg, (tp, tr) in hold.items():         # [animgaps-9] the weapon tags, stock hold (bug-11918)
             if tg in bmap:
+                if drec and tg == "tag_weapon_right":
+                    dh = disc_hold(skl, G, Rz, s, glob.get(bmap[tg][1]), drec)
+                    if dh:
+                        ch[tg + " pos"], ch[tg + " rot"] = dh
+                        continue
                 ch[tg + " pos"] = tuple(tp) + (0.0,)
                 ch[tg + " rot"] = disc_gun_rot(tg, skl, G, Rz, glob.get(bmap[tg][1])) or tuple(tr)
         frames.append(ch)
@@ -1039,6 +1129,16 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
                 else:
                     rows.append("%s\t\tanim/%s/%s.skc" % (pa, label, pa))
             ex.setdefault("fsmap%d" % aid, '\tlevel.fl_fsm_ap[%d] = 1' % aid)
+        if aid in SNIPER_PATH and move:
+            # [fl-pass 2026-12-14] SETGRAVITY(0): the hit man goes over the edge and swings on his line; the engine's walk
+            # physics would drop him, so the script carries him along the clip's own root path (units, forward / left)
+            _s, kf_ = convert_clip(emt, ci, skl, B, bones, keep_root=True, aid=aid)
+            p0_ = kf_[0]["Bip01 pos"]
+            ex.setdefault("fsmry%d" % aid, "\n".join(
+                ["\tlevel.fl_fsm_rn[%d] = %d" % (aid, len(kf_))] +
+                ["\tlevel.fl_fsm_rx[%d][%d] = %.1f\n\tlevel.fl_fsm_ry[%d][%d] = %.1f" % (
+                    aid, k_, (f_["Bip01 pos"][0] - p0_[0]) * 0.52, aid, k_, (f_["Bip01 pos"][1] - p0_[1]) * 0.52)
+                 for k_, f_ in enumerate(kf_, 1)]))
         # [flgroups 2026-12-01] every FSM clip's length (the MG crew driver waits on it; the gunner's burst range)
         ex.setdefault("fsmt%d" % aid, '\tlevel.fl_fsm_t[%d] = %.3f' % (aid, info["secs"]))
         if aid in FSM_SHOTS:     # [flmg99] the shot marks (anim/fl_mg.scr::marks)
@@ -1121,6 +1221,8 @@ def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
     return rows
 
 
+# [nij31 pass 9] 3_1 added for the classes it places (roamers A / B / C, the corner / low-object ambushers) and the
+# MG machine: its men run the same anim/fl_fsm.scr machines and asked for these clips (FL FIDELITY NB rows)
 # [flbulk 2026-12-01] the disc classes' OWN animation machines (FIDELITY AN24): every clip the families that the MOHAA
 # side plays can pick (anim/fl_fsm.scr, translated from each class's behaviour script by
 # docs/proposals/flbulk_2026-12-01/tools/flfsm.py: SoldierB / C_Roamer idle + alert, the balcony man's idle / alert /
@@ -1130,14 +1232,37 @@ def _build_movefire(emt, level, skl, B, bones, files, label, log, done):
 # root travel over FSM_TRAVEL m -> one-shot motion clip fl_m<id> (the travel in the deltas), else in place fl_w<id>;
 # level.fl_fsm_a[id] names it. FL_FSM=0: none
 FSM = {
-    "EnemyCornerAmbush_Left": ('1_3', (2835, 2836, 14160, 14172,)),
+    "EnemyCornerAmbush_Left": ('1_3 3_1', (2835, 2836, 14160, 14172,)),
     "EnemyCornerAmbush_Right": ('1_3', (2833, 2834, 14153, 14169,)),
-    "EnemyLowObjAmbush": ('1_3', (2951, 2952, 2953, 2954, 2955, 14453, 14481, 14482,)),
+    "EnemyLowObjAmbush": ('1_3 3_1', (2951, 2952, 2953, 2954, 2955, 14453, 14481, 14482,)),
     "LeaningTableNazi": ('1_3', (1372, 3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008,)),
     "SoldierA_Balcony": ('1_3', (14218, 14219, 14220, 14221, 14222, 14223, 14323, 14346, 14347, 14348, 14349, 14350, 14351, 14353,
             14354, 14355, 14356, 14357, 14358, 14359, 14360, 14361, 14362, 14363, 14364, 14365, 14366, 14367,
             14368, 14369, 14370, 14371, 14372, 14373, 14374, 14375, 14376, 14377, 14378, 14379, 14380, 14381,
             14382, 14383, 14384, 14386, 14388, 14389, 14390, 14391, 14392, 14393,)),
+    # [nij31 pass 9] 3_1's bridge-top snipers: the scene the level's messages 110 / 111 / 108 / 484 drive (their idle,
+    # the talk, A's fall off the tower top and its landing); flfsm31.py families SoldierA_ScriptedSniperA_1 / B_1
+    "SoldierA_ScriptedSniperA": ('3_1', (550, 551, 552, 553, 584, 585, 586, 587, 588, 589, 14392, 14393,)),
+    "SoldierA_ScriptedSniperB": ('3_1', (500, 501, 502, 555, 556, 557, 558, 559, 583, 590, 591, 592, 593, 594,
+            595, 596, 597, 598, 14392, 14393,)),
+    # [nij31-scenes 2026-12-13] 3_1's other placed classes (flfsm31.py ids.py.txt; FIDELITY NB62-NB64); 862 / 864 / 866 =
+    # the sitters' get-up clips (b1 1014 of each class, played by maps/coop_fl_3_1.scr::fl31_down)
+    "AmmoMan_Gravity": ('3_1', (4190, 4191, 4192, 4193, 4194, 4195, 4198, 4199,)),
+    "Idle_Sitter1_Ground": ('3_1', (763, 862,)),
+    "Idle_Sitter2_Ground": ('3_1', (755, 756, 757, 758, 759, 760, 761, 762, 794, 864,)),
+    "Idle_Sitter3_Ground": ('3_1', (750, 751, 752, 753, 754, 866,)),
+    "LeaningWallGuard": ('3_1', (14438, 14439, 14440, 14441, 14442, 14443, 14444,)),
+    "SoldierA_SniperA": ('3_1', (503, 507, 508, 509, 510, 550, 551, 552, 553, 564, 565, 566, 567, 571, 572, 573, 580, 582,)),
+    "SoldierA_SniperB": ('3_1', (503, 507, 508, 509, 510, 555, 556, 557, 558, 559, 564, 565, 566, 567, 571, 572, 573, 580,
+            582,)),
+    "SoldierA_SniperC": ('3_1', (503, 507, 508, 509, 510, 561, 562, 564, 565, 566, 567, 571, 572, 573, 574, 575, 576, 577,
+            580, 582,)),
+    "Worker_Reactive_Hammer": ('3_1', (2419, 2420, 2421, 2422, 2423, 2424, 2425, 2426, 2427, 2428, 2429, 2430, 2431, 2432,
+            2433, 2870, 2873, 2876, 2877, 2880, 2881, 2882, 2889, 2890, 2892, 2894, 2896, 2898,)),
+    "Worker_Reactive_Screwdriver": ('3_1', (2381, 2434, 2435, 2436, 2437, 2438, 2439, 2440, 2441, 2442, 2443, 2872, 2875,
+            2876, 2877, 2880, 2881, 2882, 2889, 2890, 2893, 2894, 2896, 2898,)),
+    "Worker_Reactive_Supervisor": ('3_1', (2382, 2383, 2384, 2385, 2386, 2387, 2388, 2389, 2390, 2391, 2392, 2393, 2394, 2395,
+            2396, 2397, 2398, 2399, 2400, 2401, 2402, 2403, 2851, 2852, 2853, 2855, 2856, 2857, 2858, 2862, 2899,)),
     "SoldierA_MachineGunNest": ('1_1', (750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763,
             764, 765, 766, 767, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778,
             779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792,
@@ -1151,17 +1276,17 @@ FSM = {
     # rolls are COMBAT_AIM / MOVEFIRE clips already (taken), the Panzerschreck's 1931 / 1935-1938 are not in the clip
     # file; their turns 14103 / 14096 / 14098 are TURNFIRE variant sets (anim/fl_stance.scr plays them through
     # fl_walk.scr::mvturn), 14092 the Panzerschreck's: left out here
-    "SoldierA_Roamer": ('1_1 1_3', (862, 864, 866, 1931, 1935, 1936, 1937, 1938, 2209, 2216, 2219, 2234, 2235, 2236,
+    "SoldierA_Roamer": ('1_1 1_3 3_1', (862, 864, 866, 1931, 1935, 1936, 1937, 1938, 2209, 2216, 2219, 2234, 2235, 2236,
             2237, 2238, 14000, 14080, 14081, 14082, 14083, 14084, 14085, 14086, 14087, 14088, 14089, 14113,
             14114, 14115, 14116, 14117, 14118, 14119, 14120, 14121, 14122, 14129, 14130, 14131, 14134, 14135,
             14137, 14138, 14140, 14144, 14146, 14147,)),
-    "SoldierB_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
+    "SoldierB_Roamer": ('1_1 1_3 3_1', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
             1921, 1922, 1923, 1924, 1925, 14328, 14329, 14330, 14331, 14332, 14333, 14334, 14335, 14336,
             14337, 14338, 14339, 14340, 14341, 14342, 14343,)),
-    "SoldierC_Roamer": ('1_1 1_3', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
+    "SoldierC_Roamer": ('1_1 1_3 3_1', (1900, 1907, 1908, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1918, 1919, 1920,
             1921, 1922, 1923, 1924, 1925, 14346, 14347, 14348, 14349, 14350, 14351, 14352, 14353, 14354,
             14355, 14356, 14357, 14358, 14359, 14360, 14361, 14362, 14363, 14364,)),
-    "TransHangout_SoldierListener1": ('1_1', (14419, 14420, 14421, 14422, 14423, 14424, 14425,)),
+    "TransHangout_SoldierListener1": ('1_1', (14419, 14420, 14421, 14422, 14423, 14424, 14425, 14426,)),
     "TransHangout_SoldierTalker1": ('1_1', (14397, 14398, 14399, 14400, 14401, 14402, 14403, 14404, 14405, 14406, 14407,)),
     "Worker_Soldier_Hammer": ('1_3', (2419, 2420, 2421, 2422, 2423, 2424, 2425, 2426, 2427, 2428, 2429, 2430, 2431, 2432,
             2433, 2870, 2873, 2892,)),
@@ -1180,7 +1305,7 @@ FSM_DONE = {}       # level -> {id: alias}
 # pauses (826 / 2966), is hit (823 / 2969 / 2970), dies (810 / 2968 / 2972) and leaves it (865).
 # [flfull 2026-12-06] Sealed Orders too (FL FIDELITY AN213): its MMGPoints 272 / 393 / 415 are type 1 (853 mount); the
 # claim rule needs a target in the gun's cone, which TRACE_mg_ambush_end never had. FL_MGGUN=0: none
-FSM_MG = ("1_1 1_3", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2971, 2972))
+FSM_MG = ("1_1 1_3 3_1", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 2965, 2966, 2967, 2968, 2969, 2970, 2971, 2972))
 # the fire clips whose 0xc804 marks fire the gun (level.fl_fsm_sh[id][k], seconds; coop_flmgshot)
 FSM_SHOTS = (784, 2967)
 FSM_MGAIM = (784, 826, 2966, 2967)    # [nativeai101] the gunner's aim grids written with pitch steps (FL AN53)
@@ -1227,6 +1352,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
     emt = flanim.Emt(emt_bytes)
     bones = mohskel.read_skd_bones(skd_bytes)
     rows = []
+    _LEVEL[0] = level       # [nij31 9u] convert_clip's level (GUN_REC)
     for aid, loop in list(SCENES.items()) + list(SCENES_LEVEL.get(level, {}).items()):
         a = emt.anims.get(aid)
         if not a:
@@ -1238,8 +1364,13 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
             seen.append(ci)
             alias = "fl_a%d" % aid if len(seen) == 1 else "fl_a%d_%d" % (aid, len(seen))
             path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
+            srv_left = aid in PISTOL_LEFT and level in PISTOL_LEFT_SCENES
             if path in files:
-                rows.append("%s		anim/%s/%s.skc" % (alias, label, alias))
+                if srv_left:
+                    rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tserver\n\t\t{\n\t\t\t0 weaponcommand mainhand "
+                                "attachtohand offhand\n\t\t}\n\t}" % (alias, label, alias))
+                else:
+                    rows.append("%s		anim/%s/%s.skc" % (alias, label, alias))
                 continue
             try:
                 skc, _ = convert_clip(emt, ci, skl, B, bones, aid=aid)       # _ = the frames
@@ -1259,9 +1390,12 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                     if c_:
                         fr = min(nframes - 1, int(round(t_ / emt.clip_info(ci)["frame_time"])))
                         cmds.append("\t\t\t%d %s" % (fr, c_))
+            srvb = "\n\t\tserver\n\t\t{\n\t\t\t0 weaponcommand mainhand attachtohand offhand\n\t\t}" if srv_left else ""
             if cmds:
-                rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}\n\t}" % (
-                    alias, label, alias, "\n".join(cmds)))
+                rows.append("%s\t\tanim/%s/%s.skc\n\t{\n\t\tclient\n\t\t{\n%s\n\t\t}%s\n\t}" % (
+                    alias, label, alias, "\n".join(cmds), srvb))
+            elif srvb:
+                rows.append("%s\t\tanim/%s/%s.skc\n\t{%s\n\t}" % (alias, label, alias, srvb))
             else:
                 rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
     # [animgaps-6] the walk-set locomotion loops (LOCO); the ids written go into LOCO_DONE[level] for flchar
@@ -1362,14 +1496,15 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 rows.append("%s\t\tanim/%s/%s.skc" % (alias, label, alias))
             done.add(aid)
         # [animgaps-8] the aim / fire grids as fl_c<id> + _up / _down (FIDELITY AN5)
-        for aid in COMBAT_AIM + COMBAT_FIRE + GRID_ONCE:
+        snip = any(c in SNIPER_CLS for c in (classes or ()))
+        for aid in COMBAT_AIM + COMBAT_FIRE + GRID_ONCE + (SNIPER_AIM + SNIPER_FIRE + SNIPER_ONCE if snip else ()):
             if aid not in emt.anims:
                 continue
             alias = "fl_c%d" % aid
             path = "models/human/fl_%s/anim/%s/%s.skc" % (level, label, alias)
             if path not in files:
                 try:
-                    trip, cc = convert_grid(emt, aid, skl, B, bones, aid in COMBAT_AIM)
+                    trip, cc = convert_grid(emt, aid, skl, B, bones, aid in COMBAT_AIM + SNIPER_AIM)
                 except Exception as e:
                     log("flanimconv: %s skipped (%s)" % (alias, e))
                     continue
@@ -1378,7 +1513,7 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
                 ev = []
                 if aid in PISTOL_LEFT:
                     ev.append("			0 weaponcommand mainhand attachtohand offhand")
-                if aid in COMBAT_FIRE:
+                if aid in COMBAT_FIRE + SNIPER_FIRE:
                     nfr = max(1, struct.unpack_from("<i", trip[""], 44)[0])
                     for kind_, v_, t_ in emt.events(cc):
                         if kind_ == "op" and v_[0] == 0xc804:
@@ -1412,11 +1547,11 @@ def build(emt_bytes, level, skl, B, skd_bytes, files, label, log=print, foley=()
     if os.environ.get("FL_DEATH", "1") == "1":
         dd = DEATH_DONE.setdefault(level, [])
         have = {(r[0], r[1]) for r in dd}
-        for aid in DEATH_IDS:
+        for aid in DEATH_IDS + (SNIPER_HIT if any(c in SNIPER_CLS for c in (classes or ())) else ()):
             a = emt.anims.get(aid)
             if not a:
                 continue
-            kind = 1 if aid == 8300 else 0
+            kind = 1 if aid == 8300 else 2 if aid in SNIPER_HIT else 0
             for ci, _w, prm in a["variants"]:
                 ae_ = struct.unpack_from("<9I", emt.d, prm + 4)[6:8] if prm else (0, 0)
                 # OFF by default (flgroups run b1): + 62 clips per 1_3 body pushed the session's skeletor cache past

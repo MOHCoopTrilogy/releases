@@ -133,7 +133,7 @@ def enabled(level, prop):
         return False
 
 
-PROPS = ("panzer", "mg42", "health", "phone", "pickups", "throb")     # the fl_levels.json "props" keys, one per approval
+PROPS = ("panzer", "mg42", "health", "phone", "pickups", "throb", "chair")     # the fl_levels.json "props" keys, one per approval
 
 
 def build(L, level, mohaa_base, files, log=print):
@@ -153,6 +153,8 @@ def build(L, level, mohaa_base, files, log=print):
                 _mg42(L, level, mohaa_base, files, lines, log)
             elif p == "pickups":
                 _pickups(L, level, mohaa_base, files, lines, log)
+            elif p == "chair":
+                _chair(L, level, mohaa_base, files, lines, log)
             else:
                 for kind, spec in SMALL.items():
                     if spec["prop"] == p:
@@ -232,6 +234,13 @@ PICK_STOCK = {"grenade": ("items/item_grenade_ammobox.tik", "grenades", (0.0, 90
               "h50": ("items/item_50_healthbox.tik", "Box01", (0.0, 90.0, 0.0))}
 
 
+# [fl-pass 2026-12-14] fl_levels props "pickups_rec": a level that runs its compiled logic (3_1) makes a pickup by
+# CREATECHILD, so the map script needs the model per RECORD: level.fl_pk_rec[<record + 1>]. The weapon / ammo classes
+# draw their record's own mesh (disc: a SilencedPistolWeapon is a box of pistol rounds) on the stock ammo item of the
+# same ammunition. Not here: GewehrSniperWeapon 402 (its rifle is object record 524, attr 5 Gewehr43Rifle.msh)
+VM_PICK = {"SilencedPistolWeapon": "pistol", "GewehrSniperAmmo": "rifle", "MP40Weapon": "smg"}
+
+
 def pickup_mesh(L, e):
     """the .msh a StartPowerup record names, or None (not a powerup record / a mesh this level does not carry)"""
     if "StartPowerup" not in e.get("strs", ()) or len(e.get("raw", b"")) < 76:
@@ -254,6 +263,8 @@ def _pickups(L, level, mohaa_base, files, lines, log):
     """one model per (kind, mesh) the level's powerup records name (the kind from flpack's AMMO / HEALTH tables)"""
     import flpack
     want, drop = {}, {}
+    vm = bool((flpack.spec(level).get("props") or {}).get("pickups_rec"))
+    recs = []
     for e in L.entities():
         msh = pickup_mesh(L, e)
         cls = e["strs"][-1] if e.get("strs") else ""
@@ -263,9 +274,15 @@ def _pickups(L, level, mohaa_base, files, lines, log):
             kind = flpack.AMMO[cls]
         elif cls in flpack.HEALTH:
             kind = "h50" if flpack.HEALTH[cls] >= 50 else "h25"
+        elif vm and cls in VM_PICK:
+            kind = VM_PICK[cls]
         else:
             continue
+        if vm:
+            recs.append((e["i"], pickup_key(kind, msh)))
         want[(kind, msh)] = want.get((kind, msh), 0) + 1
+    for i_, k_ in recs:
+        lines.append('\tlevel.fl_pk_rec[%d] = "%s"' % (i_ + 1, k_))
     for (kind, msh), n in sorted(want.items()):
         tik, bone, ang = PICK_STOCK[kind]
         k = pickup_key(kind, msh)
@@ -313,6 +330,85 @@ def _stock(mohaa_base, tik):
     skd = re.search(r"(?im)^\s*skelmodel\s+(\S+)", t).group(1)
     sk = eaprops.effective_file(mohaa_base, path + "/" + skd)
     return (t,) + (eaprops.skd_bones(sk) if sk else (None, None))
+
+
+def _seat_back(tris):
+    """(seat centre xy, the way from the seat to the back, floor z) of a chair's triangles (entity space, units)"""
+    lo = min(v[2] for t in tris for v in t)
+    sx = sy = sa = 0.0
+    for t in tris:
+        n = eaprops._cross(eaprops._sub(t[1], t[0]), eaprops._sub(t[2], t[0]))
+        a = math.sqrt(eaprops._dot(n, n)) / 2
+        z = sum(v[2] for v in t) / 3 - lo
+        if a > 0 and abs(n[2]) / (2 * a) > 0.9 and 18 < z < 30:
+            sx, sy, sa = sx + a * sum(v[0] for v in t) / 3, sy + a * sum(v[1] for v in t) / 3, sa + a
+    c = (sx / sa, sy / sa)
+    top = [v for t in tris for v in t if v[2] - lo > 36]
+    return c, math.atan2(sum(v[1] for v in top) / len(top) - c[1], sum(v[0] for v in top) / len(top) - c[0]), lo
+
+
+def _chair(L, level, mohaa_base, files, lines, log):
+    """[fl-pass 2026-12-14] 1_1's interrogation chair: the disc draws it as part of the map (fl_levels "chair": cell, texture).
+    Our scene (user: "I want to keep ours") stages the prisoner on the stock chair's tags, turned to the officer, so the
+    map's copy stays hidden and its mesh goes onto the stock chair's own skeleton: same tags, same poses, the disc's
+    chair. Lined up on the seat's centre, the back's side and the floor"""
+    import flpack
+    spec = flpack.spec(level)["chair"]
+    stock = "furniture/interrogationchair.tik"
+    tik, bb, bn = _stock(mohaa_base, stock)
+    path = re.search(r"(?im)^\s*path\s+(\S+)", tik).group(1)
+    skc = eaprops.effective_file(mohaa_base, path + "/" + re.search(r"(?im)^\s*idle\s+(\S+)", tik).group(1))
+    skd = eaprops.effective_file(mohaa_base, path + "/" + re.search(r"(?im)^\s*skelmodel\s+(\S+)", tik).group(1))
+    scale = float(re.search(r"(?im)^\s*scale\s+([\d.]+)", tik).group(1))
+    fr0 = __import__("mohskel").read_skc(skc)["frames"][0]
+    q, bp = fr0[bn[0] + " rot"], [v * scale for v in fr0[bn[0] + " pos"][:3]]
+    x, y, z, w = -q[0], -q[1], -q[2], q[3]
+    # rows = the bone's axes in entity space (the engine's QuatToMat)
+    ax = [[1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)],
+          [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)],
+          [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)]]
+    # the stock chair's triangles in entity space
+    st = []
+    ns, _nb, _ob, o = struct.unpack_from("<4i", skd, 72)
+    for _ in range(ns):
+        nt, nv, _s, ot, ov, _oc, oe = struct.unpack_from("<7i", skd, o + 68)
+        vs, p = [], o + ov
+        for _v in range(nv):
+            nw, nm = struct.unpack_from("<2i", skd, p + 20)
+            p += 28 + nm * 16
+            off = struct.unpack_from("<3f", skd, p + 8)
+            p += 20 * nw
+            vs.append(tuple(bp[k] + scale * sum(off[j] * ax[j][k] for j in range(3)) for k in range(3)))
+        st += [tuple(vs[i] for i in struct.unpack_from("<3i", skd, o + ot + 12 * t)) for t in range(nt)]
+        o += oe
+    texkey, ms, tdir = {}, [], "textures/fl_%s_props" % level
+    import hashlib
+    for d in L.meshes():
+        if d["cell"] != spec["cell"] or not (d["tex"] or "").endswith("@" + spec["tex"]) or not d["tris"]:
+            continue
+        t = L.texture(d["tex"])
+        shape = hashlib.md5(bytes(t["rgba"])).hexdigest()[:8]
+        files.setdefault("%s/%s.tga" % (tdir, shape), eaprops._tga(t))
+        texkey[shape] = ("%s/%s.tga" % (tdir, shape), False)
+        ms.append([[to_map(v) for v in d["verts"]], d["uvs"], list(d["tris"]), shape])
+    (cx, cy), a, lo = _seat_back([tuple(m[0][i] for i in t) for m in ms for t in m[2]])
+    (sx, sy), b, so = _seat_back(st)
+    c, s = math.cos(b - a), math.sin(b - a)
+    for m in ms:
+        m[0] = [(sx + (v[0] - cx) * c - (v[1] - cy) * s, sy + (v[0] - cx) * s + (v[1] - cy) * c, v[2] - lo + so) for v in m[0]]
+    ss = _surf_tris([tuple(m) for m in ms], "flchair", lambda k, j: (0, (tuple(bp), ax), scale))
+    mdir, pre = "models/furniture/fl_%s" % level, "fl_%s_chair" % level
+    files[mdir + "/chair.skd"] = eaprops.write_skd("fl_chair", bb, len(bn), [x_[:3] for x_ in ss])
+    files[mdir + "/chair.skc"] = skc
+    _add_shaders(files, level, _shader_text(pre, texkey))
+    t = eaprops._retarget_tik(tik, mdir, "chair.skd", _surf_lines(ss, pre))
+    t = re.sub(r"(?im)^(\s*idle\s+)\S+\.skc", lambda mm: mm.group(1) + "chair.skc", t)
+    files["models/furniture/fl_%s_chair.tik" % level] = t.encode("latin-1")
+    lines.append('\tlevel.fl_prop_tik["chair"] = "models/furniture/fl_%s_chair.tik"' % level)
+    lines.append('\tlevel.fl_prop_own["chair"] = 1')
+    log("flprops: the map's chair %s@%s on the stock chair's skeleton (%d surfaces, turned %.0f, stock seat %s back %.0f floor %.1f)" % (
+        spec["cell"], spec["tex"], len(ss), math.degrees(b - a), (round(sx, 1), round(sy, 1)), math.degrees(b), so))
+    return st, ms
 
 
 def _bounds(surfs, scale, pad=0.0):
@@ -467,6 +563,45 @@ def _mirror_n(n):
     return (-n[1], n[0], n[2])
 
 
+# [1_1 tracks 2026-12-14] THE PANZER'S TRACKS MOVE. Tank_PIV_Tread01 / 02.mpk hold 6 frames each (road wheels, drive
+# sprocket and idler turned, the band's u moved 0.192 a frame). TankVehicle behaviour 4: state 1 = native 0xe7 (part 5 /
+# 6, rate 1, frames 0..0) = run, state 2 = rate 0 = hold. Default.xbe 0x6ae80 stores the rate at +0x240, 0x698f4 counts
+# 60 Hz ticks and steps the frame each time they reach it, wrapping at the frame count: one frame a tick, 10 loops a second.
+# A model surface cannot change its mesh by itself, so every frame is its own surface: skin 0 shows frame 0 only (the hold),
+# skin 1 shows frame i in its own sixth of the loop (two square waves move it under the ground the rest of the time).
+# The map script sets skin 1 while the tank drives
+TREAD_FRAMES = 6
+TREAD_HZ = 60.0
+_HIDE = "0 0 -4096"
+
+
+def _tread_parts(L, name):
+    """[[sub-mesh indices that differ between the frames]] - read from the meshes themselves"""
+    fr = [L.mesh("%s#%d" % (name, k)) for k in range(TREAD_FRAMES)]
+
+    def soup(m):        # the drawn triangles, not the vertex order (one frame lists a still part in another order)
+        c = [tuple(round(x, 3) for x in m["verts"][i]) + tuple(round(x, 3) for x in m["uvs"][i])
+             for i in range(len(m["verts"]))]
+        return sorted(tuple(sorted(c[i] for i in t)) for t in m["tris"])
+    mov = []
+    for j, a in enumerate(fr[0]):
+        if any(soup(a) != soup(f[j]) for f in fr[1:]):
+            mov.append(j)
+    return mov
+
+
+def _merged(ms):
+    """sub-meshes with the same texture joined (an entity carries at most 32 surface states)"""
+    by = {}
+    for pos, uv, tris, sh in ms:
+        g = by.setdefault(sh, ([], [], []))
+        b = len(g[0])
+        g[0].extend(pos)
+        g[1].extend(uv)
+        g[2].extend(tuple(x + b for x in t) for t in tris)
+    return [(g[0], g[1], g[2], sh) for sh, g in by.items()]
+
+
 def _panzer(L, level, mohaa_base, files, lines, log):
     body_ap = attach_points(_file_of(L, INTACT["body"]))
     tur_ap = attach_points(_file_of(L, INTACT["turret"]))
@@ -514,7 +649,33 @@ def _panzer(L, level, mohaa_base, files, lines, log):
     bb, bn = skd_of("vehicles/panzer_tank_europe.tik")
     ib = bn.index("panzer_IV")
     hull_s = _surf_tris(hull, "flpz_hull", lambda k, j: (ib, frame(SB, "panzer_IV"), SB["scale"]))
-    files["%s/panzer_base.skd" % mdir] = eaprops.write_skd("fl_panzer_base", bb, len(bn), [s[:3] for s in hull_s])
+    # the live tank: the still parts joined per texture, then the moving parts of both tracks, one surface per frame
+    still, frames = [], []
+    still += _mesh(L, INTACT["body"], (0, 0, 0), texkey, files, tdir)
+    for part, at in (("tread_r", tr_r), ("tread_l", tr_l)):
+        mpk = INTACT[part].split("#")[0]
+        mov = _tread_parts(L, mpk)
+        for k in range(TREAD_FRAMES):
+            ms = _mesh(L, "%s#%d" % (mpk, k), at, texkey, files, tdir)
+            if k == 0:
+                still += [m for j, m in enumerate(ms) if j not in mov]
+            while len(frames) <= k:
+                frames.append([])
+            frames[k] += [ms[j] for j in mov]
+    still += _mesh(L, INTACT["mg"], mg_at, texkey, files, tdir)
+    live = _merged(shifted(still))
+    lframe = [None] * len(live)
+    for k, ms in enumerate(frames):
+        mm = _merged(shifted(ms))
+        live += mm
+        lframe += [k] * len(mm)
+    live_s = _surf_tris(live, "flpz_hull", lambda k, j: (ib, frame(SB, "panzer_IV"), SB["scale"]))
+    if len(live_s) == len(live) and len(live_s) <= 32:
+        base_s = live_s
+    else:
+        log("flprops: Panzer IV tracks: %d surfaces do not fit an entity's 32; they stay still" % len(live_s))
+        base_s, lframe = hull_s, None
+    files["%s/panzer_base.skd" % mdir] = eaprops.write_skd("fl_panzer_base", bb, len(bn), [s[:3] for s in base_s])
     # 2. turret + gun: the cannon entity's own space = map space - turret0 (after the hull shift)
     cb, cn = skd_of("vehicles/panzer_cannon_europe.tik")
     off = (shift[0] - t0[0], shift[1] - t0[1], -t0[2])
@@ -572,7 +733,28 @@ def _panzer(L, level, mohaa_base, files, lines, log):
     for key, (tp, cut) in sorted(texkey.items()):
         sh.append("%s_%s\n{\n\tcull none\n\t{\n\t\tmap %s\n%s\t\trgbGen lightingSpherical\n\t}\n}\n" % (
             pre, key, tp, "\t\talphaFunc GE128\n" if cut else ""))
+    if lframe:
+        half = 1.0 / TREAD_FRAMES
+        for key in sorted({s[3] for s, k in zip(base_s, lframe) if k is not None and s[3]}):
+            tp, cut = texkey[key]
+            for k in range(TREAD_FRAMES):
+                df = "".join("\tdeformVertexes move %s square 1 1 %.6f %g\n" % (_HIDE, ph, TREAD_HZ / TREAD_FRAMES)
+                             for ph in (1.5 - k * half - 1.0 * (k < 3), 1.0 - (k + 1) * half))
+                sh.append("%s_%s_t%d\n{\n\tcull none\n%s\t{\n\t\tmap %s\n%s\t\trgbGen lightingSpherical\n\t}\n}\n" % (
+                    pre, key, k, df, tp, "\t\talphaFunc GE128\n" if cut else ""))
+        sh.append("%s_tnone\n{\n\tcull none\n\tdeformVertexes move %s sin 1 0 0 0\n\t{\n\t\tmap %s\n\t\trgbGen "
+                  "lightingSpherical\n\t}\n}\n" % (pre, _HIDE, texkey[base_s[-1][3]][0]))
     _add_shaders(files, level, "\n".join(sh))
+
+    def live_lines():
+        out = []
+        for s, k in zip(base_s, lframe):
+            if k is None:
+                out.append("\tsurface %s shader %s_%s" % (s[0], pre, s[3]))
+                continue
+            out.append("\tsurface %s shader %s" % (s[0], "%s_%s" % (pre, s[3]) if k == 0 else pre + "_tnone"))
+            out.append("\tsurface %s shader %s_%s_t%d" % (s[0], pre, s[3], k))
+        return out
 
     def surf_lines(ss):
         seen, out = set(), []
@@ -581,7 +763,8 @@ def _panzer(L, level, mohaa_base, files, lines, log):
                 seen.add(s[0])
                 out.append("\tsurface %s shader %s_%s" % (s[0], pre, s[3]))
         return out
-    tank = eaprops._retarget_tik(tiks["vehicles/panzer_tank_europe.tik"], mdir, "panzer_base.skd", surf_lines(hull_s),
+    tank = eaprops._retarget_tik(tiks["vehicles/panzer_tank_europe.tik"], mdir, "panzer_base.skd",
+                                 live_lines() if lframe else surf_lines(base_s),
                                  "models/vehicles/panzer_iv",
                                  replace=(("vehicles/panzer_cannon_europe.tik", "vehicles/fl_%s_panzer_cannon.tik" % level),))
     can = eaprops._retarget_tik(tiks["vehicles/panzer_cannon_europe.tik"], mdir, "panzer_cannon.skd", surf_lines(can_s))
@@ -598,8 +781,10 @@ def _panzer(L, level, mohaa_base, files, lines, log):
     lines.append('\tlevel.fl_prop_tik["panzer_static"] = "models/vehicles/fl_%s_panzer_static.tik"' % level)
     lines.append('\tlevel.fl_prop_tik["panzer_wreck"] = "models/vehicles/fl_%s_panzer_wreck.tik"' % level)
     lines.append('\tlevel.fl_prop_own["panzer"] = 1')     # built only once approved (the fl_levels key)
+    if lframe:
+        lines.append('\tlevel.fl_tank_tread = 1')
     log("flprops: Panzer IV -> fl_%s_panzer.tik (hull %d / turret+gun %d / static %d / wreck %d surfaces, %d textures; "
-        "ring shift %.1f %.1f; trunnion %s muzzle %s)" % (level, len(hull_s), len(can_s), len(st_s), len(wr_s),
+        "ring shift %.1f %.1f; trunnion %s muzzle %s)" % (level, len(base_s), len(can_s), len(st_s), len(wr_s),
                                                            len(texkey), shift[0], shift[1],
                                                            tuple(round(v, 1) for v in trn), tuple(round(v, 1) for v in muz)))
 
@@ -646,6 +831,14 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
         return None
     fr = {"M": np.eye(3).tolist()}
     T, t, M, _f, _r, info = flgunfit.fit_center(fr, base, {"parts": parts})
+    # [nij31 9u] "grip" (a record hash): the model origin on the disc's own hand point, the record's translation
+    # (flanimconv.disc_hold carries the hand there; FIDELITY NB58), not the bounding-box centre
+    if g.get("grip") and os.environ.get("FL_DISCHOLD", "1") != "0":
+        import flanimconv
+        rec = flanimconv.msh_record(L.files.get(msh), g["grip"])
+        if rec:
+            t = -(np.array(rec[1]) @ M.T) @ T
+            info["grip"] = [round(v, 4) for v in rec[1]]
     surfs = flgunfit.build_surfaces(base, {"parts": parts}, T, t, M, None, "disc")
     gb = base["roles"]["gun"]
     for nm in sorted(set(n for n in flgunfit.CLIP_RX.findall(base["eff"]) if n.lower() != "all")):
@@ -753,7 +946,7 @@ def _muzzle(L, level, mohaa_base, files, log, msh, kind, label, fallback):
 # The flash lines: the player's own (first-person) view gun shows muzzlePlayer.msh; the same guns seen by the other
 # players show the soldiers' muzzleNPC.msh (the disc has no third-person player flash). One flash per shot as in
 # flpack._disc_flash; the stock corona_util glows are dropped. Guns = the disc guns pak bodies (models/weapons/byo/*_fl).
-DECAL_FAMILY = {"rock": "stone", "dirt": "dirt", "metal": "metal", "wood": "wood", "glass": "glass", "gravel": "gravel"}
+DECAL_FAMILY = {"rock": "stone", "dirt": "dirt", "metal": "metal", "wood": "wood", "glass": "glass", "gravel": "gravel", "sand": "sand"}
 STOCK_HOLE_DIAMETER = {"metal": 3.5}           # CG_MakeBulletHole: radius 2 (metal 1.75), the mark spans 2 x radius
 ROCKET_STUB = "models/projectiles/byo/bazookashell_fl"
 # [standins r8b, user "yes to match"] no gun has a muzzle light (bpd section 5 holds no gun template). Blood marks stay: the user

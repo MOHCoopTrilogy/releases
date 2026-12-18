@@ -80,7 +80,15 @@ OWN = {"645ffd2b",    # 2026-11-15 user approved (main German, SHEET_fl_645ffd2b
        # runs\chr13\SHEET_fl_<hash>_ingame_a13_*: front / side / back / face / fire / crouch / run, no breaks, disc textures)
        "86907091", "491529ca", "d28ec160", "6ff3d5a4", "0a67bb00", "b69322e5", "f6fa841e", "eb4e3c38", "a0768cff",
        "d6fc9983", "3e12195c", "d7b6be2b", "8cdbbf04", "d01c7870", "28f7b746", "8bc2fa7c", "18f4e532", "c1941273",
-       "12cbabc6", "4ebfef91", "589d43c9", "604fc321"}
+       "12cbabc6", "4ebfef91", "589d43c9", "604fc321",
+       # 2026-12-06 Nijmegen Bridge (3_1), user (nij31 pass 3 brief): "use the 47 converted 3_1 characters (same as Sealed
+       # Orders / Anchor & Anvil use their converted cast)" - in-game sheet QA of the 3_1 cast: nij31 FIDELITY NB5
+       "03f34d42", "049e895b", "08937371", "14c6a097", "1851da01", "1a176458", "1d85b81a", "274cf03c", "2940fa7d",
+       "3279217e", "381f120d", "59fd8c81", "5e47caeb", "5e904898", "6a82888c", "6d1054ce", "6def4c95", "6df061e8",
+       "6f56ea97", "7399b9cd", "74f47dd4", "81588bbb", "831e35e2", "83fe00c4", "848ce9a0", "8493c4dd", "88e1ab28",
+       "8a376372", "8dcff12d", "934c50d3", "9afa1cf8", "a67b87ae", "b09e29b4", "b7246fde", "b7f3edad", "c0f4dd3b",
+       "c74e9b51", "c7991922", "d17cb738", "d6117321", "e44b6045", "ea90e877", "f38bd936", "f394f44b", "f4e61d2f",
+       "f4f93052", "ffe69bbe"}
 
 # Frontline bone -> MOHAA stock human bone (the stock animations drive only Bip01). Fingers have no counterpart:
 # they ride the hand.
@@ -975,9 +983,18 @@ def build(L, level, mohaa_base, files, log=print):
                 w, hh, rgba = img
                 keyed, rgba = colour_key(rgba)
                 cut = keyed or any(rgba[i] < 128 for i in range(3, len(rgba), 4))
+                # [nij31 9m] a hat image with graded alpha (the sniper veil, .msh image type 125 = NV2A A8R8G8B8) is
+                # drawn by the disc alpha-BLENDED with depth writes off, after the opaque pass (gpu_s31 draw 264: prog 7,
+                # blend SRC_ALPHA / ONE_MINUS_SRC_ALPHA, DEPTH_MASK 0; the helmet, draw 192, is opaque). Our cut-out at
+                # GE128 dropped every strand under half alpha (36 %% of the veil). Gated per level: fl_levels hat_blend.
+                soft = (isinstance(tex, tuple) and not keyed and spec_(level).get("hat_blend")
+                        and any(0 < rgba[i] < 255 for i in range(3, len(rgba), 4)))
+                if soft:
+                    cut = False
                 files["%s/%s.tga" % (tdir, key)] = tga(w, hh, rgba)
                 shader.append("%s\n{\n\tcull none\n\t{\n\t\tmap %s/%s.tga\n%s\t\trgbGen lightingSpherical\n\t}\n}\n\n" % (
-                    shname, tdir, key, "\t\talphaFunc GE128\n\t\tdepthWrite\n" if cut else ""))
+                    shname, tdir, key, "\t\talphaFunc GE128\n\t\tdepthWrite\n" if cut
+                    else ("\t\tblendFunc blend\n" if soft else "")))
                 # its fade-capable twin: the script's "alpha" fades the man out (the jeep crew, as coop_fl_fade.shader
                 # does for the stock paratrooper); a cut-out piece keeps its alpha test, so it goes at half the fade
                 shader.append("%s_fade\n{\n\tcull none\n\t{\n\t\tmap %s/%s.tga\n%s\t\trgbGen lightingSpherical\n"
@@ -998,6 +1015,7 @@ def build(L, level, mohaa_base, files, log=print):
             import flanimconv
             if flanimconv.own(h) and L.files.get("emt_%s.emt" % level):
                 _mov_live(L, level, log)    # [sndwire100] the MovBnk body / big actions (flanimconv.MOV_LIVE)
+                flanimconv.set_level_guns(level, L.files)    # [nij31 9u] the decoded gun hold (NB58)
                 ablk = flanimconv.build(L.files["emt_%s.emt" % level], level, read_skl(L.files[defn["skl"]]), B,
                                         bytes(72) + struct.pack("<3i", 0, nbones, 84) + bone_block, files,
                                         defn["body"].lower().rsplit(".", 1)[0], log,

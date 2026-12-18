@@ -309,7 +309,7 @@ def cue_pass(c, M, mapname, man, sp_items, shots):
     truck 4 at rec 499 after the roster; the sinking U-boat) is hidden at load, so the load-time passes can only call it
     NOT_SUBMITTED - and the 11-24 gate waived those as "hidden until its cue by design" without ever seeing them drawn.
     Each cue: optional pre-aim at a set piece ("aim"), a camera tele onto its trigger ("tele"; "walk": past the noclip
-    bound), cvars ("set"), then its own log line ("until"); then every entity / set piece not yet proven drawn is
+    bound), console lines ("cmds"), cvars ("set"), then its own log line ("until"); then every entity / set piece not yet proven drawn is
     dumped from its vantage again (entities: the pixel pair too). Proven here: OK / SP_OK with "cue" = the cue's name"""
     cues = json.load(open(os.path.join(HERE, "refspots.json"))).get(mapname, {}).get("cues") or []
     if not cues:
@@ -338,6 +338,8 @@ def cue_pass(c, M, mapname, man, sp_items, shots):
             x, y, z = cue["tele"]
             set_noclip(c, not cue.get("walk"))
             step(c, ["tele %.0f %.0f %.0f" % (x, y, z), "wait 300"])
+        if cue.get("cmds"):            # [flwire 2026-12-17] console lines the cue needs (3_1: +use to defuse a charge)
+            step(c, list(cue["cmds"]))
         for cv, val in cue.get("set", []):
             step(c, ["set %s %s" % (cv, val)])
         if c.wait(cue["until"], cue.get("timeout", 40), mark):
@@ -346,6 +348,26 @@ def cue_pass(c, M, mapname, man, sp_items, shots):
             step(c, ["timescale %g" % cue["timescale"]])
         time.sleep(cue.get("settle", 2))
         for k_try in range(cue.get("tries", 1)):
+            # [flwire 2026-12-18] fixed cameras for set pieces that fly far from their BSP box (3_1: Navpoint 351)
+            for vi, vw in enumerate(cue.get("views") or []):
+                if all(r["verdict"] == "SP_OK" for r, _e, _v in sp_pend):
+                    break
+                n += 1
+                rows = dump_at(c, "cq%d" % n, [vw[0], vw[1], True]) or []
+                for r, _e, _v in sp_pend:
+                    hit = [w for w in rows if w["model"] == r["model"]]
+                    r["dumps"] += len(hit)
+                    if hit and r["verdict"] != "SP_OK":
+                        r["max_surfs"] = max([r["max_surfs"]] + [w["surfs"] for w in hit])
+                        r["orgs"] = (r["orgs"] + [w["org"] for w in hit])[:5]
+                        if r["max_surfs"] > 0:
+                            r["verdict"], r["cue"] = "SP_OK", cue["name"]
+                            step(c, ["screenshot spc_%s" % r["k"]])
+                            shoot(c, "spc_%s" % r["k"], shots, send=False)
+            if cue.get("views"):
+                if all(r["verdict"] == "SP_OK" for r, _e, _v in sp_pend):
+                    break
+                continue
             for r, e, v in sp_pend:
                 if r["verdict"] == "SP_OK":
                     continue
@@ -667,7 +689,9 @@ def main():
     with byoclient.Client(a.map, sets=[("coop_dev", "1"), ("coop_fltest", "0"), ("coop_eatest", "0")], coop=False,
                           w=a.w, h=a.h, port=a.port) as c:
         def ready(since=0):
-            if not c.wait(r"Spawning Entities Done|FLAI ", 420, since):
+            # [flwire-14] a reload by rcon `map` prints no "Spawning Entities Done" banner, and Nijmegen (flmission)
+            # has no FLAI line: its own start line "FLM start" counts too
+            if not c.wait(r"Spawning Entities Done|FLAI |FLM start ", 420, since):
                 raise RuntimeError("map never loaded")
             # a map may re-send the gamestate after load (Their Dying Breath does: the 2026-11-24 EA run lost its
             # cheats that way and the auditor died - every still a death screen). Wait until no resend for 20 s.

@@ -132,9 +132,50 @@ def spec(level):
         return json.load(f)[level]
 
 
+def attr5_meshes(L, level):
+    """[nij31 pass 3] fl_levels "object_meshes_attr5": {"classes": [...], "solid": [...]} - a placement record's attr 5
+    (the kind getter's dword, flmission.attrs_for) is zlib.crc32 of its object's own mesh name without the extension
+    (3_1: all 61 spawner records that carry a mesh resolve to a member of level.viv - the AA gun AAGun_Temp_3_1, the
+    E-boats, the Kubelwagens, the MG42 tripods, the barrels and crates; the mesh / motion pairs sit in levelfile.lfc).
+    One entry per record whose start or child class is listed: (rec, tag fl_om_r<rec>, mesh, solid, wreck mesh of a .mpk
+    pack (#1) or None). The map hides them at load; the translated logic shows one when it makes the record's child."""
+    import zlib
+    import flmission
+    cfg = spec(level).get("object_meshes_attr5") or {}
+    cls_ = set(cfg.get("classes", []))
+    sol_ = set(cfg.get("solid", []))
+    if not cls_:
+        return []
+    names = {}
+    for n in L.files:
+        if n.lower().endswith((".msh", ".mpk")):
+            names.setdefault(zlib.crc32(n.rsplit(".", 1)[0].encode("latin-1")) & 0xffffffff, n)
+    out = []
+    for e in L.entities():
+        w = flscene.words(e)
+        if len(w) < 20:
+            continue
+        hit = [c for c in cls_ if c in e["strs"]]
+        if not hit:
+            continue
+        a = flmission.attrs_for(None, {"words": list(w), "kind": w[3]})
+        v = a.get(5)
+        if not isinstance(v, int):
+            continue
+        m = names.get(v & 0xffffffff)
+        if not m:
+            continue
+        mpk = m.lower().endswith(".mpk")
+        # [nij31 pass 3] "wreck": {class: mesh} - a plain-mesh class whose destroyed look is another level mesh (3_1:
+        # AAGun_3_1 -> AAGun_Destroyed.msh, swapped in by flvm b_bi_88 at the gun's destruction) [PROV]
+        wk = (m + "#1") if mpk else (cfg.get("wreck", {}).get(hit[0]) if cfg.get("wreck", {}).get(hit[0]) in L.files else None)
+        out.append((e["i"], "r%d" % e["i"], m + ("#0" if mpk else ""), hit[0] in sol_, wk))
+    return out
+
+
 # [flfix2] written into the data script (level.fl_conv): maps/coop_fl_*.scr tells the player to convert again when the
 # installed pak is older than the mission script expects (bug-10966). Raise it with every conversion-visible change.
-CONV_BUILD = 11
+CONV_BUILD = 12
 
 
 def spec_xy(level, X, key):
@@ -208,8 +249,9 @@ def _ambience(disc, L, level, X, vgm, files, lines, ali, tmp, d, amb, log):
     lines.append(f"\tlevel.fl_amb_n = {len(beds)}")
     # the fire loop: the sound set of a PlayFireLoopParent record (link category 11) -> SOMI row -> bank sample
     fire, row, sets_ = None, None, []
-    som = L.files.get(amb["fire"]["som"], b"")
-    fires = [e for e in L.entities() if amb["fire"]["cls"] in e["strs"]]
+    # [nij31] "fire" is optional (3_1 has no PlayFireLoopParent; its fires are the translated logic's own PLAYSOUNDs)
+    som = L.files.get(amb["fire"]["som"], b"") if amb.get("fire") else b""
+    fires = [e for e in L.entities() if amb["fire"]["cls"] in e["strs"]] if amb.get("fire") else []
     for e in fires:
         sets_ = [x & 0xFFFF for x in flscene.words(e)[13:] if x >> 16 == 11]
         row = flaudio.som_sound(som, sets_[0], amb["fire"]["sound"]) if sets_ else None
@@ -796,13 +838,84 @@ def _prop_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, psp, log):
         lines.append(f'	level.fl_psnd_len["{ps["name"]}"] = {first_len:.2f}')
 
 
-def _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, vep, log):
+def _vm_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, vs, log):
+    """[nij31 2026-12-06] fl_levels "vm_sounds": {"som", "bank", "min", "max"} - EVERY row of the level's <l>propSnd.som
+    (table A: sound set, sub, PLAYSOUND id -> table B: entries first..last, bank code, pitch, volume, flags), decoded from
+    the player's bank, for the translated mission logic (flmission.py / coop_mod/flvm.scr b_PLAYSOUND): an object's
+    PLAYSOUND(id) picks the row of its record's category-11 link (the set) and category-12 link (the sub), else the
+    set's any-sub row (65535), else the set's first row for that id - the _prop_sounds lookup, for every record at once.
+    A row of several entries = numbered aliases (MOHAA picks one, as the disc's player draws one uniformly). A row whose
+    bank code group is 0x7_ is a loop (11SCRBNK: the 0x72 rows land on the loop-flagged samples). Script table:
+    level.flm_sa["<set>_<sub>_<id>"] = alias, level.flm_saAny["<set>_<id>"] = the first row's, level.flm_sloop[alias] = 1, level.flm_slen[alias] = seconds."""
+    som = L.files.get(vs["som"], b"")
+    if som[:4] != b"SOMI":
+        log("vm sounds: no", vs["som"])
+        return
+    abk = disc.read(d + vs["bank"])
+    bnk_path = os.path.join(tmp, "vm_snd.bnk")
+    with open(bnk_path, "wb") as f:
+        f.write(abk[abk.find(b"BNKl"):])
+    na, nb, oa, ob = struct.unpack_from("<4I", som, 0x10)
+    pre = f"fl{level.replace('_', '')}v"
+    sdir = f"sound/fl/{level}/vm/"
+    done, n_ok, n_bad = {}, 0, 0
+    done_any = set()
+    for i in range(na):
+        key, sub, sid, bi = struct.unpack_from("<4H", som, oa + 8 * i)
+        if bi >= nb:
+            continue
+        lo, hi, code, p0, p1, vol, fl, _z = struct.unpack_from("<BBHHHHHH", som, ob + 14 * bi)
+        row = {"first": lo, "last": hi, "code": code, "volume": vol / 32767.0, "flags": fl, "pitch": (p0, p1)}
+        alias = f"{pre}_{key}_{sub}_{sid}"
+        ents_ = list(range(lo, hi + 1)) or [lo]
+        multi = len(ents_) > 1
+        loop = (code & 0xF0) == 0x70
+        got, first_len = 0, None
+        for k, ent in enumerate(ents_, 1):
+            stream = flaudio.bank_stream(abk, code, ent)
+            if not stream:
+                continue
+            sfx = str(k) if multi else ""
+            rel = done.get((code, ent))
+            if rel is None:
+                dst = os.path.join(tmp, "vm_%d_%d.wav" % (code, ent))
+                if not flaudio.vgm_decode(vgm, bnk_path, dst, stream):
+                    n_bad += 1
+                    continue
+                rel = f"{sdir}s{code:x}_{ent}.wav"
+                files[rel] = flaudio.wav_mono(dst)
+                done[(code, ent)] = rel
+                if first_len is None:
+                    first_len = flaudio.wav_seconds(dst)
+            got += 1
+            lip_ = _lip_alias(level, vs["bank"], stream)   # [nij31 pass 4] the sample's own mouth clip (LSYN)
+            if lip_:
+                lines.append(f'\tlevel.flm_slip["{alias}{sfx}"] = "{lip_}"')
+            ali.append(f'aliascache {alias}{sfx} {rel} soundparms {row["volume"]:.2f} 0.0 {_pitch_parms(row)} '
+                       f'{vs.get("min", 384)} {vs.get("max", 4000)} auto loaded maps "coop_fl"')
+        if not got:
+            log("vm sound", alias, "no stream", row)
+            continue
+        n_ok += 1
+        if (key, sid) not in done_any:
+            done_any.add((key, sid))
+            lines.append(f'	level.flm_saAny["{key}_{sid}"] = "{alias}"')
+        lines.append(f'	level.flm_sa["{key}_{sub}_{sid}"] = "{alias}"')
+        if loop:
+            lines.append(f'	level.flm_sloop["{alias}"] = 1')
+        if first_len is not None:
+            lines.append(f'	level.flm_slen["{alias}"] = {first_len:.2f}')
+    log("vm sounds: rows", n_ok, "of", na, "samples", len(done), "failed", n_bad)
+
+
+def _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, vep, log, upm=48.0):
     """[decodeaudit 2026-11-23, gap 11] fl_levels "vehicle_engines": [{name, type, bank, min, max}] - the engine loops
     the vehicle bank's graph gives that vehicle type (flaudio.vehicle_loops: idle = on at a low running level, drive =
     on from a higher one). -> level.fl_veh_snd["<name>_idle" / "<name>_drive"] = alias; a type whose slot is empty
     gets nothing (the original plays nothing for it)."""
     pre = f"fl{level.replace('_', '')}_veh"
     sdir = f"sound/fl/{level}/"
+    vm_types = set()
     for ve in vep:
         abk = disc.read(d + ve["bank"])
         loops = flaudio.vehicle_loops(abk, ve["type"])
@@ -831,9 +944,24 @@ def _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, vep, log):
             rel = f"{sdir}veh_{ve['name']}_{kind}.wav"
             files[rel] = flaudio.wav_mono(dst)
             alias = f"{pre}_{ve['name']}_{kind}"
+            if pk and ve.get("vm"):
+                # [nij31 pass 9c] "vm": the distance factor is applied at run time (flvm b_AEMSEVENT), the alias
+                # carries the volume argument alone (32000 / 32767)
+                pk = dict(pk, volume=32000 / 32767.0)
             sp_ = f'{pk["volume"]:.3f} 0.0 {pk["pitch"]:.3f} 0.0' if pk else "1.0 0.0 1.0 0.0"
             ali.append(f'aliascache {alias} {rel} soundparms {sp_} {ve.get("min", 320)} {ve.get("max", 3200)} auto loaded maps "coop_fl"')
             lines.append(f'	level.fl_veh_snd["{ve["name"]}_{kind}"] = "{alias}"')
+            if ve.get("vm") and ve["type"] not in vm_types:
+                # [nij31 pass 9c] "vm": the translated mission logic starts / stops this engine (flvm b_AEMSEVENT,
+                # module 16 by vehicle type), not a map script; the bank's distance table in 2 m steps (factor of
+                # the volume argument), MOHAA units per metre for the run-time lookup
+                vm_types.add(ve["type"])
+                lines.append(f'	level.fl_veh_type[{ve["type"]}] = "{ve["name"]}"')
+                lines.append(f'	level.fl_veh_upm = {upm:.3f}')
+                for k_ in range(64):
+                    p_ = flaudio.vehicle_params(abk, ve["type"], ve["level"], 2.0 * k_)
+                    f_ = (p_[kind]["volume"] / (32000 / 32767.0)) if p_.get(kind) else 1.0
+                    lines.append(f'	level.fl_veh_dtab[{k_}] = {f_:.4f}')
             if pk and kind == "drive":
                 lines.append(f'	level.fl_veh_both["{ve["name"]}"] = 1')
             log("vehicle engine", ve["name"], kind, "slot", slot, "stream", live[slot], f"{flaudio.wav_seconds(dst):.1f} s")
@@ -1046,7 +1174,7 @@ def _impacts(disc, level, files, ali, tmp, d, vgm, imp, log):
 # alias "stone") and the disc class each falls back to when no material of the level carries it (the decode's
 # reading: stone 1, crunch 2, metal 3, wood 5; glass = surface 3 = class 1). Every level writes the same families (its own
 # bridge, ubersound/fl_aliasbridge_<l>.scr, skips them), so no Frontline map has a step family half stock.
-STEP_FAMILIES = {"stone": 1, "glass": 1, "dirt": 2, "gravel": 2, "metal": 3, "wood": 5}
+STEP_FAMILIES = {"stone": 1, "glass": 1, "dirt": 2, "gravel": 2, "metal": 3, "wood": 5}   # + "sand" (3_1 material 19, class 4) where fl_levels "footsteps" names it
 STEP_FAMILY_OF = {"rock": "stone"}
 
 
@@ -1079,6 +1207,8 @@ def _footsteps(disc, L, level, files, ali, tmp, d, vgm, sp, log):
     for mat, fam in (sp.get("footsteps") or {}).items():
         fam = STEP_FAMILY_OF.get(fam, fam)
         s_ = surf.get(int(mat))
+        if fam == "sand":
+            fam_cls.setdefault(fam, 4)
         if fam in fam_cls and s_ is not None:
             seen.setdefault(fam, set()).add(ss["surface"].get(s_, 1))
     for fam, cl in seen.items():
@@ -1138,7 +1268,7 @@ def _footsteps(disc, L, level, files, ali, tmp, d, vgm, sp, log):
         par_ = flaudio.aems_set_params(abk, 4)
         nmv_ = 0
         for key_, m_ in sorted(used_.items()):
-            pr_ = par_.get(kid_.get(0x6ff if m_["set"] == "body" else 0x1c74)) or {}
+            pr_ = par_.get(kid_.get({"body": 0x6ff, "hand": 0x1c82}.get(m_["set"], 0x1c74))) or {}
             vl_ = pr_.get("vol") or (1.0, 1.0)
             pt_ = pr_.get("pitch") or (0.95, 1.05)
             rels_ = [r_ for r_ in (rel_of(s_, "mv") for s_ in m_["slots"] if s_ in live) if r_]
@@ -1310,8 +1440,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     # ---- [anvil] a record's own PLAYSOUND (fl_levels "prop_sounds"; 1_3: the falling walkway) ----
     if sp.get("prop_sounds"):
         _prop_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, sp["prop_sounds"], log)
+    if sp.get("vm_sounds"):
+        _vm_sounds(disc, L, level, files, lines, ali, tmp, d, vgm, sp["vm_sounds"], log)
     if sp.get("vehicle_engines"):
-        _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, sp["vehicle_engines"], log)
+        _vehicle_engines(disc, level, files, lines, ali, tmp, d, vgm, sp["vehicle_engines"], log, upm=abs(X.s))
     # ---- [flfix2 round 20] one-shot banks: the areas' combat barks and pain sounds ----
     if sp.get("oneshots"):
         _oneshots(disc, L, level, X, vgm, files, lines, ali, tmp, d, sp["oneshots"], log)
@@ -1408,6 +1540,7 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
     n_ammo = 0
     nudged = []
     lists = {}
+    nplayer_ = 0     # [nij31] Player records seen (the first is the start)
     _mm = os.path.join(HERE, "fl_modelmap.json")
     mm_props = json.load(open(_mm)).get(level, {}).get("props", {}) if os.path.exists(_mm) else {}
     mm_markers = json.load(open(_mm)).get(level, {}).get("markers", {}) if os.path.exists(_mm) else {}
@@ -1625,7 +1758,13 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             lines.append(f'\tlevel.fl_mg_broken[{nm}] = {int(any("Broken" in s_ for s_ in e["strs"]))}')
         elif cls in ("TankVehicle", "Player"):
             lines.append(f'\tlevel.fl_pos["{cls}"] = {o}')
-            if cls == "Player":
+            if cls == "Player" and nplayer_:
+                # [nij31 2026-12-05] 3_1 places two Player records: the first is the level's start (the allied end,
+                # where the BSP's info_player_start is); the later ones overwrote it. Kept as fl_start_alt instead
+                nplayer_ += 1
+                lines.append(f'\tlevel.fl_start_alt[{nplayer_ - 1}] = {o}')
+            elif cls == "Player":
+                nplayer_ = 1
                 yaw = math.degrees(math.atan2(-p[1], -p[0])) % 360     # face the level centre
                 # [nij31 9j, ported to fl-beats] fl_levels "start_facing": "record" = the Player record's own quaternion
                 # (words 7-10, the same reading as every placed record) instead of the level-centre guess
@@ -1802,7 +1941,9 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         if not data:
             continue
         fr = flscene.mvd_frames(data)
-        rel = bool(spc.get("object"))
+        # [nij31 pass 3] "absolute": 1 = the motion's keys are world positions (3_1's P-38s and AA gun parts) although
+        # the set piece belongs to a record ("object"): played where the keys say, looked up by its record at run time
+        rel = bool(spc.get("object")) and not spc.get("absolute")
         if rel:
             o_ = recs.get(spc["object"])
             if o_ is None:
@@ -1841,12 +1982,21 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
             if spc.get(k_) is not None and not (k_ == "yaw" and rel):
                 v_ = spc[k_]
                 lines.append(f'\tlevel.fl_sp_{key_}[{nsp}] = ' + (f'"{v_}"' if isinstance(v_, str) else f"{v_}"))
+        if spc.get("object") is not None:
+            lines.append(f'\tlevel.fl_sp_rec[{nsp}] = {int(spc["object"])}')
         if spc.get("parent"):
             # [flfix2 bug-11080] a child of another set piece: it runs on that one's clock ("after" seconds)
             pn_ = "sp_" + re.sub(r"\W", "_", spc["parent"].rsplit(".", 1)[0]).lower()
             lines.append(f'\tlevel.fl_sp_parent[{nsp}] = "{pn_}"')
     if nsp:
         lines.append(f"\tlevel.fl_sp_n = {nsp}")
+    # [nij31 pass 3] the records' own meshes (attr 5): record (0-based) -> $fl_om_r<rec>, solid flag, wreck ($..x)
+    for rec_i_, tag_a_, _m, sol_a_, wreck_a_ in attr5_meshes(L, level):
+        lines.append(f'\tlevel.fl_omr[{rec_i_}] = "fl_om_{tag_a_}"')
+        if sol_a_:
+            lines.append(f'\tlevel.fl_omr_solid[{rec_i_}] = 1')
+        if wreck_a_:
+            lines.append(f'\tlevel.fl_omr_x[{rec_i_}] = "fl_om_{tag_a_}x"')
     # [flpolish] the river (material 15 water volume): its extent and surface, per collision chunk - the mission
     # script drowns a player who falls in (there is no swimming in MOHAA; Frontline's river is not walkable either)
     nw = 0
@@ -2048,6 +2198,27 @@ MG42_SHELL = {"delay": 0.35, "leads_ms": (0, 25, 50), "parms": "soundparms 0.73 
 AI_GUNS["1_1"]["nest"]["shell"] = [19, 20]
 AI_GUNS["1_1"]["turret"]["shell"] = [19, 20]
 AI_GUNS["1_3"]["turret"]["shell"] = [17, 18]
+# [nij31 pass 3 2026-12-06, coordinator tag sweep: the 3_1 pak had no gun copies, its soldiers held stock guns] 3_1: the
+# 1_1 gun set on 31GunBnk. 31GunBnk is NOT 13GunBnk's renumbering: its slots are 1_1's + 61 (decoded PCM byte-identical
+# to 11GunBnk for 31 slots: 1_1 slot 3 / 14 / 26 / 32 / 55..58 = 3_1 slot 64 / 75 / 87 / 93 / 116..119), so P38 = stream
+# 30, MP40 = 35, MG42 = 36, tails 46 / 47 / 48 / 49 / 39. Kar98 (1_1 slot 9 -> 70, stream 34, 1.98 s) and M1 (slot 6 -> 67,
+# stream 31, 2.35 s) are the level's own recordings at the shifted slot [PROV: by the +61 rule, not byte-matched]. The
+# Thompson's slot (76) is not live: those copies keep the byo setup's own fire (as 1_3's M1 / Thompson)
+AI_GUNS["3_1"] = {"bank": "31GunBnk.abk", "volume": 0.75, "min": 48, "max": 3024,
+                  "guns": {k: {x: y for x, y in g.items() if x not in ("body", "tail")}
+                           for k, g in AI_GUNS["1_1"]["guns"].items()}}
+AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["body"] = [34]
+# [nij31 9u 2026-12-09, FIDELITY NB58] the disc's AI G43 is the level's own EnemyGewehr43.msh (sniper A's draw 167 in
+# gpu_s31), so the copy carries it (as the Kar98 carries KAR98.msh) instead of the byo first-person stub; both rifles put
+# their origin on the mesh's own left-hand record (flanimconv.disc_hold). FL_DISCHOLD=0: the stub and the box centre
+if os.environ.get("FL_DISCHOLD", "1") != "0":
+    AI_GUNS["3_1"]["guns"]["g 43"] = {"key": "g43", "tik": "models/weapons/g43.tik", "msh": "EnemyGewehr43.msh",
+                                      "grip": 0x4c83c769}
+    AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["grip"] = 0x4c83c769
+AI_GUNS["3_1"]["guns"]["walther p38"]["body"] = [30]
+AI_GUNS["3_1"]["guns"]["mp40"].update({"body": [35], "tail": [49, 39, 39]})
+AI_GUNS["3_1"]["guns"]["m1 garand"].update({"body": [31], "tail": [46, 47, 48]})
+AI_GUNS["3_1"]["turret"] = {"alias": "mg42_gun_snd_fire", "body": [36]}
 
 
 # [standins r7 2026-11-29] the AI copies flash with the level's own muzzleNPC.msh (flprops.muzzle_npc). Every live tagspawn

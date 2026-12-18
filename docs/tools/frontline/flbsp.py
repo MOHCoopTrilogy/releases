@@ -17,6 +17,7 @@ What it emits:
 Terrain / static models / sphere lights are left empty; the light grid is written only when `light_grid` is set.
 Everything is written in a fixed order so the output is byte-deterministic.
 """
+import os
 import math
 import struct
 import zlib
@@ -332,7 +333,12 @@ class BSP:
         for old in s_order:
             s = self.surfaces[old]
             lg = self.light_gain
+            # [nij31 9v] QA aid: FL_DEBUGVC=<byte> sets every vertex colour to that disc byte (before the gain) -> with
+            # FL_DEBUGLIGHT a screenshot reads the engine's own vertex-light gain against a known input
+            dvc = int(os.environ["FL_DEBUGVC"]) if os.environ.get("FL_DEBUGVC", "").isdigit() else None
             for xyz, st, nrm, rgba in s["verts"]:
+                if dvc is not None:
+                    rgba = (dvc, dvc, dvc, rgba[3])
                 if lg != 1.0:
                     rgba = tuple(min(255, int(c * lg + 0.5)) for c in rgba[:3]) + (rgba[3],)
                 sv += struct.pack("<3f2f2f3f4B", *xyz, *st, 0.0, 0.0, *nrm, *rgba)

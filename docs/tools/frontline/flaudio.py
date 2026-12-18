@@ -649,7 +649,7 @@ def mov_actions(abk, module=4, body=0x6ff, base=0x765, sel=0x772, gate=0x8b2, bi
     surface step sets: the body set 0x6ff at index base[a] (+ the 08.01 random offset the selector 0x772 picks: output
     3 -> 0x78c, 4 -> 0x79c, 6 -> 0x7b3, 7 -> 0x7b5), gated by 0x8b2; the big action set 0x1c74 at index big_t[a].
     Only the live slots (an empty slot plays nothing on the disc). Actions with the same live slots share one key (the
-    lowest action). -> {action: {"key": int, "set": "body" | "big", "slots": [BNK slots]}}"""
+    lowest action). -> {action: {"key": int, "set": "body" | "big" | "hand", "slots": [BNK slots]}}"""
     g = aems_graph(abk, module)
     by = {nd["id"]: nd for nd in g.values()}
     if any(by.get(i) is None for i in (body, base, sel, gate, big, big_t)):
@@ -657,6 +657,9 @@ def mov_actions(abk, module=4, body=0x6ff, base=0x765, sel=0x772, gate=0x8b2, bi
     live = bnk_live_streams(abk)
     bs, gs = aems_set_slots(abk, by[body]), aems_set_slots(abk, by[big])
     tb, ts, tg, tbig = (aems_table(abk, by[i]) for i in (base, sel, gate, big_t))
+    hand = by.get(0x1c82) is not None and by.get(0x1c96) is not None
+    hs = aems_set_slots(abk, by[0x1c82]) if hand else []
+    th = aems_table(abk, by[0x1c96]) if hand else {}
     randn = {3: 0x78c, 4: 0x79c, 6: 0x7b3, 7: 0x7b5}
     out, keys = {}, {}
     for a in range(100):
@@ -670,6 +673,13 @@ def mov_actions(abk, module=4, body=0x6ff, base=0x765, sel=0x772, gate=0x8b2, bi
         elif tbig.get(a):
             slots = [gs[tbig[a]]] if tbig[a] < len(gs) else []
             kind = "big"
+        elif th.get(a):
+            # [fl-pass 2026-12-14] the handling set 0x1c82: table 0x1c96[action] = an arm of 0x1c8d, each a random range of
+            # the set's indices (3_1: the ammo men's clips 4190-4193, op 0xca29 arg 6 = action 46, arm 3, samples 37 / 38)
+            arm = by.get(0x1c8d + th[a])
+            if arm is not None and arm["type"] == (8, 1):
+                slots = [hs[i] for i in range(arm["inl"][0], arm["inl"][1] + 1) if 0 <= i < len(hs)]
+                kind = "hand"
         slots = [s for s in slots if s in live]
         if slots:
             k = keys.setdefault((kind, tuple(slots)), a)

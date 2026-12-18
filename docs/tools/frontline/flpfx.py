@@ -308,6 +308,38 @@ def build(L, X, files, level, spec, lines, log=print):
             lines.append('\tlevel.fl_bt_dur["%s"][%d] = %.2f' % (cls, k, f["dur"]))
             lines.append('\tlevel.fl_bt_life["%s"][%d] = %.2f' % (cls, k, f["life"]))
         lines.append('\tlevel.fl_bt_n["%s"] = %d' % (cls, k))
+    if spec.get("_all_templates"):
+        # [nij31 pass 3] every template by its own hash, for the compiled logic (flvm b_CREATEPARTICLESYSTEMBYTYPE):
+        # key "h<signed 32-bit>" = the value the script carries
+        # [nij31 pass 3] a hash whose bits happen to read as a short float is written by flmission.lit as that float
+        # (e.g. 93478.6): those are listed again as the same literal (level.fl_pt_f[n] -> key fl_pt_fk[n]) so the
+        # runtime can match the value the script carries numerically
+        try:
+            import flmission
+            _lit = flmission.lit
+        except Exception:
+            _lit = None
+        nh = nf = 0
+        for h in sorted(tpl):
+            t = tik_for(h)
+            if not t:
+                continue
+            rel, f = t
+            key = "h%d" % (h - (1 << 32) if h >= (1 << 31) else h)
+            lines.append('\tlevel.fl_pt_tik["%s"] = "%s"' % (key, rel))
+            lines.append('\tlevel.fl_pt_dur["%s"] = %.2f' % (key, f["dur"]))
+            lines.append('\tlevel.fl_pt_life["%s"] = %.2f' % (key, f["life"]))
+            nh += 1
+            lt = _lit(h) if _lit else ""
+            if "." in lt:
+                nf += 1
+                lines.append('\tlevel.fl_pt_f[%d] = %s' % (nf, lt))
+                lines.append('\tlevel.fl_pt_fk[%d] = "%s"' % (nf, key))
+        lines.append('\tlevel.fl_pt_n = %d' % nh)
+        lines.append('\tlevel.fl_pt_fn = %d' % nf)
+        lines.append('\tlevel.fl_pt_s = %.4f' % X.s)
+        lines.append('\tlevel.fl_pt_m = %.1f' % X.m)
+        log("flpfx: %d templates by hash (fl_pt_tik)" % nh)
     n = 0
     for e in L.entities():
         if len(e["raw"]) < 240 or struct.unpack_from("<I", e["raw"], 12)[0] != 9:
