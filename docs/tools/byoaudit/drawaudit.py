@@ -348,6 +348,26 @@ def cue_pass(c, M, mapname, man, sp_items, shots):
             step(c, ["timescale %g" % cue["timescale"]])
         time.sleep(cue.get("settle", 2))
         for k_try in range(cue.get("tries", 1)):
+            # [flwire 2026-12-18] fixed cameras for set pieces that fly far from their BSP box (3_1: Navpoint 351)
+            for vi, vw in enumerate(cue.get("views") or []):
+                if all(r["verdict"] == "SP_OK" for r, _e, _v in sp_pend):
+                    break
+                n += 1
+                rows = dump_at(c, "cq%d" % n, [vw[0], vw[1], True]) or []
+                for r, _e, _v in sp_pend:
+                    hit = [w for w in rows if w["model"] == r["model"]]
+                    r["dumps"] += len(hit)
+                    if hit and r["verdict"] != "SP_OK":
+                        r["max_surfs"] = max([r["max_surfs"]] + [w["surfs"] for w in hit])
+                        r["orgs"] = (r["orgs"] + [w["org"] for w in hit])[:5]
+                        if r["max_surfs"] > 0:
+                            r["verdict"], r["cue"] = "SP_OK", cue["name"]
+                            step(c, ["screenshot spc_%s" % r["k"]])
+                            shoot(c, "spc_%s" % r["k"], shots, send=False)
+            if cue.get("views"):
+                if all(r["verdict"] == "SP_OK" for r, _e, _v in sp_pend):
+                    break
+                continue
             for r, e, v in sp_pend:
                 if r["verdict"] == "SP_OK":
                     continue
