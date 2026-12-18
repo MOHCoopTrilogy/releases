@@ -12,6 +12,7 @@ Sources inside DATA/1/<level>/ (reads the disc image in place, never writes it):
                 relocations, eartc.py: mesh -> texture SHAPENAME), CMP0/<l>_C_C0.cdb (collision, eacdb.py)
   level_a.str   EAGL4 resident stream: the SHPX texture blocks, keyed by shape name.
 """
+import os
 import re
 import struct
 
@@ -142,7 +143,11 @@ class Level:
                         tex += ".%d.%d" % (round(_r * 1000), round((m["uv2"][0][0] % 1.0) * 256))
                     self.fx[tex] = [x[0] for x in shapes]
                 elif tex and st and st["blend"] and not st["zwrite"]:
-                    tex += "#glow"        # translucent light card (blend, no depth write): drawn blended, not opaque
+                    # translucent light card (blend, no depth write): drawn blended, not opaque. [eawire 2026-12-18] a card
+                    # whose GeoPrimState is XBF_SRCALPHA,XBF_ONE,XBO_ADD is ADDITIVE on the disc (1_11: 10 draws, 9 textures,
+                    # e.g. ~a7S / e9Vr, the light pools on the church gallery floor): blended, their dark textures at alpha
+                    # 255 laid opaque black boards over the floor (EA 6b). EA_GLOWADD_OLD=1 restores the old tag
+                    tex += "#glowadd" if st.get("add") and not os.environ.get("EA_GLOWADD_OLD") else "#glow"
                 cols = [(min(255, 2 * b[2]), min(255, 2 * b[1]), min(255, 2 * b[0]), b[3]) for b in m["col"]]  # x2: shader const if m["col"] else [(255, 255, 255, 255)] * len(m["pos"])
                 uvs = m["uv"] or [(0.0, 0.0)] * len(m["pos"])
                 yield {"cell": cell, "draw": k, "tex": tex, "tex2": shapes[1][0] if len(shapes) > 1 else None,
