@@ -146,7 +146,7 @@ class Level:
                 cols = [(min(255, 2 * b[2]), min(255, 2 * b[1]), min(255, 2 * b[0]), b[3]) for b in m["col"]]  # x2: shader const if m["col"] else [(255, 255, 255, 255)] * len(m["pos"])
                 uvs = m["uv"] or [(0.0, 0.0)] * len(m["pos"])
                 yield {"cell": cell, "draw": k, "tex": tex, "tex2": shapes[1][0] if len(shapes) > 1 else None,
-                       "shader": m["shader"], "verts": m["pos"], "cols": cols, "uvs": uvs, "uvs2": m.get("uv2"),
+                       "shader": m["shader"], "verts": m["pos"], "cols": cols, "uvs": uvs, "uvs2": m.get("uv2"), "nrms": m.get("nrm"),
                        "tris": list(eacpt.strip_tris(m["idx"]))}
 
     # ---------------- collision ----------------

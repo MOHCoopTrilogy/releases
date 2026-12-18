@@ -749,7 +749,19 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                     v = (0.5 + min(1.0, max(0.0, v)) * (ins_[1] - 1)) / ins_[1]
             if m["tex"] in water_keys:
                 u, v = p[0] / WATER_TILE, p[1] / WATER_TILE
-            nrm = tuple(x / l for x in acc[i])
+            # [eawire 2026-12-17, bug-NNN] the disc's own normal stream where the draw has one (m["nrms"], filled by the
+            # Frontline reader), else the face average REVERSED: the face average of the render-wound triangles is the
+            # opposite of the disc's normals (3_1: 153,849 matched verts below -0.9; walkable floor tris faced DOWN).
+            # HZM_NORMALS_OLD=fl = the old face average (ea/flconvert.py normals_fixed: the same rule, the same switch).
+            if "fl" in os.environ.get("HZM_NORMALS_OLD", "").split(","):
+                nrm = tuple(x / l for x in acc[i])
+            elif m.get("nrms") and len(m["nrms"]) == len(P) and m["nrms"][i]:
+                _d = m["nrms"][i]; _q = (_d[0], _d[1] * X.m, _d[2]); _ql = math.sqrt(sum(x * x for x in _q)) or 1.0
+                nrm = tuple(x / _ql for x in _q)
+                stats["normals_disc"] = stats.get("normals_disc", 0) + 1
+            else:
+                nrm = tuple(-x / l for x in acc[i])
+                stats["normals_face_reversed"] = stats.get("normals_face_reversed", 0) + 1
             if m["tex"] in water_keys:
                 # the water pass draws only where the vertex normal points up (hzmwater_fp.glsl: var_NormalZ >= 0.7, a stock
                 # brush face's own normal); Frontline winds its water sheet the other way, so the summed face normals

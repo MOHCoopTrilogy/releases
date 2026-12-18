@@ -47,6 +47,15 @@ def classify4(blob, n):
     return "nrm"
 
 
+def cmp_normal(w):
+    """NV2A packed normal (NORMPACKED3 / CMP): x = bits 0-10, y = 11-21 (signed 11-bit, /1023), z = 22-31 (signed 10-bit, /511);
+    -> unit vector (None for a zero word)"""
+    x = w & 0x7FF; y = (w >> 11) & 0x7FF; z = (w >> 22) & 0x3FF
+    x = x - 2048 if x & 0x400 else x; y = y - 2048 if y & 0x400 else y; z = z - 1024 if z & 0x200 else z
+    v = (x / 1023.0, y / 1023.0, z / 511.0); l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) ** 0.5
+    return (v[0] / l, v[1] / l, v[2] / l) if l > 1e-6 else None
+
+
 def find_index(d, lo, hi):
     """nearest index block before `hi`: u32 0x00050000 at X-0x10, count at X, strip at X+0x20"""
     for x in range(hi - 0x24, max(lo, 0x14), -4):
@@ -120,7 +129,13 @@ def meshes(d, dropped=None):
         uv = [tuple(v * uvs for v in struct.unpack_from("<2h", d, att["uv"] + 4 * i)) for i in range(n)] if "uv" in att else None
         col = [d[att["col"] + 4 * i: att["col"] + 4 * i + 4] for i in range(n)] if "col" in att else None
         uv2 = [tuple(v * uvs for v in struct.unpack_from("<2h", d, att["uv2"] + 4 * i)) for i in range(n)] if "uv2" in att else None
-        res.append({"pos": pos, "uv": uv, "uv2": uv2, "col": col, "idx": idx, "end": last,
+        # [eawire 2026-12-17] the draw's own vertex normals (NV2A CMP: x 11, y 11, z 10 bits signed; the disc's world axes,
+        # read in RAM against the falloff draws: equal to minus the face average of the strip's even triangles). Only when
+        # the fourth stream tells apart as a normal stream (classify4), else None.
+        nrm = None
+        if "nrm" in att and classify4(d[att["nrm"]:att["nrm"] + 4 * n], n) == "nrm":
+            nrm = [cmp_normal(struct.unpack_from("<I", d, att["nrm"] + 4 * i)[0]) for i in range(n)]
+        res.append({"pos": pos, "uv": uv, "uv2": uv2, "col": col, "nrm": nrm, "idx": idx, "end": last,
                     "name": sh.group(1).decode() if sh else "", "shader": sh.group(2).decode() if sh else ""})
     return res
 
