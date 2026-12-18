@@ -17,3 +17,8 @@ asphalt_04.jpg  page https://polyhaven.com/a/asphalt_04  file https://dl.polyhav
 red_brick.jpg  page https://polyhaven.com/a/red_brick  file https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick/red_brick_diff_1k.jpg  CC0  (v1.10.92: Anchor & Anvil warehouse brick 18700 ef000)
 concrete_wall_006.jpg  page https://polyhaven.com/a/concrete_wall_006  file https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_006/concrete_wall_006_diff_1k.jpg  CC0  (v1.10.92: Anchor & Anvil stained concrete walls b1800 97780)
 dark_brick_wall.jpg / brown_mud_dry.jpg (above) are also used by Anchor & Anvil: 101f00 and 7d400.
+
+Concrete036.jpg  page https://ambientcg.com/view?id=Concrete036  file https://f003.backblazeb2.com/file/ambientCG-Web/media/surface-preview/Concrete036/Concrete036_SQ_Color.jpg  CC0 1.0 (ambientCG, https://docs.ambientcg.com/license/)  (2026-12-18, user 'Both': Nijmegen Bridge dark concrete wall a0f00 + concrete c5_135580)
+Concrete044D.jpg  page https://ambientcg.com/view?id=Concrete044D  file https://f003.backblazeb2.com/file/ambientCG-Web/media/surface-preview/Concrete044D/Concrete044D_SQ_Color.jpg  CC0 1.0 (ambientCG, https://docs.ambientcg.com/license/)  (2026-12-18: Nijmegen Bridge stained concrete 14000)
+asphalt_02.jpg  page https://polyhaven.com/a/asphalt_02  file https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg  CC0  (2026-12-18: Nijmegen Bridge gravel road 13fe00, 2k)
+blue_plaster_weathered.jpg  page https://polyhaven.com/a/blue_plaster_weathered  file https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_plaster_weathered/blue_plaster_weathered_diff_1k.jpg  CC0  (2026-12-18: Nijmegen Bridge teal plaster 11f00)

@@ -108,11 +108,33 @@ def lay_lines(out, o, k):
     return Image.fromarray(np.clip(np.asarray(out, np.float64) * f[:, :, None], 0, 255).astype(np.uint8), "RGB")
 
 
+def phys_tile(tile, ph):
+    """[flwire 3_1 HD 2026-12-18, user 'Both'] the CC0 image laid at its own real size over the disc tile's real extent:
+    ph = {"tile_m": [metres per U, metres per V] measured on the map's own surfaces, "size_cm": [w, h] of the CC0 image}.
+    One disc repeat then holds tile_m / size the CC0 repeats on each axis (not rounded, not squared), as on the review
+    sheet (H:/hzm_work/discwire/fl/tex31/nijmegen_cc0_sheet.jpg); capped at 2048 px on the long side."""
+    tile = tile.convert("RGB")
+    tu, tv = [float(v) for v in ph["tile_m"]]
+    cx, cy = [float(v) for v in ph["size_cm"]]
+    ppm = tile.width / (cx / 100.0)
+    Wp, Hp = max(8, int(tu * ppm)), max(8, int(tv * ppm))
+    a = np.asarray(tile)
+    reps = (int(np.ceil(Hp / a.shape[0])) + 1, int(np.ceil(Wp / a.shape[1])) + 1, 1)
+    big = Image.fromarray(np.tile(a, reps)[:Hp, :Wp])
+    k = min(1.0, 2048.0 / max(Wp, Hp))
+    if k < 1.0:
+        big = big.resize((max(8, int(Wp * k)), max(8, int(Hp * k))), Image.LANCZOS)
+    return big
+
+
 def bake(orig, tile, sw):
     """One repeat of the DISC texture, redrawn with the CC0 material: the new tile is repeated `repeat` times inside
     it (so the surfaces' texture coordinates stay the disc's), laid in `rows` offset courses when the original is
     built that way, and the original's own low-frequency colour (its stains, moss, dirt, lichen - a blur of the disc
     texture divided by its mean) is multiplied over it. The detail is new; where it is light and dark is the level's."""
+    if "phys" in sw:
+        tile = phys_tile(tile, sw["phys"])
+        sw = dict(sw, repeat=[1, 1])
     rx, ry = int(sw["repeat"][0]), int(sw["repeat"][1])
     rows = int(sw.get("rows", 1))
     o = orig.convert("RGB")
