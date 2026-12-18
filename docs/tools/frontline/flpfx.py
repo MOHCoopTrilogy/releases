@@ -152,10 +152,10 @@ TEMPLATE_READING = {"ExpSmDirt_Fire1": {"alp": "opac128"}, "ExpSmDirt_Smoke1": {
 PLACED_READING = {("1_3", r): {"blend": "glow", "alpha": 0.08} for r in range(672, 680)}
 # [flwire 2026-12-18, coordinator] two look rules, both undone by HZM_FLPFX_OLD=1 (the converter then emits what it did
 # before them):
-# FARCLIP - the disc draws nothing past its far plane (3_1 1920u: xtrail31d, the P-38 trail shows only while the plane is
-#   inside it); our levels keep farplane_cull 0 for the sky, so a particle past the far plane drew fully fogged against
-#   the unfogged sky (the 3_1 'string of beads'). flpack sets FARCLIP = farplane + 96 when farplane_cull is 0; every
-#   emitter here gets 'spawnrange FARCLIP' (stock cgame: no particle spawns past that distance from the viewer).
+# FARCLIP - the disc draws nothing past its far CLIP (1_1 100 m, 1_3 95 m = the fog end; 3_1 130 m, past its 40 m fog
+#   end: fl_levels far_clip); our levels keep farplane_cull 0 for the sky and drew particles at any distance. flpack sets
+#   FARCLIP = far_clip (else farplane) when farplane_cull is 0; every emitter here gets 'spawnrange FARCLIP' (stock
+#   cgame: no particle spawns past that distance from the viewer).
 # DARKEN - a system whose colour darkens over its life (end colour mean below 95 % of the start's, by luminance) draws
 #   the START mean colour and fades its alpha to 0 over the whole life ('fade'), instead of the time-mean colour (MOHAA
 #   sprites hold one colour; colorvelocity is dlight-only). The 3_1 Fireball: the disc's orange blobs, ours dim pink.
