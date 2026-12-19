@@ -50,6 +50,10 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.108 - Sticks in the Wind (hotfix)
+
+- **Frontline owners: your missions now finish updating, including Nijmegen.** After v1.10.107 the automatic re-convert of your own Frontline disc was stopped after 30 minutes, before it could finish. It now runs to the end as long as it is making progress. It happens by itself the next time the game starts.
+
 ### v1.10.107 - Sticks in the Wind
 
 - **Spearhead: the Normandy drop zone, "Sticks in the Wind".** After the night jump: find your leg bag, secure the drop zone, meet the glider troops, report to the British captain, knock out the tank with the AA gun and hold the windmill. A burning house, crashed gliders, the town and the flak light up the night.

@@ -38,7 +38,7 @@ $verFile = Join-Path $GameHome "byo_converted.txt"      # game|converter version
 $script:outDir = $GameHome
 
 $G = @{
-    frontline = @{ Name = "Medal of Honor: Frontline"; Short = "Frontline"; Key = "frontline"; Missions = "SEALED ORDERS (St. Mathieu) and ANCHOR & ANVIL (Lorient), 1944" }
+    frontline = @{ Name = "Medal of Honor: Frontline"; Short = "Frontline"; Key = "frontline"; Missions = "SEALED ORDERS (St. Mathieu), ANCHOR & ANVIL (Lorient) and NIJMEGEN BRIDGE (Holland), 1944" }
     ea        = @{ Name = "Medal of Honor: European Assault"; Short = "European Assault"; Key = "european"; Missions = "THEIR DYING BREATH (Stalingrad, 1943)" }
 }[$Game]
 
@@ -111,6 +111,32 @@ function Start-Convert($exe, $img) {
     $psi.CreateNoWindow = $true
     Log "start: hzmconv $cargs"
     return [System.Diagnostics.Process]::Start($psi)
+}
+
+# [v1.10.107.1] the silent re-convert used to kill the converter after a flat 30 min. With Nijmegen added a Frontline
+# re-convert takes ~40 min (longer at BelowNormal on a slower PC), so every Frontline owner's missions were killed half
+# way and retried on each start, forever (bug-13479). Now: wait as long as the converter makes progress - new bytes in
+# its output / error stream, this log, or anything it writes under the output folder - and kill it only after 20 min
+# with no new bytes at all, or at the 240 min absolute cap.
+function Get-ConvProgress {
+    $n = [int64]0
+    foreach ($f in @($script:convOut, "$($script:convOut).err", $logFile)) {
+        if ($f -and (Test-Path -LiteralPath $f)) { try { $i = Get-Item -LiteralPath $f; $n += $i.Length + $i.LastWriteTimeUtc.Ticks } catch {} }
+    }
+    try { Get-ChildItem -LiteralPath $script:outDir -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $n += $_.Length + $_.LastWriteTimeUtc.Ticks } } catch {}
+    return $n
+}
+function Wait-Converter($p, [int]$IdleMin = 20, [int]$CapMin = 240) {
+    $t0 = Get-Date; $last = Get-ConvProgress; $seen = Get-Date; $maxIdle = 0
+    while (-not $p.WaitForExit(15000)) {
+        $now = Get-Date; $cur = Get-ConvProgress
+        if ($cur -ne $last) { $last = $cur; $seen = $now }
+        $idle = ($now - $seen).TotalMinutes; if ($idle -gt $maxIdle) { $maxIdle = $idle }
+        if ($idle -ge $IdleMin) { Log ("reconvert $Game stopped: no progress for {0} min (ran {1:N0} min)" -f $IdleMin, ($now - $t0).TotalMinutes); return $false }
+        if (($now - $t0).TotalMinutes -ge $CapMin) { Log "reconvert $Game stopped: $CapMin min cap"; return $false }
+    }
+    Log ("reconvert $Game converter finished in {0:N1} min (longest quiet spell {1:N1} min)" -f ((Get-Date) - $t0).TotalMinutes, $maxIdle)
+    return $true
 }
 
 function Read-Progress {
@@ -219,7 +245,7 @@ if ($Reconvert) {
                   Where-Object { $have[$_[0]] -ne $cur })
         foreach ($kv in $todo) {
             $Game = $kv[0]; $img = $kv[1]
-            $G = @{ frontline = @{ Short = "Frontline"; Missions = "SEALED ORDERS and ANCHOR & ANVIL" }; ea = @{ Short = "European Assault"; Missions = "THEIR DYING BREATH" } }[$Game]
+            $G = @{ frontline = @{ Short = "Frontline"; Missions = "SEALED ORDERS, ANCHOR & ANVIL and NIJMEGEN BRIDGE" }; ea = @{ Short = "European Assault"; Missions = "THEIR DYING BREATH" } }[$Game]
             if (-not $G) { continue }
             if (-not (Test-Path -LiteralPath $img)) { Log "reconvert $Game skipped: image gone ($img), old paks kept"; continue }
             Log "reconvert $Game (converter $($have[$Game]) -> $cur)"
@@ -227,7 +253,7 @@ if ($Reconvert) {
             New-Item -ItemType Directory -Force -Path $script:outDir | Out-Null
             $p = Start-Convert $exe $img
             $p.PriorityClass = "BelowNormal"
-            if (-not $p.WaitForExit(30 * 60 * 1000)) { try { & taskkill.exe /T /F /PID $p.Id | Out-Null } catch {}; Log "reconvert $Game timed out"; continue }
+            if (-not (Wait-Converter $p)) { try { & taskkill.exe /T /F /PID $p.Id | Out-Null } catch {}; continue }
             Start-Sleep -Milliseconds 300
             [void](Finish $p)
             Move-Pending
