@@ -12,6 +12,11 @@ grid cells' values (DEFAULT.XBE 0x10a848 / 0x71990, read in RAM; cell 0, the far
 import math
 import struct
 FADE = (30.0, 40.0)         # m, every grid cell of 1_11
+# [eawire 108] the "2 *" of the flick and beam programs (register-combiner scale-by-two): a vertex colour cannot carry it
+# (0..1), so the additive stage is drawn twice - exactly 2x, as on the disc. Both drew at half strength before (the beam
+# measured 0.6x the disc, the firelight cards fainter). EA_CPT_X2=0 = one stage (old)
+import os as _os
+X2 = 1 if _os.environ.get("EA_CPT_X2") == "0" else 2
 U = 52.0                    # map units a metre
 
 
@@ -78,16 +83,17 @@ def shader(key, names, tex, name, files, tga_bytes, env_alpha=1.0):
             files[fr[-1]] = _tga(tga_bytes, t["w"], t["h"], b"".join(
                 bytes((int(round(t["rgba"][k] * q)),) * 3) + b"\xff" for k in range(3, len(t["rgba"]), 4)))
         seq = fr + fr[::-1] if FLICK_PINGPONG else fr
-        return (head + f"\tcull none\n\t{{\n\t\tanimMap {n * rate / 1000.0 * 30:.2f} {' '.join(seq)}\n"
-                f"\t\tblendFunc alphaadd\n\t\trgbGen vertex\n{fade}\t}}\n}}\n")
+        st1 = (f"\t{{\n\t\tanimMap {n * rate / 1000.0 * 30:.2f} {' '.join(seq)}\n"
+               f"\t\tblendFunc alphaadd\n\t\trgbGen vertex\n{fade}\t}}\n")
+        return head + "\tcull none\n" + st1 * X2 + "}\n"
     t = tex(names[0]); px = t["rgba"]; out = bytearray()
     for i in range(0, len(px), 4):
         al = px[i + 3] / 255.0
         out += bytes(int(round(px[i + k] * al)) for k in range(3)) + b"\xff"
     files[name + ".tga"] = _tga(tga_bytes, t["w"], t["h"], out)
     # Culled as on the disc (SetCullEnable=true, its own winding); its program has no distance fade
-    return (head + f"\t{{\n\t\tmap {name}.tga\n\t\tblendFunc alphaadd\n\t\trgbGen vertex\n"
-            "\t\talphaGen hzmDotCube\n\t}\n}\n")
+    st1 = f"\t{{\n\t\tmap {name}.tga\n\t\tblendFunc alphaadd\n\t\trgbGen vertex\n\t\talphaGen hzmDotCube\n\t}}\n"
+    return head + st1 * X2 + "}\n"
 
 
 def vertex_colours(m, names, tex):
