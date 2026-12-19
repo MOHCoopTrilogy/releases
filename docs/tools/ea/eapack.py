@@ -1123,6 +1123,10 @@ def build(L, level, X, files, spec, grid, zrange, log=print, mohaa_base=None, vg
         if (r.s(22) or "").lower().endswith(".xdd"):
             wxextra[eavm.base(r.s(22))] = [eavm.base(r.s(22))]
             fxused[eavm.base(r.s(22))] = 1
+    # [eawire 108] the "off" boxes carry the switch-off TransitionTime (word 24, s): the particles fade over it (C53)
+    _wxt = [r.f(24) or 0.0 for r in db.of("WeatherExteriorTrigger") if not (r.s(22) or "").lower().endswith(".xdd")]
+    for _nm in wxextra:
+        eafx.OWNERFADE[_nm.lower()] = int(round(1000 * max(_wxt or [1.0])))
     # [0.7.52, gap 3] the packages no placement names (the tank's muzzle / smoke / exhaust / death, the weapon impacts,
     # the grenade blast): built too, played by the map script at its own events (level.ea_fx_ev)
     _pkname = {}
