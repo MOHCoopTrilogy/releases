@@ -14,9 +14,10 @@ import struct
 FADE = (30.0, 40.0)         # m, every grid cell of 1_11
 # [eawire 108] the "2 *" of the flick and beam programs (register-combiner scale-by-two): a vertex colour cannot carry it
 # (0..1), so the additive stage is drawn twice - exactly 2x, as on the disc. Both drew at half strength before (the beam
-# measured 0.6x the disc, the firelight cards fainter). EA_CPT_X2=0 = one stage (old)
+# measured 0.6x the disc, the firelight cards fainter). HELD at 1x (main 2026-12-19): the beam68 A/B read ~1.3x with 2x, inside
+# no accept band yet; EA_CPT_X2=1 = the two-stage 2x draw (opt-in until a clean A/B accepts it)
 import os as _os
-X2 = 1 if _os.environ.get("EA_CPT_X2") == "0" else 2
+X2 = 2 if _os.environ.get("EA_CPT_X2") == "1" else 1
 U = 52.0                    # map units a metre
 
 
