@@ -102,6 +102,8 @@ and stays, never the reported line.
   working copy (no anchor matches). Normalise the target to LF, apply, `cmp` against the expected result. The same
   checkout makes a generator's `check` report DRIFT on its CRLF outputs until `build` rewrites them LF - bytes, not
   content. **Never `git checkout`/`reset`/`restore` a shared authored doc** (bug-4037). Rebase via `git merge-file`.
+  **`*.TGA` is gitignored in the mod**: every new .tga needs `git add -f`; a branch that misses one still builds and
+  runs on its own worktree (v1.10.107 stump caps, bug-13477). `check_asset_refs.py` (publish preflight) catches it.
 - **Derive generated hunks against the base the generator saw.** Diffing a lane's FULL patched
   copy against a text that already carries other lanes' edits turns every one of those edits into
   a deletion - and per-hunk uniqueness asserts pass, because each reverting FIND genuinely occurs
