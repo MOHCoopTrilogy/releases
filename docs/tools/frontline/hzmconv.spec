@@ -14,7 +14,8 @@ mods += ["bisect", "statistics", "wave", "fnmatch", "tempfile", "subprocess", "s
          "glob", "argparse", "zlib", "collections", "socket", "hashlib", "json"]
 a = Analysis(["hzmconv.py"], pathex=[HERE], hiddenimports=mods,
              datas=[("fl_levels.json", "."), ("fl_texmap.json", "."), ("fl_modelmap.json", "."), ("fl_charprotect.json", "."), ("hd", "hd"),
-                    ("discguns_sights.json", "."), ("discguns_baserows.json", "."), ("flgun_msg_hdata.txt", ".")],
+                    ("discguns_sights.json", "."), ("discguns_baserows.json", "."), ("flgun_msg_hdata.txt", "."),
+                    ("fl_attr_kinds.json", "."), ("flmission_builtins.json", ".")],   # [flwire-48] the 3_1 translated-logic tables (flmission)
              excludes=["tkinter", "matplotlib", "scipy", "pandas", "IPython"], noarchive=False)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="hzmconv", console=True, upx=False)
