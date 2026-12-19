@@ -96,6 +96,16 @@ if (-not $DryRun) {
     Write-Host "README What's new has v$Version"
 }
 
+# [2026-12-19, bug-13477] ASSET REFERENCE GATE. v1.10.107's stump-cap images (coop_limbcap.tga / coop_limbwet.tga) were
+# never committed - .gitignore *.TGA hid them and the branch's one-by-one -f add missed two - and no gate looked inside a
+# shader. Every map/clampmap/animMap image of every shipped shader, and every shader/image a .tik or .urc names, must
+# resolve in some pak (the mod tree's paks as staged + the GOG main / mainta / maintt dirs). Pre-existing holes (stock
+# shaders copied whole-file, unused generated shaders) are listed in docs/tools/asset_refs_known.json.
+$refArgs = @()
+foreach ($p in (Get-ChildItem "$mod\*.pk3" | Sort-Object Name)) { $refArgs += @('--subject', $p.FullName) }
+& python "$dev\docs\tools\check_asset_refs.py" @refArgs --resolve "$gog\main" --resolve "$gog\mainta" --resolve "$gog\maintt" --known "$dev\docs\tools\asset_refs_known.json"
+if ($LASTEXITCODE -ne 0) { throw "asset reference gate failed (see above) - a shipped shader/.tik/.urc names an image no pak holds (a .tga under the *.TGA ignore rule not force-added?)" }
+
 # --- 2. build ---
 if (-not $SkipBuild) {
     Write-Host "== build.ps1 (3-way pk3 split) =="
