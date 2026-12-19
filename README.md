@@ -61,6 +61,10 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 - **HD paratroopers.** The US and British paratroopers' uniforms are repainted in high resolution.
 - **Your own disc missions convert again** the next time the game starts after this update.
 
+<img src="docs/screenshots/v10107-drop-zone.gif" width="60%" alt="Paratroopers come down over the drop zone as a C-47 passes through the flak">
+
+<img src="docs/screenshots/v10107-head-off.gif" width="49%" alt="A shotgun blast takes off a soldier's head"> <img src="docs/screenshots/v10107-wall-blood.gif" width="49%" alt="A blast takes off a soldier's arms and legs and throws blood up the wall behind him">
+
 ### v1.10.106 - Under Canopy
 
 - **Everyone gets a parachute on the Spearhead night jump.** The whole squad leaves the C-47 and comes down under its own canopy, hands on the straps, spread out across the sky.
@@ -650,6 +654,10 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 <tr>
 <td width="50%"><img src="docs/screenshots/09-pistol.jpg" width="100%" alt="Aim two-handed, and reload without ever leaving your sights"></td>
 <td width="50%"><img src="docs/screenshots/10-double-barrel.jpg" width="100%" alt="New guns to earn, like the Double Barrel, each with finishes and variants"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/v10107-drop-zone.gif" width="100%" alt="The Normandy drop zone: canopies and C-47s in the flak"></td>
+<td width="50%"><img src="docs/screenshots/v10107-wall-blood.gif" width="100%" alt="Gore: limbs come off and blood marks the ground and walls"></td>
 </tr>
 </table>
 
