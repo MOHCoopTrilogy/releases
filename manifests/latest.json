@@ -1,7 +1,7 @@
 ﻿{
     "manifestVersion":  1,
-    "version":  "1.10.107",
-    "created":  "2026-12-19T16:12:02Z",
+    "version":  "1.10.108",
+    "created":  "2026-12-19T19:26:58Z",
     "files":  [
                   {
                       "path":  "openmohaa.exe",
@@ -95,9 +95,9 @@
                   },
                   {
                       "path":  "home/maintt/zzzzzz_co-op_hzm_mod_code.pk3",
-                      "size":  33874299,
-                      "sha256":  "6038011e2e0d7773a1aadc3a07db0585b3051a58c6f3d7c7b63e92d6f83765f5",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.107/zzzzzz_co-op_hzm_mod_code.pk3"
+                      "size":  33874298,
+                      "sha256":  "7bf973a6bd04020008070443b204ed385c8b37b96bced06c3665fbe09ded5652",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.108/zzzzzz_co-op_hzm_mod_code.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzz_coop_terrain.pk3",
@@ -449,9 +449,9 @@
                   },
                   {
                       "path":  "byo_convert.ps1",
-                      "size":  21306,
-                      "sha256":  "7c8fa1c5b6618b606aad369049ccd571cf92b50014036e28d863f593bd781815",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.94/byo_convert.ps1"
+                      "size":  23161,
+                      "sha256":  "79af002827f18b19cc0aa4d181509c28f2671410d95b8e323c55ab011d337d40",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.108/byo_convert.ps1"
                   },
                   {
                       "path":  "hzmconv.zip",
