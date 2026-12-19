@@ -65,6 +65,8 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 <img src="docs/screenshots/v10107-head-off.gif" width="49%" alt="A shotgun blast takes off a soldier's head"> <img src="docs/screenshots/v10107-wall-blood.gif" width="49%" alt="A blast takes off a soldier's arms and legs and throws blood up the wall behind him">
 
+<img src="docs/screenshots/v10107-nijmegen.jpg" width="60%" alt="Nijmegen, 1944: the road onto the bridge at night, past concrete blocks and shell craters, the steel arch ahead">
+
 ### v1.10.106 - Under Canopy
 
 - **Everyone gets a parachute on the Spearhead night jump.** The whole squad leaves the C-47 and comes down under its own canopy, hands on the straps, spread out across the sky.
