@@ -15,3 +15,10 @@ bark_willow_02_diff_1k.jpg  page https://polyhaven.com/a/bark_willow_02  file ht
 PaintedMetal005_1K_Color.jpg  page https://ambientcg.com/view?id=PaintedMetal005  file https://ambientcg.com/get?file=PaintedMetal005_1K-JPG.zip  CC0  (Sealed Orders Panzer IV steel grain; user 2026-11-15 "use higher quality online content where possible")
 Leather030_1K_Color.jpg       page https://ambientcg.com/view?id=Leather030       file https://ambientcg.com/get?file=Leather030_1K-JPG.zip       CC0  (field phone case, Dying Breath dossier folder grain)
 clay_roof_tiles.jpg  page https://polyhaven.com/a/clay_roof_tiles  file https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles/clay_roof_tiles_diff_1k.jpg  CC0  (user-approved 2026-11-15 'Online', a barrel-tile set: Dying Breath roof cKVL, ea_texmap.json "bake": tinted to the disc texture with its stains laid over at conversion time)
+
+Texture search round 2026-12-18 (user 2026-12-18 "I'm good with all of them", sheet discwire/ea/tex111/ea111_cc0_sheet.jpg). Poly Haven, licence CC0 1.0 (https://polyhaven.com/license). 1k diffuse JPG, unmodified; baked per disc texture at conversion time (ea_texmap.json "bake": tiled at physical size, tinted to the disc mean, the disc's stains laid over).
+
+snow_03_diff_1k.jpg           (also: Dying Breath muddy snow ground B9~, snow with dirt jhaZ)
+brown_planks_03_diff_1k.jpg   page https://polyhaven.com/a/brown_planks_03  file https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_03/brown_planks_03_diff_1k.jpg  CC0  (Dying Breath dark planks xQ5u)
+black_painted_planks_diff_1k.jpg  page https://polyhaven.com/a/black_painted_planks  file https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/black_painted_planks/black_painted_planks_diff_1k.jpg  CC0  (Dying Breath weathered planks KhcM)
+brown_mud_03_diff_1k.jpg      page https://polyhaven.com/a/brown_mud_03  file https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_03/brown_mud_03_diff_1k.jpg  CC0  (Dying Breath dark ground K4u5)

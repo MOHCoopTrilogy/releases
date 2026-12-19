@@ -34,6 +34,26 @@
    "proof": "MEM disc-missions-fidelity-first.md:62 - user 2026-11-24 \"Keep HD\": the HD upgrades incl. DB snow/ice/river (texmap entry: ea_texmap.json:23)"
   },
   {
+   "item": "EA CC0 ground / plank swaps B9~, jhaZ, xQ5u, KhcM, K4u5 -> Poly Haven snow_03 / brown_planks_03 / black_painted_planks / brown_mud_03 (baked)",
+   "missions": [
+    "ea_1_11"
+   ],
+   "cls": [
+    "D"
+   ],
+   "types": [
+    "tex.world"
+   ],
+   "uids": [
+    "B9~",
+    "jhaZ",
+    "xQ5u",
+    "KhcM",
+    "K4u5"
+   ],
+   "proof": "User 2026-12-18 (via coordinator, session 62f7348a): \"I'm good with all of them\" on discwire/ea/tex111/ea111_cc0_sheet.jpg; ea_texmap.json entries B9~/jhaZ/xQ5u/KhcM/K4u5; EA FIDELITY.md row U17"
+  },
+  {
    "item": "Frontline HUD / pause / controller images -> MOHAA's own HUD and menus",
    "missions": [
     "fl_1_1",

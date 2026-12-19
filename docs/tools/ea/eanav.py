@@ -105,6 +105,18 @@ def cover(stream):
         for w in _w:
             bits |= CV_TAGBITS.get(w, 0)
         c09 = struct.unpack("<I", f[0xc09fb315][1][:4])[0] if 0xc09fb315 in f else None
+        # [eawire 2026-12-18, dec2a] 6dfd3ee1 is a LINK to a neighbouring rig (rig id, side), and a rig may carry two
+        # (loader 0x213c1 stores each at +0x30 / +0x34); _tlv keeps the last only. The facing test's wide arc (0x1d080)
+        # asks for BOTH links, not for the Left / Right tags: bit 0x800000 = a Left and a Right link. EA_CVLINKS=0 = off
+        if os.environ.get("EA_CVLINKS", "1") != "0":
+            _sides, _n, _q = set(), struct.unpack_from("<I", stream, p + 16)[0], p + 20
+            for _ in range(_n):
+                _k, _t, _ln = struct.unpack_from("<3I", stream, _q)
+                if _k == 0x6dfd3ee1 and _ln >= 8:
+                    _sides.add(_C.get(struct.unpack_from("<2I", stream, _q + 12)[1]))
+                _q += 12 + _ln
+            if "Left" in _sides and "Right" in _sides:
+                bits |= 0x800000
         out.append({"id": cid, "pos": pos, "yaw": yaw, "side": side, "tags": [t for t in tags if t], "c09": c09,
                     "bits": bits})
     return out
