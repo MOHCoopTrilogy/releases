@@ -77,6 +77,7 @@ SLIDER_X, SLIDER_W, SLIDER_H = 110, 146, 16
 ARROW_W, THUMB_W = 15, 10                       # uislider.cpp internals, for the default tick position
 # [2026-09-25] T_PITCH 24 -> 22: both columns were exactly full (260px) and HUD & FEEDBACK gained Hide Objective Cards
 T_PITCH, S_PITCH, ROW_H = 22, 34, 20
+C_CAP, C_GAP = 14, 4                            # a choice row: its help line under the label, the gap between plates
 CANVAS_W, CANVAS_H = 640, 480
 
 
@@ -86,6 +87,11 @@ def S(t, lo, hi, step, d, cl, cr):
 
 def T(d):
     return dict(default=d)
+
+
+def C(d, opts, caption):
+    # [dismember C3, user 2026-12-18] a CHOICE row: one plate per value, a line of help under it
+    return dict(default=d, opts=opts, caption=caption)
 
 
 # ---------------------------------------------------------------- THE TABLE
@@ -130,6 +136,11 @@ SETTINGS_SECTIONS = [
 HOST_SECTIONS = [
     (0, "SERVER-WIDE", [
         ("Blood", "toggle", "Blood Trails", "coop_bloodTrail", T(1), "openmohaa-hzm/code/fgame/sentient.cpp"),
+        # [user 2026-12-18] dismemberment tier, a settings row (not an attic prop): Off / Low (blasts only) / Full.
+        # com_blood 0 forces Off in the engine (CoopGoreTier), so OFF shows chosen then and LOW / FULL do not take a click.
+        ("Gore", "choice", "Gore", "coop_gore", C(2, ((0, "OFF"), (1, "LOW"), (2, "FULL")),
+                                                 "Lost limbs and open wounds. Players who join see your choice."),
+         "openmohaa-hzm/code/fgame/sentient.cpp"),
         ("Cover", "toggle", "Auto Take-Cover", "coop_coverAuto", T(1), "openmohaa-hzm/code/fgame/player.cpp"),
         ("Tinnitus", "toggle", "Shell Shock Effects", "coop_tinnitus", T(1), "hzm-mohaa-coop-mod/coop_mod/tinnitus.scr"),
         ("XpPopup", "toggle", "XP Gain Popups", "coop_xpKillPopup", T(1), "hzm-mohaa-coop-mod/coop_mod/xp.scr"),
@@ -205,12 +216,14 @@ def lay_sheet(sections, colx, top, colw):
         for i, it in enumerate(items):
             rows.append((col, ry, i) + tuple(it))
             slider = it[1] == "slider"
-            bottoms[col] = ry + (32 if slider else ROW_H)
-            ry += S_PITCH if slider else T_PITCH
+            choice = it[1] == "choice"
+            bottoms[col] = ry + (32 if slider else ROW_H + (C_CAP if choice else 0))
+            ry += S_PITCH if slider else T_PITCH + (C_CAP if choice else 0)
     g = dict(stripes=[], headers=[], labels=[], plates=[], lamps=[], notches=[], captions=[], sliders=[], checkboxes=[])
     for col, y, i, key, kind, text, cvar, spec, reader in rows:
         if i % 2 == 1:
-            g["stripes"].append(label("stripe" + key, (colx[col], y - 2, colw, S_PITCH if kind == "slider" else T_PITCH), bg=STRIPE))
+            g["stripes"].append(label("stripe" + key, (colx[col], y - 2, colw, S_PITCH if kind == "slider" else
+                                                       T_PITCH + (C_CAP if kind == "choice" else 0)), bg=STRIPE))
     for col, title, y in heads:
         tag = re.sub(r"[^A-Za-z]", "", title.title())
         g["headers"].append(text_label("hdr" + tag, (colx[col], y, colw, 18), title, "facfont-20", RUST, "left"))
@@ -227,6 +240,32 @@ def lay_sheet(sections, colx, top, colw):
             g["lamps"].append(label("lampOn" + key, (px + 4, y + 6, 4, 8), bg=LAMP_ON, enabledcvar=cvar))
             g["lamps"].append(label("lampOff" + key, (px + 4, y + 6, 4, 8), bg=LAMP_OFF, enabledcvar="!" + cvar))
             g["checkboxes"].append(W("cb" + key, "CheckBox", (x, y, colw, ROW_H), fg=WHITE, bg=CLEAR, border="NONE", linkcvar=cvar))
+        elif kind == "choice":
+            # every plate drawn unchosen first; the chosen plate + lit lamp on top, gated on the value (no complement
+            # gates needed). A transparent Button over each plate is the click target.
+            opts = spec["opts"]
+            g["labels"].append(text_label("lbl" + key, (x + 8, y, colw - len(opts) * (PLATE_W + C_GAP) - 14, ROW_H), text,
+                                          "facfont-20", INK, "left"))
+            g["captions"].append(text_label("cap" + key, (x + 8, y + ROW_H, colw - 16, C_CAP), spec["caption"],
+                                            "verdana-12", MUTED, "left"))
+            for k, (val, word) in enumerate(opts):
+                px = x + colw - PLATE_W - (len(opts) - 1 - k) * (PLATE_W + C_GAP)
+                tag = key + word.title()
+                sel = "%s==%d com_blood!=0" % (cvar, val)
+                r = (px, y + 1, PLATE_W, PLATE_H)
+                g["plates"].append(text_label("off" + tag, r, word, "facfont-20", OFFTEXT, "center", dontlocalize=True,
+                                              bg=OFFPLATE, border="INDENT_BORDER"))
+                g["plates"].append(text_label("on" + tag, r, word, "facfont-20", AMBER, "center", dontlocalize=True,
+                                              bg=PLATE, border="3D_BORDER", enabledcvar=sel))
+                g["lamps"].append(label("lampOff" + tag, (px + 4, y + 6, 4, 8), bg=LAMP_OFF))
+                g["lamps"].append(label("lampOn" + tag, (px + 4, y + 6, 4, 8), bg=LAMP_ON, enabledcvar=sel))
+                if val == 0:      # blood off: the engine runs Off whatever the cvar says, so OFF shows chosen
+                    g["plates"].append(text_label("on" + tag + "NoBlood", r, word, "facfont-20", AMBER, "center",
+                                                  dontlocalize=True, bg=PLATE, border="3D_BORDER", enabledcvar="com_blood==0"))
+                    g["lamps"].append(label("lampOn" + tag + "NoBlood", (px + 4, y + 6, 4, 8), bg=LAMP_ON, enabledcvar="com_blood==0"))
+                g["checkboxes"].append(W("bt" + tag, "Button", r, fg=CLEAR, bg=CLEAR, border="NONE",
+                                         clicksound="sound/menu/apply.wav", stuffcommand="seta %s %d" % (cvar, val),
+                                         **({} if val == 0 else {"enabledcvar": "com_blood!=0"})))
         else:
             g["labels"].append(text_label("lbl" + key, (x + 8, y, SLIDER_X - 12, ROW_H), text, "facfont-20", INK, "left"))
             pos = (spec["default"] - spec["lo"]) / float(spec["hi"] - spec["lo"])
@@ -280,23 +319,24 @@ def sheet_host():
     chrome = [
         # [2026-10-12] top edge up 18 px (folder / paper 18 taller, bottoms unchanged) for the LMS row: CLOSE cannot move
         # down, the start button of coop_start is right under it (gate_fallthrough)
-        label("folder", (104, 78, 528, 390), bg=FOLDER, border="3D_BORDER"),
-        text_label("foldertab", (124, 58, 140, 24), "HOST RULES", "facfont-20", TABINK, "center", bg=TAB, border="3D_BORDER"),
-        label("paper", (116, 90, 504, 368), bg=PAPER, border="3D_BORDER"),
-        label("titlePlate", (128, 100, 480, 26), bg=PLATE, border="3D_BORDER"),
-        text_label("titleText", (140, 103, 220, 20), "WHEN YOU HOST", "facfont-20", BEIGE, "left"),
-        text_label("scopeBadge", (436, 106, 160, 14), "HOST ONLY", "verdana-12", HOSTRED, "right", dontlocalize=True),
-        text_label("scopeNote", (136, 132, 464, 14), "Applies to everyone on your server. Ignored when you join someone else's.",
+        # [dismember C3 2026-12-18] up another 36 for the Gore choice row and its help line, bottoms unchanged
+        label("folder", (104, 42, 528, 426), bg=FOLDER, border="3D_BORDER"),
+        text_label("foldertab", (124, 22, 140, 24), "HOST RULES", "facfont-20", TABINK, "center", bg=TAB, border="3D_BORDER"),
+        label("paper", (116, 54, 504, 404), bg=PAPER, border="3D_BORDER"),
+        label("titlePlate", (128, 64, 480, 26), bg=PLATE, border="3D_BORDER"),
+        text_label("titleText", (140, 67, 220, 20), "WHEN YOU HOST", "facfont-20", BEIGE, "left"),
+        text_label("scopeBadge", (436, 70, 160, 14), "HOST ONLY", "verdana-12", HOSTRED, "right", dontlocalize=True),
+        text_label("scopeNote", (136, 96, 464, 14), "Applies to everyone on your server. Ignored when you join someone else's.",
                    "verdana-12", MUTED, "left"),
     ]
-    rows, g = lay_sheet(HOST_SECTIONS, {0: 128}, 154, 480)
+    rows, g = lay_sheet(HOST_SECTIONS, {0: 128}, 118, 480)
     notes_y = max(r[1] for r in rows) + 24
     footer = [text_label("hcNote%d" % (i + 1), (136, notes_y + 14 * i, 464, 14), t, "verdana-12", MUTED, "left")
               for i, t in enumerate(HOST_NOTES)]
     foot = notes_y + 14 * len(HOST_NOTES) + 8
     footer.append(label("footRule", (128, foot, 480, 1), bg=RULE))
     buttons = [plate_button("closeBtn", (530, foot + 8, 78, 24), "CLOSE", "sound/menu/back.wav", "popmenu 0")]
-    return rows, ordered(chrome, g, footer, buttons), (116, 90, 620, 458)
+    return rows, ordered(chrome, g, footer, buttons), (116, 54, 620, 458)
 
 
 # ---------------------------------------------------------------- emit
