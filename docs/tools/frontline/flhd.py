@@ -108,6 +108,80 @@ def lay_lines(out, o, k):
     return Image.fromarray(np.clip(np.asarray(out, np.float64) * f[:, :, None], 0, 255).astype(np.uint8), "RGB")
 
 
+def flatten(tile, k=1.0, frac=0.12):
+    """[flwire .108, user 2026-12-19] the CC0 tile's own low frequency (its light / dark patches, which repeat at the
+    tile period and read as bands on a long wall) divided out before tiling; the level's own low frequency comes back
+    with the overlay"""
+    a = np.asarray(tile.convert("RGB"), np.float64)
+    bl = np.asarray(_wrap_blur(tile.convert("RGB"), max(2.0, frac * tile.width)), np.float64)
+    m = a.reshape(-1, 3).mean(0)
+    f = a / np.maximum(bl, 1.0) * m
+    return Image.fromarray(np.clip(a + k * (f - a), 0, 255).astype(np.uint8), "RGB")
+
+
+def detile(tile, Wp, Hp, seed):
+    """[flwire .108, user 2026-12-19] Wp x Hp of the CC0 material without a lattice: cells of the source taken at random
+    (wrapped) offsets, randomly mirrored, laid at 0.6 of their size and blended with a raised-cosine window, so no
+    feature of the source sits on a regular grid"""
+    rng = np.random.RandomState(seed & 0x7FFFFFFF)
+    a = np.asarray(tile.convert("RGB"), np.float64)
+    S = min(a.shape[0], a.shape[1])
+    step = max(4, int(S * 0.6))
+    win1 = 0.5 - 0.5 * np.cos(2 * np.pi * (np.arange(S) + 0.5) / S)
+    win = np.outer(win1, win1)[:, :, None] + 1e-4
+    acc = np.zeros((Hp + 2 * S, Wp + 2 * S, 3))
+    wsum = np.zeros((Hp + 2 * S, Wp + 2 * S, 1))
+    for y in range(0, Hp + 2 * S - S + 1, step):
+        for x in range(0, Wp + 2 * S - S + 1, step):
+            c = np.roll(np.roll(a, -rng.randint(a.shape[0]), 0), -rng.randint(a.shape[1]), 1)[:S, :S]
+            if rng.rand() < 0.5:
+                c = c[:, ::-1]
+            if rng.rand() < 0.5:
+                c = c[::-1, :]
+            acc[y:y + S, x:x + S] += c * win
+            wsum[y:y + S, x:x + S] += win
+    out = acc / np.maximum(wsum, 1e-6)
+    return Image.fromarray(np.clip(out[S:S + Hp, S:S + Wp], 0, 255).astype(np.uint8), "RGB")
+
+
+def lay_profile(out, o, k, axes="both"):
+    """[flwire .108, user 2026-12-19] the disc texture's straight structure at every width - panel joints AND the wider
+    ledge strips the joint finder (lay_lines, 2-texel scale) misses: the median of each row / column against a heavy
+    1-D smoothing of that profile, so only what runs the full length comes back (no disc blockiness)"""
+    lum = np.asarray(o.convert("L"), np.float64)
+
+    def prof(p):
+        n = len(p)
+        r = max(2, n // 4)
+        q = np.concatenate([p[-r:], p, p[:r]])
+        g = np.exp(-0.5 * (np.arange(-r, r + 1) / (r / 2.0)) ** 2)
+        sm = np.convolve(q, g / g.sum(), "valid")
+        return np.clip(p / np.maximum(sm, 1.0), 0.35, 1.8)
+    W, H = out.size
+    r = _profile(prof(np.median(lum, axis=1)), H, 0.3)[:, None]
+    c = _profile(prof(np.median(lum, axis=0)), W, 0.3)[None, :]
+    if axes == "rows":       # horizontal structure only (a0f00: courses and the ledge strip, no vertical joints)
+        c = np.ones_like(c)
+    elif axes == "cols":     # vertical structure only (c5_135580: the pillar edges)
+        r = np.ones_like(r)
+    f = (1.0 + k * (r - 1.0)) * (1.0 + k * (c - 1.0))
+    return Image.fromarray(np.clip(np.asarray(out, np.float64) * f[:, :, None], 0, 255).astype(np.uint8), "RGB")
+
+
+def lay_rough(out, o, k):
+    """[flwire .108, user 2026-12-19] the disc texture's rough courses (a0f00's bottom ledge strip is a band of coarse
+    speckle, not a darker line): the swap's own fine detail scaled row by row by the disc row's texel spread against
+    the texture's median spread, so the strip reads rough where the disc is rough"""
+    lum = np.asarray(o.convert("L"), np.float64)
+    sd = lum.std(axis=1)
+    g = np.clip(sd / max(np.median(sd), 1.0), 0.5, 4.0) ** k
+    W, H = out.size
+    gy = _profile(g, H, 0.5)[:, None, None]
+    a = np.asarray(out, np.float64)
+    bl = np.asarray(out.filter(ImageFilter.GaussianBlur(max(1.0, W / 256.0))), np.float64)
+    return Image.fromarray(np.clip(bl + (a - bl) * gy, 0, 255).astype(np.uint8), "RGB")
+
+
 def phys_tile(tile, ph):
     """[flwire 3_1 HD 2026-12-18, user 'Both'] the CC0 image laid at its own real size over the disc tile's real extent:
     ph = {"tile_m": [metres per U, metres per V] measured on the map's own surfaces, "size_cm": [w, h] of the CC0 image}.
@@ -121,9 +195,14 @@ def phys_tile(tile, ph):
         cx, cy = cy, cx
     ppm = tile.width / (cx / 100.0)
     Wp, Hp = max(8, int(tu * ppm)), max(8, int(tv * ppm))
-    a = np.asarray(tile)
-    reps = (int(np.ceil(Hp / a.shape[0])) + 1, int(np.ceil(Wp / a.shape[1])) + 1, 1)
-    big = Image.fromarray(np.tile(a, reps)[:Hp, :Wp])
+    if float(ph.get("flatten", 0)) > 0:
+        tile = flatten(tile, float(ph["flatten"]))
+    if ph.get("detile"):
+        big = detile(tile, Wp, Hp, int(ph.get("_seed", 1)))
+    else:
+        a = np.asarray(tile)
+        reps = (int(np.ceil(Hp / a.shape[0])) + 1, int(np.ceil(Wp / a.shape[1])) + 1, 1)
+        big = Image.fromarray(np.tile(a, reps)[:Hp, :Wp])
     k = min(1.0, 2048.0 / max(Wp, Hp))
     if k < 1.0:
         big = big.resize((max(8, int(Wp * k)), max(8, int(Hp * k))), Image.LANCZOS)
@@ -136,7 +215,8 @@ def bake(orig, tile, sw):
     built that way, and the original's own low-frequency colour (its stains, moss, dirt, lichen - a blur of the disc
     texture divided by its mean) is multiplied over it. The detail is new; where it is light and dark is the level's."""
     if "phys" in sw:
-        tile = phys_tile(tile, sw["phys"])
+        tile = phys_tile(tile, dict(sw["phys"], detile=sw.get("detile", 0), flatten=sw.get("flatten", 0),
+                                    _seed=sw.get("_seed", 1)))
         sw = dict(sw, repeat=[1, 1])
     rx, ry = int(sw["repeat"][0]), int(sw["repeat"][1])
     rows = int(sw.get("rows", 1))
@@ -156,12 +236,18 @@ def bake(orig, tile, sw):
     px = min(1024, max(256, 4096 // max(rx, ry)))
     if "out" in sw:                                  # [anvil 1_3 HD] long-side cap of the baked texture (texture memory)
         px = max(128, min(px, int(sw["out"]) // max(rx, ry)))
-    t = t.resize((px, px), Image.LANCZOS)
-    W, H = px * rx, px * ry
+    tw, th = px, px
+    if sw.get("aspect"):                             # [flwire .108] the disc texture's own aspect (256 x 128 -> 1024 x 512)
+        if o.width >= o.height:
+            th = max(8, int(round(px * o.height / float(o.width))))
+        else:
+            tw = max(8, int(round(px * o.width / float(o.height))))
+    t = t.resize((tw, th), Image.LANCZOS)
+    W, H = tw * rx, th * ry
     out = Image.new("RGB", (W, H))
     for x in range(rx):
         for y in range(ry):
-            out.paste(t, (x * px, y * px))
+            out.paste(t, (x * tw, y * th))
     if rows > 1:                                     # courses of boards: each course a shifted copy, a shadow line between
         a = np.asarray(out, np.float64)
         rh = H // rows
@@ -181,6 +267,10 @@ def bake(orig, tile, sw):
         out = Image.fromarray(np.clip(np.asarray(out, np.float64) * ratio, 0, 255).astype(np.uint8), "RGB")
     if float(sw.get("lines", 0)) > 0:
         out = lay_lines(out, o, float(sw["lines"]))
+    if float(sw.get("profile", 0)) > 0:
+        out = lay_profile(out, o, float(sw["profile"]), sw.get("profile_axes", "both"))
+    if float(sw.get("rough", 0)) > 0:
+        out = lay_rough(out, o, float(sw["rough"]))
     if W > 4096 or H > 4096:
         out = out.resize((min(W, 4096), min(H, 4096)), Image.LANCZOS)
     return out
@@ -218,7 +308,9 @@ def apply(files, level, spec, mapname, log=print, hd_dir=HD_DIR):
             rep["skipped"].append(key)
             continue
         try:                                         # stored as JPEG (opaque, large); the shader's map line follows
-            img = _jpg(bake(Image.open(io.BytesIO(files[name])), Image.open(src), sw))
+            import zlib
+            img = _jpg(bake(Image.open(io.BytesIO(files[name])), Image.open(src),
+                            dict(sw, _seed=zlib.crc32((level + "/" + key).encode()))))
         except Exception as e:                       # keep the disc's texture
             log("flhd: swap %s failed: %s" % (key, e))
             rep["skipped"].append(key)
