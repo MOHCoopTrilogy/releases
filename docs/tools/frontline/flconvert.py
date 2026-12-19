@@ -301,6 +301,12 @@ def _split_rig(sp, B, X):
     return " ".join("%.2f" % c for c in a), pairs, rep
 
 
+class _AnyKey:
+    """FL_UNLIT_WHITE=all: a set that holds every key (the general pure-white rule)."""
+    def __contains__(self, _k):
+        return True
+
+
 def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, flip_coll=None, report=None,
             sky_shader=None, vgm=None, mohaa_base=None):
     t0 = time.time()
@@ -799,6 +805,13 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             if ar2 > 1.0 and abs(nn[2]) >= 0.9 * ar2 and uva2 > 1e-9:
                 floor_rep.setdefault(m["tex"], []).append(math.sqrt(ar2 / uva2))   # world units per UV unit
     floor_rep = {k_: sorted(v_)[len(v_) // 2] for k_, v_ in floor_rep.items() if len(v_) >= 8}
+    _uw = os.environ.get("FL_UNLIT_WHITE", "")
+    if os.environ.get("FL_UNLIT_MEDIAN") == "1":
+        white_keep, white_lv = set(), set()
+    elif _uw == "all":
+        white_keep, white_lv = _AnyKey(), _AnyKey()
+    else:
+        white_keep, white_lv = {"120600", "1a5c00"}, {"1_3"}
     batches = {}
     for m in meshes:
         if not m["tris"]:
@@ -838,7 +851,11 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         for i, p in enumerate(P):
             l = math.sqrt(sum(x * x for x in acc[i])) or 1.0
             r, g, b, va = m["cols"][i]
-            if r == g == b == 255 and os.environ.get("FL_UNLIT_MEDIAN") == "1":
+            if r == g == b == 255 and not (str(m["tex"]).rsplit("@", 1)[-1] in white_keep and level in white_lv):
+                # [flwire 2026-12-18, flwire-47] .107: pure white stays white ONLY on the 1_3 lamp bulbs (120600) and
+                # their flare cards (1a5c00), coordinator ruling; every other draw keeps the median rule until disc frames
+                # of w3657 (1_1 rubble) / w4347 (1_3 pillar) settle the general rule (.108). FL_UNLIT_WHITE=all = the
+                # general .107.4 rule (every pure-white draw stays white); FL_UNLIT_MEDIAN=1 = median everywhere.
                 # [flwire 2026-12-18, flwire-39] OFF by default: under the disc-linear path (efc6d4fc) white x texture
                 # = texture x1, the disc's own combiner (xlamp13: tex0 x diffuse, no output scale; GPU vertex colour =
                 # file colour on 16,726 matched verts). The median drew the 1_3 lamp bulbs (120600) and their flare
