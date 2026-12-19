@@ -153,6 +153,13 @@ Archived 2026-11-01 to `docs/archive/open-awaiting-playtest-2026-08-17.md` (stal
 
 ## Defects with evidence
 
+### Nijmegen (coop_fl_3_1) loading clip - for v1.10.108 (2026-12-18)
+v1.10.107 ships 3_1 on the theatre clip (`map * nm_theatre`); the 1.5 GB `zzzzzzzzzz_coop_mapclips.pk3` stays byte-identical.
+Build the 3_1 clip as a **small separate override pak** (its own `ui/loadclips.txt` rule), never a repack of the big one.
+The rebuild inputs of `docs/proposals/sp3camp_2026-11-08/gen_mapclips.py` are **gone** and must be recovered first: the
+work dir (zoom frames, `zoom_index.json`, hzlc), the Natural Earth shapefiles (a download - needs the user's OK) and the
+recipe for the `@3x` fonts (`H:\hzm_work\mapclips\fonts`, facfont-20 / courier-20).
+
 ### Dying Breath decode audit, EA half - converter 0.7.50 (2026-11-22)
 Progress and hand-off: H:\hzm_work\decodeaudit\EA_PROGRESS.md. Built: fire damage (C47), Panzer sheet speed (C48),
 pickups by skill (C50), flicker light (C15). Fog (C46): the decoded fog caps at 44 % (EA_FOG_CEIL=1); it held frame

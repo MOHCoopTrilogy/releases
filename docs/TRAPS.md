@@ -91,19 +91,17 @@ and stays, never the reported line.
 | A generator edit **only on a side branch** (f804844b), output in the mod: the next main regen (v1.10.78) reverted the MP per-gun ladder. Pre-regen `check` must be EXACT. Saved data: frozen append-only index (`MP_FIN_INDEX`), never `sorted()`. | 11308, 11309, 11311 |
 | **hzmconv frozen paths:** data sits IN `sys._MEIPASS` (`_internal`); `dirname(_MEIPASS or __file__)` breaks only in the release exe. Optional steps (guns, films) swallow errors: grep the frozen smoke log for `skipped`, check every pak exists. | 11427 |
 
-- **Binary mode on BOTH sides, repo files included.** `open(p, encoding=...)` translates newlines on
-  *read*, so a CRLF file arrives as LF and `\r\n` patterns match nothing; `newline=""` on write then
-  flips the **whole file** to LF. Both fail silently - `str.replace` returns unchanged rather than
-  raising. Use `rb`/`wb`; the tree is **not uniform** (`challenges.scr` CRLF, `lobbyui.scr` LF-only,
-  `docs/TRAPS.md` LF - bug-1600 was this file flipped by a prune script). Detect per file and **assert
-  the match count before every replace**.
-  **`sed -i` flips the whole file too** (bug-2081). Count `b'\r\n'` on RAW BYTES; a whole-file `git diff --numstat` on a small edit is the tell.
-  With `core.autocrlf=true` (**both** sub-repos), git's smudge filter runs on `git apply` as well as
-  `git checkout --`, so **a patch that applies cleanly still rewrites every line ending in the file**
-  (bug-2453) while `git diff` shows nothing (blob is LF); `build.ps1` packs the WORKING COPY, so that
-  CRLF ships: after any `git apply`, re-count `b'\r'` per file. Hence `.scr` patches are Python fixers.
-  **Never `git checkout`/`reset`/`restore` a shared authored doc**: others hold unstaged edits in it
-  (bug-4037, 2026-10-18: wiped weeks of FEATURES edits, flipped it to CRLF). Rebase via `git merge-file`.
+- **Binary mode on BOTH sides, repo files included.** `open(p, encoding=...)` turns CRLF into LF on read, so
+  `\r\n` patterns match nothing; `newline=""` on write flips the **whole file** to LF; `str.replace` fails silently.
+  Use `rb`/`wb`; the tree is **not uniform** (`challenges.scr` CRLF, `lobbyui.scr` LF, this file LF - bug-1600).
+  Detect per file and **assert the match count before every replace**. **Git-Bash `sed -i` strips the CR from every
+  line of a CRLF file** (bug-2081): count `b'\r\n'` on RAW BYTES; a whole-file `git diff --numstat` is the tell.
+  `core.autocrlf=true` (**both** sub-repos) smudges on `git apply` and `git checkout --` too: a clean apply still
+  rewrites every line ending (bug-2453), `git diff` shows nothing, and `build.ps1` packs the CRLF working copy.
+  **CRLF-anchor patch trap** (v1.10.107): a unified `.patch` cut on LF files does not apply to the CRLF autocrlf
+  working copy (no anchor matches). Normalise the target to LF, apply, `cmp` against the expected result. The same
+  checkout makes a generator's `check` report DRIFT on its CRLF outputs until `build` rewrites them LF - bytes, not
+  content. **Never `git checkout`/`reset`/`restore` a shared authored doc** (bug-4037). Rebase via `git merge-file`.
 - **Derive generated hunks against the base the generator saw.** Diffing a lane's FULL patched
   copy against a text that already carries other lanes' edits turns every one of those edits into
   a deletion - and per-hunk uniqueness asserts pass, because each reverting FIND genuinely occurs

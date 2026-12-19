@@ -868,6 +868,12 @@ first."* *Anchor:* bug-309.
 <a name="world"></a>
 ## World & maps
 
+**Spearhead t1l1 drop zone, "Sticks in the Wind"** — `SHIPPED` v1.10.107 (mod `t1l1-dz-combined`). Seven objectives
+after the night jump (leg bag, drop zone, glider troops, British captain, AA gun on the tank, windmill, regroup), house crash, gliders, town, boom lights; per-player compass target (`coop_objpos`, `sv_hzmObjPos`).
+
+**Nijmegen Bridge (Frontline 3_1, own disc)** — `SHIPPED` v1.10.107. Third Frontline mission, Holland board,
+campaign 1_3 -> 3_1; converter 1.10.107.5. Loading clip: theatre (OPEN.md).
+
 **Dynamic weather v2** — `SHIPPED-UNVERIFIED`. The custom v1 renderer was **retired**;
 `coop_mod/weather.scr` is now a thin controller that resolves a theme and execs `global/weather.scr`
 for **both** rain and snow, with a random-walk driver over `level.weatherpattern` so storms build and
@@ -1003,8 +1009,13 @@ approach. Needs **no** new usercmd bit (RMB is bit 13 already), no new PMF (budg
 (`STAT_MGHEAT` took the last slot). **⭐ Free future unlock:** retail `CarryableTurret`/`PortableTurret`
 ships complete in maintt pak1, and the SH `mg42tripod_*` 3P mounted-pose anim grid is already there.
 
-**Limb dismemberment** — `IN PROGRESS`. Renderer bone-chain collapse, no per-model art; plan, phases and
-gates in `docs/proposals/gore_2026-10-05/PLAN.md`.
+**Limb dismemberment (Gore)** — `SHIPPED` v1.10.107 (`dismember-eng` / `-mod`). Renderer cuts the
+mesh along the limb isoline and caps the stump (`renderercommon/hzm_limb_core.inl`, gl1 + gl2); 12 cuts plus the neck
+(decap = cut 13, the head is a limb piece); pieces are physics objects that never leave the map; shotguns take legs;
+a living cut writhes and bleeds out (`coop_mod/dismember.scr`, `coop_maim_*` aliases in `coop_wounded.tik` - the late
+pak carries a whole-file copy, rebuild it with any edit); pools, splatter and wall blood share one look. Host Rules row
+**`coop_gore` 0/1/2** (Off / Low = blasts on the dead only / Full); `com_blood 0` forces Off. **Waist split
+(`coop_limbWaist`) and craters (`coop_limbCraters`) ship OFF** - not QA'd. Plan: `docs/proposals/gore_2026-10-05/PLAN.md`.
 
 ---
 
