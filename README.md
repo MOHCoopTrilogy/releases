@@ -50,6 +50,17 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.107 - Sticks in the Wind
+
+- **Spearhead: the Normandy drop zone, "Sticks in the Wind".** After the night jump: find your leg bag, secure the drop zone, meet the glider troops, report to the British captain, knock out the tank with the AA gun and hold the windmill. A burning house, crashed gliders, the town and the flak light up the night.
+- **Gore.** Bullets and blasts take limbs off. Shotguns take legs. A soldier who loses a limb and lives writhes on the ground and bleeds out. Severed limbs and heads fall and roll as physics objects, and heads come off disfigured. Blood pools under the dead, splatters the ground and runs down nearby walls.
+- **The Gore setting is in Host Rules** (Off, Low, Full). Players who join see the host's choice.
+- **Nijmegen Bridge is the third Frontline mission** (own disc). It has its own Holland board, and the Frontline campaign runs on to it after Anchor & Anvil.
+- **Texture work on the disc missions.** Sharper textures for Frontline and European Assault, including Nijmegen.
+- **New challenges** for the drop zone, Anchor & Anvil, Their Dying Breath, and ten for gore.
+- **HD paratroopers.** The US and British paratroopers' uniforms are repainted in high resolution.
+- **Your own disc missions convert again** the next time the game starts after this update.
+
 ### v1.10.106 - Under Canopy
 
 - **Everyone gets a parachute on the Spearhead night jump.** The whole squad leaves the C-47 and comes down under its own canopy, hands on the straps, spread out across the sky.

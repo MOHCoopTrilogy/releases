@@ -535,6 +535,13 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
         Copy-Item -Path $discPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_hd_discstock.pk3') -Force
         Write-Host "  Deployed disc-mission stock HD pak -> $destDir"
     }
+    # [v1.10.107] HD paratroopers (US/UK para coats + pants at 2048, coat gore variants, air_helm 2048 POT), built out of band
+    # by docs/tools/hd_paras/pack.py (mod branch paras107). Not in git, like the other ten-z paks. Listed in publish_release.ps1.
+    $parasPak = Join-Path $srcDir 'zzzzzzzzzz_coop_hd_paras.pk3'
+    if (Test-Path $parasPak) {
+        Copy-Item -Path $parasPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_hd_paras.pk3') -Force
+        Write-Host "  Deployed HD paratroopers pak -> $destDir"
+    }
     # [2026-09-25] The HD sky pak, built out-of-band by docs/tools/gen_sky_hd.py (Real-ESRGAN, cached), so it is
     # copied rather than repacked. Its members are NEW names (env/hzmhd/<box>_<suf>.tga) that only the gl2
     # r_skyHD hook asks for, so pak order cannot hide or override them; the ten z just keep it beside its
