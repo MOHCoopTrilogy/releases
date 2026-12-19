@@ -151,7 +151,7 @@
    "last": [
     "m5l3"
    ],
-   "chrono": 11,
+   "chrono": 12,
    "optional_cvar": null,
    "place": "Brittany, the Brest area (briefing art 'brestmap')"
   },
@@ -172,7 +172,7 @@
    "last": [
     "m6l3e"
    ],
-   "chrono": 13,
+   "chrono": 14,
    "optional_cvar": null,
    "place": "the Siegfried Line at Aachen"
   },
@@ -214,7 +214,7 @@
    "last": [
     "t2l4"
    ],
-   "chrono": 12,
+   "chrono": 13,
    "optional_cvar": null,
    "place": "Bastogne, Belgium (Ardennes)"
   },
@@ -235,7 +235,7 @@
    "last": [
     "t3l2"
    ],
-   "chrono": 14,
+   "chrono": 15,
    "optional_cvar": null,
    "place": "Berlin"
   },
@@ -342,6 +342,35 @@
      }
     ],
     "_levels": "[v1.10.91] the mission's own-disc levels in play order (byo_campaign.scr levelNext / redirect; gen_mapclips). byo.map / token stay the FIRST level: the mission's entry and its campaign gate"
+   }
+  },
+  {
+   "key": "fl3",
+   "camp": "fl",
+   "n": 3,
+   "name": "NIJMEGEN",
+   "pin": [
+    51.845,
+    5.87
+   ],
+   "tag": [
+    53.6,
+    1.6
+   ],
+   "brief": "briefing/briefingfl3",
+   "last": [
+    "coop_fl_3_1"
+   ],
+   "chrono": 11,
+   "optional_cvar": "coop_flHave_3_1",
+   "place": "Nijmegen Bridge, Holland, 20 Sep 1944 0500 (Medal of Honor: Frontline, NIJMEGEN BRIDGE - from the player's own disc)",
+   "byo": {
+    "map": "coop_fl_3_1",
+    "token": "fl_3_1",
+    "brief_token": "briefingfl3",
+    "title": "NIJMEGEN BRIDGE",
+    "game": "Medal of Honor: Frontline",
+    "_chrono": "[v1.10.107] placed right after Frontline 1 (Anchor & Anvil -> Nijmegen Bridge -> AA 5), not at its disc date (20 Sep 1944, after AA 5): an own-disc mission must sit between two missions whose vanilla hand-off is the same in the Full Campaign and the chronological one (ng3_tables.py), and AA 5 -> Spearhead 2 is not the Full Campaign's AA 5 -> AA 6. Tag spot clear of Bastogne's pin, to be QA'd when the war map is re-baked"
    }
   },
   {
