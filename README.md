@@ -50,6 +50,25 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.109 - Hold the Road
+
+- **Ambush the German supply convoy (Spearhead, after the drop zone).** A new objective on the road out of the village: stop the trucks before they get through. The German officer now runs things from a house, with his radio beside him, and fires burn in the distance.
+- **Drop zone fixes.** Paratroopers sit in the plane before the jump, the engines drone in the cabin, the music starts once you land, and the parachute prompt works. The gliders come in, the MG42 nest has its gunner, the allies in the barn are armed, and the house fire burns in the windows.
+- **Gore.** Shotguns tear limbs where the pellets hit; leg shots no longer take heads off. Close range takes the whole limb; past a few metres it tears at the knee or elbow. Severed limbs lie flat on the ground. Blood pools spread out from under the body instead of popping in, and show red on snow. Heads and faces are more badly torn. Allies get exactly the same gore as Germans; allies the story keeps alive are protected.
+- **European Assault: smarter soldiers.** They find a path on every map even when the spot they want is awkward to reach, squads wait for the Panzer to be cleared before they move in, they use cover better, and a soldier who loses his gun picks up another.
+- **Officer radios** are placed where the officer can reach them on more maps.
+- **Frontline.** Soldiers hear you more like the original, take cover better, and the talkers in each mission chat as they should. Nijmegen Bridge has sharper textures where some looked wrong.
+- **Six new Nijmegen challenges**, including "Cold Fingers".
+- **Your own disc missions convert again** the next time the game starts after this update.
+
+Known issue: a convoy truck that gets stuck at the road entrance drops off the counter after two minutes. You can still finish the objective.
+
+<img src="docs/screenshots/v10109-convoy.jpg" width="49%" alt="A German supply truck explodes on the night road as the convoy is ambushed"> <img src="docs/screenshots/v10109-mg42-nest.jpg" width="49%" alt="A German gunner manning the MG42 in its sandbag nest at the drop zone">
+
+<img src="docs/screenshots/v10109-gore.jpg" width="60%" alt="Nine views of fallen soldiers: severed limbs lying flat and blood pools spreading out from under the bodies">
+
+<img src="docs/screenshots/v10109-nijmegen-textures.jpg" width="60%" alt="Nijmegen Bridge textures side by side: as shipped in v1.10.107 on the left, fixed in v1.10.109 on the right">
+
 ### v1.10.108 - Sticks in the Wind (hotfix)
 
 - **Frontline owners: your missions now finish updating, including Nijmegen.** After v1.10.107 the automatic re-convert of your own Frontline disc was stopped after 30 minutes, before it could finish. It now runs to the end as long as it is making progress. It happens by itself the next time the game starts.
