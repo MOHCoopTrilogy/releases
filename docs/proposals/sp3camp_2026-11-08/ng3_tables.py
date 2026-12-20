@@ -166,6 +166,13 @@ def write(mod):
           "\t}"]
     if multi:
         B += ["\telse if( local.lv != \"\" ){ local.r = local.lv }		//[v1.10.91] outside a campaign: the mission's next level"]
+    # [bug-13542] outside a campaign a mission's LAST level went nowhere (exitNext returned the map itself, so the lobby
+    # relaunched the same mission: user 2026-12-20 "completing anchor and anvil doesnt seem to progress me onto nijmegen").
+    # Coop now goes on to the next mission in campaign order, as the stock maps' own missioncomplete does.
+    B += ["\telse if( level.gametype != 0 ){",
+          "\t\tlocal.n = waitthread redirect local.m		//[bug-13542] outside a campaign: the next mission, never a replay",
+          "\t\tif( local.n != \"\" && local.n != \"END\" ){ local.r = local.n }",
+          "\t}"]
     B += ["}end local.r", "",
           "resolve local.m:{", "\tlocal.r = local.m"]
     for i, r in enumerate(ORD):
