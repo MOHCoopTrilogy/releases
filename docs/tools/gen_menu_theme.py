@@ -352,7 +352,7 @@ def station_pages(seeds, engdef):
     viewm = classic_pd(find(O, "PulldownMenuContainer", popup_has="cg_drawviewmodel"), find(O, "Label", cvar="cg_drawviewmodel"),
                        "cg_drawviewmodel")
     xsize = slider_spec(find(O, "Slider", cvar="cg_crosshairSize"), "SMALL", "LARGE", seeds, engdef)
-    fsec = {t: [it[:5] for it in items if it[3] != "r_ppHeatHaze"] for c, t, items in fs.SETTINGS_SECTIONS}
+    fsec = {t: [it[:5] for it in items if it[3] not in ("r_ppHeatHaze", "cg_hzmObjPanel")] for c, t, items in fs.SETTINGS_SECTIONS}
     screen = [ctoggle(O, "ui_console", "Console", "Console"),
               ctoggle(O, "g_subtitle", "Subtitles", "Subtitles"),
               ctoggle(O, "ui_weaponsbar", "WeapBar", "Weapons Bar"),
