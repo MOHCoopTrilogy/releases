@@ -96,6 +96,24 @@ GUNS = {
                      k=1.35, shift=-6.1, bolt_knob={"rot": -30.0, "clear": 0.15},
                      # the added rear leaf sits 0.05 m behind the old level rear: the same grips need the gun 3.97 back
                      hq_shift=-10.07),
+    # [flgerguns 2026-12-20, user: "make the german weapons from frontline that you cant pickup ... variants too"] batch 7:
+    # the AI-only guns, each rebuilt from its AI mesh at conversion time (flgunloft RECIPES) like the Kar98. The portable
+    # MG42 = the mounted gun's mesh (the player never carries one on the disc); the base belt surface rides in for the reload
+    "fl_mg42p": dict(base="mg42portable", stub="mg42portable_fl", name="MG42 (Frontline)", keep_base=["shellbelt"]),
+    # the Schnellfeuer on the C96 rig: the base's stripper-clip reload stays (an M712 also loads through the top from
+    # stripper clips with its box magazine in; the disc magazine rides the gun bone)
+    "fl_r713": dict(base="mauser_c96", stub="mauser_c96_r713_fl", name="Mauser Schnellfeuer (Frontline)",
+                    body="mauser_c96_r713_fl",        # a NEW gun: its own body (full auto, gen_disc_stubs)
+                    k=1.17),   # the AI mesh is real size (29.7 cm), the base C96 view model 1.17x: lengths match, muzzle at tag_barrel
+    # [user 2026-12-20: Sten / Lee-Enfield variants "Yes"] the British guns the disc's soldiers carry on 3_3
+    "fl_sten": dict(base="sten", stub="sten_fl", name="Sten (Frontline)"),
+    # no bolt handle on the AI mesh: the base gun's own bolt surface rides in (it cycles with the base anims)
+    "fl_enfield": dict(base="enfield", stub="enfield_fl", name="Lee-Enfield (Frontline)", keep_base=["enfieldbolt"],
+                       k=1.17,      # real-size AI mesh vs the oversize stock view model (as the Kar98 1.35, the C96 1.17)
+                       # the AI mesh's fore-end stands 4 cm over the bore, so its sights do too: matched sight lines put the
+                       # disc bore 2.2 u under tag_barrel (the flash in the air). The bore goes on the base bore instead
+                       # (the launchers' fit); the aimed row is measured from the fitted disc and the sight solve centres it
+                       fit="bore"),
 }
 # disc sound per base alias slot (FL: the GunBnk stream index of level 7_1, identified by level presence + envelope).
 # Slots not listed keep the base sound. Server-side slots (pickup / ammo pickup / no-ammo) are always base.
@@ -123,6 +141,12 @@ SOUNDS = {
     # the Kar98: the AI soldiers' Kar98 fire of 1_1 ("<level>:<stream>" = a stream of THAT level's GunBnk; flpack AI_GUNS 1_1
     # kar98 body 4) - the disc has no player Kar98 clip
     "fl_kar98": {"kar98_snd_fire": "1_1:4"},
+    # [flgerguns 2026-12-20] the AI-only guns: 7_1's GunBnk holds slots 0..32 live, and its stream index = the weapbul AMMO
+    # TYPE (+0x4c; checks out on every player gun above: Colt 2, MP40 15, StG 18, BAR 19 ...): MG42.MSH ammo 27
+    "fl_mg42p": {"mg42_gun_snd_fire": 27},
+    "fl_r713": {"c96_snd_fire": 14},          # ENEMYMAUSERR713.MSH ammo 14
+    "fl_sten": {"sten_snd_fire": 17},         # ENEMYSTEN.MSH ammo 17
+    "fl_enfield": {"enfield_snd_fire": 12},   # ENEMYLEEENFIELD.MSH ammo 12
     # [flsnd 2026-12-06, FIDELITY SX2, emulator trace xt/gren11] a player frag throw sends GunBnk module 1 event 26 (the
     # fire body = the grenade's ammo type, 0x991d6) and 4 ms later event 24 (0x98fc8: only for projectile 3, the frag) at
     # the RELEASE; a cooked (held) throw sends event 20 at the press (Player.cbs, 0x29f4d), then the same 26 + 24 at the
@@ -201,6 +225,12 @@ BASE_SND = {
     "silencer_snd_fire": ("sound/weapons/fire/SilencedFire2.wav", "1.10 0.1 0.95 0.1 480 8000 weapon"),
     "springfield_snd_fire": ("sound/weapons/fire/SpringfieldFire2.WAV", "1.69 0.2 0.95 0.1 480 8000 weapon"),
     "gewehr43_snd_fire": ("sound/weapons/fire/gewehr43fire2.WAV", "1.52 0.2 1.0 0.05 480 8000 weapon"),
+    # [flgerguns 2026-12-20] batch 7 (the stock / mod aliascache rows: ubersound mg42_gun_snd_fire, c96_snd_fire1,
+    # sten_snd_fire1, enfield_snd_fire1 - the first of each pool)
+    "mg42_gun_snd_fire": ("sound/weapons/fire/MG42Fire5.wav", "1.32 0.2 0.95 0.15 480 12000 weapon"),
+    "c96_snd_fire": ("sound/weapons/fire/c96_snd_fire1.wav", "1.40 0.2 0.95 0.1 480 8000 weapon"),
+    "sten_snd_fire": ("sound/weapons/fire/wpnfire_sten02.wav", "1.4 0.01 0.95 0.1 400 8000 weapon"),
+    "enfield_snd_fire": ("sound/weapons/fire/wpnfire_LeeEnfield01.wav", "1.5 0.1 0.9 0.0 400 8000 weapon"),
     "bazooka_snd_fire": ("sound/weapons/fire/BazookaFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "panzerschreck_snd_fire": ("sound/weapons/fire/PanzershrekFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "kar98_snd_fire": ("sound/weapons/fire/Mauser98Fire1.wav", "1.22 0.1 0.8 0.1 480 8000 weapon"),

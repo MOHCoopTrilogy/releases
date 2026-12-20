@@ -193,6 +193,10 @@ def loft(name, Vw, T, rc, bone):
     used = np.unique(T)
     a0, a1 = P[used, 0].min(), P[used, 0].max()
     L = a1 - a0
+    if L < 1e-4:                 # [flgerguns] a card square to the loft axis (a cut sliver): along its own long axis
+        if rc.get("axis", "y") != "pca":
+            return loft(name, Vw, T, dict(rc, axis="pca"), bone)
+        return []
     n = rc.get("n", 28)
     ang = np.linspace(-math.pi / 2, 1.5 * math.pi, n, endpoint=False)    # the seam (column 0) faces down
     cap = min(rc.get("cap", 0.0015), L * 0.2)
@@ -579,6 +583,9 @@ def tube_grid(q, n=12):
     card normal, q.rp in the card plane"""
     X = q.X
     tan = np.gradient(X, axis=0)
+    if len(X) > 3 and np.linalg.norm(X[0] - X[-1]) < 1e-9:     # a closed loop (the peep ring): no seam kink
+        tan = np.roll(X[:-1], -1, axis=0) - np.roll(X[:-1], 1, axis=0)
+        tan = np.vstack([tan, tan[:1]])
     tan /= np.maximum(1e-12, np.linalg.norm(tan, axis=1, keepdims=True))
     G = np.zeros((len(X), n + 1, 3))
     ang = np.linspace(0, 2 * math.pi, n + 1)
@@ -1043,10 +1050,22 @@ def rebuild(disc, recipe, upscale=None, progress=lambda **kv: None):
         lab = components(V, T)
         bone = np.asarray(part["bone"])
         for c in sorted(set(lab)):
-            Tc = T[lab == c]
-            nm = "p%d_%d" % (pi, len(pieces))
-            src[nm] = dict(V=V, T=Tc, UV=UV, img=texs[part["tex"]], rgba=img)
-            pieces.append((nm, V, Tc, UV, img, "bolt" if (bone[np.unique(Tc)] == "bolt").all() else "weapon"))
+            # [flgerguns] "cuts": a one-piece AI body (the MG42's jacket + receiver + grip + stock is ONE shell) is split by
+            # triangle centroid into the boxes given, so each part gets its own loft (a section hull across the whole
+            # body would web the grip to the receiver and fill the stock's step)
+            groups = [T[lab == c]]
+            for cb in recipe.get("cuts", ()):
+                nxt = []
+                for G in groups:
+                    ce = V[G].mean(1)
+                    inn = ((ce[:, 0] >= cb[0]) & (ce[:, 0] <= cb[1]) & (ce[:, 1] >= cb[2]) & (ce[:, 1] <= cb[3]) &
+                           (ce[:, 2] >= cb[4]) & (ce[:, 2] <= cb[5]))
+                    nxt += [G[inn], G[~inn]] if inn.any() and (~inn).any() else [G]
+                groups = nxt
+            for Tc in groups:
+                nm = "p%d_%d" % (pi, len(pieces))
+                src[nm] = dict(V=V, T=Tc, UV=UV, img=texs[part["tex"]], rgba=img)
+                pieces.append((nm, V, Tc, UV, img, "bolt" if (bone[np.unique(Tc)] == "bolt").all() else "weapon"))
     patches, rep = [], {"pieces": len(pieces)}
     for nm, V, Tc, UV, img, bone in pieces:
         bb = V[np.unique(Tc)]
@@ -1061,6 +1080,20 @@ def rebuild(disc, recipe, upscale=None, progress=lambda **kv: None):
         bone = rc.get("bone", bone)
         if rc.get("drop"):
             continue
+        if rc.get("thick"):          # [flgerguns] a flat card (a trigger, a swivel): given a thickness across x to loft
+            ix = np.unique(Tc)
+            if np.ptp(V[ix, 0]) < rc["thick"]:
+                n0 = len(V)
+                add = V[ix].copy()
+                add[:, 0] += rc["thick"]
+                V = np.vstack([V, add])
+                mp = np.full(n0, -1)
+                mp[ix] = n0 + np.arange(len(ix))
+                Tc = np.vstack([Tc, mp[Tc][:, ::-1]])
+                V = V.copy()
+                V[ix, 0] -= rc["thick"] / 2
+                V[n0:, 0] -= rc["thick"] / 2
+                src[nm] = dict(src[nm], V=V, T=Tc, UV=np.vstack([UV, UV[ix]]))
         if rc.get("card"):
             patches += card_sweep(nm, V, UV, Tc, img, dict(rc, **rc["card"]), bone)
         else:
@@ -1167,6 +1200,8 @@ def sights(sp, patches):
     m = C.mean(0)
     u = np.linalg.svd(C - m)[2][0]
     u = u if u[1] > 0 else -u
+    if sp.get("level"):     # [flgerguns] the AI mesh's barrel is modelled rising (the R713: 2.9 deg): sight on the mesh axis
+        u = np.array([0.0, 1.0, 0.0])
     r = float(np.mean([np.linalg.norm(p.G[:, :-1] - p.G.mean(1)[:, None], axis=2).mean() for p in bar]))
     muz = m + u * ((C[:, 1].max() - m[1]) / u[1])
     ex = np.array([1.0, 0, 0])
@@ -1176,41 +1211,58 @@ def sights(sp, patches):
         ez = -ez
     out = []
     f = dict(sp["front"])
-    pc = muz - u * f["back"]
+    pc = muz - u * f.get("back", 0.0)
     # the AI mesh's handguard stands higher over the bore than a real Kar98k's: the front sight base grows until the post
     # top clears the front half of the gun (else the line through the notch would run through the wood)
     Pall = np.vstack([p.G.reshape(-1, 3) for p in patches if p.kind == "grid"])
     lat = np.abs((Pall - m) @ ex)
     axm = (muz - Pall) @ u                       # distance back from the muzzle
     hz = (Pall - m) @ ez
-    k = (lat < f.get("strip", 0.004)) & (axm > f["back"] + f["base_l"] / 2) & (axm < f.get("span", 0.5))
-    if k.any():
-        f["base_h"] = max(f["base_h"], float(hz[k].max()) + f.get("clear", 0.002) - r - f["post_h"])
-    # the ramp the post stands on, the post, the hood (two walls and a roof)
-    out.append(_boxmesh(pc + ez * (r + f["base_h"] / 2 - 0.0005), ex, u, ez, f["base_w"], f["base_l"], f["base_h"] + 0.001) +
-               ({"round": 0.0008, "n": 16},))
-    post_top = r + f["base_h"] + f["post_h"]
-    out.append(_boxmesh(pc + ez * (r + f["base_h"] + f["post_h"] / 2 - 0.0003), ex, u, ez, f["post_w"], f["post_l"],
-                        f["post_h"] + 0.0006) + ({"round": 0.0003, "n": 12, "axis": "pca"},))
-    hw, hh, ht = f["hood_w"], f["hood_h"], f["hood_t"]
-    hb = r + f["base_h"]
-    # the hood: ONE sheet-steel hoop (a strap swept over the post: straight legs, a half-round top of even wall
-    # thickness), not three boxes - lofted boxes met in a collapsed vertex at the roof (coordinator QA 2026-12-20)
-    rm = hw / 2 - ht / 2                                   # the strap's mid-line radius
-    zc = hb + hh - hw / 2                                  # the arch centre height above the bore
-    # the legs stand on the barrel (sunk 0.5 mm into it), not in the air either side of the narrower base
-    legs = np.linspace(min(hb, math.sqrt(max(r * r - rm * rm, 0.0))) - 0.0005, zc, 5)
-    ph = np.linspace(0.0, math.pi, f.get("hood_seg", 12) + 1)
-    spine = ([pc + ex * rm + ez * z for z in legs] +
-             [pc + ex * (rm * math.cos(a)) + ez * (zc + rm * math.sin(a)) for a in ph[1:-1]] +
-             [pc - ex * rm + ez * z for z in legs[::-1]])
-    q = Patch("hood", "steel", "weapon", None)
-    q.kind = "tube"
-    q.X = np.array(spine)
-    q.rn = np.full(len(spine), f["hood_l"] / 2)            # along the bore
-    q.rp = np.full(len(spine), ht / 2)                     # the wall
-    q.nrm, q.sq = u.copy(), 4.0
-    out.append(q)
+    if f.get("top") is not None:
+        # [flgerguns] the mesh has its own front sight (the MG42's post): aim at its top, build no front parts. "top" =
+        # a point, or {"box": [...]}: the highest rebuilt vertex in that box
+        if isinstance(f["top"], dict):
+            Pb = Pall[[_inbox(P, f["top"]["box"]) for P in Pall]]
+            ftop = Pb[np.argmax((Pb - m) @ ez)]
+            f["top"] = ftop
+        ftop = np.asarray(f["top"], float)
+        post_top = float((ftop - m) @ ez)
+        f.setdefault("back", float((muz - ftop) @ u))
+        f.setdefault("base_l", 0.0)
+    else:
+        k = (lat < f.get("strip", 0.004)) & (axm > f["back"] + f["base_l"] / 2) & (axm < f.get("span", 0.5))
+        if k.any():
+            f["base_h"] = max(f["base_h"], float(hz[k].max()) + f.get("clear", 0.002) - r - f["post_h"])
+        # the ramp the post stands on, the post, the hood (two walls and a roof)
+        out.append(_boxmesh(pc + ez * (r + f["base_h"] / 2 - 0.0005), ex, u, ez, f["base_w"], f["base_l"], f["base_h"] + 0.001) +
+                   ({"round": 0.0008, "n": 16},))
+        post_top = r + f["base_h"] + f["post_h"]
+        out.append(_boxmesh(pc + ez * (r + f["base_h"] + f["post_h"] / 2 - 0.0003), ex, u, ez, f["post_w"], f["post_l"],
+                            f["post_h"] + 0.0006) + ({"round": 0.0003, "n": 12, "axis": "pca"},))
+        for sx in (-1, 1) if f.get("wings") else ():     # [flgerguns] the No. 4's front protectors: two plates
+            out.append(_boxmesh(pc + ex * sx * f["wings"] + ez * (r + (f["base_h"] + f["post_h"] + 0.001) / 2), ex, u, ez,
+                                f.get("hood_t", 0.0012), f["base_l"], f["base_h"] + f["post_h"] + 0.001) +
+                       ({"round": 0.0004, "n": 12},))
+        if f.get("hood", True):      # [flgerguns] the MG42 post stands bare
+            hw, hh, ht = f["hood_w"], f["hood_h"], f["hood_t"]
+            hb = r + f["base_h"]
+            # the hood: ONE sheet-steel hoop (a strap swept over the post: straight legs, a half-round top of even wall
+            # thickness), not three boxes - lofted boxes met in a collapsed vertex at the roof (coordinator QA 2026-12-20)
+            rm = hw / 2 - ht / 2                                   # the strap's mid-line radius
+            zc = hb + hh - hw / 2                                  # the arch centre height above the bore
+            # the legs stand on the barrel (sunk 0.5 mm into it), not in the air either side of the narrower base
+            legs = np.linspace(min(hb, math.sqrt(max(r * r - rm * rm, 0.0))) - 0.0005, zc, 5)
+            ph = np.linspace(0.0, math.pi, f.get("hood_seg", 12) + 1)
+            spine = ([pc + ex * rm + ez * z for z in legs] +
+                     [pc + ex * (rm * math.cos(a)) + ez * (zc + rm * math.sin(a)) for a in ph[1:-1]] +
+                     [pc - ex * rm + ez * z for z in legs[::-1]])
+            q = Patch("hood", "steel", "weapon", None)
+            q.kind = "tube"
+            q.X = np.array(spine)
+            q.rn = np.full(len(spine), f["hood_l"] / 2)            # along the bore
+            q.rp = np.full(len(spine), ht / 2)                     # the wall
+            q.nrm, q.sq = u.copy(), 4.0
+            out.append(q)
     q = sp["rear"]
     pr = m + u * ((q["y"] - m[1]) / u[1])
     d = float((muz - pr) @ u)
@@ -1233,6 +1285,29 @@ def sights(sp, patches):
     floor = float(((near - pr) @ ez).max()) if len(near) else r
     # the aim line runs across the SHOULDERS (the ear tops) so the whole post shows in the notch: ears up to notch_h,
     # the notch bottom notch_d below them
+    if q.get("kind") == "peep":
+        # [flgerguns] an aperture (the Sten's and the No. 4 Lee-Enfield's peep): a ring of even wall around the aim line on
+        # a stem from the receiver; the aim point is the ring centre
+        hole, wall = q["hole"], q["wall"]
+        c = pr + ez * notch_h
+        rm = hole / 2 + wall / 2
+        ph = np.linspace(0.0, 2 * math.pi, q.get("seg", 16) + 1)
+        ring = Patch("peep", "steel", "weapon", None)
+        ring.kind = "tube"
+        ring.X = np.array([c + ex * (rm * math.cos(a)) + ez * (rm * math.sin(a)) for a in ph])
+        ring.rn = np.full(len(ring.X), q["len"] / 2)
+        ring.rp = np.full(len(ring.X), wall / 2)
+        ring.nrm, ring.sq = u.copy(), 4.0
+        out.append(ring)
+        top = notch_h - hole / 2 - wall * 0.5
+        out.append(_boxmesh(pr + ez * ((floor + top) / 2 - 0.0003), ex, u, ez, q.get("stem_w", 0.004), q["len"],
+                            top - floor + 0.0006) + ({"round": 0.0004, "n": 12},))
+        for sx in (-1, 1) if q.get("wings") else ():       # side protectors (the No. 4's), as tall as the ring
+            out.append(_boxmesh(pr + ex * sx * q["wings"] + ez * ((floor + notch_h + rm) / 2), ex, u, ez, wall, q["len"] * 1.6,
+                                notch_h + rm - floor) + ({"round": 0.0004, "n": 12},))
+        F = ftop if f.get("top") is not None else muz - u * f["back"] + ez * post_top
+        sights.last = dict(F=np.asarray(F).tolist(), R=c.tolist(), bore_r=r)
+        return out
     side = (q["w"] - q["gap"]) / 2
     for sx in (-1, 1):
         Ve, Te = _boxmesh(pr + ex * sx * (q["gap"] + side) / 2 + ez * ((floor + notch_h) / 2 - 0.0003), ex, u, ez, side,
@@ -1245,7 +1320,8 @@ def sights(sp, patches):
     nb = notch_h - q["notch_d"]
     out.append(_boxmesh(pr + ez * ((floor + nb) / 2 - 0.0003), ex, u, ez, q["w"], q["len"],
                         nb - floor + 0.0006) + ({"round": 0.0004, "n": 12},))
-    sights.last = dict(F=(muz - u * f["back"] + ez * post_top).tolist(), R=(pr + ez * notch_h).tolist(), bore_r=r)
+    F = ftop if f.get("top") is not None else muz - u * f["back"] + ez * post_top
+    sights.last = dict(F=np.asarray(F).tolist(), R=(pr + ez * notch_h).tolist(), bore_r=r)
     return out
 
 
@@ -1268,6 +1344,125 @@ def measure(disc, recipe):
 # each disc piece's bbox centre in order; bone "bolt" = the handle (flgunfit bolt_knob moves it onto the base knob),
 # "boltbody" = the parts that ride the base bolt bone unshifted (bolt body, shroud, cocking piece)
 RECIPES = {
+    # [flgerguns 2026-12-20] the portable MG42 from the mounted gun's AI mesh (mg42gun.msh, flipped to +y = muzzle, bipod
+    # folded by flguns MSH): the one-shell body is cut into flash hider / jacket / receiver / grip / stock; the disc's own
+    # tall front post is kept and aimed at; its folded-flat rear leaf is replaced by a raised notched leaf
+    "mg42": {
+        "tex": "mg42_hq", "seed": 42, "disc_blur": 0.7,
+        "default": {"mat": "steel", "round": 0.0015, "cap": 0.001, "ds": 0.004, "n": 20, "tol": 0.0003, "sig": 0.004},
+        "cuts": [[-1, 1, 0.115, 1, -1, 1],                 # flash hider + muzzle
+                 [-1, 1, -0.44, 0.115, 0.262, 1],          # jacket
+                 [-1, 1, -0.80, -0.44, 0.272, 1],          # receiver + feed cover
+                 [-1, 1, -0.80, -0.50, -1, 0.272],         # pistol grip + trigger housing
+                 [-1, 1, -2, -0.80, -1, 1]],               # stock
+        "pieces": [
+            {"box": [-0.05, 0.05, -0.41, -0.30, 0.315, 0.36], "drop": True},     # the folded-flat rear leaf (replaced)
+            {"box": [-0.015, 0.015, -0.002, 0.10, 0.33, 0.40], "drop": True},    # the 9 mm thick front post (replaced)
+            {"box": [-0.05, 0.05, 0.115, 0.4, 0.2, 0.4], "round": "circle", "n": 24, "cap": 0.002},   # flash hider
+            {"box": [-0.05, 0.05, -0.44, 0.115, 0.262, 0.4], "round": "circle", "n": 28},             # jacket
+            {"box": [-0.06, 0.06, -2, -0.80, -1, 1], "round": 0.004, "sig": 0.006, "n": 28},          # stock
+        ],
+        "sights": {"barrel": [-0.05, 0.05, -0.44, 0.115, 0.262, 0.4], "rear_on": [-0.05, 0.05, -0.44, 0.115, 0.262, 0.4],
+                   "front": {"back": 0.06, "base_w": 0.006, "base_l": 0.016, "base_h": 0.01, "post_w": 0.0025,
+                             "post_l": 0.004, "post_h": 0.02, "hood": False, "span": 0.3,
+                             "clear": 0.03},   # the MG42 post stands well clear of the jacket (the disc post: 4.4 cm)
+                   "rear": {"y": -0.36, "w": 0.016, "gap": 0.003, "notch_d": 0.003, "shoulder": 0.35, "len": 0.006}},
+    },
+    # [flgerguns 2026-12-20] the Mauser Schnellfeuer (EnemyMauserR713.msh, 5_3): all blued steel on the disc (its paint
+    # does not follow its UVs: the bake takes a heavily blurred tone). The frame shell is cut into grip / trigger guard /
+    # frame so the guard keeps its opening; the disc's tangent leaf (no notch modelled) is replaced by a notched leaf,
+    # its front blade (its top level with the receiver: hidden from the eye) by a blade on a raised base
+    "r713": {
+        "tex": "r713_hq", "seed": 713, "disc_blur": 2.0,
+        "default": {"mat": "steel", "round": 0.0008, "cap": 0.0006, "ds": 0.0015, "n": 20, "tol": 0.00015, "sig": 0.002},
+        "cuts": [[-1, 1, 0.072, 1, 0.09, 1],               # barrel (one shell with the receiver on the disc)
+                 [-1, 1, 0.072, 0.10, 0.09, 1],            # its tapered breech end (kept out of the bore line fit)
+                 [-1, 1, -0.03, -0.016, -1, 0.0695],       # trigger guard loop: rear arm,
+                 [-1, 1, -0.016, 0.009, -1, 0.0695],       # bottom bar,
+                 [-1, 1, 0.009, 0.016, -1, 0.0695],        # front arm (one loft across the loop webs its opening)
+                 [-1, 1, -1, -0.03, -1, 0.075]],           # grip
+        "pieces": [
+            {"box": [-0.02, 0.02, -0.065, -0.03, 0.105, 0.14], "drop": True},      # the tangent leaf (replaced)
+            {"box": [-0.02, 0.02, 0.10, 0.25, 0.09, 0.14], "round": "circle", "n": 20, "cap": 0.0008},   # barrel
+            {"box": [-0.02, 0.02, 0.19, 0.21, 0.12, 0.14], "drop": True},           # the front blade (too low: replaced)
+            {"box": [-0.02, 0.02, -0.12, -0.03, -0.02, 0.075], "round": 0.003, "sig": 0.004, "n": 28, "axis": "pca"},  # grip (slanted)
+            {"box": [-0.02, 0.02, 0.016, 0.06, -0.02, 0.05], "bone": "magazine", "round": 0.001},         # box magazine
+            {"box": [-0.004, 0.0, -0.02, 0.0, 0.055, 0.075], "thick": 0.003, "round": 0.0008},           # trigger (a card)
+        ],
+        "sights": {"level": True, "barrel": [-0.02, 0.02, 0.10, 0.25, 0.09, 0.14], "rear_on": [-0.02, 0.02, -0.07, 0.072, 0.09, 0.14],
+                   "front": {"back": 0.008, "base_w": 0.004, "base_l": 0.010, "base_h": 0.002, "post_w": 0.0016,
+                             "post_l": 0.004, "post_h": 0.004, "hood": False, "span": 0.26, "strip": 0.003,
+                             "clear": 0.0028},
+                   "rear": {"y": -0.047, "w": 0.014, "gap": 0.002, "notch_d": 0.002, "shoulder": 0.3, "len": 0.004,
+                            "clear": 0.0008, "strip": 0.003}},
+    },
+    # [flgerguns 2026-12-20] the Sten (enemysten.msh, 3_3): tube receiver, skeleton stock (its filled triangle card
+    # dropped - the real stock is open), magazine out to the left. No front sight on the mesh, its rear is a plain block:
+    # a blade at the tube's front and a peep aperture (the real Mk II's) replace them
+    "sten": {
+        "tex": "sten_hq", "seed": 17, "disc_blur": 1.2,
+        "default": {"mat": "steel", "round": 0.0012, "cap": 0.0008, "ds": 0.003, "n": 20, "tol": 0.0002, "sig": 0.003},
+        "cuts": [[-1, 1, -0.2, -0.033, -0.07, 0.0],        # the stock strut, rear leg
+                 [-1, 1, 0.022, 0.030, -0.06, -0.003],     # trigger guard: rear arm,
+                 [-1, 1, 0.030, 0.075, -0.06, -0.003],     # bottom bar,
+                 [-1, 1, 0.075, 0.085, -0.06, -0.003]],    # front arm
+        "pieces": [
+            {"box": [0.0, 0.002, -0.03, -0.02, -0.015, -0.005], "drop": True},     # the filled stock triangle (a card)
+            {"box": [-0.03, 0.03, 0.337, 0.340, 0.03, 0.08], "drop": True},        # the flat tube end discs
+            {"box": [-0.03, 0.03, 0.428, 0.431, 0.03, 0.08], "drop": True},
+            {"box": [-0.01, 0.01, 0.015, 0.03, 0.065, 0.095], "drop": True},        # the rear sight block (replaced)
+            {"box": [-0.03, 0.03, 0.15, 0.30, 0.03, 0.08], "round": "circle", "n": 28, "cap": 0.0015},   # receiver tube
+            {"box": [-0.01, 0.01, 0.40, 0.55, 0.04, 0.07], "round": "circle", "n": 18, "cap": 0.0008},   # barrel
+            {"box": [-0.01, 0.01, -0.2, 0.0, -0.06, 0.03], "round": "circle", "n": 14, "axis": "pca"},   # stock tube / strut
+            {"box": [-0.03, 0.03, 0.0, 0.03, 0.02, 0.08], "round": "circle", "n": 24},                   # end cap
+            {"box": [-0.21, -0.04, 0.28, 0.34, 0.03, 0.08], "bone": "magazine", "axis": "pca", "round": 0.0015},
+            {"box": [-0.06, -0.005, 0.28, 0.34, 0.03, 0.08], "round": 0.0015},                         # magazine housing
+            {"box": [0.01, 0.05, 0.25, 0.27, 0.04, 0.06], "bone": "bolt", "round": 0.001},              # cocking handle
+            {"box": [0.0, 0.002, 0.03, 0.045, -0.025, -0.01], "thick": 0.003, "round": 0.0008},          # trigger (a card)
+        ],
+        "sights": {"level": True, "barrel": [-0.03, 0.03, 0.03, 0.43, 0.03, 0.08],
+                   "rear_on": [-0.03, 0.03, 0.0, 0.43, 0.03, 0.08],
+                   "front": {"back": 0.006, "base_w": 0.006, "base_l": 0.008, "base_h": 0.002, "post_w": 0.002,
+                             "post_l": 0.003, "post_h": 0.006, "hood": False, "span": 0.42, "strip": 0.004,
+                             "clear": 0.003},
+                   "rear": {"kind": "peep", "y": 0.022, "hole": 0.0032, "wall": 0.0018, "len": 0.003, "stem_w": 0.005,
+                            "w": 0.008, "gap": 0.0, "notch_d": 0.0, "clear": 0.001, "strip": 0.004}},
+    },
+    # [flgerguns 2026-12-20] the Lee-Enfield (enemyleeenfield.msh, 3_3, a No. 4): stock, action and fore-end are ONE shell
+    # on the disc (cut apart here); no bolt handle is modelled (the base gun's own bolt surface rides in, flgunfit
+    # keep_base); its box-frame rear sight and flat front-protector cards are replaced by a winged aperture and a winged
+    # post; flat cards (trigger, swivel, bayonet lug) get a thickness
+    "enfield": {
+        "tex": "enfield_hq", "seed": 12, "disc_blur": 0.9,
+        "default": {"mat": "steel", "round": 0.0012, "cap": 0.0008, "ds": 0.003, "n": 20, "tol": 0.00025, "sig": 0.004},
+        "cuts": [[-1, 1, -1, -0.30, -1, 1],                # butt
+                 [-1, 1, -0.285, -0.21, 0.040, 1],         # the box-frame rear sight (replaced)
+                 [-1, 1, -0.30, -0.13, -0.005, 1],         # action top
+                 [-1, 1, -0.30, -0.13, -1, -0.005],        # wood under the action
+                 [-1, 1, -0.2923, -0.285, -1, 1],          # trigger guard: rear arm,
+                 [-1, 1, -0.285, -0.258, -1, 1],           # bottom bar,
+                 [-1, 1, -0.258, -0.2519, -1, 1]],         # front arm
+        "pieces": [
+            {"box": [-0.02, 0.02, -0.285, -0.21, 0.040, 0.08], "drop": True},      # the rear sight frame
+            {"box": [-0.01, 0.01, 0.33, 0.36, 0.02, 0.04], "drop": True},           # the front protector cards
+            {"box": [-0.002, 0.002, -0.29, -0.26, -0.06, -0.02], "thick": 0.003, "round": 0.0008},        # trigger
+            {"box": [-0.002, 0.002, 0.07, 0.12, -0.04, -0.01], "thick": 0.003, "round": 0.0008},          # sling swivel
+            {"box": [-0.002, 0.002, 0.30, 0.32, -0.03, -0.01], "thick": 0.004, "round": 0.0008},          # bayonet lug
+            {"box": [-0.01, 0.01, 0.355, 0.40, -0.01, 0.02], "round": "circle", "n": 18, "cap": 0.0008},  # barrel
+            {"box": [-0.02, 0.02, -1, -0.30, -0.2, 0.1], "mat": "wood", "round": 0.004, "sig": 0.006, "n": 30,
+             "ds": 0.005, "tol": 0.0003},                                                                 # butt
+            {"box": [-0.02, 0.02, -0.30, -0.13, -0.2, -0.005], "mat": "wood", "round": 0.003, "sig": 0.005},
+            {"box": [-0.02, 0.02, -0.13, 0.29, -0.1, 0.1], "mat": "wood", "round": 0.004, "sig": 0.006, "n": 28,
+             "ds": 0.005, "tol": 0.0003},                                                                 # fore-end
+        ],
+        "sights": {"level": True, "barrel": [-0.01, 0.01, 0.355, 0.40, -0.01, 0.02],
+                   "rear_on": [-0.02, 0.02, -0.30, -0.13, -0.005, 0.1],
+                   "front": {"back": 0.048, "base_w": 0.005, "base_l": 0.012, "base_h": 0.004, "post_w": 0.002,
+                             "post_l": 0.003, "post_h": 0.007, "hood": False, "wings": 0.0065, "span": 0.62,
+                             "strip": 0.004, "clear": 0.002},
+                   "rear": {"kind": "peep", "y": -0.25, "hole": 0.0035, "wall": 0.002, "len": 0.004, "stem_w": 0.006,
+                            "wings": 0.009, "w": 0.01, "gap": 0.0, "notch_d": 0.0, "clear": 0.0012, "strip": 0.004}},
+    },
     "kar98": {
         "tex": "kar98_hq", "seed": 98, "disc_blur": 0.7,
         "default": {"mat": "steel", "round": 0.0012, "cap": 0.0008, "ds": 0.003, "n": 20, "tol": 0.00025, "sig": 0.004},
