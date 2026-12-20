@@ -2546,6 +2546,35 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
             for k, rel in enumerate(body, 1):
                 ali.append(f'aliascache {fire}{k} {rel} {parms} weapon loaded maps "coop_fl"')
         log("ai guns: mounted MG42", rel_t, "fire lines", nsub, "body", tg["body"], "decoded", len(body))
+    # [fl110 2026-12-20, bug-13539] the disc turret copy's FIRST-PERSON model: TurretGun::P_CreateViewModel loads
+    # <turret tik>_viewmodel.tik when a player mounts the gun. fl_<level>_mg42.tik had none, so the mounted player saw the
+    # world gun from viewOffset, turned pivot -> the crosshair's hit point (user 1_3 / 3_1: "the gun itself sometimes
+    # glitches at different angles when you fire"). A copy of this install's stock mg42_gun_viewmodel.tik (the view the
+    # Sealed Orders nest gun already has, coop_fl11_mg42nest_viewmodel.tik), with the same disc shot / case layer as the
+    # world copy. Deviation: the first-person gun is the stock MG42 (the disc has no first-person turret model)
+    if rel_t in files and os.environ.get("FL_MGVIEW", "1") != "0":
+        vsrc = "models/statweapons/mg42_gun_viewmodel.tik"
+        vt = eaprops.effective_file(mohaa_base, vsrc)
+        if not vt:
+            log("ai guns: mounted MG42 view model:", vsrc, "not in this install; a mounted player sees the world gun")
+        else:
+            v = vt.decode("latin-1").replace("\r\n", "\n")
+            vsub = 0
+            if tg:
+                vbody = [r for r in (sample(st) for st in tg["body"]) if r]
+                if vbody:
+                    vfire = f"{pre}_mg42_fire"
+                    v, vsub = _re.subn(r"(?im)^([ \t]*entry[ \t]+(?:stopaliaschannel|sound)[ \t]+)" + _re.escape(tg["alias"]) +
+                                       r"[ \t]*$", lambda m: m.group(1) + vfire, v)
+                    vstem = shell_layer(tg.get("shell"))
+                    if vsub and vstem:
+                        v, _ns, _nb = add_shell(v, vfire, vstem)
+            hd, nl_, rest = v.partition("\n")
+            v = (hd + nl_ + "// GENERATED on this PC by the Frontline converter: a copy of " + vsrc + " (this install's "
+                 "own), the first-person model of " + rel_t + " (bug-13539)\n" + rest)
+            rel_v = rel_t[:-4] + "_viewmodel.tik"
+            files[rel_v] = v.encode("latin-1")
+            log("ai guns: mounted MG42 view model", rel_v, "fire lines", vsub)
     ng = spec.get("nest")
     if ng and os.environ.get("FL_NESTSND", "1") != "0":
         body = [r for r in (sample(st) for st in ng["body"]) if r]
