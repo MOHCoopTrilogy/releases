@@ -442,6 +442,12 @@ def _lim(v):
     return max(-1.0e6, min(1.0e6, v))
 
 
+# [eawire 108] systems whose particles die with their placement: {def name lower: ms}. The weather triggers' systems
+# (eapack: WeatherExteriorTrigger word 24 TransitionTime) fade out over that time when the map script drops the
+# player's copy, instead of living out their 13 s (FIDELITY C53). Engine: cgame "convfx ownerfade <ms>"
+OWNERFADE = {}
+
+
 def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0, off=(0.0, 0.0, 0.0), alpha_gain=1.0, size_k=1.0):
     """-> (text of the originemitter block, on-time class, particle life, live particles)"""
     u, m = X.s, X.m
@@ -567,6 +573,8 @@ def emitter(d, idx, X, sprites, rate_scale=1.0, gain=1.0, off=(0.0, 0.0, 0.0), a
         # (bug-11686). Needs the smokefire-eng cgame; an engine without it ignores the line (convfx sub-options are
         # matched by name). The distant-pull `off` (a shift in the placement's axes) now lands in those axes too.
         A("\t\t\tconvfx entityaxis")
+    if (d.name or "").lower() in OWNERFADE and OWNERFADE[(d.name or "").lower()] > 0:
+        A("\t\t\tconvfx ownerfade %d" % OWNERFADE[(d.name or "").lower()])
     A("\t\t)")
     return "\n".join(L) + "\n", on, life, live
 

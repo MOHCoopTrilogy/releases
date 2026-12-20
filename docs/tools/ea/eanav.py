@@ -35,6 +35,8 @@ RIG_TYPE = 0xa760df16
 CV_TAGBITS = {zlib.crc32(n.encode()) & 0xffffffff: 0x400 << k for k, n in enumerate((
     "HighLeft", "MiddleLeft", "LowLeft", "HighCenter", "MiddleCenter", "LowCenter", "HighRight", "MiddleRight", "LowRight",
     "Left", "Right", "Back"))}
+COVER_LINKS = {}    # [eawire 108, 2b-2] (x, y) of a cover node -> {"Left": [(x, y, z) node spots], "Right": [...]}: the
+                    # rig's Left / Right link chain (6dfd3ee1, 1 m hops, reciprocal), nodeless rigs passed through, 6 hops
 COVER_BITS = {}     # (x, y) of a cover node (map units, as written) -> (option bits, the rig's yaw deg = its +X axis)
 _C = {zlib.crc32(s.encode()) & 0xffffffff: s for s in ("Left", "Right", "Back", "")}
 
@@ -108,17 +110,21 @@ def cover(stream):
         # [eawire 2026-12-18, dec2a] 6dfd3ee1 is a LINK to a neighbouring rig (rig id, side), and a rig may carry two
         # (loader 0x213c1 stores each at +0x30 / +0x34); _tlv keeps the last only. The facing test's wide arc (0x1d080)
         # asks for BOTH links, not for the Left / Right tags: bit 0x800000 = a Left and a Right link. EA_CVLINKS=0 = off
+        _links = {}
         if os.environ.get("EA_CVLINKS", "1") != "0":
             _sides, _n, _q = set(), struct.unpack_from("<I", stream, p + 16)[0], p + 20
             for _ in range(_n):
                 _k, _t, _ln = struct.unpack_from("<3I", stream, _q)
                 if _k == 0x6dfd3ee1 and _ln >= 8:
-                    _sides.add(_C.get(struct.unpack_from("<2I", stream, _q + 12)[1]))
+                    _oid, _sc = struct.unpack_from("<2I", stream, _q + 12)
+                    _sides.add(_C.get(_sc))
+                    if _C.get(_sc) in ("Left", "Right"):
+                        _links[_C.get(_sc)] = _oid
                 _q += 12 + _ln
             if "Left" in _sides and "Right" in _sides:
                 bits |= 0x800000
         out.append({"id": cid, "pos": pos, "yaw": yaw, "side": side, "tags": [t for t in tags if t], "c09": c09,
-                    "bits": bits})
+                    "bits": bits, "links": _links})
     return out
 
 
@@ -316,7 +322,10 @@ def build(stream, X, grid, level_spec=None):
     # cover
     cov, ck = [], {"crate": 0, "corner_left": 0, "corner_right": 0, "cover": 0, "nofit": 0}
     COVER_BITS.clear()
+    COVER_LINKS.clear()
+    _rigs, _spot = {}, {}
     for c in cover(stream):
+        _rigs[c["id"]] = c
         p = X(c["pos"])
         F = c["yaw"] + 90.0
         f_ = math.radians(F)
@@ -355,6 +364,26 @@ def build(stream, X, grid, level_spec=None):
         ck[kind] += 1
         cov.append((spot[0], spot[1], spot[2], flags, yaw % 360))
         COVER_BITS[(int(spot[0]), int(spot[1]))] = (c["bits"], c["yaw"] % 360)
+        _spot[c["id"]] = spot
+    # [eawire 108, 2b-2] the relocate walks the link chain (DEFAULT.XBE 0x29680 / 0x29590): per node, each side's chain
+    # in hop order, the rigs that got a node only (a nodeless rig is passed through). EA_CVCHAIN=0 = none
+    if os.environ.get("EA_CVCHAIN", "1") != "0":
+        for _id, _sp in _spot.items():
+            _ch = {}
+            for _sd in ("Left", "Right"):
+                _seen, _cur, _lst = {_id}, _rigs[_id]["links"].get(_sd), []
+                for _hop in range(6):
+                    if _cur is None or _cur in _seen or _cur not in _rigs:
+                        break
+                    _seen.add(_cur)
+                    if _cur in _spot:
+                        _lst.append(_spot[_cur])
+                    _cur = _rigs[_cur]["links"].get(_sd)
+                if _lst:
+                    _ch[_sd] = _lst
+            if _ch:
+                COVER_LINKS[(int(_sp[0]), int(_sp[1]))] = _ch
+        st["cvchain"] = len(COVER_LINKS)
     st["cover"] = ck
     return nodes, cov, st
 
