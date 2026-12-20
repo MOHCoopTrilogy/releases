@@ -22,7 +22,9 @@ import re
 import sys
 import collections
 
-L11 = r"H:/hzm_work/flpolish/cbs_decode/listings"
+# [flwire .109 flwire-55] the 1_1 listings and cbsdis.py (flpolish/cbs_decode) are lost; flbulk/lst11 is their place
+# (empty today): the families only 1_1 listings give are FROZEN in fl_fsm.scr (fsmcheck.py FROZEN)
+L11 = r"H:/hzm_work/flbulk/lst11"
 L13 = r"H:/hzm_work/flbulk/lst13"
 L31 = r"H:/hzm_work/nij31/gaps9/lst31"     # [nij31 pass 9]
 # [nij31-scenes 2026-12-13] + the other classes 3_1 places that carry a family of their own (FIDELITY NB62-NB64)
@@ -481,6 +483,9 @@ def family(level, cls, root):
     out.append("\t\tself.fm_k = NIL")
     out.append("\t\tend")
     out.append("\t}")
+    if level != "3_1":
+        out.append("\tlocal.l0 = 0")       # [flrest102, flgroups flfsm.py] a block's locals start at 0 (the lister drops the 0 it pushes);
+        # [flwire .109 flwire-55] the 1_1 / 1_3 families of today's fl_fsm.scr carry it, the 3_1 ones (--into) do not
     out.append("\tlocal.ns = NIL")
     out.append("\tlocal.s = self.fm_s")
     out.append("\tlocal.ev = self.fm_e")
@@ -797,6 +802,7 @@ HOOKED = {("SoldierA_ScriptedSniperA", 1), ("SoldierA_ScriptedSniperB", 1),    #
           ("Worker_Soldier_Hammer", 1), ("Worker_Soldier_Hammer", 60), ("Worker_Soldier_ScrewDriver", 1),
           ("Worker_Soldier_ScrewDriver", 60), ("Worker_Soldier_WallPanel", 1), ("Worker_Soldier_WallPanel", 60),
           ("Worker_Supervisor", 1), ("LeaningTableNazi", 1),
+          ("Talk_Generic", 998), ("Talk_Generic", 1015),     # [flwire .109] the 1_3 talkers' idle machines
           ("EnemyCornerAmbush_Left", 1), ("EnemyCornerAmbush_Left", 1000), ("EnemyCornerAmbush_Right", 1),
           ("EnemyCornerAmbush_Right", 1000), ("EnemyLowObjAmbush", 1), ("EnemyLowObjAmbush", 1005),
           ("TransHangout_SoldierTalker1", 1), ("TransHangout_SoldierListener1", 1), ("SoldierA_Roamer", 909),
