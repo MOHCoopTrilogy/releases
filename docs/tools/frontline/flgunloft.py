@@ -20,6 +20,7 @@ keeps it the disc's gun: every part's outline, proportion and colour still comes
 Nothing here is disc data: the recipes are boxes in the disc mesh's own metres, like flguns.MSH's bolt box.
 numpy + PIL only (the converter bundle has no scipy). rebuild() -> {"parts", "tex"} in flguns.load()'s shape."""
 import math
+import os
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -794,7 +795,69 @@ def detail(mat, P, N, wear, seed):
     return f[:, None] * np.ones(3) + (0.55 * wear)[:, None] * np.array([0.32, 0.33, 0.35])
 
 
-def bake(patches, src, texel, seed=1, noao=False):
+def grain_frame(P, mat, fin):
+    """[flgerguns] recipe finish "grain": wood whose grain runs along another axis than the gun's (the C96 grip): the
+    points in the box are turned so that axis maps onto y before the wood detail (rings would cross the grip as stripes)"""
+    if mat != "wood" or not fin:
+        return P
+    P = P.copy()
+    for g in fin.get("grain", ()):
+        m = _inbox_many(P, g["box"])
+        if not m.any():
+            continue
+        a = np.asarray(g["axis"], float)
+        a /= np.linalg.norm(a)
+        e1 = np.cross(a, [0.0, 0.0, 1.0]) if abs(a[2]) < 0.9 else np.cross(a, [1.0, 0.0, 0.0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(e1, a)
+        c = np.asarray(g.get("at", P[m].mean(0)), float)
+        Q = P[m] - c
+        P[m] = np.stack([Q @ e1, Q @ a, Q @ e2], 1)
+    return P
+
+
+def finish(f, mat, P, wear, fin, seed):
+    """[flgerguns 2026-12-20] recipe "finish" on top of detail(): extra edge wear (bright worn steel / wood), seams
+    (a dark joint line, or a weld bead with a rippled bright crown) on planes n.P = at inside a box, and grooves (the C96
+    grip's horizontal ribs: a periodic dark band along an axis). f = the (k, 3) luminance factor; returns it changed."""
+    if not fin:
+        return f
+    for g in fin.get("grain", ()):
+        if mat == "wood" and g.get("soft") is not None:
+            m = _inbox_many(P, g["box"])
+            f[m] = 1.0 + (f[m] - 1.0) * g["soft"]
+    if fin.get("wear"):
+        tint = np.array([0.32, 0.33, 0.35]) if mat != "wood" else np.array([0.30, 0.22, 0.12])
+        f = f + (fin["wear"] * wear)[:, None] * tint
+    for sm in fin.get("seams", ()):
+        m = _inbox_many(P, sm["box"])
+        if not m.any():
+            continue
+        d = np.abs(P[m] @ np.asarray(sm["n"], float) - sm["at"])
+        g = np.exp(-(d / sm["w"]) ** 2)
+        if sm.get("bead"):
+            rip = 0.5 + 0.5 * np.sin(P[m] @ np.asarray(sm.get("along", [0, 1, 0]), float) * 2 * math.pi / 0.0016)
+            f[m] = f[m] * (1 - 0.35 * g * (1 - rip))[:, None] + (sm["bead"] * g * rip)[:, None] * 0.3
+        f[m] = f[m] * (1 - sm.get("dark", 0.5) * np.exp(-(d / (sm["w"] * 0.45)) ** 2) * (0 if sm.get("bead") else 1))[:, None]
+    for gr in fin.get("grooves", ()):
+        if gr.get("mat") and gr["mat"] != mat:
+            continue
+        m = _inbox_many(P, gr["box"])
+        if not m.any():
+            continue
+        t = P[m] @ np.asarray(gr["axis"], float)
+        ph = (t / gr["pitch"]) % 1.0
+        band = np.clip(1 - np.abs(ph - 0.5) / gr.get("width", 0.18), 0, 1)
+        f[m] = f[m] * (1 - gr.get("depth", 0.45) * band)[:, None] + (gr.get("rim", 0.10) * np.exp(-((ph - 0.5 - gr.get("width", 0.18)) / 0.06) ** 2))[:, None]
+    return f
+
+
+def _inbox_many(P, b):
+    return ((P[:, 0] >= b[0]) & (P[:, 0] <= b[1]) & (P[:, 1] >= b[2]) & (P[:, 1] <= b[3]) &
+            (P[:, 2] >= b[4]) & (P[:, 2] <= b[5]))
+
+
+def bake(patches, src, texel, seed=1, noao=False, palette=None, fin=None):
     """patches -> (atlas RGBA, [(V, T, chart metres)], texel). Every texel of a chart is a point on its patch
     (grid charts: bilinear in the ring / column grid; fans: barycentric); colour = disc colour x finish detail x AO."""
     meshes = [list(mesh_patch(p)) for p in patches]
@@ -813,9 +876,20 @@ def bake(patches, src, texel, seed=1, noao=False):
     ao = vertex_ao(meshes)
     if noao:
         ao[:] = 1.0
+    elif (fin or {}).get("ao") is not None:
+        # [flgerguns] the disc-to-point AO has no visibility test: on a long flat-sided shell (the Enfield fore-end) the
+        # opposite wall's faces print as cloudy blotches. A recipe can weaken it
+        ao = 1.0 - fin["ao"] * (1.0 - ao)
     col = np.zeros((Hp, W, 3), np.float32)
     have = np.zeros((Hp, W), bool)
     tone = {}
+    gmed = {}
+    for mat in (fin or {}).get("clamp", {}):
+        # one median per material over the whole gun (per part, neighbouring parts met at a visible tone step)
+        pts = [disc_colour(mesh_patch(p_)[0], src[p_.src]) for p_ in patches if p_.mat == mat and p_.src in src]
+        if pts:
+            cc = np.vstack(pts)
+            gmed[mat] = (np.median(cc, 0), float(np.median(cc.mean(1))))
     o = 0
     for pi, (p, (V, T, U), (x0, y0)) in enumerate(zip(patches, meshes, pos)):
         a_v = ao[o:o + len(V)]
@@ -831,8 +905,32 @@ def bake(patches, src, texel, seed=1, noao=False):
         Ns /= np.maximum(1e-12, np.linalg.norm(Ns, axis=1, keepdims=True))
         wear = (wts * vertex_wear(V, T, N, p)[idx]).sum(1)
         occ = (wts * a_v[idx]).sum(1)
-        c = disc_colour_blocks(P3, xy, src[p.src], 3)
-        f = detail(p.mat, P3, Ns, wear, seed)
+        if palette and p.mat in palette:
+            # [flgerguns] a recipe palette: the disc paint does not follow this mesh's UVs (the R713), so the colour is
+            # a material's (the stock gun's blued steel / wood), the shading all from the finish detail and the AO
+            c = np.tile(np.asarray(palette[p.mat], np.float32) / 255.0, (len(P3), 1))
+        else:
+            c = disc_colour_blocks(P3, xy, src[p.src], 3)
+            cl = (fin or {}).get("clamp", {}).get(p.mat)
+            if cl:
+                # [flgerguns] the disc paints marks on the wood it cannot model (the Enfield's black wrist line, the grey
+                # band of its middle barrel band): luminance held within [lo, hi] x this patch's median, hue kept
+                lum = np.maximum(c.mean(1), 1e-4)
+                mrgb, med = gmed.get(p.mat) or (np.median(c, 0), float(np.median(lum)))
+                # the hue of a mark goes too (a grey band clamped to wood brightness still read grey): the part's median
+                # colour carries the disc's luminance variation only
+                c = mrgb[None, :] * (np.clip(lum, cl[0] * med, cl[1] * med) / med)[:, None]
+            k = (fin or {}).get("contrast", {}).get(p.mat)
+            if k:
+                # [flgerguns] a flat-painted disc part (the Sten's grey steel): its painted shading pushed apart round the
+                # part's median, so the welds / holes / highlights the disc drew read at the eye's distance
+                mrgb = np.median(c, 0)
+                c = np.clip(mrgb[None, :] + (c - mrgb[None, :]) * k, 0, 1)
+        f = finish(detail(p.mat, grain_frame(P3, p.mat, fin), Ns, wear, seed), p.mat, P3, wear, fin, seed)
+        if os.environ.get("FL_LOFT_DEBUG"):
+            lc, lf = c.mean(1), f.mean(1)
+            print("bake", p.name, p.mat, "c %.3f..%.3f med %.3f" % (lc.min(), lc.max(), np.median(lc)),
+                  "f %.2f..%.2f" % (lf.min(), lf.max()), "occ %.2f..%.2f" % (occ.min(), occ.max()))
         col[xy[:, 1], xy[:, 0]] = np.clip(c * f * occ[:, None], 0, 1)
         have[xy[:, 1], xy[:, 0]] = True
         g = tone.setdefault(p.mat, [0.0, 0.0, []])
@@ -1078,8 +1176,22 @@ def rebuild(disc, recipe, upscale=None, progress=lambda **kv: None):
                 break
         rc["src"] = nm
         bone = rc.get("bone", bone)
+        if os.environ.get("FL_LOFT_DEBUG"):
+            print("piece", nm, "tris", len(Tc), "min", bb.min(0).round(4).tolist(), "max", bb.max(0).round(4).tolist(),
+                  "mat", rc.get("mat"), "round", rc.get("round"), "drop" if rc.get("drop") else "")
         if rc.get("drop"):
             continue
+        if rc.get("scale"):          # [flgerguns] a piece drawn too fat on the disc (the R713 magazine): scaled about its centre
+            ix = np.unique(Tc)
+            n0 = len(V)
+            ce = V[ix].mean(0)
+            add = ce + (V[ix] - ce) * np.asarray(rc["scale"], float)
+            V = np.vstack([V, add])
+            mp = np.full(n0, -1)
+            mp[ix] = n0 + np.arange(len(ix))
+            Tc = mp[Tc]
+            UV = np.vstack([UV, UV[ix]])
+            src[nm] = dict(src[nm], V=V, T=Tc, UV=UV)
         if rc.get("thick"):          # [flgerguns] a flat card (a trigger, a swivel): given a thickness across x to loft
             ix = np.unique(Tc)
             if np.ptp(V[ix, 0]) < rc["thick"]:
@@ -1131,7 +1243,8 @@ def rebuild(disc, recipe, upscale=None, progress=lambda **kv: None):
             rc["src"] = nm
             patches += loft(nm, Va, Ta, rc, ad.get("bone", "weapon"))
     progress(step="guns_hq", patches=len(patches))
-    A, meshes, texel = bake(patches, src, recipe.get("texel", TEXEL), recipe.get("seed", 1), recipe.get("noao", False))
+    A, meshes, texel = bake(patches, src, recipe.get("texel", TEXEL), recipe.get("seed", 1), recipe.get("noao", False),
+                            recipe.get("palette"), recipe.get("finish"))
     tn = recipe.get("tex", "hq")
     out = {"parts": [], "tex": {tn: (A.shape[1], A.shape[0], A.tobytes())}}
     # one part per bone (flgunfit makes a surface per part and chunk; a model may carry 32 surfaces in all)
@@ -1374,6 +1487,17 @@ RECIPES = {
     # its front blade (its top level with the receiver: hidden from the eye) by a blade on a raised base
     "r713": {
         "tex": "r713_hq", "seed": 713, "disc_blur": 2.0,
+        # [coordinator QA 2026-12-20] the disc paint does not follow this mesh's UVs (UVs -1.1..2.8 over a 128 x 64
+        # side-view sheet, no affine fit), so the colour is the STOCK C96's: blued steel + an oiled walnut grip with its
+        # ribs - a listed deviation. The palette is the stock C96 texture's measured means, not disc data
+        "palette": {"steel": [45, 46, 50], "wood": [59, 38, 22]},
+        "finish": {"wear": 0.45,
+                   "seams": [{"box": [-1, 1, -0.07, 0.085, 0.092, 0.108], "n": [0, 0, 1], "at": 0.0995, "w": 0.0006,
+                              "dark": 0.55}],                                           # frame / receiver joint
+                   "grain": [{"box": [-1, 1, -0.13, -0.028, -0.03, 0.08], "axis": [0, 0.68, 0.73],
+                              "at": [0.0, -0.07, 0.035], "soft": 0.35}],
+                   "grooves": [{"box": [-1, 1, -0.13, -0.028, -0.03, 0.08], "axis": [0, 0.68, 0.73], "mat": "wood",
+                                "pitch": 0.0042, "depth": 0.55, "width": 0.24}]},          # the grip's ribs
         "default": {"mat": "steel", "round": 0.0008, "cap": 0.0006, "ds": 0.0015, "n": 20, "tol": 0.00015, "sig": 0.002},
         "cuts": [[-1, 1, 0.072, 1, 0.09, 1],               # barrel (one shell with the receiver on the disc)
                  [-1, 1, 0.072, 0.10, 0.09, 1],            # its tapered breech end (kept out of the bore line fit)
@@ -1385,9 +1509,14 @@ RECIPES = {
             {"box": [-0.02, 0.02, -0.065, -0.03, 0.105, 0.14], "drop": True},      # the tangent leaf (replaced)
             {"box": [-0.02, 0.02, 0.10, 0.25, 0.09, 0.14], "round": "circle", "n": 20, "cap": 0.0008},   # barrel
             {"box": [-0.02, 0.02, 0.19, 0.21, 0.12, 0.14], "drop": True},           # the front blade (too low: replaced)
-            {"box": [-0.02, 0.02, -0.12, -0.03, -0.02, 0.075], "round": 0.003, "sig": 0.004, "n": 28, "axis": "pca"},  # grip (slanted)
-            {"box": [-0.02, 0.02, 0.016, 0.06, -0.02, 0.05], "bone": "magazine", "round": 0.001},         # box magazine
-            {"box": [-0.004, 0.0, -0.02, 0.0, 0.055, 0.075], "thick": 0.003, "round": 0.0008},           # trigger (a card)
+            {"box": [-0.02, 0.02, -0.12, -0.03, -0.02, 0.075], "mat": "wood", "round": 0.004, "sig": 0.005, "n": 28,
+             "axis": "pca"},                                                                               # grip (slanted)
+            {"box": [-0.02, 0.02, 0.016, 0.06, -0.02, 0.05], "bone": "magazine", "round": 0.0035, "scale": [0.8, 0.8, 1.0]},  # box magazine: slimmer
+            {"box": [-0.004, 0.0, -0.02, -0.01, 0.055, 0.078], "thick": 0.003, "round": 0.0008},         # trigger (a card)
+            {"box": [-0.02, 0.02, -0.03, 0.02, 0.045, 0.065], "round": 0.0008},                          # guard rear arm / bar
+            {"box": [-0.02, 0.02, 0.005, 0.02, 0.065, 0.078], "round": 0.0008},                          # guard front arm
+            {"box": [-0.02, 0.02, -0.08, 0.065, 0.04, 0.102], "round": 0.007, "sig": 0.006, "n": 32},   # frame + magazine housing
+            {"box": [-0.02, 0.02, -0.06, 0.085, 0.098, 0.134], "round": 0.003, "sig": 0.003, "n": 24},  # receiver
         ],
         "sights": {"level": True, "barrel": [-0.02, 0.02, 0.10, 0.25, 0.09, 0.14], "rear_on": [-0.02, 0.02, -0.07, 0.072, 0.09, 0.14],
                    "front": {"back": 0.008, "base_w": 0.004, "base_l": 0.010, "base_h": 0.002, "post_w": 0.0016,
@@ -1401,6 +1530,18 @@ RECIPES = {
     # a blade at the tube's front and a peep aperture (the real Mk II's) replace them
     "sten": {
         "tex": "sten_hq", "seed": 17, "disc_blur": 1.2,
+        # [coordinator QA 2026-12-20] the disc's grey steel stays the tone; the Kar98-style finish on top: worn bright
+        # edges, weld beads where the trigger housing and the magazine housing meet the tube, the end cap and barrel nut
+        # joints as dark seams
+        "finish": {"wear": 0.9, "contrast": {"steel": 1.8},
+                   "seams": [{"box": [-0.03, 0.03, 0.02, 0.232, 0.033, 0.045], "n": [0, 0, 1], "at": 0.0387, "w": 0.0016,
+                              "bead": 0.8, "along": [0, 1, 0]},                       # trigger housing to tube weld
+                             {"box": [-0.03, -0.008, 0.28, 0.335, 0.03, 0.082], "n": [1, 0, 0], "at": -0.0185,
+                              "w": 0.0016, "bead": 0.8, "along": [0, 0.6, 0.8]},     # magazine housing weld
+                             {"box": [-0.03, 0.03, 0.02, 0.032, 0.03, 0.082], "n": [0, 1, 0], "at": 0.0255,
+                              "w": 0.0005, "dark": 0.6},                              # end cap joint
+                             {"box": [-0.03, 0.03, 0.42, 0.44, 0.03, 0.082], "n": [0, 1, 0], "at": 0.4294,
+                              "w": 0.0005, "dark": 0.6}]},                            # barrel nut joint
         "default": {"mat": "steel", "round": 0.0012, "cap": 0.0008, "ds": 0.003, "n": 20, "tol": 0.0002, "sig": 0.003},
         "cuts": [[-1, 1, -0.2, -0.033, -0.07, 0.0],        # the stock strut, rear leg
                  [-1, 1, 0.022, 0.030, -0.06, -0.003],     # trigger guard: rear arm,
@@ -1434,11 +1575,15 @@ RECIPES = {
     # post; flat cards (trigger, swivel, bayonet lug) get a thickness
     "enfield": {
         "tex": "enfield_hq", "seed": 12, "disc_blur": 0.9,
+        # [coordinator QA 2026-12-20] the disc's tan wood is the tone (Frontline paints the whole action as wood too);
+        # its painted marks (the black wrist line, the grey middle-band stripe) printed as blotches even clamped to
+        # +-8 %: each wood part takes its disc median colour, the grain all from the finish detail; the contact shadow
+        # (no visibility test) clouded the flat fore-end walls, so it is weakened
+        "finish": {"wear": 0.35, "clamp": {"wood": [1.0, 1.0]}, "ao": 0.3},
         "default": {"mat": "steel", "round": 0.0012, "cap": 0.0008, "ds": 0.003, "n": 20, "tol": 0.00025, "sig": 0.004},
         "cuts": [[-1, 1, -1, -0.30, -1, 1],                # butt
                  [-1, 1, -0.285, -0.21, 0.040, 1],         # the box-frame rear sight (replaced)
-                 [-1, 1, -0.30, -0.13, -0.005, 1],         # action top
-                 [-1, 1, -0.30, -0.13, -1, -0.005],        # wood under the action
+                 [-1, 1, -0.30, -0.13, -1, 1],             # the action (one piece: split at z it lofted a twisted top)
                  [-1, 1, -0.2923, -0.285, -1, 1],          # trigger guard: rear arm,
                  [-1, 1, -0.285, -0.258, -1, 1],           # bottom bar,
                  [-1, 1, -0.258, -0.2519, -1, 1]],         # front arm
@@ -1451,12 +1596,12 @@ RECIPES = {
             {"box": [-0.01, 0.01, 0.355, 0.40, -0.01, 0.02], "round": "circle", "n": 18, "cap": 0.0008},  # barrel
             {"box": [-0.02, 0.02, -1, -0.30, -0.2, 0.1], "mat": "wood", "round": 0.004, "sig": 0.006, "n": 30,
              "ds": 0.005, "tol": 0.0003},                                                                 # butt
-            {"box": [-0.02, 0.02, -0.30, -0.13, -0.2, -0.005], "mat": "wood", "round": 0.003, "sig": 0.005},
-            {"box": [-0.02, 0.02, -0.13, 0.29, -0.1, 0.1], "mat": "wood", "round": 0.004, "sig": 0.006, "n": 28,
+            {"box": [-0.02, 0.02, -0.30, -0.13, -0.02, 0.1], "mat": "wood", "round": 0.003, "sig": 0.02, "n": 28},  # action
+            {"box": [-0.02, 0.02, -0.13, 0.29, -0.1, 0.1], "mat": "wood", "round": 0.004, "sig": 0.03, "n": 28,
              "ds": 0.005, "tol": 0.0003},                                                                 # fore-end
         ],
         "sights": {"level": True, "barrel": [-0.01, 0.01, 0.355, 0.40, -0.01, 0.02],
-                   "rear_on": [-0.02, 0.02, -0.30, -0.13, -0.005, 0.1],
+                   "rear_on": [-0.02, 0.02, -0.30, -0.13, -0.2, 0.1],
                    "front": {"back": 0.048, "base_w": 0.005, "base_l": 0.012, "base_h": 0.004, "post_w": 0.002,
                              "post_l": 0.003, "post_h": 0.007, "hood": False, "wings": 0.0065, "span": 0.62,
                              "strip": 0.004, "clear": 0.002},

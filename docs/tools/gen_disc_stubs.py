@@ -81,7 +81,7 @@ STUBS = [
     ("mg42portable_fl", "mg42portable", "MG42 (Frontline)", 4016),
     ("mauser_c96_r713_fl", "mauser_c96", "Mauser Schnellfeuer (Frontline)", 4017,
      {"body": "mauser_c96_r713_fl", "new": True, "auto": True,
-      "set": {"sp firedelay": "0.083", "dm firedelay": "0.083", "realism firedelay": "0.083", "clipsize": "30",
+      "set": {"sp firedelay": "0.0667", "dm firedelay": "0.0667", "realism firedelay": "0.0667", "clipsize": "30",
               "sp startammo": "30", "dm startammo": "90", "sprealism startammo": "30", "dmrealism startammo": "60"}}),
     ("sten_fl", "sten", "Sten (Frontline)", 4018),
     ("enfield_fl", "enfield", "Lee-Enfield (Frontline)", 4019),
