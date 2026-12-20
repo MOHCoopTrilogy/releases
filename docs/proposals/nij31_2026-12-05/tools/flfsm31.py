@@ -602,7 +602,8 @@ def family(level, cls, root):
     out.append("\tif (local.play != NIL && self.fm_lastid != local.play)")
     out.append("\t{")
     out.append("\t\tself.fm_lastid = local.play")
-    out.append("\t\tprintln (\"^~^~^ FLFSM \" + self.entnum + \" %s state \" + self.fm_s + \" clip \" + local.play + \" t \" + level.time)" % key)
+    #[fl110 2026-12-20] per-man line: only with coop_flLog 1 (level.fl_log, read once by the map)
+    out.append("\t\tif (level.fl_log == 1) { println (\"^~^~^ FLFSM \" + self.entnum + \" %s state \" + self.fm_s + \" clip \" + local.play + \" t \" + level.time) }" % key)
     out.append("\t}")
     out.append("end local.play")
     if ext:
@@ -822,7 +823,7 @@ HELP = r"""
 // SENDMESSAGE(msg, p): offered to every man who shares his category-2 link (level.fm_crew[self.fm_nest][1..n], the
 // same nest); each takes it in his own state chain (a watcher of that message), as a "w<msg>" event
 send local.msg local.p:
-	println ("^~^~^ FLMSG " + self.entnum + " sends " + local.msg + " " + local.p + " state " + self.fm_s + " t " + level.time)
+	if (level.fl_log == 1) { println ("^~^~^ FLMSG " + self.entnum + " sends " + local.msg + " " + local.p + " state " + self.fm_s + " t " + level.time) }
 	if (self.fm_nest == NIL)
 	{
 		end
@@ -897,7 +898,7 @@ b0ev local.ev local.p:
 	self.fm_bn++
 	self.fm_be[self.fm_bn] = local.ev
 	self.fm_bp[self.fm_bn] = local.p
-	println ("^~^~^ FLB0 " + self.entnum + " b1 -> b0 event " + local.ev + " " + local.p + " state " + self.fm_s + " t " + level.time)
+	if (level.fl_log == 1) { println ("^~^~^ FLB0 " + self.entnum + " b1 -> b0 event " + local.ev + " " + local.p + " state " + self.fm_s + " t " + level.time) }
 end
 
 // REGISTERTIMEREVENT(ticks, ev, 0): ev after ticks / 60 s, if he is still in the same family
