@@ -22,7 +22,9 @@ import re
 import sys
 import collections
 
-L11 = r"H:/hzm_work/flpolish/cbs_decode/listings"
+# [flwire .109 flwire-55] the 1_1 listings and cbsdis.py (flpolish/cbs_decode) are lost; flbulk/lst11 is their place
+# (empty today): the families only 1_1 listings give are FROZEN in fl_fsm.scr (fsmcheck.py FROZEN)
+L11 = r"H:/hzm_work/flbulk/lst11"
 L13 = r"H:/hzm_work/flbulk/lst13"
 L31 = r"H:/hzm_work/nij31/gaps9/lst31"     # [nij31 pass 9]
 # [nij31-scenes 2026-12-13] + the other classes 3_1 places that carry a family of their own (FIDELITY NB62-NB64)
@@ -481,6 +483,9 @@ def family(level, cls, root):
     out.append("\t\tself.fm_k = NIL")
     out.append("\t\tend")
     out.append("\t}")
+    if level != "3_1":
+        out.append("\tlocal.l0 = 0")       # [flrest102, flgroups flfsm.py] a block's locals start at 0 (the lister drops the 0 it pushes);
+        # [flwire .109 flwire-55] the 1_1 / 1_3 families of today's fl_fsm.scr carry it, the 3_1 ones (--into) do not
     out.append("\tlocal.ns = NIL")
     out.append("\tlocal.s = self.fm_s")
     out.append("\tlocal.ev = self.fm_e")
@@ -797,6 +802,7 @@ HOOKED = {("SoldierA_ScriptedSniperA", 1), ("SoldierA_ScriptedSniperB", 1),    #
           ("Worker_Soldier_Hammer", 1), ("Worker_Soldier_Hammer", 60), ("Worker_Soldier_ScrewDriver", 1),
           ("Worker_Soldier_ScrewDriver", 60), ("Worker_Soldier_WallPanel", 1), ("Worker_Soldier_WallPanel", 60),
           ("Worker_Supervisor", 1), ("LeaningTableNazi", 1),
+          ("Talk_Generic", 998), ("Talk_Generic", 1015),     # [flwire .109] the 1_3 talkers' idle machines
           ("EnemyCornerAmbush_Left", 1), ("EnemyCornerAmbush_Left", 1000), ("EnemyCornerAmbush_Right", 1),
           ("EnemyCornerAmbush_Right", 1000), ("EnemyLowObjAmbush", 1), ("EnemyLowObjAmbush", 1005),
           ("TransHangout_SoldierTalker1", 1), ("TransHangout_SoldierListener1", 1), ("SoldierA_Roamer", 909),
@@ -1030,7 +1036,13 @@ def main():
               "\t{", "\t\tend 8", "\t}", "\tif (self.weapongroup == \"bazooka\")", "\t{", "\t\tend 9", "\t}",
               "\tlocal.w = self.weapon",
               "\tif (local.w == \"mauser kar 98d sniper\" || local.w == \"springfield '03 sniper\" || local.w == \"KAR98 - Sniper\" || local.w == \"Springfield '03 Sniper\")",
-              "\t{", "\t\tend 6", "\t}", "end 0", ""]
+              "\t{", "\t\tend 6", "\t}",
+              # [flwire .109 flwire-56] L0104's other classes: 7 = G 43 (0x751c43a8) / M1 Garand (0x5623e8f2), 8 = the
+              # Shotgun (0x21136a7d); the plain Kar98 (record 0) stays 0 (FIDELITY AN21)
+              "\tif (local.w == \"G 43\" || local.w == \"g 43\" || local.w == \"M1 Garand\" || local.w == \"m1 garand\")",
+              "\t{", "\t\tend 7", "\t}",
+              "\tif (local.w == \"Shotgun\" || local.w == \"shotgun\" || self.weapongroup == \"shotgun\")",
+              "\t{", "\t\tend 8", "\t}", "end 0", ""]
     lines += HELP.strip("\n").split("\n") + [""]
     # [flgroups] fatal local.key local.s: 1 when the clip state local.s of family local.key plays ends into his death
     lines += ["// [flgroups] 1 when the clip of state local.s (family local.key) ends into a state that sets his health",
