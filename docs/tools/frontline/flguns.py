@@ -44,7 +44,10 @@ GUNBONES = ("weapon", "bolt", "mag", "clip", "hammer", "handgrip", "bipod", "wea
 # [standins 2026-11-24] a gun with no first-person mesh on the disc: the AI-held object mesh of a level (flcore.Level.mesh:
 # metres, +y = muzzle, z up, one rigid piece). bolt = the box [y0, y1, x0, x1, z0, z1] (mesh metres) whose whole triangles
 # go onto the base bolt bone (the Kar98 handle: it sticks out right of the receiver, x > 0.012)
-MSH = {"kar98": dict(level="1_1", msh="KAR98.msh", bolt=(-0.175, -0.125, 0.012, 0.05, -0.06, 0.06))}
+# [flgerguns 2026-12-20] hq = a flgunloft.RECIPES key: the AI mesh is rebuilt for the eye distance at conversion time
+# (rounded lofts, a swept trigger guard, added sights, a new 2048 atlas baked from the disc texture); the recipe gives
+# the bolt pieces their bones, so the bolt box is not used then
+MSH = {"kar98": dict(level="1_1", msh="KAR98.msh", bolt=(-0.175, -0.125, 0.012, 0.05, -0.06, 0.06), hq="kar98")}
 
 
 # ------------------------------------------------------------------ the disc cut (private fldisc.py / fl_gunpart.py)
@@ -101,7 +104,17 @@ class DiscGuns:
                           "bone": ["bolt" if b else "weapon" for b in bolt]})
         if not parts:
             raise KeyError("%s: %s has no textured draw on %s" % (key, m["msh"], m["level"]))
-        return {"parts": parts, "tex": texs}
+        d = {"parts": parts, "tex": texs}
+        if m.get("hq") and os.environ.get("FL_GUNHQ", "1") == "1":
+            import flgunloft
+            up = None
+            if getattr(self, "esrgan", None):
+                import flgunup
+                up = lambda img: flgunup.upscale_rgba(self.esrgan, img)
+            d = flgunloft.rebuild(d, flgunloft.RECIPES[m["hq"]], up)
+            self.hq_report = getattr(self, "hq_report", {})
+            self.hq_report[key] = d.pop("report")
+        return d
 
     def load(self, key):
         import flchar
@@ -503,6 +516,7 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     flgunvfs.setup(mohaa, home)
     disc = flcore.Disc(image)
     guns = DiscGuns(disc)
+    guns.esrgan = opts.get("esrgan") if opts.get("upscale", True) else None     # [flgerguns] the hq rebuild's source upscale
     specs = flgunsight.load_specs(opts.get("specs"))
     tmp = tempfile.mkdtemp(prefix="flguns_")
     files, rows, report = {}, [], {}
@@ -548,6 +562,8 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
                 rows.append(f.pop("_row").decode())
             files.update(f)
             report[k] = info
+            if k[3:] in getattr(guns, "hq_report", {}):
+                info["hq"] = guns.hq_report[k[3:]]
         if SHELL["key"] in report:      # [standins r7] the converted bazooka fires the disc's own rocket
             try:
                 sf = shell_files(disc, flgunvfs)

@@ -70,9 +70,10 @@ STUBS = [
     ("m2frag_grenade_sp_start_fl", "m2frag_grenade_sp_start", "Frag Grenade (Frontline)", 4013),
     ("steilhandgranate_start_fl", "steilhandgranate_start", "Stielhandgranate (Frontline)", 4014),
     # [standins 2026-11-24] Frontline batch 6: the Kar98 (the level's AI-held KAR98.msh fitted as a player gun, flguns MSH)
-    # [user 2026-11-29: "Stock"] off: no loadout row (flgunfit.KAR98_PLAYER False - the player's Kar98 stays stock); the stub
-    # files stay so the fit can be switched back on
-    ("kar98_fl", "kar98", "Kar98k (Frontline)", 4015, {"off": True}),
+    # [user 2026-11-29: "Stock"] was off (too blurry). [user 2026-12-20, flgerguns: "make the german weapons from frontline
+    # that you cant pickup ... variants too ... full ads and coverage like all of our weapons"] back ON: flguns rebuilds the
+    # AI mesh for the eye distance at conversion time (flgunloft), so it gets its loadout row again
+    ("kar98_fl", "kar98", "Kar98k (Frontline)", 4015),
     # [coordinator 2026-11-16, 4b + decision 3] EA's Sten is the Mk II(S): its OWN weapon on the Sten rig. Its name does not
     # split to "Sten Mark II", so the base-name lookups (cgame CoopStripSkinSuffix, fgame CoopWeaponBaseName) reach the Sten
     # through its alias row below; its recoil / ROF / pattern rows are its own (coop_mod tables, stem sten_mk2s).

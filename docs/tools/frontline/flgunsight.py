@@ -86,6 +86,7 @@ class Gun:
         if "bore" in spec:              # explicit bore height/lateral at the muzzle (fractions) when the tip is odd
             self.O = self.O + np.array([spec["bore"][0], 0, spec["bore"][1]]) * self.L
         self.punched = {}
+        self.given = disc.get("sights") or {}
         self.parts = disc["parts"]
         self.cut = {}
 
@@ -115,6 +116,12 @@ class Gun:
             return self.to_m(fs["p"])
         if typ == "level":
             return self.O.copy()      # placeholder: solve() places it from F
+        if typ == "given":            # [flgerguns] an aim point the mesh builder placed (flgunloft: the added blades)
+            if fs["at"] not in self.given:
+                if "else" in fs:
+                    return self.feature(fs["else"])
+                raise RuntimeError("%s: no given sight %s" % (self.key, fs["at"]))
+            return np.asarray(self.given[fs["at"]], float) @ self.M.T
         P = self.box_verts(fs["box"], fs.get("part"))
         if len(P) == 0:
             raise RuntimeError("%s: empty box %s" % (self.key, fs))
@@ -381,8 +388,10 @@ def solve(gun, spec):
     if spec["rear"].get("s_from_front"):
         R = R.copy()
         R[0] = F[0]
-    if spec["rear"]["type"] == "level":
-        R = F + np.array([0, -(spec["rear"]["a"] - gun.to_f(F)[0]) * gun.L, 0])
+    if spec["rear"]["type"] == "level" or (spec["rear"]["type"] == "given" and spec["rear"]["at"] not in gun.given
+                                            and spec["rear"].get("else", {}).get("type") == "level"):
+        spec_r = spec["rear"] if spec["rear"]["type"] == "level" else spec["rear"]["else"]
+        R = F + np.array([0, -(spec_r["a"] - gun.to_f(F)[0]) * gun.L, 0])
     if spec["rear"]["type"] == "ears":
         R = R.copy()
         R[2] = F[2] + spec["rear"].get("dh", 0.0) * gun.L

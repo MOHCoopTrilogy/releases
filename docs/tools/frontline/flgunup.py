@@ -108,6 +108,27 @@ def upscale_one(exe, a, protect, tmp):
     return np.dstack([out, al]), "ok"
 
 
+def upscale_rgba(exe, a):
+    """[flgerguns] one disc texture (h, w, 4 uint8) -> its 4x upscale (the colour pass of upscale_one; alpha bilinear),
+    or None (no GPU / rejected): the hq rebuild's source layer. CAP does not apply (a 128 px disc texture -> 512)."""
+    if not exe or not os.path.exists(exe):
+        return None
+    tmp = tempfile.mkdtemp(prefix="flgunhq_")
+    try:
+        if not fu.gpu_ok(exe, tmp, "1:1:1"):
+            return None
+        global CAP
+        cap, CAP = CAP, 1 << 14
+        try:
+            res, _why = upscale_one(exe, a, [], tmp)
+        finally:
+            CAP = cap
+        return res
+    finally:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def upscale_files(files, exe, progress=lambda **kv: None):
     """files = {pak path: bytes}: every textures/byo_guns/*/*.tga replaced in place by its upscale (or kept)."""
     names = sorted(n for n in files if n.startswith("textures/byo_guns/") and n.endswith(".tga"))
@@ -121,6 +142,9 @@ def upscale_files(files, exe, progress=lambda **kv: None):
             return {}
         for n in names:
             a = load_tga(files[n])
+            if max(a.shape[:2]) >= 1024:     # [flgerguns] an hq atlas, baked at its final resolution already
+                rep[n] = "hq atlas (kept)"
+                continue
             key = "/".join(n.split("/")[-2:]).lower()
             res, why = upscale_one(exe, a, PROTECT.get(key, PROTECT.get(os.path.basename(n).lower(), [])), tmp)
             if res is not None:

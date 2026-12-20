@@ -36,7 +36,8 @@ TRUE = 16.0 / 0.3048          # MOHAA units per metre (16 u / ft)
 # disc key -> base tik, stub name, display name, role overrides (disc bone prefix -> role)
 # [user 2026-11-29: "Stock"] False = the player never gets the Frontline Kar98 (fl_kar98): enemies keep KAR98.msh in third
 # person, a dead man drops the stock kar98. True = the fitted disc Kar98 (flguns batch 6, flpack pick kar98_fl)
-KAR98_PLAYER = False
+# [user 2026-12-20, flgerguns] True again: the AI mesh is rebuilt for the eye distance (flgunloft RECIPES["kar98"])
+KAR98_PLAYER = True
 
 GUNS = {
     "fl_th":    dict(base="thompsonsmg", stub="thompsonsmg_fl", name="Thompson (Frontline)"),
@@ -89,8 +90,12 @@ GUNS = {
     # [user 2026-11-29: "Stock"] the low-detail AI mesh is too blurry in first person: the player's Kar98 is the stock HD
     # kar98 (KAR98_PLAYER False: flguns leaves fl_kar98 out of the guns pak, flpack's Kar98 pick is the stock kar98.tik).
     # The fit below is kept for KAR98_PLAYER True
-    "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", empty_clip=True, k=1.35, shift=-6.1,
-                     bolt_knob={"rot": -30.0}),
+    # [flgerguns 2026-12-20, user: "we will need full ads and coverage like all of our weapons"] the hq rebuild (flgunloft)
+    # has no stripper clip either: the base gun's own clip surfaces ride in for the reload (deviation: MOHAA's Mauser clip)
+    "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", keep_base=["material7", "material8"],
+                     k=1.35, shift=-6.1, bolt_knob={"rot": -30.0, "clear": 0.15},
+                     # the added rear leaf sits 0.05 m behind the old level rear: the same grips need the gun 3.97 back
+                     hq_shift=-10.07),
 }
 # disc sound per base alias slot (FL: the GunBnk stream index of level 7_1, identified by level presence + envelope).
 # Slots not listed keep the base sound. Server-side slots (pickup / ammo pickup / no-ammo) are always base.
@@ -378,6 +383,8 @@ def role_of(bone, over):
             return v
     if b.startswith("magazine") or b.startswith("clip") or b.startswith("mag_release"):
         return "mag" if b.startswith(("magazine", "clip")) else "gun"
+    if b.startswith("boltbody"):        # [flgerguns] rides the base bolt bone, NOT moved by bolt_knob
+        return "boltbody"
     if b.startswith("bolt"):
         return "bolt"
     return "gun"
@@ -637,7 +644,7 @@ def build_surfaces(base, disc, T, t, M, over, prefix, shift=None):
     for p in disc["parts"]:
         V = (p["V"] @ M.T) @ T + t           # base frame, TIKI-scaled
         roles = np.array([role_of(b, over) for b in p["bone"]])
-        for role in ("gun", "bolt", "pump", "mag"):
+        for role in ("gun", "bolt", "boltbody", "pump", "mag"):
             sel = roles == role
             Vr = V
             if shift and role in shift:
@@ -647,7 +654,7 @@ def build_surfaces(base, disc, T, t, M, over, prefix, shift=None):
             tri = p["T"][sel[p["T"]].all(1)]
             if not len(tri):
                 continue
-            bi = base["roles"][role]
+            bi = base["roles"]["bolt" if role == "boltbody" else role]
             Mb = mats[bi]
             chunks, cur, cmap = [], [], {}
             for tr in tri:
@@ -667,6 +674,12 @@ def build_surfaces(base, disc, T, t, M, over, prefix, shift=None):
                 lt = np.array([[cmap[x] for x in tr] for tr in ct])
                 lt = lt[:, ::-1] if FLIP_WINDING else lt
                 N = vnormals(Vs, lt)
+                if p.get("N") is not None:       # [flgerguns] the part's own smooth normals (seams of a loft welded)
+                    Rn = T / np.linalg.norm(T[0])
+                    Nn = np.asarray(p["N"])[order] @ M.T @ Rn
+                    if shift and role in shift and isinstance(shift[role], dict):
+                        Nn = Nn @ shift[role]["R"] / np.linalg.norm(shift[role]["R"][0])
+                    N = Nn / np.maximum(1e-12, np.linalg.norm(Nn, axis=1, keepdims=True))
                 verts = []
                 for j in range(len(order)):
                     lp = Vs[j] / sc
@@ -711,9 +724,26 @@ def bolt_knob(base, disc, T, t, M, Ff, Rf, cfg, info):
     kd = _knob(np.vstack([v for v in dv if len(v)]), Ff, Rf)
     a = math.radians(o.get("rot", 0.0))
     Rx = np.array([[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]]) * o.get("scale", 1.0)
-    info["bolt_knob"] = dict(base=np.round(kb, 2).tolist(), disc=np.round(kd, 2).tolist(), move=np.round(kb - kd, 2).tolist(),
+    d = kb - kd
+    if o.get("clear"):
+        # [flgerguns] the disc stock is wider than the base gun's: the base knob spot lies INSIDE the wood. Push the handle
+        # out sideways (the knob side) until its knob clears the gun's own surface there by o["clear"] units
+        hv = np.vstack([v for v in dv if len(v)])
+        kn = hv[np.linalg.norm(hv - kd, axis=1) < o.get("knob_r", 1.2)]
+        kn = (kn - kd) @ Rx + kd + d
+        gv = np.vstack([((p["V"] @ M.T) @ T + t)[np.array([role_of(b, cfg.get("roles")) == "gun" for b in p["bone"]])]
+                        for p in disc["parts"]])
+        side = 1.0 if kb[1] >= Rf[1] else -1.0
+        w = gv[(np.abs(gv[:, 0] - kb[0]) < 2.0) & (np.abs(gv[:, 2] - kb[2]) < 1.5)]
+        if len(w):
+            edge = (w[:, 1] * side).max()
+            push = edge + o["clear"] - (kn[:, 1] * side).min()
+            if push > 0:
+                d = d + np.array([0.0, side * push, 0.0])
+                info.setdefault("bolt_knob_push", round(float(push), 2))
+    info["bolt_knob"] = dict(base=np.round(kb, 2).tolist(), disc=np.round(kd, 2).tolist(), move=np.round(d, 2).tolist(),
                              rot=o.get("rot", 0.0), scale=o.get("scale", 1.0))
-    return {"p": kd, "R": Rx, "d": kb - kd}
+    return {"p": kd, "R": Rx, "d": d}
 
 
 def drop_parts(disc, fr, rules):
@@ -783,7 +813,7 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
         T, t, M, Ff, Rf, info = fit_center(fr, base, disc)
     else:
         T, t, M, Ff, Rf, info = fit(fr, base, disc, cfg.get("maxtilt"), cfg.get("k"), cfg.get("fit"), cfg.get("slide", 8.0),
-                                    cfg.get("shift"))
+                                    cfg.get("hq_shift", cfg.get("shift")) if disc.get("sights") else cfg.get("shift"))
     if dropped:
         info["dropped"] = dropped
     if fr.get("cut"):              # a peep aperture cut into the mesh (discguns_sights.json punch "mesh"): after the fit
