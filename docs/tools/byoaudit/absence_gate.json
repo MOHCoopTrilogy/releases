@@ -1,11 +1,11 @@
 {
  "_doc": "written by docs/tools/byoaudit/absence_gate.py run (merged per map since 2026-12-17: a run replaces only the maps it judged); read by 'check' (publish_release.ps1). Counts only.",
- "converter_digest": "3adba0d6ad4cfb2ba6269795de159f6bb48442fa64c70cc08cea934f050bd00b",
- "converter_version": "1.10.107.5",
- "paks": "H:/hzm_work/rel1107/verify/paks",
- "paks_id": "c4aae4a3473abbce",
- "date": "2026-12-19T06:13:33",
- "report": "H:/hzm_work/rel1107/absence_restamp\\ABSENCE_REPORT.md",
+ "converter_digest": "7bd3e63ede5c3d07dc42eee4d483a26de884def79f4a6454af4c0f2ec9f116ff",
+ "converter_version": "1.10.109.1",
+ "paks": "H:/hzm_work/rel1109/verify/paks",
+ "paks_id": "a2a36d747a7a2011",
+ "date": "2026-12-20T12:58:34",
+ "report": "H:/hzm_work/rel1109/absence31\\1.10.109.1\\ABSENCE_REPORT.md",
  "maps": {
   "coop_fl_1_1": {
    "draw": 0,
@@ -14,12 +14,12 @@
    "step": 0,
    "spawn": 0,
    "pass": true,
-   "converter_digest": "3adba0d6ad4cfb2ba6269795de159f6bb48442fa64c70cc08cea934f050bd00b",
-   "converter_version": "1.10.107.5",
-   "paks": "H:/hzm_work/rel1107/verify/paks",
-   "paks_id": "c4aae4a3473abbce",
-   "date": "2026-12-19T06:13:33",
-   "report": "H:/hzm_work/rel1107/absence_restamp\\ABSENCE_REPORT.md"
+   "converter_digest": "7bd3e63ede5c3d07dc42eee4d483a26de884def79f4a6454af4c0f2ec9f116ff",
+   "converter_version": "1.10.109.1",
+   "paks": "H:/hzm_work/rel1109/verify/paks",
+   "paks_id": "a2a36d747a7a2011",
+   "date": "2026-12-20T11:30:05",
+   "report": "H:/hzm_work/rel1109/absence\\1.10.109.1\\ABSENCE_REPORT.md"
   },
   "coop_fl_1_3": {
    "draw": 0,
@@ -28,12 +28,12 @@
    "step": 0,
    "spawn": 0,
    "pass": true,
-   "converter_digest": "3adba0d6ad4cfb2ba6269795de159f6bb48442fa64c70cc08cea934f050bd00b",
-   "converter_version": "1.10.107.5",
-   "paks": "H:/hzm_work/rel1107/verify/paks",
-   "paks_id": "c4aae4a3473abbce",
-   "date": "2026-12-19T06:13:33",
-   "report": "H:/hzm_work/rel1107/absence_restamp\\ABSENCE_REPORT.md"
+   "converter_digest": "7bd3e63ede5c3d07dc42eee4d483a26de884def79f4a6454af4c0f2ec9f116ff",
+   "converter_version": "1.10.109.1",
+   "paks": "H:/hzm_work/rel1109/verify/paks",
+   "paks_id": "a2a36d747a7a2011",
+   "date": "2026-12-20T11:30:05",
+   "report": "H:/hzm_work/rel1109/absence\\1.10.109.1\\ABSENCE_REPORT.md"
   },
   "coop_ea_1_11": {
    "draw": 0,
@@ -42,12 +42,26 @@
    "step": 0,
    "spawn": 0,
    "pass": true,
-   "converter_digest": "3adba0d6ad4cfb2ba6269795de159f6bb48442fa64c70cc08cea934f050bd00b",
-   "converter_version": "1.10.107.5",
-   "paks": "H:/hzm_work/rel1107/verify/paks",
-   "paks_id": "c4aae4a3473abbce",
-   "date": "2026-12-19T06:13:33",
-   "report": "H:/hzm_work/rel1107/absence_restamp\\ABSENCE_REPORT.md"
+   "converter_digest": "7bd3e63ede5c3d07dc42eee4d483a26de884def79f4a6454af4c0f2ec9f116ff",
+   "converter_version": "1.10.109.1",
+   "paks": "H:/hzm_work/rel1109/verify/paks",
+   "paks_id": "a2a36d747a7a2011",
+   "date": "2026-12-20T11:30:05",
+   "report": "H:/hzm_work/rel1109/absence\\1.10.109.1\\ABSENCE_REPORT.md"
+  },
+  "coop_fl_3_1": {
+   "draw": 1,
+   "shot": 0,
+   "dshot": 0,
+   "step": 0,
+   "spawn": 0,
+   "pass": false,
+   "converter_digest": "7bd3e63ede5c3d07dc42eee4d483a26de884def79f4a6454af4c0f2ec9f116ff",
+   "converter_version": "1.10.109.1",
+   "paks": "H:/hzm_work/rel1109/verify/paks",
+   "paks_id": "a2a36d747a7a2011",
+   "date": "2026-12-20T12:58:34",
+   "report": "H:/hzm_work/rel1109/absence31\\1.10.109.1\\ABSENCE_REPORT.md"
   }
  },
  "pass": true
