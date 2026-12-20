@@ -1066,8 +1066,12 @@ def rebuild(disc, recipe, upscale=None, progress=lambda **kv: None):
         else:
             patches += loft(nm, V, Tc, rc, bone)
     if recipe.get("sights"):
-        for k, (Va, Ta, rca) in enumerate(sights(recipe["sights"], patches)):
+        for k, item in enumerate(sights(recipe["sights"], patches)):
             nm = "sight%d" % k
+            if isinstance(item, Patch):          # a part built directly (the hood hoop): only its colour source
+                Va = item.X
+            else:
+                Va, Ta, rca = item
             # the blades are blued steel: their colour comes from the barrel's disc piece (the nearest piece to the rear
             # leaf is the wood, which painted it brown), and no section smoothing (it rounds a blade into a peak)
             bx = recipe["sights"]["barrel"]
@@ -1075,6 +1079,10 @@ def rebuild(disc, recipe, upscale=None, progress=lambda **kv: None):
                     _inbox(src[s_]["V"][np.unique(src[s_]["T"])].mean(0), bx)] or list(src)
             near = min(pool, key=lambda s_: np.linalg.norm(src[s_]["V"][np.unique(src[s_]["T"])] - Va.mean(0), axis=1).min())
             src[nm] = src[near]
+            if isinstance(item, Patch):
+                item.name, item.src = nm, nm
+                patches.append(item)
+                continue
             rc = dict(recipe.get("default", {}), sig=0.0, **rca)
             rc["n"] = max(rc.get("n", 12), 40)       # radial sampling of a thin tall blade: 12 rays cut it to a peak
             rc["src"] = nm
@@ -1186,10 +1194,23 @@ def sights(sp, patches):
                         f["post_h"] + 0.0006) + ({"round": 0.0003, "n": 12, "axis": "pca"},))
     hw, hh, ht = f["hood_w"], f["hood_h"], f["hood_t"]
     hb = r + f["base_h"]
-    for sx in (-1, 1):
-        out.append(_boxmesh(pc + ex * sx * (hw - ht) / 2 + ez * (hb + hh / 2), ex, u, ez, ht, f["hood_l"], hh) +
-                   ({"round": 0.0005, "n": 12},))
-    out.append(_boxmesh(pc + ez * (hb + hh - ht / 2), ex, u, ez, hw, f["hood_l"], ht) + ({"round": 0.0005, "n": 12},))
+    # the hood: ONE sheet-steel hoop (a strap swept over the post: straight legs, a half-round top of even wall
+    # thickness), not three boxes - lofted boxes met in a collapsed vertex at the roof (coordinator QA 2026-12-20)
+    rm = hw / 2 - ht / 2                                   # the strap's mid-line radius
+    zc = hb + hh - hw / 2                                  # the arch centre height above the bore
+    # the legs stand on the barrel (sunk 0.5 mm into it), not in the air either side of the narrower base
+    legs = np.linspace(min(hb, math.sqrt(max(r * r - rm * rm, 0.0))) - 0.0005, zc, 5)
+    ph = np.linspace(0.0, math.pi, f.get("hood_seg", 12) + 1)
+    spine = ([pc + ex * rm + ez * z for z in legs] +
+             [pc + ex * (rm * math.cos(a)) + ez * (zc + rm * math.sin(a)) for a in ph[1:-1]] +
+             [pc - ex * rm + ez * z for z in legs[::-1]])
+    q = Patch("hood", "steel", "weapon", None)
+    q.kind = "tube"
+    q.X = np.array(spine)
+    q.rn = np.full(len(spine), f["hood_l"] / 2)            # along the bore
+    q.rp = np.full(len(spine), ht / 2)                     # the wall
+    q.nrm, q.sq = u.copy(), 4.0
+    out.append(q)
     q = sp["rear"]
     pr = m + u * ((q["y"] - m[1]) / u[1])
     d = float((muz - pr) @ u)
@@ -1214,8 +1235,13 @@ def sights(sp, patches):
     # the notch bottom notch_d below them
     side = (q["w"] - q["gap"]) / 2
     for sx in (-1, 1):
-        out.append(_boxmesh(pr + ex * sx * (q["gap"] + side) / 2 + ez * ((floor + notch_h) / 2 - 0.0003), ex, u, ez, side,
-                            q["len"], notch_h - floor + 0.0006) + ({"round": 0.0004, "n": 12},))
+        Ve, Te = _boxmesh(pr + ex * sx * (q["gap"] + side) / 2 + ez * ((floor + notch_h) / 2 - 0.0003), ex, u, ez, side,
+                          q["len"], notch_h - floor + 0.0006)
+        # sloped shoulders like the Kar98k leaf (and the stock gun's): the outer top edge drops, so the ears block
+        # less of the picture than two square slabs
+        Ve = Ve.copy()
+        Ve[[5, 6] if sx > 0 else [4, 7]] -= ez * min(side * q.get("shoulder", 0.0), 0.6 * (notch_h - floor))
+        out.append((Ve, Te, {"round": 0.0004, "n": 12}))
     nb = notch_h - q["notch_d"]
     out.append(_boxmesh(pr + ez * ((floor + nb) / 2 - 0.0003), ex, u, ez, q["w"], q["len"],
                         nb - floor + 0.0006) + ({"round": 0.0004, "n": 12},))
@@ -1265,8 +1291,8 @@ RECIPES = {
         # [deviation: the AI mesh has no sights] hooded front post on a ramp, rear leaf with a notch on the receiver top
         "sights": {"barrel": [-0.02, 0.02, 0.3, 0.6, 0.03, 0.07], "rear_on": [-0.02, 0.02, -0.15, 0.16, 0.015, 0.06],
                    "front": {"back": 0.016, "base_w": 0.009, "base_l": 0.022, "base_h": 0.0035, "post_w": 0.0022,
-                             "post_l": 0.0035, "post_h": 0.0075, "hood_w": 0.017, "hood_h": 0.0135, "hood_t": 0.0014,
+                             "post_l": 0.0035, "post_h": 0.0075, "hood_w": 0.017, "hood_h": 0.0135, "hood_t": 0.0012,
                              "hood_l": 0.017},
-                   "rear": {"y": -0.07, "w": 0.016, "gap": 0.0026, "notch_d": 0.0028, "len": 0.005}},
+                   "rear": {"y": -0.07, "w": 0.016, "gap": 0.0026, "notch_d": 0.0028, "shoulder": 0.35, "len": 0.005}},
     },
 }
