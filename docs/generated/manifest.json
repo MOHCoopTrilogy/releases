@@ -3,21 +3,21 @@
   "counts": {
     "buglog_entries": 0,
     "engine_cvar_dynamic_names": 60,
-    "engine_cvar_registrations": 4004,
-    "workspace_files": 44284
+    "engine_cvar_registrations": 4015,
+    "workspace_files": 44144
   },
   "files": {
     "CHRONOLOGY.md": "f4b3e185faed8474f7e1d9bd6e0a8e9a8892c276833ab4cdd8c0876a8172bcb7",
-    "CVARS_COOP.md": "bcc772fdb20bfea743509352c1a80410c5cbef5576e8155b1f008e5cf1315e62",
-    "CVARS_ENGINE.md": "f250b250d557432c1cf015e0442807304aea23d201a60b4f6307a683cd902e83",
-    "FILEMAP.md": "2ebd0a37309a0122f785a48267913ec8877561a6a05e087228dfef27e420d630",
+    "CVARS_COOP.md": "42608e2e04a0a7a6f0db6b97f1395fa809b77678147bd485aaa967449d5e6299",
+    "CVARS_ENGINE.md": "e50dacfeba37ed0b3862e5b3b40d803478f6550bdb49d46980040ef05d960d88",
+    "FILEMAP.md": "5f822522534bb913a4285a18cd423da3d44ad7ba758391950c926b5a62b408f3",
     "FIX_INDEX.md": "86b3d2d3b84223d3a747b052840d5825617b771ebca89898784109f2502e896c",
     "FIX_LEDGER.md": "b0ea69581696468b51aba78c9ca99c0f421b2fd327552d76781a5ddacde02f90",
-    "README.md": "f22415f1710783e8251d4ecc167affbf8978c642efaca7da10bd38b3e90b039a",
-    "SUBSYSTEMS.md": "dc5a97b8980adaae4586e8982ef6fb64dbc292ca881c05b935cded48708ba57e",
-    "filemap.tsv": "71ab2447178b840ef38acd80cc1db922b5a397969ddfbe8ec9501cba5118ed15",
-    "server_settings.json": "886cbc600faeae2c0f5a1292a7895b68972d26bd8e0360b8e9374fbc76e33888"
+    "README.md": "58b7fa8904bfa8dbf4946a82ed8e5c0266473628f57d97e007120d9442ea754b",
+    "SUBSYSTEMS.md": "9260d2fbd50981db30d7c17c9a931ad4ab95459d94534968c5f63784a0fa36ce",
+    "filemap.tsv": "98ac7c1d86fb7c6e323b8856c4a1eb911e0f81c71525775d12a5d6f308160f66",
+    "server_settings.json": "6896e3e100d5fc897ac3bde243c8785b8d186921b66f9e65b10837364097214f"
   },
-  "inputs_fingerprint": "08d95e2f27575236be358e02183377f5e0550d75a37d89f962906b2ec0e81ed2",
+  "inputs_fingerprint": "4f190578dde395a9e45939e3aa6468beb02b6c9d484c49e5e1697fe0ebff529c",
   "tool_version": "1.0.0"
 }

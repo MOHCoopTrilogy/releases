@@ -10,10 +10,10 @@ This file replaces `.wolf/anatomy.md`. The difference that matters: anatomy.md w
 
 | metric | value |
 |---|---:|
-| files in the workspace | 44,284 |
-| bytes | 7.2 GB |
-| files in project scope (indexed per-file) | 44,272 |
-| source files (per-file rows with line counts) | 22,812 |
+| files in the workspace | 44,144 |
+| bytes | 6.6 GB |
+| files in project scope (indexed per-file) | 44,132 |
+| source files (per-file rows with line counts) | 22,841 |
 
 Skipped directories (never descended, anywhere): `.claude`, `.cmake`, `.git`, `.idea`, `.vs`, `.wolf`, `CMakeFiles`, `__pycache__`, `build_out`, `dist`, `node_modules`, `obj`.
 
@@ -24,10 +24,10 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 
 | area | files | size | indexed per-file | what it is |
 |---|---:|---:|---|---|
-| `docs` | 21,756 | 6036.6 MB | **yes** | this documentation set (authored + generated) |
-| `hzm-mohaa-coop-mod` | 19,569 | 1093.2 MB | **yes** | **the mod** - scripts, cfg, ui, tiks, assets |
-| `openmohaa-hzm` | 2,748 | 93.3 MB | **yes** | **the engine** - HZM fork of OpenMOHAA (C/C++) |
-| `manifests` | 185 | 3.6 MB | **yes** | release manifests consumed by the auto-updater |
+| `docs` | 21,761 | 6037.8 MB | **yes** | this documentation set (authored + generated) |
+| `hzm-mohaa-coop-mod` | 19,422 | 461.8 MB | **yes** | **the mod** - scripts, cfg, ui, tiks, assets |
+| `openmohaa-hzm` | 2,748 | 93.4 MB | **yes** | **the engine** - HZM fork of OpenMOHAA (C/C++) |
+| `manifests` | 187 | 3.7 MB | **yes** | release manifests consumed by the auto-updater |
 | `installer` | 12 | 3.4 MB | no - reference | Inno Setup output + payload staging |
 | `<root>` | 9 | 0.2 MB | **yes** | release pipeline: `build.ps1`, `publish_release.ps1`, pk3 build artifacts |
 | `tools` | 3 | 0.0 MB | **yes** | misc build/debug tooling |
@@ -37,17 +37,17 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | ext | files |
 |---|---:|
 | `.cfg` | 13,638 |
-| `.jpg` | 13,166 |
-| `.tik` | 3,306 |
-| `.py` | 1,806 |
+| `.jpg` | 13,350 |
+| `.tik` | 3,324 |
+| `.py` | 1,808 |
 | `.pre_upscale_nobuild` | 1,252 |
-| `.tga` | 1,155 |
-| `.scr` | 1,143 |
-| `.json` | 1,103 |
+| `.scr` | 1,152 |
+| `.json` | 1,105 |
 | `.txt` | 1,047 |
 | `.h` | 990 |
-| `.skc` | 907 |
+| `.skc` | 921 |
 | `.c` | 776 |
+| `.tga` | 772 |
 | `.png` | 742 |
 | `.md` | 535 |
 | `.cpp` | 499 |
@@ -56,7 +56,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `.urc` | 244 |
 | `.out` | 207 |
 | `.shader` | 183 |
-| `.skd` | 165 |
+| `.skd` | 179 |
 | `.sh` | 105 |
 | `.glsl` | 68 |
 | `.tsv` | 61 |
@@ -81,7 +81,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | directory | files | size | top extensions |
 |---|---:|---:|---|
 | `.` | 9 | 0.20 MB | (none)×3, .md×3, .ps1×3 |
-| `docs` | 32 | 1.59 MB | .md×31, .png×1 |
+| `docs` | 32 | 1.60 MB | .md×31, .png×1 |
 | `docs/archive` | 43 | 0.34 MB | .md×43 |
 | `docs/archive/legacy-root-2026-06` | 63 | 0.83 MB | .md×63 |
 | `docs/demo-editor` | 1 | 0.03 MB | .md×1 |
@@ -735,7 +735,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/proposals/newguns_2026-11-09/media/ng8` | 2 | 1.09 MB | .jpg×2 |
 | `docs/proposals/newguns_2026-11-09/tools` | 56 | 0.21 MB | .py×54, .json×1, .tsv×1 |
 | `docs/proposals/nij31_2026-12-05` | 1 | 0.08 MB | .md×1 |
-| `docs/proposals/nij31_2026-12-05/tools` | 1 | 0.05 MB | .py×1 |
+| `docs/proposals/nij31_2026-12-05/tools` | 2 | 0.06 MB | .py×2 |
 | `docs/proposals/objective_audit` | 2 | 0.02 MB | .md×2 |
 | `docs/proposals/objectives2_2026-10-20/media` | 36 | 48.09 MB | .gif×14, .txt×8, .jpg×8, .png×6 |
 | `docs/proposals/objectives2_2026-10-20/tools` | 18 | 0.38 MB | .py×13, .scr×2, .pk3×1, .log×1 |
@@ -922,7 +922,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/public` | 7 | 0.08 MB | .md×7 |
 | `docs/public/fixes` | 11 | 1.20 MB | .md×11 |
 | `docs/reference` | 4 | 0.07 MB | .md×3, .txt×1 |
-| `docs/screenshots` | 103 | 118.93 MB | .jpg×70, .gif×33 |
+| `docs/screenshots` | 107 | 120.07 MB | .jpg×74, .gif×33 |
 | `docs/tools` | 319 | 7.23 MB | .py×250, .tsv×25, .json×23, .txt×11 |
 | `docs/tools/assets` | 4 | 0.10 MB | .urc×1, .json×1, .txt×1, .png×1 |
 | `docs/tools/assets/fixes` | 1 | 0.14 MB | .json×1 |
@@ -1130,9 +1130,9 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/_research/nohat` | 16 | 9.60 MB | .py×13, .txt×2, .json×1 |
 | `hzm-mohaa-coop-mod/_research/release_drafts` | 15 | 0.06 MB | .md×15 |
 | `hzm-mohaa-coop-mod/alienx` | 3 | 0.08 MB | .scr×3 |
-| `hzm-mohaa-coop-mod/anim` | 48 | 1.60 MB | .scr×48 |
+| `hzm-mohaa-coop-mod/anim` | 48 | 1.62 MB | .scr×48 |
 | `hzm-mohaa-coop-mod/cmpatch` | 6 | 0.01 MB | .txt×6 |
-| `hzm-mohaa-coop-mod/coop_mod` | 297 | 9.49 MB | .scr×289, .st×3, .txt×3, .cfg×2 |
+| `hzm-mohaa-coop-mod/coop_mod` | 300 | 9.56 MB | .scr×292, .st×3, .txt×3, .cfg×2 |
 | `hzm-mohaa-coop-mod/coop_mod/alias` | 2 | 0.03 MB | .cfg×1, .scr×1 |
 | `hzm-mohaa-coop-mod/coop_mod/bp` | 5 | 0.03 MB | .dat×5 |
 | `hzm-mohaa-coop-mod/coop_mod/cache` | 1 | 0.00 MB | .scr×1 |
@@ -1146,20 +1146,21 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/docs/proposals/norway_audit` | 1 | 0.02 MB | .py×1 |
 | `hzm-mohaa-coop-mod/docs/proposals/objective_audit` | 2 | 0.04 MB | .md×2 |
 | `hzm-mohaa-coop-mod/docs/proposals/t1l1_dropzone_2026-12-14` | 1 | 0.00 MB | .txt×1 |
-| `hzm-mohaa-coop-mod/docs/proposals/t1l1_housecrash_2026-12-14` | 2 | 0.01 MB | .txt×2 |
+| `hzm-mohaa-coop-mod/docs/proposals/t1l1_housecrash_2026-12-14` | 2 | 0.02 MB | .txt×2 |
 | `hzm-mohaa-coop-mod/docs/tools` | 8 | 0.07 MB | .py×6, .tsv×1, .json×1 |
 | `hzm-mohaa-coop-mod/docs/tools/hd_paras` | 12 | 0.05 MB | .py×10, .txt×1, .scr×1 |
-| `hzm-mohaa-coop-mod/docs/tools/t1l1_housecrash` | 36 | 0.23 MB | .py×35, .pkl×1 |
+| `hzm-mohaa-coop-mod/docs/tools/t1l1_housecrash` | 36 | 0.24 MB | .py×35, .pkl×1 |
 | `hzm-mohaa-coop-mod/docs/tools/t1l1_legbag` | 7 | 0.07 MB | .py×7 |
+| `hzm-mohaa-coop-mod/docs/tools/t1l2_far` | 1 | 0.01 MB | .py×1 |
 | `hzm-mohaa-coop-mod/env/ep2sky` | 6 | 3.31 MB | .tga×6 |
 | `hzm-mohaa-coop-mod/fonts` | 13 | 0.18 MB | .ritualfont×13 |
-| `hzm-mohaa-coop-mod/gags` | 55 | 1.03 MB | .scr×55 |
+| `hzm-mohaa-coop-mod/gags` | 58 | 1.05 MB | .scr×58 |
 | `hzm-mohaa-coop-mod/gfx/hzm` | 1 | 0.00 MB | .txt×1 |
-| `hzm-mohaa-coop-mod/global` | 73 | 1.09 MB | .scr×71, .txt×2 |
+| `hzm-mohaa-coop-mod/global` | 73 | 1.10 MB | .scr×71, .txt×2 |
 | `hzm-mohaa-coop-mod/htr` | 12 | 0.10 MB | .scr×12 |
 | `hzm-mohaa-coop-mod/hzm_preload` | 1 | 0.00 MB | .txt×1 |
 | `hzm-mohaa-coop-mod/maintt` | 1 | 0.00 MB | .cfg×1 |
-| `hzm-mohaa-coop-mod/maps` | 144 | 100.61 MB | .scr×133, .bsp×9, .pth×2 |
+| `hzm-mohaa-coop-mod/maps` | 145 | 100.64 MB | .scr×134, .bsp×9, .pth×2 |
 | `hzm-mohaa-coop-mod/maps/briefing` | 15 | 0.10 MB | .scr×15 |
 | `hzm-mohaa-coop-mod/maps/cov` | 220 | 0.98 MB | .scr×220 |
 | `hzm-mohaa-coop-mod/maps/dm` | 9 | 0.01 MB | .scr×9 |
@@ -1174,7 +1175,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/maps/e3l2` | 18 | 0.17 MB | .scr×18 |
 | `hzm-mohaa-coop-mod/maps/e3l3` | 7 | 0.09 MB | .scr×7 |
 | `hzm-mohaa-coop-mod/maps/e3l4` | 12 | 0.20 MB | .scr×12 |
-| `hzm-mohaa-coop-mod/maps/m3l1a` | 2 | 1.14 MB | .scr×2 |
+| `hzm-mohaa-coop-mod/maps/m3l1a` | 3 | 1.13 MB | .scr×3 |
 | `hzm-mohaa-coop-mod/maps/m3l3` | 2 | 0.04 MB | .scr×2 |
 | `hzm-mohaa-coop-mod/maps/m4l0` | 6 | 0.10 MB | .scr×6 |
 | `hzm-mohaa-coop-mod/models` | 26 | 0.02 MB | .tik×24, (none)×2 |
@@ -1188,7 +1189,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/models/custom` | 22 | 0.01 MB | .tik×22 |
 | `hzm-mohaa-coop-mod/models/emitters` | 16 | 0.03 MB | .tik×16 |
 | `hzm-mohaa-coop-mod/models/furniture` | 1 | 0.00 MB | .tik×1 |
-| `hzm-mohaa-coop-mod/models/fx` | 74 | 0.21 MB | .tik×73, .txt×1 |
+| `hzm-mohaa-coop-mod/models/fx` | 78 | 0.21 MB | .tik×77, .txt×1 |
 | `hzm-mohaa-coop-mod/models/fx/crates` | 1 | 0.00 MB | .tik×1 |
 | `hzm-mohaa-coop-mod/models/fx/dummy` | 1 | 0.00 MB | .skc×1 |
 | `hzm-mohaa-coop-mod/models/fx/wake` | 1 | 0.00 MB | .skc×1 |
@@ -1238,9 +1239,9 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/models/projectiles` | 3 | 0.00 MB | .tik×2, .txt×1 |
 | `hzm-mohaa-coop-mod/models/projectiles/byo` | 2 | 0.00 MB | .tik×2 |
 | `hzm-mohaa-coop-mod/models/projectiles/byo/setup` | 1 | 0.00 MB | .txt×1 |
-| `hzm-mohaa-coop-mod/models/static` | 116 | 0.06 MB | .tik×116 |
+| `hzm-mohaa-coop-mod/models/static` | 130 | 0.06 MB | .tik×130 |
 | `hzm-mohaa-coop-mod/models/static/coop_gl` | 6 | 1.38 MB | .skc×3, .skd×3 |
-| `hzm-mohaa-coop-mod/models/static/coop_hc` | 92 | 5.04 MB | .skc×46, .skd×46 |
+| `hzm-mohaa-coop-mod/models/static/coop_hc` | 120 | 5.05 MB | .skc×60, .skd×60 |
 | `hzm-mohaa-coop-mod/models/static/coop_hs` | 30 | 1.81 MB | .skc×15, .skd×15 |
 | `hzm-mohaa-coop-mod/models/static/coop_para_canopy` | 2 | 0.04 MB | .skc×1, .skd×1 |
 | `hzm-mohaa-coop-mod/models/static/hitpmodels` | 35 | 0.01 MB | .tik×35 |
@@ -1264,7 +1265,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/models/weapons/mg42portable` | 3 | 0.22 MB | .skd×2, .skc×1 |
 | `hzm-mohaa-coop-mod/music` | 1 | 0.00 MB | .mus×1 |
 | `hzm-mohaa-coop-mod/navlinks` | 29 | 0.04 MB | .txt×29 |
-| `hzm-mohaa-coop-mod/scripts` | 158 | 1.57 MB | .shader×152, .txt×5, (none)×1 |
+| `hzm-mohaa-coop-mod/scripts` | 158 | 1.58 MB | .shader×152, .txt×5, (none)×1 |
 | `hzm-mohaa-coop-mod/sound/coop/housefire` | 10 | 1.39 MB | .wav×10 |
 | `hzm-mohaa-coop-mod/sound/coop/t1l1crash` | 18 | 1.58 MB | .wav×18 |
 | `hzm-mohaa-coop-mod/sound/coop/town` | 2 | 2.12 MB | .wav×2 |
@@ -1292,7 +1293,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/textures/coop_fx` | 8 | 0.69 MB | .tga×7, .pre_upscale_nobuild×1 |
 | `hzm-mohaa-coop-mod/textures/coop_fx/chutes` | 2 | 0.52 MB | .tga×2 |
 | `hzm-mohaa-coop-mod/textures/coop_fx/horsa` | 6 | 1.53 MB | .jpg×5, .tga×1 |
-| `hzm-mohaa-coop-mod/textures/coop_fx/housecrash` | 46 | 1.34 MB | .jpg×42, .tga×4 |
+| `hzm-mohaa-coop-mod/textures/coop_fx/housecrash` | 226 | 2.65 MB | .jpg×222, .tga×4 |
 | `hzm-mohaa-coop-mod/textures/coop_fx/waco` | 4 | 0.36 MB | .jpg×3, .tga×1 |
 | `hzm-mohaa-coop-mod/textures/coop_g98` | 118 | 18.31 MB | .pre_upscale_nobuild×118 |
 | `hzm-mohaa-coop-mod/textures/coop_g98scope` | 118 | 18.31 MB | .pre_upscale_nobuild×118 |
@@ -1363,20 +1364,18 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/textures/coop_v3/lv_tttommy` | 1 | 0.06 MB | .pre_upscale_nobuild×1 |
 | `hzm-mohaa-coop-mod/textures/coop_v3/lv_ttwebley` | 1 | 0.05 MB | .pre_upscale_nobuild×1 |
 | `hzm-mohaa-coop-mod/textures/coop_v3/lv_wdelisle` | 1 | 0.04 MB | .pre_upscale_nobuild×1 |
-| `hzm-mohaa-coop-mod/textures/hud` | 40 | 3.85 MB | .tga×40 |
-| `hzm-mohaa-coop-mod/textures/hud/coop_sr` | 15 | 4.67 MB | .tga×15 |
+| `hzm-mohaa-coop-mod/textures/hud` | 28 | 2.28 MB | .tga×28 |
 | `hzm-mohaa-coop-mod/textures/hud/emotes` | 24 | 0.32 MB | .tga×24 |
 | `hzm-mohaa-coop-mod/textures/hzm/decal` | 17 | 2.85 MB | .tga×17 |
 | `hzm-mohaa-coop-mod/textures/models/human/britmap` | 1 | 0.09 MB | .db×1 |
 | `hzm-mohaa-coop-mod/textures/models/human/faces` | 1 | 0.08 MB | .db×1 |
-| `hzm-mohaa-coop-mod/textures/mohmenu` | 37 | 604.13 MB | .tga×35, .tganobuild×1, .jpg×1 |
+| `hzm-mohaa-coop-mod/textures/mohmenu` | 2 | 16.92 MB | .tganobuild×1, .jpg×1 |
 | `hzm-mohaa-coop-mod/textures/mohmenu/coop` | 3 | 2.22 MB | .tga×3 |
-| `hzm-mohaa-coop-mod/textures/mohmenu/coop_sr_reward` | 321 | 39.43 MB | .tga×321 |
 | `hzm-mohaa-coop-mod/textures/mohmenu/dmloading` | 43 | 11.82 MB | .jpg×43 |
 | `hzm-mohaa-coop-mod/textures/mohmenu/dmloading/briefing` | 6 | 2.13 MB | .jpg×6 |
 | `hzm-mohaa-coop-mod/ubermode` | 6 | 0.15 MB | .scr×6 |
-| `hzm-mohaa-coop-mod/ubersound` | 32 | 7.30 MB | .scr×32 |
-| `hzm-mohaa-coop-mod/ui` | 303 | 3.90 MB | .urc×226, .cfg×61, .inc×8, .txt×5 |
+| `hzm-mohaa-coop-mod/ubersound` | 33 | 7.30 MB | .scr×33 |
+| `hzm-mohaa-coop-mod/ui` | 303 | 3.92 MB | .urc×226, .cfg×61, .inc×8, .txt×5 |
 | `hzm-mohaa-coop-mod/ui/coop_fov` | 33 | 0.01 MB | .cfg×31, .bat×2 |
 | `hzm-mohaa-coop-mod/ui/coop_menumusic` | 25 | 0.01 MB | .cfg×25 |
 | `hzm-mohaa-coop-mod/ui/coop_mp_record` | 79 | 0.01 MB | .cfg×79 |
@@ -1391,7 +1390,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `hzm-mohaa-coop-mod/ui/loadout/skin` | 136 | 0.17 MB | .cfg×136 |
 | `hzm-mohaa-coop-mod/ui/proto` | 11 | 0.14 MB | .urc×6, .cfg×3, .inc×2 |
 | `hzm-mohaa-coop-mod/ui/wpnview` | 1,667 | 3.67 MB | .cfg×1667 |
-| `manifests` | 185 | 3.62 MB | .json×185 |
+| `manifests` | 187 | 3.68 MB | .json×187 |
 | `openmohaa-hzm` | 9 | 0.04 MB | (none)×3, .txt×2, .md×2, .ps1×1 |
 | `openmohaa-hzm/.github/ISSUE_TEMPLATE` | 1 | 0.00 MB | .md×1 |
 | `openmohaa-hzm/.github/workflows` | 9 | 0.05 MB | .yml×9 |
@@ -1404,11 +1403,11 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `openmohaa-hzm/code/autoupdater` | 1 | 0.03 MB | .c×1 |
 | `openmohaa-hzm/code/autoupdater/rsa_tools` | 9 | 0.01 MB | .c×4, .sh×3, (none)×1, .h×1 |
 | `openmohaa-hzm/code/botlib` | 57 | 1.15 MB | .h×29, .c×28 |
-| `openmohaa-hzm/code/cgame` | 70 | 3.46 MB | .c×32, .cpp×21, .h×16, .txt×1 |
+| `openmohaa-hzm/code/cgame` | 70 | 3.47 MB | .c×32, .cpp×21, .h×16, .txt×1 |
 | `openmohaa-hzm/code/client` | 109 | 2.94 MB | .cpp×55, .h×37, .c×16, .txt×1 |
 | `openmohaa-hzm/code/client/new` | 3 | 0.02 MB | .h×2, .cpp×1 |
 | `openmohaa-hzm/code/curl` | 2 | 0.00 MB | .txt×1, .h×1 |
-| `openmohaa-hzm/code/fgame` | 285 | 7.48 MB | .cpp×159, .h×124, .txt×1, .c×1 |
+| `openmohaa-hzm/code/fgame` | 285 | 7.50 MB | .cpp×159, .h×124, .txt×1, .c×1 |
 | `openmohaa-hzm/code/gamespy` | 23 | 0.21 MB | .h×11, .c×10, .txt×2 |
 | `openmohaa-hzm/code/gamespy/Chat` | 15 | 0.38 MB | .h×8, .c×6, .txt×1 |
 | `openmohaa-hzm/code/gamespy/Chat/chatc` | 1 | 0.02 MB | .c×1 |
@@ -1494,7 +1493,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `openmohaa-hzm/code/q3_ui` | 1 | 0.00 MB | .c×1 |
 | `openmohaa-hzm/code/qcommon` | 101 | 2.73 MB | .h×51, .c×25, .cpp×21, .txt×1 |
 | `openmohaa-hzm/code/qcommon/tests` | 1 | 0.00 MB | .cpp×1 |
-| `openmohaa-hzm/code/renderercommon` | 22 | 0.36 MB | .h×11, .c×9, .txt×1, .inl×1 |
+| `openmohaa-hzm/code/renderercommon` | 22 | 0.37 MB | .h×11, .c×9, .txt×1, .inl×1 |
 | `openmohaa-hzm/code/renderercommon/new` | 2 | 0.01 MB | .h×2 |
 | `openmohaa-hzm/code/renderergl1` | 49 | 1.66 MB | .c×27, .cpp×12, .h×7, .txt×1 |
 | `openmohaa-hzm/code/renderergl2` | 88 | 3.52 MB | .c×59, .h×16, .cpp×12, .txt×1 |
@@ -4123,11 +4122,12 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `vmview.py` | 67 | 2.8 KB |  |
 | `wire_scripts.py` | 136 | 7.0 KB |  |
 
-### `docs/proposals/nij31_2026-12-05/tools/` — 1 source files
+### `docs/proposals/nij31_2026-12-05/tools/` — 2 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
-| `flfsm31.py` | 1,073 | 51.9 KB | !/usr/bin/env python3 |
+| `flfsm31.py` | 1,085 | 53.0 KB | !/usr/bin/env python3 |
+| `fsmcheck.py` | 66 | 2.8 KB | !/usr/bin/env python3 |
 
 ### `docs/proposals/objectives2_2026-10-20/tools/` — 16 source files
 
@@ -4753,7 +4753,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `check_anim_aliases.py` | 227 | 10.8 KB |  |
 | `check_anim_dwell.py` | 136 | 5.7 KB | !/usr/bin/env python |
 | `check_anim_rootless.py` | 99 | 4.8 KB | when this lands in docs/tools/ the line above becomes unnecessary |
-| `check_asset_refs.py` | 136 | 6.6 KB | !/usr/bin/env python3 |
+| `check_asset_refs.py` | 136 | 6.7 KB | !/usr/bin/env python3 |
 | `check_challenges.py` | 373 | 17.3 KB | !/usr/bin/env python3 |
 | `check_deck.py` | 386 | 18.7 KB | !/usr/bin/env python3 |
 | `check_download_links.py` | 78 | 3.1 KB |  |
@@ -4853,7 +4853,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `gen_memorial_medal.py` | 76 | 3.5 KB |  |
 | `gen_menu_arrows.py` | 230 | 10.3 KB | coding: utf-8 |
 | `gen_menu_cardplayers.py` | 122 | 5.2 KB |  |
-| `gen_menu_fieldsettings.py` | 735 | 39.9 KB | !/usr/bin/env python |
+| `gen_menu_fieldsettings.py` | 735 | 40.6 KB | !/usr/bin/env python |
 | `gen_menu_graphics.py` | 1,547 | 90.8 KB | !/usr/bin/env python |
 | `gen_menu_padaim.py` | 103 | 6.3 KB | (label, cvar, min, max, step, default, value-label cvar). The value labels read the in_padV_* mirrors that th… |
 | `gen_menu_padlayout.py` | 81 | 5.2 KB |  |
@@ -6045,7 +6045,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `eacharup.py` | 131 | 6.0 KB | !/usr/bin/env python3 |
 | `eacore.py` | 170 | 8.5 KB | !/usr/bin/env python3 |
 | `eacpt.py` | 173 | 8.4 KB | !/usr/bin/env python3 |
-| `eacptfx.py` | 101 | 6.3 KB | Texture-matrix tracks (MatAnim). Header: f32 rate low, high (keys per 1/30 s), u32 0/1, u32 mode, 3 words, u3… |
+| `eacptfx.py` | 108 | 6.9 KB | [eawire 108] the "2 *" of the flick and beam programs (register-combiner scale-by-two): a vertex colour canno… |
 | `eadawn_sky.py` | 161 | 8.7 KB |  |
 | `eadb.py` | 186 | 8.2 KB | !/usr/bin/env python3 |
 | `eadefs.py` | 211 | 11.5 KB |  |
@@ -6053,15 +6053,15 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `eaelf.py` | 88 | 3.4 KB | !/usr/bin/env python3 |
 | `eaents.py` | 97 | 4.0 KB | !/usr/bin/env python3 |
 | `eafidelity.py` | 136 | 7.3 KB | !/usr/bin/env python3 |
-| `eafx.py` | 724 | 37.1 KB |  |
+| `eafx.py` | 732 | 37.6 KB |  |
 | `eagraph.py` | 366 | 18.5 KB | !/usr/bin/env python3 |
 | `eaguns.py` | 1,019 | 62.8 KB |  |
 | `eairrad.py` | 89 | 4.1 KB | !/usr/bin/env python3 |
 | `eamovies.py` | 86 | 4.4 KB | !/usr/bin/env python3 |
 | `eamusic.py` | 115 | 5.0 KB | !/usr/bin/env python3 |
 | `eanativefx.py` | 129 | 6.9 KB |  |
-| `eanav.py` | 609 | 30.4 KB | !/usr/bin/env python3 |
-| `eapack.py` | 1,345 | 77.2 KB | !/usr/bin/env python3 |
+| `eanav.py` | 638 | 31.9 KB | !/usr/bin/env python3 |
+| `eapack.py` | 1,349 | 77.5 KB | !/usr/bin/env python3 |
 | `eaprops.py` | 1,216 | 64.8 KB | !/usr/bin/env python3 |
 | `eapropsup.py` | 153 | 6.9 KB | !/usr/bin/env python3 |
 | `eartc.py` | 99 | 4.6 KB | !/usr/bin/env python3 |
@@ -6078,7 +6078,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `flaudio.py` | 96 | 3.6 KB | !/usr/bin/env python3 |
 | `flbsp.py` | 538 | 28.5 KB | !/usr/bin/env python3 |
 | `flcliff.py` | 97 | 4.5 KB | !/usr/bin/env python3 |
-| `flconvert.py` | 2,969 | 200.2 KB | !/usr/bin/env python3 |
+| `flconvert.py` | 2,995 | 203.3 KB | !/usr/bin/env python3 |
 | `flcoop2.py` | 190 | 9.7 KB | !/usr/bin/env python3 |
 | `flcore.py` | 190 | 8.2 KB | !/usr/bin/env python3 |
 | `flgeom.py` | 117 | 4.7 KB | !/usr/bin/env python3 |
@@ -6142,7 +6142,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `ffmpeg_build.sh` | 28 | 1.3 KB | !/bin/bash |
 | `fl_gates.py` | 136 | 5.0 KB | !/usr/bin/env python3 |
 | `flanim.py` | 182 | 10.3 KB | !/usr/bin/env python3 |
-| `flanimconv.py` | 1,607 | 101.0 KB | !/usr/bin/env python3 |
+| `flanimconv.py` | 1,610 | 101.4 KB | !/usr/bin/env python3 |
 | `flaudio.py` | 843 | 40.3 KB | !/usr/bin/env python3 |
 | `flbsp.py` | 470 | 23.6 KB | !/usr/bin/env python3 |
 | `flchar.py` | 1,103 | 59.4 KB | !/usr/bin/env python3 |
@@ -6171,7 +6171,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `flgunup.py` | 133 | 7.7 KB | texture (lower-case file name) -> [(x0, y0, x1, y1)] fractions: stamped legends, selector markings |
 | `flgunvfs.py` | 73 | 2.5 KB |  |
 | `flharness.py` | 290 | 13.7 KB | !/usr/bin/env python3 |
-| `flhd.py` | 244 | 12.2 KB | !/usr/bin/env python3 |
+| `flhd.py` | 336 | 17.0 KB | !/usr/bin/env python3 |
 | `flhit.py` | 208 | 9.1 KB |  |
 | `fllip.py` | 164 | 9.3 KB | !/usr/bin/env python3 |
 | `flmission.py` | 818 | 39.0 KB | !/usr/bin/env python3 |
@@ -6193,7 +6193,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `fltexmatch.py` | 117 | 5.3 KB | !/usr/bin/env python3 |
 | `flupscale.py` | 490 | 26.3 KB | !/usr/bin/env python3 |
 | `flvis.py` | 77 | 3.7 KB | !/usr/bin/env python3 |
-| `hzmconv.py` | 375 | 32.6 KB | !/usr/bin/env python3 |
+| `hzmconv.py` | 375 | 32.9 KB | !/usr/bin/env python3 |
 | `mkoverlay.py` | 15 | 0.7 KB | !/usr/bin/env python3 |
 | `mohskel.py` | 181 | 8.1 KB | !/usr/bin/env python3 |
 | `poc_render.py` | 65 | 3.2 KB | !/usr/bin/env python3 |
@@ -6425,7 +6425,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 |---|---:|---:|---|
 | `autoexec.cfg` | 1,985 | 150.6 KB | HZM Extended Coop Mod |
 | `coop.cfg` | 3 | 0.1 KB | DEVELOPER CONFIG FILE |
-| `coop_defaults.cfg` | 886 | 63.0 KB | HZM Coop - CURATED OPTION DEFAULTS (GENERATED: scratchpad/split_options_persist.py) |
+| `coop_defaults.cfg` | 889 | 63.3 KB | HZM Coop - CURATED OPTION DEFAULTS (GENERATED: scratchpad/split_options_persist.py) |
 | `net_cl.cfg` | 18 | 1.2 KB | HZM Coop recommended CLIENT settings. |
 | `net_sv.cfg` | 21 | 1.2 KB | HZM Coop recommended SERVER settings. |
 
@@ -6507,7 +6507,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | file | lines | size | summary |
 |---|---:|---:|---|
 | `aim.scr` | 229 | 6.1 KB | Aim script - causes the character to aim its current weapon. Right now it requires |
-| `attack.scr` | 2,694 | 78.5 KB | Attack |
+| `attack.scr` | 2,712 | 79.2 KB | Attack |
 | `cornerleft.scr` | 295 | 10.1 KB | CornerLeft.scr |
 | `cornerright.scr` | 298 | 10.2 KB | Cornerright.scr |
 | `disguise_accept.scr` | 71 | 3.0 KB | disguise_accept.scr |
@@ -6521,21 +6521,21 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `dog_killed.scr` | 28 | 0.9 KB | println "killed.scr" |
 | `ea_animeng.scr` | 13 | 0.8 KB | ea_animeng.scr - [animgaps-3, 2026-11-30] the calls into game.dll commands only the anim-eng engine build has |
 | `ea_animtest.scr` | 177 | 8.3 KB | ea_animtest.scr - [animgaps-3, 2026-11-30] DEV ONLY (coop_dev 1 + coop_eaAnimTest 1, thread from maps/coop_ea… |
-| `ea_cover.scr` | 1,573 | 77.6 KB | ea_cover.scr - [eatactic 2026-11-24] the Dying Breath (EA disc 1_11) cover point, on the original's own clips. |
+| `ea_cover.scr` | 1,639 | 80.8 KB | ea_cover.scr - [eatactic 2026-11-24] the Dying Breath (EA disc 1_11) cover point, on the original's own clips. |
 | `ea_fire.scr` | 500 | 23.8 KB | ea_fire.scr - [ea100 2026-12-04] the Dying Breath (EA disc 1_11) open-ground fire on the original's own aim p… |
 | `ea_loco.scr` | 578 | 26.8 KB | anim/ea_loco.scr - [ealoco 2026-12-03] Their Dying Breath disc soldiers start, stop and step the way the orig… |
 | `ea_patheng.scr` | 30 | 1.4 KB | ea_patheng.scr - [ealoco-eng 2026-12-03] the reads of game.dll's actor path getters, which only the ealoco-en… |
 | `fl_animeng.scr` | 13 | 0.9 KB | fl_animeng.scr - [animgaps-7, 2026-11-30] the calls into game.dll commands only the anim-eng engine build has |
 | `fl_blast.scr` | 87 | 3.9 KB | fl_blast.scr - [eng102 2026-12-05] the Frontline blast throw (FL FIDELITY AN54 / AN59 / AN60) |
 | `fl_death.scr` | 659 | 18.4 KB | anim/fl_death.scr - [animgaps-7 2026-11-30] a Frontline disc soldier's own death (FL FIDELITY AN3). |
-| `fl_fsm.scr` | 33,843 | 947.3 KB | anim/fl_fsm.scr - GENERATED by docs/proposals/flbulk_2026-12-01/tools/flfsm.py from the user's own |
+| `fl_fsm.scr` | 34,489 | 962.4 KB | anim/fl_fsm.scr - GENERATED by docs/proposals/flbulk_2026-12-01/tools/flfsm.py from the user's own |
 | `fl_gren.scr` | 199 | 6.3 KB | anim/fl_gren.scr - [flbehav 2026-12-03] a Frontline disc soldier's own grenade reactions (FL FIDELITY AN34), |
 | `fl_mg.scr` | 532 | 24.1 KB | fl_mg.scr - [flmg99 2026-12-03] a Frontline disc soldier on a mounted gun plays SoldierA_Roamer's own gun mac… |
 | `fl_mgeng.scr` | 20 | 1.0 KB | fl_mgeng.scr - [flmg99 2026-12-03] the calls into game.dll's TurretGun coop_flmgscripted / coop_flmgshot, whi… |
 | `fl_mgseat.scr` | 15 | 0.7 KB | fl_mgseat.scr - [flmg99 2026-12-04] the per-gunner seat (game.dll turretseat <back> <down>, engine 9f5b0846)… |
 | `fl_nofacewall.scr` | 14 | 1.0 KB | fl_nofacewall.scr - [flgroups 2026-12-01; v1.10.96 gate] the call into game.dll's coop_nofacewall, which only… |
 | `fl_stance.scr` | 223 | 7.5 KB | [flrest102 2026-12-05] anim/fl_stance.scr - a Frontline disc soldier attacking with no cover point and no sho… |
-| `fl_walk.scr` | 5,208 | 150.3 KB | anim/fl_walk.scr [animgaps-6 2026-11-30] - Frontline disc soldiers walk / run their own walk set (FL FIDELITY… |
+| `fl_walk.scr` | 5,214 | 150.6 KB | anim/fl_walk.scr [animgaps-6 2026-11-30] - Frontline disc soldiers walk / run their own walk set (FL FIDELITY… |
 | `grenadekick.scr` | 121 | 4.1 KB | grenadekick.scr |
 | `grenademartyr.scr` | 41 | 1.3 KB | Grenade martyr |
 | `grenadereturn.scr` | 61 | 2.5 KB | Grenade return |
@@ -6555,7 +6555,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `stand.scr` | 467 | 11.7 KB | HZM coop [2026-11-23] extracted from maintt/pak1.pk3 (bug-11461) to add a dog branch, as runto_inopen.scr (bu… |
 | `walk.scr` | 162 | 5.0 KB | HZM coop [animgaps-6 2026-11-30] extracted from maintt/pak1.pk3 anim/walk.scr: one branch added at the top of… |
 
-### `hzm-mohaa-coop-mod/coop_mod/` — 294 source files
+### `hzm-mohaa-coop-mod/coop_mod/` — 297 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -6566,7 +6566,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `aiaudit.scr` | 77 | 3.4 KB | HZM coop - AI AUDIT (dev only, cvar coop_aiaudit 1). Logs every audited actor's state every 2 s as one |
 | `aibehav.scr` | 242 | 11.9 KB | aibehav.scr - HZM coop ENEMY-BEHAVIOR TRACKER (2026-07-23) |
 | `aicombat.scr` | 119 | 5.0 KB | aicombat.scr - HZM coop AUTOMATED COMBAT DRIVER (2026-07-23) |
-| `aihandler.scr` | 2,263 | 131.3 KB | [200] Smithy - this script is called every time an actor enters the world by exec it on their tiki (via share… |
+| `aihandler.scr` | 2,264 | 129.2 KB | [200] Smithy - this script is called every time an actor enters the world by exec it on their tiki (via share… |
 | `aimaneuver.scr` | 293 | 17.1 KB | aimaneuver.scr - HZM coop COMBAT MANEUVER layer (2026-07-23) |
 | `aircraft.scr` | 1,568 | 65.2 KB | coop_mod/aircraft.scr |
 | `aircraft_envelope.scr` | 603 | 13.2 KB | GENERATED by docs/tools/gen_aircraft_envelope.py from the retail BSPs + docs/tools/fog_profiles.tsv. |
@@ -6601,9 +6601,10 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `cannonThink.scr` | 147 | 4.8 KB | This kind of function is used over and over again, so have it isolated for erference that it can be reused |
 | `carrier.scr` | 20 | 1.5 KB | carrier.scr - [bug-3360/bug-3416] the ONLY place the engine command coop_carrier is written. |
 | `carry.scr` | 235 | 10.9 KB | carry.scr - a LOST defend zone makes the NEXT mission's reinforcements heavier (2026-10-18, alarmplace-next) |
-| `challenges.scr` | 4,529 | 288.8 KB | [user, earlier ask, found by the audit sweep 2026-09-02] challenge targets capped at 750. |
+| `challenges.scr` | 4,545 | 290.6 KB | [user, earlier ask, found by the audit sweep 2026-09-02] challenge targets capped at 750. |
 | `chrono.scr` | 260 | 13.8 KB | HZM Coop - CHRONOLOGICAL CAMPAIGN [chrono 2026-11-08] |
 | `collectible.scr` | 427 | 21.7 KB | HZM coop - HIDDEN BLUEPRINT COLLECTIBLES |
+| `convoy_t1l2.scr` | 974 | 39.8 KB | coop_mod/convoy_t1l2.scr - t1l2 "AMBUSH THE CONVOY" (v1.10.109) |
 | `coop_counter.scr` | 1,103 | 51.2 KB | coop_counter.scr - HZM coop FINAL COUNTER-ATTACK (2026-10-15, docs/proposals/alarm_counterattack_2026-10-15) |
 | `coop_counter_zones.scr` | 344 | 11.8 KB | coop_counter_zones.scr - GENERATED by docs/tools/gen_counter_zones.py (BSP-traced defend zones). Do not edit… |
 | `coop_placements.scr` | 1,021 | 33.1 KB | HZM coop - BAKED BUILD-MODE PLACEMENTS (generated from build_<map>.dat). |
@@ -6644,8 +6645,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `discbot.scr` | 1,404 | 59.6 KB | HZM coop - discbot: DEV-ONLY playthrough bot for the bring-your-own-disc missions |
 | `disccheckpoint.scr` | 887 | 35.4 KB | HZM coop - DISC CHECKPOINTS: solid, safe respawn points that follow the mission for the bring-your-own-disc |
 | `discnav.scr` | 43 | 2.0 KB | discnav.scr - [sogate2 2026-11-29] the own-disc missions' navpoint nets (converter flnavlink.net_lines, fl_le… |
-| `discscale.scr` | 744 | 31.1 KB | HZM coop - player-count enemy scaling for the converted disc missions (Sealed Orders coop_fl_1_1, Their |
-| `dismember.scr` | 890 | 46.2 KB | HZM coop [dismember C1, user 2026-12-15] the DYING state of a soldier who lost a limb and lived through the h… |
+| `discscale.scr` | 843 | 36.4 KB | HZM coop - player-count enemy scaling for the converted disc missions (Sealed Orders coop_fl_1_1, Their |
+| `dismember.scr` | 989 | 51.5 KB | HZM coop [dismember C1, user 2026-12-15] the DYING state of a soldier who lost a limb and lived through the h… |
 | `duststorm.scr` | 855 | 42.7 KB | HZM coop - DUST STORM ROLL-IN [user 2026-09-26, bug-2963] |
 | `e1l4alarm.scr` | 76 | 3.3 KB | coop_mod/e1l4alarm.scr |
 | `ea_chal.scr` | 236 | 8.9 KB | [chal107 user 2026-12-16] THEIR DYING BREATH SERVICE RECORD CHALLENGES - the own-disc European Assault mission |
@@ -6653,7 +6654,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `eataceng.scr` | 13 | 0.8 KB | eataceng.scr - [eatactic 2026-11-24] eatactic.scr's calls into the game.dll command only the eatactic engine… |
 | `eataceng2.scr` | 30 | 1.5 KB | eataceng2.scr - [eatactic round 2, 2026-11-24] the calls into the game.dll commands only the second eatactic… |
 | `eataceng3.scr` | 13 | 0.8 KB | eataceng3.scr - [eawire S53 2026-12-18] eatactic.scr's call into the actor command only the S53 engine build… |
-| `eatactic.scr` | 830 | 41.1 KB | eatactic.scr - [eatactic 2026-11-24] the Dying Breath (EA disc 1_11) soldiers fight the way the original's own |
+| `eatactic.scr` | 836 | 41.7 KB | eatactic.scr - [eatactic 2026-11-24] the Dying Breath (EA disc 1_11) soldiers fight the way the original's own |
 | `emotes.scr` | 290 | 13.9 KB | emotes.scr - the Tab wheel's EMOTES page, server side (v1.10.62/63) |
 | `emotes_gen.scr` | 284 | 10.9 KB | GENERATED by docs/tools/gen_emotes.py BEGIN - DO NOT EDIT BY HAND |
 | `emotes_seek.scr` | 18 | 0.9 KB | emotes_seek.scr - the one call that needs the emotes-seek game.dll (v1.10.63) |
@@ -6672,16 +6673,18 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `finchal_gen.scr` | 3,413 | 306.9 KB | GENERATED by docs/tools/finish_challenges.py --emit DO NOT EDIT BY HAND |
 | `firespread.scr` | 1,035 | 44.3 KB | coop_mod/firespread.scr |
 | `firespread_breaks.scr` | 8,629 | 289.2 KB | GENERATED by docs/proposals/smokefire_2026-11-24/tools/fs_firebreaks.py - do not edit. |
+| `fl31_chal.scr` | 201 | 8.7 KB | [flwire .109, user 2026-12-19 "All six"] NIJMEGEN BRIDGE SERVICE RECORD CHALLENGES - the own-disc Frontline m… |
 | `fl3_chal.scr` | 103 | 4.3 KB | [chal107 user 2026-12-16] ANCHOR & ANVIL SERVICE RECORD CHALLENGE - the own-disc Frontline mission (maps/coop… |
 | `fl_chal.scr` | 184 | 9.3 KB | [flchal user 2026-11-16] SEALED ORDERS SERVICE RECORD CHALLENGES - the own-disc Frontline mission (maps/coop_… |
 | `flchatter.scr` | 337 | 16.2 KB | HZM coop - FRONTLINE BATTLE CHATTER (user-approved VO expansion, 2026-07-13). |
-| `flmusic.scr` | 479 | 23.3 KB | [311] HZM coop - FRONTLINE SCORE LAYER (Phase 1: stingers + war-ambience beds). |
-| `flvm.scr` | 1,912 | 86.9 KB | HZM coop - flvm: the runtime of the auto-translated Frontline mission logic [nij31 2026-12-05, first pass] |
+| `flmusic.scr` | 480 | 23.4 KB | [311] HZM coop - FRONTLINE SCORE LAYER (Phase 1: stingers + war-ambience beds). |
+| `flvm.scr` | 1,913 | 87.1 KB | HZM coop - flvm: the runtime of the auto-translated Frontline mission logic [nij31 2026-12-05, first pass] |
 | `fogmode.scr` | 486 | 24.7 KB | HZM coop - FOG / DARKNESS MODE [user 08-02] |
 | `fxwreck.scr` | 117 | 4.8 KB | coop_mod/fxwreck.scr |
 | `gen_sr_stamp.scr` | 5 | 0.2 KB | GENERATED by docs/tools/gen_service_record.py - deployed-truth stamp. DO NOT EDIT. |
 | `gloves.scr` | 206 | 10.7 KB | HZM coop - ARMORY GLOVES [user 2026-08-23, bug-2080] |
 | `gore_chal.scr` | 274 | 13.1 KB | [chalgore user 2026-12-16 "Add them"] GORE SERVICE RECORD CHALLENGES - any map, only while dismemberment is o… |
+| `goreprotect.scr` | 49 | 2.7 KB | [gore109 ally parity, user 2026-12-19 "Let's just be sure to protect allies that can't die already"] |
 | `gurgle.scr` | 140 | 7.2 KB | HZM coop - subtle WET BLEED-OUT GURGLE near a fresh corpse. |
 | `hardcore.scr` | 82 | 4.6 KB | HARDCORE.SCR - the coop HARDCORE host rule (user 2026-09-25: Host Rules > Hardcore, host cvar coop_hardcore). |
 | `helmet.scr` | 1,824 | 117.4 KB | [305] HZM coop - LIVE HELMET SWITCHER |
@@ -6710,7 +6713,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `loot.scr` | 162 | 7.5 KB | loot.scr - HZM coop USE-TO-LOOT, the loot table [user 2026-10-05] |
 | `m3l3_nebel.scr` | 653 | 26.4 KB | coop_mod/m3l3_nebel.scr - M3L3 NEBELWERFER FIGHT, HARDER BUT FAIR (user 2026-10-19: "the MGs don't seem to wo… |
 | `m4l3_precache.scr` | 157 | 6.0 KB |  |
-| `main.scr` | 2,515 | 129.8 KB | VERSION 1.0 started by chrissstrahl on 2018.06.28 |
+| `main.scr` | 2,519 | 130.1 KB | VERSION 1.0 started by chrissstrahl on 2018.06.28 |
 | `mapgrade.scr` | 60 | 3.2 KB | HZM coop - PER-MAP COLOUR GRADE (server side). |
 | `maplist.scr` | 119 | 3.9 KB | [201] Smithy - used to populate the coop_mapsList array to check for next/previous map (and any other future… |
 | `maptest.scr` | 268 | 12.1 KB | HZM Coop - Map Rotation Auto-Tester |
@@ -6794,8 +6797,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `objx2.scr` | 601 | 26.4 KB | objx2.scr - HZM coop EXTRA MISSION OBJECTIVES, part 2 (objectives2-next, 2026-10-20; docs/proposals/objective… |
 | `objx_m2l2c.scr` | 2,147 | 97.1 KB | objx_m2l2c.scr - m2l2c "Cover Blown" FINALE objectives (user 2026-10-25, branch m2l2c-objectives) |
 | `objx_points.scr` | 10 | 0.5 KB | objx_points.scr - GENERATED by docs/tools/gen_objx.py from docs/tools/objx_points.json. Do not edit by hand. |
-| `officer.scr` | 6,592 | 329.9 KB | Officer Boss + Radio Station |
-| `officer_positions.scr` | 681 | 39.2 KB | coop_officer_positions.scr |
+| `officer.scr` | 6,645 | 332.4 KB | Officer Boss + Radio Station |
+| `officer_positions.scr` | 717 | 43.2 KB | coop_officer_positions.scr |
 | `painbreath.scr` | 81 | 4.0 KB | HZM coop - WOUNDED BREATHING. |
 | `panzerfaust.scr` | 19 | 1.4 KB | [newguns 2026-11-09] The Panzerfaust 60 is single-shot and disposable (docs/proposals/newguns_2026-11-09). |
 | `paradrop.scr` | 1,381 | 64.9 KB | Allied Paradrop System |
@@ -7013,18 +7016,18 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `burnread.py` | 24 | 1.2 KB |  |
 | `choreo.py` | 99 | 6.9 KB | flight: an arc to the left over the north of the field, down to the first touch |
 | `film.py` | 35 | 2.1 KB |  |
-| `genhole.py` | 307 | 22.3 KB |  |
+| `genhole.py` | 307 | 22.4 KB |  |
 | `genplane.py` | 28 | 1.5 KB | the stock file's prop discs stand at 0,0: to the two engines (nacelle noses) |
 | `kit.py` | 36 | 2.3 KB | sample the intact C47 mesh (model space: nose -y, right? wing +-x, up z) |
 | `mats.py` | 39 | 3.6 KB | material -> (texture, (r,g,b) tint, sort or None, flags) shared by the preview and the shader writer |
 | `mkapproach.py` | 41 | 3.2 KB | 1.0 s swings it 180 deg and pulls it out into the glide. The map's farplane is 6000: the top stays about that… |
 | `mkbell.py` | 35 | 2.5 KB |  |
-| `mkburn.py` | 195 | 21.5 KB |  |
+| `mkburn.py` | 219 | 24.1 KB | [user .108 "the flames inside in the windows ... arent animated"] the fire seen in a room was ONE still pictu… |
 | `mkchunks.py` | 61 | 4.6 KB | name, seed point, falls at (s after the wing's blow; >50 = hangs on), velocity, spin |
 | `mkchutes.py` | 81 | 5.0 KB | the tank's road (x -1300..-1000 from y 800 south) and the truck road |
 | `mkchutetex.py` | 62 | 3.8 KB |  |
 | `mkfx.py` | 145 | 19.7 KB |  |
-| `mkglapproach.py` | 90 | 6.2 KB | walk back in time from the junction: segs = [(kind, length, radius)] in BACKWARD order; 'L' straight, 'A' a l… |
+| `mkglapproach.py` | 241 | 16.0 KB |  |
 | `mkhole.py` | 7 | 0.3 KB |  |
 | `mkhorsa.py` | 794 | 43.7 KB |  |
 | `mkhsfx.py` | 125 | 3.7 KB |  |
@@ -7056,7 +7059,13 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `gen_searchlens.py` | 75 | 4.8 KB |  |
 | `skdread.py` | 28 | 1.2 KB |  |
 
-### `hzm-mohaa-coop-mod/gags/` — 55 source files
+### `hzm-mohaa-coop-mod/docs/tools/t1l2_far/` — 1 source files
+
+| file | lines | size | summary |
+|---|---:|---:|---|
+| `mkfar.py` | 97 | 6.7 KB |  |
+
+### `hzm-mohaa-coop-mod/gags/` — 58 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -7067,10 +7076,11 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `T3L2_KingTiger.scr` | 462 | 11.9 KB | T3L2_KingTiger.scr |
 | `box_effects.scr` | 211 | 6.9 KB | HZM coop [user 07-22 bug-1031] override of retail gags/box_effects.scr: execute_player_fx |
 | `coop_t1l1_bank.scr` | 38 | 1.5 KB | HZM coop [t1l1 plane item 3, 2026-12-15] evasive banking: after "Are we happy?" the pilot jinks away from the… |
-| `coop_t1l1_breakup.scr` | 1,058 | 46.3 KB | HZM coop [sh_drop breakup TAIL 2026-12-10] t1l1: the player's OWN C-47 breaks up right before his jump. User… |
+| `coop_t1l1_breakup.scr` | 1,088 | 47.7 KB | HZM coop [sh_drop breakup TAIL 2026-12-10] t1l1: the player's OWN C-47 breaks up right before his jump. User… |
 | `coop_t1l1_bundles.scr` | 204 | 9.9 KB | HZM coop [t1l1 plane/fall item 7, 2026-12-15] equipment bundles: A-5 containers released from the C-47 belly… |
 | `coop_t1l1_chutes.scr` | 119 | 5.2 KB | HZM coop [user 2026-12-15, ground idea 9] t1l1: parachutes everywhere. Canopies caught in the tree crowns and… |
 | `coop_t1l1_chutes_table.scr` | 250 | 6.5 KB | HZM coop [ground set pieces 2026-12-15] GENERATED by docs/tools/t1l1_housecrash/mkchutes.py - do not hand-edi… |
+| `coop_t1l1_cutqte.scr` | 170 | 7.0 KB | HZM coop [user .108 "lets make the cut chute a quick time effect to smash use key until it cuts loose, have t… |
 | `coop_t1l1_depth.scr` | 1,910 | 78.9 KB | HZM coop [sh_drop depth 2026-12-07] t1l1 night drop: the invasion around the fall, in the 3D sky room. |
 | `coop_t1l1_drama.scr` | 825 | 34.1 KB | HZM coop [sh_drop drama 2026-12-08] t1l1: the first-person drama of the drop, around the STOCK beats of |
 | `coop_t1l1_drop_near.scr` | 594 | 28.5 KB | HZM coop [sh_drop depth 2026-12-07] t1l1 drop, NEAR layer: the world around the falling host (not the sky roo… |
@@ -7078,8 +7088,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_t1l1_fallen.scr` | 84 | 4.3 KB | HZM coop [sh_drop round 13, 2026-12-08] t1l1: the men of the stick who did not make it. |
 | `coop_t1l1_fallmp.scr` | 351 | 15.9 KB | HZM coop [user 2026-12-13] "they should fall out of the plane and be able to steer slightly and not be able t… |
 | `coop_t1l1_glide.scr` | 61 | 2.9 KB | HZM coop [user 2026-12-13] "they look jittery". The drop's planes, men, fires and beams are stepped by their… |
-| `coop_t1l1_glider.scr` | 912 | 38.8 KB | HZM coop [user 2026-12-15 "make it an objective to rendezvous with one of the two, have their crash along the… |
-| `coop_t1l1_glider_approach.scr` | 582 | 23.9 KB | HZM coop [ground set pieces 2026-12-15] the gliders' approach out of the sky, every 0.05 s, ending on the jun… |
+| `coop_t1l1_glider.scr` | 918 | 39.4 KB | HZM coop [user 2026-12-15 "make it an objective to rendezvous with one of the two, have their crash along the… |
+| `coop_t1l1_glider_approach.scr` | 434 | 17.8 KB | HZM coop [ground set pieces 2026-12-15] the gliders' approach out of the sky, every 0.05 s, ending on the jun… |
 | `coop_t1l1_ground.scr` | 90 | 26.7 KB | HZM coop [sh_drop 2026-12-07] GENERATED by sh_drop tools/make_ground_scr.py - do not hand-edit. |
 | `coop_t1l1_ground2.scr` | 23 | 1.7 KB | HZM coop [user 2026-12-15, ground ideas 9-12] t1l1: the ground after the drop. Started by gags/coop_t1l1_dz.s… |
 | `coop_t1l1_gun.scr` | 77 | 3.4 KB | HZM coop [user 2026-12-13] "you are not supposed to be holding your gun on the plane or even get it until aft… |
@@ -7087,8 +7097,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_t1l1_housecrash.scr` | 613 | 25.4 KB | HZM coop [user 2026-12-14] "make a c47 crash and break apart in epic fashion in front of this house and have… |
 | `coop_t1l1_housecrash_approach.scr` | 346 | 14.7 KB | HZM coop [house crash 2026-12-15] the C-47's dive out of the sky before the crash path, every 0.05 s. GENERAT… |
 | `coop_t1l1_housecrash_path.scr` | 1,681 | 76.1 KB | HZM coop [house crash 2026-12-14] where every piece of the C-47 is, every 0.05 s. GENERATED by docs/tools/t1l… |
-| `coop_t1l1_housefire.scr` | 130 | 4.9 KB | HZM coop [user 2026-12-14] "make the inside catch on fire and spread and engulf the building over time". The… |
-| `coop_t1l1_housefire_table.scr` | 636 | 18.0 KB | HZM coop [house fire 2026-12-14] what happens when, seconds after the C-47 hits the farmhouse. GENERATED by |
+| `coop_t1l1_housefire.scr` | 155 | 5.9 KB | HZM coop [user 2026-12-14] "make the inside catch on fire and spread and engulf the building over time". The… |
+| `coop_t1l1_housefire_table.scr` | 720 | 20.1 KB | HZM coop [house fire 2026-12-14] what happens when, seconds after the C-47 hits the farmhouse. GENERATED by |
 | `coop_t1l1_legbag.scr` | 347 | 15.3 KB | HZM coop [user 2026-12-15] t1l1 objective 1 "Find Your Leg Bag": "Each player has it marked as first objectiv… |
 | `coop_t1l1_mist.scr` | 24 | 1.4 KB | HZM coop [user 2026-12-15, ground idea 10] t1l1: low ground fog over the fields and along the tree lines, in… |
 | `coop_t1l1_mist_table.scr` | 20 | 0.7 KB | HZM coop [ground set pieces 2026-12-15] GENERATED by docs/tools/t1l1_housecrash/mkmist.py - do not hand-edit. |
@@ -7096,10 +7106,12 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_t1l1_room2.scr` | 197 | 9.1 KB | HZM coop [sh_drop item 6, 2026-12-07] t1l1: the air war goes on after landing. |
 | `coop_t1l1_squads.scr` | 412 | 18.9 KB | HZM coop [sh_drop density round 2, 2026-12-07] t1l1: German squads running about out in the distance. |
 | `coop_t1l1_town.scr` | 95 | 4.5 KB | HZM coop [user 2026-12-15, ground idea 12] t1l1: a town burning on the horizon to the south-west, one fire bi… |
-| `coop_t1l1_troopers.scr` | 265 | 12.2 KB | HZM coop [sh_drop r25, 2026-12-09] t1l1: the paratroopers close enough to notice are REAL paratroopers. |
-| `coop_t1l1_waco.scr` | 378 | 15.8 KB | HZM coop [user 2026-12-15 "Maybe have Waco crash nearby"] t1l1: during the barn fight (hold 1) an American Wa… |
+| `coop_t1l1_troopers.scr` | 273 | 12.7 KB | HZM coop [sh_drop r25, 2026-12-09] t1l1: the paratroopers close enough to notice are REAL paratroopers. |
+| `coop_t1l1_waco.scr` | 383 | 16.2 KB | HZM coop [user 2026-12-15 "Maybe have Waco crash nearby"] t1l1: during the barn fight (hold 1) an American Wa… |
 | `coop_t1l1_windmill.scr` | 97 | 4.1 KB | HZM coop [user 2026-12-14] t1l1: the paratrooper who hangs from the windmill |
-| `t1l1_barn_crash.scr` | 432 | 11.1 KB | gags/t1l1_barn_crash.scr |
+| `coop_t1l2_far.scr` | 200 | 8.2 KB | HZM coop [user .108 2026-12-19 "i feel like the following mission needs to have fires way out in the distance… |
+| `coop_t1l2_far_table.scr` | 45 | 2.6 KB | HZM coop [t1l2 far 2026-12-19] GENERATED by docs/tools/t1l2_far/mkfar.py - do not hand-edit. |
+| `t1l1_barn_crash.scr` | 438 | 11.6 KB | gags/t1l1_barn_crash.scr |
 | `t1l1_end.scr` | 1,304 | 36.7 KB | HZM coop [user 07-22 bug-1031] override of retail gags/T1L1_End.Scr: the British-attack |
 | `t1l1_falling.scr` | 896 | 25.0 KB | T1L1_Falling.Scr |
 | `t1l2_cappy.scr` | 1,287 | 32.9 KB |  |
@@ -7187,7 +7199,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `stickybomb.scr` | 178 | 5.5 KB | [user 08-02] SHIPPED BY THE COOP MOD ON PURPOSE - do not delete. |
 | `turret.scr` | 780 | 21.8 KB | [204] chrissstrahl |
 | `vehicles_thinkers.scr` | 1,986 | 64.5 KB | chrissstrahl - this shitt is here to correct the false offset that is happening in mp after first use or if n… |
-| `weapon.scr` | 401 | 12.0 KB | [200] Smithy - this script is called by the engine whenever a weapon is given to an actor |
+| `weapon.scr` | 418 | 13.1 KB | [200] Smithy - this script is called by the engine whenever a weapon is given to an actor |
 | `weather.scr` | 701 | 20.4 KB | local.weatherroof local.weatherwindow local.weatherin local.weatherout local.weatherflash local.weathertreewi… |
 | `welder.scr` | 110 | 2.5 KB |  |
 | `wrenching.scr` | 117 | 3.1 KB | chrissstrahl - make sure they don't get stuck in a loop |
@@ -7215,7 +7227,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 |---|---:|---:|---|
 | `maptest_autoboot.cfg` | 5 | 0.1 KB |  |
 
-### `hzm-mohaa-coop-mod/maps/` — 133 source files
+### `hzm-mohaa-coop-mod/maps/` — 134 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -7231,15 +7243,16 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `co_lobby6.scr` | 64 | 2.8 KB | LEVEL: co_lobby6.bsp (a copy of m2l1.bsp, axis AI stripped - same geometry as co_lobby5) |
 | `co_lobby7.scr` | 54 | 2.7 KB | LEVEL: co_lobby7.bsp (a copy of m2l2c.bsp) |
 | `co_lobby8.scr` | 246 | 9.6 KB | LEVEL: co_lobby8.bsp (a copy of e1l4.bsp - Breakthrough "Bizerte Harbor") |
-| `coop_ea_1_11.scr` | 9,702 | 485.9 KB | HZM coop - European Assault: "coop_ea_1_11" THEIR DYING BREATH (MOH European Assault RUS1, Gorodishche near |
+| `coop_ea_1_11.scr` | 9,926 | 498.1 KB | HZM coop - European Assault: "coop_ea_1_11" THEIR DYING BREATH (MOH European Assault RUS1, Gorodishche near |
 | `coop_ea_1_11_head.scr` | 14 | 0.8 KB | [2026-11-17] the per-actor head-look reach (game.dll event headlooklimit <yaw> <notorso>, engine dbhead-eng)… |
 | `coop_ea_1_11_precache.scr` | 474 | 23.9 KB | coop_ea_1_11 precache [eawire G5 2026-12-17]: GENERATED by H:/hzm_work/discwire/ea/mkprecache.py from a full |
 | `coop_ea_1_11_seat.scr` | 15 | 0.8 KB | [dbfix 2026-11-15] the per-actor turret seat (game.dll event turretseat <back> <down>, engine 9f5b0846) kept… |
-| `coop_fl_1_1.scr` | 8,806 | 441.1 KB | HZM coop - Frontline pilot: "coop_fl_1_1" (MOH Frontline level 1_1, St. Mathieu, 17 Aug 1944). |
-| `coop_fl_1_3.scr` | 5,001 | 243.6 KB | HZM coop - Frontline: "coop_fl_1_3" ANCHOR & ANVIL (MOH Frontline level 1_3, Lorient, 18 Aug 1944, 0500 hrs). |
-| `coop_fl_3_1.scr` | 1,239 | 60.9 KB | HZM coop - Frontline level 3_1, FIRST PASS (nij31 2026-12-05): the mission logic is NOT hand-written here. |
+| `coop_fl_1_1.scr` | 8,840 | 443.4 KB | HZM coop - Frontline pilot: "coop_fl_1_1" (MOH Frontline level 1_1, St. Mathieu, 17 Aug 1944). |
+| `coop_fl_1_3.scr` | 5,042 | 246.3 KB | HZM coop - Frontline: "coop_fl_1_3" ANCHOR & ANVIL (MOH Frontline level 1_3, Lorient, 18 Aug 1944, 0500 hrs). |
+| `coop_fl_3_1.scr` | 1,269 | 63.5 KB | HZM coop - Frontline level 3_1, FIRST PASS (nij31 2026-12-05): the mission logic is NOT hand-written here. |
+| `coop_fl_devunarmed.scr` | 53 | 2.5 KB | [flwire .109 2026-12-19] dev check for flwire-49 (coop_dev 1, coop_flUnarmedTest <s>): <s> seconds after a pl… |
 | `coop_fl_face.scr` | 159 | 6.7 KB | [flface 2026-12-02] Frontline's own faces on the disc missions (Sealed Orders, Anchor & Anvil): the expressio… |
-| `coop_fl_hear.scr` | 163 | 8.1 KB | [trigrec 2026-11-30] Frontline's hearing rule on the disc missions (Sealed Orders, Anchor & Anvil). |
+| `coop_fl_hear.scr` | 206 | 11.2 KB | [trigrec 2026-11-30] Frontline's hearing rule on the disc missions (Sealed Orders, Anchor & Anvil). |
 | `coop_fl_lip.scr` | 62 | 3.4 KB | [lipsync 2026-12-01] Frontline's own lip-sync on the disc missions (Sealed Orders, Anchor & Anvil). |
 | `coop_fl_tg.scr` | 667 | 32.6 KB | [trigrec 2026-11-30] Frontline trigger records whose messages do not go to a cat-1 group (converter: flpack |
 | `e1l1.scr` | 756 | 24.1 KB | This stuff in hacks.scr now |
@@ -7331,9 +7344,9 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `m6l3d_precache.scr` | 91 | 3.1 KB |  |
 | `m6l3e.scr` | 1,006 | 31.6 KB | [report 20261210_203920] respawn warper off (m6l3c / m6l3a recipe, AFTER main.scr::main): it warped a player… |
 | `m6l3e_precache.scr` | 86 | 3.1 KB |  |
-| `t1l1.scr` | 544 | 17.9 KB | T1L1.Scr |
+| `t1l1.scr` | 638 | 23.3 KB | T1L1.Scr |
 | `t1l1_precache.scr` | 219 | 9.1 KB | Add the following line to the *_precache.scr map script |
-| `t1l2.scr` | 1,038 | 26.6 KB | Level t1l2 |
+| `t1l2.scr` | 1,060 | 27.7 KB | Level t1l2 |
 | `t1l2_precache.scr` | 72 | 2.4 KB | Stripped 90 global-duplicate cache lines (2026-06-23) |
 | `t1l3.scr` | 1,249 | 32.7 KB | t1l3.scr |
 | `t1l3_precache.scr` | 103 | 3.4 KB | Stripped 97 global-duplicate cache lines (2026-06-23) |
@@ -7808,12 +7821,13 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `friendly.scr` | 90 | 3.0 KB | self.destination = self |
 | `hacks.scr` | 22 | 1.3 KB | [user 2026-08-04] bug-1378 - ARENA BUILD MODE. 'coop_buildmap 1' before the map loads turns this |
 
-### `hzm-mohaa-coop-mod/maps/m3l1a/` — 2 source files
+### `hzm-mohaa-coop-mod/maps/m3l1a/` — 3 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
-| `coopified.scr` | 20,102 | 1052.5 KB | chrissstrahl - handles stuff for coop of m3l1a |
+| `coopified.scr` | 20,109 | 1033.5 KB | chrissstrahl - handles stuff for coop of m3l1a |
 | `obstacles.scr` | 419 | 60.2 KB | HZM coop [2026-09-01, bug-2262] OMAHA BEACH OBSTACLE TABLE. |
+| `omahagore.scr` | 142 | 6.1 KB | [gore109 Omaha, user 2026-12-19] "We should have some of the placed allies on Omaha have missing limbs too no… |
 
 ### `hzm-mohaa-coop-mod/maps/m3l3/` — 2 source files
 
@@ -8257,7 +8271,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 |---|---:|---:|---|
 | `bunkerchrnw.tik` | 24 | 0.4 KB |  |
 
-### `hzm-mohaa-coop-mod/models/fx/` — 73 source files
+### `hzm-mohaa-coop-mod/models/fx/` — 77 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -8307,6 +8321,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_hf_roof.tik` | 135 | 2.5 KB |  |
 | `coop_hf_win.tik` | 119 | 2.2 KB |  |
 | `coop_hf_winfar.tik` | 98 | 1.7 KB |  |
+| `coop_hf_winsmoke.tik` | 59 | 0.9 KB |  |
 | `coop_hs_glass.tik` | 44 | 0.7 KB |  |
 | `coop_hs_shed.tik` | 62 | 1.3 KB |  |
 | `coop_hs_splinter.tik` | 98 | 2.2 KB |  |
@@ -8327,6 +8342,9 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_t1l1_roofburst.tik` | 180 | 4.0 KB |  |
 | `coop_t1l1_searchlamp.tik` | 25 | 0.5 KB |  |
 | `coop_t1l1_searchlens.tik` | 74 | 1.2 KB |  |
+| `coop_t1l2_farfire.tik` | 80 | 1.4 KB |  |
+| `coop_t1l2_farflare.tik` | 76 | 1.3 KB |  |
+| `coop_t1l2_farglow.tik` | 50 | 0.8 KB |  |
 | `coop_tank_explosion.tik` | 133 | 2.7 KB |  |
 | `coop_uwbubble.tik` | 78 | 3.6 KB |  |
 | `coop_uwbubble_burst.tik` | 99 | 4.8 KB |  |
@@ -9282,7 +9300,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `bazookashell_dm_fl.tik` | 69 | 1.5 KB |  |
 | `bazookashell_fl.tik` | 67 | 1.4 KB |  |
 
-### `hzm-mohaa-coop-mod/models/static/` — 116 source files
+### `hzm-mohaa-coop-mod/models/static/` — 130 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -9323,20 +9341,12 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_hc_furrow1.tik` | 23 | 0.3 KB |  |
 | `coop_hc_furrow2.tik` | 23 | 0.3 KB |  |
 | `coop_hc_furrow3.tik` | 23 | 0.3 KB |  |
-| `coop_hc_glow1.tik` | 24 | 0.4 KB |  |
-| `coop_hc_glow2.tik` | 25 | 0.4 KB |  |
-| `coop_hc_glow3.tik` | 25 | 0.4 KB |  |
-| `coop_hc_glow4.tik` | 24 | 0.4 KB |  |
 | `coop_hc_hole1.tik` | 24 | 0.4 KB |  |
 | `coop_hc_hole2.tik` | 25 | 0.5 KB |  |
 | `coop_hc_hole3.tik` | 25 | 0.5 KB |  |
 | `coop_hc_hole4.tik` | 24 | 0.4 KB |  |
 | `coop_hc_mask1.tik` | 26 | 0.5 KB |  |
 | `coop_hc_mask2.tik` | 30 | 0.6 KB |  |
-| `coop_hc_open1.tik` | 24 | 0.4 KB |  |
-| `coop_hc_open2.tik` | 25 | 0.4 KB |  |
-| `coop_hc_open3.tik` | 25 | 0.4 KB |  |
-| `coop_hc_open4.tik` | 24 | 0.4 KB |  |
 | `coop_hc_pengine.tik` | 23 | 0.4 KB |  |
 | `coop_hc_pfront.tik` | 23 | 0.4 KB |  |
 | `coop_hc_plane.tik` | 24 | 0.4 KB |  |
@@ -9353,6 +9363,28 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_hc_soot2.tik` | 23 | 0.4 KB |  |
 | `coop_hc_soot3.tik` | 23 | 0.4 KB |  |
 | `coop_hc_soot4.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow0.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow1.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow10.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow2.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow3.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow4.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow5.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow6.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow7.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow8.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wglow9.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen0.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen1.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen10.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen2.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen3.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen4.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen5.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen6.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen7.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen8.tik` | 23 | 0.4 KB |  |
+| `coop_hc_wopen9.tik` | 23 | 0.4 KB |  |
 | `coop_hs_body.tik` | 31 | 0.7 KB |  |
 | `coop_hs_fly.tik` | 34 | 0.8 KB |  |
 | `coop_hs_fur.tik` | 23 | 0.4 KB |  |
@@ -10084,7 +10116,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_gore3.shader` | 1,056 | 23.6 KB |  |
 | `coop_gore_gen.shader` | 2,732 | 53.7 KB |  |
 | `coop_hc.shader` | 767 | 11.8 KB |  |
-| `coop_hcfire.shader` | 224 | 3.6 KB |  |
+| `coop_hcfire.shader` | 407 | 20.9 KB |  |
 | `coop_hdfx_missing.shader` | 77 | 4.5 KB |  |
 | `coop_headlights.shader` | 61 | 2.7 KB |  |
 | `coop_horsa.shader` | 52 | 0.8 KB |  |
@@ -10182,7 +10214,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `messagetrig_print.scr` | 70 | 1.9 KB | displays text in the center of the screen |
 | `victory_podium.scr` | 583 | 22.5 KB | This script spawns 3 crates for creating a 1st, 2nd, 3rd place podium for those with the highest kills in the… |
 
-### `hzm-mohaa-coop-mod/ubersound/` — 32 source files
+### `hzm-mohaa-coop-mod/ubersound/` — 33 source files
 
 | file | lines | size | summary |
 |---|---:|---:|---|
@@ -10210,9 +10242,10 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_pickup.scr` | 59 | 8.5 KB | GENERATED by docs/proposals/normguns_2026-11-03/gen_coop_pickup.py - every weapon pickup alias a weapon .tik… |
 | `coop_spearhead.scr` | 258 | 36.7 KB | HZM coop [user 2026-12-14] GENERATED by docs/tools/gen_sh_aliases.py - run it again, do not edit. |
 | `coop_squadvox.scr` | 84 | 15.0 KB | HZM coop - squad command voice lines (coop_mod/squadcmd.scr::sqVoice). Stock trilogy takes only, by path: |
-| `coop_t1l1crash.scr` | 53 | 8.3 KB | HZM coop [house crash 2026-12-14] t1l1: the C-47 that comes down on the farmhouse (gags/coop_t1l1_housecrash.… |
-| `coop_t1l1drop.scr` | 62 | 8.1 KB | HZM coop [sh_drop depth 2026-12-07] t1l1 drop at full intensity (gags/coop_t1l1_drop_near.scr). Retail wavs o… |
+| `coop_t1l1crash.scr` | 56 | 8.6 KB | HZM coop [house crash 2026-12-14] t1l1: the C-47 that comes down on the farmhouse (gags/coop_t1l1_housecrash.… |
+| `coop_t1l1drop.scr` | 70 | 9.2 KB | HZM coop [sh_drop depth 2026-12-07] t1l1 drop at full intensity (gags/coop_t1l1_drop_near.scr). Retail wavs o… |
 | `coop_t1l1ground.scr` | 28 | 4.4 KB | HZM coop [ground set pieces 2026-12-15] t1l1: the Waco (gags/coop_t1l1_waco.scr), the Horsa (gags/coop_t1l1_g… |
+| `coop_t1l2far.scr` | 6 | 0.8 KB | HZM coop [t1l2 far 2026-12-19] the distant battle round t1l2 (gags/coop_t1l2_far.scr): German MG42 bursts a f… |
 | `coop_taunt.scr` | 56 | 8.7 KB | GENERATED by docs/tools/gen_flvo_pools.py from docs/tools/vo_curation.tsv - DO NOT EDIT. |
 | `coop_vehsounds.scr` | 56 | 7.0 KB | HZM coop - halftrack (sdkfz) engine sounds on the maps the vanilla aliases skip. [v1.10.61] user 2026-11-02: |
 | `coop_wounded.scr` | 17 | 1.3 KB | HZM coop - WOUNDED BREATHING aliases (coop_mod/wounded.scr). |
@@ -10283,7 +10316,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_chronoresume.urc` | 175 | 3.8 KB |  |
 | `coop_controls.urc` | 335 | 6.7 KB |  |
 | `coop_custom.urc` | 1,117 | 18.9 KB |  |
-| `coop_hostrules.urc` | 956 | 17.7 KB |  |
+| `coop_hostrules.urc` | 956 | 18.6 KB |  |
 | `coop_jeepEnter.urc` | 31 | 0.5 KB |  |
 | `coop_lastmission.urc` | 171 | 3.3 KB |  |
 | `coop_loadout.urc` | 12,867 | 199.9 KB |  |
@@ -10309,9 +10342,9 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_postfx4.urc` | 1,065 | 19.6 KB |  |
 | `coop_report.urc` | 596 | 12.2 KB |  |
 | `coop_report_review.urc` | 484 | 9.0 KB |  |
-| `coop_settings.urc` | 1,794 | 31.4 KB |  |
-| `coop_sr.urc` | 43,401 | 736.9 KB |  |
-| `coop_sr_cids.cfg` | 485 | 15.1 KB | GENERATED by docs/tools/gen_service_record.py - row index -> cid map (pin store). |
+| `coop_settings.urc` | 1,794 | 33.2 KB |  |
+| `coop_sr.urc` | 43,899 | 745.2 KB |  |
+| `coop_sr_cids.cfg` | 491 | 15.8 KB | GENERATED by docs/tools/gen_service_record.py - row index -> cid map (pin store). |
 | `coop_sr_pg0.cfg` | 35 | 0.6 KB |  |
 | `coop_sr_pg1.cfg` | 35 | 0.6 KB |  |
 | `coop_sr_pg10.cfg` | 35 | 0.6 KB |  |
@@ -10347,8 +10380,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `coop_sr_pg9.cfg` | 35 | 0.6 KB |  |
 | `coop_sr_pgd.cfg` | 35 | 0.6 KB |  |
 | `coop_sr_pgm.cfg` | 35 | 0.6 KB |  |
-| `coop_sr_pinclear.cfg` | 508 | 9.4 KB | GENERATED by docs/tools/gen_service_record.py - clears every pinned-row marker + medal lock state. |
-| `coop_sr_pinreset.cfg` | 490 | 9.0 KB | GENERATED by docs/tools/gen_service_record.py - CLEAR PINS (builtins only). |
+| `coop_sr_pinclear.cfg` | 514 | 10.0 KB | GENERATED by docs/tools/gen_service_record.py - clears every pinned-row marker + medal lock state. |
+| `coop_sr_pinreset.cfg` | 496 | 9.6 KB | GENERATED by docs/tools/gen_service_record.py - CLEAR PINS (builtins only). |
 | `coop_start.urc` | 2,344 | 47.6 KB |  |
 | `coop_training.urc` | 290 | 5.8 KB |  |
 | `coop_version.cfg` | 4 | 0.3 KB | GENERATED by docs/tools/gen_version_cfg.py from ui/coop_whatsnew.urc - do not edit. |
@@ -23994,8 +24027,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `cg_archive.cpp` | 196 | 5.2 KB |  |
 | `cg_archive.h` | 53 | 1.7 KB | DESCRIPTION: |
 | `cg_beam.cpp` | 1,514 | 44.1 KB | DESCRIPTION: |
-| `cg_commands.cpp` | 7,218 | 210.2 KB | DESCRIPTION: |
-| `cg_commands.h` | 1,120 | 35.9 KB | DESCRIPTION: |
+| `cg_commands.cpp` | 7,222 | 210.5 KB | DESCRIPTION: |
+| `cg_commands.h` | 1,123 | 36.1 KB | DESCRIPTION: |
 | `cg_consolecmds.c` | 1,921 | 76.2 KB | DESCRIPTION: |
 | `cg_coopbleed.c` | 418 | 14.5 KB |  |
 | `cg_coopdebrief.c` | 1,260 | 47.9 KB |  |
@@ -24010,7 +24043,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `cg_demopip.c` | 178 | 6.7 KB |  |
 | `cg_drawtools.cpp` | 4,735 | 191.0 KB | DESCRIPTION: |
 | `cg_engrave.c` | 495 | 21.6 KB |  |
-| `cg_ents.c` | 914 | 33.0 KB | cg_ents.c -- present snapshot entities, happens every single frame |
+| `cg_ents.c` | 930 | 33.9 KB | cg_ents.c -- present snapshot entities, happens every single frame |
 | `cg_event.c` | 36 | 1.2 KB | DESCRIPTION: |
 | `cg_footprints.c` | 661 | 25.6 KB |  |
 | `cg_hdprogress.c` | 406 | 15.8 KB |  |
@@ -24022,9 +24055,9 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `cg_hzmspot.c` | 239 | 8.8 KB |  |
 | `cg_hzmstorm.c` | 352 | 13.7 KB |  |
 | `cg_lightstyles.cpp` | 585 | 16.8 KB | DESCRIPTION: |
-| `cg_local.h` | 1,290 | 56.7 KB | DESCRIPTION: |
+| `cg_local.h` | 1,292 | 57.0 KB | DESCRIPTION: |
 | `cg_main.c` | 1,517 | 66.2 KB | DESCRIPTION: |
-| `cg_marks.c` | 3,035 | 108.9 KB | DESCRIPTION: |
+| `cg_marks.c` | 3,275 | 119.8 KB | DESCRIPTION: |
 | `cg_modelanim.c` | 5,841 | 287.4 KB | DESCRIPTION: |
 | `cg_nature.cpp` | 788 | 35.0 KB | DESCRIPTION: |
 | `cg_parsemsg.cpp` | 2,649 | 104.1 KB | DESCRIPTION: |
@@ -24046,7 +24079,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `cg_specialfx.cpp` | 1,279 | 40.2 KB | DESCRIPTION: |
 | `cg_specialfx.h` | 201 | 5.6 KB | DESCRIPTION: |
 | `cg_swipe.cpp` | 257 | 8.1 KB | DESCRIPTION: |
-| `cg_tempmodels.cpp` | 2,245 | 83.1 KB | DESCRIPTION: |
+| `cg_tempmodels.cpp` | 2,288 | 85.5 KB | DESCRIPTION: |
 | `cg_testemitter.cpp` | 2,096 | 85.1 KB | DESCRIPTION: |
 | `cg_ui.cpp` | 318 | 9.8 KB | DESCRIPTION: |
 | `cg_vehicle.cpp` | 39 | 1.2 KB | DESCRIPTION: |
@@ -24290,8 +24323,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `earthquake.h` | 82 | 2.4 KB | earthquake.h: Earthquake trigger causes a localized earthquake when triggered. |
 | `effectentity.cpp` | 34 | 1.2 KB | effectentity.cpp: Effect entity. |
 | `effectentity.h` | 35 | 1.1 KB | actor.cpp: Base class for character AI. |
-| `entity.cpp` | 6,854 | 180.1 KB | entity.cpp: Base class for all enities that are controlled by Sin. If you have any |
-| `entity.h` | 864 | 24.3 KB | entity.h: Base class for all enities that are controlled by Sin. If you have any |
+| `entity.cpp` | 6,877 | 181.1 KB | entity.cpp: Base class for all enities that are controlled by Sin. If you have any |
+| `entity.h` | 865 | 24.4 KB | entity.h: Base class for all enities that are controlled by Sin. If you have any |
 | `explosion.cpp` | 569 | 17.9 KB | explosion.cpp: Standard explosion object that is spawned by other entites and not map designers. |
 | `explosion.h` | 126 | 3.3 KB | explosion.h: Standard explosion object that is spawned by other entites and not map designers. |
 | `fixedturret.cpp` | 136 | 3.6 KB |  |
@@ -24367,8 +24400,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `mover.h` | 63 | 2.0 KB | mover.h: DESCRIPTION: |
 | `nature.cpp` | 145 | 3.7 KB | nature.cpp: nature |
 | `nature.h` | 82 | 2.0 KB | nature.h: |
-| `navigate.cpp` | 4,004 | 107.1 KB | navigate.cpp: C++ implementation of the A* search algorithm. |
-| `navigate.h` | 456 | 13.2 KB | navigate.h: |
+| `navigate.cpp` | 4,057 | 109.0 KB | navigate.cpp: C++ implementation of the A* search algorithm. |
+| `navigate.h` | 457 | 13.3 KB | navigate.h: |
 | `navigation_bsp.cpp` | 1,166 | 31.4 KB |  |
 | `navigation_bsp.h` | 404 | 11.3 KB | navigation -- Modern navigation system using Recast and Detour |
 | `navigation_bsp_load_brush.cpp` | 288 | 7.7 KB |  |
@@ -24395,8 +24428,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `navigation_recast_obstacle.h` | 109 | 3.3 KB |  |
 | `navigation_recast_path.cpp` | 972 | 40.5 KB |  |
 | `navigation_recast_path.h` | 110 | 5.1 KB |  |
-| `object.cpp` | 2,015 | 85.0 KB | object.cpp : Object (used by common TIKIs) |
-| `object.h` | 200 | 8.5 KB | object.h: Object (used by common TIKIs) |
+| `object.cpp` | 2,128 | 91.8 KB | object.cpp : Object (used by common TIKIs) |
+| `object.h` | 202 | 8.7 KB | object.h: Object (used by common TIKIs) |
 | `parm.cpp` | 164 | 3.4 KB | parm.cpp : Event parameters |
 | `parm.h` | 59 | 1.7 KB | parm.h: Event parameters |
 | `player.cpp` | 22,758 | 887.0 KB | player.h: Class definition of the player. |
@@ -24430,8 +24463,8 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `scriptthread.h` | 412 | 13.1 KB |  |
 | `scripttimer.cpp` | 264 | 5.3 KB | scripttimer.cpp: Scripted Timer & Fader |
 | `scripttimer.h` | 82 | 2.0 KB | ScriptTimer.cpp: Scripted Timer & Fader |
-| `sentient.cpp` | 8,950 | 360.6 KB | sentient.cpp: Base class of entity that can carry other entities, and use weapons. |
-| `sentient.h` | 515 | 30.3 KB | sentient.h: Base class of entity that can carry other entities, and use weapons. |
+| `sentient.cpp` | 9,136 | 370.0 KB | sentient.cpp: Base class of entity that can carry other entities, and use weapons. |
+| `sentient.h` | 519 | 30.7 KB | sentient.h: Base class of entity that can carry other entities, and use weapons. |
 | `sentient_combat.cpp` | 1,606 | 43.8 KB |  |
 | `simpleactor.cpp` | 1,401 | 36.5 KB | simpleactor.cpp: Base class for character AI |
 | `simpleactor.h` | 486 | 17.3 KB | simpleactor.h: Base class for character AI. |
@@ -25440,7 +25473,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 |---|---:|---:|---|
 | `hzm_light_restore.h` | 192 | 12.3 KB |  |
 | `hzm_lightning.h` | 48 | 3.3 KB |  |
-| `hzm_limb_core.inl` | 2,479 | 107.5 KB | HZM coop dismember C0 - shared core of tr_hzm_limb.cpp (gl1 + gl2). Included by each renderer's wrapper, |
+| `hzm_limb_core.inl` | 2,737 | 119.9 KB | HZM coop dismember C0 - shared core of tr_hzm_limb.cpp (gl1 + gl2). Included by each renderer's wrapper, |
 | `hzm_lmpatch.h` | 147 | 6.0 KB |  |
 | `hzm_storm.h` | 155 | 8.8 KB |  |
 | `hzm_waterwet.h` | 303 | 16.9 KB |  |
@@ -25573,7 +25606,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `tr_hzm_vram_pick.h` | 282 | 10.2 KB |  |
 | `tr_hzm_water.c` | 2,440 | 108.2 KB |  |
 | `tr_hzm_wet.c` | 811 | 31.1 KB |  |
-| `tr_image.c` | 4,464 | 125.7 KB | tr_image.c |
+| `tr_image.c` | 4,465 | 125.8 KB | tr_image.c |
 | `tr_image_dds.c` | 498 | 13.8 KB |  |
 | `tr_init.c` | 2,971 | 120.3 KB | tr_init.c -- functions that are not called every frame |
 | `tr_light.c` | 1,678 | 52.3 KB | tr_light.c |
@@ -25587,7 +25620,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `tr_model_iqm.c` | 1,758 | 56.9 KB |  |
 | `tr_msaa.c` | 947 | 33.0 KB | tr_msaa.c - HZM gl2 MSAA core, plan P2a (infrastructure). |
 | `tr_msaa_decide.h` | 137 | 4.0 KB | tr_msaa_decide.h - HZM gl2 MSAA (plan P2a): the PURE sample-count decision - the Auto tiers (ME-F14), the |
-| `tr_postprocess.c` | 2,987 | 129.9 KB |  |
+| `tr_postprocess.c` | 2,989 | 130.3 KB |  |
 | `tr_postprocess.h` | 58 | 4.4 KB |  |
 | `tr_ragdoll.cpp` | 196 | 7.6 KB |  |
 | `tr_scene.c` | 1,251 | 45.3 KB |  |

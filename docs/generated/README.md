@@ -52,10 +52,10 @@ The authored files carry judgement, so they cannot be generated - but they can s
 | `docs/21-user-preferences.md` | 12 KB | 12 KB | ok |
 | `docs/DECISIONS.md` | 45 KB | 45 KB | ok |
 | `docs/ENGINE.md` | 40 KB | 40 KB | ok |
-| `docs/FEATURES.md` | 90 KB | 90 KB | ok |
-| `docs/HISTORY.md` | 26 KB | 30 KB | ok |
+| `docs/FEATURES.md` | 92 KB | 90 KB | **OVER - prune** |
+| `docs/HISTORY.md` | 28 KB | 30 KB | ok |
 | `docs/OPEN.md` | 50 KB | 50 KB | ok |
 | `docs/SOURCE_OF_TRUTH.md` | 34 KB | 40 KB | ok |
-| `docs/TRAPS.md` | 70 KB | 70 KB | ok |
+| `docs/TRAPS.md` | 71 KB | 70 KB | **OVER - prune** |
 
-Input fingerprint of this generation: `08d95e2f27575236be358e02183377f5e0550d75a37d89f962906b2ec0e81ed2`
+Input fingerprint of this generation: `4f190578dde395a9e45939e3aa6468beb02b6c9d484c49e5e1697fe0ebff529c`

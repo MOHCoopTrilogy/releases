@@ -7,16 +7,16 @@
      ============================================================ -->
 # Engine cvar inventory (generated)
 Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name is a string literal. Anchors are `path:line` relative to that directory. Defaults and flags are verbatim from source.
-- **3059** distinct cvars across **4004** registration sites in **220** translation units.
+- **3067** distinct cvars across **4015** registration sites in **220** translation units.
 - **60** call sites use a computed name (a variable or `va()`) and cannot be listed here. That number is reported rather than hidden - if it grows, something is registering cvars this inventory cannot see.
 - **58** cvars are registered with **different defaults** in different files. Those are real (usually renderergl1 vs renderergl2), not transcription errors.
 
 ## Registrations by prefix
 | prefix | distinct cvars |
 |---|---:|
-| `coop_` | 829 |
-| `r_` | 693 |
-| `cg_` | 380 |
+| `coop_` | 834 |
+| `r_` | 694 |
+| `cg_` | 381 |
 | `g_` | 206 |
 | `sv_` | 129 |
 | `bot_` | 99 |
@@ -35,7 +35,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `snd_` | 18 |
 | `vss_` | 18 |
 | `joy_` | 16 |
-| `ai_` | 14 |
+| `ai_` | 15 |
 | `fs_` | 11 |
 | `cam_` | 10 |
 | `j_` | 10 |
@@ -87,7 +87,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_proneHold` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:19307` |
 | `deathmatch` | `1` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:315` |
 | `deathmatch` | `0` | `0` | `qcommon/common.c:2090` |
-| `dedicated` | `1` | `0` | `fgame/entity.cpp:3697` |
+| `dedicated` | `1` | `0` | `fgame/entity.cpp:3720` |
 | `dedicated` | `1` | `CVAR_LATCH` | `fgame/gamecvars.cpp:314` |
 | `dedicated` | `1` | `CVAR_INIT` | `qcommon/common.c:2067` |
 | `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:2070` |
@@ -172,14 +172,14 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_ppHeatAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1951` |
 | `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4235` |
 | `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1511` |
-| `r_ppLowHealthAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2059` |
+| `r_ppLowHealthAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2061` |
 | `r_ppSaturation` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1503` |
 | `r_ppSaturation` | `1.031519` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:414` |
 | `r_ppSSAO` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1490` |
 | `r_ppSSAO` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1624` |
 | `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4314` |
 | `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1514` |
-| `r_ppSuppressAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2173` |
+| `r_ppSuppressAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2175` |
 | `r_stencilbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1416` |
 | `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1418` |
 | `r_stencilbits` | `8` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1548` |
@@ -237,19 +237,20 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 |---|---|---|---|
 | `activeAction` |  | `CVAR_TEMP` | `client/cl_main.cpp:4552` |
 | `ai_debug_grenades` | `0` | `CVAR_CHEAT` | `fgame/gamecvars.cpp:501` |
-| `ai_debugpath` | `0` | `0` | `fgame/navigate.cpp:2294` |
-| `ai_editmode` | `0` | `CVAR_LATCH` | `fgame/navigate.cpp:2301` |
-| `ai_fallheight` | `96` | `0` | `fgame/navigate.cpp:2293` |
-| `ai_health_kar` | `6` | `CVAR_CHEAT` | `fgame/sentient.cpp:7092` |
-| `ai_health_mp40points` | `2` | `CVAR_CHEAT` | `fgame/sentient.cpp:7093` |
-| `ai_pathcheckdist` | `4096` | `CVAR_CHEAT` | `fgame/navigate.cpp:2296` |
-| `ai_pathchecktime` | `1.5` | `CVAR_CHEAT` | `fgame/navigate.cpp:2295` |
-| `ai_showallnode` | `0` | `0` | `fgame/navigate.cpp:2291` |
-| `ai_shownode` | `0` | `0` | `fgame/navigate.cpp:2290` |
-| `ai_shownodenums` | `0` | `0` | `fgame/navigate.cpp:2289` |
-| `ai_showpath` | `0` | `0` | `fgame/navigate.cpp:2292` |
-| `ai_showroutes` | `0` | `0` | `fgame/navigate.cpp:2287` |
-| `ai_showroutes_distance` | `1000` | `0` | `fgame/navigate.cpp:2288` |
+| `ai_debugpath` | `0` | `0` | `fgame/navigate.cpp:2347` |
+| `ai_editmode` | `0` | `CVAR_LATCH` | `fgame/navigate.cpp:2354` |
+| `ai_endNodeFallback` | `1` | `0` | `fgame/navigate.cpp:2346` |
+| `ai_fallheight` | `96` | `0` | `fgame/navigate.cpp:2345` |
+| `ai_health_kar` | `6` | `CVAR_CHEAT` | `fgame/sentient.cpp:7268` |
+| `ai_health_mp40points` | `2` | `CVAR_CHEAT` | `fgame/sentient.cpp:7269` |
+| `ai_pathcheckdist` | `4096` | `CVAR_CHEAT` | `fgame/navigate.cpp:2349` |
+| `ai_pathchecktime` | `1.5` | `CVAR_CHEAT` | `fgame/navigate.cpp:2348` |
+| `ai_showallnode` | `0` | `0` | `fgame/navigate.cpp:2343` |
+| `ai_shownode` | `0` | `0` | `fgame/navigate.cpp:2342` |
+| `ai_shownodenums` | `0` | `0` | `fgame/navigate.cpp:2341` |
+| `ai_showpath` | `0` | `0` | `fgame/navigate.cpp:2344` |
+| `ai_showroutes` | `0` | `0` | `fgame/navigate.cpp:2339` |
+| `ai_showroutes_distance` | `1000` | `0` | `fgame/navigate.cpp:2340` |
 | `autopaused` | `1` | `CVAR_ARCHIVE` | `qcommon/common.c:2092` |
 | `bosshealth` | `0` | `0` | `fgame/gamecvars.cpp:378` |
 | `bot_aimAngErr` | `1.1` | `0` | `fgame/playerbot.cpp:2273` |
@@ -611,18 +612,18 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cg_hzmAcFogStart` | `0.55` | `0` | `cgame/cg_hzm_aircraft.c:59` |
 | `cg_hzmByoFx` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzm_byofx.c:205` |
 | `cg_hzmConvFxAll` | `1` | `0` | `cgame/cg_commands.cpp:2550` |
-| `cg_hzmConvFxCull` | `0` | `0` | `cgame/cg_tempmodels.cpp:1431` |
-| `cg_hzmConvFxStat` | `0` | `0` | `cgame/cg_tempmodels.cpp:1430` |
+| `cg_hzmConvFxCull` | `0` | `0` | `cgame/cg_tempmodels.cpp:1452` |
+| `cg_hzmConvFxStat` | `0` | `0` | `cgame/cg_tempmodels.cpp:1451` |
 | `cg_hzmDebrief` | `1` | `CVAR_USERINFO \| CVAR_ROM` | `cgame/cg_coopdebrief.c:111` |
 | `cg_hzmDiscFov` | `66.65` | `CVAR_ARCHIVE` | `cgame/cg_predict.c:323` |
 | `cg_hzmDoppler` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzm_aircraft.c:56` |
 | `cg_hzmDopplerC` | `18000` | `0` | `cgame/cg_hzm_aircraft.c:57` |
-| `cg_hzmEmitLeakFix` | `1` | `0` | `cgame/cg_commands.cpp:3808` |
-| `cg_hzmEntAxisVel` | `0` | `0` | `cgame/cg_tempmodels.cpp:2117` |
+| `cg_hzmEmitLeakFix` | `1` | `0` | `cgame/cg_commands.cpp:3812` |
+| `cg_hzmEntAxisVel` | `0` | `0` | `cgame/cg_tempmodels.cpp:2158` |
 | `cg_hzmFeed` | `1` | `CVAR_USERINFO \| CVAR_ROM` | `cgame/cg_coopfeed.c:132` |
 | `cg_hzmFireDarken` | `-1` | `0` | `cgame/cg_view.c:8381` |
 | `cg_hzmFireDarkenK` | `0.5` | `0` | `cgame/cg_view.c:8382` |
-| `cg_hzmFirstOnce` | `1` | `0` | `cgame/cg_commands.cpp:6124` |
+| `cg_hzmFirstOnce` | `1` | `0` | `cgame/cg_commands.cpp:6128` |
 | `cg_hzmForeignLocal` | `1` | `0` | `cgame/cg_sound.cpp:120` |
 | `cg_hzmForeignLocalDebug` | `0` | `0` | `cgame/cg_sound.cpp:66` |
 | `cg_hzmFxSet` | `0` | `0` | `cgame/cg_specialfx.cpp:427` |
@@ -662,7 +663,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cg_hzmPieceDbg` | `0` | `0` | `cgame/cg_modelanim.c:3827` |
 | `cg_hzmPieceDbg` | `0` | `0` | `cgame/cg_modelanim.c:5725` |
 | `cg_hzmScope` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzmscope.c:123` |
-| `cg_hzmScorchVar` | `0` | `0` | `cgame/cg_marks.c:1063` |
+| `cg_hzmScorchVar` | `0` | `0` | `cgame/cg_marks.c:1113` |
 | `cg_hzmScoresOpen` | `0` | `0` | `cgame/cg_consolecmds.c:177` |
 | `cg_hzmSmokeGridLight` | `0` | `0` | `cgame/cg_tempmodels.cpp:510` |
 | `cg_hzmSpotMax` | `4` | `0` | `cgame/cg_hzmspot.c:51` |
@@ -675,8 +676,9 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cg_hzmTempLeaf` | `1` | `0` | `cgame/cg_tempmodels.cpp:509` |
 | `cg_hzmTempLeafDist` | `24` | `0` | `cgame/cg_tempmodels.cpp:520` |
 | `cg_hzmTempLeafMs` | `100` | `0` | `cgame/cg_tempmodels.cpp:519` |
-| `cg_hzmTempNearFade` | `0` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:858` |
-| `cg_hzmTerMarkStress` | `0` | `CVAR_TEMP` | `cgame/cg_marks.c:1724` |
+| `cg_hzmTempNearFade` | `0` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:873` |
+| `cg_hzmTerMarkStress` | `0` | `CVAR_TEMP` | `cgame/cg_marks.c:1963` |
+| `cg_hzmWxCount` | `0` | `0` | `cgame/cg_tempmodels.cpp:1450` |
 | `cg_lagometer` | `0` | `0` | `cgame/cg_main.c:167` |
 | `cg_limpCamSpeed` | `4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4349` |
 | `cg_limpDepth` | `0.55` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4439` |
@@ -690,8 +692,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cg_pmove_msec` | `8` | `0` | `cgame/cg_main.c:185` |
 | `cg_rain` | `1` | `CVAR_ARCHIVE` | `cgame/cg_nature.cpp:61` |
 | `cg_rain_drawcoverage` | `0` | `CVAR_SAVEGAME \| CVAR_RESETSTRING \| CVAR_SYSTEMINFO` | `cgame/cg_nature.cpp:63` |
-| `cg_recoilPatCam` | `0.3` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:6657` |
-| `cg_recoilPatCamYaw` | `0.15` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:6658` |
+| `cg_recoilPatCam` | `0.3` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:6661` |
+| `cg_recoilPatCamYaw` | `0.15` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:6662` |
 | `cg_recoilRot` | `6.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5030` |
 | `cg_recoilRotMax` | `8.0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5031` |
 | `cg_reserve_tempmodels` | `200` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:503` |
@@ -710,7 +712,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cg_shadows` | `1` | `0` | `renderergl1/tr_init.c:1672` |
 | `cg_shadows` | `1` | `0` | `renderergl2/tr_init.c:2162` |
 | `cg_shadowscount` | `8` | `0` | `cgame/cg_main.c:187` |
-| `cg_showemitters` | `0` | `0` | `cgame/cg_commands.cpp:6176` |
+| `cg_showemitters` | `0` | `0` | `cgame/cg_commands.cpp:6180` |
 | `cg_showmiss` | `0` | `0` | `cgame/cg_main.c:162` |
 | `cg_showtempmodels` | `0` | `0` | `cgame/cg_tempmodels.cpp:493` |
 | `cg_smoothClients` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:181` |
@@ -823,7 +825,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `cg_te_zangles` | `0` | `0` | `cgame/cg_testemitter.cpp:2083` |
 | `cg_traceinfo` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:179` |
 | `cg_tracerGlow` | `1.8` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:496` |
-| `cg_treadmark_test` | `0` | `0` | `cgame/cg_marks.c:1976` |
+| `cg_treadmark_test` | `0` | `0` | `cgame/cg_marks.c:2216` |
 | `cg_vmDbgF` | `0` | `0` | `cgame/cg_modelanim.c:5607` |
 | `cg_vmDbgFix` | `0` | `0` | `cgame/cg_view.c:10225` |
 | `cg_vmDbgR` | `0` | `0` | `cgame/cg_modelanim.c:5608` |
@@ -972,7 +974,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `com_altivec` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1486` |
 | `com_ansiColor` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:2110` |
 | `com_basegame` | `BASEGAME` | `CVAR_INIT` | `qcommon/common.c:1960` |
-| `com_blood` | `1` | `0` | `cgame/cg_marks.c:1312` |
+| `com_blood` | `1` | `0` | `cgame/cg_marks.c:1362` |
 | `com_blood` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:376` |
 | `com_buildScript` | `0` | `0` | `qcommon/common.c:2108` |
 | `com_busyWait` | `0` | `CVAR_ARCHIVE` | `qcommon/common.c:2117` |
@@ -1067,10 +1069,10 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_aliasOverride` | `1` | `0` | `fgame/g_main.cpp:1248` |
 | `coop_allyFireDebug` | `0` | `0` | `fgame/weaputils.cpp:3418` |
 | `coop_armoryStatus` |  | `0` | `cgame/cg_coopfeed.c:129` |
-| `coop_artery` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4847` |
-| `coop_arteryBleedTime` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5007` |
-| `coop_arteryChance` | `25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4848` |
-| `coop_arteryMax` | `4` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4849` |
+| `coop_artery` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5007` |
+| `coop_arteryBleedTime` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5165` |
+| `coop_arteryChance` | `25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5008` |
+| `coop_arteryMax` | `4` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5009` |
 | `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_snapshot.c:198` |
 | `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_snapshot.c:280` |
 | `coop_autoReverb` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3015` |
@@ -1093,20 +1095,20 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `fgame/player.cpp:19844` |
 | `coop_blindfireRaise` | `32` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1767` |
 | `coop_blindfireSpread` | `3.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2300` |
-| `coop_bloodDebug` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6813` |
+| `coop_bloodDebug` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6989` |
 | `coop_bloodDebug` | `0` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:3122` |
-| `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2890` |
-| `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3002` |
-| `coop_bloodSplatScale` | `1.0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6997` |
+| `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2961` |
+| `coop_bloodPool` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3102` |
+| `coop_bloodSplatScale` | `1.0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:7173` |
 | `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1472` |
 | `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1495` |
 | `coop_bloodSpurtUp` | `40` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1518` |
-| `coop_bloodTrail` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6715` |
-| `coop_bloodTrailChance` | `0.8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6790` |
-| `coop_bloodTrailDist` | `56` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6771` |
-| `coop_bloodTrailHealthFrac` | `0.5` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6726` |
-| `coop_bloodTrailInterval` | `0.45` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6762` |
-| `coop_bloodTrailScale` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6750` |
+| `coop_bloodTrail` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6891` |
+| `coop_bloodTrailChance` | `0.8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6966` |
+| `coop_bloodTrailDist` | `56` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6947` |
+| `coop_bloodTrailHealthFrac` | `0.5` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6902` |
+| `coop_bloodTrailInterval` | `0.45` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6938` |
+| `coop_bloodTrailScale` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6926` |
 | `coop_bobLock` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:5262` |
 | `coop_boneDebug` | `0` | `0` | `fgame/player.cpp:17716` |
 | `coop_botInput` | `0` | `0` | `fgame/player.cpp:6228` |
@@ -1159,7 +1161,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_braceViewKick` | `1.0` | `0` | `cgame/cg_view.c:10943` |
 | `coop_braceViewKickMG` | `0.1` | `0` | `cgame/cg_view.c:10942` |
 | `coop_braceYaw` | `0` | `0` | `client/cl_input.cpp:1182` |
-| `coop_brassLife` | `45` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:1988` |
+| `coop_brassLife` | `45` | `CVAR_ARCHIVE` | `cgame/cg_tempmodels.cpp:2029` |
 | `coop_breathAccuracy` | `0.10` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2247` |
 | `coop_breathAccuracy` | `0.10` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:2566` |
 | `coop_breathReArm` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_view.c:4737` |
@@ -1180,9 +1182,9 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_camMotion` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:158` |
 | `coop_campaignNext` |  | `CVAR_SERVERINFO` | `fgame/gamecvars.cpp:369` |
 | `coop_camTurnInertia` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:7294` |
-| `coop_caseEjectMax` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:8146` |
-| `coop_charMax` | `24` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1699` |
-| `coop_charTime` | `300` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1700` |
+| `coop_caseEjectMax` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:8322` |
+| `coop_charMax` | `24` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1938` |
+| `coop_charTime` | `300` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1939` |
 | `coop_cineHud` | `0` | `0` | `cgame/cg_drawtools.cpp:1859` |
 | `coop_cineHud` | `0` | `0` | `cgame/cg_main.c:219` |
 | `coop_clipStripZones` |  | `0` | `cgame/cg_predict.c:627` |
@@ -1198,9 +1200,9 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_compassBarOpacity` | `0.9` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3264` |
 | `coop_compassBarScale` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:3263` |
 | `coop_compassProbe` | `0` | `0` | `cgame/cg_drawtools.cpp:3276` |
-| `coop_corpseGore` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4090` |
-| `coop_corpseGoreBudget` | `6` | `0` | `fgame/sentient.cpp:4091` |
-| `coop_corpseImpulse` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3518` |
+| `coop_corpseGore` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4194` |
+| `coop_corpseGoreBudget` | `6` | `0` | `fgame/sentient.cpp:4195` |
+| `coop_corpseImpulse` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3622` |
 | `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:14266` |
 | `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/body.cpp:87` |
 | `coop_corpseShootable` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:3882` |
@@ -1288,8 +1290,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_covtrace` | `0` | `0` | `cgame/cg_servercmds.c:450` |
 | `coop_covtrace` | `0` | `0` | `cgame/cg_servercmds.c:539` |
 | `coop_covtrace` | `0` | `0` | `cgame/cg_servercmds_filter.cpp:112` |
-| `coop_covtrace` | `0` | `0` | `fgame/entity.cpp:3725` |
-| `coop_covtrace` | `0` | `0` | `fgame/entity.cpp:3830` |
+| `coop_covtrace` | `0` | `0` | `fgame/entity.cpp:3748` |
+| `coop_covtrace` | `0` | `0` | `fgame/entity.cpp:3853` |
 | `coop_covtrace` | `0` | `0` | `fgame/scriptmaster.cpp:820` |
 | `coop_covtrace` | `0` | `0` | `fgame/trigger.cpp:523` |
 | `coop_crawlDebug` | `0` | `0` | `fgame/player.cpp:5528` |
@@ -1313,17 +1315,17 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:10198` |
 | `coop_dbnoView` | `0` | `0` | `cgame/cg_view.c:10310` |
 | `coop_dbnoView` | `0` | `0` | `renderergl2/tr_postprocess.c:1796` |
-| `coop_dbnoView` | `0` | `0` | `renderergl2/tr_postprocess.c:2127` |
+| `coop_dbnoView` | `0` | `0` | `renderergl2/tr_postprocess.c:2129` |
 | `coop_debrief2Debug` | `0` | `0` | `cgame/cg_coopdebrief.c:109` |
-| `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3519` |
-| `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4313` |
-| `coop_decapBudget` | `3` | `0` | `fgame/sentient.cpp:3521` |
-| `coop_decapBudget` | `3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4315` |
-| `coop_decapChance` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3520` |
-| `coop_decapChance` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4314` |
-| `coop_decapGoreProps` | `3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4720` |
+| `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3623` |
+| `coop_decap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4417` |
+| `coop_decapBudget` | `3` | `0` | `fgame/sentient.cpp:3625` |
+| `coop_decapBudget` | `3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4419` |
+| `coop_decapChance` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3624` |
+| `coop_decapChance` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4418` |
+| `coop_decapGoreProps` | `3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4830` |
 | `coop_decapLife` | `0` | `CVAR_ARCHIVE` | `fgame/object.cpp:584` |
-| `coop_decapMax` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4221` |
+| `coop_decapMax` | `32` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4325` |
 | `coop_dedChrono` | `1` | `CVAR_ROM` | `client/cl_dedicated.cpp:747` |
 | `coop_dedKeep` | `0` | `CVAR_ARCHIVE` | `client/cl_dedicated.cpp:743` |
 | `coop_dedLog` | `0` | `0` | `client/cl_dedicated.cpp:745` |
@@ -1368,7 +1370,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_emoteU` |  | `0` | `cgame/cg_drawtools.cpp:3277` |
 | `coop_explLight` | `420` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1563` |
 | `coop_explosionShake` | `1` | `CVAR_ARCHIVE` | `fgame/explosion.cpp:131` |
-| `coop_eyeGib` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3477` |
+| `coop_eyeGib` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3581` |
 | `coop_failsafeWallGuard` | `-1` | `0` | `fgame/actor.cpp:4104` |
 | `coop_feed` | `1` | `CVAR_ARCHIVE` | `cgame/cg_coopfeed.c:114` |
 | `coop_feedDebug` | `0` | `0` | `cgame/cg_coopfeed.c:126` |
@@ -1391,7 +1393,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:2416` |
 | `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:3648` |
 | `coop_fireDebug` | `0` | `0` | `fgame/weapon.cpp:6066` |
-| `coop_fireLightDist` | `1500` | `0` | `cgame/cg_commands.cpp:5559` |
+| `coop_fireLightDist` | `1500` | `0` | `cgame/cg_commands.cpp:5563` |
 | `coop_fireLightDist` | `1500` | `0` | `cgame/cg_tempmodels.cpp:517` |
 | `coop_flBlastKill` | `0` | `0` | `fgame/g_main.cpp:350` |
 | `coop_flBlastKill` | `0` | `0` | `fgame/weaputils.cpp:4616` |
@@ -1405,73 +1407,75 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_gfxRecommended` | `0` | `CVAR_ROM` | `client/cl_hzm_recommend.cpp:160` |
 | `coop_gloveIdx` | `0` | `0` | `cgame/cg_modelanim.c:5354` |
 | `coop_gmboxBoldFont` | `verdana-14` | `CVAR_ARCHIVE` | `client/cl_uigmbox.cpp:331` |
-| `coop_gore` | `2` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/sentient.cpp:5329` |
-| `coop_goreChunkBudget` | `6` | `0` | `fgame/sentient.cpp:3433` |
-| `coop_goreChunkLife` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3439` |
-| `coop_goreChunks` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3432` |
+| `coop_gore` | `2` | `CVAR_ARCHIVE \| CVAR_SERVERINFO` | `fgame/sentient.cpp:5487` |
+| `coop_goreChunkBudget` | `6` | `0` | `fgame/sentient.cpp:3537` |
+| `coop_goreChunkLife` | `6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3543` |
+| `coop_goreChunks` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3536` |
 | `coop_goreDebug` | `0` | `0` | `cgame/cg_ents.c:504` |
-| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:844` |
-| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:876` |
-| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:900` |
-| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:1470` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1202` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1305` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1338` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1424` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1482` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1523` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1532` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1552` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1569` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1737` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1829` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1849` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1881` |
-| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1937` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2462` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2557` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2891` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3003` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3198` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3958` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4092` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4316` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4850` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:5008` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:5141` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:5516` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:6217` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:6241` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:6412` |
-| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:8792` |
-| `coop_goreDrip` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3078` |
+| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:845` |
+| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:887` |
+| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:911` |
+| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:1520` |
+| `coop_goreDebug` | `0` | `0` | `cgame/cg_marks.c:1841` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1269` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1372` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1405` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1491` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1549` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1590` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1599` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1619` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1636` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1818` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1929` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1949` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:1981` |
+| `coop_goreDebug` | `0` | `0` | `fgame/object.cpp:2037` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2474` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2569` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:2962` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3103` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:3302` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4062` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4196` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4420` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:4955` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:5010` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:5166` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:5299` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:5674` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:6393` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:6417` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:6588` |
+| `coop_goreDebug` | `0` | `0` | `fgame/sentient.cpp:8968` |
+| `coop_goreDrip` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3182` |
 | `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:344` |
-| `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3083` |
-| `coop_goreDripDamage` | `70` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3079` |
-| `coop_goreDripHealthFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3081` |
-| `coop_goreDripWoundTime` | `20` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3082` |
-| `coop_goreGibSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3956` |
-| `coop_goreHeadshotFace` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3388` |
-| `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3252` |
-| `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3851` |
-| `coop_gorePool` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2937` |
-| `coop_goreSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3203` |
-| `coop_goreSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3957` |
+| `coop_goreDripCorpseTime` | `12` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3187` |
+| `coop_goreDripDamage` | `70` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3183` |
+| `coop_goreDripHealthFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3185` |
+| `coop_goreDripWoundTime` | `20` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3186` |
+| `coop_goreGibSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4060` |
+| `coop_goreHeadshotFace` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3492` |
+| `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3356` |
+| `coop_gorePermanent` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3955` |
+| `coop_gorePool` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3018` |
+| `coop_goreSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3307` |
+| `coop_goreSkins` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4061` |
 | `coop_goreSkinSnap` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1609` |
 | `coop_goreSkinSnap` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2238` |
 | `coop_goreSkinSnapDist` | `26` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1613` |
 | `coop_goreSkinSnapDist` | `26` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2242` |
 | `coop_goreSkinWoundScale` | `1.4` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1603` |
 | `coop_goreSkinWoundScale` | `1.4` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2232` |
-| `coop_goreTier1Dmg` | `35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3206` |
-| `coop_goreTier1Frac` | `0.22` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3204` |
-| `coop_goreTier2Dmg` | `90` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3207` |
-| `coop_goreTier2Frac` | `0.50` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3205` |
-| `coop_goreWoundMax` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3667` |
-| `coop_goreWoundPivot` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3793` |
-| `coop_goreWoundProud` | `0.25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3748` |
-| `coop_goreWounds` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3616` |
-| `coop_goreWoundScale` | `1.6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3764` |
+| `coop_goreTier1Dmg` | `35` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3310` |
+| `coop_goreTier1Frac` | `0.22` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3308` |
+| `coop_goreTier2Dmg` | `90` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3311` |
+| `coop_goreTier2Frac` | `0.50` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3309` |
+| `coop_goreWoundMax` | `8` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3771` |
+| `coop_goreWoundPivot` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3897` |
+| `coop_goreWoundProud` | `0.25` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3852` |
+| `coop_goreWounds` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3720` |
+| `coop_goreWoundScale` | `1.6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:3868` |
 | `coop_grenadeKick` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:21691` |
 | `coop_grenDebug` | `0` | `CVAR_ARCHIVE` | `fgame/actor.cpp:11863` |
 | `coop_gunBlood` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:11367` |
@@ -1484,7 +1488,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_gunSubVol` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:1961` |
 | `coop_gunTail` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1062` |
 | `coop_gunTailDist` | `1400` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1063` |
-| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_ents.c:867` |
+| `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_ents.c:883` |
 | `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:390` |
 | `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:3718` |
 | `coop_gunVisTrace` | `0` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:5630` |
@@ -1492,12 +1496,16 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_hazeMaxDist` | `1400` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2734` |
 | `coop_hazeSpots` | `1` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2733` |
 | `coop_hdRingTest` | `0` | `0` | `cgame/cg_coopbleed.c:100` |
+| `coop_headDamage` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:1153` |
+| `coop_headDamage` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6376` |
+| `coop_headDamageSide` | `-1` | `0` | `fgame/object.cpp:1154` |
+| `coop_headDamageSize` | `-1` | `0` | `fgame/object.cpp:1155` |
 | `coop_headLook` | `0` | `CVAR_ARCHIVE` | `fgame/player.cpp:17956` |
 | `coop_headLookDebug` | `0` | `0` | `fgame/player.cpp:18044` |
 | `coop_headLookRange` | `1400` | `CVAR_ARCHIVE` | `fgame/player.cpp:17957` |
-| `coop_headshotFx` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2459` |
-| `coop_headshotFxSplatDist` | `140` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2460` |
-| `coop_headshotFxSplatSize` | `16` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2461` |
+| `coop_headshotFx` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2471` |
+| `coop_headshotFxSplatDist` | `140` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2472` |
+| `coop_headshotFxSplatSize` | `16` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2473` |
 | `coop_heatFade` | `1.3` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9638` |
 | `coop_heatGun` | `0.18` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:669` |
 | `coop_heatGunAds` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_view.c:2937` |
@@ -1568,24 +1576,25 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_ldDebug` | `0` | `0` | `fgame/actor.cpp:9022` |
 | `coop_lensBlood` | `0` | `0` | `cgame/cg_view.c:9906` |
 | `coop_lensSplash` | `0` | `0` | `cgame/cg_view.c:9108` |
-| `coop_limbBleedTime` | `10` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6411` |
-| `coop_limbBlood` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6240` |
-| `coop_limbCraters` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5425` |
-| `coop_limbDecay` | `50` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5519` |
-| `coop_limbDripTime` | `30` | `CVAR_ARCHIVE` | `fgame/object.cpp:1088` |
-| `coop_limbDripTime` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5978` |
-| `coop_limbDying` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6410` |
-| `coop_limbGibBroadcast` | `1` | `0` | `fgame/object.cpp:1039` |
-| `coop_limbGibMax` | `24` | `CVAR_ARCHIVE` | `fgame/object.cpp:995` |
-| `coop_limbGibs` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6035` |
-| `coop_limbGibTest` | `0` | `0` | `fgame/object.cpp:1647` |
-| `coop_limbGibTest` | `0` | `0` | `fgame/sentient.cpp:6111` |
-| `coop_limbNeck` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4395` |
-| `coop_limbPool` | `300` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5518` |
-| `coop_limbs` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5517` |
-| `coop_limbTipPool` | `70` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5520` |
-| `coop_limbWaist` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5615` |
-| `coop_limbWaistTest` | `0` | `0` | `fgame/sentient.cpp:5616` |
+| `coop_limbBleedTime` | `10` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6587` |
+| `coop_limbBlood` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6416` |
+| `coop_limbCraters` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5583` |
+| `coop_limbDecay` | `50` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5677` |
+| `coop_limbDripTime` | `30` | `CVAR_ARCHIVE` | `fgame/object.cpp:1089` |
+| `coop_limbDripTime` | `30` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6137` |
+| `coop_limbDying` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6586` |
+| `coop_limbGibBroadcast` | `1` | `0` | `fgame/object.cpp:1040` |
+| `coop_limbGibMax` | `24` | `CVAR_ARCHIVE` | `fgame/object.cpp:996` |
+| `coop_limbGibs` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:6194` |
+| `coop_limbGibTest` | `0` | `0` | `fgame/object.cpp:1714` |
+| `coop_limbGibTest` | `0` | `0` | `fgame/sentient.cpp:6270` |
+| `coop_limbNeck` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:4505` |
+| `coop_limbPool` | `300` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5676` |
+| `coop_limbRestBend` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:1195` |
+| `coop_limbs` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5675` |
+| `coop_limbTipPool` | `70` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5678` |
+| `coop_limbWaist` | `0` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:5773` |
+| `coop_limbWaistTest` | `0` | `0` | `fgame/sentient.cpp:5774` |
 | `coop_limp` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:340` |
 | `coop_limp` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15023` |
 | `coop_limpMinFrac` | `0.35` | `CVAR_ARCHIVE` | `fgame/player.cpp:5306` |
@@ -1625,18 +1634,18 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_loWpnOnChar` | `1` | `0` | `client/cl_invrender.cpp:340` |
 | `coop_ltStrike` |  | `0` | `fgame/g_main.cpp:670` |
 | `coop_magEject` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:371` |
-| `coop_magEject` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:7970` |
+| `coop_magEject` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:8146` |
 | `coop_magEjectBudget` | `4` | `0` | `fgame/g_main.cpp:374` |
-| `coop_magEjectBudget` | `4` | `0` | `fgame/sentient.cpp:7972` |
+| `coop_magEjectBudget` | `4` | `0` | `fgame/sentient.cpp:8148` |
 | `coop_magEjectDebug` | `0` | `0` | `fgame/g_main.cpp:376` |
-| `coop_magEjectDebug` | `0` | `0` | `fgame/sentient.cpp:7974` |
+| `coop_magEjectDebug` | `0` | `0` | `fgame/sentient.cpp:8150` |
 | `coop_magEjectLife` | `20` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:372` |
 | `coop_magEjectLife` | `20` | `CVAR_ARCHIVE` | `fgame/object.cpp:636` |
 | `coop_magEjectMax` | `48` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:373` |
-| `coop_magEjectMax` | `48` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:7971` |
+| `coop_magEjectMax` | `48` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:8147` |
 | `coop_magEjectMinGap` | `0.35` | `0` | `fgame/g_main.cpp:375` |
-| `coop_magEjectMinGap` | `0.35` | `0` | `fgame/sentient.cpp:7973` |
-| `coop_magEjectOwnerHide` | `0.5` | `0` | `fgame/sentient.cpp:8066` |
+| `coop_magEjectMinGap` | `0.35` | `0` | `fgame/sentient.cpp:8149` |
+| `coop_magEjectOwnerHide` | `0.5` | `0` | `fgame/sentient.cpp:8242` |
 | `coop_magLandSurface` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:865` |
 | `coop_magLandSurface` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:897` |
 | `coop_magRestFlat` | `1` | `CVAR_ARCHIVE` | `fgame/object.cpp:856` |
@@ -1698,6 +1707,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_pinResult` |  | `0` | `client/cl_main.cpp:4632` |
 | `coop_playerBloodTrail` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:21674` |
 | `coop_playerRifleSpread` | `0.5` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2861` |
+| `coop_poolFlow` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2917` |
 | `coop_prone` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15233` |
 | `coop_prone` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:15309` |
 | `coop_proneAdsTurnRate` | `25` | `CVAR_ARCHIVE` | `fgame/player.cpp:16467` |
@@ -1832,7 +1842,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_recoilDebug` | `0` | `0` | `fgame/weaputils.cpp:2881` |
 | `coop_recoilHip` | `1.0` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3160` |
 | `coop_recoilMaxClimb` | `12` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3161` |
-| `coop_recoilPatOn` | `0` | `0` | `cgame/cg_commands.cpp:6656` |
+| `coop_recoilPatOn` | `0` | `0` | `cgame/cg_commands.cpp:6660` |
 | `coop_recoilPattern` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:6296` |
 | `coop_recoilPattern` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3350` |
 | `coop_recoilPerGun` | `1` | `CVAR_ARCHIVE` | `fgame/weapon.cpp:3303` |
@@ -1890,8 +1900,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_scopeReloadLive` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3648` |
 | `coop_scopeReloadLower` | `0` | `CVAR_ARCHIVE` | `cgame/cg_view.c:3944` |
 | `coop_scopeScale` | `1` | `CVAR_ARCHIVE` | `cgame/cg_hzmscope.c:133` |
-| `coop_scorchMax` | `14` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1697` |
-| `coop_scorchTime` | `90` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1698` |
+| `coop_scorchMax` | `14` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1936` |
+| `coop_scorchTime` | `90` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1937` |
 | `coop_shadowAuto` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1123` |
 | `coop_shadowAz` | `45` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1118` |
 | `coop_shadowDir` | `1` | `CVAR_ARCHIVE` | `cgame/cg_modelanim.c:1117` |
@@ -1904,8 +1914,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_shrapnel` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:347` |
 | `coop_shrapnel` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4165` |
 | `coop_shrapnelDbg` | `0` | `0` | `fgame/weaputils.cpp:4166` |
-| `coop_sidearmSwap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2074` |
-| `coop_sidearmSwapChance` | `0.6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2075` |
+| `coop_sidearmSwap` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2075` |
+| `coop_sidearmSwapChance` | `0.6` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2076` |
 | `coop_slide` | `1` | `CVAR_ARCHIVE` | `fgame/player.cpp:19289` |
 | `coop_slideCooldown` | `1.2` | `CVAR_ARCHIVE` | `fgame/player.cpp:19291` |
 | `coop_slideSpeed` | `1.9` | `CVAR_ARCHIVE` | `fgame/player.cpp:5206` |
@@ -1920,7 +1930,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_smgPenetrateChance` | `0.1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2825` |
 | `coop_smgPenetratePower` | `8` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:2826` |
 | `coop_smokeFix` | `0` | `0` | `cgame/cg_tempmodels.cpp:513` |
-| `coop_smokeFix` | `0` | `0` | `cgame/cg_tempmodels.cpp:857` |
+| `coop_smokeFix` | `0` | `0` | `cgame/cg_tempmodels.cpp:872` |
 | `coop_smokeFix` | `0` | `0` | `renderergl2/tr_hzm_volsmoke.c:890` |
 | `coop_smokeFix` | `0` | `0` | `renderergl2/tr_light.c:1341` |
 | `coop_smokeWhip` | `1` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:586` |
@@ -2003,7 +2013,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_suppressFade` | `1.4` | `CVAR_ARCHIVE` | `cgame/cg_view.c:9511` |
 | `coop_suppressRadius` | `160` | `CVAR_ARCHIVE` | `cgame/cg_parsemsg.cpp:1105` |
 | `coop_surfCarry` | `1` | `CVAR_ARCHIVE` | `fgame/actor.cpp:12900` |
-| `coop_terrainMarkMax` | `128` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1762` |
+| `coop_terrainMarkMax` | `128` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:2001` |
 | `coop_tinnitusBlast` | `1` | `CVAR_ARCHIVE` | `fgame/g_main.cpp:345` |
 | `coop_tinnitusBlast` | `1` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4403` |
 | `coop_tinnitusBlastRange` | `500` | `CVAR_ARCHIVE` | `fgame/weaputils.cpp:4405` |
@@ -2064,20 +2074,20 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_voxCut` | `1` | `0` | `client/snd_dma_new.cpp:118` |
 | `coop_voxCut` | `1` | `0` | `client/snd_dma_new.cpp:330` |
 | `coop_voxCut` | `1` | `0` | `client/snd_openal_new.cpp:4619` |
-| `coop_wallBlood` | `1` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1313` |
-| `coop_wallBlood` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2551` |
-| `coop_wallBloodChance` | `0.85` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2554` |
-| `coop_wallBloodDist` | `120` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2552` |
-| `coop_wallBloodForce` | `-1` | `0` | `fgame/sentient.cpp:2556` |
-| `coop_wallBloodInterval` | `0.2` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2555` |
-| `coop_wallBloodMax` | `32` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1713` |
-| `coop_wallBloodRun` | `0.3` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1314` |
-| `coop_wallBloodRun` | `0.3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2558` |
-| `coop_wallBloodSize` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2553` |
-| `coop_wallBloodTime` | `60` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1714` |
+| `coop_wallBlood` | `1` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1363` |
+| `coop_wallBlood` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2563` |
+| `coop_wallBloodChance` | `0.85` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2566` |
+| `coop_wallBloodDist` | `120` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2564` |
+| `coop_wallBloodForce` | `-1` | `0` | `fgame/sentient.cpp:2568` |
+| `coop_wallBloodInterval` | `0.2` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2567` |
+| `coop_wallBloodMax` | `32` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1952` |
+| `coop_wallBloodRun` | `0.3` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1364` |
+| `coop_wallBloodRun` | `0.3` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2570` |
+| `coop_wallBloodSize` | `1` | `CVAR_ARCHIVE` | `fgame/sentient.cpp:2565` |
+| `coop_wallBloodTime` | `60` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1953` |
 | `coop_wallProbe` | `0` | `0` | `fgame/player.cpp:4481` |
-| `coop_wbWhite` | `0` | `0` | `cgame/cg_marks.c:878` |
-| `coop_wbWhite` | `0` | `0` | `cgame/cg_marks.c:1772` |
+| `coop_wbWhite` | `0` | `0` | `cgame/cg_marks.c:889` |
+| `coop_wbWhite` | `0` | `0` | `cgame/cg_marks.c:2011` |
 | `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:6032` |
 | `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:6071` |
 | `coop_weapDebug` | `0` | `0` | `fgame/actor.cpp:13442` |
@@ -2108,8 +2118,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `coop_zoomTrace` | `0` | `0` | `fgame/player.cpp:11142` |
 | `coop_zoomTrace` | `0` | `0` | `fgame/player.cpp:11164` |
 | `CPS` | `1` | `0` | `fgame/g_main.cpp:902` |
-| `curSubtitle` | `0` | `0` | `cgame/cg_commands.cpp:4176` |
-| `curSubtitle` | `0` | `0` | `fgame/entity.cpp:3809` |
+| `curSubtitle` | `0` | `0` | `cgame/cg_commands.cpp:4180` |
+| `curSubtitle` | `0` | `0` | `fgame/entity.cpp:3832` |
 | `dcl_alpha` | `1` | `0` | `renderergl1/tr_marks_permanent.c:1523` |
 | `dcl_alpha` | `1` | `0` | `renderergl2/tr_marks_permanent.c:1523` |
 | `dcl_autogetinfo` | `1` | `0` | `renderergl1/tr_marks_permanent.c:1513` |
@@ -2159,8 +2169,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `deathmatch` | `1` | `CVAR_USERINFO \| CVAR_SERVERINFO \| CVAR_LATCH` | `fgame/gamecvars.cpp:315` |
 | `deathmatch` | `0` | `0` | `qcommon/common.c:2090` |
 | `debuggraph` | `0` | `CVAR_CHEAT` | `client/cl_scrn.cpp:417` |
-| `debugSound` | `0` | `0` | `cgame/cg_commands.cpp:4137` |
-| `dedicated` | `1` | `0` | `fgame/entity.cpp:3697` |
+| `debugSound` | `0` | `0` | `cgame/cg_commands.cpp:4141` |
+| `dedicated` | `1` | `0` | `fgame/entity.cpp:3720` |
 | `dedicated` | `1` | `CVAR_LATCH` | `fgame/gamecvars.cpp:314` |
 | `dedicated` | `1` | `CVAR_INIT` | `qcommon/common.c:2067` |
 | `dedicated` | `0` | `CVAR_LATCH` | `qcommon/common.c:2070` |
@@ -2331,7 +2341,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `g_ai_noticescale` | `1` | `0` | `fgame/gamecvars.cpp:499` |
 | `g_ai_notifyradius` | `1024` | `0` | `fgame/gamecvars.cpp:498` |
 | `g_ai_soundscale` | `1` | `0` | `fgame/gamecvars.cpp:500` |
-| `g_aiDamageMult` | `1.0` | `0` | `fgame/sentient.cpp:1801` |
+| `g_aiDamageMult` | `1.0` | `0` | `fgame/sentient.cpp:1802` |
 | `g_aiEngageLog` | `0` | `0` | `fgame/actor.cpp:10250` |
 | `g_aiEngageRestore` | `1` | `0` | `fgame/actor.cpp:10249` |
 | `g_ailongrange` | `1000` | `0` | `fgame/actor.cpp:12728` |
@@ -2366,7 +2376,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/gamecvars.cpp:363` |
 | `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/player.cpp:3719` |
 | `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/player.cpp:6132` |
-| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/sentient.cpp:2142` |
+| `g_coopHardcore` | `0` | `CVAR_SERVERINFO \| CVAR_ROM` | `fgame/sentient.cpp:2143` |
 | `g_corpseImpulse` | `1` | `CVAR_ARCHIVE` | `fgame/gamecvars.cpp:496` |
 | `g_ddayfodderguys` | `2` | `CVAR_ARCHIVE` | `server/sv_init.c:1258` |
 | `g_ddayfog` | `0` | `CVAR_ARCHIVE` | `server/sv_init.c:1259` |
@@ -2526,9 +2536,9 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `g_spiffyvelocity_y` | `0` | `0` | `fgame/gamecvars.cpp:462` |
 | `g_spiffyvelocity_z` | `0` | `0` | `fgame/gamecvars.cpp:463` |
 | `g_statefile` | `global/mike` | `0` | `fgame/gamecvars.cpp:466` |
-| `g_subtitle` | `0` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:4136` |
+| `g_subtitle` | `0` | `CVAR_ARCHIVE` | `cgame/cg_commands.cpp:4140` |
 | `g_subtitle` | `0` | `CVAR_ARCHIVE` | `cgame/cg_main.c:153` |
-| `g_subtitle` | `0` | `CVAR_ARCHIVE` | `fgame/entity.cpp:3684` |
+| `g_subtitle` | `0` | `CVAR_ARCHIVE` | `fgame/entity.cpp:3707` |
 | `g_success` |  | `0` | `cgame/cg_view.c:11639` |
 | `g_success` |  | `0` | `cgame/cg_view.c:11671` |
 | `g_success` |  | `0` | `cgame/cg_view.c:11690` |
@@ -2800,9 +2810,10 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_colorbits` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1547` |
 | `r_colorMipLevels` | `0` | `CVAR_LATCH` | `renderergl1/tr_init.c:1409` |
 | `r_colorMipLevels` | `0` | `CVAR_LATCH` | `renderergl2/tr_init.c:1543` |
-| `r_coopChunkTest` |  | `CVAR_CHEAT` | `renderercommon/hzm_limb_core.inl:1828` |
-| `r_coopLimbs` | `1` | `CVAR_ARCHIVE` | `renderercommon/hzm_limb_core.inl:1786` |
-| `r_coopLimbTest` | `0` | `CVAR_CHEAT` | `renderercommon/hzm_limb_core.inl:1785` |
+| `r_coopChunkTest` |  | `CVAR_CHEAT` | `renderercommon/hzm_limb_core.inl:2083` |
+| `r_coopLimbDbg` | `0` | `0` | `renderercommon/hzm_limb_core.inl:515` |
+| `r_coopLimbs` | `1` | `CVAR_ARCHIVE` | `renderercommon/hzm_limb_core.inl:1997` |
+| `r_coopLimbTest` | `0` | `CVAR_CHEAT` | `renderercommon/hzm_limb_core.inl:1996` |
 | `r_coopRealShadows` | `0` | `0` | `cgame/cg_modelanim.c:1099` |
 | `r_coopSunAz` | `45` | `0` | `cgame/cg_modelanim.c:1124` |
 | `r_coopSunEl` | `45` | `0` | `cgame/cg_modelanim.c:1125` |
@@ -3077,8 +3088,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_hzmGenNormals` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1714` |
 | `r_hzmGenNormalStrength` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1721` |
 | `r_hzmHeightFadeMaps` | `t1l1 t1l1_sml` | `0` | `renderergl2/tr_shade.c:579` |
-| `r_hzmKeepImagePrefixes` | `textures/menu/ textures/mohmenu/` | `CVAR_ARCHIVE` | `renderergl2/tr_image.c:3963` |
-| `r_hzmKeepMenuImages` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_image.c:3962` |
+| `r_hzmKeepImagePrefixes` | `textures/menu/ textures/mohmenu/` | `CVAR_ARCHIVE` | `renderergl2/tr_image.c:3964` |
+| `r_hzmKeepMenuImages` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_image.c:3963` |
 | `r_hzmLightDirMemo` | `1` | `0` | `renderergl2/tr_light.c:1589` |
 | `r_hzmLightGlow` | `-1` | `0` | `cgame/cg_view.c:8235` |
 | `r_hzmLightGlow` | `-1` | `0` | `renderergl2/tr_init.c:1650` |
@@ -3256,8 +3267,8 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_mapOverBrightScale` | `1` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:2053` |
 | `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_ents.c:533` |
 | `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:130` |
-| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:821` |
-| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1644` |
+| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:822` |
+| `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `cgame/cg_marks.c:1883` |
 | `r_marksOnTriangleMeshes` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:2164` |
 | `r_maxmode` | `6` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl1/tr_init.c:1423` |
 | `r_maxpolys` | `va("%d", MAX_POLYS)` | `0` | `renderergl1/tr_init.c:1674` |
@@ -3326,12 +3337,12 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_postProcess` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1485` |
 | `r_postProcess` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_init.c:1579` |
 | `r_ppBlood` | `0` | `0` | `cgame/cg_view.c:9909` |
-| `r_ppBlood` | `0` | `0` | `renderergl2/tr_postprocess.c:2628` |
-| `r_ppBloodAmt` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2629` |
-| `r_ppBloodFx` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2627` |
-| `r_ppBloodRefract` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2636` |
-| `r_ppBloodRun` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2637` |
-| `r_ppBloodScale` | `0.55` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2638` |
+| `r_ppBlood` | `0` | `0` | `renderergl2/tr_postprocess.c:2630` |
+| `r_ppBloodAmt` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2631` |
+| `r_ppBloodFx` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2629` |
+| `r_ppBloodRefract` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2638` |
+| `r_ppBloodRun` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2639` |
+| `r_ppBloodScale` | `0.55` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2640` |
 | `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1487` |
 | `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_backend.c:2643` |
 | `r_ppBloom` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1499` |
@@ -3342,42 +3353,42 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_ppBloomMode` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1505` |
 | `r_ppBloomThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1488` |
 | `r_ppBloomThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1500` |
-| `r_ppChromaticAberration` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2641` |
-| `r_ppChromaticAberrationAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2642` |
+| `r_ppChromaticAberration` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2643` |
+| `r_ppChromaticAberrationAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2644` |
 | `r_ppContrast` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1502` |
 | `r_ppContrast` | `0.951289` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:413` |
 | `r_ppDemoGrade` |  | `CVAR_ROM` | `client/cl_demoedit.cpp:7868` |
 | `r_ppDemoGrade` |  | `CVAR_ROM` | `renderergl2/tr_postprocess.c:54` |
 | `r_ppDiscLinear` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:195` |
 | `r_ppDizzy` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1792` |
-| `r_ppDizzy` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2121` |
+| `r_ppDizzy` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2123` |
 | `r_ppDizzyAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1793` |
-| `r_ppDizzyAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2122` |
-| `r_ppDizzyChroma` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2645` |
-| `r_ppDizzyMaxPix` | `22` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2124` |
-| `r_ppDizzyRate` | `0.9` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2125` |
+| `r_ppDizzyAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2124` |
+| `r_ppDizzyChroma` | `0.6` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2647` |
+| `r_ppDizzyMaxPix` | `22` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2126` |
+| `r_ppDizzyRate` | `0.9` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2127` |
 | `r_ppDizzyStart` | `0.8` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1794` |
-| `r_ppDizzyStart` | `0.8` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2123` |
+| `r_ppDizzyStart` | `0.8` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2125` |
 | `r_ppDoF` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1496` |
 | `r_ppDoF` | `0` | `CVAR_ARCHIVE \| CVAR_LATCH` | `renderergl2/tr_init.c:1609` |
 | `r_ppDoFFocus` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1497` |
-| `r_ppDoFFocus` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2469` |
+| `r_ppDoFFocus` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2471` |
 | `r_ppDoFIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1499` |
-| `r_ppDoFIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2471` |
+| `r_ppDoFIntensity` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2473` |
 | `r_ppDoFRange` | `1200` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1498` |
-| `r_ppDoFRange` | `1200` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2470` |
+| `r_ppDoFRange` | `1200` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2472` |
 | `r_ppExposure` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1501` |
 | `r_ppExposure` | `0.889971` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:412` |
-| `r_ppFilmGrain` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2643` |
-| `r_ppFilmGrainAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2644` |
+| `r_ppFilmGrain` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2645` |
+| `r_ppFilmGrainAmount` | `0.35` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2646` |
 | `r_ppFilter` | `0` | `0` | `cgame/cg_demoedit.c:495` |
 | `r_ppFilter` | `0` | `0` | `client/cl_demoedit.cpp:10205` |
 | `r_ppFilter` | `0` | `0` | `renderergl1/tr_postprocess_gl1.c:1322` |
-| `r_ppFilter` | `0` | `0` | `renderergl2/tr_postprocess.c:2963` |
+| `r_ppFilter` | `0` | `0` | `renderergl2/tr_postprocess.c:2965` |
 | `r_ppFilterStrength` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:1323` |
-| `r_ppFilterStrength` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2964` |
-| `r_ppFrost` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2639` |
-| `r_ppFrostAmt` | `0` | `0` | `renderergl2/tr_postprocess.c:2640` |
+| `r_ppFilterStrength` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2966` |
+| `r_ppFrost` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2641` |
+| `r_ppFrostAmt` | `0` | `0` | `renderergl2/tr_postprocess.c:2642` |
 | `r_ppFXAA` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1504` |
 | `r_ppFXAA` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1831` |
 | `r_ppGrade` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1507` |
@@ -3388,30 +3399,30 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_ppHealthFrac` | `1` | `0` | `cgame/cg_view.c:10978` |
 | `r_ppHealthFrac` | `1` | `0` | `renderergl1/tr_init.c:1509` |
 | `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:1795` |
-| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:2057` |
-| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:2126` |
+| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:2059` |
+| `r_ppHealthFrac` | `1` | `0` | `renderergl2/tr_postprocess.c:2128` |
 | `r_ppHeat` | `0` | `0` | `renderergl1/tr_init.c:1516` |
 | `r_ppHeat` | `0` | `0` | `renderergl2/tr_postprocess.c:1950` |
 | `r_ppHeatAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1517` |
 | `r_ppHeatAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1951` |
 | `r_ppHeatHaze` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1515` |
 | `r_ppHeatHaze` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:1949` |
-| `r_ppHit` | `0` | `0` | `renderergl2/tr_postprocess.c:2203` |
-| `r_ppHitAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2204` |
-| `r_ppHitBlood` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2202` |
+| `r_ppHit` | `0` | `0` | `renderergl2/tr_postprocess.c:2205` |
+| `r_ppHitAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2206` |
+| `r_ppHitBlood` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2204` |
 | `r_ppHzCount` | `0` | `CVAR_TEMP` | `renderergl2/tr_postprocess.c:1986` |
 | `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4226` |
 | `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1508` |
-| `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2056` |
+| `r_ppLowHealth` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2058` |
 | `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4235` |
 | `r_ppLowHealthAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1511` |
-| `r_ppLowHealthAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2059` |
+| `r_ppLowHealthAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2061` |
 | `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4238` |
 | `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `renderergl1/tr_postprocess_gl1.c:969` |
-| `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2060` |
+| `r_ppLowHealthBeat` | `0.25` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2062` |
 | `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4232` |
 | `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1510` |
-| `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2058` |
+| `r_ppLowHealthStart` | `0.5` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2060` |
 | `r_ppMapContrast` | `1` | `0` | `renderergl2/tr_postprocess.c:82` |
 | `r_ppMapExposure` | `1` | `0` | `renderergl2/tr_postprocess.c:81` |
 | `r_ppMapGradeOn` | `1` | `CVAR_ARCHIVE` | `cgame/cg_main.c:1104` |
@@ -3505,29 +3516,29 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `r_ppSunShaftThreshold` | `0.6` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1521` |
 | `r_ppSuppress` | `0` | `0` | `cgame/cg_drawtools.cpp:4311` |
 | `r_ppSuppress` | `0` | `0` | `renderergl1/tr_init.c:1513` |
-| `r_ppSuppress` | `0` | `0` | `renderergl2/tr_postprocess.c:2172` |
+| `r_ppSuppress` | `0` | `0` | `renderergl2/tr_postprocess.c:2174` |
 | `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4314` |
 | `r_ppSuppressAmount` | `1.0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1514` |
-| `r_ppSuppressAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2173` |
+| `r_ppSuppressAmount` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2175` |
 | `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `cgame/cg_drawtools.cpp:4308` |
 | `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1512` |
-| `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2171` |
+| `r_ppSuppression` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2173` |
 | `r_ppTemp` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:415` |
 | `r_ppTonemap` | `0` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1500` |
 | `r_ppTonemap` | `0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:315` |
-| `r_ppUnderwater` | `0` | `0` | `renderergl2/tr_postprocess.c:2594` |
+| `r_ppUnderwater` | `0` | `0` | `renderergl2/tr_postprocess.c:2596` |
 | `r_ppUnderwaterAir` | `1` | `0` | `cgame/cg_view.c:9858` |
-| `r_ppUnderwaterAir` | `1` | `0` | `renderergl2/tr_postprocess.c:2595` |
-| `r_ppUnderwaterAmt` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2599` |
-| `r_ppUnderwaterBlur` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2617` |
-| `r_ppUnderwaterDebug` | `0` | `0` | `renderergl2/tr_postprocess.c:2623` |
-| `r_ppUnderwaterFx` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2593` |
-| `r_ppUnderwaterParticles` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2618` |
-| `r_ppUnderwaterRipple` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2620` |
-| `r_ppUnderwaterShafts` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2619` |
-| `r_ppUnderwaterSilt` | `0.075 0.155 0.135` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2621` |
-| `r_ppUnderwaterSiltBoost` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2622` |
-| `r_ppUnderwaterVis` | `900` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2616` |
+| `r_ppUnderwaterAir` | `1` | `0` | `renderergl2/tr_postprocess.c:2597` |
+| `r_ppUnderwaterAmt` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2601` |
+| `r_ppUnderwaterBlur` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2619` |
+| `r_ppUnderwaterDebug` | `0` | `0` | `renderergl2/tr_postprocess.c:2625` |
+| `r_ppUnderwaterFx` | `1` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2595` |
+| `r_ppUnderwaterParticles` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2620` |
+| `r_ppUnderwaterRipple` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2622` |
+| `r_ppUnderwaterShafts` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2621` |
+| `r_ppUnderwaterSilt` | `0.075 0.155 0.135` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2623` |
+| `r_ppUnderwaterSiltBoost` | `1.0` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2624` |
+| `r_ppUnderwaterVis` | `900` | `CVAR_ARCHIVE` | `renderergl2/tr_postprocess.c:2618` |
 | `r_ppZoneBloom` | `1` | `0` | `renderergl2/tr_postprocess.c:1510` |
 | `r_ppZoneMix` | `0` | `0` | `renderergl2/tr_postprocess.c:1618` |
 | `r_ppZoneMixBlur` | `2` | `CVAR_CHEAT` | `renderergl2/tr_postprocess.c:1619` |
@@ -4055,7 +4066,7 @@ Every `Cvar_Get` / `Cvar_Get2` call under `openmohaa-hzm/code/` whose cvar name 
 | `ter_maxtris` | `24576` | `CVAR_TERRAIN_LATCH` | `renderergl1/tr_terrain.c:1642` |
 | `ter_maxtris` | `24576` | `CVAR_TERRAIN_LATCH` | `renderergl2/tr_terrain.c:1810` |
 | `ter_minMarkRadius` | `8` | `CVAR_ARCHIVE` | `renderergl1/tr_init.c:1711` |
-| `thereisnomonkey` | `0` | `CVAR_TEMP` | `fgame/entity.cpp:5490` |
+| `thereisnomonkey` | `0` | `CVAR_TEMP` | `fgame/entity.cpp:5513` |
 | `tiki_posecheck` | `0` | `CVAR_TEMP` | `tiki/tiki_tag.cpp:204` |
 | `timedemo` | `0` | `0` | `client/cl_main.cpp:4557` |
 | `timedemo` | `0` | `CVAR_CHEAT` | `qcommon/common.c:2102` |
