@@ -65,7 +65,7 @@ if ($LASTEXITCODE -ne 0) { throw "converter version gate failed (see above)" }
 # run proves on the paks the CURRENT converter made that every placed entity draws, bullets pass over what you can see
 # over, every stair/door is walked standing and every record the original spawns appears in a walk. `check` refuses
 # when that stamp is missing, failing, or older than the converter sources (any converter change voids it).
-& python "$dev\docs\tools\byoaudit\absence_gate.py" check
+& python "$dev\docs\tools\byoaudit\absence_gate.py" check --staged $mod
 if ($LASTEXITCODE -ne 0) {
     if ($AbsenceGateOverride) { Write-Warning "ABSENCE GATE OVERRIDDEN: $AbsenceGateOverride" }
     else { throw "absence gate failed (see above) - run docs\tools\byoaudit\absence_gate.py run; fix or waive each finding" }
@@ -101,9 +101,7 @@ if (-not $DryRun) {
 # shader. Every map/clampmap/animMap image of every shipped shader, and every shader/image a .tik or .urc names, must
 # resolve in some pak (the mod tree's paks as staged + the GOG main / mainta / maintt dirs). Pre-existing holes (stock
 # shaders copied whole-file, unused generated shaders) are listed in docs/tools/asset_refs_known.json.
-$refArgs = @()
-foreach ($p in (Get-ChildItem "$mod\*.pk3" | Sort-Object Name)) { $refArgs += @('--subject', $p.FullName) }
-& python "$dev\docs\tools\check_asset_refs.py" @refArgs --resolve "$gog\main" --resolve "$gog\mainta" --resolve "$gog\maintt" --known "$dev\docs\tools\asset_refs_known.json"
+& python "$dev\docs\tools\check_asset_refs.py" --staged $mod --resolve "$gog\main" --resolve "$gog\mainta" --resolve "$gog\maintt" --known "$dev\docs\tools\asset_refs_known.json"
 if ($LASTEXITCODE -ne 0) { throw "asset reference gate failed (see above) - a shipped shader/.tik/.urc names an image no pak holds (a .tga under the *.TGA ignore rule not force-added?)" }
 
 # --- 2. build ---

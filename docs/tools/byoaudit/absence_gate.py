@@ -125,6 +125,7 @@ def walk(mapname, outdir, paks=PAKS):
     rec = scriptpin.pin(WALKER, ("srvhome", "home", "home2"), paks, scriptpin.mod_dir())
     try:
         link_paks(WALKER, ("srvhome", "home", "home2"), paks, rec)
+        link_release(WALKER, ("srvhome", "home", "home2"), rec)
         return _walk(mapname, outdir, paks, aiaudit)
     finally:
         scriptpin.restore(rec)      # [flwire-11] the walker's homes as they were, pass or fail
@@ -141,6 +142,38 @@ def _walk(mapname, outdir, paks, aiaudit):
     finally:
         unslot("absence2")
     return os.path.join(outdir, "server_qconsole.log")
+
+
+_SHA = {}
+
+
+def _sha(p):
+    if p not in _SHA:
+        _SHA[p] = file_sha(p)
+    return _SHA[p]
+
+
+def release_hashes():
+    """{pak: sha256} of the release set the harness homes run (--release), None without one"""
+    d = os.environ.get("BYO_RELEASE")
+    if not d:
+        return None
+    return {p: file_sha(os.path.join(d, p)) for p in sorted(os.listdir(d)) if p.endswith(".pk3")}
+
+
+def file_sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def link_release(folder, homes, rec):
+    """[2026-12-20] without this the homes hold only the converted paks and every mod pak comes from the GOG folder, which
+    still has the LAST release: the .109 gate first ran on the .108 fx / tey / code paks"""
+    if os.environ.get("BYO_RELEASE"):
+        link_paks(folder, homes, os.environ["BYO_RELEASE"], rec)
 
 
 def link_paks(folder, homes, paks, rec=None):
@@ -381,6 +414,8 @@ def cmd_run(a):
     W = waivers()
     if a.mod:
         os.environ["BYO_MOD"] = os.path.abspath(a.mod)
+    if a.release:
+        os.environ["BYO_RELEASE"] = os.path.abspath(a.release)
     walks = dict(kv.split("=", 1) for kv in (a.walk or []))
     results = []
     for m in a.maps.split(","):
@@ -397,6 +432,7 @@ def cmd_run(a):
             rec = scriptpin.pin(CLIENT, ("home",), a.paks, scriptpin.mod_dir())
             try:
                 link_paks(CLIENT, ("home",), a.paks, rec)
+                link_release(CLIENT, ("home",), rec)
                 if not a.no_draw:
                     if slot("absence drawaudit %s SP client muted capped 60" % m):
                         try:
@@ -425,6 +461,7 @@ def stamp(results, digest, ver, paks, out):
     paks_id = hashlib.sha256("".join("%s:%d" % (p, os.path.getsize(os.path.join(paks, p))) for p in sorted(os.listdir(paks))
                                      if p.endswith(".pk3")).encode()).hexdigest()[:16]
     now = time.strftime("%Y-%m-%dT%H:%M:%S")
+    relp = release_hashes()
     rep = os.path.join(out, "ABSENCE_REPORT.md")
     try:
         old = json.load(open(GATE))
@@ -440,6 +477,8 @@ def stamp(results, digest, ver, paks, out):
         e = {k: (v["fails"] if v["ran"] else "not run") for k, v in r["audits"].items()}
         e.update({"pass": r["pass"], "converter_digest": digest, "converter_version": ver, "paks": paks,
                   "paks_id": paks_id, "date": now, "report": rep})
+        if relp:
+            e["release_paks"] = relp
         # a FAIL of the same converter and paks stays on record beside a later verdict (waived / re-judged)
         p = maps.get(r["map"]) or {}
         if p.get("converter_digest") == digest and p.get("paks_id") == paks_id:
@@ -458,7 +497,7 @@ def stamp(results, digest, ver, paks, out):
     json.dump(g, open(GATE, "w"), indent=1)
 
 
-def cmd_check(_a):
+def cmd_check(a):
     try:
         g = json.load(open(GATE))
     except (OSError, ValueError):
@@ -482,6 +521,19 @@ def cmd_check(_a):
         print("ABSENCE GATE: FAIL %s - see %s; fix, or waive each finding with a reason in absence_waivers.json"
               % (json.dumps(bad), g.get("report")))
         return 1
+    if getattr(a, "staged", None):       # publish_release.ps1: the paks the runs mounted must be the paks being shipped
+        bad = []
+        for m in MAPS:
+            rp = g["maps"][m].get("release_paks") or {}
+            if not rp:
+                bad.append("%s: no release paks recorded (run with --release)" % m)
+            for n, h in rp.items():
+                q = os.path.join(a.staged, n)
+                if os.path.exists(q) and _sha(q) != h:
+                    bad.append("%s ran %s %s, staged is %s" % (m, n, h[:12], _sha(q)[:12]))
+        if bad:
+            print("ABSENCE GATE: FAIL - not run on the staged paks: " + "; ".join(bad))
+            return 1
     print("ABSENCE GATE: pass (converter %s, %s)" % (ver, g.get("date")))
     return 0
 
@@ -507,7 +559,9 @@ def main():
     r.add_argument("--no-draw", action="store_true")
     r.add_argument("--walk", action="append", help="<map>=<server qconsole.log of a finished walk>")
     r.add_argument("--mod", help="mod checkout under test (default: the installed mod)")
-    sub.add_parser("check")
+    r.add_argument("--release", help="folder with the release paks under test: linked into every harness home, hashes stamped")
+    k = sub.add_parser("check")
+    k.add_argument("--staged", help="the staged mod tree: fail unless the runs used these very paks")
     p = sub.add_parser("report")
     p.add_argument("out")
     p.add_argument("--paks", default=PAKS)

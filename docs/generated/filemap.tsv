@@ -18141,7 +18141,7 @@ docs/tools/armory_hero_fit.tsv	2750	.tsv	0	docs
 docs/tools/armory_stats.tsv	2928	.tsv	0	docs
 docs/tools/armory_unlocks.py	17189	.py	366	docs
 docs/tools/armory_variant_fit.tsv	3123	.tsv	0	docs
-docs/tools/asset_refs_known.json	3915	.json	92	docs
+docs/tools/asset_refs_known.json	4212	.json	96	docs
 docs/tools/assets/armory_base.urc	97217	.urc	5093	docs
 docs/tools/assets/armory_cos_ring.json	1365	.json	194	docs
 docs/tools/assets/armory_prog.scr.txt	3179	.txt	68	docs
@@ -21083,8 +21083,8 @@ docs/tools/build_t1l1_sky2.py	2050	.py	46	docs
 docs/tools/build_terrain_pack.py	8621	.py	174	docs
 docs/tools/byo_guard.py	6896	.py	148	docs
 docs/tools/byoaudit/README.md	5624	.md	52	docs
-docs/tools/byoaudit/absence_gate.json	2779	.json	82	docs
-docs/tools/byoaudit/absence_gate.py	30669	.py	521	docs
+docs/tools/byoaudit/absence_gate.json	10472	.json	162	docs
+docs/tools/byoaudit/absence_gate.py	32834	.py	575	docs
 docs/tools/byoaudit/absence_waivers.json	437911	.json	1119	docs
 docs/tools/byoaudit/aiaudit.py	8194	.py	158	docs
 docs/tools/byoaudit/byoclient.py	13653	.py	276	docs
@@ -21095,7 +21095,7 @@ docs/tools/byoaudit/mapgeo.py	22753	.py	478	docs
 docs/tools/byoaudit/perchcheck.py	9405	.py	197	docs
 docs/tools/byoaudit/progwalk.py	10865	.py	223	docs
 docs/tools/byoaudit/refspots.json	4292	.json	7	docs
-docs/tools/byoaudit/scriptpin.py	7351	.py	163	docs
+docs/tools/byoaudit/scriptpin.py	7563	.py	166	docs
 docs/tools/byoaudit/shotaudit.py	11930	.py	251	docs
 docs/tools/byoaudit/spawnaudit.py	14514	.py	259	docs
 docs/tools/byoaudit/stepaudit.py	13887	.py	295	docs
@@ -21107,7 +21107,7 @@ docs/tools/check_anim_aliases.py	11106	.py	227	docs
 docs/tools/check_anim_aliases_baseline.txt	918	.txt	25	docs
 docs/tools/check_anim_dwell.py	5802	.py	136	docs
 docs/tools/check_anim_rootless.py	4887	.py	99	docs
-docs/tools/check_asset_refs.py	6893	.py	136	docs
+docs/tools/check_asset_refs.py	7360	.py	141	docs
 docs/tools/check_challenges.py	17765	.py	373	docs
 docs/tools/check_deck.py	19127	.py	386	docs
 docs/tools/check_download_links.py	3159	.py	78	docs
@@ -44124,7 +44124,7 @@ openmohaa-hzm/misc/setup/windows/app/Setup.wixproj	241	.wixproj	0	openmohaa-hzm
 openmohaa-hzm/misc/setup/windows/app/Text.wxl	253	.wxl	0	openmohaa-hzm
 openmohaa-hzm/misc/setup/windows/app/WixUI_InstallDir_Custom.wxs	4561	.wxs	0	openmohaa-hzm
 openmohaa-hzm/misc/update-libs.sh	3512	.sh	103	openmohaa-hzm
-publish_release.ps1	47662	.ps1	678	<root>
+publish_release.ps1	46880	.ps1	676	<root>
 release_notes_1.10.92.md	1393	.md	26	<root>
 release_notes_1.10.93.md	3115	.md	41	<root>
 resume_publish.ps1	8895	.ps1	157	<root>

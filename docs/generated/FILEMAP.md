@@ -1085,7 +1085,7 @@ Areas marked *reference* are counted here but not indexed file-by-file: they are
 | `docs/tools/assets/wpnfix/textures/models/weapons/coop_bren` | 2 | 0.85 MB | .jpg×2 |
 | `docs/tools/assets/wpnfix/textures/models/weapons/coop_fg42hd` | 1 | 0.56 MB | .jpg×1 |
 | `docs/tools/assets/wpnfix/textures/models/weapons/coop_panzerfaust` | 1 | 0.86 MB | .jpg×1 |
-| `docs/tools/byoaudit` | 20 | 0.70 MB | .py×16, .json×3, .md×1 |
+| `docs/tools/byoaudit` | 20 | 0.71 MB | .py×16, .json×3, .md×1 |
 | `docs/tools/ea` | 93 | 1.50 MB | .py×82, .json×10, .md×1 |
 | `docs/tools/ea/hd` | 13 | 5.76 MB | .jpg×12, .txt×1 |
 | `docs/tools/engrave` | 11 | 0.10 MB | .py×11 |
@@ -1641,7 +1641,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | file | lines | size | summary |
 |---|---:|---:|---|
 | `build.ps1` | 789 | 63.3 KB | (every player re-downloads it). Same as $env:HZM_ALLOW_TEX_PAK_CHANGE = '1', which also works through |
-| `publish_release.ps1` | 678 | 46.5 KB | Design: _research/auto_update.md section 6. |
+| `publish_release.ps1` | 676 | 45.8 KB | Design: _research/auto_update.md section 6. |
 | `resume_publish.ps1` | 157 | 8.7 KB | MOH Coop Trilogy - resume an interrupted publish (draft release with partial assets) |
 
 ### `docs/proposals/ads_bolt_2026-10-04/tools/` — 1 source files
@@ -4753,7 +4753,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `check_anim_aliases.py` | 227 | 10.8 KB |  |
 | `check_anim_dwell.py` | 136 | 5.7 KB | !/usr/bin/env python |
 | `check_anim_rootless.py` | 99 | 4.8 KB | when this lands in docs/tools/ the line above becomes unnecessary |
-| `check_asset_refs.py` | 136 | 6.7 KB | !/usr/bin/env python3 |
+| `check_asset_refs.py` | 141 | 7.2 KB | !/usr/bin/env python3 |
 | `check_challenges.py` | 373 | 17.3 KB | !/usr/bin/env python3 |
 | `check_deck.py` | 386 | 18.7 KB | !/usr/bin/env python3 |
 | `check_download_links.py` | 78 | 3.1 KB |  |
@@ -6004,7 +6004,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 
 | file | lines | size | summary |
 |---|---:|---:|---|
-| `absence_gate.py` | 521 | 30.0 KB | !/usr/bin/env python3 |
+| `absence_gate.py` | 575 | 32.1 KB | !/usr/bin/env python3 |
 | `aiaudit.py` | 158 | 8.0 KB | !/usr/bin/env python3 |
 | `byoclient.py` | 276 | 13.3 KB | !/usr/bin/env python3 |
 | `drawaudit.py` | 914 | 49.7 KB | !/usr/bin/env python3 |
@@ -6013,7 +6013,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 | `mapgeo.py` | 478 | 22.2 KB | !/usr/bin/env python3 |
 | `perchcheck.py` | 197 | 9.2 KB | !/usr/bin/env python3 |
 | `progwalk.py` | 223 | 10.6 KB | !/usr/bin/env python3 |
-| `scriptpin.py` | 163 | 7.2 KB | !/usr/bin/env python3 |
+| `scriptpin.py` | 166 | 7.4 KB | !/usr/bin/env python3 |
 | `shotaudit.py` | 251 | 11.7 KB | !/usr/bin/env python3 |
 | `spawnaudit.py` | 259 | 14.2 KB | !/usr/bin/env python3 |
 | `stepaudit.py` | 295 | 13.6 KB | !/usr/bin/env python3 |

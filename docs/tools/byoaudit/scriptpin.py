@@ -30,8 +30,11 @@ def mod_dir():
 def _installed():
     """the installed mod's paks, the winner (last name) first"""
     d = os.path.join(GOG, "maintt")
-    return [os.path.join(d, f) for f in sorted(os.listdir(d), key=str.lower, reverse=True)
-            if f.lower().startswith("zzzzzz_co-op_hzm_mod") and f.lower().endswith(".pk3")]
+    at = {f.lower(): os.path.join(d, f) for f in os.listdir(d)}
+    rel = os.environ.get("BYO_RELEASE")         # absence_gate.py --release: the paks of the release under test win
+    if rel:
+        at.update({f.lower(): os.path.join(rel, f) for f in os.listdir(rel)})
+    return [at[f] for f in sorted(at, reverse=True) if f.startswith("zzzzzz_co-op_hzm_mod") and f.endswith(".pk3")]
 
 
 def _lf(b):
@@ -101,7 +104,7 @@ def pin(folder, homes, paks, mod=None):
             rec["moved"].append((t, os.path.join(d, f)))
             if f != OVERLAY:
                 print("scriptpin: moved out of %s: %s" % (h, f), flush=True)
-        if mod:
+        if mod and n:
             shutil.copy2(src, os.path.join(d, OVERLAY))
             rec["added"].append(os.path.join(d, OVERLAY))
     return rec

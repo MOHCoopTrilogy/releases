@@ -19,7 +19,7 @@ usage:
   The release preflight (publish_release.ps1) runs it on the mod tree + the GOG main / mainta / maintt dirs with
   docs/tools/asset_refs_known.json.
 """
-import argparse, json, os, re, sys, zipfile
+import argparse, hashlib, json, os, re, sys, zipfile
 
 IMG_EXT = (".tga", ".jpg", ".jpeg", ".dds", ".png")
 TEXT_EXT = (".shader", ".tik", ".urc")
@@ -47,13 +47,18 @@ def strip_comments(t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--subject", action="append", default=[])
+    ap.add_argument("--staged", help="the staged mod tree: every pak in it is a subject, hashes printed. The release check uses "
+                                     "only this, never a hand-written pak list (v1.10.109: a list named the old fx pak)")
     ap.add_argument("--resolve", action="append", default=[])
     ap.add_argument("--exclude-resolve-name", action="append", default=[],
                     help="pak file names to skip in resolver dirs (an older copy of a subject pak)")
     ap.add_argument("--known")
     ap.add_argument("--write-known")
     a = ap.parse_args()
-    subj = [p for s in a.subject for p in paks_of(s)]
+    subj = [p for s in a.subject + ([a.staged] if a.staged else []) for p in paks_of(s)]
+    if a.staged:
+        for p in paks_of(a.staged):
+            print("staged %s %s" % (hashlib.sha256(open(p, "rb").read()).hexdigest()[:12], os.path.basename(p)))
     snames = {os.path.basename(p).lower() for p in subj} | {n.lower() for n in a.exclude_resolve_name}
     res = [p for r in a.resolve for p in paks_of(r) if os.path.basename(p).lower() not in snames]
     images, shaders_all = set(), set()
