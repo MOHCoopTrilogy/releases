@@ -942,7 +942,8 @@ def bake(patches, src, texel, seed=1, noao=False, palette=None, fin=None):
     for mat, (sc_, sb_, xys) in tone.items():
         if sb_ > 0:
             xy = np.vstack(xys)
-            col[xy[:, 1], xy[:, 0]] = np.clip(col[xy[:, 1], xy[:, 0]] * min(1.8, sc_ / sb_), 0, 1)
+            col[xy[:, 1], xy[:, 0]] = np.clip(col[xy[:, 1], xy[:, 0]] * min(1.8, sc_ / sb_) *
+                                              (fin or {}).get("lift", {}).get(mat, 1.0), 0, 1)
     col = dilate(col, have, 6)
     A = np.dstack([np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8), np.full((Hp, W), 255, np.uint8)])
     return A, meshes, texel
@@ -1533,11 +1534,13 @@ RECIPES = {
         # [coordinator QA 2026-12-20] the disc's grey steel stays the tone; the Kar98-style finish on top: worn bright
         # edges, weld beads where the trigger housing and the magazine housing meet the tube, the end cap and barrel nut
         # joints as dark seams
-        "finish": {"wear": 0.9, "contrast": {"steel": 1.8},
-                   "seams": [{"box": [-0.03, 0.03, 0.02, 0.232, 0.033, 0.045], "n": [0, 0, 1], "at": 0.0387, "w": 0.0016,
-                              "bead": 0.8, "along": [0, 1, 0]},                       # trigger housing to tube weld
+        # [QA round 2] the disc's flat grey (42) rendered at 37 under MOHAA light, below the stock Sten's 48 and read as
+        # untextured: lifted x1.25 (a listed deviation), painted shading x2.2, brighter weld crowns
+        "finish": {"wear": 0.9, "contrast": {"steel": 2.2}, "lift": {"steel": 1.25},
+                   "seams": [{"box": [-0.03, 0.03, 0.02, 0.232, 0.033, 0.045], "n": [0, 0, 1], "at": 0.0387, "w": 0.002,
+                              "bead": 1.6, "along": [0, 1, 0]},                       # trigger housing to tube weld
                              {"box": [-0.03, -0.008, 0.28, 0.335, 0.03, 0.082], "n": [1, 0, 0], "at": -0.0185,
-                              "w": 0.0016, "bead": 0.8, "along": [0, 0.6, 0.8]},     # magazine housing weld
+                              "w": 0.002, "bead": 1.6, "along": [0, 0.6, 0.8]},      # magazine housing weld
                              {"box": [-0.03, 0.03, 0.02, 0.032, 0.03, 0.082], "n": [0, 1, 0], "at": 0.0255,
                               "w": 0.0005, "dark": 0.6},                              # end cap joint
                              {"box": [-0.03, 0.03, 0.42, 0.44, 0.03, 0.082], "n": [0, 1, 0], "at": 0.4294,
