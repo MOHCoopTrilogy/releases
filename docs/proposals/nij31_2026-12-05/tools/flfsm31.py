@@ -1036,7 +1036,13 @@ def main():
               "\t{", "\t\tend 8", "\t}", "\tif (self.weapongroup == \"bazooka\")", "\t{", "\t\tend 9", "\t}",
               "\tlocal.w = self.weapon",
               "\tif (local.w == \"mauser kar 98d sniper\" || local.w == \"springfield '03 sniper\" || local.w == \"KAR98 - Sniper\" || local.w == \"Springfield '03 Sniper\")",
-              "\t{", "\t\tend 6", "\t}", "end 0", ""]
+              "\t{", "\t\tend 6", "\t}",
+              # [flwire .109 flwire-56] L0104's other classes: 7 = G 43 (0x751c43a8) / M1 Garand (0x5623e8f2), 8 = the
+              # Shotgun (0x21136a7d); the plain Kar98 (record 0) stays 0 (FIDELITY AN21)
+              "\tif (local.w == \"G 43\" || local.w == \"g 43\" || local.w == \"M1 Garand\" || local.w == \"m1 garand\")",
+              "\t{", "\t\tend 7", "\t}",
+              "\tif (local.w == \"Shotgun\" || local.w == \"shotgun\" || self.weapongroup == \"shotgun\")",
+              "\t{", "\t\tend 8", "\t}", "end 0", ""]
     lines += HELP.strip("\n").split("\n") + [""]
     # [flgroups] fatal local.key local.s: 1 when the clip state local.s of family local.key plays ends into his death
     lines += ["// [flgroups] 1 when the clip of state local.s (family local.key) ends into a state that sets his health",
