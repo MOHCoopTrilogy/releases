@@ -64,10 +64,13 @@ def conv_state():
 
 
 def waivers():
+    """a waiver with a "converter" field holds for that converter version only (a one-release waiver expires by itself)"""
     try:
-        return json.load(open(WAIVERS, encoding="utf-8"))
+        W = json.load(open(WAIVERS, encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    ver = conv_state()[1]
+    return {m: [w for w in v if w.get("converter") in (None, ver)] if isinstance(v, list) else v for m, v in W.items()}
 
 
 def waived(W, mapname, audit, key):
@@ -437,6 +440,12 @@ def stamp(results, digest, ver, paks, out):
         e = {k: (v["fails"] if v["ran"] else "not run") for k, v in r["audits"].items()}
         e.update({"pass": r["pass"], "converter_digest": digest, "converter_version": ver, "paks": paks,
                   "paks_id": paks_id, "date": now, "report": rep})
+        # a FAIL of the same converter and paks stays on record beside a later verdict (waived / re-judged)
+        p = maps.get(r["map"]) or {}
+        if p.get("converter_digest") == digest and p.get("paks_id") == paks_id:
+            keep = {k: v for k, v in p.items() if k != "earlier_fail"} if p.get("pass") is False else p.get("earlier_fail")
+            if keep:
+                e["earlier_fail"] = keep
         maps[r["map"]] = e
     rel = {m: v for m, v in maps.items() if m in MAPS}     # the release judges the shipping maps; others ride along
     digests = {v.get("converter_digest") for v in rel.values()}
@@ -480,7 +489,7 @@ def cmd_check(_a):
 def cmd_report(a):
     digest, ver = conv_state()
     W = waivers()
-    results = [judge(m, os.path.join(a.out, m), W) for m in MAPS if os.path.isdir(os.path.join(a.out, m))]
+    results = [judge(m, os.path.join(a.out, m), W) for m in a.maps.split(",") if os.path.isdir(os.path.join(a.out, m))]
     report(a.out, results, digest, ver)
     if a.stamp:
         stamp(results, digest, ver, a.paks, a.out)
@@ -502,6 +511,7 @@ def main():
     p = sub.add_parser("report")
     p.add_argument("out")
     p.add_argument("--paks", default=PAKS)
+    p.add_argument("--maps", default=",".join(MAPS))
     p.add_argument("--stamp", action="store_true")
     a = ap.parse_args()
     sys.exit({"run": cmd_run, "check": cmd_check, "report": cmd_report}[a.cmd](a) or 0)

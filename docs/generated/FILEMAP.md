@@ -6004,7 +6004,7 @@ Line counts and summaries are derived (summary = first meaningful comment line).
 
 | file | lines | size | summary |
 |---|---:|---:|---|
-| `absence_gate.py` | 511 | 29.2 KB | !/usr/bin/env python3 |
+| `absence_gate.py` | 521 | 30.0 KB | !/usr/bin/env python3 |
 | `aiaudit.py` | 158 | 8.0 KB | !/usr/bin/env python3 |
 | `byoclient.py` | 276 | 13.3 KB | !/usr/bin/env python3 |
 | `drawaudit.py` | 914 | 49.7 KB | !/usr/bin/env python3 |

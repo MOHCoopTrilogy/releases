@@ -21083,9 +21083,9 @@ docs/tools/build_t1l1_sky2.py	2050	.py	46	docs
 docs/tools/build_terrain_pack.py	8621	.py	174	docs
 docs/tools/byo_guard.py	6896	.py	148	docs
 docs/tools/byoaudit/README.md	5624	.md	52	docs
-docs/tools/byoaudit/absence_gate.json	2320	.json	68	docs
-docs/tools/byoaudit/absence_gate.py	29916	.py	511	docs
-docs/tools/byoaudit/absence_waivers.json	437134	.json	1118	docs
+docs/tools/byoaudit/absence_gate.json	2779	.json	82	docs
+docs/tools/byoaudit/absence_gate.py	30669	.py	521	docs
+docs/tools/byoaudit/absence_waivers.json	437911	.json	1119	docs
 docs/tools/byoaudit/aiaudit.py	8194	.py	158	docs
 docs/tools/byoaudit/byoclient.py	13653	.py	276	docs
 docs/tools/byoaudit/drawaudit.py	50892	.py	914	docs
