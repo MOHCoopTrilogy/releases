@@ -530,6 +530,11 @@ def _mg42(L, level, mohaa_base, files, lines, log):
     files[name] = t.encode("latin-1")
     lines.append('\tlevel.fl_prop_tik["mg42"] = "%s"' % name)
     lines.append('\tlevel.fl_prop_own["mg42"] = 1')
+    # [fl110 2026-12-20, bug-13540] the mesh's lowest point under the turret origin (its feet / legs), map units: the maps
+    # set the gun on its support by it (feet on the bags) instead of the stock turret's +19 (1_3: 13.5 -> the legs hung
+    # 5.5u over the bags)
+    foot = -min(q[2] for pos, uv, tris, sh in ms for q in pos)
+    lines.append('\tlevel.fl_mg_foot = %.1f' % foot)
     log("flprops: %s -> %s (%d surfaces; grip %s -> offset %s; muzzle %s)" % (
         msh, name, len(ss), tuple(round(v, 1) for v in g), tuple(round(v, 1) for v in off),
         tuple(round(v, 1) for v in w["tag_barrel"][0])))
