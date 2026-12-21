@@ -84,8 +84,95 @@ HAZE_R0, HAZE_R1 = 34000.0, 62000.0
 HAZE_RGB = (0.86, 0.87, 0.89) if DAY else (0.025, 0.032, 0.062)   # night: sky just above the horizon (f2), /1.3 for the GL2 constant gain (f3)
 # the island's river (canal_water / subpen_water_clear, z -7096) leaves the hull at both ends: carried out to the edge
 RIVER = os.environ.get("RING_RIVER", "1") == "1"
-RIVER_ENDS = (((-7158.0, 6330.0), -1, 460.0), ((3196.0, 6270.0), 1, 680.0))   # (water end, direction, width there)
-RIVER_TINT = (0.55, 0.58, 0.61) if DAY else (0.060, 0.075, 0.100)   # flat water (noise.tga drew as black grain, f3)
+# [t1l1seams 2026-12-20] the ring river met the island creek as a different stream: 1.5 x as wide and dull blue against the
+# creek's teal (drop film, look-down stills). RING_RIVER_MATCH 1 (default): the west arm leaves at the creek's own width
+# and the night tint is the creek's colour as filmed from the fall (ring river x (1.0, 1.2, 0.85)); 0 = shipped
+RIVER_MATCH = os.environ.get("RING_RIVER_MATCH", "1") == "1"
+APRON_RIVER = os.environ.get("RING_APRON", "1") == "1"
+# [t1l1seams 2026-12-21, bug-13623] RING_HMFIX 1 (default): terrain() reads the 9x9 heights where the engine does
+# (cTerraPatch_t: 52 header bytes + 2 x 63 variance nodes = offset 304, then 3 pad bytes). It read them at 307: every
+# height sat 3 samples (192 u) further along its row, the last 3 of each patch were the pad bytes (= the patch's base
+# height) - so the ring met the map's outline at the wrong heights and the island stand-in was sheared. Proof: at 304
+# no vertex shared by two patches disagrees (4223 do at 307) and 70 % of the retail static trees stand within 8 u of
+# the ground (28 % at 307). 0 = the old read (rebuilds the earlier paks byte for byte).
+HMFIX = os.environ.get("RING_HMFIX", "1") == "1"
+# [t1l1seams 2026-12-21, QA of the r6 film] RING_CREEK_CURVE 1 (default): the creek leaves its west end heading
+# north-west (the end cap of the water brush faces 140 deg); the first channel ran due west from the end basin, so the
+# river kinked 40 deg where the map's creek hands over, widened in the basin, and the ring river began to meander
+# and widen within a few hundred units of the outline - "the join is the spot where the river changes character".
+# Now the channel is a curve from the cap (CREEK_PATH_W, gen_t1l1_trees cuts its bed along it and fills the basin
+# beside it to a bank, so the water keeps the creek's width), the ring river leaves the outline on the curve's
+# heading, runs straight for 500 u and takes 5 k to reach its meander and its width. Dark bank tone carries on along
+# both sides (terrain lightmap inside the outline, shade texture outside), fading out over BANK_FADE. 0 = as filmed r7
+CURVE = HMFIX and APRON_RIVER and RIVER_MATCH and os.environ.get("RING_CREEK_CURVE", "1") == "1"
+BANK_FADE = 1500.0
+BANK_A = 0.26
+# [t1l1seams 2026-12-21, film of r9 / t9: straight down over the join] RING_CREEK_GULLY 1 (default). The curve left
+# from the middle of the WATER BRUSH's end, but the creek one sees is the bed between the bank model's walls ($creek,
+# 10 Bezier patches): at the west end 140 u of bed heading 128.7 deg, cut off by the plane x -7099; at the east end
+# 230 u of bed heading 52 deg, cut off by x 3220 (the east end is open too, not a pool). The channel was 1.8 x the
+# visible water's width with an elbow at each end, flat grass for banks. Now: the paths leave the bed's own centre on
+# its own heading (measured from the patches, tools/creek_model.py), the water is a smooth strip of the creek's
+# visible width (gen_t1l1_trees), the terrain a gully under it with the bank tops carried on, the banks' dark tone
+# hugs the water in the bank model's colour and is as dark past the outline. 0 = as filmed r9
+GULLY = CURVE and os.environ.get("RING_CREEK_GULLY", "1") == "1"
+GULLY_BANK_A = 0.62
+GULLY_HW = ((80.0, 80.0), (118.0, 84.0))     # the water's half width at the creek's end and 350 u on (west, east)
+# [same QA] RING_EDGEWOOD 1 (default): the map's own wood density carried across the outline. Where a wood of the map
+# stands within EDGE_REACH of the outline, the bare outer terrain inside (gen_t1l1_trees.apron_spots) and the first
+# EDGE_W u of the ring outside (trees() here) are planted at that wood's density, thinning outward into the
+# countryside's own; a soft dark patch lies under each of those trees. 0 = as filmed r7 (single trees on pale grass on
+# both sides: a pale belt that follows the outline)
+EDGEWOOD = HMFIX and APRON_RIVER and os.environ.get("RING_EDGEWOOD", "1") == "1"
+EDGE_SHADE = 0.20
+EDGE_SPOTS = []                 # x, y of the edge trees of this build (shade patches)
+EDGE_BLOCK = None               # raster mask: no edge tree here (the river)
+
+
+def _bez(p0, p1, p2, p3, n=40):
+    out = []
+    for i in range(n + 1):
+        u = i / n
+        a, b, c, d = (1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3
+        out.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+    return out
+
+
+def _path_cross(path, x):
+    """(y, dy per unit of |x|) where the path crosses x"""
+    for a, b in zip(path, path[1:]):
+        if (a[0] - x) * (b[0] - x) <= 0 and a[0] != b[0]:
+            u = (x - a[0]) / (b[0] - a[0])
+            return a[1] + u * (b[1] - a[1]), (b[1] - a[1]) / abs(b[0] - a[0])
+    raise AssertionError(x)
+
+
+# from the middle of the brush's end edge (-7157 6352)-(-6981 6562), on its normal, to 20 u past the outline
+CREEK_PATH_W = (_bez((-7099.0, 6520.0), (-7243.0, 6700.0), (-7468.0, 6800.0), (-7700.0, 6848.0)) if GULLY else
+                _bez((-7069.0, 6457.0), (-7268.0, 6624.0), (-7473.0, 6641.0), (-7700.0, 6680.0)))
+CREEK_PATH_E = _bez((3220.0, 6748.0), (3312.0, 6866.0), (3465.0, 6949.0), (3620.0, 6990.0))
+# west end with RING_APRON: the river starts on the terrain's outline, on the axis and at the width of the channel that
+# gen_t1l1_trees.creek_cut cuts from the creek's end basin to there (it used to leave 230 u south of it, 310 u wide).
+# East end the same: the trench turns north-east into a shallow basin that reaches the outline at y 6656..6848; the
+# river used to leave 480 u south of it (y 6270, where the outline stands 56 u over the water), 680 u wide
+RIVER_ENDS = (((((-7680.0, _path_cross(CREEK_PATH_W, -7680.0)[0]), -1, 280.0, _path_cross(CREEK_PATH_W, -7680.0)[1]) if CURVE else
+               ((-7680.0, 6560.0), -1, 290.0) if HMFIX else ((-7680.0, 6520.0), -1, 250.0)) if APRON_RIVER and RIVER_MATCH else
+               ((-7158.0, 6330.0), -1, 330.0 if RIVER_MATCH else 460.0)),
+              (((3584.0, 6752.0), 1, 350.0) if HMFIX and APRON_RIVER and RIVER_MATCH else ((3196.0, 6270.0), 1, 680.0)))   # (water end, direction, width there)
+if GULLY:
+    RIVER_ENDS = (((-7680.0, _path_cross(CREEK_PATH_W, -7680.0)[0]), -1, 172.0, _path_cross(CREEK_PATH_W, -7680.0)[1]),
+                  ((3584.0, _path_cross(CREEK_PATH_E, 3584.0)[0]), 1, 176.0, _path_cross(CREEK_PATH_E, 3584.0)[1]))
+# [t1l1seams 2026-12-21, film r6] water colour at native brightness: the creek's brush reads 5 21 21 (of 255) from the
+# fall at every height; a flat constant-colour surface reads 1.43 x its constant + (5 3 4) (ring river 0.022 0.080
+# 0.068 -> 12 31 27, the static sheet 0.036 0.092 0.076 -> 18 37 32). Both now use the constant that lands on the creek
+RIVER_LEVEL = HMFIX and APRON_RIVER and RIVER_MATCH
+# [t1l1seams 2026-12-21, film of r9 / t9, west camera, native frames at 4500..2500] the creek's brush reads 3..6 / 19..21
+# / 19..20 of 255; the sheet and the ring river (both 0.002 0.050 0.047) read 2 / 14 / 14 - they matched each other but
+# stood 30 % under the creek (the "1.43 x" of the r6 note was wrong: a flat constant reads x 1.1 + 1.5 there). One
+# tint for both that lands on the creek; straight down from 1500 u the creek reads 3 / 19 / 18, the old sheet 1 / 15 / 13
+GULLY_TINT = (0.012, 0.070, 0.067)
+RIVER_TINT = (0.55, 0.58, 0.61) if DAY else GULLY_TINT if GULLY else ((((0.002, 0.050, 0.047) if HMFIX else (0.022, 0.080, 0.068)) if APRON_RIVER else (0.060, 0.090, 0.085)) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
+TREE_SPOTS = []                 # every tree of this build (QA tools)
 LEAF_GRIDS = []                     # (x0, y0, size, gz) of every built leaf: river_mesh_z() reads the DRAWN ground
 
 # night tint (rgbGen constant) per class, calibrated against the island's lightmapped terrain at its edge
@@ -155,14 +242,161 @@ def terrain():
         off, ln = struct.unpack_from("<ii", B.b, 12 + i * 8)
         return B.b[off:off + ln]
     tr = L(22)
+    hm = 304 if HMFIX else 307
+    if HMFIX:
+        import gen_t1l1_trees as GT
+        if GT.APRON and GT.CREEK_CUT:      # the heights the coop map ships with (the creek channel on the outline)
+            tr = GT.creek_cut_lump(tr, quiet=True)
     P = []
-    for i in range(len(tr) // 388):        # cTerraPatch_t: x, y (signed char, << 6) at 36, iBaseHeight at 38, 9x9 heights last
+    for i in range(len(tr) // 388):        # cTerraPatch_t: x, y (signed char, << 6) at 36, iBaseHeight at 38, 9x9 heights at 304
         o = i * 388
         x, y = struct.unpack_from("<2b", tr, o + 36)
         base = struct.unpack_from("<h", tr, o + 38)[0]
-        h = np.frombuffer(tr[o + 307:o + 388], np.uint8).astype(np.float32).reshape(9, 9)
+        h = np.frombuffer(tr[o + hm:o + hm + 81], np.uint8).astype(np.float32).reshape(9, 9)
         P.append((x * 64, y * 64, h * 2 + base))
     return P
+
+
+# [t1l1seams 2026-12-20] ISLAND PROXY. The playable hull is an hourglass: from the fall line every sight line to the
+# far (south-west) block leaves the hull through a skyportal wall, so that block is never the real map - it is whatever
+# the sky room draws at its place. That used to be bare grass at the terrain heights (no fields, no trees, flat tint)
+# with two rectangular holes onto the retail painting 332 u below: the real map and its stand-in met along the wall
+# silhouettes ("stitched together"). Now the ring's part under the island is built from the map itself: the terrain
+# patches' own textures (grass / furrowed), the terrain LIGHTMAP as the shade (and carried ~1500 u out past the hull,
+# so the countryside starts at the island's own brightness instead of a flat 1.0), and a tree at every static tree.
+ISLAND = os.environ.get("RING_ISLAND", "1") == "1"   # 0 = the shipped ring11 island (bare grass, holes)
+ISLAND_TREE_LOD = int(os.environ.get("RING_ISLAND_TREE_LOD", "2"))
+ISLAND_LIGHT_LO, ISLAND_LIGHT_HI = 0.55, 1.7
+ISLAND_FADE = 1500.0            # u past the terrain's edge over which its light hands over to the macro shade
+ISLAND_GAIN = float(os.environ.get("RING_ISLAND_GAIN", "1.0"))   # proxy brightness against the real terrain (in-game match)
+# [t1l1seams 2026-12-21, bug-13603] with the wood belt gone the film (west view, h 2500 and 1500, unlifted frames) still
+# showed the terrain's outline as a colour step: the real apron (texture x lightmap) reads x1.22 / x1.21 / x1.47 (r g b)
+# of the ring grass next to it (texture x TINT x shade 1.0) - the tints were picked by eye for the far countryside, the
+# lightmap is bluer and brighter. RING_APRON 1 (default): the shade texture carries that gain on the terrain's footprint
+# and hands back to the plain tints over APRON_FADE u (a gradient, no line). 0 = no gain
+APRON = os.environ.get("RING_APRON", "1") == "1"
+APRON_GAIN = tuple(float(v) for v in os.environ.get("RING_APRON_GAIN", "1.16,1.15,1.40" if HMFIX else "1.22,1.21,1.47").split(","))
+APRON_FADE = float(os.environ.get("RING_APRON_FADE", "3000"))
+_ISLAND_D = None                # distance from the terrain's footprint on the shade raster (u), set by island_light_hi
+# broad light / dark blotches shared with the real terrain's outer lightmap (gen_t1l1_trees.apron_lightmap): the same
+# world-space field on both sides, so the patches run across the outline and a small leftover step hides in them
+APRON_NOISE_A = float(os.environ.get("RING_APRON_NOISE", "0.14"))
+APRON_NOISE_FADE = 2500.0
+_APN = None
+
+
+def apron_noise(n=2048):
+    global _APN
+    if _APN is None:
+        from scipy.ndimage import gaussian_filter
+        a = gaussian_filter(np.random.default_rng(1948).standard_normal((n, n)).astype(np.float32), 5.5)
+        _APN = np.clip(a / a.std(), -2.0, 2.0)
+    return _APN
+
+
+def apron_noise_at(x, y, n=2048):
+    cell = 2 * E / n
+    return float(apron_noise(n)[min(n - 1, max(0, int((E - y) // cell))), min(n - 1, max(0, int((x + E) // cell)))])
+
+
+def terrain_meta():
+    """per terrain patch: (x, y, shader name, lightmap scale, s, t, page)"""
+    B = bsptrace.BSP.load("t1l1")
+
+    def L(i):
+        off, ln = struct.unpack_from("<ii", B.b, 12 + i * 8)
+        return off, ln
+    so, sl = L(0)
+    names = [B.b[so + i * 140:so + i * 140 + 64].split(b"\0")[0].decode("latin-1") for i in range(sl // 140)]
+    to, tl = L(22)
+    out = []
+    for i in range(tl // 388):
+        o = to + i * 388
+        _f, sc, ls, lt = struct.unpack_from("<4B", B.b, o)
+        x, y = struct.unpack_from("<2b", B.b, o + 36)
+        ish, page = struct.unpack_from("<HH", B.b, o + 40)
+        out.append((x * 64, y * 64, names[ish], sc, ls, lt, page))
+    return out, B.b[L(2)[0]:L(2)[0] + L(2)[1]]
+
+
+def island_classes(cls, have):
+    """the island's own furrowed terrain patches as plough (the proxy wears the map's field plots)"""
+    meta, _lm = terrain_meta()
+    cls = cls.copy()
+    n = 0
+    for (px, py, name, _sc, _s, _t, _pg) in meta:
+        if "furrough" not in name.lower():
+            continue
+        r0, c0 = int((E - (py + 512)) // RES), int((px + E) // RES)
+        sub = have[r0:r0 + 4, c0:c0 + 4]
+        cls[r0:r0 + 4, c0:c0 + 4] = np.where(sub, 1, cls[r0:r0 + 4, c0:c0 + 4])
+        n += 1
+    print("  island: %d furrowed terrain patches -> plough" % n)
+    return cls
+
+
+_COOP_BSP = None
+
+
+def coop_bsp():
+    """the coop map as shipped (gen_t1l1_trees.patch_bsp on the retail bsp): bytes"""
+    global _COOP_BSP
+    if _COOP_BSP is None:
+        import gen_t1l1_trees as GT
+        _COOP_BSP = GT.patch_bsp(GT.pak_read("maps/%s.bsp" % GT.MAP), for_ring=True)[0]
+    return _COOP_BSP
+
+
+def island_light_hi(have, n=2048):
+    """the terrain's lightmap as the coop map draws it (the past-hull fill of gen_t1l1_trees included), as an RGB ratio
+    against the hull-rim mean (the level the ring's tints stand for), on the shade texture's raster (n x n, 64 u).
+    -> (ratio (n, n, 3), g (n, n)): g = 1 on the terrain's footprint, falling to 0 by ISLAND_FADE u outside it, where
+    the ratio is the nearest footprint cell's (smoothed)."""
+    from scipy.ndimage import distance_transform_edt, binary_erosion, gaussian_filter
+    import gen_t1l1_trees as GT
+    b = coop_bsp()
+    L = GT.lumps_of(b)
+    lm = np.frombuffer(b[L[2][0]:L[2][0] + L[2][1]], np.uint8).reshape(-1, 128, 128, 3).astype(np.float64)
+    cell = 2 * E / n
+    acc = np.zeros((n, n, 3), np.float64)
+    cnt = np.zeros((n, n), np.float64)
+    tro, trl = L[22]
+    for i in range(trl // 388):
+        o = tro + i * 388
+        _f, sc, ls, lt = struct.unpack_from("<4B", b, o)
+        x, y = struct.unpack_from("<2b", b, o + 36)
+        page = struct.unpack_from("<H", b, o + 42)[0]
+        m, step = sc * 8 + 1, 64.0 / sc
+        wx = x * 64 + np.arange(m) * step
+        wy = y * 64 + np.arange(m) * step
+        # a texel stands for the square around it: spread it over the cells it touches (2 x 2 samples)
+        for dx in (-0.25, 0.25):
+            for dy in (-0.25, 0.25):
+                c = np.clip(((wx + dx * step + E) // cell).astype(int), 0, n - 1)
+                r = np.clip(((E - (wy + dy * step)) // cell).astype(int), 0, n - 1)
+                rr, cc = np.meshgrid(r, c, indexing="ij")
+                np.add.at(acc, (rr, cc), lm[page, lt:lt + m, ls:ls + m])
+                np.add.at(cnt, (rr, cc), 1.0)
+    tf = cnt > 0
+    mean = np.zeros((n, n, 3))
+    mean[tf] = acc[tf] / cnt[tf][:, None]
+    k = n // NR
+    hv = np.kron(have, np.ones((k, k), bool)).astype(bool)
+    rim = tf & binary_erosion(hv, iterations=k) & ~binary_erosion(hv, iterations=5 * k)   # 128..640 u inside the hull
+    ref = mean[rim].mean(axis=0)
+    d, (ii, jj) = distance_transform_edt(~tf, return_indices=True)
+    # clamped: the x2 shade stage is not fogged (tr_shade.c calls DST_COLOR/SRC_COLOR unfoggable), so at full fog the
+    # ring reads fog x 2 x shade - a lamp-lit patch at 2.1 would stand a faint ghost in the fog past the farplane
+    full = np.clip(mean[ii, jj] / ref, ISLAND_LIGHT_LO, ISLAND_LIGHT_HI)
+    sm = np.dstack([gaussian_filter(full[..., q], 4.0) for q in range(3)])
+    ratio = np.where(tf[..., None], full, sm)
+    g = np.clip(1.0 - d * cell / ISLAND_FADE, 0, 1)
+    g = g * g * (3 - 2 * g)
+    global _ISLAND_D
+    _ISLAND_D = d * cell
+    print("  island light: %d cells of %.0f u on the terrain, hull-rim mean rgb %s, ratio pct 5/50/95 %s" % (
+        int(tf.sum()), cell, ref.round(1), np.percentile(full[tf].mean(axis=1), [5, 50, 95]).round(2)))
+    return ratio, g
 
 
 def hull_mask():
@@ -368,6 +602,34 @@ def seam_dist(have):
     return distance_transform_edt(~have) * RES
 
 
+# [t1l1seams 2026-12-20, bug-13603] filmed from the fall looking west (h 5500..700): the map's outer terrain is a bare,
+# pale apron (retail never showed it) and the wood belt sat right on its edge - dark trees on a dark forest floor against
+# pale grass, along the terrain's stair-stepped outline: "the map is stitched together". RING_PARK 1 (default): past
+# the edge the ring starts as the apron's own grass (same texture, the apron's light) and the countryside fades IN -
+# no ploughed field inside a noisy 250..900 u margin, forest floor shade and tree density ramping from single trees
+# at the edge to the full wood by ~2400 u further out. 0 = the round-9 belt as shipped
+PARK = os.environ.get("RING_PARK", "1") == "1"
+PARK_D0 = 550.0                 # mean grass margin past the edge (x 0.45..1.65 along it)
+PARK_D1 = 2400.0                # the ramp's length past the margin
+PARK_TREES = 0.20 if os.environ.get("RING_APRON", "1") == "1" else 0.05     # share of the wood's trees kept at the edge (single trees on the grass)
+_PARK = None
+
+
+def park_ramp(have):
+    """(ramp 0..1, margin mask): 0 on the island's edge -> 1 where the countryside is itself"""
+    global _PARK
+    if _PARK is None:
+        from scipy.ndimage import gaussian_filter
+        rng = np.random.default_rng(1944)
+        d = seam_dist(have)
+        n = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 9)
+        n /= max(1e-6, n.std())
+        d0 = PARK_D0 * np.clip(1.0 + 0.6 * n, 0.45, 1.65)
+        t = np.clip((d - d0) / PARK_D1, 0, 1)
+        _PARK = ((t * t * (3 - 2 * t)).astype(np.float32), (d > 0) & (d < d0))
+    return _PARK
+
+
 def seam_belt(have):
     """a wood belt hugging the hull: depth wanders 0.3..2.2 x SEAM_W along the edge (two noise scales) with ~20%
     gaps where fields run to the edge, so the outline is lost in woods and never a constant-width frame"""
@@ -462,6 +724,8 @@ def classify(tz, paint, out):
         sp = seam_patches(have)
         free = off & ~wood & ~binary_dilation(road, iterations=1) & (cls == 0) & (sp > 0)
         cls = np.where(free, sp, cls).astype(np.int8)
+    if PARK:
+        cls = np.where(park_ramp(have)[1], 0, cls).astype(np.int8)
        # furrow glints inside a ploughed field are not roads
     return wood, road, hedge, cls, have, lum
 
@@ -490,21 +754,26 @@ def river_lines():
     """centrelines (world x/y, step 256) + widths: straight out of the water end, meander growing over 4 k"""
     rng = np.random.default_rng(1945)
     out = []
-    for (x0, y0), sgn, w0 in RIVER_ENDS:
+    for end in RIVER_ENDS:
+        (x0, y0), sgn, w0 = end[:3]
+        slope = end[3] if len(end) > 3 else 0.0         # the channel's heading where it meets the outline
         ph = rng.uniform(0, 2 * math.pi, 4)
         ph4 = rng.uniform(0, 2 * math.pi)
         pts, wid = [], []
         sd = 0.0
         while abs(x0 + sgn * sd) <= E + 600:
-            amp = min(1.0, sd / 4000.0)
+            amp = min(1.0, max(0.0, sd - 500.0) / 5000.0) if CURVE else min(1.0, sd / 4000.0)
             amp = amp * amp * (3 - 2 * amp)
             # f3 QA: a 600 u / 1.9 k wiggle read as a cartoon snake -> 220 u, plus an incommensurate 3.1 k term
             y = y0 + amp * (1400 * math.sin(sd / 5200 + ph[0]) + 220 * math.sin(sd / 1900 + ph[1])
                             + 2600 * math.sin(sd / 17000 + ph[2]) + 500 * math.sin(sd / 3100 + ph4)
                             - 1400 * math.sin(ph[0]) - 220 * math.sin(ph[1]) - 2600 * math.sin(ph[2])
                             - 500 * math.sin(ph4))
+            if slope:                                    # the heading eases to due west over 2.5 k (integral of 1 - smoothstep)
+                th = min(1.0, sd / 2500.0)
+                y += slope * 2500.0 * (th - th ** 3 + th ** 4 / 2.0)
             pts.append((x0 + sgn * sd, y))
-            t = min(1.0, sd / 3000.0)
+            t = min(1.0, max(0.0, sd - 700.0) / 5000.0) if CURVE else min(1.0, sd / 3000.0)
             wid.append(w0 + (540.0 - w0) * t + 110.0 * math.sin(sd / 7000 + ph[3]) * t)
             sd += 256.0
         out.append((x0, pts, wid))
@@ -554,6 +823,12 @@ def river_carve(ground, rr, have):
     t = np.clip((d - hw) / 2400.0, 0, 1)
     bank = t * t * (3 - 2 * t) * 500.0
     cap = zr + 8.0 + bank
+    if RIVER_LEVEL:
+        # the bed 28 u under the water, so the water mesh can lie AT the creek's level (river_surfs): it used to ride
+        # 38 u over it on the capped ground, and from the fall the ring's grass showed as a pale line under its raised
+        # end where it met the creek on the outline (film r6)
+        t2 = np.clip((d - hw - (64.0 if GULLY else 0.0)) / 96.0, 0, 1)
+        cap = zr - 28.0 + 36.0 * t2 * t2 * (3 - 2 * t2) + bank
     return np.where(~have & (d < hw + 2400.0), np.minimum(ground, cap), ground).astype(np.float32)
 
 
@@ -590,7 +865,15 @@ def river_surfs(rl):
             zs = [river_mesh_z(*c) for c in corners]
             if any(z is None for z in zs):
                 continue
-            sf.poly([(S * c[0], S * c[1], S * (z + 30.0)) for c, z in zip(corners, zs)], [shade_uv(*c) for c in corners])
+            if RIVER_LEVEL:
+                # at the water's own level (2 u over, like the creek sheets); further out, where the leaves are too
+                # coarse to hold the carved bed, never less than 30 u over the drawn ground. The first 300 u from the
+                # outline are level whatever the banks there do (the ring's ground hides what lies under them)
+                wz = [max(-7096.0 - 0.002 * abs(c[0] - x0), -7230.0) + 2.0 for c in corners]
+                zs = [w if abs(c[0] - x0) < 300.0 else max(w, z + 30.0) for c, z, w in zip(corners, zs, wz)]
+            else:
+                zs = [z + 30.0 for z in zs]
+            sf.poly([(S * c[0], S * c[1], S * z) for c, z in zip(corners, zs)], [shade_uv(*c) for c in corners])
     return [sf] if sf.t else []
 
 
@@ -607,7 +890,7 @@ def haze_alpha():
     return np.maximum(a1, a2).astype(np.float32)
 
 
-def shade_map(ground, lum, cls, wood, dist):
+def shade_map(ground, lum, cls, wood, dist, park=None):
     """x2-modulate macro shade, 0.5 = 1.0: moonlit hill shade x per-field tone; exactly 1.0 within 1500 u of the island"""
     from scipy.ndimage import gaussian_filter
     gy, gx = np.gradient(ground, RES)
@@ -628,7 +911,10 @@ def shade_map(ground, lum, cls, wood, dist):
     val = 1.0 + (hs * tone - 1.0) * f
     if TREES:
         # forest floor: the gaps between the 3D crowns read as shade, not lawn (round 4)
-        val *= 1.0 - 0.42 * np.clip(gaussian_filter(wood.astype(np.float32), 1.2), 0, 1)
+        wf = np.clip(gaussian_filter(wood.astype(np.float32), 1.2), 0, 1)
+        if park is not None:
+            wf = wf * park
+        val *= 1.0 - 0.42 * wf
     return np.clip(val * 0.5, 0, 1)
 
 
@@ -674,6 +960,56 @@ def clip(poly, g):
     return out
 
 
+STITCH = os.environ.get("RING_STITCH", "1") == "1"   # 0 = the shipped ring11 mesh (cracks + stair-step field borders)
+STITCH_SIG = float(os.environ.get("RING_STITCH_SIG", "0.9"))   # class-weight blur, in cells of the leaf
+
+
+def stitch_leaves(lv, attrs):
+    """coarse to fine: a border vertex lying on the edge of a COARSER leaf takes that edge's linear interpolation
+    (all attributes: class weights, height, canopy). The coarsest touching leaf wins, and it is final by then, so
+    three-leaf corners agree. Returns the number of vertices changed."""
+    order = sorted(range(len(lv)), key=lambda i: -lv[i][2])
+    eps = 1e-6
+    nfix = 0
+
+    def edge_val(i, x, y):
+        x0, y0, s = lv[i]
+        c = s / CELLS
+        u, v = (x - x0) / c, (y - y0) / c
+        A = attrs[i]
+        if abs(u) < eps or abs(u - CELLS) < eps:
+            iu = 0 if abs(u) < eps else CELLS
+            j = min(CELLS - 1, max(0, int(math.floor(v + eps))))
+            f = v - j
+            return A[j, iu] * (1 - f) + A[j + 1, iu] * f
+        jv = 0 if abs(v) < eps else CELLS
+        k = min(CELLS - 1, max(0, int(math.floor(u + eps))))
+        f = u - k
+        return A[jv, k] * (1 - f) + A[jv, k + 1] * f
+    for n, i in enumerate(order):
+        x0, y0, s = lv[i]
+        coarser = [j for j in order[:n] if lv[j][2] > s + eps and
+                   lv[j][0] - eps <= x0 + s and x0 <= lv[j][0] + lv[j][2] + eps and
+                   lv[j][1] - eps <= y0 + s and y0 <= lv[j][1] + lv[j][2] + eps]
+        if not coarser:
+            continue
+        c = s / CELLS
+        for jj in range(CELLS + 1):
+            for ii in range(CELLS + 1):
+                if 0 < jj < CELLS and 0 < ii < CELLS:
+                    continue
+                x, y = x0 + ii * c, y0 + jj * c
+                for j in coarser:                      # coarsest first
+                    bx, by, bs = lv[j]
+                    if bx - eps <= x <= bx + bs + eps and by - eps <= y <= by + bs + eps:
+                        nv = edge_val(j, x, y)
+                        if np.abs(nv - attrs[i][jj, ii]).max() > 1e-9:
+                            nfix += 1
+                        attrs[i][jj, ii] = nv
+                        break
+    return nfix
+
+
 def leaves(dist_edge, have):
     """quadtree leaves (x0, y0, size): fine near the terrain edge, skipped deep inside the terrain"""
     out = []
@@ -683,9 +1019,10 @@ def leaves(dist_edge, have):
         r0, r1 = int((E - y0 - s) / RES), int((E - y0) / RES)
         sub_d = dist_edge[r0:r1, c0:c1]
         sub_h = have[r0:r1, c0:c1]
-        if sub_h.all() and sub_d.min() > 900.0:
+        if sub_h.all() and sub_d.min() > 900.0 and not ISLAND:
             return                                                     # wholly inside the island: never seen
-        if s > LEAF_MIN and (sub_d.min() < LOD_K * s or s > LEAF_MAX / 2 and sub_d.min() < 2 * s):
+        if s > LEAF_MIN and (sub_d.min() < LOD_K * s or s > LEAF_MAX / 2 and sub_d.min() < 2 * s
+                             or ISLAND and sub_h.any()):
             h = s / 2
             for dx in (0, h):
                 for dy in (0, h):
@@ -716,16 +1053,48 @@ def build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist):
     lv = leaves(dist_edge, have)
     from collections import Counter
     print("  leaves by size:", sorted(Counter(int(l[2]) for l in lv).items()))
+    # [t1l1seams 2026-12-20] per-leaf vertex attributes first, then STITCH: the quadtree had no
+    # T-junction handling (skirts off since round 3), so a fine leaf's border vertices sat up to 257 u off the coarse
+    # neighbour's straight edge (cracks showing the retail plane 332 u below), and the class weights were point-sampled
+    # at the leaf's own vertex spacing from a ~100 u raster (aliasing: field borders drew as 45/90 degree stair steps
+    # the size of a cell, and jumped at every leaf border). Now (a) the class weights are band-limited to each leaf's
+    # cell size, so the cut lines are smooth at every LOD, and (b) every border vertex that lies on a coarser leaf's
+    # edge takes that edge's interpolated height AND weights: no cracks, field borders continuous across LODs.
+    NG = len(GROUND)
+    Wsig = {}
+
+    def w_for(c):
+        sg = max(0.8, STITCH_SIG * c / RES) if STITCH else 0.8
+        k = round(sg, 3)
+        if k not in Wsig:
+            Wsig[k] = W if k == 0.8 else np.stack(
+                [gaussian_filter((cls == q).astype(np.float32), sg) for q in range(NG)], -1)
+        return Wsig[k]
+    attrs = []
     for (x0, y0, s) in lv:
         c = s / CELLS
         xs = x0 + np.arange(CELLS + 1) * c
         ys = y0 + np.arange(CELLS + 1) * c
         gx, gy = np.meshgrid(xs, ys)
         gz = np.array([[z_at(x, y) for x in xs] for y in ys])
+        Wl = w_for(c)
+        wv = np.stack([sample(Wl[..., k], gx, gy) for k in range(NG)], -1)
+        attrs.append(np.concatenate([wv, gz[..., None], sample(Ww, gx, gy)[..., None],
+                                     sample(canopy, gx, gy)[..., None]], -1).astype(np.float64))
+    if STITCH:
+        nfix = stitch_leaves(lv, attrs)
+        print("  stitch: %d border vertices moved onto a coarser leaf's edge" % nfix)
+    for li, (x0, y0, s) in enumerate(lv):
+        c = s / CELLS
+        xs = x0 + np.arange(CELLS + 1) * c
+        ys = y0 + np.arange(CELLS + 1) * c
+        gx, gy = np.meshgrid(xs, ys)
+        A = attrs[li]
+        gz = A[..., NG]
         LEAF_GRIDS.append((x0, y0, s, gz))
-        wv = np.stack([sample(W[..., k], gx, gy) for k in range(len(GROUND))], -1)
-        ww = sample(Ww, gx, gy)
-        cz = sample(canopy, gx, gy)
+        wv = A[..., :NG]
+        ww = A[..., NG + 1]
+        cz = A[..., NG + 2]
         ground_s = {k: Surf("coop_t1l1_cs_" + GROUND[k]) for k in range(len(GROUND))}
         can = Surf("coop_t1l1_cs_canopy")
 
@@ -792,6 +1161,24 @@ def tree_shader(stock):
     return "coop_t1l1_cs_tree_" + stock
 
 
+def island_tree_spots():
+    """(x, y, z, kind, scale, yaw rad) of every tree static model of the coop map (gen_t1l1_trees.patch_bsp on the
+    retail bsp: the swapped commontrees and the 3D trees that replace the brush pines)"""
+    import gen_t1l1_trees as GT
+    nb = coop_bsp()
+    L = GT.lumps_of(nb)
+    defs = nb[L[25][0]:L[25][0] + L[25][1]]
+    out = []
+    for i in range(len(defs) // 164):
+        e = struct.unpack_from("<128s3f3ffii", defs, i * 164)
+        name = e[0].split(b"\0")[0].decode().lower()
+        if not name.startswith("static/coop_t1l1/tree_"):
+            continue
+        kind = name[len("static/coop_t1l1/tree_"):-4]
+        out.append((e[1], e[2], e[3], kind, e[7], math.radians(e[5])))
+    return out
+
+
 def trees(wood, road, cls, have, ground, dist_edge):
     """woods: jittered fill at a spacing that grows with the distance from the island; field edges (class
     boundaries) and hedge lines: irregular rows. Never on the island (+400 u), roads, or beyond the last band."""
@@ -799,6 +1186,10 @@ def trees(wood, road, cls, have, ground, dist_edge):
     rng = np.random.default_rng(1966)
     lods = {k: tree_lods(k) for k, _, _ in TREE_MIX}
     clear = ~binary_dilation(have, iterations=int((320 if SEAM else 400) / RES)) & ~binary_dilation(road, iterations=1)
+    if EDGEWOOD:
+        import gen_t1l1_trees as GT
+        if GT.FULLFOOT:              # the real terrain draws over the ring wherever it has a patch: no ring tree there
+            clear &= ~binary_dilation(GT._drawn_mask(GT._heights()[1])[0], iterations=1)
     edge = np.zeros_like(have)
     edge[:, 1:] |= cls[:, 1:] != cls[:, :-1]
     edge[1:, :] |= cls[1:, :] != cls[:-1, :]
@@ -827,6 +1218,8 @@ def trees(wood, road, cls, have, ground, dist_edge):
             b = band(x, y)
             if b is None or rng.random() > (step / b[1]) ** 2:
                 continue
+            if PARK and rng.random() > PARK_TREES + (1 - PARK_TREES) * float(sample(park_ramp(have)[0], x, y, order=0)):
+                continue
             spots.append((x, y, b[3]))
     # rows along field edges: one tree per row-spacing cell that holds edge pixels, at a random edge pixel
     er, ec = np.nonzero(edge)
@@ -841,17 +1234,72 @@ def trees(wood, road, cls, have, ground, dist_edge):
     for key in sorted(cells):
         if rng.random() < 0.28:          # gaps in the rows
             continue
+        if PARK and rng.random() > 0.15 + 0.85 * float(sample(park_ramp(have)[0], key[0] * key[2] - E, key[1] * key[2] - E, order=0)):
+            continue
         pts = cells[key]
         x, y, lod = pts[int(rng.integers(len(pts)))]
         spots.append((x + rng.normal(0, 30), y + rng.normal(0, 30), lod))
+    del EDGE_SPOTS[:]
+    rng_e = np.random.default_rng(1968)                # its own stream: every other tree stays where r7 had it
+    if EDGEWOOD:
+        import gen_t1l1_trees as GT
+        _da, _de, drawn, dout = GT.edge_wood([(s[0], s[1]) for s in island_tree_spots()])
+        fb = GT.patch_bsp(GT.pak_read("maps/%s.bsp" % GT.MAP))[0]         # the map as shipped: its own trees + the apron's
+        fl = GT.lumps_of(fb)[25]
+        De = GT.edge_out([struct.unpack_from("<2f", fb, fl[0] + q * 164 + 128) for q in range(fl[1] // 164)
+                          if b"coop_t1l1/tree_" in fb[fl[0] + q * 164:fl[0] + q * 164 + 128]])
+        st = GT.EDGE_STEP
+        lobe = GT._EDGE[5]
+        rr_, cc_ = np.nonzero(drawn)
+        xa, xb = -E + cc_.min() * RES - 1.9 * GT.EDGE_W, -E + (cc_.max() + 1) * RES + 1.9 * GT.EDGE_W
+        ya, yb = E - (rr_.max() + 1) * RES - 1.9 * GT.EDGE_W, E - rr_.min() * RES + 1.9 * GT.EDGE_W
+        y = ya
+        while y < yb:
+            x = xa
+            while x < xb:
+                px, py = x + rng_e.random() * st, y + rng_e.random() * st
+                u = rng_e.random()
+                x += st
+                r, c = int((E - py) / RES), int((px + E) / RES)
+                if drawn[r, c] or dout[r, c] >= GT.EDGE_W * lobe[r, c] or at(road, px, py) or (EDGE_BLOCK is not None and EDGE_BLOCK[r, c]):
+                    continue
+                if any(drawn[int((E - py - b_) / RES), int((px + a_ + E) / RES)] for a_, b_ in ((70, 0), (-70, 0), (0, 70), (0, -70))):
+                    continue                             # a crown's width clear of the map's own ground
+                f = dout[r, c] / (GT.EDGE_W * lobe[r, c])
+                if u > De[r, c] * (1.0 - f * f * (3 - 2 * f)) * st * st / 1e6:
+                    continue
+                b = band(px, py)
+                spots.append((px, py, b[3] if b else 0, 1))
+                EDGE_SPOTS.append((px, py))
+            y += st
+        print("  edge wood: %d trees past the map's outline (lobes of %.0f..%.0f u), at the density of the map's own woods" % (
+            len(EDGE_SPOTS), 0.4 * GT.EDGE_W, 1.9 * GT.EDGE_W))
     # meshes, bucketed by 8192 u tiles so each model stays spatially compact
     buckets = {}
     kinds = [k for k, w, _ in TREE_MIX for _ in range(w)]
-    for x, y, lod in spots:
-        kind = kinds[int(rng.integers(len(kinds)))]
-        sc = rng.uniform(*dict((k, r) for k, _, r in TREE_MIX)[kind])
-        yaw = rng.uniform(0, 2 * math.pi)
+    placed = []
+    for sp in spots:
+        x, y, lod = sp[:3]
+        if len(sp) > 3:                                  # edge wood: the map's own two species
+            kind = "commontree" if rng_e.random() < 0.85 else "juniper"
+            sc = rng_e.uniform(*dict((k, r) for k, _, r in TREE_MIX)[kind])
+            yaw = rng_e.uniform(0, 2 * math.pi)
+        else:
+            kind = kinds[int(rng.integers(len(kinds)))]
+            sc = rng.uniform(*dict((k, r) for k, _, r in TREE_MIX)[kind])
+            yaw = rng.uniform(0, 2 * math.pi)
         z = float(sample(ground, x, y)) - 8.0
+        placed.append((x, y, z, kind, sc, yaw, lod))
+    TREE_SPOTS[:] = placed          # QA tools read the ring's own trees here
+    n_isl = 0
+    if ISLAND:
+        for (x, y, z, kind, sc, yaw) in island_tree_spots():
+            if kind not in lods:
+                lods[kind] = tree_lods(kind)
+            placed.append((x, y, z, kind, sc, yaw, ISLAND_TREE_LOD))
+            n_isl += 1
+        print("  island trees (the map's own static trees, lod %d): %d" % (ISLAND_TREE_LOD, n_isl))
+    for x, y, z, kind, sc, yaw, lod in placed:
         ca, sa = math.cos(yaw), math.sin(yaw)
         bk = (int((x + E) // 8192), int((y + E) // 8192))
         for sname, sh, vv, tris in lods[kind][lod]:
@@ -909,6 +1357,10 @@ def cards(wood, road, hedge, ground, have):
     from scipy.ndimage import gaussian_filter, binary_dilation
     z_of = lambda x, y: float(sample(ground, x, y))  # noqa: E731
     keep = ~binary_dilation(have, iterations=int(500 / RES))
+    if EDGEWOOD:
+        import gen_t1l1_trees as GT
+        if GT.FULLFOOT:
+            keep &= ~binary_dilation(GT._drawn_mask(GT._heights()[1])[0], iterations=1)
     out = []
     tl, hg, hgtop, rd = (Surf("coop_t1l1_cs_treeline"), Surf("coop_t1l1_cs_hedge"), Surf("coop_t1l1_cs_hedgetop"),
                          Surf("coop_t1l1_cs_road"))
@@ -1056,16 +1508,20 @@ def main(argv):
     cen, outer = painting()
     paint = painting_raster(cen, outer)
     wood, road, hedge, cls, have, lum = classify(tz, paint, outer)
+    if ISLAND:
+        cls = island_classes(cls, have)
     rl = river_lines() if RIVER else None
     if RIVER:
         wood, road, hedge, rr = river_classes(rl, wood, road, hedge, have)
     ground, canopy, dist = heights(tz_all, wood)
     if RIVER:
         ground = river_carve(ground, rr, have)
+        global EDGE_BLOCK
+        EDGE_BLOCK = rr[0] < rr[1] + 90.0
     if HULL:
         from scipy.ndimage import distance_transform_edt
         dist = distance_transform_edt(np.isnan(tz)) * RES                # distance from the DRAWN island
-    shade = shade_map(ground, lum, cls, wood, dist)
+    shade = shade_map(ground, lum, cls, wood, dist, park_ramp(have)[0] if PARK else None)
     built = build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist)
     if RIVER:
         built += river_surfs(rl)
@@ -1097,7 +1553,58 @@ def main(argv):
         members += [("%s/ring%d.skd" % (MODEL_DIR, k), skd), ("%s/ring%d.skc" % (MODEL_DIR, k), skc),
                     ("models/static/coop_t1l1_ring%d.tik" % k, tik_text(k, nmod, [(n, sh) for (n, sh, _, _) in named]).encode("ascii"))]
     b = io.BytesIO()
-    Image.fromarray((shade * 255).astype(np.uint8)).convert("RGB").resize((2048, 2048), Image.BILINEAR).save(b, "JPEG", quality=92)
+    simg = Image.fromarray((shade * 255).astype(np.uint8)).convert("RGB").resize((2048, 2048), Image.BILINEAR)
+    if ISLAND:
+        ratio, g = island_light_hi(have)
+        sa = np.asarray(simg, np.float64) / 255.0
+        sa = sa * (1.0 - g[..., None]) + np.clip(0.5 * ISLAND_GAIN * ratio, 0, 1) * g[..., None]
+        if APRON:
+            w = np.clip(1.0 - _ISLAND_D / APRON_FADE, 0, 1)
+            w = (w * w * (3 - 2 * w))[..., None]
+            wn = np.clip(1.0 - _ISLAND_D / APRON_NOISE_FADE, 0, 1)
+            wn = (wn * wn * (3 - 2 * wn))[..., None]
+            sa = np.clip(sa * (1.0 + (np.array(APRON_GAIN) - 1.0) * w) * (1.0 + APRON_NOISE_A * apron_noise()[..., None] * wn), 0, 1)
+        kpx = sa.shape[0] / (2.0 * E)
+        if EDGEWOOD and EDGE_SPOTS:
+            from scipy.ndimage import gaussian_filter
+            bl = np.zeros(sa.shape[:2], np.float64)
+            for ex, ey in EDGE_SPOTS:
+                bl[min(sa.shape[0] - 1, int((E - ey) * kpx)), min(sa.shape[1] - 1, int((ex + E) * kpx))] += 1.0
+            bl = gaussian_filter(bl, 1.7) * (2 * math.pi * 1.7 ** 2)          # one tree alone: 1.0 under it
+            sa = sa * (1.0 - EDGE_SHADE * np.clip(bl, 0, 1.5))[..., None]
+        if CURVE and RIVER:
+            # the banks' dark tone past the outline: a band along both edges of the water, fading out over BANK_FADE
+            for x0, pts, wid in rl:
+                seg = [(p, w) for p, w in zip(pts, wid) if abs(p[0] - x0) <= BANK_FADE + 300.0]
+                xs_ = [p[0] for p, _ in seg]
+                ys_ = [p[1] for p, _ in seg]
+                c0, c1 = int((min(xs_) - 500 + E) * kpx), int((max(xs_) + 500 + E) * kpx) + 1
+                r0, r1 = int((E - max(ys_) - 500) * kpx), int((E - min(ys_) + 500) * kpx) + 1
+                gx = (np.arange(c0, c1) + 0.5) / kpx - E
+                gy = E - (np.arange(r0, r1) + 0.5) / kpx
+                X, Y = np.meshgrid(gx, gy)
+                best = np.full(X.shape, 1e9)
+                hw = np.zeros(X.shape)
+                for (pa, wa), (pb, wb) in zip(seg, seg[1:]):
+                    dx, dy = pb[0] - pa[0], pb[1] - pa[1]
+                    L2 = dx * dx + dy * dy
+                    u = np.clip(((X - pa[0]) * dx + (Y - pa[1]) * dy) / L2, 0, 1)
+                    dd = np.hypot(X - pa[0] - u * dx, Y - pa[1] - u * dy)
+                    m = dd < best
+                    best[m] = dd[m]
+                    hw[m] = (wa + u[m] * (wb - wa)) / 2.0
+                fd = np.clip(np.abs(X - x0) / BANK_FADE, 0, 1)
+                past = np.clip((X - x0) * (1.0 if pts[1][0] > x0 else -1.0) / 64.0, 0, 1)      # only past the outline
+                if GULLY:
+                    band_ = np.exp(-((best - hw - 25.0) / 45.0) ** 2) * (1.0 - fd * fd * (3 - 2 * fd)) * past
+                    sa[r0:r1, c0:c1] *= (1.0 - GULLY_BANK_A * band_)[..., None]
+                else:
+                    band_ = np.exp(-((best - hw - 40.0) / 60.0) ** 2) * (1.0 - fd * fd * (3 - 2 * fd)) * past
+                    sa[r0:r1, c0:c1] *= (1.0 - BANK_A * band_)[..., None]
+        simg = Image.fromarray((sa * 255.0 + 0.5).astype(np.uint8))
+        if os.environ.get("RING_PREVIEW"):
+            simg.save(os.path.join(os.environ["RING_PREVIEW"], "ring_shade_hi.png"))
+    simg.save(b, "JPEG", quality=95 if ISLAND else 92)
     members.append(("%s/shade.jpg" % TEX_DIR, b.getvalue()))
     if HAZE:
         hb = io.BytesIO()
