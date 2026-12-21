@@ -484,6 +484,34 @@ def seam_dist(have):
     return distance_transform_edt(~have) * RES
 
 
+# [t1l1seams 2026-12-20, bug-13603] filmed from the fall looking west (h 5500..700): the map's outer terrain is a bare,
+# pale apron (retail never showed it) and the wood belt sat right on its edge - dark trees on a dark forest floor against
+# pale grass, along the terrain's stair-stepped outline: "the map is stitched together". RING_PARK 1 (default): past
+# the edge the ring starts as the apron's own grass (same texture, the apron's light) and the countryside fades IN -
+# no ploughed field inside a noisy 250..900 u margin, forest floor shade and tree density ramping from single trees
+# at the edge to the full wood by ~2400 u further out. 0 = the round-9 belt as shipped
+PARK = os.environ.get("RING_PARK", "1") == "1"
+PARK_D0 = 550.0                 # mean grass margin past the edge (x 0.45..1.65 along it)
+PARK_D1 = 2400.0                # the ramp's length past the margin
+PARK_TREES = 0.05               # share of the wood's trees kept at the edge (single trees on the grass)
+_PARK = None
+
+
+def park_ramp(have):
+    """(ramp 0..1, margin mask): 0 on the island's edge -> 1 where the countryside is itself"""
+    global _PARK
+    if _PARK is None:
+        from scipy.ndimage import gaussian_filter
+        rng = np.random.default_rng(1944)
+        d = seam_dist(have)
+        n = gaussian_filter(rng.standard_normal((NR, NR)).astype(np.float32), 9)
+        n /= max(1e-6, n.std())
+        d0 = PARK_D0 * np.clip(1.0 + 0.6 * n, 0.45, 1.65)
+        t = np.clip((d - d0) / PARK_D1, 0, 1)
+        _PARK = ((t * t * (3 - 2 * t)).astype(np.float32), (d > 0) & (d < d0))
+    return _PARK
+
+
 def seam_belt(have):
     """a wood belt hugging the hull: depth wanders 0.3..2.2 x SEAM_W along the edge (two noise scales) with ~20%
     gaps where fields run to the edge, so the outline is lost in woods and never a constant-width frame"""
@@ -578,6 +606,8 @@ def classify(tz, paint, out):
         sp = seam_patches(have)
         free = off & ~wood & ~binary_dilation(road, iterations=1) & (cls == 0) & (sp > 0)
         cls = np.where(free, sp, cls).astype(np.int8)
+    if PARK:
+        cls = np.where(park_ramp(have)[1], 0, cls).astype(np.int8)
        # furrow glints inside a ploughed field are not roads
     return wood, road, hedge, cls, have, lum
 
@@ -723,7 +753,7 @@ def haze_alpha():
     return np.maximum(a1, a2).astype(np.float32)
 
 
-def shade_map(ground, lum, cls, wood, dist):
+def shade_map(ground, lum, cls, wood, dist, park=None):
     """x2-modulate macro shade, 0.5 = 1.0: moonlit hill shade x per-field tone; exactly 1.0 within 1500 u of the island"""
     from scipy.ndimage import gaussian_filter
     gy, gx = np.gradient(ground, RES)
@@ -744,7 +774,10 @@ def shade_map(ground, lum, cls, wood, dist):
     val = 1.0 + (hs * tone - 1.0) * f
     if TREES:
         # forest floor: the gaps between the 3D crowns read as shade, not lawn (round 4)
-        val *= 1.0 - 0.42 * np.clip(gaussian_filter(wood.astype(np.float32), 1.2), 0, 1)
+        wf = np.clip(gaussian_filter(wood.astype(np.float32), 1.2), 0, 1)
+        if park is not None:
+            wf = wf * park
+        val *= 1.0 - 0.42 * wf
     return np.clip(val * 0.5, 0, 1)
 
 
@@ -1044,6 +1077,8 @@ def trees(wood, road, cls, have, ground, dist_edge):
             b = band(x, y)
             if b is None or rng.random() > (step / b[1]) ** 2:
                 continue
+            if PARK and rng.random() > PARK_TREES + (1 - PARK_TREES) * float(sample(park_ramp(have)[0], x, y, order=0)):
+                continue
             spots.append((x, y, b[3]))
     # rows along field edges: one tree per row-spacing cell that holds edge pixels, at a random edge pixel
     er, ec = np.nonzero(edge)
@@ -1057,6 +1092,8 @@ def trees(wood, road, cls, have, ground, dist_edge):
         cells.setdefault(key, []).append((x, y, b[3]))
     for key in sorted(cells):
         if rng.random() < 0.28:          # gaps in the rows
+            continue
+        if PARK and rng.random() > 0.15 + 0.85 * float(sample(park_ramp(have)[0], key[0] * key[2] - E, key[1] * key[2] - E, order=0)):
             continue
         pts = cells[key]
         x, y, lod = pts[int(rng.integers(len(pts)))]
@@ -1295,7 +1332,7 @@ def main(argv):
     if HULL:
         from scipy.ndimage import distance_transform_edt
         dist = distance_transform_edt(np.isnan(tz)) * RES                # distance from the DRAWN island
-    shade = shade_map(ground, lum, cls, wood, dist)
+    shade = shade_map(ground, lum, cls, wood, dist, park_ramp(have)[0] if PARK else None)
     built = build(tz, P, wood, road, hedge, cls, have, ground, canopy, dist)
     if RIVER:
         built += river_surfs(rl)
