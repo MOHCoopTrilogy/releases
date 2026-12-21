@@ -348,4 +348,13 @@ animations
 	coopr_mauser_c96_reload_ads		viewmodel/pistol/coop_c96_reload_ads.skc		crossblend 0.1
 	coopr_mauser_c96_reload_empty		viewmodel/coop_reload/c96_reload.skc		crossblend 0.3
 	coopr_mauser_c96_reload_empty_ads	viewmodel/pistol/coop_c96_reload_empty_ads.skc		crossblend 0.1
+	//===================== HZM coop [flgerguns bug-13679] Mauser Schnellfeuer (Frontline): its OWN aimed reload =====================
+	// The C96 rows above lay the pistol on its side under the view (roll -60, yaw -35) to show the clip from the side; the
+	// aimed-reload rule (centre clear, gun up, work low, never tip the gun across the view) wins for this gun: the same
+	// server timeline and stripper-clip hand-off, the gun lowered upright (c96.py C96_LOW=4.2,-6,8,0.5,0.3 C96_YAW=-8:
+	// peak 14 deg / 4.9 u from the aim pose, was 71 deg). Exact-name rows, found before the alias to the C96.
+	coopr_mauser_schnellfeuer_frontline_reload		viewmodel/coop_reload/c96_reload.skc		crossblend 0.3
+	coopr_mauser_schnellfeuer_frontline_reload_ads		viewmodel/pistol/coop_r713fl_reload_ads.skc		crossblend 0.1
+	coopr_mauser_schnellfeuer_frontline_reload_empty		viewmodel/coop_reload/c96_reload.skc		crossblend 0.3
+	coopr_mauser_schnellfeuer_frontline_reload_empty_ads	viewmodel/pistol/coop_r713fl_reload_empty_ads.skc		crossblend 0.1
 }

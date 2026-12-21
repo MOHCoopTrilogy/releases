@@ -857,6 +857,30 @@ def _inbox_many(P, b):
             (P[:, 2] >= b[4]) & (P[:, 2] <= b[5]))
 
 
+# [flgerguns 2026-12-21] painted shape, as the stock skins carry it: the stock gun skins hold their own shading (texel
+# luminance p95/p5 7-17, the converted FL Thompson 26) and the first rebuilds did not (Enfield 3.2, R713 1.8, Kar98 2.4),
+# so wherever the entity light is flat (r_fastentlight 1, the engine default; a menu preview; deep shade) they read as
+# a silhouette next to the stock Garand (bug-13678). Under the live r_fastentlight 0 the sphere light adds its own N.L on
+# top, exactly as it does on the stock skins. A key from above and a little left / ahead, a fill, a tight highlight on
+# steel; the per-material tone match below hands the disc's mean back, so only the spread changes.
+PAINT = {"dir": [-0.35, 0.2, 1.0], "amb": 0.32, "key": 1.0, "spec": {"steel": 0.22, "wood": 0.06}, "pow": 18.0}
+
+
+def painted_light(Ns, mat, pt):
+    if not pt:
+        return np.ones(len(Ns)), np.zeros(len(Ns))
+    d = np.asarray(pt["dir"], float)
+    d /= np.linalg.norm(d)
+    ndl = Ns @ d
+    sh = pt["amb"] + pt["key"] * np.clip(ndl, 0, 1) + 0.25 * pt["amb"] * np.clip(-ndl, 0, 1)
+    # a highlight where the surface turns toward the key, seen from behind and above the gun (the first-person eye)
+    v = np.array([0.0, -1.0, 0.45])
+    hv = d + v / np.linalg.norm(v)
+    hv /= np.linalg.norm(hv)
+    spec = pt.get("spec", {}).get(mat, 0.0) * np.clip(Ns @ hv, 0, 1) ** pt.get("pow", 18.0)
+    return sh, spec
+
+
 def bake(patches, src, texel, seed=1, noao=False, palette=None, fin=None):
     """patches -> (atlas RGBA, [(V, T, chart metres)], texel). Every texel of a chart is a point on its patch
     (grid charts: bilinear in the ring / column grid; fans: barycentric); colour = disc colour x finish detail x AO."""
@@ -931,7 +955,8 @@ def bake(patches, src, texel, seed=1, noao=False, palette=None, fin=None):
             lc, lf = c.mean(1), f.mean(1)
             print("bake", p.name, p.mat, "c %.3f..%.3f med %.3f" % (lc.min(), lc.max(), np.median(lc)),
                   "f %.2f..%.2f" % (lf.min(), lf.max()), "occ %.2f..%.2f" % (occ.min(), occ.max()))
-        col[xy[:, 1], xy[:, 0]] = np.clip(c * f * occ[:, None], 0, 1)
+        sh, spec = painted_light(Ns, p.mat, (fin or {}).get("paint", PAINT))
+        col[xy[:, 1], xy[:, 0]] = np.clip(c * f * (occ * sh)[:, None] + spec[:, None], 0, 1)
         have[xy[:, 1], xy[:, 0]] = True
         g = tone.setdefault(p.mat, [0.0, 0.0, []])
         g[0] += float(c.sum())
@@ -942,7 +967,7 @@ def bake(patches, src, texel, seed=1, noao=False, palette=None, fin=None):
     for mat, (sc_, sb_, xys) in tone.items():
         if sb_ > 0:
             xy = np.vstack(xys)
-            col[xy[:, 1], xy[:, 0]] = np.clip(col[xy[:, 1], xy[:, 0]] * min(1.8, sc_ / sb_) *
+            col[xy[:, 1], xy[:, 0]] = np.clip(col[xy[:, 1], xy[:, 0]] * min(2.6 if (fin or {}).get("paint", PAINT) else 1.8, sc_ / sb_) *
                                               (fin or {}).get("lift", {}).get(mat, 1.0), 0, 1)
     col = dilate(col, have, 6)
     A = np.dstack([np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8), np.full((Hp, W), 255, np.uint8)])
@@ -1463,6 +1488,8 @@ RECIPES = {
     # tall front post is kept and aimed at; its folded-flat rear leaf is replaced by a raised notched leaf
     "mg42": {
         "tex": "mg42_hq", "seed": 42, "disc_blur": 0.7,
+        # [bug-13678] disc steel median 21 read black in hand beside the stock Garand (37): lifted x1.3, a listed deviation
+        "finish": {"lift": {"steel": 1.3}},
         "default": {"mat": "steel", "round": 0.0015, "cap": 0.001, "ds": 0.004, "n": 20, "tol": 0.0003, "sig": 0.004},
         "cuts": [[-1, 1, 0.115, 1, -1, 1],                 # flash hider + muzzle
                  [-1, 1, -0.44, 0.115, 0.262, 1],          # jacket
@@ -1582,7 +1609,7 @@ RECIPES = {
         # its painted marks (the black wrist line, the grey middle-band stripe) printed as blotches even clamped to
         # +-8 %: each wood part takes its disc median colour, the grain all from the finish detail; the contact shadow
         # (no visibility test) clouded the flat fore-end walls, so it is weakened
-        "finish": {"wear": 0.35, "clamp": {"wood": [1.0, 1.0]}, "ao": 0.3},
+        "finish": {"wear": 0.35, "clamp": {"wood": [1.0, 1.0]}, "ao": 0.6},
         "default": {"mat": "steel", "round": 0.0012, "cap": 0.0008, "ds": 0.003, "n": 20, "tol": 0.00025, "sig": 0.004},
         "cuts": [[-1, 1, -1, -0.30, -1, 1],                # butt
                  [-1, 1, -0.285, -0.21, 0.040, 1],         # the box-frame rear sight (replaced)
