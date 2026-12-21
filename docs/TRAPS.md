@@ -102,6 +102,8 @@ and stays, never the reported line.
   working copy (no anchor matches). Normalise the target to LF, apply, `cmp` against the expected result. The same
   checkout makes a generator's `check` report DRIFT on its CRLF outputs until `build` rewrites them LF - bytes, not
   content. **Never `git checkout`/`reset`/`restore` a shared authored doc** (bug-4037). Rebase via `git merge-file`.
+  **A release build from a worktree** gets all-CRLF text, but main's copy mixes ends per file and the shipped paks were
+  built from it: copy main's bytes for files int-unchanged and equal modulo CR, or generators drift (bug-13631).
   **`*.TGA` is gitignored in the mod**: every new .tga needs `git add -f`; a branch that misses one still builds and
   runs on its own worktree (v1.10.107 stump caps, bug-13477). `check_asset_refs.py` (publish preflight) catches it.
 - **Derive generated hunks against the base the generator saw.** Diffing a lane's FULL patched
