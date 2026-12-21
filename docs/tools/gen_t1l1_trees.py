@@ -40,6 +40,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 BASE = os.environ.get("TREES_BASE", r"G:\mohaa-gl2")
 MAINMOD = r"C:\mohaa-coop-dev\hzm-mohaa-coop-mod"
+# [t1l1seams 2026-12-20] the retail pak*.pk3 only: with the mod deployed under BASE the index used to resolve
+# maps/t1l1_sml.bsp to the mod's OWN already-patched copy (zzzzzzzzzz_coop_t1l1trees.pk3) and patch it a second time
+RETAIL_ONLY = os.environ.get("TREES_RETAIL_ONLY", "1") == "1"
 sys.path.insert(0, os.path.join(MAINMOD, "_research", "nohat"))
 STAMP = (2026, 12, 7, 0, 0, 0)
 MAP = "t1l1_sml"
@@ -65,6 +68,8 @@ def _index():
     if not _INDEX:
         for d in ("main", "mainta", "maintt"):
             for p in sorted(glob.glob(os.path.join(BASE, d, "*.pk3")), key=lambda s: s.lower()):
+                if RETAIL_ONLY and not os.path.basename(p).lower().startswith("pak"):
+                    continue                                 # never the mod's own paks: the INPUT is the retail bsp
                 try:
                     with zipfile.ZipFile(p) as z:
                         for n in z.namelist():
@@ -388,6 +393,67 @@ def fill_terrain_lightmaps(b):
     return bytes(lm)
 
 
+# [t1l1seams 2026-12-20] AIR VIS. The retail vis data was compiled for a fall that never drew the map (terrain off, fog
+# closed to 2-4 k): along the fall line the PVS changes with the leaf the eye is in - the thin leaves at 760-1190 u
+# above the landing see 153 of 458 terrain patches / 147 of 393 static models where the leaves above and below see
+# 342 / 329, so half the map blinks out for about a second on the final approach, and the cabin leaf sees 16 patches.
+# With the map drawn through the whole fall (gags/t1l1_falling.scr change_lod) those are visible pops. Every cluster
+# whose leaves all start above AIRVIS_Z (the layered air leaves over the map - nobody walks there) now sees the UNION
+# of what any of them sees, plus the clusters listed in AIRVIS_ALSO (the fall's last leaf, down into the barn roof).
+# Render / snapshot culling only: no collision, no AI sight change (AI use traces, not the PVS, above the ground).
+AIRVIS = os.environ.get("TREES_AIRVIS", "1") == "1"
+AIRVIS_Z = int(os.environ.get("TREES_AIRVIS_Z", "-6100"))     # leaf floor: the ground slab's leaves start at -6716..-6400
+# clusters with a leaf floor at or above this keep their stock rows: the plane ride and the breakup cabin (z ~6650) look
+# out at the drop from there with the map fogged out - nothing down there is to draw from the cabin
+AIRVIS_TOP = int(os.environ.get("TREES_AIRVIS_TOP", "6350"))
+AIRVIS_ALSO = [tuple(float(v) for v in q.split(",")) for q in
+               os.environ.get("TREES_AIRVIS_ALSO", "-3822,5051,-6300").split(";") if q.strip()]
+
+
+def open_air_vis(b):
+    """lump 15 with the air clusters' rows replaced by their union"""
+    L = lumps_of(b)
+    lo, ll = L[8]
+    vo, vl = L[15]
+    ncl, cb = struct.unpack_from("<ii", b, vo)
+    assert vl == 8 + ncl * cb, (vl, ncl, cb)
+    floor = {}
+    for i in range(ll // 64):
+        cl = struct.unpack_from("<i", b, lo + 64 * i)[0]
+        z = struct.unpack_from("<i", b, lo + 64 * i + 16)[0]          # mins[2]
+        if cl >= 0:
+            floor[cl] = min(floor.get(cl, 1 << 30), z)
+    top = {}
+    for i in range(ll // 64):
+        cl = struct.unpack_from("<i", b, lo + 64 * i)[0]
+        if cl >= 0:
+            top[cl] = max(top.get(cl, -(1 << 30)), struct.unpack_from("<i", b, lo + 64 * i + 16)[0])
+    air = sorted(c for c, z in floor.items() if z >= AIRVIS_Z and top[c] < AIRVIS_TOP)
+    po, pl = L[1]
+    no, _nl = L[9]
+
+    def cluster_at(p):
+        n = 0
+        while n >= 0:
+            pi, c0, c1 = struct.unpack_from("<3i", b, no + 36 * n)
+            nx, ny, nz, d = struct.unpack_from("<4f", b, po + 16 * pi)
+            n = c0 if nx * p[0] + ny * p[1] + nz * p[2] - d >= 0 else c1
+        return struct.unpack_from("<i", b, lo + 64 * (-(n + 1)))[0]
+    also = sorted({cluster_at(p) for p in AIRVIS_ALSO} - {-1} - set(air))
+    vis = bytearray(b[vo:vo + vl])
+    union = 0
+    for c in air + also:
+        union |= int.from_bytes(vis[8 + c * cb:8 + (c + 1) * cb], "little")
+    for c in air + also:
+        union |= 1 << c
+    row = union.to_bytes(cb, "little")
+    for c in air + also:
+        vis[8 + c * cb:8 + (c + 1) * cb] = row
+    print("air vis: %d air clusters (leaf floors >= %d) + %d listed now see %d of %d clusters" % (
+        len(air), AIRVIS_Z, len(also), bin(union).count("1"), ncl))
+    return bytes(vis)
+
+
 def patch_bsp(b):
     sh_l = lumps_of(b)[0]
     shaders = []
@@ -446,6 +512,8 @@ def patch_bsp(b):
     repl = {3: bytes(surf), 24: bytes(new_col), 25: bytes(new_defs)}
     if TERRAIN_LM_FILL:
         repl[2] = fill_terrain_lightmaps(b)
+    if AIRVIS:
+        repl[15] = open_air_vis(b)
     out = write_bsp(b, repl)
     print("card faces hidden %d (shaders %s), commontree statics swapped %d, card trees -> 3D %d %s" % (
         len(face_ix), card_ix, n_swapped, len(spots), added))
