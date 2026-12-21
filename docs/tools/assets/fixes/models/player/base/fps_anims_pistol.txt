@@ -342,6 +342,8 @@ animations
 	coopr_bombing_run_idle		viewmodel/pistol/coltpose.skc		crossblend 0.3	// HZM coop [ads pistols, integrate_ads.py] PIN: Bombing Run = the coop binoculars + finishes (pistol class, fallback prefix colt45) keeps the RELEASED hip idle
 	coopr_bombing_run_charge		viewmodel/coltpose00.skc		crossblend 0.3	// HZM coop [ads pistols, integrate_ads.py] PIN: Bombing Run = the coop binoculars + finishes (pistol class, fallback prefix colt45) keeps the RELEASED aim pose
 	//===================== HZM coop Mauser C96 (+ Trench C96): two-handed aim, aimed reload on the stripper-clip prop =====================
+	// [flgerguns 2026-12-21, bug-13682] the aimed reload keeps the pistol upright, lowered under the centre (c96.py LOW 4.2,-6,8,0.5,0.3 /
+	// YAW -8: peak 14 deg off the aim pose); it was laid on its side (roll -60, yaw -35, 71 deg) to show the clip from the side.
 	// the HIP rows stay the released ones: coopr_mauser_c96_reload = viewmodel/coop_reload/c96_reload.skc is declared in anims_shared.txt.
 	// _reload_empty repeats that clip only so that the cgame finds _reload_empty_ads for a reload that starts on an empty gun.
 	coopr_mauser_c96_charge			viewmodel/pistol/coop_c96_ads2h.skc		crossblend 0.3
@@ -349,10 +351,8 @@ animations
 	coopr_mauser_c96_reload_empty		viewmodel/coop_reload/c96_reload.skc		crossblend 0.3
 	coopr_mauser_c96_reload_empty_ads	viewmodel/pistol/coop_c96_reload_empty_ads.skc		crossblend 0.1
 	//===================== HZM coop [flgerguns bug-13679] Mauser Schnellfeuer (Frontline): its OWN aimed reload =====================
-	// The C96 rows above lay the pistol on its side under the view (roll -60, yaw -35) to show the clip from the side; the
-	// aimed-reload rule (centre clear, gun up, work low, never tip the gun across the view) wins for this gun: the same
-	// server timeline and stripper-clip hand-off, the gun lowered upright (c96.py C96_LOW=4.2,-6,8,0.5,0.3 C96_YAW=-8:
-	// peak 14 deg / 4.9 u from the aim pose, was 71 deg). Exact-name rows, found before the alias to the C96.
+	// The same upright aimed reload as the C96 above (aimed-reload rule: centre clear, gun up, work low, never tip the gun
+	// across the view), as exact-name rows of its own so the gun keeps it whatever the C96 rows do; found before the alias.
 	coopr_mauser_schnellfeuer_frontline_reload		viewmodel/coop_reload/c96_reload.skc		crossblend 0.3
 	coopr_mauser_schnellfeuer_frontline_reload_ads		viewmodel/pistol/coop_r713fl_reload_ads.skc		crossblend 0.1
 	coopr_mauser_schnellfeuer_frontline_reload_empty		viewmodel/coop_reload/c96_reload.skc		crossblend 0.3

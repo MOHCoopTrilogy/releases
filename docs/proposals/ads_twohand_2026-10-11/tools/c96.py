@@ -62,9 +62,11 @@ def envt(name, default):
     return tuple(float(x) for x in os.environ.get(name, default).split(','))
 
 
-LOW = envt('C96_LOW', '4.6,-60,6,3,0.3')            # drop u, roll, pitch (muzzle down), side (+ = left), back
+# [flgerguns 2026-12-21, bug-13682] the user's aimed-reload rule (gun up, centre clear, work low, never tipped across the
+# view) over showing the clip's side: was LOW 4.6,-60,6,3,0.3 / YAW -35 (71 deg off the aim pose); now lowered upright, 14 deg
+LOW = envt('C96_LOW', '4.2,-6,8,0.5,0.3')            # drop u, roll, pitch (muzzle down), side (+ = left), back
 LOW1 = envt('C96_LOW1', '3.4,4,11,0,0.3')              # rounds left: the first, shallower lowering for the bolt draw
-YAW = float(os.environ.get('C96_YAW', '-35'))          # deg the lowered gun is turned about the view's up axis (- = muzzle to the right: the eye sees the clip's side, the hand is behind it)
+YAW = float(os.environ.get('C96_YAW', '-8'))          # deg the lowered gun is turned about the view's up axis (- = muzzle to the right: the eye sees the clip's side, the hand is behind it)
 HOLD = envt('C96_HOLD', '-0.8,-1.5,-3.1')                # the hand on the clip, gun u from the grasp point (z up = negative)
 HTRAV = float(os.environ.get('C96_HTRAV', '1.5'))      # u the hand goes down with the rounds
 GRASP_D = envt('C96_GRASP', '3.6,0.0,-0.9')            # the Hi-Standard overhand grasp moved over the clip guides
