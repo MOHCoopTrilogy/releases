@@ -524,7 +524,7 @@ def _hp_tip(a, b):
 # (nx, ny, c: kept where nx x + ny y + c >= 0), the sheet is the union of the pieces
 SHEETS = (
     # west: beyond the brush's end edge (-7157 6352)-(-6981 6562) (surface 12938), to SHEET_LAP past the outline
-    ("creekfill", (-7300.0, 6560.0), (-7744, 6336, -6912, 6784),
+    ("creekfill", (-7300.0, 6560.0), (-7744, 6336, -6912, 6976 if os.environ.get("RING_CREEK_CURVE", "1") == "1" else 6784),
      ((_hp_tip((-7157.0, 6352.0), (-6981.0, 6562.0)), (1.0, 0.0, -(WEST_X - SHEET_LAP))),)),
     # east: the brush (surface 12935) ends on x 3196 (y 6254..6612) and on y 6612 (x 2837..3196); the trench's holes
     # run on north of it, the basin east of it
@@ -534,10 +534,64 @@ SHEETS = (
 )
 
 
+# the curved west channel (gen_t1l1_ring.CURVE / CREEK_PATH_W): level bed to CH_BED from the centreline, the water's
+# edge at CH_EDGE (280 u of water, the creek's own width at its end), a bank rising over CH_BANK to the old ground or
+# to CH_TOP over the water, whichever is higher - so the end basin beside the channel becomes bank (it was a pond
+# 320 u wide: the river changed width there). Fades in over the first 220 u from the creek's end; no vertex of a
+# terrain square the map leaves open (the creek's trench) is moved.
+CH_BED, CH_EDGE, CH_BANK, CH_TOP, CH_FILL_R = 100.0, 140.0, 90.0, 20.0, 560.0
+
+
+def _sm(u):
+    u = max(0.0, min(1.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def _path_ds(x, y):
+    """(distance from the west channel's centreline, way along it from the creek's end; < 0 = behind the end)"""
+    import gen_t1l1_ring as R
+    best, bs, acc = 1e9, 0.0, 0.0
+    P = R.CREEK_PATH_W
+    for k, (a, b) in enumerate(zip(P, P[1:])):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dy)
+        s = ((x - a[0]) * dx + (y - a[1]) * dy) / ln
+        sc = s if k == 0 and s < 0 else max(0.0, min(ln, s))
+        d = math.hypot(x - a[0] - max(0.0, min(ln, s)) * dx / ln, y - a[1] - max(0.0, min(ln, s)) * dy / ln)
+        if d < best:
+            best, bs = d, acc + sc
+        acc += ln
+    return best, bs
+
+
+def _chan_z(x, y, z0):
+    if not (-7780.0 < x < -6800.0 and 5800.0 < y < 7300.0):
+        return z0
+    d, s = _path_ds(x, y)
+    w = _sm((s - 40.0) / 180.0)
+    if w <= 0.0 or d >= CH_FILL_R:
+        return z0
+    top = max(z0, CREEK_Z + CH_TOP)
+    if d <= CH_BED:
+        zp = min(z0, CREEK_Z - CUT_DEPTH)
+    elif d <= CH_EDGE:
+        zp = min(z0, CREEK_Z - CUT_DEPTH * (1.0 - _sm((d - CH_BED) / (CH_EDGE - CH_BED))))
+    elif d <= CH_EDGE + CH_BANK:
+        zp = CREEK_Z + (top - CREEK_Z) * _sm((d - CH_EDGE) / CH_BANK)
+    else:
+        zp = z0 + (top - z0) * _sm((CH_FILL_R - d) / 120.0)
+    return z0 + (zp - z0) * w
+
+
 def _cut_dist(x, y):
     """distance from the nearest channel's centreline; 1e9 behind a channel's start (its butt end in the basin)"""
+    import gen_t1l1_ring as R
     best = 1e9
-    for (ax, ay), (bx, by) in CUTS:
+    if R.CURVE and -7900.0 < x < -6700.0 and 5700.0 < y < 7500.0:
+        d, s = _path_ds(x, y)
+        if s > 0.0:
+            best = d
+    for (ax, ay), (bx, by) in (CUTS[1:] if R.CURVE else CUTS):
         dx, dy = bx - ax, by - ay
         ln = math.hypot(dx, dy)
         s = ((x - ax) * dx + (y - ay) * dy) / ln
@@ -550,6 +604,9 @@ def _cut_dist(x, y):
 
 def _cut_z(x, y, z0):
     """the terrain height with the channels: level bed, banks rising to the old ground over CUT_BANK"""
+    import gen_t1l1_ring as R
+    if R.CURVE and x < 0.0:
+        return _chan_z(x, y, z0)
     d = _cut_dist(x, y)
     if d >= CUT_HALF + CUT_BANK:
         return z0
@@ -563,6 +620,11 @@ def _cut_z(x, y, z0):
 def creek_cut_lump(tr, quiet=False):
     """lump 22 with the channel: heights of the touched patches rewritten (base kept, the 9x9 bytes at 304), their
     variance nodes >= 160. A vertex shared by two patches gets the same height in both (even z, like the bases)."""
+    import gen_t1l1_ring as R
+    prot = set()
+    if R.CURVE:
+        for hx, hy in _terr_holes(None, bytes(tr)):
+            prot.update(((hx, hy), (hx + 64, hy), (hx, hy + 64), (hx + 64, hy + 64)))
     tr = bytearray(tr)
     n_p = n_v = 0
     for i in range(len(tr) // 388):
@@ -572,9 +634,11 @@ def creek_cut_lump(tr, quiet=False):
         ch = False
         for j in range(9):
             for k in range(9):
+                if (x * 64 + k * 64, y * 64 + j * 64) in prot:
+                    continue
                 z0 = base + 2.0 * tr[o + 304 + j * 9 + k]
                 z1 = _cut_z(x * 64 + k * 64.0, y * 64 + j * 64.0, z0)
-                if z1 < z0 - 0.5:
+                if z1 < z0 - 0.5 or (R.CURVE and z1 > z0 + 0.5):
                     assert base % 2 == 0, (x, y, base)
                     h = int(round(z1 / 2.0)) - base // 2
                     assert 0 <= h <= 255, (x, y, base, z1)
@@ -588,7 +652,7 @@ def creek_cut_lump(tr, quiet=False):
                 v = struct.unpack_from("<H", tr, o + 52 + 2 * q)[0]
                 struct.pack_into("<H", tr, o + 52 + 2 * q, (v & 0xF800) | max(v & 0x7FF, 160))
     if not quiet:
-        print("creek cut: %d height samples lowered in %d terrain patches" % (n_v, n_p))
+        print("creek cut: %d height samples %s in %d terrain patches" % (n_v, "moved" if R.CURVE else "lowered", n_p))
     return bytes(tr)
 
 
@@ -597,7 +661,7 @@ def creek_cut(b):
     return creek_cut_lump(b[L[22][0]:L[22][0] + L[22][1]])
 
 
-def _terr_holes(b):
+def _terr_holes(b, lump=None):
     """-> {(x, y)}: min corners of the 64 u terrain squares the map does not draw whole (a hole, or one triangle of
     the two). The engine drops a triangle when its variance node carries flag bit 12 / 13 (renderer R_AllocateTri's
     check, cm_terrain.c CM_PickTerrainSquareMode); this is CM_CalculateTerrainIndices."""
@@ -633,10 +697,13 @@ def _terr_holes(b):
     calc((0, 0, 8, 8, 8, 0), 0, 1)
     calc((8, 0, 0, 8, 8, 8), 1, 0)
     calc((0, 8, 8, 0, 0, 0), 1, 1)
-    L = lumps_of(b)
+    if lump is None:
+        L = lumps_of(b)
+        lump = b[L[22][0]:L[22][0] + L[22][1]]
+    b = lump
     out = set()
-    for p in range(L[22][1] // 388):
-        o = L[22][0] + p * 388
+    for p in range(len(b) // 388):
+        o = p * 388
         x, y = struct.unpack_from("<2b", b, o + 36)
         vt = struct.unpack_from("<126H", b, o + 52)
         d = 1 if b[o] & 0x80 else 0
@@ -701,6 +768,73 @@ def _drawn_mask(pat):
     return m, hull
 
 
+# [t1l1seams 2026-12-21, QA of the r6 film] EDGE WOOD (gen_t1l1_ring.EDGEWOOD): see there. The field both generators
+# plant from: the map's own trees (the 298 commontree statics + the 348 3D trees that replace the card pines) as a
+# density (trees / M u^2, 384 u Gaussian on the ring's 128 u raster), spread EDGE_REACH over the bare ground beside
+# them, and past the outline the value of the nearest drawn cell
+EDGE_REACH = 1400.0             # a wood this near carries on over the bare outer terrain
+EDGE_DMAX = 16.0                # trees / M u^2 at most
+EDGE_GATE = (3.0, 7.0)          # below 3 / M (a lone row far off) nothing is planted, full from 7 / M
+EDGE_IN = 1300.0                # inside the outline: only this outer belt of the terrain is planted
+EDGE_W = 2000.0                 # outside: the map's density hands over to the countryside's own over this distance
+EDGE_STEP = 150.0               # jittered lattice of candidate spots
+EDGE_GAP = 130.0                # two trees never nearer
+_EDGE = None
+_TREE_XY = []                   # the map's own trees of this build (patch_bsp)
+
+
+def edge_wood(tree_xy=None):
+    """-> (Da, De, drawn, dout) on the ring's raster: target density on the drawn terrain, the same carried past the
+    outline, the drawn mask, distance from it. Da[...] is 0 where no wood is near"""
+    global _EDGE
+    if _EDGE is None:
+        import numpy as np
+        from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filter
+        import gen_t1l1_ring as R
+        xy = tree_xy if tree_xy is not None else _TREE_XY
+        assert len(xy) > 500, len(xy)
+        _z, pat = _heights()
+        drawn, _hull = _drawn_mask(pat)
+        cnt = np.zeros(drawn.shape, np.float64)
+        for x, y in xy:
+            x, y = struct.unpack("<2f", struct.pack("<2f", x, y))          # as the bsp stores them (both generators)
+            cnt[int((R.E - y) // R.RES), int((x + R.E) // R.RES)] += 1.0
+        cell = R.RES * R.RES / 1e6
+        den = gaussian_filter(drawn.astype(np.float64), 3.0)
+        D = np.where(drawn, gaussian_filter(cnt, 3.0) / cell / np.maximum(den, 0.35), 0.0)
+        k = int(EDGE_REACH / R.RES)
+        yy, xx = np.ogrid[-k:k + 1, -k:k + 1]
+        Dm = gaussian_filter(maximum_filter(D, footprint=xx * xx + yy * yy <= k * k), 2.0)
+        g = np.clip((Dm - EDGE_GATE[0]) / (EDGE_GATE[1] - EDGE_GATE[0]), 0, 1)
+        Da = np.where(drawn, np.clip(Dm, 0, EDGE_DMAX) * g * g * (3 - 2 * g), 0.0)
+        dd, (ii, jj) = distance_transform_edt(~drawn, return_indices=True)
+        De = gaussian_filter(Da[ii, jj], 1.5)
+        # how far out the wood reaches, as lobes (0.4 .. 1.9 x EDGE_W over ~1.5 k): a belt of one depth all round
+        # would draw the map's outline again, one step further out
+        nz = gaussian_filter(np.random.default_rng(1950).standard_normal(drawn.shape), 6.0)
+        K = np.clip(1.0 + 0.75 * nz / nz.std(), 0.4, 1.9)
+        _EDGE = (Da, De, drawn, dd * R.RES, D, K)
+    return _EDGE[:4]
+
+
+def edge_out(all_xy):
+    """the ring's side: the density the terrain's outer belt really carries (the map's own trees + the apron's, which
+    the play area's keep-out thins in places), read at the nearest drawn cell; nothing below 2 / M"""
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+    import gen_t1l1_ring as R
+    _da, _de, drawn, _dout = edge_wood()
+    cnt = np.zeros(drawn.shape, np.float64)
+    for x, y in all_xy:
+        cnt[int((R.E - y) // R.RES), int((x + R.E) // R.RES)] += 1.0
+    den = gaussian_filter(drawn.astype(np.float64), 3.0)
+    D2 = np.where(drawn, gaussian_filter(cnt, 3.0) / (R.RES * R.RES / 1e6) / np.maximum(den, 0.35), 0.0)
+    _dd, (ii, jj) = distance_transform_edt(~drawn, return_indices=True)
+    De = gaussian_filter(D2[ii, jj], 1.5)
+    g = np.clip((De - 2.0) / 3.0, 0, 1)
+    return np.clip(1.25 * De, 0, EDGE_DMAX) * g * g * (3 - 2 * g)      # x 1.25: the bare 70 u each side of the outline
+
+
 def apron_spots(b, taken):
     """scattered trees on the bare outer terrain: (x, y, z, kind, scale, yaw). `taken` = spots that already hold a tree
     or a prop (300 u clear)."""
@@ -741,7 +875,103 @@ def apron_spots(b, taken):
             kind = "commontree" if u[1] < 0.85 else "juniper"      # the map's own species (no oak stands on the real map)
             out.append((px, py, zz, kind, 0.8 + 0.4 * u[2], 360.0 * u[3]))
         y += APRON_STEP
+    if R.EDGEWOOD:
+        from scipy.ndimage import distance_transform_edt
+        Da, _de, _dr, _do = edge_wood()
+        Dloc = _EDGE[4]
+        din = distance_transform_edt(drawn) * R.RES
+        rng2 = np.random.default_rng(1949)
+        cells = {}
+        for q in out:
+            cells.setdefault((int(q[0] // EDGE_GAP), int(q[1] // EDGE_GAP)), []).append((q[0], q[1]))
+        n0 = len(out)
+        y = min(ys)
+        while y < max(ys) + 512:
+            x = min(xs)
+            while x < max(xs) + 512:
+                px, py = x + rng2.random() * EDGE_STEP, y + rng2.random() * EDGE_STEP
+                u = rng2.random(4)
+                x += EDGE_STEP
+                r, c = int((R.E - py) // R.RES), int((px + R.E) // R.RES)
+                if not all(drawn[int((R.E - py - b_) // R.RES), int((px + a_ + R.E) // R.RES)]
+                           for a_, b_ in ((0, 0), (60, 0), (-60, 0), (0, 60), (0, -60))):
+                    continue                             # a trunk's clearance from the terrain's own edge
+                want = Da[r, c] * _sm((EDGE_IN - din[r, c]) / 400.0) - Dloc[r, c]
+                if u[0] > want * EDGE_STEP * EDGE_STEP / 1e6:
+                    continue
+                if play.query((px, py))[0] < APRON_PLAY or have.query((px, py))[0] < EDGE_GAP or holes.query((px, py))[0] < 200.0:
+                    continue
+                zz = z(px, py)
+                if zz is None or zz < CREEK_Z + 24.0 or (CREEK_CUT and _cut_dist(px, py) < CUT_HALF + CUT_BANK + 60.0):
+                    continue
+                zn = (z(px + 48, py), z(px, py + 48))
+                if None in zn or max(abs(zn[0] - zz), abs(zn[1] - zz)) > 40.0:
+                    continue
+                ck = (int(px // EDGE_GAP), int(py // EDGE_GAP))
+                if any(math.hypot(px - qx, py - qy) < EDGE_GAP for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)
+                       for qx, qy in cells.get((ck[0] + a_, ck[1] + b_), ())):
+                    continue
+                cells.setdefault(ck, []).append((px, py))
+                out.append((px, py, zz, "commontree" if u[1] < 0.85 else "juniper", 0.8 + 0.4 * u[2], 360.0 * u[3]))
+            y += EDGE_STEP
+        print("edge wood: %d more trees on the outer %.0f u of the terrain, beside the map's own woods" % (len(out) - n0, EDGE_IN))
     return out
+
+
+def apron_detail_lightmap(b, lm, spots):
+    """terrain lightmap: a soft dark patch under every apron tree (the map's own card pines bake to 0.90 under the
+    tree and 0.94 along a 400 u streak east of it - measured), and the dark tone of the creek's banks carried along
+    the channels to the outline"""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    import gen_t1l1_ring as R
+    L = lumps_of(b)
+    tro, trl = L[22]
+    pos, off = [], []
+    for i in range(trl // 388):
+        o = tro + i * 388
+        _f, sc, s0, t0 = struct.unpack_from("<4B", b, o)
+        x, y = struct.unpack_from("<2b", b, o + 36)
+        page = struct.unpack_from("<H", b, o + 42)[0]
+        n, step = sc * 8 + 1, 64.0 / sc
+        for j in range(n):
+            for k in range(n):
+                pos.append((x * 64 + k * step, y * 64 + j * step))
+                off.append(page * 128 * 128 * 3 + ((t0 + j) * 128 + (s0 + k)) * 3)
+    pos = np.array(pos)
+    f = np.ones(len(pos))
+    kd = cKDTree(pos)
+    for sp in spots:
+        ix = kd.query_ball_point((sp[0] + 150.0, sp[1]), 320.0)
+        if not ix:
+            continue
+        dx, dy = pos[ix, 0] - sp[0], pos[ix, 1] - sp[1]
+        blob = 0.12 * np.exp(-(dx * dx + dy * dy) / (2 * 75.0 ** 2))
+        streak = 0.06 * np.exp(-dy * dy / (2 * 50.0 ** 2)) * np.clip(dx / 60.0, 0, 1) * np.clip((420.0 - dx) / 120.0, 0, 1)
+        f[ix] *= 1.0 - blob - streak
+    n_b = 0
+    if CREEK_CUT:
+        for q in range(len(pos)):
+            x, y = pos[q]
+            if R.CURVE and x < 0.0:
+                if not (-7760.0 < x < -6900.0 and 6200.0 < y < 7100.0):
+                    continue
+                d, s = _path_ds(x, y)
+                a = 0.40 * _sm((s - 40.0) / 180.0) * np.exp(-((d - CH_EDGE - 45.0) / 60.0) ** 2)
+            else:
+                if not (3200.0 < x < 3700.0 and 6300.0 < y < 7200.0):
+                    continue
+                a = R.BANK_A * np.exp(-((_cut_dist(x, y) - CUT_HALF - CUT_BANK / 2.0) / 60.0) ** 2) if R.CURVE else 0.0
+            if a > 0.01:
+                f[q] *= 1.0 - a
+                n_b += 1
+    lm = bytearray(lm)
+    for q in np.nonzero(f < 0.995)[0]:
+        o = off[q]
+        lm[o:o + 3] = bytes(int(round(v * f[q])) for v in lm[o:o + 3])
+    print("apron lightmap detail: %d texels under %d apron trees, %d along the channels' banks" % (
+        int((f < 0.995).sum()) - n_b, len(spots), n_b))
+    return bytes(lm)
 
 
 def apron_lightmap(b, lm):
@@ -902,13 +1132,16 @@ def patch_bsp(b, for_ring=False):
         new_col += c
         added[kind] = added.get(kind, 0) + 1
     del _EXTRA[:]
+    ap_spots = []
+    _TREE_XY[:] = [(t_[0], t_[1]) for t_ in ctrees] + [(sp[0], sp[1]) for sp in spots]
     if APRON and not for_ring:
         taken = [(e[1], e[2]) for e in ents] + [(sp[0], sp[1]) for sp in spots]
         med = sorted(e[7] for e in ents if b"tree_commontree" in e[0].lower())
         med = med[len(med) // 2]
         hc = tree_height("commontree") * med
         n_ap = {}
-        for x, y, z0, kind, var, yaw in apron_spots(b, taken):
+        ap_spots = apron_spots(b, taken)
+        for x, y, z0, kind, var, yaw in ap_spots:
             sc = med * var if kind == "commontree" else hc * var * (1.0 if kind == "juniper" else 0.85) / tree_height(kind)
             near = min(ctrees, key=lambda t: (t[0] - x) ** 2 + (t[1] - y) ** 2)[2]
             nv = sum(len(s[2]) for s in load_tree(kind)[0])
@@ -937,6 +1170,8 @@ def patch_bsp(b, for_ring=False):
         repl[2] = fill_terrain_lightmaps(b, smooth=APRON and R.HMFIX)
         if APRON and not for_ring:
             repl[2] = apron_lightmap(b, repl[2])
+            if R.EDGEWOOD or R.CURVE:
+                repl[2] = apron_detail_lightmap(b, repl[2], ap_spots if R.EDGEWOOD else [])
     if APRON and CREEK_CUT and not for_ring:
         repl[22] = creek_cut(b)
     if AIRVIS:

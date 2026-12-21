@@ -96,11 +96,54 @@ APRON_RIVER = os.environ.get("RING_APRON", "1") == "1"
 # no vertex shared by two patches disagrees (4223 do at 307) and 70 % of the retail static trees stand within 8 u of
 # the ground (28 % at 307). 0 = the old read (rebuilds the earlier paks byte for byte).
 HMFIX = os.environ.get("RING_HMFIX", "1") == "1"
+# [t1l1seams 2026-12-21, QA of the r6 film] RING_CREEK_CURVE 1 (default): the creek leaves its west end heading
+# north-west (the end cap of the water brush faces 140 deg); the first channel ran due west from the end basin, so the
+# river kinked 40 deg where the map's creek hands over, widened in the basin, and the ring river began to meander
+# and widen within a few hundred units of the outline - "the join is the spot where the river changes character".
+# Now the channel is a curve from the cap (CREEK_PATH_W, gen_t1l1_trees cuts its bed along it and fills the basin
+# beside it to a bank, so the water keeps the creek's width), the ring river leaves the outline on the curve's
+# heading, runs straight for 500 u and takes 5 k to reach its meander and its width. Dark bank tone carries on along
+# both sides (terrain lightmap inside the outline, shade texture outside), fading out over BANK_FADE. 0 = as filmed r7
+CURVE = HMFIX and APRON_RIVER and RIVER_MATCH and os.environ.get("RING_CREEK_CURVE", "1") == "1"
+BANK_FADE = 1500.0
+BANK_A = 0.26
+# [same QA] RING_EDGEWOOD 1 (default): the map's own wood density carried across the outline. Where a wood of the map
+# stands within EDGE_REACH of the outline, the bare outer terrain inside (gen_t1l1_trees.apron_spots) and the first
+# EDGE_W u of the ring outside (trees() here) are planted at that wood's density, thinning outward into the
+# countryside's own; a soft dark patch lies under each of those trees. 0 = as filmed r7 (single trees on pale grass on
+# both sides: a pale belt that follows the outline)
+EDGEWOOD = HMFIX and APRON_RIVER and os.environ.get("RING_EDGEWOOD", "1") == "1"
+EDGE_SHADE = 0.20
+EDGE_SPOTS = []                 # x, y of the edge trees of this build (shade patches)
+EDGE_BLOCK = None               # raster mask: no edge tree here (the river)
+
+
+def _bez(p0, p1, p2, p3, n=40):
+    out = []
+    for i in range(n + 1):
+        u = i / n
+        a, b, c, d = (1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3
+        out.append((a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+    return out
+
+
+def _path_cross(path, x):
+    """(y, dy per unit of |x|) where the path crosses x"""
+    for a, b in zip(path, path[1:]):
+        if (a[0] - x) * (b[0] - x) <= 0 and a[0] != b[0]:
+            u = (x - a[0]) / (b[0] - a[0])
+            return a[1] + u * (b[1] - a[1]), (b[1] - a[1]) / abs(b[0] - a[0])
+    raise AssertionError(x)
+
+
+# from the middle of the brush's end edge (-7157 6352)-(-6981 6562), on its normal, to 20 u past the outline
+CREEK_PATH_W = _bez((-7069.0, 6457.0), (-7268.0, 6624.0), (-7473.0, 6641.0), (-7700.0, 6680.0))
 # west end with RING_APRON: the river starts on the terrain's outline, on the axis and at the width of the channel that
 # gen_t1l1_trees.creek_cut cuts from the creek's end basin to there (it used to leave 230 u south of it, 310 u wide).
 # East end the same: the trench turns north-east into a shallow basin that reaches the outline at y 6656..6848; the
 # river used to leave 480 u south of it (y 6270, where the outline stands 56 u over the water), 680 u wide
-RIVER_ENDS = (((((-7680.0, 6560.0), -1, 290.0) if HMFIX else ((-7680.0, 6520.0), -1, 250.0)) if APRON_RIVER and RIVER_MATCH else
+RIVER_ENDS = (((((-7680.0, _path_cross(CREEK_PATH_W, -7680.0)[0]), -1, 280.0, _path_cross(CREEK_PATH_W, -7680.0)[1]) if CURVE else
+               ((-7680.0, 6560.0), -1, 290.0) if HMFIX else ((-7680.0, 6520.0), -1, 250.0)) if APRON_RIVER and RIVER_MATCH else
                ((-7158.0, 6330.0), -1, 330.0 if RIVER_MATCH else 460.0)),
               (((3584.0, 6752.0), 1, 350.0) if HMFIX and APRON_RIVER and RIVER_MATCH else ((3196.0, 6270.0), 1, 680.0)))   # (water end, direction, width there)
 # [t1l1seams 2026-12-21, film r6] water colour at native brightness: the creek's brush reads 5 21 21 (of 255) from the
@@ -108,6 +151,7 @@ RIVER_ENDS = (((((-7680.0, 6560.0), -1, 290.0) if HMFIX else ((-7680.0, 6520.0),
 # 0.068 -> 12 31 27, the static sheet 0.036 0.092 0.076 -> 18 37 32). Both now use the constant that lands on the creek
 RIVER_LEVEL = HMFIX and APRON_RIVER and RIVER_MATCH
 RIVER_TINT = (0.55, 0.58, 0.61) if DAY else ((((0.002, 0.050, 0.047) if HMFIX else (0.022, 0.080, 0.068)) if APRON_RIVER else (0.060, 0.090, 0.085)) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
+TREE_SPOTS = []                 # every tree of this build (QA tools)
 LEAF_GRIDS = []                     # (x0, y0, size, gz) of every built leaf: river_mesh_z() reads the DRAWN ground
 
 # night tint (rgbGen constant) per class, calibrated against the island's lightmapped terrain at its edge
@@ -689,21 +733,26 @@ def river_lines():
     """centrelines (world x/y, step 256) + widths: straight out of the water end, meander growing over 4 k"""
     rng = np.random.default_rng(1945)
     out = []
-    for (x0, y0), sgn, w0 in RIVER_ENDS:
+    for end in RIVER_ENDS:
+        (x0, y0), sgn, w0 = end[:3]
+        slope = end[3] if len(end) > 3 else 0.0         # the channel's heading where it meets the outline
         ph = rng.uniform(0, 2 * math.pi, 4)
         ph4 = rng.uniform(0, 2 * math.pi)
         pts, wid = [], []
         sd = 0.0
         while abs(x0 + sgn * sd) <= E + 600:
-            amp = min(1.0, sd / 4000.0)
+            amp = min(1.0, max(0.0, sd - 500.0) / 5000.0) if CURVE else min(1.0, sd / 4000.0)
             amp = amp * amp * (3 - 2 * amp)
             # f3 QA: a 600 u / 1.9 k wiggle read as a cartoon snake -> 220 u, plus an incommensurate 3.1 k term
             y = y0 + amp * (1400 * math.sin(sd / 5200 + ph[0]) + 220 * math.sin(sd / 1900 + ph[1])
                             + 2600 * math.sin(sd / 17000 + ph[2]) + 500 * math.sin(sd / 3100 + ph4)
                             - 1400 * math.sin(ph[0]) - 220 * math.sin(ph[1]) - 2600 * math.sin(ph[2])
                             - 500 * math.sin(ph4))
+            if slope:                                    # the heading eases to due west over 2.5 k (integral of 1 - smoothstep)
+                th = min(1.0, sd / 2500.0)
+                y += slope * 2500.0 * (th - th ** 3 + th ** 4 / 2.0)
             pts.append((x0 + sgn * sd, y))
-            t = min(1.0, sd / 3000.0)
+            t = min(1.0, max(0.0, sd - 700.0) / 5000.0) if CURVE else min(1.0, sd / 3000.0)
             wid.append(w0 + (540.0 - w0) * t + 110.0 * math.sin(sd / 7000 + ph[3]) * t)
             sd += 256.0
         out.append((x0, pts, wid))
@@ -1165,16 +1214,58 @@ def trees(wood, road, cls, have, ground, dist_edge):
         pts = cells[key]
         x, y, lod = pts[int(rng.integers(len(pts)))]
         spots.append((x + rng.normal(0, 30), y + rng.normal(0, 30), lod))
+    del EDGE_SPOTS[:]
+    rng_e = np.random.default_rng(1968)                # its own stream: every other tree stays where r7 had it
+    if EDGEWOOD:
+        import gen_t1l1_trees as GT
+        _da, _de, drawn, dout = GT.edge_wood([(s[0], s[1]) for s in island_tree_spots()])
+        fb = GT.patch_bsp(GT.pak_read("maps/%s.bsp" % GT.MAP))[0]         # the map as shipped: its own trees + the apron's
+        fl = GT.lumps_of(fb)[25]
+        De = GT.edge_out([struct.unpack_from("<2f", fb, fl[0] + q * 164 + 128) for q in range(fl[1] // 164)
+                          if b"coop_t1l1/tree_" in fb[fl[0] + q * 164:fl[0] + q * 164 + 128]])
+        st = GT.EDGE_STEP
+        lobe = GT._EDGE[5]
+        rr_, cc_ = np.nonzero(drawn)
+        xa, xb = -E + cc_.min() * RES - 1.9 * GT.EDGE_W, -E + (cc_.max() + 1) * RES + 1.9 * GT.EDGE_W
+        ya, yb = E - (rr_.max() + 1) * RES - 1.9 * GT.EDGE_W, E - rr_.min() * RES + 1.9 * GT.EDGE_W
+        y = ya
+        while y < yb:
+            x = xa
+            while x < xb:
+                px, py = x + rng_e.random() * st, y + rng_e.random() * st
+                u = rng_e.random()
+                x += st
+                r, c = int((E - py) / RES), int((px + E) / RES)
+                if drawn[r, c] or dout[r, c] >= GT.EDGE_W * lobe[r, c] or at(road, px, py) or (EDGE_BLOCK is not None and EDGE_BLOCK[r, c]):
+                    continue
+                if any(drawn[int((E - py - b_) / RES), int((px + a_ + E) / RES)] for a_, b_ in ((70, 0), (-70, 0), (0, 70), (0, -70))):
+                    continue                             # a crown's width clear of the map's own ground
+                f = dout[r, c] / (GT.EDGE_W * lobe[r, c])
+                if u > De[r, c] * (1.0 - f * f * (3 - 2 * f)) * st * st / 1e6:
+                    continue
+                b = band(px, py)
+                spots.append((px, py, b[3] if b else 0, 1))
+                EDGE_SPOTS.append((px, py))
+            y += st
+        print("  edge wood: %d trees past the map's outline (lobes of %.0f..%.0f u), at the density of the map's own woods" % (
+            len(EDGE_SPOTS), 0.4 * GT.EDGE_W, 1.9 * GT.EDGE_W))
     # meshes, bucketed by 8192 u tiles so each model stays spatially compact
     buckets = {}
     kinds = [k for k, w, _ in TREE_MIX for _ in range(w)]
     placed = []
-    for x, y, lod in spots:
-        kind = kinds[int(rng.integers(len(kinds)))]
-        sc = rng.uniform(*dict((k, r) for k, _, r in TREE_MIX)[kind])
-        yaw = rng.uniform(0, 2 * math.pi)
+    for sp in spots:
+        x, y, lod = sp[:3]
+        if len(sp) > 3:                                  # edge wood: the map's own two species
+            kind = "commontree" if rng_e.random() < 0.85 else "juniper"
+            sc = rng_e.uniform(*dict((k, r) for k, _, r in TREE_MIX)[kind])
+            yaw = rng_e.uniform(0, 2 * math.pi)
+        else:
+            kind = kinds[int(rng.integers(len(kinds)))]
+            sc = rng.uniform(*dict((k, r) for k, _, r in TREE_MIX)[kind])
+            yaw = rng.uniform(0, 2 * math.pi)
         z = float(sample(ground, x, y)) - 8.0
         placed.append((x, y, z, kind, sc, yaw, lod))
+    TREE_SPOTS[:] = placed          # QA tools read the ring's own trees here
     n_isl = 0
     if ISLAND:
         for (x, y, z, kind, sc, yaw) in island_tree_spots():
@@ -1396,6 +1487,8 @@ def main(argv):
     ground, canopy, dist = heights(tz_all, wood)
     if RIVER:
         ground = river_carve(ground, rr, have)
+        global EDGE_BLOCK
+        EDGE_BLOCK = rr[0] < rr[1] + 90.0
     if HULL:
         from scipy.ndimage import distance_transform_edt
         dist = distance_transform_edt(np.isnan(tz)) * RES                # distance from the DRAWN island
@@ -1442,6 +1535,39 @@ def main(argv):
             wn = np.clip(1.0 - _ISLAND_D / APRON_NOISE_FADE, 0, 1)
             wn = (wn * wn * (3 - 2 * wn))[..., None]
             sa = np.clip(sa * (1.0 + (np.array(APRON_GAIN) - 1.0) * w) * (1.0 + APRON_NOISE_A * apron_noise()[..., None] * wn), 0, 1)
+        kpx = sa.shape[0] / (2.0 * E)
+        if EDGEWOOD and EDGE_SPOTS:
+            from scipy.ndimage import gaussian_filter
+            bl = np.zeros(sa.shape[:2], np.float64)
+            for ex, ey in EDGE_SPOTS:
+                bl[min(sa.shape[0] - 1, int((E - ey) * kpx)), min(sa.shape[1] - 1, int((ex + E) * kpx))] += 1.0
+            bl = gaussian_filter(bl, 1.7) * (2 * math.pi * 1.7 ** 2)          # one tree alone: 1.0 under it
+            sa = sa * (1.0 - EDGE_SHADE * np.clip(bl, 0, 1.5))[..., None]
+        if CURVE and RIVER:
+            # the banks' dark tone past the outline: a band along both edges of the water, fading out over BANK_FADE
+            for x0, pts, wid in rl:
+                seg = [(p, w) for p, w in zip(pts, wid) if abs(p[0] - x0) <= BANK_FADE + 300.0]
+                xs_ = [p[0] for p, _ in seg]
+                ys_ = [p[1] for p, _ in seg]
+                c0, c1 = int((min(xs_) - 500 + E) * kpx), int((max(xs_) + 500 + E) * kpx) + 1
+                r0, r1 = int((E - max(ys_) - 500) * kpx), int((E - min(ys_) + 500) * kpx) + 1
+                gx = (np.arange(c0, c1) + 0.5) / kpx - E
+                gy = E - (np.arange(r0, r1) + 0.5) / kpx
+                X, Y = np.meshgrid(gx, gy)
+                best = np.full(X.shape, 1e9)
+                hw = np.zeros(X.shape)
+                for (pa, wa), (pb, wb) in zip(seg, seg[1:]):
+                    dx, dy = pb[0] - pa[0], pb[1] - pa[1]
+                    L2 = dx * dx + dy * dy
+                    u = np.clip(((X - pa[0]) * dx + (Y - pa[1]) * dy) / L2, 0, 1)
+                    dd = np.hypot(X - pa[0] - u * dx, Y - pa[1] - u * dy)
+                    m = dd < best
+                    best[m] = dd[m]
+                    hw[m] = (wa + u[m] * (wb - wa)) / 2.0
+                fd = np.clip(np.abs(X - x0) / BANK_FADE, 0, 1)
+                past = np.clip((X - x0) * (1.0 if pts[1][0] > x0 else -1.0) / 64.0, 0, 1)      # only past the outline
+                band_ = np.exp(-((best - hw - 40.0) / 60.0) ** 2) * (1.0 - fd * fd * (3 - 2 * fd)) * past
+                sa[r0:r1, c0:c1] *= (1.0 - BANK_A * band_)[..., None]
         simg = Image.fromarray((sa * 255.0 + 0.5).astype(np.uint8))
         if os.environ.get("RING_PREVIEW"):
             simg.save(os.path.join(os.environ["RING_PREVIEW"], "ring_shade_hi.png"))
