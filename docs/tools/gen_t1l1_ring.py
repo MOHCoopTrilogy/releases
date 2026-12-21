@@ -88,8 +88,12 @@ RIVER = os.environ.get("RING_RIVER", "1") == "1"
 # creek's teal (drop film, look-down stills). RING_RIVER_MATCH 1 (default): the west arm leaves at the creek's own width
 # and the night tint is the creek's colour as filmed from the fall (ring river x (1.0, 1.2, 0.85)); 0 = shipped
 RIVER_MATCH = os.environ.get("RING_RIVER_MATCH", "1") == "1"
-RIVER_ENDS = (((-7158.0, 6330.0), -1, 330.0 if RIVER_MATCH else 460.0), ((3196.0, 6270.0), 1, 680.0))   # (water end, direction, width there)
-RIVER_TINT = (0.55, 0.58, 0.61) if DAY else ((0.060, 0.090, 0.085) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
+APRON_RIVER = os.environ.get("RING_APRON", "1") == "1"
+# west end with RING_APRON: the river starts on the terrain's outline, on the axis and at the width of the creek pit that
+# gen_t1l1_trees.creek_fill fills up to there (it used to leave 180 u south of it, 310 u wide)
+RIVER_ENDS = ((((-7680.0, 6520.0), -1, 250.0) if APRON_RIVER and RIVER_MATCH else
+               ((-7158.0, 6330.0), -1, 330.0 if RIVER_MATCH else 460.0)), ((3196.0, 6270.0), 1, 680.0))   # (water end, direction, width there)
+RIVER_TINT = (0.55, 0.58, 0.61) if DAY else (((0.022, 0.080, 0.068) if APRON_RIVER else (0.060, 0.090, 0.085)) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
 LEAF_GRIDS = []                     # (x0, y0, size, gz) of every built leaf: river_mesh_z() reads the DRAWN ground
 
 # night tint (rgbGen constant) per class, calibrated against the island's lightmapped terrain at its edge
@@ -181,6 +185,34 @@ ISLAND_TREE_LOD = int(os.environ.get("RING_ISLAND_TREE_LOD", "2"))
 ISLAND_LIGHT_LO, ISLAND_LIGHT_HI = 0.55, 1.7
 ISLAND_FADE = 1500.0            # u past the terrain's edge over which its light hands over to the macro shade
 ISLAND_GAIN = float(os.environ.get("RING_ISLAND_GAIN", "1.0"))   # proxy brightness against the real terrain (in-game match)
+# [t1l1seams 2026-12-21, bug-13603] with the wood belt gone the film (west view, h 2500 and 1500, unlifted frames) still
+# showed the terrain's outline as a colour step: the real apron (texture x lightmap) reads x1.22 / x1.21 / x1.47 (r g b)
+# of the ring grass next to it (texture x TINT x shade 1.0) - the tints were picked by eye for the far countryside, the
+# lightmap is bluer and brighter. RING_APRON 1 (default): the shade texture carries that gain on the terrain's footprint
+# and hands back to the plain tints over APRON_FADE u (a gradient, no line). 0 = no gain
+APRON = os.environ.get("RING_APRON", "1") == "1"
+APRON_GAIN = tuple(float(v) for v in os.environ.get("RING_APRON_GAIN", "1.22,1.21,1.47").split(","))
+APRON_FADE = float(os.environ.get("RING_APRON_FADE", "3000"))
+_ISLAND_D = None                # distance from the terrain's footprint on the shade raster (u), set by island_light_hi
+# broad light / dark blotches shared with the real terrain's outer lightmap (gen_t1l1_trees.apron_lightmap): the same
+# world-space field on both sides, so the patches run across the outline and a small leftover step hides in them
+APRON_NOISE_A = float(os.environ.get("RING_APRON_NOISE", "0.14"))
+APRON_NOISE_FADE = 2500.0
+_APN = None
+
+
+def apron_noise(n=2048):
+    global _APN
+    if _APN is None:
+        from scipy.ndimage import gaussian_filter
+        a = gaussian_filter(np.random.default_rng(1948).standard_normal((n, n)).astype(np.float32), 5.5)
+        _APN = np.clip(a / a.std(), -2.0, 2.0)
+    return _APN
+
+
+def apron_noise_at(x, y, n=2048):
+    cell = 2 * E / n
+    return float(apron_noise(n)[min(n - 1, max(0, int((E - y) // cell))), min(n - 1, max(0, int((x + E) // cell)))])
 
 
 def terrain_meta():
@@ -227,7 +259,7 @@ def coop_bsp():
     global _COOP_BSP
     if _COOP_BSP is None:
         import gen_t1l1_trees as GT
-        _COOP_BSP = GT.patch_bsp(GT.pak_read("maps/%s.bsp" % GT.MAP))[0]
+        _COOP_BSP = GT.patch_bsp(GT.pak_read("maps/%s.bsp" % GT.MAP), for_ring=True)[0]
     return _COOP_BSP
 
 
@@ -276,6 +308,8 @@ def island_light_hi(have, n=2048):
     ratio = np.where(tf[..., None], full, sm)
     g = np.clip(1.0 - d * cell / ISLAND_FADE, 0, 1)
     g = g * g * (3 - 2 * g)
+    global _ISLAND_D
+    _ISLAND_D = d * cell
     print("  island light: %d cells of %.0f u on the terrain, hull-rim mean rgb %s, ratio pct 5/50/95 %s" % (
         int(tf.sum()), cell, ref.round(1), np.percentile(full[tf].mean(axis=1), [5, 50, 95]).round(2)))
     return ratio, g
@@ -493,7 +527,7 @@ def seam_dist(have):
 PARK = os.environ.get("RING_PARK", "1") == "1"
 PARK_D0 = 550.0                 # mean grass margin past the edge (x 0.45..1.65 along it)
 PARK_D1 = 2400.0                # the ramp's length past the margin
-PARK_TREES = 0.05               # share of the wood's trees kept at the edge (single trees on the grass)
+PARK_TREES = 0.20 if os.environ.get("RING_APRON", "1") == "1" else 0.05     # share of the wood's trees kept at the edge (single trees on the grass)
 _PARK = None
 
 
@@ -1369,6 +1403,12 @@ def main(argv):
         ratio, g = island_light_hi(have)
         sa = np.asarray(simg, np.float64) / 255.0
         sa = sa * (1.0 - g[..., None]) + np.clip(0.5 * ISLAND_GAIN * ratio, 0, 1) * g[..., None]
+        if APRON:
+            w = np.clip(1.0 - _ISLAND_D / APRON_FADE, 0, 1)
+            w = (w * w * (3 - 2 * w))[..., None]
+            wn = np.clip(1.0 - _ISLAND_D / APRON_NOISE_FADE, 0, 1)
+            wn = (wn * wn * (3 - 2 * wn))[..., None]
+            sa = np.clip(sa * (1.0 + (np.array(APRON_GAIN) - 1.0) * w) * (1.0 + APRON_NOISE_A * apron_noise()[..., None] * wn), 0, 1)
         simg = Image.fromarray((sa * 255.0 + 0.5).astype(np.uint8))
         if os.environ.get("RING_PREVIEW"):
             simg.save(os.path.join(os.environ["RING_PREVIEW"], "ring_shade_hi.png"))

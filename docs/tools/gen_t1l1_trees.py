@@ -454,7 +454,213 @@ def open_air_vis(b):
     return bytes(vis)
 
 
-def patch_bsp(b):
+# [t1l1seams 2026-12-21, bug-13603] APRON. The sky-room ring cannot cover the map's edge: the sky portal is a nested view
+# drawn BEFORE the main view, which clears depth (tr_backend.c RB_BeginDrawingView) - world surfaces always draw over
+# it. So what has to cross the terrain's stair-stepped outline is put on the REAL map's side, all render-only and all
+# further than APRON_PLAY from every info_pathnode (the playable middle; the outer terrain is seen from the fall only):
+#   * scattered static trees on the bare outer terrain (no collision, no entity - like the card-tree replacements);
+#   * the outer APRON_LM_W u of the terrain lightmap carry the same broad blotch noise (gen_t1l1_ring.apron_noise) the
+#     ring's shade carries outside, so light and dark patches run ACROSS the outline;
+#   * the dry pit west of the creek's embankment (terrain below the creek's water level, no water brush) is filled by a
+#     flat static water sheet up to the outline, where the ring's river starts. The embankment itself stays dry (a
+#     causeway): a sheet draped over a +130 u bank reads as water lying on a slope. TREES_CREEK_DRAPE raises the limit.
+APRON = os.environ.get("TREES_APRON", "1") == "1"
+APRON_PLAY = 1100.0             # keep-out round every info_pathnode
+APRON_STEP = 360.0              # jittered lattice of candidate spots
+APRON_KEEP = float(os.environ.get("TREES_APRON_KEEP", "0.8"))
+APRON_LM_W = 900.0
+CREEK_Z = -7096.0               # the creek's water brush top
+CREEK_DRAPE = float(os.environ.get("TREES_CREEK_DRAPE", "48"))     # the sheet climbs ground up to this far above the water
+CREEK_LINE = ((-7336.0, 6520.0, 300.0), (-7500.0, 6528.0, 300.0), (-7680.0, 6522.0, 250.0), (-7724.0, 6520.0, 250.0))
+CREEK_TINT = (0.036, 0.092, 0.076)      # the filmed creek at night (10 24 20 of 255, less the fog)
+CREEK_ORG = (-7500.0, 6520.0, CREEK_Z)
+_EXTRA = []                     # pak members made by patch_bsp (the creek sheet's model)
+
+
+def _heights():
+    """-> z(x, y) on the terrain (bilinear in the 64 u height grid) or None off it"""
+    import gen_t1l1_ring as R
+    pat = {(int(x), int(y)): h for x, y, h in R.terrain()}
+    grid = {}
+    for (px, py), h in pat.items():          # the patches' origins are not on one 512 u lattice: index the 64 u grid
+        for j in range(9):
+            for i in range(9):
+                grid[(px + i * 64, py + j * 64)] = float(h[j, i])
+
+    def z(x, y):
+        gx, gy = int(x // 64) * 64, int(y // 64) * 64
+        q = [grid.get((gx + a, gy + c)) for c in (0, 64) for a in (0, 64)]
+        if None in q:
+            return None
+        tx, ty = (x - gx) / 64.0, (y - gy) / 64.0
+        return q[0] * (1 - tx) * (1 - ty) + q[1] * tx * (1 - ty) + q[2] * (1 - tx) * ty + q[3] * tx * ty
+    return z, pat
+
+
+def _pathnodes(b):
+    L = lumps_of(b)
+    ent = b[L[14][0]:L[14][0] + L[14][1]].decode("latin-1")
+    out = []
+    for blk in re.findall(r"\{[^{}]*\}", ent):
+        if '"info_pathnode"' in blk:
+            o = re.search(r'"origin"\s+"([-\d. ]+)"', blk)
+            if o:
+                v = [float(q) for q in o.group(1).split()]
+                out.append((v[0], v[1]))
+    assert len(out) > 500, len(out)
+    return out
+
+
+def _drawn_mask(pat):
+    """128 u raster (gen_t1l1_ring's): cells of every terrain patch that reaches into the hull - what the map draws"""
+    import numpy as np
+    import gen_t1l1_ring as R
+    hull = R.hull_mask()
+    m = np.zeros_like(hull)
+    for (px, py) in pat:
+        r0, c0 = int((R.E - (py + 512)) // R.RES), int((px + R.E) // R.RES)
+        if hull[r0:r0 + 4, c0:c0 + 4].any():
+            m[r0:r0 + 4, c0:c0 + 4] = True
+    return m, hull
+
+
+def apron_spots(b, taken):
+    """scattered trees on the bare outer terrain: (x, y, z, kind, scale, yaw). `taken` = spots that already hold a tree
+    or a prop (300 u clear)."""
+    import numpy as np
+    from scipy.ndimage import binary_erosion
+    from scipy.spatial import cKDTree
+    import gen_t1l1_ring as R
+    z, pat = _heights()
+    drawn, hull = _drawn_mask(pat)
+    core = binary_erosion(hull & drawn, iterations=1)
+    play = cKDTree(np.array(_pathnodes(b)))
+    have = cKDTree(np.array(taken))
+    rng = np.random.default_rng(1947)
+    xs = [k[0] for k in pat]
+    ys = [k[1] for k in pat]
+    out = []
+    y = min(ys)
+    while y < max(ys) + 512:
+        x = min(xs)
+        while x < max(xs) + 512:
+            px, py = x + rng.random() * APRON_STEP, y + rng.random() * APRON_STEP
+            u = rng.random(4)
+            x += APRON_STEP
+            r, c = int((R.E - py) // R.RES), int((px + R.E) // R.RES)
+            if u[0] > APRON_KEEP or not core[r, c]:
+                continue
+            if play.query((px, py))[0] < APRON_PLAY or have.query((px, py))[0] < 300.0:
+                continue
+            zz = z(px, py)
+            if zz is None or zz < CREEK_Z + 24.0:
+                continue
+            zn = (z(px + 48, py), z(px, py + 48))
+            if None in zn or max(abs(zn[0] - zz), abs(zn[1] - zz)) > 40.0:      # banks and cuts stay bare
+                continue
+            kind = "commontree" if u[1] < 0.5 else ("juniper" if u[1] < 0.8 else "oak")
+            out.append((px, py, zz, kind, 0.8 + 0.4 * u[2], 360.0 * u[3]))
+        y += APRON_STEP
+    return out
+
+
+def apron_lightmap(b, lm):
+    """the outer APRON_LM_W u of the drawn terrain: lightmap texels x (1 + A * noise * w), w 1 at the outline -> 0"""
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt
+    from scipy.spatial import cKDTree
+    import gen_t1l1_ring as R
+    L = lumps_of(b)
+    _z, pat = _heights()
+    drawn, _hull = _drawn_mask(pat)
+    din = distance_transform_edt(drawn) * R.RES
+    play = cKDTree(np.array(_pathnodes(b)))
+    lm = bytearray(lm)
+    tro, trl = L[22]
+    n_tex = 0
+    for i in range(trl // 388):
+        o = tro + i * 388
+        _f, sc, s0, t0 = struct.unpack_from("<4B", b, o)
+        x, y = struct.unpack_from("<2b", b, o + 36)
+        page = struct.unpack_from("<H", b, o + 42)[0]
+        n, step = sc * 8 + 1, 64.0 / sc
+        for j in range(n):
+            for k in range(n):
+                wx, wy = x * 64 + k * step, y * 64 + j * step
+                r, c = int((R.E - min(wy, y * 64 + 511.0)) // R.RES), int((min(wx, x * 64 + 511.0) + R.E) // R.RES)
+                w = 1.0 - (din[r, c] - 0.5 * R.RES) / APRON_LM_W
+                if w <= 0.0 or play.query((wx, wy))[0] < APRON_PLAY:
+                    continue
+                w = min(1.0, w)
+                g = 1.0 + R.APRON_NOISE_A * R.apron_noise_at(wx, wy) * w * w * (3 - 2 * w)
+                q = page * 128 * 128 * 3 + ((t0 + j) * 128 + (s0 + k)) * 3
+                lm[q:q + 3] = bytes(max(0, min(255, int(round(v * g)))) for v in lm[q:q + 3])
+                n_tex += 1
+    print("apron lightmap: %d terrain texels within %.0f u of the outline carry the shared blotch noise" % (n_tex, APRON_LM_W))
+    return bytes(lm)
+
+
+def creek_fill():
+    """the water sheet over the dry pit: -> (pak members, vertex count). Model space = world - CREEK_ORG."""
+    import gen_coop_sea as SEA
+    z, _pat = _heights()
+    line = []
+    for (a, bq) in zip(CREEK_LINE, CREEK_LINE[1:]):
+        d = math.hypot(bq[0] - a[0], bq[1] - a[1])
+        m = max(1, int(d // 32))
+        for k in range(m):
+            t = k / m
+            line.append(tuple(a[q] + (bq[q] - a[q]) * t for q in range(3)))
+    line.append(CREEK_LINE[-1])
+    ACROSS = 9
+    rows = []
+    for k, (x, y, w) in enumerate(line):
+        a, bq = line[max(0, k - 1)], line[min(len(line) - 1, k + 1)]
+        d = math.hypot(bq[0] - a[0], bq[1] - a[1])
+        nx, ny = -(bq[1] - a[1]) / d, (bq[0] - a[0]) / d
+        row = []
+        for q in range(ACROSS):
+            f = (q / (ACROSS - 1) - 0.5) * w
+            vx, vy = x + nx * f, y + ny * f
+            g = z(vx, vy)
+            ok = g is None or g - CREEK_Z <= CREEK_DRAPE
+            vz = CREEK_Z + 2.0 if g is None else max(g + 6.0, CREEK_Z + 2.0)
+            row.append((vx, vy, vz, ok))
+        rows.append(row)
+    verts, tris = [], []
+    for k in range(len(rows) - 1):
+        for q in range(ACROSS - 1):
+            quad = [rows[k][q], rows[k + 1][q], rows[k + 1][q + 1], rows[k][q + 1]]
+            if not all(v[3] for v in quad):
+                continue
+            base = len(verts)
+            for v in quad:
+                verts.append(((0.0, 0.0, 1.0), (v[0] / 512.0, v[1] / 512.0),
+                              (v[0] - CREEK_ORG[0], v[1] - CREEK_ORG[1], v[2] - CREEK_ORG[2])))
+            tris += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
+    assert tris, "creek sheet empty"
+    ref_skd = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skd"), "rb").read()
+    ref_skc = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skc"), "rb").read()
+    ft = SEA.selftest_skc_writer(ref_skc)
+    tb = b"".join(struct.pack("<3i", *t) for t in tris)
+    skd = SEA.build_skd("creekfill.skd", [("water", tb, verts)], ref_skd[148:264], tail_from_ref=True)
+    pts = [v[2] for v in verts]
+    bmin = tuple(min(q[i] for q in pts) - 1 for i in range(3))
+    bmax = tuple(max(q[i] for q in pts) + 1 for i in range(3))
+    rad = math.sqrt(sum(max(abs(a), abs(c)) ** 2 for a, c in zip(bmin, bmax)))
+    skc = SEA.build_skc(ft, bmin, bmax, rad, SEA.CHANNELS, [(0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)])
+    tik = ("TIKI\n// GENERATED by docs/tools/gen_t1l1_trees.py - do not hand-edit. t1l1: water sheet over the dry pit west\n"
+           "// of the creek (render-only static model, seen from the fall).\nsetup\n{\n\tscale 1.0\n\tpath %s\n"
+           "\tskelmodel creekfill.skd\n\tsurface water shader coop_t1l1_creekfill\n}\n\n"
+           "animations\n{\n\tidle creekfill.skc\n}\n") % TREE_DIR
+    sh = ("\n// the dry pit west of the creek, filled (gen_t1l1_trees.creek_fill)\ncoop_t1l1_creekfill\n{\n\tcull none\n"
+          "\tpolygonOffset\n\t{\n\t\tmap $whiteimage\n\t\trgbGen constant %.3f %.3f %.3f\n\t}\n}\n" % CREEK_TINT)
+    print("creek sheet: %d quads, %d verts" % (len(tris) // 2, len(verts)))
+    return [("%s/creekfill.skd" % TREE_DIR, skd), ("%s/creekfill.skc" % TREE_DIR, skc),
+            ("%s/creekfill.tik" % TREE_DIR, tik.encode("ascii"))], len(verts), sh
+
+
+def patch_bsp(b, for_ring=False):
     sh_l = lumps_of(b)[0]
     shaders = []
     for i in range(sh_l[1] // 140):
@@ -509,9 +715,39 @@ def patch_bsp(b):
                                 0.0, yaw, 0.0, sc, len(new_col), nv)
         new_col += c
         added[kind] = added.get(kind, 0) + 1
+    del _EXTRA[:]
+    if APRON and not for_ring:
+        taken = [(e[1], e[2]) for e in ents] + [(sp[0], sp[1]) for sp in spots]
+        med = sorted(e[7] for e in ents if b"tree_commontree" in e[0].lower())
+        med = med[len(med) // 2]
+        hc = tree_height("commontree") * med
+        n_ap = {}
+        for x, y, z0, kind, var, yaw in apron_spots(b, taken):
+            sc = med * var if kind == "commontree" else hc * var * (1.0 if kind == "juniper" else 0.85) / tree_height(kind)
+            near = min(ctrees, key=lambda t: (t[0] - x) ** 2 + (t[1] - y) ** 2)[2]
+            nv = sum(len(s[2]) for s in load_tree(kind)[0])
+            if kind == "commontree":
+                c = near
+            else:
+                m = [sum(near[k::3]) // (len(near) // 3) for k in range(3)]
+                c = bytes(m) * nv
+            c = shade(c)
+            assert len(c) == 3 * nv
+            new_defs += struct.pack("<128s3f3ffii", ("static/coop_t1l1/tree_%s.tik" % kind).encode(), x, y, z0 - 4.0,
+                                    0.0, yaw, 0.0, sc, len(new_col), nv)
+            new_col += c
+            n_ap[kind] = n_ap.get(kind, 0) + 1
+        print("apron trees %d %s (commontree scale %.2f)" % (sum(n_ap.values()), n_ap, med))
+        mem, nv, sh = creek_fill()
+        new_defs += struct.pack("<128s3f3ffii", b"static/coop_t1l1/creekfill.tik", *CREEK_ORG, 0.0, 0.0, 0.0, 1.0,
+                                len(new_col), nv)
+        new_col += bytes((255, 255, 255)) * nv
+        _EXTRA.extend(mem + [("__shader__", sh)])
     repl = {3: bytes(surf), 24: bytes(new_col), 25: bytes(new_defs)}
     if TERRAIN_LM_FILL:
         repl[2] = fill_terrain_lightmaps(b)
+        if APRON and not for_ring:
+            repl[2] = apron_lightmap(b, repl[2])
     if AIRVIS:
         repl[15] = open_air_vis(b)
     out = write_bsp(b, repl)
@@ -524,7 +760,9 @@ def main(out_pak):
     from collections import Counter
     b = pak_read("maps/%s.bsp" % MAP)
     nb, spots = patch_bsp(b)
-    members = [("maps/%s.bsp" % MAP, nb), (SHADER, shader_text_static())] + tree_tiki_members()
+    extra = [m for m in _EXTRA if m[0] != "__shader__"]
+    sh_extra = "".join(m[1] for m in _EXTRA if m[0] == "__shader__")
+    members = [("maps/%s.bsp" % MAP, nb), (SHADER, shader_text_static() + sh_extra.encode("ascii"))] + tree_tiki_members() + extra
     tmp = out_pak + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as zf:
         for name, data in sorted(members):
