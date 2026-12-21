@@ -89,9 +89,16 @@ RIVER = os.environ.get("RING_RIVER", "1") == "1"
 # and the night tint is the creek's colour as filmed from the fall (ring river x (1.0, 1.2, 0.85)); 0 = shipped
 RIVER_MATCH = os.environ.get("RING_RIVER_MATCH", "1") == "1"
 APRON_RIVER = os.environ.get("RING_APRON", "1") == "1"
-# west end with RING_APRON: the river starts on the terrain's outline, on the axis and at the width of the creek pit that
-# gen_t1l1_trees.creek_fill fills up to there (it used to leave 180 u south of it, 310 u wide)
-RIVER_ENDS = ((((-7680.0, 6520.0), -1, 250.0) if APRON_RIVER and RIVER_MATCH else
+# [t1l1seams 2026-12-21, bug-13633] RING_HMFIX 1 (default): terrain() reads the 9x9 heights where the engine does
+# (cTerraPatch_t: 52 header bytes + 2 x 63 variance nodes = offset 304, then 3 pad bytes). It read them at 307: every
+# height sat 3 samples (192 u) further along its row, the last 3 of each patch were the pad bytes (= the patch's base
+# height) - so the ring met the map's outline at the wrong heights and the island stand-in was sheared. Proof: at 304
+# no vertex shared by two patches disagrees (4223 do at 307) and 70 % of the retail static trees stand within 8 u of
+# the ground (28 % at 307). 0 = the old read (rebuilds the earlier paks byte for byte).
+HMFIX = os.environ.get("RING_HMFIX", "1") == "1"
+# west end with RING_APRON: the river starts on the terrain's outline, on the axis and at the width of the channel that
+# gen_t1l1_trees.creek_cut cuts from the creek's end basin to there (it used to leave 230 u south of it, 310 u wide)
+RIVER_ENDS = (((((-7680.0, 6560.0), -1, 290.0) if HMFIX else ((-7680.0, 6520.0), -1, 250.0)) if APRON_RIVER and RIVER_MATCH else
                ((-7158.0, 6330.0), -1, 330.0 if RIVER_MATCH else 460.0)), ((3196.0, 6270.0), 1, 680.0))   # (water end, direction, width there)
 RIVER_TINT = (0.55, 0.58, 0.61) if DAY else (((0.022, 0.080, 0.068) if APRON_RIVER else (0.060, 0.090, 0.085)) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
 LEAF_GRIDS = []                     # (x0, y0, size, gz) of every built leaf: river_mesh_z() reads the DRAWN ground
@@ -163,12 +170,17 @@ def terrain():
         off, ln = struct.unpack_from("<ii", B.b, 12 + i * 8)
         return B.b[off:off + ln]
     tr = L(22)
+    hm = 304 if HMFIX else 307
+    if HMFIX:
+        import gen_t1l1_trees as GT
+        if GT.APRON and GT.CREEK_CUT:      # the heights the coop map ships with (the creek channel on the outline)
+            tr = GT.creek_cut_lump(tr, quiet=True)
     P = []
-    for i in range(len(tr) // 388):        # cTerraPatch_t: x, y (signed char, << 6) at 36, iBaseHeight at 38, 9x9 heights last
+    for i in range(len(tr) // 388):        # cTerraPatch_t: x, y (signed char, << 6) at 36, iBaseHeight at 38, 9x9 heights at 304
         o = i * 388
         x, y = struct.unpack_from("<2b", tr, o + 36)
         base = struct.unpack_from("<h", tr, o + 38)[0]
-        h = np.frombuffer(tr[o + 307:o + 388], np.uint8).astype(np.float32).reshape(9, 9)
+        h = np.frombuffer(tr[o + hm:o + hm + 81], np.uint8).astype(np.float32).reshape(9, 9)
         P.append((x * 64, y * 64, h * 2 + base))
     return P
 
