@@ -1,6 +1,7 @@
 TIKI
 // HZM coop [sh_drop depth 2026-12-08] German parachute illumination flare (t1l1 ground phase)
 // DERIVED from coop_drop_flare.tik by sh_drop tools/patch_r23b_farflare.py (r23b: nofog star for the 3-9 k flares). World scale: spawned only by gags/coop_t1l1_squads.scr. Visual only; the light is the script's entity light.
+// [bug-13508 v1.10.110] flak_flash.spr -> coop_skyfx_flash.spr: the stock flak_flash shader names flakBlast_Flash01.tga, which no pak holds, so its sprites never drew (no flare core). Edited by hand after the generator.
 setup
 {
 	scale 1.0
@@ -18,13 +19,12 @@ init
 	}
 	client
 	{
-		cache flak_flash.spr
 		cache coop_skyfx_flash.spr
 		cache tehaoSmoke_light.spr
 		originemitter climb
 		(
 			spawnrate 24
-			model flak_flash.spr
+			model coop_skyfx_flash.spr
 			color 1 .82 .55
 			alpha 0.8
 			life 0.2
