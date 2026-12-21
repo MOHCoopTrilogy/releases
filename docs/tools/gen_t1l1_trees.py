@@ -569,6 +569,9 @@ APRON_PLAY = 1100.0             # keep-out round every info_pathnode
 # wall (nobody walks there) the play area's keep-out is APRON_PLAY_OUT. 0 = the hull-reaching patches only (r9)
 FULLFOOT = os.environ.get("TREES_FULLFOOT", "1") == "1"
 APRON_PLAY_OUT = 450.0
+OUT_FILL = 0.85                 # past the hull: at least this share of the neighbouring wood's density, see apron_spots
+OUT_DMAX = 28.0                 # ... of at most this many trees / M u^2
+OUT_ROW_W = 700.0               # "outer rows" = past the hull and no further than this inside the terrain's outline
 APRON_STEP = 360.0              # jittered lattice of candidate spots
 APRON_KEEP = float(os.environ.get("TREES_APRON_KEEP", "0.8"))
 APRON_LM_W = 900.0
@@ -999,7 +1002,7 @@ def edge_wood(tree_xy=None):
         # would draw the map's outline again, one step further out
         nz = gaussian_filter(np.random.default_rng(1950).standard_normal(drawn.shape), 6.0)
         K = np.clip(1.0 + 0.75 * nz / nz.std(), 0.4, 1.9)
-        _EDGE = (Da, De, drawn, dd * R.RES, D, K)
+        _EDGE = (Da, De, drawn, dd * R.RES, D, K, Dm)
     return _EDGE[:4]
 
 
@@ -1083,16 +1086,20 @@ def apron_spots(b, taken):
                            for a_, b_ in ((0, 0), (60, 0), (-60, 0), (0, 60), (0, -60))):
                     continue                             # a trunk's clearance from the terrain's own edge
                 want = Da[r, c] * _sm((EDGE_IN - din[r, c]) / 400.0) - Dloc[r, c]
+                lim = APRON_PLAY
+                if FULLFOOT and din[r, c] <= OUT_ROW_W and not any(
+                        hull[int((R.E - py - b_) // R.RES), int((px + a_ + R.E) // R.RES)]
+                        for a_, b_ in ((0, 0), (60, 0), (-60, 0), (0, 60), (0, -60))):
+                    lim = APRON_PLAY_OUT                 # past the hull wall, on the terrain's outer rows
+                    gate = Da[r, c] / max(1e-6, min(float(_EDGE[6][r, c]), EDGE_DMAX))
+                    want = max(want, OUT_FILL * min(float(_EDGE[6][r, c]), OUT_DMAX) * gate)
                 if u[0] > want * EDGE_STEP * EDGE_STEP / 1e6:
                     continue
-                lim = APRON_PLAY
-                if FULLFOOT and not any(hull[int((R.E - py - b_) // R.RES), int((px + a_ + R.E) // R.RES)]
-                                        for a_, b_ in ((0, 0), (60, 0), (-60, 0), (0, 60), (0, -60))):
-                    lim = APRON_PLAY_OUT                 # past the hull wall
                 if play.query((px, py))[0] < lim or have.query((px, py))[0] < EDGE_GAP or holes.query((px, py))[0] < 200.0:
                     continue
                 zz = z(px, py)
-                if zz is None or zz < CREEK_Z + 24.0 or (CREEK_CUT and _cut_dist(px, py) < CUT_HALF + CUT_BANK + 60.0):
+                low = CREEK_Z + 24.0 if (lim == APRON_PLAY or py < 7300.0) else -1e9
+                if zz is None or zz < low or (CREEK_CUT and _cut_dist(px, py) < CUT_HALF + CUT_BANK + 60.0):
                     continue
                 zn = (z(px + 48, py), z(px, py + 48))
                 if None in zn or max(abs(zn[0] - zz), abs(zn[1] - zz)) > 40.0:
