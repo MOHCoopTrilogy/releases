@@ -55,6 +55,9 @@ for p in glob.glob(os.path.join(cl, "**", "*.c*"), recursive=True):
     except Exception:
         continue
     if "ui/" in t:
+        # [v1.10.110] C comments are documentation, not execs: cl_uiscene.cpp's block comment names "exec ui/wpnview/eNNN.cfg"
+        # (a placeholder; the real names are built at run time). Until .110 the build scanned an old engine tree without that file
+        t = re.sub(r"/\*.*?\*/", lambda q: "\n" * q.group(0).count("\n"), re.sub(r"//[^\n]*", "", t), flags=re.S)
         for m in exec_rx.finditer(t):
             refs.setdefault(m.group(1), set()).add("engine:" + os.path.basename(p))
 # cfgs shipped inside an out-of-band pak, not the mod tree (v1.10.37: the 3D menu pak zzzzzzzzzzzzzz_hzm_menus3d.pk3)
