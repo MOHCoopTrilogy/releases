@@ -89,7 +89,7 @@ RIVER = os.environ.get("RING_RIVER", "1") == "1"
 # and the night tint is the creek's colour as filmed from the fall (ring river x (1.0, 1.2, 0.85)); 0 = shipped
 RIVER_MATCH = os.environ.get("RING_RIVER_MATCH", "1") == "1"
 APRON_RIVER = os.environ.get("RING_APRON", "1") == "1"
-# [t1l1seams 2026-12-21, bug-13633] RING_HMFIX 1 (default): terrain() reads the 9x9 heights where the engine does
+# [t1l1seams 2026-12-21, bug-13623] RING_HMFIX 1 (default): terrain() reads the 9x9 heights where the engine does
 # (cTerraPatch_t: 52 header bytes + 2 x 63 variance nodes = offset 304, then 3 pad bytes). It read them at 307: every
 # height sat 3 samples (192 u) further along its row, the last 3 of each patch were the pad bytes (= the patch's base
 # height) - so the ring met the map's outline at the wrong heights and the island stand-in was sheared. Proof: at 304
@@ -97,10 +97,17 @@ APRON_RIVER = os.environ.get("RING_APRON", "1") == "1"
 # the ground (28 % at 307). 0 = the old read (rebuilds the earlier paks byte for byte).
 HMFIX = os.environ.get("RING_HMFIX", "1") == "1"
 # west end with RING_APRON: the river starts on the terrain's outline, on the axis and at the width of the channel that
-# gen_t1l1_trees.creek_cut cuts from the creek's end basin to there (it used to leave 230 u south of it, 310 u wide)
+# gen_t1l1_trees.creek_cut cuts from the creek's end basin to there (it used to leave 230 u south of it, 310 u wide).
+# East end the same: the trench turns north-east into a shallow basin that reaches the outline at y 6656..6848; the
+# river used to leave 480 u south of it (y 6270, where the outline stands 56 u over the water), 680 u wide
 RIVER_ENDS = (((((-7680.0, 6560.0), -1, 290.0) if HMFIX else ((-7680.0, 6520.0), -1, 250.0)) if APRON_RIVER and RIVER_MATCH else
-               ((-7158.0, 6330.0), -1, 330.0 if RIVER_MATCH else 460.0)), ((3196.0, 6270.0), 1, 680.0))   # (water end, direction, width there)
-RIVER_TINT = (0.55, 0.58, 0.61) if DAY else (((0.022, 0.080, 0.068) if APRON_RIVER else (0.060, 0.090, 0.085)) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
+               ((-7158.0, 6330.0), -1, 330.0 if RIVER_MATCH else 460.0)),
+              (((3584.0, 6752.0), 1, 350.0) if HMFIX and APRON_RIVER and RIVER_MATCH else ((3196.0, 6270.0), 1, 680.0)))   # (water end, direction, width there)
+# [t1l1seams 2026-12-21, film r6] water colour at native brightness: the creek's brush reads 5 21 21 (of 255) from the
+# fall at every height; a flat constant-colour surface reads 1.43 x its constant + (5 3 4) (ring river 0.022 0.080
+# 0.068 -> 12 31 27, the static sheet 0.036 0.092 0.076 -> 18 37 32). Both now use the constant that lands on the creek
+RIVER_LEVEL = HMFIX and APRON_RIVER and RIVER_MATCH
+RIVER_TINT = (0.55, 0.58, 0.61) if DAY else ((((0.002, 0.050, 0.047) if HMFIX else (0.022, 0.080, 0.068)) if APRON_RIVER else (0.060, 0.090, 0.085)) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
 LEAF_GRIDS = []                     # (x0, y0, size, gz) of every built leaf: river_mesh_z() reads the DRAWN ground
 
 # night tint (rgbGen constant) per class, calibrated against the island's lightmapped terrain at its edge
@@ -203,7 +210,7 @@ ISLAND_GAIN = float(os.environ.get("RING_ISLAND_GAIN", "1.0"))   # proxy brightn
 # lightmap is bluer and brighter. RING_APRON 1 (default): the shade texture carries that gain on the terrain's footprint
 # and hands back to the plain tints over APRON_FADE u (a gradient, no line). 0 = no gain
 APRON = os.environ.get("RING_APRON", "1") == "1"
-APRON_GAIN = tuple(float(v) for v in os.environ.get("RING_APRON_GAIN", "1.22,1.21,1.47").split(","))
+APRON_GAIN = tuple(float(v) for v in os.environ.get("RING_APRON_GAIN", "1.16,1.15,1.40" if HMFIX else "1.22,1.21,1.47").split(","))
 APRON_FADE = float(os.environ.get("RING_APRON_FADE", "3000"))
 _ISLAND_D = None                # distance from the terrain's footprint on the shade raster (u), set by island_light_hi
 # broad light / dark blotches shared with the real terrain's outer lightmap (gen_t1l1_trees.apron_lightmap): the same
@@ -746,6 +753,12 @@ def river_carve(ground, rr, have):
     t = np.clip((d - hw) / 2400.0, 0, 1)
     bank = t * t * (3 - 2 * t) * 500.0
     cap = zr + 8.0 + bank
+    if RIVER_LEVEL:
+        # the bed 28 u under the water, so the water mesh can lie AT the creek's level (river_surfs): it used to ride
+        # 38 u over it on the capped ground, and from the fall the ring's grass showed as a pale line under its raised
+        # end where it met the creek on the outline (film r6)
+        t2 = np.clip((d - hw) / 96.0, 0, 1)
+        cap = zr - 28.0 + 36.0 * t2 * t2 * (3 - 2 * t2) + bank
     return np.where(~have & (d < hw + 2400.0), np.minimum(ground, cap), ground).astype(np.float32)
 
 
@@ -782,7 +795,15 @@ def river_surfs(rl):
             zs = [river_mesh_z(*c) for c in corners]
             if any(z is None for z in zs):
                 continue
-            sf.poly([(S * c[0], S * c[1], S * (z + 30.0)) for c, z in zip(corners, zs)], [shade_uv(*c) for c in corners])
+            if RIVER_LEVEL:
+                # at the water's own level (2 u over, like the creek sheets); further out, where the leaves are too
+                # coarse to hold the carved bed, never less than 30 u over the drawn ground. The first 300 u from the
+                # outline are level whatever the banks there do (the ring's ground hides what lies under them)
+                wz = [max(-7096.0 - 0.002 * abs(c[0] - x0), -7230.0) + 2.0 for c in corners]
+                zs = [w if abs(c[0] - x0) < 300.0 else max(w, z + 30.0) for c, z, w in zip(corners, zs, wz)]
+            else:
+                zs = [z + 30.0 for z in zs]
+            sf.poly([(S * c[0], S * c[1], S * z) for c, z in zip(corners, zs)], [shade_uv(*c) for c in corners])
     return [sf] if sf.t else []
 
 

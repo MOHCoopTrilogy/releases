@@ -340,7 +340,7 @@ def pick(x, y, h, w):
 TERRAIN_LM_FILL = os.environ.get("TREES_TERRAIN_LM", "1") == "1"
 
 
-def fill_terrain_lightmaps(b):
+def fill_terrain_lightmaps(b, smooth=False):
     """lump 2 (lightmaps): the terrain past the skyportal hull keeps lightmap texels from the nearest lit hull texel.
     WHY: the terrain runs on 0-512 u past the hull walls (103 patches straddle the walls, 16 lie wholly outside) and the
     light compiler left those texels black (82 % < 8/255, hull mean 36). From the ground the walls hide it; from the
@@ -348,9 +348,13 @@ def fill_terrain_lightmaps(b):
     of the 3D countryside that continues at the same heights (gen_t1l1_ring.py). Fill: every terrain texel that lies
     outside the hull or within 2 hull cells of a wall, AND is darker than 0.6 x the nearest lit hull texel, takes that
     texel's colour (32 u world raster, nearest by distance transform). Render-only: collision, heights and every texel
-    deeper inside the hull are untouched."""
+    deeper inside the hull are untouched.
+    smooth (TREES_APRON): the same texels take a SMOOTH continuation of the hull's light instead - the nearest lit
+    texel on the hull itself, running into a wide average of the lit texels by 160..760 u out. The nearest-texel fill
+    drew every light / shadow texel of the hull rim outward as a straight streak or a fan (plan view), which from the
+    fall read as stripes across the terrain's edge."""
     import numpy as np
-    from scipy.ndimage import distance_transform_edt, binary_erosion
+    from scipy.ndimage import distance_transform_edt, binary_erosion, gaussian_filter
     import gen_t1l1_ring as R
     L = lumps_of(b)
     hull = R.hull_mask()
@@ -381,11 +385,31 @@ def fill_terrain_lightmaps(b):
     mean = np.zeros((N, N, 3))
     mean[have] = acc[0][have] / acc[1][have][:, None]
     _d, (ii, jj) = distance_transform_edt(~have, return_indices=True)
+    if smooth:
+        def nc(sig):
+            wsum = gaussian_filter(have.astype(np.float64), sig)
+            out = np.stack([gaussian_filter(mean[..., q], sig) for q in range(3)], -1) / np.maximum(wsum, 1e-9)[..., None]
+            return out, wsum > 1e-3
+        near = mean[ii, jj]
+        a1, ok1 = nc(5.0)
+        a2, ok2 = nc(16.0)
+        a2 = np.where(ok2[..., None], a2, near)
+        a1 = np.where(ok1[..., None], a1, a2)
+        dw = _d * G
+        w1 = np.clip(dw / 160.0, 0, 1)
+        w1 = (w1 * w1 * (3 - 2 * w1))[..., None]
+        w2 = np.clip((dw - 160.0) / 600.0, 0, 1)
+        w2 = (w2 * w2 * (3 - 2 * w2))[..., None]
+        soft = near * (1 - w1) + (a1 * (1 - w2) + a2 * w2) * w1
     nfill = 0
     for p, gi, gj, src in tex:
         if src:
             continue
         ref = mean[ii[gi, gj], jj[gi, gj]]
+        if smooth and sum(lm[p:p + 3]) < 0.6 * ref.sum():
+            lm[p:p + 3] = bytes(int(round(v)) for v in soft[gi, gj])
+            nfill += 1
+            continue
         if sum(lm[p:p + 3]) < 0.6 * ref.sum():
             lm[p:p + 3] = bytes(int(round(v)) for v in ref)
             nfill += 1
@@ -471,6 +495,9 @@ def open_air_vis(b):
 #     brush's level) lies from the brush's end over the basin and the channel to 24 u past the outline, where the
 #     ring's river starts on the same axis at the same width. Heights are collision too: the cut lies 2.2 k from the
 #     nearest info_pathnode, on terrain no path reaches. 0 = heights untouched: the sheet fills the basin only.
+#     The EAST end the same way: the trench turns north-east at x 3100 and its holes run on past the water brush
+#     (which ends on x 3196 / y 6612) into a shallow basin that falls to the outline (x 3584, y 6656..6848, 0..-6 u
+#     there): a second sheet (creekfill_e) and a bed cut into the basin's outlet; 4.2 k from the nearest pathnode.
 APRON = os.environ.get("TREES_APRON", "1") == "1"
 APRON_PLAY = 1100.0             # keep-out round every info_pathnode
 APRON_STEP = 360.0              # jittered lattice of candidate spots
@@ -478,27 +505,53 @@ APRON_KEEP = float(os.environ.get("TREES_APRON_KEEP", "0.8"))
 APRON_LM_W = 900.0
 CREEK_Z = -7096.0               # the creek's water brush top
 CREEK_CUT = os.environ.get("TREES_CREEK_CUT", "1") == "1"
-CUT_LINE = ((-7300.0, 6560.0), (-7720.0, 6560.0))      # from inside the basin, west through the rim, past the outline
+# channels: (start inside the basin, end past the outline). West: through the 16..64 u rim. East: the basin already
+# falls to the outline (0..-6 u there), the cut only gives it a bed
+CUTS = (((-7300.0, 6560.0), (-7720.0, 6560.0)), ((3290.0, 6752.0), (3640.0, 6752.0)))
 CUT_HALF, CUT_BANK, CUT_DEPTH = 105.0, 110.0, 36.0     # level bed half width, bank run, bed below the water
-CREEK_TIP = ((-7157.0, 6352.0), (-6981.0, 6562.0))      # the west end edge of the retail water brush (surface 12938)
-SHEET_LAP = 24.0                # the sheet reaches this far in under the brush's end, and past the terrain's outline
-SHEET_BOX = (-7744, 6336, -6912, 6784)                  # 64 u lattice cells looked at
+SHEET_LAP = 24.0                # the sheets reach this far in under the water brush's end, and past the terrain's outline
+WEST_X, EAST_X = -7680.0, 3584.0                        # the terrain's outline (asserted in creek_fill)
+
+
+def _hp_tip(a, b):
+    """half plane beyond the edge a-b of the water brush, seen from the brush (a -> b with the brush on the right)"""
+    d = math.hypot(b[0] - a[0], b[1] - a[1])
+    nx, ny = -(b[1] - a[1]) / d, (b[0] - a[0]) / d
+    return (nx, ny, -(nx * a[0] + ny * a[1]) + SHEET_LAP)
+
+
+# level water sheets: (model name, origin x y, 64 u lattice box looked at, pieces); a piece = half planes
+# (nx, ny, c: kept where nx x + ny y + c >= 0), the sheet is the union of the pieces
+SHEETS = (
+    # west: beyond the brush's end edge (-7157 6352)-(-6981 6562) (surface 12938), to SHEET_LAP past the outline
+    ("creekfill", (-7300.0, 6560.0), (-7744, 6336, -6912, 6784),
+     ((_hp_tip((-7157.0, 6352.0), (-6981.0, 6562.0)), (1.0, 0.0, -(WEST_X - SHEET_LAP))),)),
+    # east: the brush (surface 12935) ends on x 3196 (y 6254..6612) and on y 6612 (x 2837..3196); the trench's holes
+    # run on north of it, the basin east of it
+    ("creekfill_e", (3400.0, 6720.0), (2816, 6528, 3648, 6976),
+     (((1.0, 0.0, -(3196.0 - SHEET_LAP)), (-1.0, 0.0, EAST_X + SHEET_LAP)),
+      ((-1.0, 0.0, 3196.0 - SHEET_LAP), (0.0, 1.0, -(6612.0 - SHEET_LAP))))),
+)
 
 
 def _cut_dist(x, y):
-    """distance from the channel's centreline (round caps)"""
+    """distance from the nearest channel's centreline; 1e9 behind a channel's start (its butt end in the basin)"""
     best = 1e9
-    for (ax, ay), (bx, by) in zip(CUT_LINE, CUT_LINE[1:]):
+    for (ax, ay), (bx, by) in CUTS:
         dx, dy = bx - ax, by - ay
-        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
-        best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy))
+        ln = math.hypot(dx, dy)
+        s = ((x - ax) * dx + (y - ay) * dy) / ln
+        if s < -10.0:
+            continue
+        s = max(0.0, min(ln, s))
+        best = min(best, math.hypot(x - ax - s * dx / ln, y - ay - s * dy / ln))
     return best
 
 
 def _cut_z(x, y, z0):
-    """the terrain height with the channel: level bed, banks rising to the old ground over CUT_BANK"""
+    """the terrain height with the channels: level bed, banks rising to the old ground over CUT_BANK"""
     d = _cut_dist(x, y)
-    if d >= CUT_HALF + CUT_BANK or x > CUT_LINE[0][0] + 10.0:      # butt end in the basin: its own floor stays
+    if d >= CUT_HALF + CUT_BANK:
         return z0
     bed = CREEK_Z - CUT_DEPTH
     if d <= CUT_HALF:
@@ -596,8 +649,7 @@ def _terr_holes(b):
     return out
 
 
-CREEK_TINT = (0.036, 0.092, 0.076)      # the filmed creek at night (10 24 20 of 255, less the fog)
-CREEK_ORG = (-7300.0, 6560.0, CREEK_Z)
+CREEK_TINT = (0.002, 0.050, 0.047)      # lands on the creek's brush as filmed (5 21 21 of 255): see gen_t1l1_ring.RIVER_TINT
 _EXTRA = []                     # pak members made by patch_bsp (the creek sheet's model)
 
 
@@ -686,7 +738,7 @@ def apron_spots(b, taken):
             zn = (z(px + 48, py), z(px, py + 48))
             if None in zn or max(abs(zn[0] - zz), abs(zn[1] - zz)) > 40.0:      # banks and cuts stay bare
                 continue
-            kind = "commontree" if u[1] < 0.5 else ("juniper" if u[1] < 0.8 else "oak")
+            kind = "commontree" if u[1] < 0.85 else "juniper"      # the map's own species (no oak stands on the real map)
             out.append((px, py, zz, kind, 0.8 + 0.4 * u[2], 360.0 * u[3]))
         y += APRON_STEP
     return out
@@ -743,56 +795,55 @@ def _clip(poly, nx, ny, c):
 
 
 def creek_fill(b):
-    """the level water sheet from the water brush's end over the basin and the channel to just past the outline:
-    -> (pak members, vertex count, shader text). Model space = world - CREEK_ORG."""
+    """the level water sheets from the water brush's two ends over the end basins and channels to just past the
+    outline: -> ([(pak members, vertex count, origin)], shader text). Model space = world - origin."""
     import gen_coop_sea as SEA
     z, _pat = _heights()
+    assert min(k[0] for k in _pat) == WEST_X and max(k[0] for k in _pat) + 512 == EAST_X
     holes = _terr_holes(b)
-    x0, y0, x1, y1 = SHEET_BOX
-    wet = set()
-    for cx in range(x0, x1, 64):
-        for cy in range(y0, y1, 64):
-            q = [z(cx + a, cy + c) for c in (0, 64) for a in (0, 64)]
-            if (cx, cy) in holes or (None not in q and min(q) < CREEK_Z + 20.0):
-                wet.add((cx, cy))
-    keep = {(cx + a, cy + c) for (cx, cy) in wet for a in (-64, 0, 64) for c in (-64, 0, 64)}     # edges under ground
-    keep = {k for k in keep if y0 <= k[1] < y1 and x0 <= k[0] < x1}
-    (ax, ay), (bx, by) = CREEK_TIP
-    d = math.hypot(bx - ax, by - ay)
-    nx, ny = -(by - ay) / d, (bx - ax) / d             # towards the basin (north-west), away from the brush
-    west = min(k[0] for k in _pat) - SHEET_LAP
-    verts, tris = [], []
-    for (cx, cy) in sorted(keep):
-        poly = [(cx, cy), (cx + 64.0, cy), (cx + 64.0, cy + 64.0), (cx, cy + 64.0)]
-        poly = _clip(poly, nx, ny, -(nx * ax + ny * ay) + SHEET_LAP)
-        poly = _clip(poly, 1.0, 0.0, -west) if poly else poly
-        if len(poly) < 3:
-            continue
-        base = len(verts)
-        for v in poly:
-            verts.append(((0.0, 0.0, 1.0), (v[0] / 512.0, v[1] / 512.0),
-                          (v[0] - CREEK_ORG[0], v[1] - CREEK_ORG[1], 2.0)))
-        tris += [(base, base + k, base + k + 1) for k in range(1, len(poly) - 1)]
-    assert tris, "creek sheet empty"
     ref_skd = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skd"), "rb").read()
     ref_skc = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skc"), "rb").read()
     ft = SEA.selftest_skc_writer(ref_skc)
-    tb = b"".join(struct.pack("<3i", *t) for t in tris)
-    skd = SEA.build_skd("creekfill.skd", [("water", tb, verts)], ref_skd[148:264], tail_from_ref=True)
-    pts = [v[2] for v in verts]
-    bmin = tuple(min(q[i] for q in pts) - 1 for i in range(3))
-    bmax = tuple(max(q[i] for q in pts) + 1 for i in range(3))
-    rad = math.sqrt(sum(max(abs(a), abs(c)) ** 2 for a, c in zip(bmin, bmax)))
-    skc = SEA.build_skc(ft, bmin, bmax, rad, SEA.CHANNELS, [(0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)])
-    tik = ("TIKI\n// GENERATED by docs/tools/gen_t1l1_trees.py - do not hand-edit. t1l1: level water sheet from the creek's\n"
-           "// west end to the map's outline (render-only static model, seen from the fall).\nsetup\n{\n\tscale 1.0\n\tpath %s\n"
-           "\tskelmodel creekfill.skd\n\tsurface water shader coop_t1l1_creekfill\n}\n\n"
-           "animations\n{\n\tidle creekfill.skc\n}\n") % TREE_DIR
-    sh = ("\n// the creek carried on to the map's outline (gen_t1l1_trees.creek_fill)\ncoop_t1l1_creekfill\n{\n\tcull none\n"
+    out = []
+    for name, org, (x0, y0, x1, y1), pieces in SHEETS:
+        wet = set()
+        for cx in range(x0, x1, 64):
+            for cy in range(y0, y1, 64):
+                q = [z(cx + a, cy + c) for c in (0, 64) for a in (0, 64)]
+                if (cx, cy) in holes or (None not in q and min(q) < CREEK_Z + 20.0):
+                    wet.add((cx, cy))
+        keep = {(cx + a, cy + c) for (cx, cy) in wet for a in (-64, 0, 64) for c in (-64, 0, 64)}     # edges under ground
+        keep = {k for k in keep if y0 <= k[1] < y1 and x0 <= k[0] < x1}
+        verts, tris = [], []
+        for (cx, cy) in sorted(keep):
+            for piece in pieces:
+                poly = [(cx, cy), (cx + 64.0, cy), (cx + 64.0, cy + 64.0), (cx, cy + 64.0)]
+                for hp in piece:
+                    poly = _clip(poly, *hp) if poly else poly
+                if len(poly) < 3:
+                    continue
+                base = len(verts)
+                for v in poly:
+                    verts.append(((0.0, 0.0, 1.0), (v[0] / 512.0, v[1] / 512.0), (v[0] - org[0], v[1] - org[1], 2.0)))
+                tris += [(base, base + k, base + k + 1) for k in range(1, len(poly) - 1)]
+        assert tris, "creek sheet empty: " + name
+        tb = b"".join(struct.pack("<3i", *t) for t in tris)
+        skd = SEA.build_skd(name + ".skd", [("water", tb, verts)], ref_skd[148:264], tail_from_ref=True)
+        pts = [v[2] for v in verts]
+        bmin = tuple(min(q[i] for q in pts) - 1 for i in range(3))
+        bmax = tuple(max(q[i] for q in pts) + 1 for i in range(3))
+        rad = math.sqrt(sum(max(abs(a), abs(c)) ** 2 for a, c in zip(bmin, bmax)))
+        skc = SEA.build_skc(ft, bmin, bmax, rad, SEA.CHANNELS, [(0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)])
+        tik = ("TIKI\n// GENERATED by docs/tools/gen_t1l1_trees.py - do not hand-edit. t1l1: level water sheet from one end of\n"
+               "// the creek to the map's outline (render-only static model, seen from the fall).\nsetup\n{\n\tscale 1.0\n\tpath %s\n"
+               "\tskelmodel %s.skd\n\tsurface water shader coop_t1l1_creekfill\n}\n\n"
+               "animations\n{\n\tidle %s.skc\n}\n") % (TREE_DIR, name, name)
+        print("creek sheet %s: %d cells, %d tris, %d verts" % (name, len(keep), len(tris), len(verts)))
+        out.append(([("%s/%s.skd" % (TREE_DIR, name), skd), ("%s/%s.skc" % (TREE_DIR, name), skc),
+                     ("%s/%s.tik" % (TREE_DIR, name), tik.encode("ascii"))], len(verts), org, name))
+    sh = ("\n// the creek carried on to the map's outline at both ends (gen_t1l1_trees.creek_fill)\ncoop_t1l1_creekfill\n{\n\tcull none\n"
           "\tpolygonOffset\n\t{\n\t\tmap $whiteimage\n\t\trgbGen constant %.3f %.3f %.3f\n\t}\n}\n" % CREEK_TINT)
-    print("creek sheet: %d cells, %d tris, %d verts" % (len(keep), len(tris), len(verts)))
-    return [("%s/creekfill.skd" % TREE_DIR, skd), ("%s/creekfill.skc" % TREE_DIR, skc),
-            ("%s/creekfill.tik" % TREE_DIR, tik.encode("ascii"))], len(verts), sh
+    return out, sh
 
 
 def patch_bsp(b, for_ring=False):
@@ -873,14 +924,17 @@ def patch_bsp(b, for_ring=False):
             new_col += c
             n_ap[kind] = n_ap.get(kind, 0) + 1
         print("apron trees %d %s (commontree scale %.2f)" % (sum(n_ap.values()), n_ap, med))
-        mem, nv, sh = creek_fill(b)
-        new_defs += struct.pack("<128s3f3ffii", b"static/coop_t1l1/creekfill.tik", *CREEK_ORG, 0.0, 0.0, 0.0, 1.0,
-                                len(new_col), nv)
-        new_col += bytes((255, 255, 255)) * nv
-        _EXTRA.extend(mem + [("__shader__", sh)])
+        sheets, sh = creek_fill(b)
+        for mem, nv, org, name in sheets:
+            new_defs += struct.pack("<128s3f3ffii", ("static/coop_t1l1/%s.tik" % name).encode(), org[0], org[1], CREEK_Z,
+                                    0.0, 0.0, 0.0, 1.0, len(new_col), nv)
+            new_col += bytes((255, 255, 255)) * nv
+            _EXTRA.extend(mem)
+        _EXTRA.append(("__shader__", sh))
     repl = {3: bytes(surf), 24: bytes(new_col), 25: bytes(new_defs)}
     if TERRAIN_LM_FILL:
-        repl[2] = fill_terrain_lightmaps(b)
+        import gen_t1l1_ring as R
+        repl[2] = fill_terrain_lightmaps(b, smooth=APRON and R.HMFIX)
         if APRON and not for_ring:
             repl[2] = apron_lightmap(b, repl[2])
     if APRON and CREEK_CUT and not for_ring:
