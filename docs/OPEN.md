@@ -256,12 +256,12 @@ relay + webhook rotation.
 drops cleanly instead of crashing). **M2 deferred:** having the client follow `sv_mapChecksum` so it matches
 rather than drops.
 
-### Pinned challenges: no in-mission pin surface
-Lobby and disconnected Service Record can pin; the in-mission `chal_menu` panel cannot — no cursor,
-and the lobby cursor's click is `BUTTON_ATTACKLEFT` (`player.cpp:13559`) so reusing it would fire the
-weapon and swing aim. Needs a `game.dll` change. Disconnected pins queue and apply on next
-connect. bug-1362/1364. (The separate STUCK-pin defect, a finished challenge never leaving the list,
-was fixed 2026-09-09 as bug-2544.)
+### Pinned challenges: in-mission pinning = Esc > Service Record (objpanel, 2026-12-20)
+The note that only the lobby and the disconnected menu can pin is stale: since v1.10.70 the in-game Esc board has
+SERVICE RECORD (`ui/dm_main.urc` `hzm_esc_coop_record`, coop sessions), the same `coop_sr` menu whose rows run
+`coop_pintoggle`, which when connected also fires the name bus so the live rows update (`CL_PinToggle_f`). What is
+still missing is pinning from the O panel itself: it is cgame-drawn with no cursor, so it needs a pushed urc or a
+key scheme. bug-1362/1364/2544.
 
 ### Phase C stealth contain (m2l2a) — shipped, mostly unverified
 

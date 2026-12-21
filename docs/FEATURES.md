@@ -588,8 +588,8 @@ per-player `stufftext`; nothing is a `level.` var, so two players keep separate 
 pin (bug-1362), so `chal_def` maintains `level.coop_chal_idx[cid]` for reverse lookup. **Two pin
 surfaces**, both per player: the lobby Service Record (click a row) and the disconnected menu (invisible
 full-row Buttons emit `,cp<catalogue index>` on the name bus token 47; the client cannot know cids so
-the server resolves the baked index). Sixth pin refused with a prompt. There is **no in-mission pin
-surface** — see [OPEN.md](OPEN.md). *Anchor:* `chal_pin_*` in `coop_mod/challenges.scr`; generator
+the server resolves the baked index). Sixth pin refused with a prompt. In mission: Esc > SERVICE RECORD (same menu).
+Server-side changes are mirrored into the client slots (bug-13570). *Anchor:* `chal_pin_*` in `coop_mod/challenges.scr`; generator
 `docs/tools/gen_service_record.py` (never hand-edit `ui/coop_sr.urc`).
 
 **Modern compass bar** — `SHIPPED` (runtime-verified m1l1/m2l1/m3l3: bar, toggle, objective marker,
