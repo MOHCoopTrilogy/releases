@@ -107,7 +107,7 @@ def sky_faces(src_dir, prefix, flip_y):
     import numpy as np
     N = int(os.environ.get("FL_SKY_SIZE", "512"))
     arr = {k: np.asarray(im, np.float32) for k, im in img.items()}
-    out, cols = {}, {}
+    out = {}
     c = (np.arange(N, dtype=np.float64) + 0.5) / N
     A = (c * 2 - 1)[None, :].repeat(N, 0)
     Bv = (1 - c * 2)[:, None].repeat(N, 1)
@@ -134,64 +134,11 @@ def sky_faces(src_dir, prefix, flip_y):
             x1 = np.minimum(x0 + 1, w - 1); y1 = np.minimum(y0 + 1, h - 1)
             fx = (x - x0)[:, None]; fy = (y - y0)[:, None]
             col[sel] = (a[y0, x0] * (1 - fx) + a[y0, x1] * fx) * (1 - fy) + (a[y1, x0] * (1 - fx) + a[y1, x1] * fx) * fy
-        cols[suf] = col
-    if os.environ.get("FL_SKY_SEAM", "1") != "0":
-        sky_seams(cols, E, max(a.shape[1] for a in arr.values()))
-    for suf, col in cols.items():
         rgba = np.empty((N, N, 4), np.uint8)
         rgba[..., :3] = np.clip(col + 0.5, 0, 255).astype(np.uint8)
         rgba[..., 3] = 255
         out[suf] = (N, N, rgba.tobytes())
     return out
-
-
-def sky_seams(cols, E, src_n, band=14.0, smooth=0.6):
-    """[v1.10.110 user 2026-12-20] "skybox seams are very noticeable too on sealed orders": the original's 128 px faces do not
-    meet at their edges (neighbour rows 1-2 levels apart on average, up to 17 beside a cloud), and our display chain makes
-    the step a line. Both faces move to the mean of their two edge rows (low-passed along the edge), fading out over band
-    source texels; the clouds' own detail is untouched. In place, on {suffix: N x N x 3 float}."""
-    import numpy as np
-    N = next(iter(cols.values())).shape[0]
-    c = (np.arange(N) + 0.5) / N * 2 - 1
-    k = N / float(src_n)
-    r = max(1, int(round(3 * smooth * k)))
-    g = np.exp(-0.5 * (np.arange(-r, r + 1) / (smooth * k)) ** 2)
-    g /= g.sum()
-
-    def rowof(suf, side):
-        f = cols[suf]
-        return {"T": f[0], "B": f[-1], "L": f[:, 0], "R": f[:, -1]}[side]
-
-    def pts(suf, side):
-        a, b = {"T": (c, np.ones(N)), "B": (c, -np.ones(N)), "L": (-np.ones(N), -c), "R": (np.ones(N), -c)}[side]
-        return np.stack(np.broadcast_arrays(*E[suf](a, b)), -1)
-
-    edges = [(s, e, pts(s, e)) for s in cols for e in "TBLR"]
-    add = {s: np.zeros_like(cols[s]) for s in cols}
-    dist = (np.arange(N) + 0.5) / k / band                  # source texels from the edge / band
-    fall = np.where(dist < 1, 0.5 + 0.5 * np.cos(np.pi * np.clip(dist, 0, 1)), 0.0)
-    for s, e, p in edges:
-        for s2, e2, p2 in edges:
-            if s2 == s:
-                continue
-            rev = None
-            if np.abs(p - p2).max() < 1e-6:
-                rev = False
-            elif np.abs(p - p2[::-1]).max() < 1e-6:
-                rev = True
-            if rev is None:
-                continue
-            o = rowof(s2, e2)
-            d = (o[::-1] if rev else o) - rowof(s, e)
-            d = np.stack([np.convolve(np.pad(d[:, i], r, mode="edge"), g, "valid") for i in range(3)], -1) * 0.5
-            if e in "TB":
-                fl = fall if e == "T" else fall[::-1]
-                add[s] += fl[:, None, None] * d[None]
-            else:
-                fl = fall if e == "L" else fall[::-1]
-                add[s] += fl[None, :, None] * d[:, None]
-    for s in cols:
-        cols[s] += add[s]
 
 
 def _cross3(a, b, c):
