@@ -352,7 +352,9 @@ def main():
         if "--check" in sys.argv:
             bad = [n for n, b in files.items()
                    if not os.path.exists(os.path.join(outdir, n)) or open(os.path.join(outdir, n), "rb").read() != b]
-            if shader_path and (not os.path.exists(shader_path) or open(shader_path, "rb").read() != shader_txt):
+            # [int110] a git worktree checks the shader out with CRLF; the pak and this generator use LF: same shader
+            if shader_path and (not os.path.exists(shader_path)
+                                or open(shader_path, "rb").read().replace(b"\r\n", b"\n") != shader_txt):
                 bad.append(shader_path)
             print("check:", "OK" if not bad else "STALE %s" % bad)
             return 1 if bad else 0
