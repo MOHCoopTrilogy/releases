@@ -101,7 +101,6 @@ SETTINGS_SECTIONS = [
     (0, "VISUAL EFFECTS", [
         ("Smoke", "toggle", "Muzzle Smoke", "coop_smokeWhip", T(1), CG + "cg_parsemsg.cpp"),
         ("Tracer", "slider", "Tracer Width", "cg_tracerGlow", S("float", 1, 3, 0.1, 1.8, "STOCK", "THICK"), CG + "cg_parsemsg.cpp"),
-        ("Heat", "toggle", "Heat Haze", "r_ppHeatHaze", T(1), "openmohaa-hzm/code/renderergl2/tr_postprocess.c"),
         ("Ragdoll", "toggle", "Ragdoll Bodies", "coop_ragdoll", T(1), CG + "cg_ragdoll.c"),
     ]),
     (0, "HUD & FEEDBACK", [
@@ -110,6 +109,11 @@ SETTINGS_SECTIONS = [
         ("Stamina", "toggle", "Stamina Gauge", "coop_staminaArc", T(1), CG + "cg_drawtools.cpp"),
         # [user 2026-09-13] "Modern Compass": on = the top compass bar (coop), off = the classic round ring
         ("Compass", "toggle", "Modern Compass", "coop_compassBar", T(1), CG + "cg_drawtools.cpp"),
+        # [objpanel v1.10.110] "Modern Objectives": on = the new O-key objectives panel (cgame), off = the classic menu.
+        # Not on the option radios (their faces are rendered art with no free cell): gen_menu_theme.station_pages filters it.
+        # Its row is the one Heat Haze had: that row duplicated Post FX page 3 / the Effects radio (r_ppHeatHaze stays there)
+        # and column 0 had no other room (column 1 is full down to the DOCUMENTS double-click spot).
+        ("ObjPanel", "toggle", "Modern Objectives", "cg_hzmObjPanel", T(1), CG + "cg_coopobjpanel.c"),
         ("HudFade", "toggle", "Auto-Hide HUD", "coop_hudFade", T(1), CG + "cg_drawtools.cpp"),
         ("HudTime", "slider", "Hide HUD After", "coop_hudFadeTime", S("integer", 2, 15, 1, 5, "2 SEC", "15 SEC"), CG + "cg_drawtools.cpp"),
         # [user 2026-09-25] per-player: rides userinfo to the server's card (objectives.scr); registered in cl_keys.cpp
