@@ -107,6 +107,17 @@ HMFIX = os.environ.get("RING_HMFIX", "1") == "1"
 CURVE = HMFIX and APRON_RIVER and RIVER_MATCH and os.environ.get("RING_CREEK_CURVE", "1") == "1"
 BANK_FADE = 1500.0
 BANK_A = 0.26
+# [t1l1seams 2026-12-21, film of r9 / t9: straight down over the join] RING_CREEK_GULLY 1 (default). The curve left
+# from the middle of the WATER BRUSH's end, but the creek one sees is the bed between the bank model's walls ($creek,
+# 10 Bezier patches): at the west end 140 u of bed heading 128.7 deg, cut off by the plane x -7099; at the east end
+# 230 u of bed heading 52 deg, cut off by x 3220 (the east end is open too, not a pool). The channel was 1.8 x the
+# visible water's width with an elbow at each end, flat grass for banks. Now: the paths leave the bed's own centre on
+# its own heading (measured from the patches, tools/creek_model.py), the water is a smooth strip of the creek's
+# visible width (gen_t1l1_trees), the terrain a gully under it with the bank tops carried on, the banks' dark tone
+# hugs the water in the bank model's colour and is as dark past the outline. 0 = as filmed r9
+GULLY = CURVE and os.environ.get("RING_CREEK_GULLY", "1") == "1"
+GULLY_BANK_A = 0.62
+GULLY_HW = ((80.0, 80.0), (118.0, 84.0))     # the water's half width at the creek's end and 350 u on (west, east)
 # [same QA] RING_EDGEWOOD 1 (default): the map's own wood density carried across the outline. Where a wood of the map
 # stands within EDGE_REACH of the outline, the bare outer terrain inside (gen_t1l1_trees.apron_spots) and the first
 # EDGE_W u of the ring outside (trees() here) are planted at that wood's density, thinning outward into the
@@ -137,7 +148,9 @@ def _path_cross(path, x):
 
 
 # from the middle of the brush's end edge (-7157 6352)-(-6981 6562), on its normal, to 20 u past the outline
-CREEK_PATH_W = _bez((-7069.0, 6457.0), (-7268.0, 6624.0), (-7473.0, 6641.0), (-7700.0, 6680.0))
+CREEK_PATH_W = (_bez((-7099.0, 6520.0), (-7243.0, 6700.0), (-7468.0, 6800.0), (-7700.0, 6848.0)) if GULLY else
+                _bez((-7069.0, 6457.0), (-7268.0, 6624.0), (-7473.0, 6641.0), (-7700.0, 6680.0)))
+CREEK_PATH_E = _bez((3220.0, 6748.0), (3312.0, 6866.0), (3465.0, 6949.0), (3620.0, 6990.0))
 # west end with RING_APRON: the river starts on the terrain's outline, on the axis and at the width of the channel that
 # gen_t1l1_trees.creek_cut cuts from the creek's end basin to there (it used to leave 230 u south of it, 310 u wide).
 # East end the same: the trench turns north-east into a shallow basin that reaches the outline at y 6656..6848; the
@@ -146,11 +159,19 @@ RIVER_ENDS = (((((-7680.0, _path_cross(CREEK_PATH_W, -7680.0)[0]), -1, 280.0, _p
                ((-7680.0, 6560.0), -1, 290.0) if HMFIX else ((-7680.0, 6520.0), -1, 250.0)) if APRON_RIVER and RIVER_MATCH else
                ((-7158.0, 6330.0), -1, 330.0 if RIVER_MATCH else 460.0)),
               (((3584.0, 6752.0), 1, 350.0) if HMFIX and APRON_RIVER and RIVER_MATCH else ((3196.0, 6270.0), 1, 680.0)))   # (water end, direction, width there)
+if GULLY:
+    RIVER_ENDS = (((-7680.0, _path_cross(CREEK_PATH_W, -7680.0)[0]), -1, 172.0, _path_cross(CREEK_PATH_W, -7680.0)[1]),
+                  ((3584.0, _path_cross(CREEK_PATH_E, 3584.0)[0]), 1, 176.0, _path_cross(CREEK_PATH_E, 3584.0)[1]))
 # [t1l1seams 2026-12-21, film r6] water colour at native brightness: the creek's brush reads 5 21 21 (of 255) from the
 # fall at every height; a flat constant-colour surface reads 1.43 x its constant + (5 3 4) (ring river 0.022 0.080
 # 0.068 -> 12 31 27, the static sheet 0.036 0.092 0.076 -> 18 37 32). Both now use the constant that lands on the creek
 RIVER_LEVEL = HMFIX and APRON_RIVER and RIVER_MATCH
-RIVER_TINT = (0.55, 0.58, 0.61) if DAY else ((((0.002, 0.050, 0.047) if HMFIX else (0.022, 0.080, 0.068)) if APRON_RIVER else (0.060, 0.090, 0.085)) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
+# [t1l1seams 2026-12-21, film of r9 / t9, west camera, native frames at 4500..2500] the creek's brush reads 3..6 / 19..21
+# / 19..20 of 255; the sheet and the ring river (both 0.002 0.050 0.047) read 2 / 14 / 14 - they matched each other but
+# stood 30 % under the creek (the "1.43 x" of the r6 note was wrong: a flat constant reads x 1.1 + 1.5 there). One
+# tint for both that lands on the creek; straight down from 1500 u the creek reads 3 / 19 / 18, the old sheet 1 / 15 / 13
+GULLY_TINT = (0.012, 0.070, 0.067)
+RIVER_TINT = (0.55, 0.58, 0.61) if DAY else GULLY_TINT if GULLY else ((((0.002, 0.050, 0.047) if HMFIX else (0.022, 0.080, 0.068)) if APRON_RIVER else (0.060, 0.090, 0.085)) if RIVER_MATCH else (0.060, 0.075, 0.100))   # flat water (noise.tga drew as black grain, f3)
 TREE_SPOTS = []                 # every tree of this build (QA tools)
 LEAF_GRIDS = []                     # (x0, y0, size, gz) of every built leaf: river_mesh_z() reads the DRAWN ground
 
@@ -806,7 +827,7 @@ def river_carve(ground, rr, have):
         # the bed 28 u under the water, so the water mesh can lie AT the creek's level (river_surfs): it used to ride
         # 38 u over it on the capped ground, and from the fall the ring's grass showed as a pale line under its raised
         # end where it met the creek on the outline (film r6)
-        t2 = np.clip((d - hw) / 96.0, 0, 1)
+        t2 = np.clip((d - hw - (64.0 if GULLY else 0.0)) / 96.0, 0, 1)
         cap = zr - 28.0 + 36.0 * t2 * t2 * (3 - 2 * t2) + bank
     return np.where(~have & (d < hw + 2400.0), np.minimum(ground, cap), ground).astype(np.float32)
 
@@ -1165,6 +1186,10 @@ def trees(wood, road, cls, have, ground, dist_edge):
     rng = np.random.default_rng(1966)
     lods = {k: tree_lods(k) for k, _, _ in TREE_MIX}
     clear = ~binary_dilation(have, iterations=int((320 if SEAM else 400) / RES)) & ~binary_dilation(road, iterations=1)
+    if EDGEWOOD:
+        import gen_t1l1_trees as GT
+        if GT.FULLFOOT:              # the real terrain draws over the ring wherever it has a patch: no ring tree there
+            clear &= ~binary_dilation(GT._drawn_mask(GT._heights()[1])[0], iterations=1)
     edge = np.zeros_like(have)
     edge[:, 1:] |= cls[:, 1:] != cls[:, :-1]
     edge[1:, :] |= cls[1:, :] != cls[:-1, :]
@@ -1332,6 +1357,10 @@ def cards(wood, road, hedge, ground, have):
     from scipy.ndimage import gaussian_filter, binary_dilation
     z_of = lambda x, y: float(sample(ground, x, y))  # noqa: E731
     keep = ~binary_dilation(have, iterations=int(500 / RES))
+    if EDGEWOOD:
+        import gen_t1l1_trees as GT
+        if GT.FULLFOOT:
+            keep &= ~binary_dilation(GT._drawn_mask(GT._heights()[1])[0], iterations=1)
     out = []
     tl, hg, hgtop, rd = (Surf("coop_t1l1_cs_treeline"), Surf("coop_t1l1_cs_hedge"), Surf("coop_t1l1_cs_hedgetop"),
                          Surf("coop_t1l1_cs_road"))
@@ -1566,8 +1595,12 @@ def main(argv):
                     hw[m] = (wa + u[m] * (wb - wa)) / 2.0
                 fd = np.clip(np.abs(X - x0) / BANK_FADE, 0, 1)
                 past = np.clip((X - x0) * (1.0 if pts[1][0] > x0 else -1.0) / 64.0, 0, 1)      # only past the outline
-                band_ = np.exp(-((best - hw - 40.0) / 60.0) ** 2) * (1.0 - fd * fd * (3 - 2 * fd)) * past
-                sa[r0:r1, c0:c1] *= (1.0 - BANK_A * band_)[..., None]
+                if GULLY:
+                    band_ = np.exp(-((best - hw - 25.0) / 45.0) ** 2) * (1.0 - fd * fd * (3 - 2 * fd)) * past
+                    sa[r0:r1, c0:c1] *= (1.0 - GULLY_BANK_A * band_)[..., None]
+                else:
+                    band_ = np.exp(-((best - hw - 40.0) / 60.0) ** 2) * (1.0 - fd * fd * (3 - 2 * fd)) * past
+                    sa[r0:r1, c0:c1] *= (1.0 - BANK_A * band_)[..., None]
         simg = Image.fromarray((sa * 255.0 + 0.5).astype(np.uint8))
         if os.environ.get("RING_PREVIEW"):
             simg.save(os.path.join(os.environ["RING_PREVIEW"], "ring_shade_hi.png"))

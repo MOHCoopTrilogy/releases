@@ -561,6 +561,14 @@ def open_air_vis(b):
 #     there): a second sheet (creekfill_e) and a bed cut into the basin's outlet; 4.2 k from the nearest pathnode.
 APRON = os.environ.get("TREES_APRON", "1") == "1"
 APRON_PLAY = 1100.0             # keep-out round every info_pathnode
+# [t1l1seams 2026-12-21, film of r9 / t9] TREES_FULLFOOT 1 (default, with RING_EDGEWOOD): the map draws EVERY terrain
+# patch in the fall, the 22 of the north row (y 7552..8064) and the others that lie wholly outside the hull too - the
+# film showed that row as a bare pale strip with ruler edges between the map's north wood and the ring's (overlay of
+# the patch lines on the frame, tools/overlay.py), and the ring's trees that stood on it cut off at the ground. The
+# 'drawn' mask is now the whole footprint: the outer rows get real trees, the ring plants none there. Past the hull
+# wall (nobody walks there) the play area's keep-out is APRON_PLAY_OUT. 0 = the hull-reaching patches only (r9)
+FULLFOOT = os.environ.get("TREES_FULLFOOT", "1") == "1"
+APRON_PLAY_OUT = 450.0
 APRON_STEP = 360.0              # jittered lattice of candidate spots
 APRON_KEEP = float(os.environ.get("TREES_APRON_KEEP", "0.8"))
 APRON_LM_W = 900.0
@@ -644,9 +652,99 @@ def _chan_z(x, y, z0):
     return z0 + (zp - z0) * w
 
 
+# the gullies (gen_t1l1_ring.GULLY): water half width hw(s) (R.GULLY_HW), the ground under the water to hw + G_GAP
+# (so no terrain triangle can stand over the water inside the strip's edge, whatever the 64 u grid does with the
+# curve), a wall rising over G_WALL to the bank top, the top carried on and handed back to the old ground over
+# G_BLEND; any hollow within G_FLOOR_R (the dry end basins) is filled to 40 u over the water
+G_GAP, G_WALL, G_BLEND, G_FLOOR_R = 28.0, 56.0, 260.0, 450.0
+GULLY_LM = (9, 9, 17)           # terrain lightmap on the banks: the grass under it reads like the bank model's rock
+_SHEET_POLYS = {}               # QA: the water sheets' polygons of this build, world x/y
+
+
+def _gpath(x, y, P):
+    """(distance from a path, way along it); the first and last segments run on as straight lines"""
+    best, bs, acc = 1e9, 0.0, 0.0
+    n = len(P) - 1
+    for k, (a, b) in enumerate(zip(P, P[1:])):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dy)
+        s = ((x - a[0]) * dx + (y - a[1]) * dy) / ln
+        sc = max(-1e9 if k == 0 else 0.0, min(1e9 if k == n - 1 else ln, s))
+        d = math.hypot(x - a[0] - sc * dx / ln, y - a[1] - sc * dy / ln)
+        if d < best:
+            best, bs = d, acc + sc
+        acc += ln
+    return best, bs
+
+
+def _gully_ends():
+    """(path, box x0 x1 y0 y1, terrain vertices moved where, bank top at the creek's end, bank top 350 u on, water
+    half widths, lightmap toned where). West of x -7104 / east of x 3200 only: the columns nearer the creek hold
+    corners of its open squares or lie under the bank model"""
+    import gen_t1l1_ring as R
+    return ((R.CREEK_PATH_W, (-7800.0, -6900.0, 5700.0, 7700.0), lambda x: x <= -7168.0, 100.0, 72.0, R.GULLY_HW[0],
+             lambda x: x <= -7090.0),
+            (R.CREEK_PATH_E, (3000.0, 3700.0, 6000.0, 7800.0), lambda x: x >= 3264.0, 100.0, 50.0, R.GULLY_HW[1],
+             lambda x: x >= 3212.0))
+
+
+def _gully_hw(hw, s):
+    return hw[0] + (hw[1] - hw[0]) * _sm(s / 350.0)
+
+
+def _gully_at(x, y):
+    """the nearer channel: (distance from its centreline, way along it, its row of _gully_ends) or None"""
+    out = None
+    for e in _gully_ends():
+        if e[1][0] < x < e[1][1] and e[1][2] < y < e[1][3]:
+            d, s = _gpath(x, y, e[0])
+            if out is None or d < out[0]:
+                out = (d, s, e)
+    return out
+
+
+def _gully_z(x, y, z0):
+    g = _gully_at(x, y)
+    if g is None or not g[2][2](x):
+        return z0
+    d, s, e = g
+    top = CREEK_Z + e[3] + (e[4] - e[3]) * _sm(s / 350.0)
+    bed = _gully_hw(e[5], s) + G_GAP
+    zb = CREEK_Z - CUT_DEPTH
+    if d <= bed:
+        return min(z0, zb)
+    if d <= bed + G_WALL:
+        return zb + (top - zb) * _sm((d - bed) / G_WALL)
+    z = z0 + (top - z0) * (1.0 - _sm((d - bed - G_WALL) / G_BLEND))
+    if d < G_FLOOR_R + 150.0:
+        z = max(z, CREEK_Z + 40.0 - 160.0 * _sm((d - G_FLOOR_R) / 150.0))
+    return z
+
+
+def _strip(P, hw, back):
+    """a smooth strip along a path: quads [(x, y) x 4], from `back` u behind its start to its end"""
+    a, b = P[0], P[1]
+    ln = math.hypot(b[0] - a[0], b[1] - a[1])
+    line = [(a[0] - (b[0] - a[0]) / ln * back * k / 6.0, a[1] - (b[1] - a[1]) / ln * back * k / 6.0) for k in range(6, 0, -1)] + list(P)
+    acc = [0.0]
+    for p, q in zip(line, line[1:]):
+        acc.append(acc[-1] + math.hypot(q[0] - p[0], q[1] - p[1]))
+    lr = []
+    for k, p in enumerate(line):
+        p0, p1 = line[max(0, k - 1)], line[min(len(line) - 1, k + 1)]
+        tl = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        nx, ny = -(p1[1] - p0[1]) / tl, (p1[0] - p0[0]) / tl
+        h = _gully_hw(hw, acc[k] - back)
+        lr.append(((p[0] + nx * h, p[1] + ny * h), (p[0] - nx * h, p[1] - ny * h)))
+    return [[lr[k][0], lr[k][1], lr[k + 1][1], lr[k + 1][0]] for k in range(len(lr) - 1)]
+
+
 def _cut_dist(x, y):
     """distance from the nearest channel's centreline; 1e9 behind a channel's start (its butt end in the basin)"""
     import gen_t1l1_ring as R
+    if R.GULLY:
+        g = _gully_at(x, y)
+        return 1e9 if g is None else g[0]
     best = 1e9
     if R.CURVE and -7900.0 < x < -6700.0 and 5700.0 < y < 7500.0:
         d, s = _path_ds(x, y)
@@ -666,6 +764,8 @@ def _cut_dist(x, y):
 def _cut_z(x, y, z0):
     """the terrain height with the channels: level bed, banks rising to the old ground over CUT_BANK"""
     import gen_t1l1_ring as R
+    if R.GULLY:
+        return _gully_z(x, y, z0)
     if R.CURVE and x < 0.0:
         return _chan_z(x, y, z0)
     d = _cut_dist(x, y)
@@ -693,6 +793,29 @@ def creek_cut_lump(tr, quiet=False):
         x, y = struct.unpack_from("<2b", tr, o + 36)
         base = struct.unpack_from("<h", tr, o + 38)[0]
         ch = False
+        if R.GULLY:
+            zn = [base + 2.0 * tr[o + 304 + q] for q in range(81)]
+            for j in range(9):
+                for k in range(9):
+                    if (x * 64 + k * 64, y * 64 + j * 64) in prot:
+                        continue
+                    z1 = _cut_z(x * 64 + k * 64.0, y * 64 + j * 64.0, zn[j * 9 + k])
+                    if abs(z1 - zn[j * 9 + k]) > 0.5:
+                        zn[j * 9 + k] = 2.0 * round(z1 / 2.0)
+                        ch = True
+                        n_v += 1
+            if ch:
+                nb = min(base, int(min(zn)))
+                nb -= nb % 2
+                assert max(zn) - nb <= 510, (x, y, nb, max(zn))
+                struct.pack_into("<h", tr, o + 38, nb)
+                for q in range(81):
+                    tr[o + 304 + q] = int(round((zn[q] - nb) / 2.0))
+                n_p += 1
+                for q in range(126):
+                    v = struct.unpack_from("<H", tr, o + 52 + 2 * q)[0]
+                    struct.pack_into("<H", tr, o + 52 + 2 * q, (v & 0xF800) | max(v & 0x7FF, 160))
+            continue
         for j in range(9):
             for k in range(9):
                 if (x * 64 + k * 64, y * 64 + j * 64) in prot:
@@ -817,14 +940,16 @@ def _pathnodes(b):
 
 
 def _drawn_mask(pat):
-    """128 u raster (gen_t1l1_ring's): cells of every terrain patch that reaches into the hull - what the map draws"""
+    """128 u raster (gen_t1l1_ring's): cells of every terrain patch the map draws - all of them (FULLFOOT); before,
+    only the patches that reach into the hull"""
     import numpy as np
     import gen_t1l1_ring as R
     hull = R.hull_mask()
     m = np.zeros_like(hull)
+    full = FULLFOOT and R.EDGEWOOD
     for (px, py) in pat:
         r0, c0 = int((R.E - (py + 512)) // R.RES), int((px + R.E) // R.RES)
-        if hull[r0:r0 + 4, c0:c0 + 4].any():
+        if full or hull[r0:r0 + 4, c0:c0 + 4].any():
             m[r0:r0 + 4, c0:c0 + 4] = True
     return m, hull
 
@@ -960,7 +1085,11 @@ def apron_spots(b, taken):
                 want = Da[r, c] * _sm((EDGE_IN - din[r, c]) / 400.0) - Dloc[r, c]
                 if u[0] > want * EDGE_STEP * EDGE_STEP / 1e6:
                     continue
-                if play.query((px, py))[0] < APRON_PLAY or have.query((px, py))[0] < EDGE_GAP or holes.query((px, py))[0] < 200.0:
+                lim = APRON_PLAY
+                if FULLFOOT and not any(hull[int((R.E - py - b_) // R.RES), int((px + a_ + R.E) // R.RES)]
+                                        for a_, b_ in ((0, 0), (60, 0), (-60, 0), (0, 60), (0, -60))):
+                    lim = APRON_PLAY_OUT                 # past the hull wall
+                if play.query((px, py))[0] < lim or have.query((px, py))[0] < EDGE_GAP or holes.query((px, py))[0] < 200.0:
                     continue
                 zz = z(px, py)
                 if zz is None or zz < CREEK_Z + 24.0 or (CREEK_CUT and _cut_dist(px, py) < CUT_HALF + CUT_BANK + 60.0):
@@ -1011,9 +1140,19 @@ def apron_detail_lightmap(b, lm, spots):
         streak = 0.06 * np.exp(-dy * dy / (2 * 50.0 ** 2)) * np.clip(dx / 60.0, 0, 1) * np.clip((420.0 - dx) / 120.0, 0, 1)
         f[ix] *= 1.0 - blob - streak
     n_b = 0
+    tone = {}
     if CREEK_CUT:
         for q in range(len(pos)):
             x, y = pos[q]
+            if R.GULLY:
+                g = _gully_at(x, y)
+                if g is not None and g[2][6](x):
+                    d2 = g[0] - _gully_hw(g[2][5], g[1])
+                    a = _sm((d2 + 30.0) / 18.0) * (1.0 - _sm((d2 - 62.0) / 38.0))
+                    if a > 0.01:
+                        tone[q] = a
+                        n_b += 1
+                continue
             if R.CURVE and x < 0.0:
                 if not (-7760.0 < x < -6900.0 and 6200.0 < y < 7100.0):
                     continue
@@ -1030,8 +1169,11 @@ def apron_detail_lightmap(b, lm, spots):
     for q in np.nonzero(f < 0.995)[0]:
         o = off[q]
         lm[o:o + 3] = bytes(int(round(v * f[q])) for v in lm[o:o + 3])
+    for q, a in tone.items():
+        o = off[q]
+        lm[o:o + 3] = bytes(int(round(v * (1.0 - a) + c * a)) for v, c in zip(lm[o:o + 3], GULLY_LM))
     print("apron lightmap detail: %d texels under %d apron trees, %d along the channels' banks" % (
-        int((f < 0.995).sum()) - n_b, len(spots), n_b))
+        int((f < 0.995).sum()) - (0 if tone else n_b), len(spots), n_b))
     return bytes(lm)
 
 
@@ -1096,7 +1238,21 @@ def creek_fill(b):
     ref_skc = open(os.path.join(MAINMOD, "models", "coop_helmets", "us_helmetfit.skc"), "rb").read()
     ft = SEA.selftest_skc_writer(ref_skc)
     out = []
-    for name, org, (x0, y0, x1, y1), pieces in SHEETS:
+    import gen_t1l1_ring as R
+    sheets = SHEETS
+    strips = {}
+    if R.GULLY:
+        # inside the bank model (its bed runs on dry past the water brush's end, to the plane that cuts the model
+        # off): the lattice as before, the model's own walls are the shore. From there on: the strip
+        sheets = (("creekfill", (-7300.0, 6560.0), (-7232, 6272, -6912, 6784),
+                   ((_hp_tip((-7157.0, 6352.0), (-6981.0, 6562.0)), (1.0, 0.0, 7104.0)),)),
+                  ("creekfill_e", (3400.0, 6720.0), (2816, 6528, 3264, 7040),
+                   (((1.0, 0.0, -(3196.0 - SHEET_LAP)), (-1.0, 0.0, 3224.0)),
+                    ((-1.0, 0.0, 3196.0 - SHEET_LAP), (0.0, 1.0, -(6612.0 - SHEET_LAP))))))
+        ge = _gully_ends()
+        strips = {"creekfill": _strip(ge[0][0], ge[0][5], 130.0), "creekfill_e": _strip(ge[1][0], ge[1][5], 160.0)}
+    _SHEET_POLYS.clear()
+    for name, org, (x0, y0, x1, y1), pieces in sheets:
         wet = set()
         for cx in range(x0, x1, 64):
             for cy in range(y0, y1, 64):
@@ -1117,6 +1273,13 @@ def creek_fill(b):
                 for v in poly:
                     verts.append(((0.0, 0.0, 1.0), (v[0] / 512.0, v[1] / 512.0), (v[0] - org[0], v[1] - org[1], 2.0)))
                 tris += [(base, base + k, base + k + 1) for k in range(1, len(poly) - 1)]
+                _SHEET_POLYS.setdefault(name, []).append(poly)
+        for poly in strips.get(name, ()):
+            base = len(verts)
+            for v in poly:
+                verts.append(((0.0, 0.0, 1.0), (v[0] / 512.0, v[1] / 512.0), (v[0] - org[0], v[1] - org[1], 2.0)))
+            tris += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
+            _SHEET_POLYS.setdefault(name, []).append(poly)
         assert tris, "creek sheet empty: " + name
         tb = b"".join(struct.pack("<3i", *t) for t in tris)
         skd = SEA.build_skd(name + ".skd", [("water", tb, verts)], ref_skd[148:264], tail_from_ref=True)
@@ -1133,7 +1296,7 @@ def creek_fill(b):
         out.append(([("%s/%s.skd" % (TREE_DIR, name), skd), ("%s/%s.skc" % (TREE_DIR, name), skc),
                      ("%s/%s.tik" % (TREE_DIR, name), tik.encode("ascii"))], len(verts), org, name))
     sh = ("\n// the creek carried on to the map's outline at both ends (gen_t1l1_trees.creek_fill)\ncoop_t1l1_creekfill\n{\n\tcull none\n"
-          "\tpolygonOffset\n\t{\n\t\tmap $whiteimage\n\t\trgbGen constant %.3f %.3f %.3f\n\t}\n}\n" % CREEK_TINT)
+          "\tpolygonOffset\n\t{\n\t\tmap $whiteimage\n\t\trgbGen constant %.3f %.3f %.3f\n\t}\n}\n" % (R.GULLY_TINT if R.GULLY else CREEK_TINT))
     return out, sh
 
 
