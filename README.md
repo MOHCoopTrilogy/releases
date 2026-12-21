@@ -52,7 +52,7 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ### v1.10.109 - Hold the Road
 
-- **Ambush the German supply convoy (Spearhead, after the drop zone).** A new objective on the road out of the village: stop the trucks before they get through. The German officer now runs things from a house, with his radio beside him, and fires burn in the distance.
+- **Ambush the German supply convoy (Spearhead, after the drop zone).** A new objective on the road out of the village: ambush and destroy every truck in the German supply convoy. The German officer now runs things from a house, with his radio beside him, and fires burn in the distance.
 - **Drop zone fixes.** Paratroopers sit in the plane before the jump, the engines drone in the cabin, the music starts once you land, and the parachute prompt works. The gliders come in, the MG42 nest has its gunner, the allies in the barn are armed, and the house fire burns in the windows.
 - **Gore.** Shotguns tear limbs where the pellets hit; leg shots no longer take heads off. Close range takes the whole limb; past a few metres it tears at the knee or elbow. Severed limbs lie flat on the ground. Blood pools spread out from under the body instead of popping in, and show red on snow. Heads and faces are more badly torn. Allies get exactly the same gore as Germans; allies the story keeps alive are protected.
 - **European Assault: smarter soldiers.** They find a path on every map even when the spot they want is awkward to reach, squads wait for the Panzer to be cleared before they move in, they use cover better, and a soldier who loses his gun picks up another.
