@@ -685,7 +685,7 @@ def _gully_ends():
     return ((R.CREEK_PATH_W, (-7800.0, -6900.0, 5700.0, 7700.0), lambda x: x <= -7168.0, 100.0, 72.0, R.GULLY_HW[0],
              lambda x: x <= -7090.0),
             (R.CREEK_PATH_E, (3000.0, 3700.0, 6000.0, 7800.0), lambda x: x >= 3264.0, 100.0, 50.0, R.GULLY_HW[1],
-             lambda x: x >= 3212.0))
+             lambda x: x >= 3196.0))
 
 
 def _gully_hw(hw, s):
@@ -1148,7 +1148,7 @@ def apron_detail_lightmap(b, lm, spots):
                 g = _gully_at(x, y)
                 if g is not None and g[2][6](x):
                     d2 = g[0] - _gully_hw(g[2][5], g[1])
-                    a = _sm((d2 + 30.0) / 18.0) * (1.0 - _sm((d2 - 62.0) / 38.0))
+                    a = _sm((d2 + 30.0) / 18.0) * (1.0 - _sm((d2 - 40.0) / 30.0))
                     if a > 0.01:
                         tone[q] = a
                         n_b += 1
