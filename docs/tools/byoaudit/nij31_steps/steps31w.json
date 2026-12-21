@@ -1,0 +1,630 @@
+[
+ {
+  "note": "spawn",
+  "cfg": [
+   "primarydmweapon smg",
+   "wait 5",
+   "join_team allies",
+   "wait 40",
+   "popmenu 0",
+   "wait 20",
+   "+attack",
+   "wait 20",
+   "-attack"
+  ],
+  "sleep": 25
+ },
+ {
+  "note": "start view",
+  "cfg": [
+   "+attack",
+   "wait 10",
+   "-attack",
+   "wait 60",
+   "god",
+   "wait 5",
+   "echo GODCHECK",
+   "condump godcheck.txt"
+  ],
+  "shot": "m_start",
+  "sleep": 12
+ },
+ {
+  "note": "south stairs: the MP40 pickup, rec 578 (StartPowerup, cylinder r18 at -3450 -5888 882 in the k3 pak) arms the south charges",
+  "cfg": [
+   "tele -3450 -5888 884"
+  ],
+  "sleep": 6
+ },
+ {
+  "note": "north stairs trigger 321 FIRST: in drive31b and drive31c the south charges armed (msg 4 from o579) only when this step ran, after the route had passed them",
+  "cfg": [
+   "tele -3059 3434 765"
+  ],
+  "sleep": 6
+ },
+ {
+  "note": "south stairs trigger 579 (disc rec 579, r 240 at -3059 -6201 778): its slot sends msg 4, which arms the south charges 219-225; drive31c/d armed them only when it fired late",
+  "cfg": [
+   "tele -3059 -6201 790"
+  ],
+  "sleep": 6
+ },
+ {
+  "note": "charge 0 (facing away, two real-time presses 0.4 s)",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 14,
+  "seq": [
+   [
+    [
+     "tele -3509 -6022 632",
+     "wait 60",
+     "face 0 0 0"
+    ],
+    2.0
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.6
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.8
+   ]
+  ]
+ },
+ {
+  "note": "charge 0 shot",
+  "cfg": [],
+  "shot": "m_charge0",
+  "sleep": 3
+ },
+ {
+  "note": "charge 1 (facing away, two real-time presses 0.4 s)",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 14,
+  "seq": [
+   [
+    [
+     "tele -3741 -5533 557",
+     "wait 60",
+     "face 0 0 0"
+    ],
+    2.0
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.6
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.8
+   ]
+  ]
+ },
+ {
+  "note": "charge 1 shot",
+  "cfg": [],
+  "shot": "m_charge1",
+  "sleep": 3
+ },
+ {
+  "note": "charge 2 (facing away, two real-time presses 0.4 s)",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 14,
+  "seq": [
+   [
+    [
+     "tele -3741 -4270 558",
+     "wait 60",
+     "face 0 0 0"
+    ],
+    2.0
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.6
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.8
+   ]
+  ]
+ },
+ {
+  "note": "charge 2 shot",
+  "cfg": [],
+  "shot": "m_charge2",
+  "sleep": 3
+ },
+ {
+  "note": "charge 3 (facing away, two real-time presses 0.4 s)",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 14,
+  "seq": [
+   [
+    [
+     "tele -3971 -3781 632",
+     "wait 60",
+     "face 0 0 0"
+    ],
+    2.0
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.6
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.8
+   ]
+  ]
+ },
+ {
+  "note": "charge 3 shot",
+  "cfg": [],
+  "shot": "m_charge3",
+  "sleep": 3
+ },
+ {
+  "note": "charge 4 (facing away, two real-time presses 0.4 s)",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 14,
+  "seq": [
+   [
+    [
+     "tele -3509 3689 632",
+     "wait 60",
+     "face 0 0 0"
+    ],
+    2.0
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.6
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.8
+   ]
+  ]
+ },
+ {
+  "note": "charge 4 shot",
+  "cfg": [],
+  "shot": "m_charge4",
+  "sleep": 3
+ },
+ {
+  "note": "charge 5 (facing away, two real-time presses 0.4 s)",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 14,
+  "seq": [
+   [
+    [
+     "tele -3740 4179 559",
+     "wait 60",
+     "face 0 0 0"
+    ],
+    2.0
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.6
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.8
+   ]
+  ]
+ },
+ {
+  "note": "charge 5 shot",
+  "cfg": [],
+  "shot": "m_charge5",
+  "sleep": 3
+ },
+ {
+  "note": "charge 6 (facing away, two real-time presses 0.4 s)",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 14,
+  "seq": [
+   [
+    [
+     "tele -3741 5442 559",
+     "wait 60",
+     "face 0 0 0"
+    ],
+    2.0
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.6
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.8
+   ]
+  ]
+ },
+ {
+  "note": "charge 6 shot",
+  "cfg": [],
+  "shot": "m_charge6",
+  "sleep": 3
+ },
+ {
+  "note": "charge 7 (facing away, two real-time presses 0.4 s)",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 14,
+  "seq": [
+   [
+    [
+     "tele -3972 5932 632",
+     "wait 60",
+     "face 0 0 0"
+    ],
+    2.0
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.6
+   ],
+   [
+    [
+     "+use"
+    ],
+    0.4
+   ],
+   [
+    [
+     "-use"
+    ],
+    0.8
+   ]
+  ]
+ },
+ {
+  "note": "charge 7 shot",
+  "cfg": [],
+  "shot": "m_charge7",
+  "sleep": 3
+ },
+ {
+  "note": "town trigger 306 (makes the AA gun group)",
+  "cfg": [
+   "tele 815 9300 440",
+   "wait 120",
+   "viewpos"
+  ],
+  "sleep": 6
+ },
+ {
+  "note": "AA deck by the gun, facing it",
+  "cfg": [
+   "tele 877 8990 540",
+   "wait 120",
+   "face 25 -90 0",
+   "wait 30",
+   "viewpos"
+  ],
+  "shot": "v_aa0",
+  "sleep": 5
+ },
+ {
+  "note": "AA gun burst 1",
+  "seq": [
+   [
+    [
+     "+attack"
+    ],
+    2.5
+   ],
+   [
+    [
+     "-attack",
+     "reload"
+    ],
+    3.0
+   ]
+  ],
+  "cfg": [
+   "viewpos"
+  ],
+  "shot": "v_aa1",
+  "sleep": 3
+ },
+ {
+  "note": "AA gun burst 2",
+  "seq": [
+   [
+    [
+     "+attack"
+    ],
+    2.5
+   ],
+   [
+    [
+     "-attack",
+     "reload"
+    ],
+    3.0
+   ]
+  ],
+  "cfg": [
+   "viewpos"
+  ],
+  "shot": "v_aa2",
+  "sleep": 3
+ },
+ {
+  "note": "AA gun burst 3",
+  "seq": [
+   [
+    [
+     "+attack"
+    ],
+    2.5
+   ],
+   [
+    [
+     "-attack",
+     "reload"
+    ],
+    3.0
+   ]
+  ],
+  "cfg": [
+   "viewpos"
+  ],
+  "shot": "v_aa3",
+  "sleep": 3
+ },
+ {
+  "note": "AA gun burst 4",
+  "seq": [
+   [
+    [
+     "+attack"
+    ],
+    2.5
+   ],
+   [
+    [
+     "-attack",
+     "reload"
+    ],
+    3.0
+   ]
+  ],
+  "cfg": [
+   "viewpos"
+  ],
+  "shot": "v_aa4",
+  "sleep": 3
+ },
+ {
+  "note": "molotov barrel (769 9025 535): shoot it from the deck (face inside the seq: seq runs before cfg)",
+  "cfg": [
+   "viewpos"
+  ],
+  "seq": [
+   [
+    [
+     "face 28 162 0"
+    ],
+    1.0
+   ],
+   [
+    [
+     "+attack"
+    ],
+    2.0
+   ],
+   [
+    [
+     "-attack",
+     "reload"
+    ],
+    3.0
+   ],
+   [
+    [
+     "face 30 160 0",
+     "+attack"
+    ],
+    2.0
+   ],
+   [
+    [
+     "-attack"
+    ],
+    3.0
+   ]
+  ],
+  "shot": "v_barrel",
+  "sleep": 3
+ },
+ {
+  "note": "escape",
+  "cfg": [
+   "tele -345 9481 320",
+   "wait 100"
+  ],
+  "shot": "m_escape",
+  "sleep": 20
+ },
+ {
+  "note": "tower",
+  "cfg": [
+   "tele -3640 -932 900"
+  ],
+  "shot": "m_tower",
+  "sleep": 10
+ },
+ {
+  "note": "deck",
+  "cfg": [
+   "tele -3900 -2000 960",
+   "wait 100"
+  ],
+  "shot": "m_deck",
+  "sleep": 10
+ },
+ {
+  "note": "ladder 1 mount: on the ground at the base (ladder 1 base -3429 110 884, yaw 180), facing it",
+  "cfg": [
+   "tele -3385 110 890",
+   "wait 60",
+   "face 0 180 0",
+   "wait 30",
+   "+forward"
+  ],
+  "sleep": 40
+ },
+ {
+  "note": "ladder 1 top",
+  "cfg": [
+   "-forward",
+   "wait 30"
+  ],
+  "shot": "m_ladder1",
+  "sleep": 6
+ }
+]

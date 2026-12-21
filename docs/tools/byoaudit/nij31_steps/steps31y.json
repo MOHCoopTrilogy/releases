@@ -1,0 +1,564 @@
+[
+ {
+  "note": "spawn",
+  "cfg": [
+   "primarydmweapon smg",
+   "wait 5",
+   "join_team allies",
+   "wait 40",
+   "popmenu 0",
+   "wait 20",
+   "+attack",
+   "wait 20",
+   "-attack"
+  ],
+  "sleep": 25
+ },
+ {
+  "note": "start view",
+  "cfg": [
+   "+attack",
+   "wait 10",
+   "-attack",
+   "wait 60",
+   "god",
+   "wait 5",
+   "echo GODCHECK",
+   "condump godcheck.txt"
+  ],
+  "shot": "m_start",
+  "sleep": 12
+ },
+ {
+  "note": "DECK CREW: town trigger 306 in the street (makes the AA group incl. the deck crew 210/211/213)",
+  "cfg": [
+   "tele 815 9300 440",
+   "wait 120",
+   "viewpos"
+  ],
+  "sleep": 3
+ },
+ {
+  "note": "DECK CREW: walk from the trigger to the stair foot",
+  "cfg": [
+   "tele 1200 8960 413",
+   "wait 120",
+   "face 10 135 0",
+   "wait 20",
+   "viewpos"
+  ],
+  "sleep": 2
+ },
+ {
+  "note": "DECK CREW: climb the AA stairs standing; the crew must be on the deck on arrival (FL31 spawn held lines)",
+  "walkto": [
+   [
+    1157,
+    9004
+   ],
+   [
+    1122,
+    9041
+   ],
+   [
+    1086,
+    9077
+   ],
+   [
+    1048,
+    9111
+   ],
+   [
+    1020,
+    9137
+   ],
+   [
+    980,
+    9137
+   ],
+   [
+    900,
+    9050
+   ],
+   [
+    876,
+    8930
+   ]
+  ],
+  "stallshot": "u_aaup",
+  "cfg": [
+   "viewpos"
+  ],
+  "shot": "y_deckarrive",
+  "sleep": 2
+ },
+ {
+  "note": "group 16 starter 246",
+  "cfg": [
+   "viewpos"
+  ],
+  "seq": [
+   [
+    [
+     "tele -4000 -3853 543",
+     "wait 60"
+    ],
+    1.0
+   ]
+  ],
+  "sleep": 6
+ },
+ {
+  "note": "group 16 starter 624 (the men spawn on the deck at y 1444-2510; stand away, out of view)",
+  "cfg": [
+   "viewpos"
+  ],
+  "seq": [
+   [
+    [
+     "tele -3563 3764 543",
+     "wait 60"
+    ],
+    1.0
+   ]
+  ],
+  "sleep": 40,
+  "shot": "y_g16"
+ },
+ {
+  "note": "round 1 (the StartByIdObject men of groups 15/16): kill rec 6",
+  "rcon": [
+   "set coop_fl31Kill 6"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 1 (the StartByIdObject men of groups 15/16): kill rec 7",
+  "rcon": [
+   "set coop_fl31Kill 7"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 1 (the StartByIdObject men of groups 15/16): kill rec 8",
+  "rcon": [
+   "set coop_fl31Kill 8"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 1 (the StartByIdObject men of groups 15/16): kill rec 10",
+  "rcon": [
+   "set coop_fl31Kill 10"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 1 (the StartByIdObject men of groups 15/16): kill rec 11",
+  "rcon": [
+   "set coop_fl31Kill 11"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 1 (the StartByIdObject men of groups 15/16): kill rec 248",
+  "rcon": [
+   "set coop_fl31Kill 248"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 1 (the StartByIdObject men of groups 15/16): kill rec 455",
+  "rcon": [
+   "set coop_fl31Kill 455"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "wait for the death ambushes",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 30
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 9",
+  "rcon": [
+   "set coop_fl31Kill 9"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 12",
+  "rcon": [
+   "set coop_fl31Kill 12"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 444",
+  "rcon": [
+   "set coop_fl31Kill 444"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 445",
+  "rcon": [
+   "set coop_fl31Kill 445"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 446",
+  "rcon": [
+   "set coop_fl31Kill 446"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 563",
+  "rcon": [
+   "set coop_fl31Kill 563"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 564",
+  "rcon": [
+   "set coop_fl31Kill 564"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 565",
+  "rcon": [
+   "set coop_fl31Kill 565"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 566",
+  "rcon": [
+   "set coop_fl31Kill 566"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 567",
+  "rcon": [
+   "set coop_fl31Kill 567"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 2 (death ambushes, chains): kill rec 568",
+  "rcon": [
+   "set coop_fl31Kill 568"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "wait round 2",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 30
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 9",
+  "rcon": [
+   "set coop_fl31Kill 9"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 12",
+  "rcon": [
+   "set coop_fl31Kill 12"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 444",
+  "rcon": [
+   "set coop_fl31Kill 444"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 445",
+  "rcon": [
+   "set coop_fl31Kill 445"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 446",
+  "rcon": [
+   "set coop_fl31Kill 446"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 563",
+  "rcon": [
+   "set coop_fl31Kill 563"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 564",
+  "rcon": [
+   "set coop_fl31Kill 564"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 565",
+  "rcon": [
+   "set coop_fl31Kill 565"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 566",
+  "rcon": [
+   "set coop_fl31Kill 566"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 567",
+  "rcon": [
+   "set coop_fl31Kill 567"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 3 (death ambushes, chains): kill rec 568",
+  "rcon": [
+   "set coop_fl31Kill 568"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "wait round 3",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 30
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 9",
+  "rcon": [
+   "set coop_fl31Kill 9"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 12",
+  "rcon": [
+   "set coop_fl31Kill 12"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 444",
+  "rcon": [
+   "set coop_fl31Kill 444"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 445",
+  "rcon": [
+   "set coop_fl31Kill 445"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 446",
+  "rcon": [
+   "set coop_fl31Kill 446"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 563",
+  "rcon": [
+   "set coop_fl31Kill 563"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 564",
+  "rcon": [
+   "set coop_fl31Kill 564"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 565",
+  "rcon": [
+   "set coop_fl31Kill 565"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 566",
+  "rcon": [
+   "set coop_fl31Kill 566"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 567",
+  "rcon": [
+   "set coop_fl31Kill 567"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "round 4 (death ambushes, chains): kill rec 568",
+  "rcon": [
+   "set coop_fl31Kill 568"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "wait round 4",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 30
+ },
+ {
+  "note": "tower trigger 539 floor",
+  "cfg": [
+   "viewpos"
+  ],
+  "seq": [
+   [
+    [
+     "tele -3286 105 1778",
+     "wait 60"
+    ],
+    1.0
+   ]
+  ],
+  "sleep": 20,
+  "shot": "y_t539"
+ },
+ {
+  "note": "tower trigger 249 floor",
+  "cfg": [
+   "viewpos"
+  ],
+  "seq": [
+   [
+    [
+     "tele -3382 108 2118",
+     "wait 60"
+    ],
+    1.0
+   ]
+  ],
+  "sleep": 20,
+  "shot": "y_t249"
+ },
+ {
+  "note": "tower trigger 550: drop through its volume (no floor in it)",
+  "cfg": [
+   "viewpos"
+  ],
+  "seq": [
+   [
+    [
+     "tele -3382 108 1990",
+     "wait 60"
+    ],
+    1.0
+   ]
+  ],
+  "sleep": 20,
+  "shot": "y_t550"
+ },
+ {
+  "note": "tower snipers (their death ambushes 400/401/522/523): kill rec 204",
+  "rcon": [
+   "set coop_fl31Kill 204"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "tower snipers (their death ambushes 400/401/522/523): kill rec 216",
+  "rcon": [
+   "set coop_fl31Kill 216"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "tower snipers (their death ambushes 400/401/522/523): kill rec 317",
+  "rcon": [
+   "set coop_fl31Kill 317"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "tower snipers (their death ambushes 400/401/522/523): kill rec 448",
+  "rcon": [
+   "set coop_fl31Kill 448"
+  ],
+  "sleep": 0.7
+ },
+ {
+  "note": "wait for the sniper death ambushes",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 30,
+  "shot": "y_snipamb"
+ },
+ {
+  "note": "trigger 454 (makes the moving Kubelwagen)",
+  "cfg": [
+   "viewpos"
+  ],
+  "seq": [
+   [
+    [
+     "tele -3285 11325 782",
+     "wait 60"
+    ],
+    1.0
+   ]
+  ],
+  "sleep": 10
+ },
+ {
+  "note": "Navpoint 349 (msg 189: the Kubelwagen drives)",
+  "cfg": [
+   "viewpos"
+  ],
+  "seq": [
+   [
+    [
+     "tele -2810 10872 714",
+     "wait 60"
+    ],
+    1.0
+   ]
+  ],
+  "sleep": 60,
+  "shot": "y_n349"
+ },
+ {
+  "note": "Kubelwagen drive continues",
+  "cfg": [
+   "viewpos"
+  ],
+  "sleep": 60,
+  "shot": "y_kub"
+ }
+]

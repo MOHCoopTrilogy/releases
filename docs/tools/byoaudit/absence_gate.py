@@ -44,7 +44,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 GATE = os.path.join(HERE, "absence_gate.json")
 WAIVERS = os.path.join(HERE, "absence_waivers.json")
-MAPS = ["coop_fl_1_1", "coop_fl_1_3", "coop_ea_1_11"]
+# [bug-13507 v1.10.110] Nijmegen (coop_fl_3_1, shipped since v1.10.107) gates the release like the others; in .109 it was
+# checked by hand and the publisher's check passed without it. Its walk is the three drives of nij31_drive.py (run refuses
+# it without --walk: the route walk cannot drive this map)
+MAPS = ["coop_fl_1_1", "coop_fl_1_3", "coop_ea_1_11", "coop_fl_3_1"]
+WALK_ONLY = {"coop_fl_3_1": "nij31_drive.py (drives w, x, y; see its docstring), then --walk coop_fl_3_1=<their server logs, concatenated>"}
 PAKS = r"H:\hzm_work\rel1092\verify\paks"
 OUT = r"H:\hzm_work\absence\runs"
 CLIENT = os.environ.get("BYO_GATE_CLIENT", r"H:\hzm_work\absence\client")   # [flwire-11] env override: an agent's own harness copy
@@ -417,6 +421,9 @@ def cmd_run(a):
     if a.release:
         os.environ["BYO_RELEASE"] = os.path.abspath(a.release)
     walks = dict(kv.split("=", 1) for kv in (a.walk or []))
+    for m in a.maps.split(","):
+        if m in WALK_ONLY and m not in walks and not a.offline:
+            raise SystemExit("ABSENCE GATE STOPPED: %s needs its own walk: %s" % (m, WALK_ONLY[m]))
     results = []
     for m in a.maps.split(","):
         mdir = os.path.join(out, m)
