@@ -417,6 +417,67 @@ def fill_terrain_lightmaps(b, smooth=False):
     return bytes(lm)
 
 
+# [t1l1seams 2026-12-21, QA of the r6 film: "a paler patch with a straight diagonal edge just inside the outline"]
+# TREES_LMSOFT 1 (default): the retail lightmap lights the terrain patch by patch out here - the outermost column
+# west of x -7168 is a flat 36 (of 255), the next a flat 24, a x1.5 step on a straight patch edge 512 u inside the
+# outline (and the same along other edges). With the ring matched to the outer level that step is the last straight
+# line left from the fall. On the outer terrain only (further than APRON_PLAY from every pathnode, weight rising over
+# 500 u) the lightmap is a 224 u Gaussian of itself: a step becomes a ramp ~575 u wide. (Keeping the fine detail by a
+# ratio of two blurs was tried first: it keeps the step too, one texel wide.) Shadows finer than that go soft out
+# there; the apron trees get their own (apron_detail_lightmap). The ring reads the same lightmap (for_ring), so its
+# shade follows. 0 = the lightmap's own levels
+LMSOFT = os.environ.get("TREES_LMSOFT", "1") == "1"
+
+
+def soften_apron_lightmap(b, lm):
+    import numpy as np
+    from scipy.ndimage import gaussian_filter
+    from scipy.spatial import cKDTree
+    L = lumps_of(b)
+    tro, trl = L[22]
+    G, X0, Y0 = 32.0, -7680.0, -6784.0
+    W, H = int((3584.0 - X0) / G) + 1, int((8064.0 - Y0) / G) + 1
+    acc = np.zeros((H, W, 3))
+    cnt = np.zeros((H, W))
+    tex = []
+    for i in range(trl // 388):
+        o = tro + i * 388
+        _f, sc, s0, t0 = struct.unpack_from("<4B", b, o)
+        x, y = struct.unpack_from("<2b", b, o + 36)
+        page = struct.unpack_from("<H", b, o + 42)[0]
+        n, step = sc * 8 + 1, 64.0 / sc
+        for j in range(n):
+            for k in range(n):
+                q = page * 128 * 128 * 3 + ((t0 + j) * 128 + (s0 + k)) * 3
+                r, c = int(round((y * 64 + j * step - Y0) / G)), int(round((x * 64 + k * step - X0) / G))
+                tex.append((q, r, c))
+                acc[r, c] += (lm[q], lm[q + 1], lm[q + 2])
+                cnt[r, c] += 1
+    ok = cnt > 0
+    mean = np.zeros_like(acc)
+    mean[ok] = acc[ok] / cnt[ok][:, None]
+
+    def blur(sig):
+        wsum = np.maximum(gaussian_filter(ok.astype(np.float64), sig), 1e-6)
+        return np.stack([gaussian_filter(mean[..., q], sig) for q in range(3)], -1) / wsum[..., None]
+    bw = blur(7.0)
+    yy, xx = np.nonzero(ok)
+    dn = np.zeros((H, W))
+    dn[yy, xx] = cKDTree(np.array(_pathnodes(b))).query(np.column_stack([X0 + xx * G, Y0 + yy * G]))[0]
+    w = np.clip((dn - APRON_PLAY) / 500.0, 0, 1)
+    w = (w * w * (3 - 2 * w))[..., None]
+    new = np.clip(mean + w * (bw - mean), 0, 255)
+    lm = bytearray(lm)
+    n_ch = 0
+    for q, r, c in tex:
+        v = bytes(int(round(u)) for u in new[r, c])
+        if w[r, c, 0] > 0.0 and v != bytes(lm[q:q + 3]):
+            lm[q:q + 3] = v
+            n_ch += 1
+    print("apron lightmap softened: %d terrain texels (further than %.0f u from the play area)" % (n_ch, APRON_PLAY))
+    return bytes(lm)
+
+
 # [t1l1seams 2026-12-20] AIR VIS. The retail vis data was compiled for a fall that never drew the map (terrain off, fog
 # closed to 2-4 k): along the fall line the PVS changes with the leaf the eye is in - the thin leaves at 760-1190 u
 # above the landing see 153 of 458 terrain patches / 147 of 393 static models where the leaves above and below see
@@ -1168,6 +1229,8 @@ def patch_bsp(b, for_ring=False):
     if TERRAIN_LM_FILL:
         import gen_t1l1_ring as R
         repl[2] = fill_terrain_lightmaps(b, smooth=APRON and R.HMFIX)
+        if APRON and R.HMFIX and LMSOFT:
+            repl[2] = soften_apron_lightmap(b, repl[2])
         if APRON and not for_ring:
             repl[2] = apron_lightmap(b, repl[2])
             if R.EDGEWOOD or R.CURVE:
