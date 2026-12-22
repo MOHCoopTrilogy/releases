@@ -12,6 +12,7 @@ nodes within 256u, the converter's own floor and brushes, as flcover.walk_ok) an
 whose two ends fall on different islands, one every <= 128u on the floor under the link. Only the disc's own links:
 the disc's separate nets (an area's soldiers never leave theirs) stay separate."""
 import math
+import os
 
 
 class Floor:
@@ -322,6 +323,24 @@ def perched(ps, x, y, zb, g, step=18.0):
     return top > g + step and ps.box_hits_props((x - h, y - h, g + step + 0.5), (x + h, y + h, top))
 
 
+LINK_R = 160.0   # [bug-13801] the nodes a moved perch must still walk to
+
+
+def walk_clear(ps, x1, y1, x2, y2, gz, every=8.0):
+    """a straight walk from (x1, y1) to (x2, y2) on floor gz: the engine's CheckMove box (HALF) plus EDGE of margin, from
+    a step over the floor to 52u, every `every` units, meets no solid prop (the world is not modelled: see perched()).
+    HALF - EDGE missed brl8's corner by 0.9u (581 -> 563, the one link the pen needs)"""
+    h = HALF + EDGE
+    d = math.hypot(x2 - x1, y2 - y1)
+    n = max(1, int(d / every))
+    for i in range(n + 1):
+        t = i / n
+        px, py = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+        if ps.box_hits_props((px - h, py - h, gz + 18.5), (px + h, py + h, gz + 52.0)):
+            return False
+    return True
+
+
 def perch(nodes, ps, fl, max_r=48, step=8, others=(), keep=()):
     """each node (x, y, zb, g) - written at zb + 16, floor g - the engine would put on a prop or ledge (perched()) moves
     to the nearest spot within max_r (rings of `step`u, deterministic) whose floor is within a step of g, whose drop lands
@@ -335,6 +354,13 @@ def perch(nodes, ps, fl, max_r=48, step=8, others=(), keep=()):
             out.append((x, y, zb, g))
             continue
         hit = None
+        # [fl110 2026-12-22 bug-13801] the spot must also keep the node's way out: of the free spots, the one with the most
+        # clear walks (a body-wide box, every 8u, against the props) to the unperched nodes within LINK_R wins, the nearer
+        # on a tie. Nearest-free alone put 1_3's 581 west of barrel brl8, where the barrel cuts it off from 563 - the only
+        # way out of axis 43's pen (d13n: the pen {562 580 581 1818} became a closed 4-node island). FL_PERCH_LINK=0 = nearest
+        nb = [(q[0], q[1], q[3]) for q in nodes if (q[0] - x) ** 2 + (q[1] - y) ** 2 < LINK_R ** 2 and (q[0], q[1]) != (x, y)
+              and abs(q[3] - g) < 24 and not perched(ps, q[0], q[1], q[2], q[3])] if os.environ.get("FL_PERCH_LINK", "1") != "0" else []
+        best = None
         for r in range(step, max_r + 1, step):
             n = max(8, int(2 * math.pi * r / step))
             for k in range(n):
@@ -347,10 +373,15 @@ def perch(nodes, ps, fl, max_r=48, step=8, others=(), keep=()):
                     continue
                 if any((x2 - q[0]) ** 2 + (y2 - q[1]) ** 2 < 16.0 ** 2 and abs(g2 - q[2]) < 48 for q in near):
                     continue
-                hit = (round(x2), round(y2), round(g2, 1), round(g2, 1))
+                sc = sum(1 for q in nb if walk_clear(ps, x2, y2, q[0], q[1], min(g2, q[2])))
+                if best is None or sc > best[0]:
+                    best = (sc, (round(x2), round(y2), round(g2, 1), round(g2, 1)))
+                if not nb:
+                    break
+            if best is not None and (not nb or best[0] == len(nb)):
                 break
-            if hit:
-                break
+        if best is not None:
+            hit = best[1]
         if hit:
             out.append(hit)
             near.append(hit[:3])
