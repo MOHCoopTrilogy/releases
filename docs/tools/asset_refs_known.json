@@ -1,7 +1,6 @@
 {
  "why": "pre-existing unresolved references accepted at v1.10.107 (stock shaders' own holes copied whole-file, unused generated shaders such as coop_hc_s2_ceil, and the .106 set); check_asset_refs.py fails only on a reference not listed here",
  "notes": {
-  "image textures/fx/flak/flakblast_flash01": "v1.10.109: hole in the stock game (flak_flash in mainta / maintt pak1 scripts/effects.shader, no pak holds the image); the t1l1 drop flares use it, real image due in .110 (bug-13508)"
  },
  "known": [
   "image texture/pol_coav",
@@ -10,7 +9,6 @@
   "image textures/coop_fx/housecrash/s2_ceil_g",
   "image textures/falsh_helmet",
   "image textures/filed_mk2",
-  "image textures/fx/flak/flakblast_flash01",
   "image textures/general_industrial/shmpipe_blk",
   "image textures/general_industrial/shmpipe_grn",
   "image textures/hipout01/palmbark1",
