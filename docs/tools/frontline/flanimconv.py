@@ -836,7 +836,10 @@ GUN_ATTACH = {"tag_weapon_right": "rt_hand", "tag_weapon_left": "lt_hand"}
 # only the grip point differs, so the tag carries hand x S x E_rot^-1 at the hand point and each AI rifle mesh puts its
 # origin on its own record's point (flprops.ai_msh_gun "grip"): exact for both. The rifle family only (the magazine and
 # pistol guns are byo stubs whose frame is not the disc mesh's). FL_DISCHOLD=0: the old rule
-DISC_HOLD_LEVELS = ("3_1",)
+# [fl110 2026-12-22 bug-13692] 1_1 / 1_3 too: they carry the same KAR98.msh (its left-hand record 4c83c769); their rifle
+# clips kept the stock grip with the direction-only turn, so a relaxed-arm idle (fl_w14323) held the Kar98 level at the
+# belt like a rod. A level whose files lack both rifle meshes keeps the old rule (set_level_guns finds no record)
+DISC_HOLD_LEVELS = ("1_1", "1_3", "3_1")
 GUN_REC = {}
 REC_HAND = {0x4c83c769: "lt_hand", 0xd58a96d3: "rt_hand"}
 RIFLE_MSH = ("EnemyGewehr43.msh", "KAR98.msh")

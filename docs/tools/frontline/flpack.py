@@ -2221,6 +2221,10 @@ if os.environ.get("FL_DISCHOLD", "1") != "0":
     AI_GUNS["3_1"]["guns"]["g 43"] = {"key": "g43", "tik": "models/weapons/g43.tik", "msh": "EnemyGewehr43.msh",
                                       "grip": 0x4c83c769}
     AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["grip"] = 0x4c83c769
+    # [fl110 2026-12-22 bug-13692] 1_1 / 1_3: the decoded hold (flanimconv.DISC_HOLD_LEVELS), so their Kar98 copies put
+    # the origin on the record's point too (ai_msh_gun falls back to the stub's own frame if the record is missing)
+    for _lv in ("1_1", "1_3"):
+        AI_GUNS[_lv]["guns"]["mauser kar 98k"]["grip"] = 0x4c83c769
 AI_GUNS["3_1"]["guns"]["walther p38"]["body"] = [30]
 AI_GUNS["3_1"]["guns"]["mp40"].update({"body": [35], "tail": [49, 39, 39]})
 AI_GUNS["3_1"]["guns"]["m1 garand"].update({"body": [31], "tail": [46, 47, 48]})
