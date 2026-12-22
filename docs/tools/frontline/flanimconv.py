@@ -1066,6 +1066,12 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
         if not a:
             continue
         ci = a["variants"][0][0]
+        # [fl110 2026-12-22, bug-13748] an MG aim grid's plain clip is its (0, 0) centre (FL FIDELITY AN53: the
+        # selector gives the centre 1 - |x|). variants[0] is a corner on the disc ((-45, -45) for 784 / 826,
+        # (-45, 45) for 2966 / 2967 on 1_1 and 1_3), so the "level" step aimed his hands ~45 deg off and down -
+        # the held gun swung 42 deg off his aim on every centre pause / fire (d13j). FL_MGCENTRE=0: variants[0]
+        if aid in FSM_MGAIM and os.environ.get("FL_MGCENTRE", "1") == "1":
+            ci = _grid_centre(emt, a, ci)
         try:
             fr = emt.frames(ci)
         except Exception as e:
@@ -1312,6 +1318,15 @@ FSM_MG = ("1_1 1_3 3_1", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 29
 # the fire clips whose 0xc804 marks fire the gun (level.fl_fsm_sh[id][k], seconds; coop_flmgshot)
 FSM_SHOTS = (784, 2967)
 FSM_MGAIM = (784, 826, 2966, 2967)    # [nativeai101] the gunner's aim grids written with pitch steps (FL AN53)
+
+
+def _grid_centre(emt, a, default):
+    """[bug-13748] the clip index of an aim grid's (0, 0) variant (params W1 = pitch, W2 = yaw), else default"""
+    for ci, _w, prm in a["variants"]:
+        W = struct.unpack_from("<9i", emt.d, prm + 4) if prm else (0,) * 9
+        if (W[1], W[2]) == (0, 0):
+            return ci
+    return default
 
 
 def _mg_pitch(emt, a, skl, B, bones, aid):
