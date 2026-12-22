@@ -50,6 +50,37 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.110 - Orders Received
+
+- **The loading screen stays on your mission.** Starting a campaign mission from the lobby keeps that mission's own loading screen and film all the way in, instead of switching back to the lobby's.
+- **Frontline weapon variants equip in the Armory** once you have converted your own Frontline disc. Before, the Armory said they were not unlocked yet.
+- **New objectives panel.** Every objective in the mission is listed, with the current one marked and how far away it is and in which direction.
+- **Drop zone: the river and the land join cleanly** all the way down the jump. The creek banks no longer drop out while you fall.
+- **Your own disc missions lead on to the next one.** Anchor & Anvil goes through its debrief to the Nijmegen Bridge briefing, and Nijmegen Bridge goes on to the next briefing, instead of starting over.
+- **The convoy halftrack's gunner can be killed** (he had 1000 health). The alarm halftracks on other missions use the same gunner. The halftrack's collision box is lower, so its gunner is easier to hit from above (windows, high ground); from road level his chest is still partly shielded, work on that continues. The convoy halftrack has its engine and tread sounds.
+- **Lying prone braces the portable MG42 and .30 cal.**
+- **Recruits take your squad orders**: follow, hold, send and recall work on them as on your own squad.
+
+Also in this update:
+
+- Flak bursts over the drop zone that showed only smoke now flash.
+- The yellow smoke where the British paratroopers land by the windmill rises from the start instead of first sinking.
+- Sealed Orders: the bazooka by the bridge is taken by holding Use, a fresh one appears on its spot as soon as it is taken, and a carrier who dies drops it where they fell.
+- Anchor & Anvil: every supply truck still standing is marked on the compass.
+- Sealed Orders and Anchor & Anvil: an enemy waits to appear until no player has a clear line to his spot.
+- The debrief, kill feed, scoreboard and objectives header show each mission's own title (Sealed Orders, Anchor & Anvil, Nijmegen Bridge, Their Dying Breath, and the Spearhead missions).
+- The terrain mark limit is raised, and the "exceeded max terrain marks" warning prints at most once a second.
+- The challenges card stays up longer when you complete a mission, long enough to read every page.
+- Fewer hitches in fights on the Frontline missions; gore effects now load with the map on every mission.
+- The drop zone squad follows you from the glider field to the windmill side.
+- Fewer script errors when a downed player disconnects.
+- Reworked, not yet confirmed: the "New Objective" heading that sometimes went missing; the height of the sandbagged MG42s on Anchor & Anvil.
+- Still under investigation: climbing down the ladder from the hatch on Anchor & Anvil.
+
+<img src="docs/screenshots/v10110-objpanel.jpg" width="49%" alt="The new objectives panel on Anchor and Anvil: five objectives, the current one marked 180 m north-west"> <img src="docs/screenshots/v10110-drop.jpg" width="49%" alt="Falling over the Normandy drop zone at night: searchlights, flak and parachutes over the creek and woods">
+
+<img src="docs/screenshots/v10110-nijmegen-debrief.jpg" width="60%" alt="The mission debrief for Nijmegen Bridge before the next briefing">
+
 ### v1.10.109 - Hold the Road
 
 - **Ambush the German supply convoy (Spearhead, after the drop zone).** A new objective on the road out of the village: ambush and destroy every truck in the German supply convoy. The German officer now runs things from a house, with his radio beside him, and fires burn in the distance.
