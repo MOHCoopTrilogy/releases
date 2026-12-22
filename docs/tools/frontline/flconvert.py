@@ -2150,6 +2150,10 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
         for i_, a_, o_ in zip(idx_, in_, out_):
             if o_[:2] != a_[:2]:
                 perch_[i_] = o_[:3]
+        if os.environ.get("FL_PERCH_DUMP"):   # [bug-13771] for the .pth check: written index, x, y, zb, floor, perched, moved to
+            import json as json_
+            json_.dump([[w_, a_[0], a_[1], a_[2], a_[3], flnavlink.perched(ps_, *a_), None if o_[:2] == a_[:2] else list(o_[:3])]
+                        for w_, (a_, o_) in enumerate(zip(in_, out_))], open(os.environ["FL_PERCH_DUMP"], "w"))
         lout_, lm_, lst_ = flnavlink.perch([(x_, y_, z_, z_) for x_, y_, z_ in lnodes_], ps_, fl_)
         lnodes_ = [o_[:3] for o_ in lout_]
         stats["nav_perch_moved"], stats["nav_perch_stuck"] = pm_ + lm_, pst_ + lst_
