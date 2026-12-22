@@ -862,11 +862,55 @@ def hold_on(level):
     return level in DISC_HOLD_LEVELS and os.environ.get("FL_DISCHOLD", "1") != "0"
 
 
+# [fl110 2026-12-22 option A, pin] "hand" (default): no new tags; each disc-hold copy pins to its record's hand bone and
+# carries the hand -> grip transform (constant: the hold is rigid in the drawn hand) in its origin bone, so every clip he
+# plays - the disc's and any stock one from new_generic_human - holds it. "tag": the two keyed tags (first build)
+DISC_HAND_BONE = {"tag_discgun_lft": "Bip01 L Hand", "tag_discgun_rght": "Bip01 R Hand"}
+GUN_LOCAL = {}       # level -> tag -> [lp, quat, max pos spread, max turn spread deg, frames]
+
+
+def pin_mode():
+    return "tag" if os.environ.get("FL_DISCPIN", "hand") == "tag" else "hand"
+
+
+def twr9u():
+    """tag_weapon_right keeps the it112 (nij31 9u) rule in rifle clips (default): the FL MG hand grip is tuned to it"""
+    return os.environ.get("FL_TWR9U", "1") != "0"
+
+
+def gun_local(level, tag):
+    """(mean lp xyz, quat, pos spread, turn spread, frames) of the constant hand -> grip transform recorded over the
+    level's converted clips (every body), None"""
+    e = GUN_LOCAL.get(level, {}).get(tag)
+    return None if e is None else ([v / e[4] for v in e[5]], e[1], e[2], e[3], e[4])
+
+
+def _note_local(level, tag, dh):
+    lp, q = list(dh[0][:3]), list(dh[1])
+    e = GUN_LOCAL.setdefault(level, {}).get(tag)
+    if e is None:       # [first lp, first quat, pos spread, turn spread, frames, lp sum]; gun_local hands out the mean lp
+        GUN_LOCAL[level][tag] = [lp, q, 0.0, 0.0, 1, list(lp)]
+        return
+    e[2] = max(e[2], math.sqrt(sum((a - b) ** 2 for a, b in zip(lp, e[0]))))
+    d = min(1.0, abs(sum(a * b for a, b in zip(q, e[1]))))
+    e[3] = max(e[3], math.degrees(2 * math.acos(d)))
+    e[4] += 1
+    e[5] = [a + b for a, b in zip(e[5], lp)]
+
+
 def disc_tag_for(h):
     """(new tag, hand, hash, ref meshes) of a record hash, None"""
     for d in DISC_GUN_TAGS:
         if d[3] == h:
             return d
+    return None
+
+
+def disc_tag_for_name(tg):
+    """the stock tag a new tag was cloned from (same parent hand bone), None"""
+    for d in DISC_GUN_TAGS:
+        if d[0] == tg:
+            return d[1]
     return None
 
 
@@ -911,11 +955,30 @@ def msh_record(b, h):
     return [list(m[0:3]), list(m[4:7]), list(m[8:11])], list(m[12:15])
 
 
+def rifle_ref_rot(files):
+    """[fl110 bug-13692] (hand, rotation rows) of the record the it112 (9u) tag_weapon_right rule is built on: the first of
+    RIFLE_MSH carrying a hand record, None"""
+    for nm in RIFLE_MSH:
+        for h, hand in REC_HAND.items():
+            r = msh_record(files.get(nm), h)
+            if r:
+                return hand, r[0]
+    return None
+
+
+RIFLE_REC = {}
+
+
 def set_level_guns(level, files):
     """[fl110 option A] the level's decoded hold per new hand tag -> GUN_REC[level][tag] = (hand, ref rotation rows)"""
     GUN_REC.pop(level, None)
+    RIFLE_REC.pop(level, None)      # GUN_LOCAL accumulates over every body of the level (one process per level)
     if not hold_on(level):
         return
+    if twr9u():
+        rr = rifle_ref_rot(files)
+        if rr:
+            RIFLE_REC[level] = rr
     rec = {}
     for tg, _old, hand, h, _m in DISC_GUN_TAGS:
         r = ref_rot(files, h)
@@ -925,7 +988,7 @@ def set_level_guns(level, files):
         GUN_REC[level] = rec
 
 
-def disc_hold(skl, G, Rz, s, P, rec):
+def disc_hold(skl, G, Rz, s, P, rec, rigid=True):
     """(local pos, local quat) of tag_weapon_right holding the gun the way the disc draws it (rec = (hand, record
     rotation rows)); the weapon model frame is flgunfit.fit_center's: +X = disc mesh +y, +Y = disc +x, +Z = disc -z"""
     hand, M3 = rec
@@ -944,6 +1007,9 @@ def disc_hold(skl, G, Rz, s, P, rec):
     # the disc hand's own position - the stock skeleton's arm lengths are not the disc's, and the world point slid up to
     # 13 u against the hand the man is drawn with (proofA.py, 1_1). The turn is the disc's (the stock hand turns with it)
     d = _mv(Rz, list(flchar.to_moh(_mv(Rh, list(at)), s)))
+    if not rigid:       # the it112 (nij31 9u) rule: the disc hand's own world point
+        o = _mv(Rz, list(flchar.to_moh(phs, s)))
+        d = [o[k] - P[3][k] for k in range(3)]
     lp = [sum(d[k] * P[j][k] for k in range(3)) for j in range(3)]
     return tuple(lp) + (0.0,), mohskel.rows_to_quat(_mm(rows, _tr([list(r) for r in P[:3]])))
 
@@ -990,6 +1056,9 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
     hipm = flchar.to_moh(hip0, s)
     hold = tag_hold(aid)
     drec = GUN_REC.get(_LEVEL[0], {})       # [fl110 option A] the decoded hold on the new hand tags (all families)
+    rrec = None             # [nij31 9u] tag_weapon_right on the disc hold in rifle clips (FL_TWR9U, the it112 rule)
+    if hold.get("tag_weapon_right") == TAG_HOLD["rifle"]["tag_weapon_right"]:
+        rrec = RIFLE_REC.get(_LEVEL[0])
     frames = []
     for k_, (_tick, root, ang) in enumerate(poses):
         if root_fix:            # [animgaps-13] e.g. the turn-fire's yaw as a residual about the engine's turn
@@ -1051,11 +1120,21 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
         for tg, (tp, tr) in hold.items():         # [animgaps-9] the weapon tags, stock hold (bug-11918)
             if tg in bmap:
+                if rrec and tg == "tag_weapon_right":
+                    dh = disc_hold(skl, G, Rz, s, glob.get(bmap[tg][1]), rrec, rigid=False)
+                    if dh:
+                        ch[tg + " pos"], ch[tg + " rot"] = dh
+                        continue
                 ch[tg + " pos"] = tuple(tp) + (0.0,)
                 ch[tg + " rot"] = disc_gun_rot(tg, skl, G, Rz, glob.get(bmap[tg][1])) or tuple(tr)
-        for tg, rec in drec.items():            # [fl110 option A] the new hand tags: the disc's own hold
-            if tg in bmap:
-                dh = disc_hold(skl, G, Rz, s, glob.get(bmap[tg][1]), rec)
+        for tg, rec in drec.items():            # [fl110 option A] the disc's own hold, rigid in the record's hand
+            old = disc_tag_for_name(tg)
+            if old is None or old not in bmap:
+                continue
+            dh = disc_hold(skl, G, Rz, s, glob.get(bmap[old][1]), rec)
+            if dh:
+                _note_local(_LEVEL[0], tg, dh)
+            if tg in bmap and pin_mode() == "tag":
                 ch[tg + " pos"], ch[tg + " rot"] = dh if dh else ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0))
         frames.append(ch)
     chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)

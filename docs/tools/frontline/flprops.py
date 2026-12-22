@@ -855,7 +855,7 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
             mz = flanimconv.msh_record(L.files.get(msh), 0xe6e804d5)
             # the fit frame is TIKI-scaled (game units, flgunfit.build_surfaces); the skc channels are the model's cm
             sc = float(base["scale"]) or 1.0
-            dh = {"tag": dt[0], "Rx": Rx, "px": px / sc, "muzzle": ((np.array(mz[1]) @ T + t) / sc) if mz else None,
+            dh = {"level": level, "tag": dt[0], "Rx": Rx, "px": px / sc, "muzzle": ((np.array(mz[1]) @ T + t) / sc) if mz else None,
                   "gun": base["roles"]["gun"], "Mb0": np.array(base["mats"][base["roles"]["gun"]], float)}
             info["grip"] = [round(v, 4) for v in rec[1]]
             info["grip_turn"] = round(float(np.degrees(np.arccos(np.clip((np.trace(Mg) - 1) / 2, -1, 1)))), 2)
@@ -938,6 +938,19 @@ def _disc_hold_tik(out, stock_text, mdir, skd, sl, base, g, dh, files, log):
     import numpy as np
     adir = "%s/ai_%s_anim" % (mdir, g["key"])
     X = [list(r) for r in dh["Rx"]] + [list(dh["px"])]
+    import flanimconv
+    pin_to = dh["tag"]
+    if flanimconv.pin_mode() == "hand":
+        # [fl110 option A, pin] the copy hangs on the record's hand bone: X then the constant hand -> grip transform the
+        # clips were measured with (flanimconv.GUN_LOCAL; body and gun tiki scales are both 0.52, so body cm = gun cm)
+        gl = flanimconv.gun_local(dh["level"], dh["tag"])
+        if gl is None:
+            log("ai guns: %s: no hand -> grip transform recorded for %s; the disc hold is not built" % (g["key"], dh["tag"]))
+            return None
+        X = mohskel.mul(X, mohskel.quat_to_rows(gl[1]) + [list(gl[0])])
+        pin_to = flanimconv.DISC_HAND_BONE[dh["tag"]]
+        log("ai guns: %s pinned to %s (hand -> grip %s, constant over %d clip frames: spread %.4f cm, %.4f deg)" % (
+            g["key"], pin_to, [round(v, 2) for v in gl[0]], gl[4], gl[2], gl[3]))
     bones = mohskel.read_skd_bones(files["%s/%s" % (mdir, skd)])
     names = [b[0] for b in bones]
     par = {b[0]: b[1] for b in bones}
@@ -972,7 +985,7 @@ def _disc_hold_tik(out, stock_text, mdir, skd, sl, base, g, dh, files, log):
         files["%s/%s" % (adir, fn)] = mohskel.write_skc(a["frametime"], a["channels"], fr, flags=a["flags"])
     od = eaprops._retarget_tik(stock_text, mdir, skd, sl, anim_path=adir)
     od = _holster_comp(od, np.array(X[:3], float), np.array(X[3], float), log, g["key"])
-    pin = "\n\t\tmainattachtotag %s\n\t\toffhandattachtotag %s" % (dh["tag"], dh["tag"])
+    pin = '\n\t\tmainattachtotag "%s"\n\t\toffhandattachtotag "%s"' % (pin_to, pin_to)
     od, n = re.subn(r"(?i)(\ninit\s*\{\s*server\s*\{)", lambda m: m.group(1) + pin, od, count=1)
     if not n:
         log("ai guns: %s: no init / server block to pin the hand; the disc hold is not built" % g["key"])

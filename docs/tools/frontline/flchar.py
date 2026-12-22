@@ -908,7 +908,7 @@ def build(L, level, mohaa_base, files, log=print):
         return []
     bone_block, nbones, bidx = sk
     import flanimconv as _fac
-    if _fac.hold_on(level):     # [fl110 option A] the two disc-hold hand tags (flanimconv.DISC_GUN_TAGS)
+    if _fac.hold_on(level) and _fac.pin_mode() == "tag":     # [fl110 option A] the two new hand tags (FL_DISCPIN=tag)
         bone_block, nbones, bidx = _fac.add_disc_tags(bone_block, nbones, bidx)
         log("flchar: disc gun tags on the skeleton:", [t[0] for t in _fac.DISC_GUN_TAGS if t[0] in bidx], "bones", nbones)
     lfc = L.files.get("levelfile.lfc")
