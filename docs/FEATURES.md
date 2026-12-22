@@ -98,6 +98,8 @@ Fix pattern: a `case "maps/<map>.scr":` entry. **t1l1 and t3l\* still have this 
 > Several of these are wired into `main.scr` behind gates testing `== "1"` on cvars that are seeded
 > in **no shipped cfg** — they have never executed in a player session.
 
+**Recruits take squad orders** (recruitsq) - `SHIPPED-VERIFIED` v1.10.110 (rsq probe 64 pass / 0 fail).
+
 **Officer boss / reinforcement waves** — `SHIPPED-VERIFIED` (2026-06-21). High-HP officer radios
 waves; killing him or the radio stops them. 8 wave types. **Post-06-21 tuning unverified.** Spawn policy
 USER-APPROVED 2026-11-23: none / deferred maps as listed in `coop_officer_policy` (before a269485ba every
@@ -125,30 +127,9 @@ Cvars `coop_aiScale 1`, `coop_aiScaleChance 50`, `coop_aiScaleTest 1` (solo coun
 see it alone), `level.coop_aiScaleHardCap 80` live actors. ⚠️ **All three cvars are seeded nowhere.**
 *Anchor:* `aihandler.scr::coop_tryDuplicateActor`.
 
-**AI dynamics — global enemy personality** — `SHIPPED-CODE-DISABLED`. Root cause it addresses:
-MOHAA's default combat think is `THINK_TURRET` (plant and fire) and `THINK_COVER` needs authored
-cover PathNodes coop maps lack — enemies were stand-and-shoot turrets. Applies an aggr/cover/flank/
-prone role roll to **base map** enemies. Measured: baseline none=35 → aggr=17/cover=12/flank=6/none=0.
-Master cvar **`coop_aiDynamic` — seeded in no shipped cfg** (`main.scr:247`). *Anchor:* `aihandler.scr::actorHandler`.
+**AI dynamics (global personality), AI squad brain + last-known-position search, squad morale break, AI tactical retreat under fire** - all `SHIPPED-CODE-DISABLED` (gate cvars seeded in no shipped cfg); records in [`archive/features-archived-2026-12.md`](archive/features-archived-2026-12.md).
 
 **AI maneuver mover** - `SHIPPED-CODE-DISABLED`; record in [`archive/features-archived-2026-12.md`](archive/features-archived-2026-12.md).
-
-**AI squad brain + last-known-position search** — `SHIPPED-CODE-DISABLED`. SB1 greedy-clusters live
-Germans (~900u) and finds a shared threat; SB2 alerts un-engaged cluster members; SS1/SB4 advances a
-German that lost its target to `coop_lastKnown` and sweeps. Verified *firing* on m1l1 (5–7 clusters,
-33 alerts/run, 13 search moves/run). Cvars `coop_aiSquad`, `coop_aiSearch`, `coop_squadDensity` —
-**none seeded** (`main.scr:255`). *Anchor:* `coop_mod/aisquad.scr`.
-
-**Squad morale break** — `SHIPPED-CODE-DISABLED`. A force whittled below `coop_moraleFrac` (0.5) of
-peak makes engaged survivors falter (~70%, forced retreat) or berserk (~30%, aggr charge); one
-reaction per actor, 4/tick cap. Verified firing on m1l1 (peak 21→12). Cvars `coop_moraleEnable`,
-`coop_moraleFrac` — **not seeded** (`main.scr:257`). *Anchor:* `coop_mod/morale.scr`.
-
-**AI tactical retreat under fire** — `SHIPPED-CODE-DISABLED`. Mid-HP band or pain-streak triggers
-`enableEnemy 0` → `runto` ~500u away → reengage; crash-safe upright `runto` only,
-concurrency-capped. bug-1104: the engaged-check required `self.enemy`, a formal target lock scripted
-damage never sets, so it never committed — fixed with a nearest-living-player flee-from fallback.
-Cvar `coop_retreatEnable` — **not seeded**. *Anchor:* `wounded.scr::coop_checkTacticalRetreat`.
 
 **Reactive Difficulty Director (DDA)** — `SHIPPED-UNVERIFIED` and **ON by default**. Hidden Ease
 Index 0..1 from downs / quiet-time / team-HP / kill-rate, EWMA-smoothed with asymmetric rate limits
@@ -223,6 +204,8 @@ Proof and per-spot traces: `docs/proposals/alarm_snipers_2026-10-18/README.md`. 
 ## Player movement & combat
 
 Composure/stress scalar and sprint-to-slide: moved verbatim to [`archive/features-dated-2026-08.md`](archive/features-dated-2026-08.md) (2026-12-01); both still ship.
+
+**Prone brace for portable MGs** (bug-13518) - `SHIPPED-VERIFIED` v1.10.110 (H1 203/203). **Gore marks on bodies + magazine rest** (gorefloat) - engine code ships **dark** in v1.10.110: `set r_goreMarks 0` / `set coop_magRest 0` in `coop_defaults.cfg`; the 0 path reads as .109; the in-game proof never landed a kill - unproven, .111.
 
 **Blast shrapnel** - `MERGED-UNVERIFIED` (post95-eng + hotfix-1.10.53, 2026-12-02; not deployed). After the stock
 `RadiusDamage` (unchanged) every grenade, rocket, shell and script blast throws server-side fragment traces (24 grenade /
@@ -478,6 +461,8 @@ max-geometry switch, **not** `r_lodscale`.
 <a name="ui"></a>
 ## UI & HUD
 
+**Lobby keeps the mission load screen** (bug-13510) and **Frontline weapon variants in the Armory** (bug-13531) - `SHIPPED-VERIFIED` v1.10.110 (H1 carry, 2026-12-21).
+
 **HUD fade** — `SHIPPED-VERIFIED` (four live-report bugs fixed). Health/ammo/weapons/items/hudList +
 team logo + huddraw fade after `coop_hudFadeTime` (5) quiet seconds, snapping back on
 fire/ADS/health/ammo/weapon/objective/suppression events. **COMPASS is exempt by explicit user
@@ -493,6 +478,7 @@ choice**; below 25% health never fades; `PMF_COOP_COVER` keeps it up. ⚠️ **T
 `coop_oN` + `coop_oNb`. A stale-objective wedge (a dead sender thread leaving
 `flag[coopObjectivesSending]` latched forever) was fixed with a self-healing timestamp + NIL guard +
 3-pass reconcile — **untested live**. O-key also unfades the whole HUD.
+**v1.10.110:** the objectives panel shows each open objective with its distance and direction ("Current 75 m south") - `SHIPPED-VERIFIED` (H1/H4/H4n probes 2026-12-21). Several live targets on the compass: `coop_mod/objmarks.scr` (bug-13541).
 
 **ARMORY loadout picker (69-gun URC menu)** — `SHIPPED-UNVERIFIED`. 2 primaries + 1 sidearm + 1
 grenade from 6 class tabs with live 3D previews and 5 stat bars; picks persist in archived client
