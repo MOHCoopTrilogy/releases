@@ -2145,7 +2145,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 q_ = settled_[i_]
             idx_.append(i_)
             in_.append((q_[0], q_[1], q_[2], nav_[i_][2] if q_ is p else q_[2]))
-        out_, pm_, pst_ = flnavlink.perch(in_, ps_, fl_, others=[(x_, y_, z_) for x_, y_, z_, c_ in cnodes_])
+        out_, pm_, pst_ = flnavlink.perch(in_, ps_, fl_, others=[(x_, y_, z_) for x_, y_, z_, c_ in cnodes_],
+                                          keep=[tuple(k_[:2]) for k_ in sp.get("nav_settle_keep", [])])
         perch_ = [None] * len(kept)
         for i_, a_, o_ in zip(idx_, in_, out_):
             if o_[:2] != a_[:2]:

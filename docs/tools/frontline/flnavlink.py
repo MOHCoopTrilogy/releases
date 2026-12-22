@@ -301,15 +301,16 @@ def perched(ps, x, y, zb, g, step=18.0):
     return top > g + step and ps.box_hits((x - HALF, y - HALF, g + step + 0.5), (x + HALF, y + HALF, top))
 
 
-def perch(nodes, ps, fl, max_r=48, step=8, others=()):
+def perch(nodes, ps, fl, max_r=48, step=8, others=(), keep=()):
     """each node (x, y, zb, g) - written at zb + 16, floor g - the engine would put on a prop or ledge (perched()) moves
     to the nearest spot within max_r (rings of `step`u, deterministic) whose floor is within a step of g, whose drop lands
     on it and whose body box (step to 94u) is clear; the moved node is written at its floor. None there: left as it was.
+    keep: [(x, y)] reviewed spots (fl_levels nav_settle_keep): a node within 16u of one stays where it is.
     Returns (out [(x, y, zb, g)] aligned with nodes, moved, stuck)"""
     out, moved, stuck = [], 0, 0
     near = [(o[0], o[1], o[2]) for o in others]
     for x, y, zb, g in nodes:
-        if not perched(ps, x, y, zb, g):
+        if not perched(ps, x, y, zb, g) or any(math.hypot(x - k[0], y - k[1]) <= 16.0 for k in keep):
             out.append((x, y, zb, g))
             continue
         hit = None
