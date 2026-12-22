@@ -1364,6 +1364,7 @@ def patch_bsp(b, for_ring=False):
         added[kind] = added.get(kind, 0) + 1
     del _EXTRA[:]
     ap_spots = []
+    n_ap0 = 1 << 30
     _TREE_XY[:] = [(t_[0], t_[1]) for t_ in ctrees] + [(sp[0], sp[1]) for sp in spots]
     if APRON and not for_ring:
         taken = [(e[1], e[2]) for e in ents] + [(sp[0], sp[1]) for sp in spots]
@@ -1372,6 +1373,7 @@ def patch_bsp(b, for_ring=False):
         hc = tree_height("commontree") * med
         n_ap = {}
         ap_spots = apron_spots(b, taken)
+        n_ap0 = len(new_defs) // 164
         for x, y, z0, kind, var, yaw in ap_spots:
             sc = med * var if kind == "commontree" else hc * var * (1.0 if kind == "juniper" else 0.85) / tree_height(kind)
             near = min(ctrees, key=lambda t: (t[0] - x) ** 2 + (t[1] - y) ** 2)[2]
@@ -1396,6 +1398,8 @@ def patch_bsp(b, for_ring=False):
             _EXTRA.extend(mem)
         _EXTRA.append(("__shader__", sh))
     repl = {3: bytes(surf), 24: bytes(new_col), 25: bytes(new_defs)}
+    if FALLTREES and not for_ring:
+        repl[25], repl[14] = fall_trees(b, bytes(new_defs), n_ap0)
     if TERRAIN_LM_FILL:
         import gen_t1l1_ring as R
         repl[2] = fill_terrain_lightmaps(b, smooth=APRON and R.HMFIX)
@@ -1404,7 +1408,7 @@ def patch_bsp(b, for_ring=False):
         if APRON and not for_ring:
             repl[2] = apron_lightmap(b, repl[2])
             if R.EDGEWOOD or R.CURVE:
-                repl[2] = apron_detail_lightmap(b, repl[2], ap_spots if R.EDGEWOOD else [])
+                repl[2] = apron_detail_lightmap(b, repl[2], [q for q in ap_spots if not (FALLTREES and _inside(q[0], q[1], HOUSE_VIEW))] if R.EDGEWOOD else [])
     if APRON and CREEK_CUT and not for_ring:
         repl[22] = creek_cut(b)
     if AIRVIS:
@@ -1415,13 +1419,131 @@ def patch_bsp(b, for_ring=False):
     return out, spots
 
 
+# ---------------------------------------------------------------- trees that fall (.111, bug-13800 / bug-13809)
+# The map's 45 pines that can be felled (script-less DamageModels, animate/1_1_omniTree1/2) stood inside a baked 3D copy
+# since .106, so a felled one left its twin standing. FALLTREES: the baked copy goes, the entity itself is drawn with the
+# leaves of the 3D trees (no distance sprite) at the copy's height. The trees that a set piece cuts through (offline:
+# H:/hzm_work/t1l1seams/tools/contact.py) become such entities too, named for gags/coop_t1l1_treefall.scr, facing the way
+# they fall, spawnflags 1 (FALLEN_NOT_SOLID: kills nobody, blocks nobody).
+FALLTREES = os.environ.get("TREES_FALL", "1") == "1"
+FALL_H = 280.0      # drawn height of 1_1_omniTree1 at scale 1
+FALL_TIK = "coop_t1l1/falltree%d.tik"
+# (x, y, name, yaw): every baked tree within 45 u goes, the tallest gives the height
+FALL_NEW = [
+    (-3896.0, 2092.0, "coop_tf_horsa", 285), (-4278.0, 2318.0, "coop_tf_horsa", 262),
+    (-3068.0, -792.0, "coop_tf_house", 192), (-3252.0, -768.0, "coop_tf_house", 176), (-3184.0, -460.0, "coop_tf_house", 165),
+    (-3610.0, -822.0, "coop_tf_house", 196), (-3511.0, -539.0, "coop_tf_house", 170), (-3756.0, -551.0, "coop_tf_house", 178),
+    (-3895.0, -755.0, "coop_tf_house", 190), (-6416.0, -1612.0, "coop_tf_house", 150),
+    (-5390.0, -1627.0, "coop_tf_house", 172), (-5186.0, -1207.0, "coop_tf_house", 186), (-5607.0, -1311.0, "coop_tf_house", 160)]
+# the map's own pines a glider meets: (x, y, name, yaw)
+FALL_OMNI = [
+    (-1344.2, 4707.8, "coop_tf_waco", 150), (-1681.0, 4545.0, "coop_tf_waco", 122), (-1997.0, 4860.0, "coop_tf_waco", 132),
+    (-3500.0, 4102.0, "coop_tf_horsa", 276), (-3533.0, 3835.0, "coop_tf_horsa", 266), (-3485.0, 3627.0, "coop_tf_horsa", 281),
+    (-3530.0, 3495.0, "coop_tf_horsa", 262), (-3541.0, 3329.0, "coop_tf_horsa", 274), (-3475.0, 3164.0, "coop_tf_horsa", 284)]
+# the C-47's wing passes over these: their tops stay under it (x, y, height of the wing over their ground)
+FALL_CLIP = [(-1658.0, -851.0, 611), (-2007.0, -822.0, 540), (-2255.0, -940.0, 480), (-2185.0, -735.0, 498), (-2485.0, -727.0, 419),
+             (-2760.0, -872.0, 355), (-2538.0, -495.0, 443), (-2685.0, -625.0, 396), (-2937.0, -547.0, 380), (-5885.0, -1581.0, 0)]
+# from the windmill's field to the farmhouse and the C-47's last stretch: none of the .110 rows' trees in between
+HOUSE_VIEW = [(-1800, -2500), (-5000, -1300), (-6350, -1200), (-6350, -2950), (-4200, -3800), (-2200, -4000)]
+
+
+def _inside(x, y, P):
+    c = False
+    for (ax, ay), (bx, by) in zip(P, P[1:] + P[:1]):
+        if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
+            c = not c
+    return c
+
+
+def fall_trees(b, defs, n_ap0):
+    """defs = the new static model lump, entries from n_ap0 on = the .110 rows -> (defs, entity lump)"""
+    L = lumps_of(b)
+    ent = b[L[14][0]:L[14][0] + L[14][1]].split(b"\0")[0].decode("latin-1")
+    D = [list(struct.unpack_from("<128s3f3ffii", defs, i * 164)) for i in range(len(defs) // 164)]
+    kind = [e[0].split(b"\0")[0].decode().split("tree_")[-1][:-4] if b"tree_" in e[0] else None for e in D]
+    gone = set()
+
+    def take(x, y, r):
+        ix = [i for i, e in enumerate(D) if kind[i] and i not in gone and math.hypot(e[1] - x, e[2] - y) < r]
+        gone.update(ix)
+        return max([D[i][7] * tree_height(kind[i]) for i in ix], default=0.0)
+    n_om = 0
+
+    def omni(m):
+        nonlocal n_om
+        t = m.group(0)
+        q = re.search(r'"model"\s+"animate/1_1_omniTree([12])\.tik"', t, re.I)
+        if not q:
+            return t
+        x, y, z = map(float, re.search(r'"origin"\s+"([^"]+)"', t).group(1).split())
+        h = take(x, y, 25.0)
+        n_om += 1
+        t = t.replace(q.group(0), '"model" "%s"' % (FALL_TIK % int(q.group(1))))
+        if h:
+            t = re.sub(r'"scale"\s+"[^"]*"', '"scale" "%.3f"' % (h / FALL_H), t)
+        sp = [f for f in FALL_OMNI if math.hypot(f[0] - x, f[1] - y) < 3.0]
+        if sp:                                              # falls along its own yaw: always the first model
+            t = t.replace(FALL_TIK % 2, FALL_TIK % 1)
+            t = re.sub(r'"angles?"\s+"[^"]*"\s*', "", t)
+            t = t[:t.rindex("}")] + '"angle" "%d"\n"spawnflags" "1"\n"$targetname" "%s"\n}' % (sp[0][3], sp[0][2])
+        return t
+    ent = re.sub(r"\{[^{}]*\}", omni, ent)
+    new = []
+    for x, y, name, yaw in FALL_NEW:
+        z = min(e[3] for i, e in enumerate(D) if kind[i] and math.hypot(e[1] - x, e[2] - y) < 45.0)
+        gzs = max(e[3] for i, e in enumerate(D) if kind[i] and math.hypot(e[1] - x, e[2] - y) < 45.0)
+        h = take(x, y, 45.0)
+        g = _heights()[0](x, y)
+        z = g if g is not None else gzs
+        new.append('{\n"classname" "addon_animate_natural_fallingtrees_tree07_orientedfalling"\n"model" "%s"\n"origin" "%.0f %.0f %.0f"\n'
+                   '"scale" "%.3f"\n"angle" "%d"\n"spawnflags" "1"\n"$targetname" "%s"\n}\n' % (FALL_TIK % 1, x, y, z, h / FALL_H, yaw, name))
+    n_clip = n_view = 0
+    for i, e in enumerate(D):
+        if not kind[i] or i in gone:
+            continue
+        for x, y, up in FALL_CLIP:
+            if math.hypot(e[1] - x, e[2] - y) < 40.0 and D[i][7] * tree_height(kind[i]) > up - 45.0 and up:
+                D[i][7] = (up - 45.0) / tree_height(kind[i])
+                n_clip += 1
+        if i >= n_ap0 and _inside(e[1], e[2], HOUSE_VIEW):
+            gone.add(i)
+            n_view += 1
+    print("trees that fall: %d pines drawn as themselves, %d new, %d baked trees gone (%d of them in the house's view), %d kept under the wing"
+          % (n_om, len(new), len(gone), n_view, n_clip))
+    ent = ent.rstrip() + "\n" + "".join(new)
+    out = b"".join(struct.pack("<128s3f3ffii", *e) for i, e in enumerate(D) if i not in gone)
+    return out, ent.encode("latin-1") + b"\0"
+
+
+def fall_tiki_members():
+    out = []
+    for k, box, fall in ((1, '"-8 -8 -6" "8 8 216"', 'last  killtrace "0 0 50" "0 0 0" 16 166\n\t\t\tlast orientedbbox "-8 -8 0" "166 8 108" 0'),
+                         (2, '"-8 -8 0" "8 8 200"', 'last  killtrace "0 0 25" "0 0 0" 16 200\n\t\t\tlast orientedbbox "-8 -8 0" "192 8 50" 90')):
+        sf = "\n".join("\tsurface static_tree1_%d shader %s" % (i, static_shader_name("static_tree1_%d" % i)) for i in range(1, 6))
+        t = ("TIKI\n// GENERATED by docs/tools/gen_t1l1_trees.py - do not hand-edit. The stock falling pine animate/1_1_omniTree%d.tik with the\n"
+             "// leaves of the t1l1 3D trees (no distance fade, no sprite).\nsetup\n{\n\tscale 0.52\n\tpath models/animate/1_1_omniTree%d\n"
+             "\tskelmodel 1_1_omniTree%d.skd\n%s\n\tsurface static_tree1sprite shader coop_t1l1_tree_nosprite\n}\n\ninit\n{\n\tserver\n\t{\n"
+             "\t\tclassname DamageModel\n\t\tsetsize %s\n\t\thealth 180\n\t}\n}\n\nanimations\n{\n\tidle\t\t1_1_omnitree%d_idle.skc\n"
+             "\tpain_small\t1_1_omnitree%d_idle.skc\n\tpain_medium\t1_1_omnitree%d_medium_shudder.skc\n\tpain_large\t1_1_omnitree%d_heavy_shudder.skc\n"
+             "\tdeath\t\t1_1_omnitree%d_fall.skc\n\t{\n\t\tclient\n\t\t{\n\t\t\t0\tsound\ttree_fall_start\n\t\t\t29\tsound\ttree_fall_end\n\t\t}\n"
+             "\t\tserver\n\t\t{\n\t\t\t%s\n\t\t}\n\t}\n}\n") % (k, k, k, sf, box, k, k, k, k, k, fall)
+        out.append(("models/" + FALL_TIK % k, t.encode("ascii")))
+    return out
+
+
+FALL_SHADER = "\r\ncoop_t1l1_tree_nosprite\r\n{\r\n\tsurfaceparm nodraw\r\n\tsurfaceparm nolightmap\r\n}\r\n"
+
+
 def main(out_pak):
     from collections import Counter
     b = pak_read("maps/%s.bsp" % MAP)
     nb, spots = patch_bsp(b)
     extra = [m for m in _EXTRA if m[0] != "__shader__"]
     sh_extra = "".join(m[1] for m in _EXTRA if m[0] == "__shader__")
-    members = [("maps/%s.bsp" % MAP, nb), (SHADER, shader_text_static() + sh_extra.encode("ascii"))] + tree_tiki_members() + extra
+    members = [("maps/%s.bsp" % MAP, nb), (SHADER, shader_text_static() + (FALL_SHADER if FALLTREES else "").encode("ascii") + sh_extra.encode("ascii"))] + tree_tiki_members() + (fall_tiki_members() if FALLTREES else []) + extra
+    if os.environ.get("TREES_FURROW", "1") == "1":      # the ground's grass-to-plough blends on today's grass (bug-13796 / 13808)
+        import gen_t1l1_furrow
+        members += gen_t1l1_furrow.members(BASE)
     tmp = out_pak + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as zf:
         for name, data in sorted(members):
