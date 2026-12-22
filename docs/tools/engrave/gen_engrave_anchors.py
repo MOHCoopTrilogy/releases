@@ -656,6 +656,12 @@ def face_line(key, name, r):
     return "face %s %s %.3f %.3f %.4f %.4f %d %d %s" % (key, name, f["u0"], f["v0"], f["cell"], f["cellv"], f["nu"], f["nv"], f["bits"])
 
 
+# [flgerguns 2026-12-22] converted guns whose first-person view draws a stand-in <stub>_fpv.tik (the stock mesh in the
+# Frontline colours, docs/tools/frontline/flgunfpv.py FPV): the engraving follows the drawn tiki's name, so the stand-in
+# gets its own `use` row onto the base gun's key
+FPV_STUBS = ("kar98_fl", "enfield_fl", "sten_fl", "mg42portable_fl")
+
+
 def disc_stub_uses(uses):
     """[discguns bug-11307] the shipped disc-gun stubs (docs/tools/gen_disc_stubs.py STUBS, models/weapons/byo/<stub>.tik) draw
     their base gun's mesh until a player converts their own disc, so they engrave where the base gun does: one `use` row per
@@ -673,6 +679,8 @@ def disc_stub_uses(uses):
         key = have.get("models/weapons/%s.tik" % base)
         if key and tk not in have:
             out.append("use %s %s" % (tk, key))
+            if stub in FPV_STUBS:       # [flgerguns] its first-person stand-in IS the base mesh (frontline/flgunfpv.py)
+                out.append("use models/weapons/byo/%s_fpv.tik %s" % (stub, key))
     return out
 
 

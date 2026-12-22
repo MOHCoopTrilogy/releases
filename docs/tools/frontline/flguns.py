@@ -563,6 +563,7 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     specs = flgunsight.load_specs(opts.get("specs"))
     tmp = tempfile.mkdtemp(prefix="flguns_")
     files, rows, report = {}, [], {}
+    fp_rows = []                        # [flgerguns] first-person stand-in rows, written LAST (flgunfpv.py)
     try:
         keys = opts.get("keys", KEYS)
         # [snd round 3] the disc's own handling sounds (reload stages, bolt, pump, ping) over the stock slots
@@ -601,6 +602,14 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
             except flgunfit.MissingBase as e:
                 progress(step="guns", gun=k, skipped="not in this mod build: %s" % e)
                 continue
+            try:                             # [flgerguns option B] the stock mesh in first person
+                import flgunfpv
+                f, fr_rows = flgunfpv.patch(k, flgunfit.GUNS[k], f, flgunvfs)
+                fp_rows += fr_rows
+                if fr_rows:
+                    info["fpv"] = "models/weapons/byo/%s_fpv.tik" % flgunfit.GUNS[k]["stub"]
+            except Exception as e:           # never fails the conversion: the disc mesh stays in first person too
+                progress(step="guns", gun=k, skipped="first-person stand-in: %s" % e)
             if "_row" in f:                  # a grenade has no sight row
                 rows.append(f.pop("_row").decode())
             files.update(f)
@@ -619,7 +628,9 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     if not files:                       # nothing converted (a grenade-only key list still writes the marker)
         return {}, report
     files[ROWS_FILE] = ("// HZM coop discguns: converted on this PC (sight rows of the fitted disc meshes)\n"
-                        + "\n".join(sorted(rows, key=lambda r: r.split()[1])) + "\n").encode()
+                        + "\n".join(sorted(rows, key=lambda r: r.split()[1])) + "\n"
+                        # [flgerguns] after every sight row: an older cgame stops reading the file at `fpmodel`
+                        + "".join(r + "\n" for r in sorted(fp_rows, key=lambda r: (r.split()[0] != "alias", r)))).encode()
     if opts.get("upscale", True):
         try:
             import flgunup
