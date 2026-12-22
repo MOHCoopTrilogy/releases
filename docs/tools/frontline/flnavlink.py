@@ -221,9 +221,9 @@ PATHSOLID = 1 | 0x100 | 0x800 | 0x2000 | 0x20000 | 0x40000000   # SOLID BBOX UNK
 
 
 class PathSolid:
-    """MASK_PATHSOLID as the engine's path build sees it: the world brushes (plane-exact, like flcover.Brushes) and the
-    solid inline props placed by `ents` [kv lists with "model" "*N", "origin", "angles"] as world boxes (each brush's
-    bounds turned by the prop's angles: conservative for a turned prop)"""
+    """MASK_PATHSOLID as the engine's path build sees it: the world brushes and the solid inline props placed by `ents`
+    [kv lists with "model" "*N", "origin", "angles"], each prop brush's own planes turned into the world by its angles
+    (plane-exact, like flcover.Brushes; a turned prop's world box only bounds the search)"""
 
     def __init__(self, B, ents=(), cell=128.0):
         in_model = {i for m in B.models for i in m["brushes"]}
@@ -251,7 +251,12 @@ class PathSolid:
                 lo, hi = b["bounds"]
                 cs = [tuple(o[q] + x * ax[0][q] + y * ax[1][q] + z * ax[2][q] for q in range(3))
                       for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
-                self._add([min(c[q] for c in cs) for q in range(3)], [max(c[q] for c in cs) for q in range(3)], None)
+                pw = []
+                for p, _s in b["sides"]:
+                    n0, n1, n2, d = B.planes[p]
+                    nw = tuple(n0 * ax[0][q] + n1 * ax[1][q] + n2 * ax[2][q] for q in range(3))
+                    pw.append((nw[0], nw[1], nw[2], d + nw[0] * o[0] + nw[1] * o[1] + nw[2] * o[2]))
+                self._add([min(c[q] for c in cs) for q in range(3)], [max(c[q] for c in cs) for q in range(3)], pw)
                 self.props += 1
 
     def _add(self, lo, hi, planes):
@@ -292,13 +297,15 @@ def _axis(a):
 
 
 HALF = 15.5   # navigate.cpp PLAYER_BASE_MIN / MAX
+EDGE = 1.0    # the written origin is rounded to the unit: a box that only grazes a wall (< 1u) is not counted
 
 
 def perched(ps, x, y, zb, g, step=18.0):
     """True when the engine's drop of a node written at zb + 16 over floor g does not land on that floor: a path solid
     in its 31u footprint between a step over the floor and the drop's start (zb + 52)"""
     top = zb + 52.0
-    return top > g + step and ps.box_hits((x - HALF, y - HALF, g + step + 0.5), (x + HALF, y + HALF, top))
+    h = HALF - EDGE
+    return top > g + step and ps.box_hits((x - h, y - h, g + step + 0.5), (x + h, y + h, top))
 
 
 def perch(nodes, ps, fl, max_r=48, step=8, others=(), keep=()):
