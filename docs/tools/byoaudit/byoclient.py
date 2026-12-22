@@ -193,15 +193,16 @@ class Server:
                 os.remove(os.path.join(self.maintt, fn))
         open(os.path.join(self.maintt, "byoaudit_srv.cfg"), "w", newline="\n").write("\n".join(
             ["set coop_tinnitusBaseVol 0", "set coop_tinnitusMuffle 0", "set coop_woundMuffleVol 0", "set developer 1",
-             "set thereisnomonkey 1", "set cheats 1", "set g_inactivekick 0", "set g_inactivespectate 0"] + self.cfg) + "\n")
+             "set thereisnomonkey 1", "set cheats 1", "set g_inactivekick 0", "set g_inactivespectate 0"]
+            + ['set %s "%s"' % (k, v) for k, v in self.sets] + self.cfg) + "\n")
         args = [os.path.join(self.folder, "omohaaded.exe"), "+set", "com_target_game", "2", "+set", "fs_basepath", GOG,
                 "+set", "fs_homepath", self.home, "+set", "dedicated", "1", "+set", "net_port", str(self.port),
                 "+set", "net_ip", "127.0.0.1", "+set", "sv_maxclients", "4", "+set", "g_gametype", "2",
                 "+set", "logfile", "2", "+set", "developer", "1", "+set", "cheats", "1", "+set", "thereisnomonkey", "1",
                 "+set", "coop_joinCard", "0", "+set", "g_teamswitchdelay", "0", "+set", "rconpassword", self.pw,
                 "+set", "g_inactivekick", "0", "+set", "g_inactivespectate", "0"]   # a parked audit player is not idle
-        for k, v in self.sets:
-            args += ["+set", k, v]
+        # [fl110 2026-12-22 bug-13819] the run's own sets go in byoaudit_srv.cfg, not on the command line: the engine keeps
+        # only 32 '+' commands (MAX_CONSOLE_LINES) and dropped +exec / +map past them - the server then idled with no map
         args += ["+exec", "byoaudit_srv.cfg", "+map", self.map]
         self.p = self.subprocess.Popen(args, **hw.popen_kwargs())
         return self
