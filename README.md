@@ -67,7 +67,7 @@ Also in this update:
 - The yellow smoke where the British paratroopers land by the windmill rises from the start instead of first sinking.
 - Sealed Orders: the bazooka by the bridge is taken by holding Use, a fresh one appears on its spot as soon as it is taken, and a carrier who dies drops it where they fell.
 - Anchor & Anvil: every supply truck still standing is marked on the compass.
-- Sealed Orders and Anchor & Anvil: an enemy waits to appear until no player has a clear line to his spot.
+- Sealed Orders and Anchor & Anvil: enemies no longer appear at a spot a nearby player is watching; they wait for it to be unwatched, 90 seconds at most.
 - The debrief, kill feed, scoreboard and objectives header show each mission's own title (Sealed Orders, Anchor & Anvil, Nijmegen Bridge, Their Dying Breath, and the Spearhead missions).
 - The terrain mark limit is raised, and the "exceeded max terrain marks" warning prints at most once a second.
 - The challenges card stays up longer when you complete a mission, long enough to read every page.
