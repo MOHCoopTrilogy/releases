@@ -135,6 +135,17 @@ SETTINGS_SECTIONS = [
     ]),
 ]
 
+# [user 2026-12-22: "an option somewhere in our options ... to turn off auto updates"] One row across the foot of the
+# sheet, beside OWN DISCS (both are about the game's own files): the two columns above are full. Kept apart from
+# SETTINGS_SECTIONS on purpose: it is no option-radio row (gen_menu_theme reads that table) and DEFAULTS must not turn
+# somebody's updates back on. updater/updater.ps1 reads the saved value from configs/omconfig.cfg before the game starts.
+UPDATE_SECTIONS = [
+    (0, "", [
+        ("AutoUpd", "toggle", "Automatic Updates", "coop_autoUpdate", T(1), "openmohaa-hzm/code/client/cl_ui.cpp"),
+    ]),
+]
+UPDATE_NOTE = "Off: the main menu says when an update is out."
+
 # Host-decided settings: one value for the whole server, so they live on the host's own sheet. No DEFAULTS button
 # here, so the table default is informational; the seeds already exist in coop_defaults.cfg.
 HOST_SECTIONS = [
@@ -294,16 +305,24 @@ def ordered(chrome, g, footer, buttons):
 
 def sheet_settings():
     chrome = [
-        label("folder", (20, 26, 600, 432), bg=FOLDER, border="3D_BORDER"),
+        label("folder", (20, 26, 600, 448), bg=FOLDER, border="3D_BORDER"),
         text_label("foldertab", (40, 6, 140, 24), "COOP OPTIONS", "facfont-20", TABINK, "center", bg=TAB, border="3D_BORDER"),
-        label("paper", (32, 38, 576, 408), bg=PAPER, border="3D_BORDER"),
+        label("paper", (32, 38, 576, 428), bg=PAPER, border="3D_BORDER"),
         label("titlePlate", (44, 46, 552, 26), bg=PLATE, border="3D_BORDER"),
         text_label("titleText", (56, 49, 240, 20), "FIELD SETTINGS", "facfont-20", BEIGE, "left"),
         text_label("scopeBadge", (344, 52, 240, 14), "YOUR GAME - ANY SERVER", "verdana-12", AMBER, "right", dontlocalize=True),
     ]
     rows, g = lay_sheet(SETTINGS_SECTIONS, {0: 52, 1: 332}, 80, COLW)
-    foot = 406
+    foot = 436
+    upd_y = 405
+    urows, u = lay_sheet(UPDATE_SECTIONS, {0: 52}, upd_y - 24, COLW)
+    rows = rows + urows
+    for k in g:
+        if k != "headers":
+            g[k] = g[k] + u[k]
     footer = [
+        label("updRule", (44, upd_y - 4, 552, 1), bg=RULE),
+        text_label("updNote", (332, upd_y + 3, 256, 14), UPDATE_NOTE, "verdana-12", MUTED, "left"),
         label("footRule", (44, foot - 8, 552, 1), bg=RULE),
         text_label("footHint", (348, foot + 5, 140, 14), "Applies instantly.", "verdana-12", MUTED, "center"),
     ]
@@ -315,7 +334,7 @@ def sheet_settings():
         plate_button("discsBtn", (196, foot, 140, 24), "OWN DISCS", "sound/menu/apply.wav", "pushmenu coop_byodisc"),
         plate_button("closeBtn", (496, foot, 100, 24), "CLOSE", "sound/menu/back.wav", "popmenu 0"),
     ]
-    return rows, ordered(chrome, g, footer, buttons), (32, 38, 608, 446)
+    return rows, ordered(chrome, g, footer, buttons), (32, 38, 608, 466)
 
 
 def sheet_host():
@@ -464,7 +483,7 @@ def splice_defaults(text):
     base = strip_block(text)
     seeded = set(m.group(1) for m in SETA_RE.finditer(base))
     lines = [SEED_BEGIN] + SEED_NOTE
-    for cvar, kind, spec in sheet_cvars(SETTINGS_SECTIONS):
+    for cvar, kind, spec in sheet_cvars(SETTINGS_SECTIONS + UPDATE_SECTIONS):
         if cvar not in seeded:
             lines.append("seta %s %s" % (cvar, num(spec["default"])))
     lines.append(SEED_END)
@@ -600,7 +619,7 @@ def gate_text(tag, text, problems):
 
 
 def gate_readers(problems):
-    for sections in (SETTINGS_SECTIONS, HOST_SECTIONS):
+    for sections in (SETTINGS_SECTIONS, UPDATE_SECTIONS, HOST_SECTIONS):
         for _c, _t, items in sections:
             for key, kind, text, cvar, spec, reader in items:
                 p = os.path.join(ROOT, reader.replace("/", os.sep))
@@ -620,7 +639,7 @@ def gate_cfgs(defaults_text, problems):
     seeds = {}
     for m in SETA_RE.finditer(defaults_text):
         seeds.setdefault(m.group(1), []).append(m.group(2))
-    for cvar, kind, spec in sheet_cvars(SETTINGS_SECTIONS):
+    for cvar, kind, spec in sheet_cvars(SETTINGS_SECTIONS + UPDATE_SECTIONS):
         got = seeds.get(cvar, [])
         if len(got) != 1:
             problems.append("coop_defaults.cfg seeds %s %d times (want exactly 1)" % (cvar, len(got)))
@@ -630,7 +649,7 @@ def gate_cfgs(defaults_text, problems):
         if len(seeds.get(cvar, [])) != 1:
             problems.append("coop_defaults.cfg seeds host cvar %s %d times (want exactly 1)" % (cvar, len(seeds.get(cvar, []))))
     auto = rd(AUTOEXEC)
-    for cvar, kind, spec in sheet_cvars(SETTINGS_SECTIONS) + sheet_cvars(HOST_SECTIONS):
+    for cvar, kind, spec in sheet_cvars(SETTINGS_SECTIONS + UPDATE_SECTIONS + HOST_SECTIONS):
         if re.search(r"^[ \t]*seta?[ \t]+\"?%s\"?[ \t]" % re.escape(cvar), auto, re.M):
             problems.append("autoexec.cfg still sets %s - it execs after the saved config and clobbers the menu (TRAPS T7)" % cvar)
 
@@ -721,7 +740,7 @@ def main():
     gate_cfgs(files[DEFAULTS_CFG], problems)
     gate_fallthrough(settings, host, problems, notes)
 
-    n1 = sum(len(i) for _c, _t, i in SETTINGS_SECTIONS)
+    n1 = sum(len(i) for _c, _t, i in SETTINGS_SECTIONS + UPDATE_SECTIONS)
     n2 = sum(len(i) for _c, _t, i in HOST_SECTIONS)
     print("coop_settings : %d widgets, %d interactive, %d rows" % (len(settings), len(inter1), n1))
     print("coop_hostrules: %d widgets, %d interactive, %d rows" % (len(host), len(inter2), n2))

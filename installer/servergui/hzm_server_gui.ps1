@@ -2267,6 +2267,15 @@ function New-SettingRow($e) {
         $ed.Add_Click({ param($s, $a) Set-SettingValue $s.Tag $(if ($s.IsChecked) { "1" } else { "0" }); Update-GameplayCount })
         $reset.Tag = $ed
         $reset.Add_Click({ param($s, $a) $c = $s.Tag; $c.IsChecked = ("$($c.Tag["default"])" -eq "1"); Set-SettingValue $c.Tag "$($c.Tag["default"])"; Update-GameplayCount })
+    } elseif ($e.ContainsKey("choices")) {
+        # [user 2026-12-22] a named choice (overlay "choices": value, name) - the gore setting was a bare number
+        $ed = New-Object Windows.Controls.ComboBox
+        $ed.Width = 190; $ed.HorizontalAlignment = "Left"; $ed.Tag = $e
+        foreach ($c in $e["choices"]) { [void]$ed.Items.Add("$($c[1])"); if ("$($c[0])" -eq "$val") { $ed.SelectedIndex = $ed.Items.Count - 1 }
+            if ("$($c[0])" -eq "$($e["default"])") { $defTxt.Text = "default: $($c[1])" } }
+        $ed.Add_SelectionChanged({ param($s, $a) if ($s.SelectedIndex -ge 0) { Set-SettingValue $s.Tag "$($s.Tag["choices"][$s.SelectedIndex][0])"; Update-GameplayCount } })
+        $reset.Tag = $ed
+        $reset.Add_Click({ param($s, $a) $c = $s.Tag; $i = 0; foreach ($x in $c.Tag["choices"]) { if ("$($x[0])" -eq "$($c.Tag["default"])") { $c.SelectedIndex = $i }; $i++ } })
     } else {
         $ed = New-Object Windows.Controls.TextBox
         $ed.Text = $val; $ed.Tag = $e; $ed.Width = 190; $ed.HorizontalAlignment = "Left"
@@ -2317,7 +2326,7 @@ function Build-Gameplay {
             if (-not $list.Count) { continue }
             $ex = New-Object Windows.Controls.Expander
             $ex.Header = "$c  ($($list.Count))"; $ex.Tag = $c
-            $ex.IsExpanded = ($c -eq "Players and lives")
+            $ex.IsExpanded = ($c -in @("Gore and blood", "Players and lives"))
             $ex.Add_Expanded({ param($s, $a) Fill-Expander $s })
             [void]$sp.Children.Add($ex)
             if ($ex.IsExpanded) { Fill-Expander $ex }
@@ -2328,7 +2337,7 @@ function Build-Gameplay {
 function Fill-Expander($ex) {
     if ($ex.Content) { return }
     $inner = New-Object Windows.Controls.StackPanel; $inner.Margin = "18,2,0,6"
-    foreach ($e in @(Get-GameplayEntries | Where-Object { $_["category"] -eq $ex.Tag } | Sort-Object { "$($_["label"])" }, { $_["name"] })) {
+    foreach ($e in @(Get-GameplayEntries | Where-Object { $_["category"] -eq $ex.Tag } | Sort-Object { if ($_.ContainsKey("order")) { [int]$_["order"] } else { 99 } }, { "$($_["label"])" }, { $_["name"] })) {
         [void]$inner.Children.Add((New-SettingRow $e))
     }
     $ex.Content = $inner

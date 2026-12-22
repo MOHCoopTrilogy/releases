@@ -387,6 +387,25 @@ if ($work.Count -eq 0 -and $deletes.Count -eq 0) {
     LaunchGame
 }
 
+# [user 2026-12-22] AUTOMATIC UPDATES OFF (Coop Options > Field Settings, cvar coop_autoUpdate, archived by the game in
+# omconfig.cfg). Only the launch-time update stops: a first or broken install still completes, the MOH Coop Server window's
+# own update button and check box (-NoLaunch) are the host's separate choice, and the "latest seen" file above still lets
+# the main menu say that an update is out. No readable setting = on, as always.
+function AutoUpdateOff {
+    try {
+        $oc = Join-Path $app "home\maintt\configs\omconfig.cfg"
+        if (-not (Test-Path -LiteralPath $oc)) { return $false }
+        $m = @(Select-String -LiteralPath $oc -Pattern '^\s*seta?\s+"?coop_autoUpdate"?\s+"?([^"\s]*)"?')
+        return ($m.Count -gt 0 -and $m[-1].Matches[0].Groups[1].Value -eq "0")
+    } catch { Log "auto-update setting unreadable, updating as usual: $_"; return $false }
+}
+if (-not $NoLaunch -and (Test-Path (Join-Path $app "openmohaa.exe")) -and $installedMap.Count -gt 0 -and (AutoUpdateOff)) {
+    Log "v$($remote.version) is out, automatic updates are off - starting the installed version"
+    # as in the up-to-date case: the What's New card of the last update is a one-time card
+    try { Set-Content -Path (Join-Path $app "home\maintt\whatsnew_pending.cfg") -Value "// automatic updates off - no announcement" -Encoding ascii } catch {}
+    LaunchGame
+}
+
 $totalBytes = ($work | Measure-Object -Property size -Sum).Sum
 $totalMB = [math]::Round($totalBytes / 1MB, 1)
 Log "update to v$($remote.version): $($work.Count) file(s), $totalMB MB, $($deletes.Count) delete(s)"

@@ -13,6 +13,7 @@
   ],
 
   "category_order": [
+    "Gore and blood",
     "Players and lives", "Difficulty and AI", "Allies and squad", "Alarms and counter-attacks",
     "Weather and world", "Progression", "Campaign and lobby", "Multiplayer modes", "Admin", "Build mode",
     "Mission tuning", "Own-disc missions", "Engine coop features", "Engine game rules", "Engine server", "Other"
@@ -70,6 +71,8 @@
 
   "_labels_note": "labels: the short plain name the MOH Coop Server app shows for each setting (bug-11498). The cvar name stays visible beside it. An overrides label wins. docs/tools/check_servergui_labels.py fails on a visible setting without one.",
   "labels": {
+    "coop_wallBlood": "Blood on walls",
+    "coop_limbWaist": "Bodies torn in two (Full gore only)",
     "coop_flSpawnFid": "Sealed Orders: original enemy spawns",
     "coop_flDiscGuns": "Sealed Orders: enemies use disc guns",
     "coop_flDiscDrops": "Sealed Orders: enemy drops from disc",
@@ -1553,6 +1556,20 @@
     "whereami": "prints own position"
   },
   "categories": {
+    "com_blood": "Gore and blood",
+    "coop_bloodTrail": "Gore and blood",
+    "coop_playerBloodTrail": "Gore and blood",
+    "coop_bloodPool": "Gore and blood",
+    "coop_wallBlood": "Gore and blood",
+    "coop_goreSkins": "Gore and blood",
+    "coop_goreWounds": "Gore and blood",
+    "coop_goreChunks": "Gore and blood",
+    "coop_corpseGore": "Gore and blood",
+    "coop_goreHeadshotFace": "Gore and blood",
+    "coop_gurgle": "Gore and blood",
+    "coop_bloodleak": "Gore and blood",
+    "coop_limbWaist": "Gore and blood",
+    "coop_eyeGib": "Gore and blood",
     "_note": "categories: hand placement where the file-of-use vote puts a setting in the wrong group. An overrides category wins.",
     "coop_aiBound": "Difficulty and AI",
     "coop_aiChargeRange": "Difficulty and AI",
@@ -1619,6 +1636,8 @@
     "g_ddayshingleguys": "Mission tuning"
   },
   "overrides": {
+    "coop_gore": {"label": "Gore", "category": "Gore and blood", "order": 1, "type": "int", "min": 0, "max": 2, "choices": [["0", "Off"], ["1", "Low (explosions only)"], ["2", "Full"]], "description": "Lost limbs and open wounds, for everyone on this server. Off = none. Low = limbs come off only to explosions. Full = everything. Ordinary blood stays: turn Blood off as well for a server without any."},
+    "com_blood": {"label": "Blood", "category": "Gore and blood", "order": 2, "type": "bool", "description": "All blood. Off also turns Gore off, whatever it is set to."},
     "coop_health":        { "label": "Player health", "category": "Players and lives", "type": "int", "min": 1, "max": 99999 },
     "coop_lmsLives":      { "label": "Last-man-standing lives (0 = off)", "category": "Players and lives", "type": "int", "min": 0, "max": 99 },
     "coop_dbno":          { "label": "Downed-but-not-out revive", "category": "Players and lives", "type": "bool" },
