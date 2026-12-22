@@ -959,30 +959,49 @@ def _disc_hold_tik(out, stock_text, mdir, skd, sl, base, g, dh, files, log):
     if dh["muzzle"] is not None and "tag_barrel" in names and gname in names:
         Mb0 = dh["Mb0"]
         mz_g = (np.asarray(dh["muzzle"], float) - Mb0[3]) @ Mb0[:3].T
-    xq = mohskel.rows_to_quat(X[:3])
+    # [fix 3] the engine drops bone 0's pose (root motion), so X sits on every bone hanging from it (and on a second
+    # root under worldbone): loc' = loc x X
+    root = names[0]
+    kids = [b[0] for b in bones[1:] if b[1] == root or b[1] not in names]
     for fn in sorted(set(re.findall(r"(?m)^\s*\S+\s+(\S+\.skc)\b", out))):
         raw = flgunfit.vfs.read("%s/%s" % (base["path"], fn))
+        a = None
         try:
             a = mohskel.read_skc(raw) if raw else None
         except AssertionError:
-            a = None
-        if a is None or "origin rot" not in a["channels"]:
+            try:            # a compressed SKAN v14 (the G43's): decoded to v13 frames
+                import flgunskc14
+                k14 = flgunskc14.read_skc14(raw)
+                a = {"flags": k14.flags, "frametime": k14.frameTime, "channels": list(k14.channels),
+                     "frames": [{c: flgunskc14.skc_channel14(k14, fi, ci) for ci, c in enumerate(k14.channels)}
+                                for fi in range(k14.numFrames)]}
+                log("ai guns: %s: anim %s read as SKAN v14 (%d frames)" % (g["key"], fn, k14.numFrames))
+            except Exception as e:
+                a = None
+                log("ai guns: %s: anim %s: %s" % (g["key"], fn, e))
+        if a is None:
             log("ai guns: %s: anim %s not readable; the disc hold is not built (plain copy for every man)" % (g["key"], fn))
             return None
+        chans = list(a["channels"])
+        for c in kids:
+            for suf in (" pos", " rot"):
+                if c + suf not in chans:
+                    chans.append(c + suf)
         fr = []
         for f in a["frames"]:
             f = dict(f)
-            L0 = mohskel.quat_to_rows(f.get("origin rot", (0, 0, 0, 1))) + [list(f.get("origin pos", (0, 0, 0, 0))[:3])]
-            N = mohskel.mul(L0, X)
-            f["origin rot"] = mohskel.rows_to_quat(N[:3])
-            f["origin pos"] = tuple(N[3]) + (0.0,)
+            for c in kids:
+                Lc = mohskel.quat_to_rows(f.get(c + " rot", (0, 0, 0, 1))) + [list(f.get(c + " pos", (0, 0, 0, 0))[:3])]
+                N = mohskel.mul(Lc, X)
+                f[c + " rot"] = mohskel.rows_to_quat(N[:3])
+                f[c + " pos"] = tuple(N[3]) + (0.0,)
             if mz_g is not None and "tag_barrel pos" in f:
-                G = mohskel.fk(bones, f)
+                G = mohskel.fk(bones, dict(f, **{root + " rot": (0.0, 0.0, 0.0, 1.0), root + " pos": (0.0, 0.0, 0.0, 0.0)}))
                 Gg, Pw = np.array(G[gname], float), np.array(G[par["tag_barrel"]], float)
                 w = mz_g @ Gg[:3] + Gg[3]
                 f["tag_barrel pos"] = tuple(float(v) for v in ((w - Pw[3]) @ Pw[:3].T)) + (0.0,)
             fr.append(f)
-        files["%s/%s" % (adir, fn)] = mohskel.write_skc(a["frametime"], a["channels"], fr, flags=a["flags"])
+        files["%s/%s" % (adir, fn)] = mohskel.write_skc(a["frametime"], chans, fr, flags=a["flags"])
     od = eaprops._retarget_tik(stock_text, mdir, skd, sl, anim_path=adir)
     od = _holster_comp(od, np.array(X[:3], float), np.array(X[3], float), log, g["key"])
     pin = '\n\t\tmainattachtotag "%s"\n\t\toffhandattachtotag "%s"' % (pin_to, pin_to)
