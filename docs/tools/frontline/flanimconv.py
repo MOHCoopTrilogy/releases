@@ -940,8 +940,10 @@ def disc_hold(skl, G, Rz, s, P, rec):
     col = lambda j: [Rg[0][j], Rg[1][j], Rg[2][j]]
     mp = lambda d: _mv(Rz, _mv(C3, d))
     rows = [mp(col(1)), mp(col(0)), mp([-c for c in col(2)])]
-    o = _mv(Rz, list(flchar.to_moh(phs, s)))
-    d = [o[k] - P[3][k] for k in range(3)]
+    # [fl110 2026-12-22 option A] the attach point RIGID in the drawn hand: the disc hand's attach offset (Rh x at), not
+    # the disc hand's own position - the stock skeleton's arm lengths are not the disc's, and the world point slid up to
+    # 13 u against the hand the man is drawn with (proofA.py, 1_1). The turn is the disc's (the stock hand turns with it)
+    d = _mv(Rz, list(flchar.to_moh(_mv(Rh, list(at)), s)))
     lp = [sum(d[k] * P[j][k] for k in range(3)) for j in range(3)]
     return tuple(lp) + (0.0,), mohskel.rows_to_quat(_mm(rows, _tr([list(r) for r in P[:3]])))
 

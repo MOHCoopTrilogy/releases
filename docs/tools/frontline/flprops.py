@@ -853,7 +853,10 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
             Rx = np.linalg.inv(T) @ Mg.T @ T
             px = t1 - t @ Rx
             mz = flanimconv.msh_record(L.files.get(msh), 0xe6e804d5)
-            dh = {"tag": dt[0], "Rx": Rx, "px": px, "muzzle": (np.array(mz[1]) @ T + t) if mz else None}
+            # the fit frame is TIKI-scaled (game units, flgunfit.build_surfaces); the skc channels are the model's cm
+            sc = float(base["scale"]) or 1.0
+            dh = {"tag": dt[0], "Rx": Rx, "px": px / sc, "muzzle": ((np.array(mz[1]) @ T + t) / sc) if mz else None,
+                  "gun": base["roles"]["gun"], "Mb0": np.array(base["mats"][base["roles"]["gun"]], float)}
             info["grip"] = [round(v, 4) for v in rec[1]]
             info["grip_turn"] = round(float(np.degrees(np.arccos(np.clip((np.trace(Mg) - 1) / 2, -1, 1)))), 2)
     surfs = flgunfit.build_surfaces(base, {"parts": parts}, T, t, M, None, "disc")
@@ -875,6 +878,56 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
     return out, out_d
 
 
+def _q_axis(a):
+    """q_math AnglesToAxis: rows forward, left, up of (pitch, yaw, roll) degrees"""
+    import math
+    import numpy as np
+    p, y, r = (math.radians(v) for v in a)
+    sp, cp, sy, cy, sr, cr = math.sin(p), math.cos(p), math.sin(y), math.cos(y), math.sin(r), math.cos(r)
+    fw = [cp * cy, cp * sy, -sp]
+    rt = [-sr * sp * cy + cr * sy, -sr * sp * sy - cr * cy, -sr * cp]
+    up = [cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp]
+    return np.array([fw, [-v for v in rt], up])
+
+
+def _q_euler(m):
+    """q_math MatrixToEulerAngles"""
+    import math
+    sp = max(-1.0, min(1.0, float(m[0][2])))
+    th = -math.asin(sp)
+    if math.cos(th) > 8192 * 1.1920929e-07:
+        return (math.degrees(th), math.degrees(math.atan2(m[0][1], m[0][0])), math.degrees(math.atan2(m[1][2], m[2][2])))
+    return (math.degrees(th), -math.degrees(math.atan2(m[1][0], m[1][1])), 0.0)
+
+
+def _holster_comp(od, Rx, px, log, key):
+    """[fl110 option A] the copy's holster pose with the origin bone X cancelled (A' = Rx^T A, off' = off - sc px Rx^T A):
+    a holstered disc-hold gun hangs exactly where the plain gun does"""
+    import re
+    import numpy as np
+    mo = re.search(r'(?im)^(\s*holsteroffset\s+)"([^"]+)"', od)
+    ma = re.search(r'(?im)^(\s*holsterangles\s+)"([^"]+)"', od)
+    ms = re.search(r'(?im)^\s*scale\s+([\d.]+)', od)
+    mh = re.search(r'(?im)^\s*holsterscale\s+([\d.]+)', od)
+    if not mo or not ma:
+        return od
+    sc = (float(ms.group(1)) if ms else 1.0) * (float(mh.group(1)) if mh else 1.0)
+    off = np.array([float(v) for v in mo.group(2).split()])
+    A = _q_axis([float(v) for v in ma.group(2).split()])
+    A2 = Rx.T @ A
+    off2 = off - sc * (px @ A2)
+    an2 = _q_euler(A2)
+    if np.abs(_q_axis(an2) - A2).max() > 1e-4:
+        log("ai guns: %s: holster angles do not round-trip; holster pose left stock" % key)
+        return od
+    od = od[:ma.start(2)] + "%.3f %.3f %.3f" % an2 + od[ma.end(2):]
+    mo = re.search(r'(?im)^(\s*holsteroffset\s+)"([^"]+)"', od)
+    od = od[:mo.start(2)] + "%.3f %.3f %.3f" % tuple(off2) + od[mo.end(2):]
+    log("ai guns: %s holster pose for the disc hold: offset %s -> %s, angles %s -> %s" % (
+        key, mo.group(2), "%.2f %.2f %.2f" % tuple(off2), ma.group(2), "%.2f %.2f %.2f" % an2))
+    return od
+
+
 def _disc_hold_tik(out, stock_text, mdir, skd, sl, base, g, dh, files, log):
     """[fl110 option A] the disc-frame copy: every anim the tik names, copied with the "origin" bone = X (after the
     anim's own) and tag_barrel on the disc muzzle; main / offhand pinned to the record's hand tag. None (logged) when an
@@ -885,6 +938,14 @@ def _disc_hold_tik(out, stock_text, mdir, skd, sl, base, g, dh, files, log):
     import numpy as np
     adir = "%s/ai_%s_anim" % (mdir, g["key"])
     X = [list(r) for r in dh["Rx"]] + [list(dh["px"])]
+    bones = mohskel.read_skd_bones(files["%s/%s" % (mdir, skd)])
+    names = [b[0] for b in bones]
+    par = {b[0]: b[1] for b in bones}
+    gname = base["names"][dh["gun"]]
+    mz_g = None      # the disc muzzle in the gun body bone (the mesh's own bone, at the fit's reference frame)
+    if dh["muzzle"] is not None and "tag_barrel" in names and gname in names:
+        Mb0 = dh["Mb0"]
+        mz_g = (np.asarray(dh["muzzle"], float) - Mb0[3]) @ Mb0[:3].T
     xq = mohskel.rows_to_quat(X[:3])
     for fn in sorted(set(re.findall(r"(?m)^\s*\S+\s+(\S+\.skc)\b", out))):
         raw = flgunfit.vfs.read("%s/%s" % (base["path"], fn))
@@ -902,11 +963,15 @@ def _disc_hold_tik(out, stock_text, mdir, skd, sl, base, g, dh, files, log):
             N = mohskel.mul(L0, X)
             f["origin rot"] = mohskel.rows_to_quat(N[:3])
             f["origin pos"] = tuple(N[3]) + (0.0,)
-            if dh["muzzle"] is not None and "tag_barrel pos" in f:
-                f["tag_barrel pos"] = tuple(float(v) for v in dh["muzzle"]) + (0.0,)
+            if mz_g is not None and "tag_barrel pos" in f:
+                G = mohskel.fk(bones, f)
+                Gg, Pw = np.array(G[gname], float), np.array(G[par["tag_barrel"]], float)
+                w = mz_g @ Gg[:3] + Gg[3]
+                f["tag_barrel pos"] = tuple(float(v) for v in ((w - Pw[3]) @ Pw[:3].T)) + (0.0,)
             fr.append(f)
         files["%s/%s" % (adir, fn)] = mohskel.write_skc(a["frametime"], a["channels"], fr, flags=a["flags"])
     od = eaprops._retarget_tik(stock_text, mdir, skd, sl, anim_path=adir)
+    od = _holster_comp(od, np.array(X[:3], float), np.array(X[3], float), log, g["key"])
     pin = "\n\t\tmainattachtotag %s\n\t\toffhandattachtotag %s" % (dh["tag"], dh["tag"])
     od, n = re.subn(r"(?i)(\ninit\s*\{\s*server\s*\{)", lambda m: m.group(1) + pin, od, count=1)
     if not n:
