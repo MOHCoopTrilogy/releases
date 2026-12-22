@@ -836,23 +836,26 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
         return None
     fr = {"M": np.eye(3).tolist()}
     T, t, M, _f, _r, info = flgunfit.fit_center(fr, base, {"parts": parts})
-    # [nij31 9u] "grip" (a record hash): the model origin on the disc's own hand point, the record's translation
-    # (flanimconv.disc_hold carries the hand there; FIDELITY NB58), not the bounding-box centre
-    if g.get("grip") and os.environ.get("FL_DISCHOLD", "1") != "0":
-        import flanimconv
+    # [fl110 2026-12-22 bug-13692, option A] "grip" (a record hash): the mesh stays in this frame (the bounding-box fit,
+    # where the stock gun's own tags sit); the disc hold is carried by the gun's "origin" bone in a second tik's anims
+    # (below), so mesh, tag_barrel and tag_eject move together: model = old x X, X putting the record's point on the
+    # origin, turned R_ref^T R_own (tag-local = (v - p) R_own^T R_ref: the drawn gun is hand x S x E_own^-1, the disc's).
+    # Replaces nij31 9u's mesh shift, which left tag_barrel (flash, bullets) 17-19 u ahead of the Kar98 / G43 muzzle
+    dh = None
+    import flanimconv
+    if g.get("grip") and flanimconv.hold_on(level):
         rec = flanimconv.msh_record(L.files.get(msh), g["grip"])
-        if rec:
-            # [fl110 bug-13692] a gun whose record turns differently from the one the level's rifle tag is built on
-            # (enemym1garand 4.0 deg off KAR98) is turned by R_ref^T R_own: tag-local = (v - p) R_own^T R_ref, so the drawn
-            # gun is hand x S x E_own^-1, the disc's. KAR98 / EnemyGewehr43 (0.0 deg) keep M as it was
-            ref = flanimconv.rifle_ref_rot(L.files)
-            if ref is not None:
-                Ro, Rr = np.array(rec[0]), np.array(ref)
-                if np.abs(Rr.T @ Ro - np.eye(3)).max() > 1e-4:
-                    M = Rr.T @ Ro
-                    info["grip_turn"] = round(float(np.degrees(np.arccos(np.clip((np.trace(M) - 1) / 2, -1, 1)))), 2)
-            t = -(np.array(rec[1]) @ M.T) @ T
+        ref = flanimconv.ref_rot(L.files, g["grip"])
+        dt = flanimconv.disc_tag_for(g["grip"])
+        if rec and ref is not None and dt:
+            Mg = np.array(ref).T @ np.array(rec[0])
+            t1 = -(np.array(rec[1]) @ Mg.T) @ T
+            Rx = np.linalg.inv(T) @ Mg.T @ T
+            px = t1 - t @ Rx
+            mz = flanimconv.msh_record(L.files.get(msh), 0xe6e804d5)
+            dh = {"tag": dt[0], "Rx": Rx, "px": px, "muzzle": (np.array(mz[1]) @ T + t) if mz else None}
             info["grip"] = [round(v, 4) for v in rec[1]]
+            info["grip_turn"] = round(float(np.degrees(np.arccos(np.clip((np.trace(Mg) - 1) / 2, -1, 1)))), 2)
     surfs = flgunfit.build_surfaces(base, {"parts": parts}, T, t, M, None, "disc")
     gb = base["roles"]["gun"]
     for nm in sorted(set(n for n in flgunfit.CLIP_RX.findall(base["eff"]) if n.lower() != "all")):
@@ -868,7 +871,51 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
     out = eaprops._retarget_tik(stock_text, mdir, skd, sl, anim_path=base["path"])
     log("ai guns: %s -> %s/%s (%d surfaces, size disc %s / base %s)" % (msh, mdir, skd, len(surfs), info["size_disc"],
                                                                      info["size_base"]))
-    return out
+    out_d = _disc_hold_tik(out, stock_text, mdir, skd, sl, base, g, dh, files, log) if dh else None
+    return out, out_d
+
+
+def _disc_hold_tik(out, stock_text, mdir, skd, sl, base, g, dh, files, log):
+    """[fl110 option A] the disc-frame copy: every anim the tik names, copied with the "origin" bone = X (after the
+    anim's own) and tag_barrel on the disc muzzle; main / offhand pinned to the record's hand tag. None (logged) when an
+    anim cannot be read: the man then keeps the plain copy"""
+    import re
+    import mohskel
+    import flgunfit
+    import numpy as np
+    adir = "%s/ai_%s_anim" % (mdir, g["key"])
+    X = [list(r) for r in dh["Rx"]] + [list(dh["px"])]
+    xq = mohskel.rows_to_quat(X[:3])
+    for fn in sorted(set(re.findall(r"(?m)^\s*\S+\s+(\S+\.skc)\b", out))):
+        raw = flgunfit.vfs.read("%s/%s" % (base["path"], fn))
+        try:
+            a = mohskel.read_skc(raw) if raw else None
+        except AssertionError:
+            a = None
+        if a is None or "origin rot" not in a["channels"]:
+            log("ai guns: %s: anim %s not readable; the disc hold is not built (plain copy for every man)" % (g["key"], fn))
+            return None
+        fr = []
+        for f in a["frames"]:
+            f = dict(f)
+            L0 = mohskel.quat_to_rows(f.get("origin rot", (0, 0, 0, 1))) + [list(f.get("origin pos", (0, 0, 0, 0))[:3])]
+            N = mohskel.mul(L0, X)
+            f["origin rot"] = mohskel.rows_to_quat(N[:3])
+            f["origin pos"] = tuple(N[3]) + (0.0,)
+            if dh["muzzle"] is not None and "tag_barrel pos" in f:
+                f["tag_barrel pos"] = tuple(float(v) for v in dh["muzzle"]) + (0.0,)
+            fr.append(f)
+        files["%s/%s" % (adir, fn)] = mohskel.write_skc(a["frametime"], a["channels"], fr, flags=a["flags"])
+    od = eaprops._retarget_tik(stock_text, mdir, skd, sl, anim_path=adir)
+    pin = "\n\t\tmainattachtotag %s\n\t\toffhandattachtotag %s" % (dh["tag"], dh["tag"])
+    od, n = re.subn(r"(?i)(\ninit\s*\{\s*server\s*\{)", lambda m: m.group(1) + pin, od, count=1)
+    if not n:
+        log("ai guns: %s: no init / server block to pin the hand; the disc hold is not built" % g["key"])
+        return None
+    log("ai guns: %s disc hold on %s (origin bone turn %.2f deg, shift %s, muzzle %s)" % (
+        g["key"], dh["tag"], float(np.degrees(np.arccos(np.clip((np.trace(dh["Rx"]) - 1) / 2, -1, 1)))),
+        [round(float(v), 2) for v in dh["px"]], None if dh["muzzle"] is None else [round(float(v), 2) for v in dh["muzzle"]]))
+    return od
 
 
 # [standins r7 2026-11-29] the AI MUZZLE FLASH: the level's muzzleNPC.msh (every Frontline level.viv: a 4-quad star at the

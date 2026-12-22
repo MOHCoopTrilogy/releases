@@ -2218,19 +2218,16 @@ AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["body"] = [34]
 # gpu_s31), so the copy carries it (as the Kar98 carries KAR98.msh) instead of the byo first-person stub; both rifles put
 # their origin on the mesh's own left-hand record (flanimconv.disc_hold). FL_DISCHOLD=0: the stub and the box centre
 if os.environ.get("FL_DISCHOLD", "1") != "0":
-    AI_GUNS["3_1"]["guns"]["g 43"] = {"key": "g43", "tik": "models/weapons/g43.tik", "msh": "EnemyGewehr43.msh",
-                                      "grip": 0x4c83c769}
-    AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["grip"] = 0x4c83c769
-    # [fl110 2026-12-22 bug-13692] 1_1 / 1_3: the decoded hold (flanimconv.DISC_HOLD_LEVELS), so their Kar98 copies put
-    # the origin on the record's point too (ai_msh_gun falls back to the stub's own frame if the record is missing)
-    for _lv in ("1_1", "1_3"):
-        AI_GUNS[_lv]["guns"]["mauser kar 98k"]["grip"] = 0x4c83c769
-    # [fl110 2026-12-22 bug-13692, coordinator ruling 1] 1_1's M1 Garand allies (11 records) play the same rifle clips, so
-    # their tag is on the left hand too; the byo stub (stock grip, stock frame) hung by its trigger from the fore hand.
-    # The copy is the level's own enemym1garand.msh on its record (flprops.ai_msh_gun turns it by its 4.0 deg to KAR98's);
-    # a dead man still drops the byo player M1. 1_3 / 3_1 carry no M1
-    AI_GUNS["1_1"]["guns"]["m1 garand"].pop("stub", None)
-    AI_GUNS["1_1"]["guns"]["m1 garand"].update({"msh": "enemym1garand.msh", "grip": 0x4c83c769, "pick": "m1_garand_fl"})
+    # [fl110 2026-12-22 bug-13692, option A, coordinator rulings 1 + 5] every disc gun the level's own files carry is
+    # its level mesh on its own hand record (flanimconv.DISC_GUN_TAGS; flprops.ai_msh_gun builds a plain copy for
+    # stock-model men and a disc-hold copy for the disc's men): Kar98 / M1 / G43 / P38 left, MP40 / Thompson right. A gun
+    # whose mesh the level lacks keeps its byo stub (ai_msh_gun returns None). A dead man still drops the byo player gun
+    for _lv in ("1_1", "1_3", "3_1"):
+        for _gn, _msh, _h in (("mauser kar 98k", "KAR98.msh", 0x4c83c769), ("m1 garand", "enemym1garand.msh", 0x4c83c769),
+                              ("g 43", "EnemyGewehr43.msh", 0x4c83c769), ("walther p38", "WaltherP38.msh", 0x4c83c769),
+                              ("mp40", "mp40.msh", 0xd58a96d3), ("thompson", "enemythompson.msh", 0xd58a96d3)):
+            if _gn in AI_GUNS[_lv]["guns"]:
+                AI_GUNS[_lv]["guns"][_gn].update({"msh": _msh, "grip": _h})
 AI_GUNS["3_1"]["guns"]["walther p38"]["body"] = [30]
 AI_GUNS["3_1"]["guns"]["mp40"].update({"body": [35], "tail": [49, 39, 39]})
 AI_GUNS["3_1"]["guns"]["m1 garand"].update({"body": [31], "tail": [46, 47, 48]})
@@ -2502,18 +2499,21 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
             t, wn = eaprops.disc_gun_stats(t, wst)
             statted = any(wn.values())
             log("ai guns:", name, "disc numbers", wnote, wst, "lines", wn)
-        out, look = None, "stock mesh"
-        if g.get("stub"):
+        out, out_d, look = None, None, "stock mesh"
+        if g.get("msh") and L is not None:     # [fl110 option A] the level mesh first, the byo stub when it is missing
+            import flprops
+            res = flprops.ai_msh_gun(L, level, mohaa_base, files, t, g, log)
+            if res:
+                hd_ = ("\n// GENERATED on this PC by the Frontline converter: an AI-only copy of " + g["tik"] +
+                       " on the level's own " + g["msh"] + "; " + note + "%s\nsetup")
+                out = res[0].replace("\nsetup", hd_ % "", 1)
+                if res[1]:
+                    out_d = res[1].replace("\nsetup", hd_ % " (the disc's hand hold, disc characters only)", 1)
+                look = "level mesh " + g["msh"] + (" + disc hold" if out_d else "")
+        if out is None and g.get("stub"):
             out = eaprops.ai_gun_copy(t, g["stub"], "GENERATED on this PC by the Frontline converter: an AI-only copy of "
                                       + g["tik"] + " (this install's own) on the disc gun " + g["stub"] + "; " + note)
             look = "disc mesh " + g["stub"]
-        elif g.get("msh") and L is not None:
-            import flprops
-            out = flprops.ai_msh_gun(L, level, mohaa_base, files, t, g, log)
-            if out:
-                out = out.replace("\nsetup", "\n// GENERATED on this PC by the Frontline converter: an AI-only copy of "
-                                  + g["tik"] + " on the level's own " + g["msh"] + "; " + note + "\nsetup", 1)
-                look = "level mesh " + g["msh"]
         if out is None:
             if not nsub and not flashed and not statted:
                 continue        # nothing of the disc's to carry: the stock gun as it is
@@ -2524,6 +2524,13 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         files[rel] = out.encode("latin-1")
         lines.append(f'\tlevel.fl_gun_tik["{name}"] = "{rel}"')
         lines.append(f'\tlevel.fl_gun_ai["{g["tik"]}"] = "{rel}"')
+        rel_d = None
+        if out_d:       # [fl110 option A] the disc characters' copy (global/weapon.scr picks it by the man's model)
+            rel_d = f"models/weapons/coop_{pre}_{g['key']}_d.tik"
+            files[rel_d] = out_d.encode("latin-1")
+            lines.append(f'\tlevel.fl_gun_aid["{g["tik"]}"] = "{rel_d}"')
+            lines.append(f'\tlevel.fl_gun_tikd["{name}"] = "{rel_d}"')
+            lines.append(f'\tlevel.fl_gun_dframe["{rel_d}"] = 1')
         if statted:
             nm_ = _re.search(r'(?mi)^\s*name\s+"([^"]+)"', out)
             for n_ in sorted({nm_.group(1), nm_.group(1).lower()} if nm_ else ()):     # string keys are case-sensitive
@@ -2539,6 +2546,8 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
             else:
                 pick = "models/weapons/byo/%s.tik" % pk
             lines.append(f'\tlevel.fl_gun_pick["{rel}"] = "{pick}"')
+            if rel_d:
+                lines.append(f'\tlevel.fl_gun_pick["{rel_d}"] = "{pick}"')
         log("ai guns:", name, "->", rel, look, "fire lines", nsub, "body", g.get("body", []), "tail", g.get("tail", []))
     tg = spec.get("turret")
     rel_t = f"models/statweapons/fl_{level}_mg42.tik"

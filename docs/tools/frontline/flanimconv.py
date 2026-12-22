@@ -844,6 +844,62 @@ GUN_REC = {}
 REC_HAND = {0x4c83c769: "lt_hand", 0xd58a96d3: "rt_hand"}
 RIFLE_MSH = ("EnemyGewehr43.msh", "KAR98.msh")
 _LEVEL = [None]
+# [fl110 2026-12-22 bug-13692, option A, coordinator-approved] ONE tag per clip cannot hold both hands: the disc puts
+# KAR98 / M1 / G43 / P38 in the LEFT hand (record 4c83c769) and MP40 / Thompson in the RIGHT (d58a96d3), and men with
+# either share every clip folder. So the disc hold lives on two NEW tags, one per hand, each keyed in every converted
+# clip as hand x S x E_ref^-1 (disc_hold; E_ref = the first mesh below carrying that hand's record), and each AI gun
+# copy carries its own record onto that tag (flprops.ai_msh_gun: the gun's "origin" bone) and pins itself to it
+# (mainattachtotag / offhandattachtotag). tag_weapon_right / _left keep the stock rule, so everything that reads them
+# (the MG hand grip, the left-hand grenade, the magazine eject, stock-model men) is as before. Same byte length as the
+# stock tag names: the cloned bone records keep every offset. FL_DISCHOLD=0: none of this (the old rule everywhere)
+DISC_GUN_TAGS = (("tag_discgun_lft", "tag_weapon_left", "lt_hand", 0x4c83c769,
+                  ("KAR98.msh", "EnemyGewehr43.msh", "enemym1garand.msh", "WaltherP38.msh")),
+                 ("tag_discgun_rght", "tag_weapon_right", "rt_hand", 0xd58a96d3, ("mp40.msh", "enemythompson.msh")))
+
+
+def hold_on(level):
+    """the decoded disc hold is built on this level"""
+    return level in DISC_HOLD_LEVELS and os.environ.get("FL_DISCHOLD", "1") != "0"
+
+
+def disc_tag_for(h):
+    """(new tag, hand, hash, ref meshes) of a record hash, None"""
+    for d in DISC_GUN_TAGS:
+        if d[3] == h:
+            return d
+    return None
+
+
+def ref_rot(files, h):
+    """the rotation rows of hand record h on the first of its reference meshes the level carries, None"""
+    d = disc_tag_for(h)
+    for nm in (d[4] if d else ()):
+        r = msh_record(files.get(nm), h)
+        if r:
+            return r[0]
+    return None
+
+
+def add_disc_tags(block, nbones, idx):
+    """the stock bone block + the two new tags, cloned from tag_weapon_left / _right (same name length, so the cloned
+    record's channel-name offsets hold); -> (block, nbones, idx). Unchanged when a stock tag is missing"""
+    recs, o = {}, 0
+    for _ in range(nbones):
+        nm = block[o:o + 32].split(b"\0")[0].decode("latin-1")
+        oe = struct.unpack_from("<i", block, o + 80)[0]
+        recs[nm] = block[o:o + oe]
+        o += oe
+    out, idx = bytearray(block), dict(idx)
+    for new, old, _hand, _h, _m in DISC_GUN_TAGS:
+        if new in recs:
+            continue
+        r = recs.get(old)
+        if r is None or len(new) != len(old):
+            return block, nbones, idx
+        out += r.replace(old.encode("latin-1"), new.encode("latin-1"))
+        idx[new] = nbones
+        nbones += 1
+    return bytes(out), nbones, idx
 
 
 def msh_record(b, h):
@@ -855,28 +911,18 @@ def msh_record(b, h):
     return [list(m[0:3]), list(m[4:7]), list(m[8:11])], list(m[12:15])
 
 
-def rifle_ref_rot(files):
-    """[fl110 bug-13692] the rotation rows of the record the level's rifle tag is built on (set_level_guns: the first of
-    RIFLE_MSH carrying a hand record), None"""
-    for nm in RIFLE_MSH:
-        for h in REC_HAND:
-            r = msh_record(files.get(nm), h)
-            if r:
-                return r[0]
-    return None
-
-
 def set_level_guns(level, files):
-    """the level's decoded rifle hold -> GUN_REC[level]["rifle"] = (hand, rotation rows)"""
+    """[fl110 option A] the level's decoded hold per new hand tag -> GUN_REC[level][tag] = (hand, ref rotation rows)"""
     GUN_REC.pop(level, None)
-    if level not in DISC_HOLD_LEVELS or os.environ.get("FL_DISCHOLD", "1") == "0":
+    if not hold_on(level):
         return
-    for nm in RIFLE_MSH:
-        for h, hand in REC_HAND.items():
-            r = msh_record(files.get(nm), h)
-            if r:
-                GUN_REC[level] = {"rifle": (hand, r[0])}
-                return
+    rec = {}
+    for tg, _old, hand, h, _m in DISC_GUN_TAGS:
+        r = ref_rot(files, h)
+        if r:
+            rec[tg] = (hand, r)
+    if rec:
+        GUN_REC[level] = rec
 
 
 def disc_hold(skl, G, Rz, s, P, rec):
@@ -941,9 +987,7 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
     hip0 = bind["Hip"][1]
     hipm = flchar.to_moh(hip0, s)
     hold = tag_hold(aid)
-    drec = None             # [nij31 9u] the decoded disc hold (rifle family, DISC_HOLD_LEVELS)
-    if hold.get("tag_weapon_right") == TAG_HOLD["rifle"]["tag_weapon_right"]:
-        drec = GUN_REC.get(_LEVEL[0], {}).get("rifle")
+    drec = GUN_REC.get(_LEVEL[0], {})       # [fl110 option A] the decoded hold on the new hand tags (all families)
     frames = []
     for k_, (_tick, root, ang) in enumerate(poses):
         if root_fix:            # [animgaps-13] e.g. the turn-fire's yaw as a residual about the engine's turn
@@ -1005,13 +1049,12 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
         for tg, (tp, tr) in hold.items():         # [animgaps-9] the weapon tags, stock hold (bug-11918)
             if tg in bmap:
-                if drec and tg == "tag_weapon_right":
-                    dh = disc_hold(skl, G, Rz, s, glob.get(bmap[tg][1]), drec)
-                    if dh:
-                        ch[tg + " pos"], ch[tg + " rot"] = dh
-                        continue
                 ch[tg + " pos"] = tuple(tp) + (0.0,)
                 ch[tg + " rot"] = disc_gun_rot(tg, skl, G, Rz, glob.get(bmap[tg][1])) or tuple(tr)
+        for tg, rec in drec.items():            # [fl110 option A] the new hand tags: the disc's own hold
+            if tg in bmap:
+                dh = disc_hold(skl, G, Rz, s, glob.get(bmap[tg][1]), rec)
+                ch[tg + " pos"], ch[tg + " rot"] = dh if dh else ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0))
         frames.append(ch)
     chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
     ft = info["frame_time"] / flanim.TICKS_PER_SECOND
