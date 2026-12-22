@@ -95,7 +95,7 @@ if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_mp_challenges check 
 # [2026-09-25] the two menu generators (Field Settings / Host Rules, and the post-FX / advanced-graphics sheets) -
 # their .urc files are GENERATED; a hand edit or a shared-constant change is drift and must block the build.
 python "C:\mohaa-coop-dev\docs\tools\gen_menu_fieldsettings.py" check
-if ($LASTEXITCODE -ne 0 -and $env:HZM_SKIP_LOADOUT_CHECK -eq '1') { Write-Host "WARNING: gen_menu_fieldsettings check failed - SKIPPED by HZM_SKIP_LOADOUT_CHECK=1 (generator ahead of the shipped files)" -ForegroundColor Yellow; $global:LASTEXITCODE = 0 }
+# (no HZM_SKIP_LOADOUT_CHECK way round this one: its only failure was line endings, bug-13673, and it was skipped through two releases)
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_menu_fieldsettings check - regenerate with: python docs/tools/gen_menu_fieldsettings.py build" -ForegroundColor Red; exit 1 }
 python "C:\mohaa-coop-dev\docs\tools\gen_menu_graphics.py" check
 if ($LASTEXITCODE -ne 0 -and $env:HZM_SKIP_LOADOUT_CHECK -eq '1') { Write-Host "WARNING: gen_menu_graphics check failed - SKIPPED by HZM_SKIP_LOADOUT_CHECK=1 (generator ahead of the shipped files)" -ForegroundColor Yellow; $global:LASTEXITCODE = 0 }
@@ -751,6 +751,11 @@ if (Test-Path $chk) {
     # of WHICH or WHY - a warning nobody can act on is a warning nobody reads.
     $summary = $out | Select-String -Pattern "^challenges:|cannot be completed|^OK - every|^NO-OP REWARD|^DEAD -|^SHORT -|^MISSING -"
     foreach ($line in $summary) { Write-Host "  $line" -ForegroundColor DarkGray }
+    # [bug-13686] DEAD (a stat nothing ever writes) reads 0 since v1.10.111, so a new one fails the build (this check runs after the copy). SHORT stays advisory.
+    if ($out | Select-String -Pattern "^DEAD -") {
+        $out | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
+        Write-Host "BUILD FAILED (files are already copied) by check_challenges: a challenge whose stat is never written (list above)" -ForegroundColor Red; exit 1
+    }
 } else {
     Write-Host "  WARNING: $chk is missing - challenge reachability was NOT checked" -ForegroundColor Yellow
 }

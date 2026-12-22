@@ -705,7 +705,9 @@ def main():
         rel = os.path.relpath(p, ROOT)
         if not os.path.exists(p):
             drift.append(rel + " (missing)")
-        elif rd(p) != text:
+        elif rd(p).replace("\r\n", "\n") != text.replace("\r\n", "\n"):
+            # modulo CR (bug-13673): git stores these LF and core.autocrlf checks them out CRLF, so a raw compare
+            # called every fresh checkout drift and two releases skipped this check
             drift.append(rel)
     for rel in drift:
         problems.append("DRIFT: %s differs from the table - run build" % rel)

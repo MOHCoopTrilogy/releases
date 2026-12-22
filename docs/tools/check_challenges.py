@@ -97,6 +97,32 @@ WRITER_RE = re.compile(
     r'(?:chal_bump|chal_team_bump|cc_award_clean|chal_quiet_feat)[^";\n]*"([^"]+)"')
 
 
+LABEL_RE = re.compile(r"^([A-Za-z_]\w*)((?:[ \t]+local\.\w+)*)[ \t]*:", re.M)
+
+
+def wrapper_writes(body):
+    """Stat literals handed to a file's OWN pay label (bug-13686).
+
+    The *_chal.scr files pay through a local label (`pay "cid"`, `payp local.p "cid"`) that passes its parameter on to
+    chal_bump / chal_team_bump, so WRITER_RE never saw the literal and 29 working challenges read as dead. A label
+    counts only when its body really hands one of its own parameters to a bump, and only the literal standing in that
+    parameter's place at a live (uncommented) call is a write.
+    """
+    code = "\n".join(l.split("//")[0] for l in body.splitlines())
+    labels = list(LABEL_RE.finditer(code))
+    out = set()
+    for i, m in enumerate(labels):
+        params = re.findall(r"local\.\w+", m.group(2))
+        end = labels[i + 1].start() if i + 1 < len(labels) else len(code)
+        hit = re.search(r"(?:chal_team_bump|chal_bump[ \t]+\S+)[ \t]+(local\.\w+)", code[m.end():end])
+        if not hit or hit.group(1) not in params:
+            continue
+        skip = params.index(hit.group(1))
+        call = re.compile(r"\b(?:waitthread|thread)[ \t]+%s%s[ \t]+\"([^\"]+)\"" % (re.escape(m.group(1)), r"[ \t]+\S+" * skip))
+        out.update(call.findall(code))
+    return out
+
+
 def load_writers():
     """Every stat literal written anywhere in the mod tree."""
     stats = set()
@@ -107,6 +133,7 @@ def load_writers():
             continue
         for m in WRITER_RE.finditer(body):
             stats.add(m.group(1))
+        stats |= wrapper_writes(body)
     return stats
 
 
