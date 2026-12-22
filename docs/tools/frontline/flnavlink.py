@@ -323,7 +323,7 @@ def perched(ps, x, y, zb, g, step=18.0):
     return top > g + step and ps.box_hits_props((x - h, y - h, g + step + 0.5), (x + h, y + h, top))
 
 
-LINK_R = 160.0   # [bug-13801] the nodes a moved perch must still walk to
+LINK_R = 160.0   # [bug-13816] the nodes a moved perch must still walk to
 
 
 def walk_clear(ps, x1, y1, x2, y2, gz, every=8.0):
@@ -354,7 +354,7 @@ def perch(nodes, ps, fl, max_r=48, step=8, others=(), keep=()):
             out.append((x, y, zb, g))
             continue
         hit = None
-        # [fl110 2026-12-22 bug-13801] the spot must also keep the node's way out: of the free spots, the one with the most
+        # [fl110 2026-12-22 bug-13816] the spot must also keep the node's way out: of the free spots, the one with the most
         # clear walks (a body-wide box, every 8u, against the props) to the unperched nodes within LINK_R wins, the nearer
         # on a tie. Nearest-free alone put 1_3's 581 west of barrel brl8, where the barrel cuts it off from 563 - the only
         # way out of axis 43's pen (d13n: the pen {562 580 581 1818} became a closed 4-node island). FL_PERCH_LINK=0 = nearest
