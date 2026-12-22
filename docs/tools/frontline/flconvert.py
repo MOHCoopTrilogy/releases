@@ -2178,11 +2178,9 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # other: the graph of the FIRST conversion was used for all later ones (soldiers that stand still, 'couldn't find
     # end node'). A stamp that changes with the converter and with what it built makes the engine rebuild it once.
     import zlib
-    ws.append(("map_time", "hzm-%s-%d-%08x" % (CONVERTER_VERSION, flpack.CONV_BUILD, zlib.crc32(repr(sorted(
-        (k, v) for k, v in stats.items() if isinstance(v, int))).encode()) & 0xffffffff)))
-    B.entity(ws)
-    for kv in om_ents:
-        B.entity(kv)
+    # [fl110 2026-12-22 bug-13816] the written node origins go into the stamp too: the perch way-out rule moved the same
+    # 8 nodes as the nearest rule (equal stats, equal stamp), so the engine kept the old .pth and the pen stayed closed
+    pn_ = []
     for i_, p in enumerate(kept):
         if settled_ is not None and settled_[i_] is not nav_[i_]:
             if settled_[i_] is None:
@@ -2190,7 +2188,15 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             p = settled_[i_]
         if perch_ is not None and perch_[i_] is not None:
             p = perch_[i_]
-        B.entity([("classname", "info_pathnode"), ("origin", f"{p[0]:.0f} {p[1]:.0f} {p[2] + 16:.0f}")])
+        pn_.append(f"{p[0]:.0f} {p[1]:.0f} {p[2] + 16:.0f}")
+    nh_ = zlib.crc32(("|".join(pn_) + "#" + repr(cnodes_) + "#" + repr(lnodes_)).encode()) & 0xffffffff
+    ws.append(("map_time", "hzm-%s-%d-%08x-%08x" % (CONVERTER_VERSION, flpack.CONV_BUILD, zlib.crc32(repr(sorted(
+        (k, v) for k, v in stats.items() if isinstance(v, int))).encode()) & 0xffffffff, nh_)))
+    B.entity(ws)
+    for kv in om_ents:
+        B.entity(kv)
+    for o_ in pn_:
+        B.entity([("classname", "info_pathnode"), ("origin", o_)])
     for x_, y_, z_, c_ in cnodes_:
         B.entity([("classname", "info_pathnode"), ("origin", f"{x_} {y_} {z_ + 16:.0f}"),
                   ("angle", f"{c_['node_yaw']:.0f}"), ("spawnflags", str(c_["flags"]))])
