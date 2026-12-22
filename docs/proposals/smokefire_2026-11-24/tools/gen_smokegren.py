@@ -8,7 +8,9 @@ Each grenade's CLIENT block becomes:
   cloudA/B/C  the sprite fallback on our own billow flipbook (cfx2_billow): three particle sizes (scalemin/max), three
            tones and densities, slow early growth - all on cfx2_billow_alt, a copy marked qer_hzmVolSmokeAlt, so the
            volume pass hides them where it ran and they draw on gl1 / volume off;
-  spout    a short jet at the canister (cfx2_billow, never hidden: the volume does not model it).
+  spout    a short jet at the canister (cfx2_spout, never hidden: the volume does not model it). cfx2_spout = the LAST 13
+           billow pictures only: a puff lives 1.6-2.2 s, and at 8 fps from picture 1 it never got past the first dozen,
+           which are a hard-edged ball (bug-13852, flat discs). Those pictures are 2.3x wider in their cell: scale 0.07.
 The SERVER block (the SmokeSprites that blind the AI) is untouched: the M18 keeps spawnrate 0 (no AI blinding, coordinator
 2026-11-24), the Nebel and RDG-1 keep retail. Sources: the M18 include from the mod tree (yellow recolour, 4fa27cd13), the
 other two from retail pak1. Our own art only."""
@@ -103,13 +105,16 @@ def client(a, b, c, sp, marker, vt, rise):
 		originemitter spout
 		(
 			spawnrate 9
-			model cfx2_billow.spr
+			model cfx2_spout.spr
 			color %(sp)s
-			alpha 0.7
+			alpha 0.55
 			life 1.6 0.6
-			scale 0.16
+			scale 0.07
 			scalerate 1.6
 			offset 0 0 4
+			angles 0 0 random 360
+			avelocity 0 0 crandom 20
+			randomroll
 			randvel crandom 22 crandom 22 range 40 70
 			fadein 0.1
 			fadedelay 0.6
@@ -131,6 +136,8 @@ def main():
         mod = os.path.join(ROOT, "hzm-mohaa-coop-mod", *rel.split("/"))
         src = open(mod, encoding="latin-1").read() if os.path.isfile(mod) else v.read_name(rel.lower()).decode("latin-1")
         src = src.replace("\r\n", "\n")
+        # the pak lookup finds our own shipped copy: take our marker out again, or every run would add another cloud
+        src = re.sub(r"\n\t\t\tenter originspawn\n\t\t\t\((?:(?!\n\t\t\t\)).)*?hzm_volsmoke_.*?\n\t\t\t\)", "", src, flags=re.S)
         i = src.find("\tclient")
         if i < 0:
             i = src.find("client")
@@ -168,6 +175,8 @@ def main():
     m = re.search(r"(?s)cfx2_billow\n\{(.*?)\n\}\n", flip)
     body = m.group(1).replace("\tcull none", "\tqer_hzmVolSmokeAlt\n\tcull none", 1)
     sh += ["cfx2_billow_alt", "{" + body, "}", ""]
+    pics = re.search(r"animMapOnce \S+ (.*)", m.group(1)).group(1).split()[27:]   # 28..40: soft edge from the first one
+    sh += ["cfx2_spout", "{" + re.sub(r"animMapOnce .*", "animMapOnce 6 " + " ".join(pics), m.group(1)), "}", ""]
     for m, (R, H, D, rise) in sorted(cols.items()):
         sh += ["%s" % m, "{", "\tqer_hzmVolSmoke 0 %d %d %g %d" % (R, H, D, rise), "\tcull none", "\tspriteGen parallel_oriented",
                "\t{", "\t\tmap textures/coop_fx/fx/billow001.png", "\t\tblendFunc GL_ZERO GL_ONE", "\t}", "}", ""]

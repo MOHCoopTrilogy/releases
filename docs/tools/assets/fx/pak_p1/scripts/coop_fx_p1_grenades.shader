@@ -39,3 +39,17 @@ cfx2_billow_alt
 		alphaGen vertex
 	}
 }
+
+cfx2_spout
+{
+	qer_hzmSoftEdge 96
+	cull none
+	spriteGen parallel_oriented
+	spritescale 0.5
+	{
+		animMapOnce 6 textures/coop_fx/fx/billow028.png textures/coop_fx/fx/billow029.png textures/coop_fx/fx/billow030.png textures/coop_fx/fx/billow031.png textures/coop_fx/fx/billow032.png textures/coop_fx/fx/billow033.png textures/coop_fx/fx/billow034.png textures/coop_fx/fx/billow035.png textures/coop_fx/fx/billow036.png textures/coop_fx/fx/billow037.png textures/coop_fx/fx/billow038.png textures/coop_fx/fx/billow039.png textures/coop_fx/fx/billow040.png
+		blendfunc blend
+		rgbGen vertex
+		alphaGen vertex
+	}
+}
