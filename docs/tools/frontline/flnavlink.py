@@ -233,6 +233,7 @@ class PathSolid:
                 continue
             self._add(b["bounds"][0], b["bounds"][1], [B.planes[p] for p, _s in b["sides"]])
         self.props = 0
+        nworld = len(self.items)
         for kv in ents:
             d = dict(kv)
             m = d.get("model", "")
@@ -246,7 +247,10 @@ class PathSolid:
             ax = _axis(a)
             for bi in B.models[mi]["brushes"]:
                 b = B.brushes[bi]
-                if not (B.shaders[b["shader"]][2] & PATHSOLID):
+                # box brushes only (a crate, a barrel, a door: add_brush_planes with no extra plane); a prop of thin
+                # triangle slabs (the 1_3 falling walkway, the trucks) is a floor the engine stands nodes on - checked
+                # on 1_3's .pth: every slab-prop hit was a node the engine stood on its floor
+                if not (B.shaders[b["shader"]][2] & PATHSOLID) or len(b["sides"]) != 6:
                     continue
                 lo, hi = b["bounds"]
                 cs = [tuple(o[q] + x * ax[0][q] + y * ax[1][q] + z * ax[2][q] for q in range(3))
@@ -258,6 +262,7 @@ class PathSolid:
                     pw.append((nw[0], nw[1], nw[2], d + nw[0] * o[0] + nw[1] * o[1] + nw[2] * o[2]))
                 self._add([min(c[q] for c in cs) for q in range(3)], [max(c[q] for c in cs) for q in range(3)], pw)
                 self.props += 1
+        self.prop_k = set(range(nworld, len(self.items)))
 
     def _add(self, lo, hi, planes):
         k = len(self.items)
@@ -266,14 +271,20 @@ class PathSolid:
             for gy in range(int(lo[1] // self.cell), int(hi[1] // self.cell) + 1):
                 self.g.setdefault((gx, gy), []).append(k)
 
-    def box_hits(self, lo, hi):
+    def box_hits_props(self, lo, hi):
+        """box_hits against the props only"""
+        if not hasattr(self, "prop_k"):
+            self.prop_k = set(range(len(self.items) - self.props, len(self.items)))
+        return self.box_hits(lo, hi, only=self.prop_k)
+
+    def box_hits(self, lo, hi, only=None):
         c = [(lo[i] + hi[i]) / 2 for i in range(3)]
         h = [(hi[i] - lo[i]) / 2 for i in range(3)]
         seen = set()
         for gx in range(int(lo[0] // self.cell), int(hi[0] // self.cell) + 1):
             for gy in range(int(lo[1] // self.cell), int(hi[1] // self.cell) + 1):
                 for k in self.g.get((gx, gy), ()):
-                    if k in seen:
+                    if k in seen or (only is not None and k not in only):
                         continue
                     seen.add(k)
                     blo, bhi, planes = self.items[k]
@@ -301,11 +312,14 @@ EDGE = 1.0    # the written origin is rounded to the unit: a box that only graze
 
 
 def perched(ps, x, y, zb, g, step=18.0):
-    """True when the engine's drop of a node written at zb + 16 over floor g does not land on that floor: a path solid
-    in its 31u footprint between a step over the floor and the drop's start (zb + 52)"""
+    """True when the engine's drop of a node written at zb + 16 over floor g lands on a solid prop instead of that
+    floor: a box prop in its 31u footprint between a step over the floor and the drop's start (zb + 52). Props only:
+    the entity clip is the prop's own brush planes, which this reproduces (1_3 .pth: the 8 nodes the engine put on a
+    prop - barrels 315 / 509 / 581, crates 525 / 1038 / 1198 / 1199 / 1216 - all found, none extra); the world's own
+    ledges are not predicted (a plane test against the world brushes claimed 31 nodes the engine stood on their floor)"""
     top = zb + 52.0
     h = HALF - EDGE
-    return top > g + step and ps.box_hits((x - h, y - h, g + step + 0.5), (x + h, y + h, top))
+    return top > g + step and ps.box_hits_props((x - h, y - h, g + step + 0.5), (x + h, y + h, top))
 
 
 def perch(nodes, ps, fl, max_r=48, step=8, others=(), keep=()):

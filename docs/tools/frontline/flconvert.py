@@ -1774,6 +1774,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     # moves them by origin/angles (script_object $fl_om<k>). Which mesh goes where is fl_levels.json ("set_pieces"
     # entries with "mesh", and "object_meshes" for the ones that stand on a record); converted on the player's PC.
     om_ents = []
+    om_static_ = []   # [bug-13771] the object meshes standing from the load (not a record's "object": trucks, the fuel
+                      # trucks on their path - the map hides or drives those, the engine's path build never sees them)
     cover_obst = []
     placed_ = []        # [crate wall bug-11930] (tag, origin, angles, local lo, local hi) of every object mesh placed in the map
     # local frame mirrored in y like the world; flscene.raw_angles conjugates the rotations to match
@@ -2024,6 +2026,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             o_, a_ = tuple(spc["map_pos"]), (0.0, spc.get("map_yaw", 0.0), 0.0)
             kv += [("origin", "%.1f %.1f %.1f" % o_), ("angles", "%.1f %.1f %.1f" % a_)]
         om_ents.append(kv)
+        if not spc.get("object"):
+            om_static_.append(kv)
         if (rec_ is not None or spc.get("map_pos")) and not tag_.startswith("coopcrt"):
             placed_.append((tag_, o_, a_, lo_, hi_))
         if (rec_ is not None or spc.get("map_pos")) and spc.get("solid"):
@@ -2134,7 +2138,7 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     if not os.environ.get("FL_NO_PERCH"):
         import flnavlink
         bru_, grid_, lift_ = flcover.points.last
-        ps_ = flnavlink.PathSolid(B, om_ents)
+        ps_ = flnavlink.PathSolid(B, om_static_)
         fl_ = flnavlink.Floor(grid_, bru_)
         idx_, in_ = [], []
         for i_, p in enumerate(kept):
@@ -2145,6 +2149,12 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                 q_ = settled_[i_]
             idx_.append(i_)
             in_.append((q_[0], q_[1], q_[2], nav_[i_][2] if q_ is p else q_[2]))
+        if os.environ.get("FL_PERCH_STATE"):   # [bug-13771] the perch inputs, to tune the rule offline (then stop)
+            import pickle as pickle_
+            pickle_.dump({"in": in_, "ps": ps_, "fl": fl_, "cn": [(x_, y_, z_) for x_, y_, z_, c_ in cnodes_],
+                          "ln": lnodes_, "keep": [tuple(k_[:2]) for k_ in sp.get("nav_settle_keep", [])]},
+                         open(os.environ["FL_PERCH_STATE"], "wb"))
+            raise SystemExit("FL_PERCH_STATE written")
         out_, pm_, pst_ = flnavlink.perch(in_, ps_, fl_, others=[(x_, y_, z_) for x_, y_, z_, c_ in cnodes_],
                                           keep=[tuple(k_[:2]) for k_ in sp.get("nav_settle_keep", [])])
         perch_ = [None] * len(kept)
