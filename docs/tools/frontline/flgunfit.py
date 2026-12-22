@@ -94,8 +94,10 @@ GUNS = {
     # has no stripper clip either: the base gun's own clip surfaces ride in for the reload (deviation: MOHAA's Mauser clip)
     "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", keep_base=["material7", "material8"],
                      k=1.35, shift=-6.1, bolt_knob={"rot": -30.0, "clear": 0.15},
-                     # the added rear leaf sits 0.05 m behind the old level rear: the same grips need the gun 3.97 back
-                     hq_shift=-10.07),
+                     # the fit anchors the disc rear sight on the base row's rear, so the added leaf's place moves the gun:
+                     # [bug-13741] the leaf now stands on the barrel 0.14 m further forward (flgunloft RECIPES kar98 rear y
+                     # 0.07, the stock kar98 row's rear), so the same grips need the gun 9.92 u further forward
+                     hq_shift=-0.15),
     # [flgerguns 2026-12-20, user: "make the german weapons from frontline that you cant pickup ... variants too"] batch 7:
     # the AI-only guns, each rebuilt from its AI mesh at conversion time (flgunloft RECIPES) like the Kar98. The portable
     # MG42 = the mounted gun's mesh (the player never carries one on the disc); the base belt surface rides in for the reload

@@ -1663,6 +1663,11 @@ RECIPES = {
                    "front": {"back": 0.016, "base_w": 0.009, "base_l": 0.022, "base_h": 0.0035, "post_w": 0.0022,
                              "post_l": 0.0035, "post_h": 0.0075, "hood_w": 0.017, "hood_h": 0.0135, "hood_t": 0.0012,
                              "hood_l": 0.017},
-                   "rear": {"y": -0.07, "w": 0.016, "gap": 0.0026, "notch_d": 0.0028, "shoulder": 0.35, "len": 0.005}},
+                   # [bug-13741] the tangent leaf sits on the barrel ahead of the receiver ring (y 0.07, sight row R x 11.96 u,
+                   # the stock kar98 row 12.05 u). At y -0.07 (on the receiver) the eye sat 10 u further back and the whole
+                   # receiver and wrist filled the bottom third of the aimed picture
+                   "rear": {"y": 0.07, "w": 0.016, "gap": 0.0026, "notch_d": 0.0028, "shoulder": 0.35, "len": 0.005}},
+        # [bug-13730] the HQ skin came out darker than the disc's own Kar98 (median luminance 24 vs 31): x1.3 holds the disc's
+        "finish": {"lift": {"steel": 1.3, "wood": 1.3}},
     },
 }
