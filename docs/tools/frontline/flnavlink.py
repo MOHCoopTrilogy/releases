@@ -210,6 +210,135 @@ def settle(nodes, bru, fl, lift, max_r=64, step=8, keep=()):
     return out, moved, dropped
 
 
+# [fl110 2026-12-22 bug-13771] the perch rule. navigate.cpp droptofloor puts every path node down with a 31u x 31u box
+# (PLAYER_BASE_MIN / MAX, no height) from 36u over its origin (the converter writes floor + 16, so from floor + 52) through
+# MASK_PATHSOLID - world brushes AND the solid inline props (fl_om_* script_objects). A node whose footprint reaches a
+# prop or ledge top under that start (or a solid the start is inside) is put ON it: 1_3 node 581 (disc 1961, on the
+# floor 6u from barrel fl_om_brl8) sat 51u up on the barrel top, the drop links out of it were one-way, and the pocket
+# by (1028 -3073) where axis 43 spawns had no way out (no path to MG point 560). The converter's own brush index
+# (flcover.Brushes) leaves the inline models out and counts player clip, which the path trace does not.
+PATHSOLID = 1 | 0x100 | 0x800 | 0x2000 | 0x20000 | 0x40000000   # SOLID BBOX UNKNOWN2 FENCE MONSTERCLIP TRIGGER
+
+
+class PathSolid:
+    """MASK_PATHSOLID as the engine's path build sees it: the world brushes (plane-exact, like flcover.Brushes) and the
+    solid inline props placed by `ents` [kv lists with "model" "*N", "origin", "angles"] as world boxes (each brush's
+    bounds turned by the prop's angles: conservative for a turned prop)"""
+
+    def __init__(self, B, ents=(), cell=128.0):
+        in_model = {i for m in B.models for i in m["brushes"]}
+        self.cell, self.items, self.g = cell, [], {}
+        for i, b in enumerate(B.brushes):
+            if i in in_model or not (B.shaders[b["shader"]][2] & PATHSOLID):
+                continue
+            self._add(b["bounds"][0], b["bounds"][1], [B.planes[p] for p, _s in b["sides"]])
+        self.props = 0
+        for kv in ents:
+            d = dict(kv)
+            m = d.get("model", "")
+            if not m.startswith("*") or "origin" not in d:
+                continue
+            mi = int(m[1:]) - 1
+            if not 0 <= mi < len(B.models):
+                continue
+            o = [float(v) for v in d["origin"].split()]
+            a = [math.radians(float(v)) for v in d.get("angles", "0 0 0").split()]
+            ax = _axis(a)
+            for bi in B.models[mi]["brushes"]:
+                b = B.brushes[bi]
+                if not (B.shaders[b["shader"]][2] & PATHSOLID):
+                    continue
+                lo, hi = b["bounds"]
+                cs = [tuple(o[q] + x * ax[0][q] + y * ax[1][q] + z * ax[2][q] for q in range(3))
+                      for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+                self._add([min(c[q] for c in cs) for q in range(3)], [max(c[q] for c in cs) for q in range(3)], None)
+                self.props += 1
+
+    def _add(self, lo, hi, planes):
+        k = len(self.items)
+        self.items.append((lo, hi, planes))
+        for gx in range(int(lo[0] // self.cell), int(hi[0] // self.cell) + 1):
+            for gy in range(int(lo[1] // self.cell), int(hi[1] // self.cell) + 1):
+                self.g.setdefault((gx, gy), []).append(k)
+
+    def box_hits(self, lo, hi):
+        c = [(lo[i] + hi[i]) / 2 for i in range(3)]
+        h = [(hi[i] - lo[i]) / 2 for i in range(3)]
+        seen = set()
+        for gx in range(int(lo[0] // self.cell), int(hi[0] // self.cell) + 1):
+            for gy in range(int(lo[1] // self.cell), int(hi[1] // self.cell) + 1):
+                for k in self.g.get((gx, gy), ()):
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    blo, bhi, planes = self.items[k]
+                    if any(lo[i] >= bhi[i] or hi[i] <= blo[i] for i in range(3)):
+                        continue
+                    if planes is None or all(
+                            n0 * c[0] + n1 * c[1] + n2 * c[2] - (abs(n0) * h[0] + abs(n1) * h[1] + abs(n2) * h[2]) < d - 0.01
+                            for n0, n1, n2, d in planes):
+                        return True
+        return False
+
+
+def _axis(a):
+    """q_math AngleVectors (pitch, yaw, roll in radians) -> forward, left, up (the engine's bmodel axis)"""
+    sp, sy, sr = math.sin(a[0]), math.sin(a[1]), math.sin(a[2])
+    cp, cy, cr = math.cos(a[0]), math.cos(a[1]), math.cos(a[2])
+    fw = (cp * cy, cp * sy, -sp)
+    rt = (-sr * sp * cy + cr * sy, -sr * sp * sy - cr * cy, -sr * cp)
+    up = (cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp)
+    return fw, tuple(-v for v in rt), up
+
+
+HALF = 15.5   # navigate.cpp PLAYER_BASE_MIN / MAX
+
+
+def perched(ps, x, y, zb, g, step=18.0):
+    """True when the engine's drop of a node written at zb + 16 over floor g does not land on that floor: a path solid
+    in its 31u footprint between a step over the floor and the drop's start (zb + 52)"""
+    top = zb + 52.0
+    return top > g + step and ps.box_hits((x - HALF, y - HALF, g + step + 0.5), (x + HALF, y + HALF, top))
+
+
+def perch(nodes, ps, fl, max_r=48, step=8, others=()):
+    """each node (x, y, zb, g) - written at zb + 16, floor g - the engine would put on a prop or ledge (perched()) moves
+    to the nearest spot within max_r (rings of `step`u, deterministic) whose floor is within a step of g, whose drop lands
+    on it and whose body box (step to 94u) is clear; the moved node is written at its floor. None there: left as it was.
+    Returns (out [(x, y, zb, g)] aligned with nodes, moved, stuck)"""
+    out, moved, stuck = [], 0, 0
+    near = [(o[0], o[1], o[2]) for o in others]
+    for x, y, zb, g in nodes:
+        if not perched(ps, x, y, zb, g):
+            out.append((x, y, zb, g))
+            continue
+        hit = None
+        for r in range(step, max_r + 1, step):
+            n = max(8, int(2 * math.pi * r / step))
+            for k in range(n):
+                a = 2 * math.pi * k / n
+                x2, y2 = x + r * math.cos(a), y + r * math.sin(a)
+                g2 = fl.ground(x2, y2, g + 18.0, g - 18.0)
+                if g2 is None or perched(ps, x2, y2, g2, g2):
+                    continue
+                if ps.box_hits((x2 - HALF, y2 - HALF, g2 + 18.5), (x2 + HALF, y2 + HALF, g2 + 94.0)):
+                    continue
+                if any((x2 - q[0]) ** 2 + (y2 - q[1]) ** 2 < 16.0 ** 2 and abs(g2 - q[2]) < 48 for q in near):
+                    continue
+                hit = (round(x2), round(y2), round(g2, 1), round(g2, 1))
+                break
+            if hit:
+                break
+        if hit:
+            out.append(hit)
+            near.append(hit[:3])
+            moved += 1
+        else:
+            out.append((x, y, zb, g))
+            stuck += 1
+    return out, moved, stuck
+
+
 NET_CELL = 256.0
 
 

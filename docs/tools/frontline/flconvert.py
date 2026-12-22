@@ -2126,6 +2126,35 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
                                        nav_l_ + [(x_, y_, z_) for x_, y_, z_, c_ in cnodes_], bru_, grid_, lift_, log=print,
                                        detour=bool(sp.get("nav_settle")))
     stats["navlink_nodes"] = len(lnodes_)
+    # [fl110 2026-12-22 bug-13771] the perch rule (flnavlink.perch): a navpoint or disc-link node the engine's drop box
+    # would put on a prop / ledge top (or inside one) moves to the nearest floor spot within 48u where it lands on its
+    # floor. Global (every level); FL_NO_PERCH=1 = off. 1_3: node 581 (disc 1961) on barrel fl_om_brl8 cut the pocket
+    # where axis 43 spawns from the net (no path to MG point 560)
+    perch_ = None
+    if not os.environ.get("FL_NO_PERCH"):
+        import flnavlink
+        bru_, grid_, lift_ = flcover.points.last
+        ps_ = flnavlink.PathSolid(B, om_ents)
+        fl_ = flnavlink.Floor(grid_, bru_)
+        idx_, in_ = [], []
+        for i_, p in enumerate(kept):
+            q_ = p
+            if settled_ is not None and settled_[i_] is not nav_[i_]:
+                if settled_[i_] is None:
+                    continue
+                q_ = settled_[i_]
+            idx_.append(i_)
+            in_.append((q_[0], q_[1], q_[2], nav_[i_][2] if q_ is p else q_[2]))
+        out_, pm_, pst_ = flnavlink.perch(in_, ps_, fl_, others=[(x_, y_, z_) for x_, y_, z_, c_ in cnodes_])
+        perch_ = [None] * len(kept)
+        for i_, a_, o_ in zip(idx_, in_, out_):
+            if o_[:2] != a_[:2]:
+                perch_[i_] = o_[:3]
+        lout_, lm_, lst_ = flnavlink.perch([(x_, y_, z_, z_) for x_, y_, z_ in lnodes_], ps_, fl_)
+        lnodes_ = [o_[:3] for o_ in lout_]
+        stats["nav_perch_moved"], stats["nav_perch_stuck"] = pm_ + lm_, pst_ + lst_
+        print("nav perch: %d solid props, %d nodes moved off a prop / ledge top, %d left (no floor spot within 48u)"
+              % (ps_.props, pm_ + lm_, pst_ + lst_))
     if len(kept) + len(cnodes_) + len(lnodes_) > 4000:   # [anvil bug-11264] MAX_PATHNODES 4096 less headroom
         print("WARNING: %d path + %d cover nodes - over the engine limit, raise nav_spacing" % (len(kept), len(cnodes_)))
     print("pathnodes %d + cover %d" % (len(kept), len(cnodes_)))
@@ -2144,6 +2173,8 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
             if settled_[i_] is None:
                 continue
             p = settled_[i_]
+        if perch_ is not None and perch_[i_] is not None:
+            p = perch_[i_]
         B.entity([("classname", "info_pathnode"), ("origin", f"{p[0]:.0f} {p[1]:.0f} {p[2] + 16:.0f}")])
     for x_, y_, z_, c_ in cnodes_:
         B.entity([("classname", "info_pathnode"), ("origin", f"{x_} {y_} {z_ + 16:.0f}"),
