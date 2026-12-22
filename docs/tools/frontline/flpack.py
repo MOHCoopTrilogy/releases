@@ -2225,6 +2225,12 @@ if os.environ.get("FL_DISCHOLD", "1") != "0":
     # the origin on the record's point too (ai_msh_gun falls back to the stub's own frame if the record is missing)
     for _lv in ("1_1", "1_3"):
         AI_GUNS[_lv]["guns"]["mauser kar 98k"]["grip"] = 0x4c83c769
+    # [fl110 2026-12-22 bug-13692, coordinator ruling 1] 1_1's M1 Garand allies (11 records) play the same rifle clips, so
+    # their tag is on the left hand too; the byo stub (stock grip, stock frame) hung by its trigger from the fore hand.
+    # The copy is the level's own enemym1garand.msh on its record (flprops.ai_msh_gun turns it by its 4.0 deg to KAR98's);
+    # a dead man still drops the byo player M1. 1_3 / 3_1 carry no M1
+    AI_GUNS["1_1"]["guns"]["m1 garand"].pop("stub", None)
+    AI_GUNS["1_1"]["guns"]["m1 garand"].update({"msh": "enemym1garand.msh", "grip": 0x4c83c769, "pick": "m1_garand_fl"})
 AI_GUNS["3_1"]["guns"]["walther p38"]["body"] = [30]
 AI_GUNS["3_1"]["guns"]["mp40"].update({"body": [35], "tail": [49, 39, 39]})
 AI_GUNS["3_1"]["guns"]["m1 garand"].update({"body": [31], "tail": [46, 47, 48]})

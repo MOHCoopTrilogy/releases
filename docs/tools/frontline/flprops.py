@@ -842,6 +842,15 @@ def ai_msh_gun(L, level, mohaa_base, files, stock_text, g, log):
         import flanimconv
         rec = flanimconv.msh_record(L.files.get(msh), g["grip"])
         if rec:
+            # [fl110 bug-13692] a gun whose record turns differently from the one the level's rifle tag is built on
+            # (enemym1garand 4.0 deg off KAR98) is turned by R_ref^T R_own: tag-local = (v - p) R_own^T R_ref, so the drawn
+            # gun is hand x S x E_own^-1, the disc's. KAR98 / EnemyGewehr43 (0.0 deg) keep M as it was
+            ref = flanimconv.rifle_ref_rot(L.files)
+            if ref is not None:
+                Ro, Rr = np.array(rec[0]), np.array(ref)
+                if np.abs(Rr.T @ Ro - np.eye(3)).max() > 1e-4:
+                    M = Rr.T @ Ro
+                    info["grip_turn"] = round(float(np.degrees(np.arccos(np.clip((np.trace(M) - 1) / 2, -1, 1)))), 2)
             t = -(np.array(rec[1]) @ M.T) @ T
             info["grip"] = [round(v, 4) for v in rec[1]]
     surfs = flgunfit.build_surfaces(base, {"parts": parts}, T, t, M, None, "disc")

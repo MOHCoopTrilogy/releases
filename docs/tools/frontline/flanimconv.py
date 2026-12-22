@@ -855,6 +855,17 @@ def msh_record(b, h):
     return [list(m[0:3]), list(m[4:7]), list(m[8:11])], list(m[12:15])
 
 
+def rifle_ref_rot(files):
+    """[fl110 bug-13692] the rotation rows of the record the level's rifle tag is built on (set_level_guns: the first of
+    RIFLE_MSH carrying a hand record), None"""
+    for nm in RIFLE_MSH:
+        for h in REC_HAND:
+            r = msh_record(files.get(nm), h)
+            if r:
+                return r[0]
+    return None
+
+
 def set_level_guns(level, files):
     """the level's decoded rifle hold -> GUN_REC[level]["rifle"] = (hand, rotation rows)"""
     GUN_REC.pop(level, None)
