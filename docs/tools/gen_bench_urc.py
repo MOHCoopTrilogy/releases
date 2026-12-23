@@ -114,6 +114,13 @@ class Scr(gau.Out):
         self.t(x + 20, y + 66, w - 40, "Pick something you own, then press Done.", col=INK2, en=e, name="doneGateHint")
         self.btn(x + w - 100, y + 82, 80, 24, "OK", "set coop_loDnShow 0", en=e, sound=BACK, name="doneGateOk")
 
+    def fitpanel(self):
+        """the developer's model fit panel (uifit), hidden unless coop_loFitUI is on; it now moves the pictures of this screen's models"""
+        to = {"fitTgtWPN": "coop_bnPx", "fitTgtS1": "coop_bnKX1", "fitTgtS2": "coop_bnKX2", "fitTgtS3": "coop_bnKX3", "fitTgtS4": "coop_bnKX4"}
+        for nm in ["fitBg", "fitTitle", "fitTgtWPN", "fitTgtS1", "fitTgtS2", "fitTgtS3", "fitTgtS4", "fitTgtHELM", "fitTgtCHAR", "fitTgtHonC", "fitTgtWonH", "fitDump"] \
+                + ["fit%s%d" % (a, i) for a in ("Lbl", "Minus", "Plus") for i in range(7)]:
+            self.carry(nm, **({"stuffcommand": '"set coop_loFitCur %s"' % to[nm]} if nm in to else {}))
+
     def out(self):
         return self.head + "".join(p + "\n" for p in self.parts) + "end.\n"
 
@@ -150,6 +157,7 @@ def kit():
     s.btn(394, 443, 126, 28, "Use map default", "exec ui/bench/default.cfg", sound=None, name="resetBtn")
     s.btn(532, 440, 88, 33, "Done", "exec ui/loadout/done.cfg", "go", big=True, sound=BACK, name="closeBtn")
     s.gate()
+    s.fitpanel()
     return s.out()
 
 
@@ -264,10 +272,7 @@ def pick():
     s.t(X, 361, W, link="coop_loReqPg", col=INK2, en=lk)
     s.t(20, 450, 560, "Only guns you own, and only guns that fit this place.", col=SUB, en="coop_bnShow==0")
     s.t(20, 450, 560, "These are the guns you can still earn.", col=SUB, en="coop_bnShow==1")
-    # the developer fit panel (uifit), hidden unless coop_loFitUI is on
-    for nm in ("fitBg", "fitTitle", "fitTgtWPN", "fitTgtS1", "fitTgtS2", "fitTgtS3", "fitTgtS4", "fitTgtHELM", "fitTgtCHAR", "fitTgtHonC", "fitTgtWonH", "fitDump") \
-            + tuple("fit%s%d" % (a, i) for a in ("Lbl", "Minus", "Plus") for i in range(7)):
-        s.carry(nm)
+    s.fitpanel()
     return s.out()
 
 
@@ -276,9 +281,9 @@ def looks_tabs(s, y, en, on):
     for k, (lab, cmd) in enumerate((("Versions", "exec ui/bench/lk0.cfg"), ("Finish", "exec ui/bench/lk1.cfg"), ("Engraving", "exec ui/bench/engrave.cfg"))):
         x = 20 + k * 94
         g = (en + " " if en else "")
-        s.btn(x, y, 88, 27, lab, cmd, en=(g + on[k][0]).strip() or None, name="ltab%d" % k)
+        s.btn(x, y, 88, 27, lab, cmd, en=(g + on[k][0]).strip() or None, name="tab%d" % k)
         if on[k][1]:
-            s.btn(x, y, 88, 27, lab, cmd, "tabon", en=(g + on[k][1]).strip(), name="ltabon%d" % k)
+            s.btn(x, y, 88, 27, lab, cmd, "tabon", en=(g + on[k][1]).strip(), name="tabon%d" % k)
 
 
 def looks(counts, vpages):
@@ -366,8 +371,8 @@ def wear():
     s.art("paper", 356, 42, 268, 384)
     for t, lab in enumerate(("Uniform", "Helmet", "Gloves")):
         x = 372 + t * 80
-        s.btn(x, 54, 76, 27, lab, "exec ui/bench/wt%d.cfg" % t, en="coop_bnWt!=%d" % t, name="wtab%d" % t)
-        s.btn(x, 54, 76, 27, lab, "exec ui/bench/wt%d.cfg" % t, "tabon", en="coop_bnWt==%d" % t, name="wtabon%d" % t)
+        s.btn(x, 54, 76, 27, lab, "exec ui/bench/wt%d.cfg" % t, en="coop_bnWt!=%d" % t, name="tab%d" % t)
+        s.btn(x, 54, 76, 27, lab, "exec ui/bench/wt%d.cfg" % t, "tabon", en="coop_bnWt==%d" % t, name="tabon%d" % t)
     row = lambda k: CHANGE + "vstr coop_bnUg%d ; vstr coop_bnUgo ; exec ui/bench/umark.cfg" % k
     for k in range(gb.UROWS):
         y = 88 + k * 34
