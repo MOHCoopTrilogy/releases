@@ -6,6 +6,10 @@ Run with -I. Writes a list of touched paths so the tree can be put back with git
 import os, sys, shutil, zipfile, zlib, time
 sys.path.insert(0, r"C:\mohaa-coop-dev\docs\tools")
 import check_tex_pak_baseline as cb
+# [v1.10.113] files that ship in the small fix pak or the stress pak: taken out of the tree like the rest, never put into tey
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_smallfix_pak as smallfix
+ELSEWHERE = {n.lower() for n in smallfix.MODFILES + smallfix.STRESSFILES}
 
 SRC = r"C:\mohaa-coop-dev\hzm-mohaa-coop-mod"
 REL_PAK = r"G:\GOG\Medal of Honor - Allied Assault War Chest\maintt\zzzzzz_co-op_hzm_mod_assets_tex.pk3"
@@ -65,6 +69,8 @@ files = []
 for root, ds, fs in os.walk(STAGE):
     for fn in fs:
         p = os.path.join(root, fn)
+        if os.path.relpath(p, STAGE).replace("\\", "/").lower() in ELSEWHERE:
+            continue
         files.append((os.path.relpath(p, STAGE).replace("\\", "/"), p))
 files.sort()
 # [v1.10.44] REPEAT-SAFE: a second run (e.g. build.ps1's HZM_SPLIT_TEX after a manual pre-build split) sees a tree that the first

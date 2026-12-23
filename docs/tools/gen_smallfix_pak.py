@@ -11,6 +11,11 @@ WHAT IS IN IT
         it was never there: the engine refused the model and the shot vanished. Made here: one frame, bone `origin` at rest.
   textures/hud/loot/coop_act_mgpack.tga   the icon of Man / Dismantle on a left machine gun.
 
+  MODFILES: new and changed files under models/ and textures/ of the mod repo since v1.10.112. split_tex.py would move them into the
+        165 MB assets_tey pak and every player would download all of it again; it skips the names listed here. They are read
+        from the mod repo's HEAD, so a stripped tree does not matter. A file that a higher pak also carries does NOT belong
+        here (anims_shared.txt: coop_stress wins over this pak, see gen_stress_members.py).
+
 THE BUILD-MODE PROPS (switch PROPS below, off; HZM_SMALLFIX_PROPS=1 turns them on for a test pak). 64 props of the build-mode
 catalogue came out of the MOHAARU map packs without their clips, so none can be placed (bug-13925), and there is no clearance
 note for the packs. NOTHING of those packs is in this folder: with the switch on, 46 one-bone props of the 64 get a rest
@@ -21,9 +26,9 @@ NEVER, whatever the answer: cod_boxcar_c, cod_boxcar_o, cod_flatcar, waw_bed, wa
 names point to other commercial products (coordinator 2026-12-23); BARRED refuses them.
 
 docs/tools/tik_sweep.py checks that every tik in our paks finds its mesh and clips.
-Deterministic: members sorted, fixed timestamp, deflate 9 for the .tga only.
+Deterministic: members sorted, fixed timestamp, deflate 9 for .tga and .dds only.
 """
-import io, json, os, re, struct, sys, zipfile
+import io, json, os, re, struct, subprocess, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "docs", "tools", "assets", "smallfix")
@@ -35,6 +40,42 @@ MOD = os.path.join(ROOT, "hzm-mohaa-coop-mod")
 OPEN_SETUP = ("ammobox3", "ammobox4", "bookshelf_shortdoor", "bookshelf_wide", "common_table", "dining_table_sq", "w_barrel_5")
 BARRED = ("cod_", "waw_", "cubus_jurassic")
 NEEDED = ("models/projectiles/coop_panzerfaust/projectile_bazooka.skc", "textures/hud/loot/coop_act_mgpack.tga")
+
+MODFILES = (
+    "models/coop/sqbags_ghost.tik",
+    "models/coop/sqbags_ghost_atk.tik",
+    "models/coop_t1l1/legbag_ground.tik",
+    "models/human/animation/viewmodel/coop_reload/mg42_reload_ads.skc",
+    "models/weapons/byo/body/enfield.txt",
+    "models/weapons/byo/body/mauser_c96_r713_fl.txt",
+    "models/weapons/byo/body/mg42portable.txt",
+    "models/weapons/byo/body/sten.txt",
+    "models/weapons/byo/enfield_fl.tik",
+    "models/weapons/byo/mauser_c96_r713_fl.tik",
+    "models/weapons/byo/mg42portable_fl.tik",
+    "models/weapons/byo/setup/enfield_fl.txt",
+    "models/weapons/byo/setup/mauser_c96_r713_fl.txt",
+    "models/weapons/byo/setup/mg42portable_fl.txt",
+    "models/weapons/byo/setup/sten_fl.txt",
+    "models/weapons/byo/sten_fl.tik",
+    "textures/coop_fpv/fl/coop_fpv_fl_enfield.dds",
+    "textures/coop_fpv/fl/coop_fpv_fl_enfield.tga",
+    "textures/coop_fpv/fl/coop_fpv_fl_kar98.dds",
+    "textures/coop_fpv/fl/coop_fpv_fl_kar98.tga",
+    "textures/coop_fpv/fl/coop_fpv_fl_mg42.dds",
+    "textures/coop_fpv/fl/coop_fpv_fl_mg42.tga",
+    "textures/coop_fpv/fl/coop_fpv_fl_sten_smg.dds",
+    "textures/coop_fpv/fl/coop_fpv_fl_sten_smg.tga",
+)
+STRESSFILES = ("models/player/base/anims_shared.txt",)       # shipped by gen_stress_members.py; split_tex.py skips them too
+
+
+def modfile(rel):
+    """the committed bytes, text files with the line ends the tree has on Windows (what every other pak ships)"""
+    b = subprocess.run(["git", "-C", MOD, "show", "HEAD:" + rel], capture_output=True, check=True).stdout
+    if rel.endswith((".tik", ".txt")):
+        b = b.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return b
 
 
 def rest_clip(bone, bounds=(-1, -1, -1, 1, 1, 1), lift=0.0, radius=None):
@@ -69,6 +110,7 @@ def render():
     out, fails = [(NEEDED[0], rest_clip("origin", radius=1.75))], []
     if PROPS:
         out += props()
+    out += [(n, modfile(n)) for n in MODFILES]
     for dp, _dn, fn in os.walk(SRC):
         for f in fn:
             p = os.path.join(dp, f)
@@ -86,7 +128,7 @@ def render():
         for n, b in out:
             i = zipfile.ZipInfo(n, STAMP)
             i.external_attr = 0
-            i.compress_type = zipfile.ZIP_DEFLATED if n.endswith(".tga") else zipfile.ZIP_STORED
+            i.compress_type = zipfile.ZIP_DEFLATED if n.endswith((".tga", ".dds")) else zipfile.ZIP_STORED
             z.writestr(i, b, compresslevel=9)
     return bio.getvalue(), fails, len(out)
 
