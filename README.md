@@ -64,7 +64,7 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 Also in this update:
 
-- Wounds are painted onto skin and uniform at the size of real bullet holes, instead of a patch that floats over the body.
+- Wounds are painted onto skin and uniform at the size of real bullet holes, instead of a patch that floats over the body. Known issue: on faces from your own European Assault disc, two or three hits still turn the face too dark.
 - Dropped magazines come to rest on what is under them, and ride along on a moving truck or lift.
 - The convoy halftrack's gunner can now be hit in the chest from road level too. The windscreen and the armour plates still stop bullets.
 - The "New Objective" heading no longer goes missing when a kill popup is on the screen.
