@@ -50,6 +50,16 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.111 - Hotfix
+
+A small, quick update from player reports. The host needs it too: the first fix runs on the machine that hosts the game.
+
+- **Omaha Beach: you can no longer get stuck in the dead radioman.** The spot where you use his radio was an invisible block that closed around anyone standing there. The same change applies to the matching use spots for objectives and pickups on other missions.
+- **Omaha Beach: smoke behind barbed wire stays behind it**, instead of being drawn over the wire.
+- Reworked, not yet confirmed: when you join another player's game, your own machine no longer treats bodies on the ground as solid, which could make your movement stutter.
+
+<img src="docs/screenshots/v10111-wire.jpg" width="70%" alt="Barbed wire on Omaha Beach with smoke behind it: before, the smoke wipes out the strands; now they stay in front">
+
 ### v1.10.110 - Orders Received
 
 - **The loading screen stays on your mission.** Starting a campaign mission from the lobby keeps that mission's own loading screen and film all the way in, instead of switching back to the lobby's.
