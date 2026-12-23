@@ -1,0 +1,566 @@
+{
+ "models/custom/bench/bench.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -44.5,
+   -20.1,
+   -0.0,
+   45.2,
+   7.3,
+   54.5
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/crypt010.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -35.6,
+   -65.8,
+   0.2,
+   35.7,
+   67.8,
+   56.7
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/crypt020.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -35.7,
+   -64.5,
+   0.3,
+   35.8,
+   69.1,
+   61.7
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/tombstone10.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -2.0,
+   -12.6,
+   0.1,
+   2.2,
+   11.4,
+   47.9
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/tombstone20.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -5.1,
+   -12.5,
+   -0.1,
+   4.6,
+   12.3,
+   44.6
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/tombstone30.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -5.5,
+   -14.6,
+   -0.3,
+   5.5,
+   14.5,
+   75.1
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/tombstone40.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -1.6,
+   -15.4,
+   0.1,
+   2.2,
+   14.8,
+   51.3
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/tombstone50.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -2.6,
+   -15.2,
+   -0.4,
+   2.1,
+   17.2,
+   47.7
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/tombstone60.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -2.4,
+   -11.8,
+   -0.1,
+   1.9,
+   13.5,
+   48.2
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/tombstone70.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -2.0,
+   -11.9,
+   -0.2,
+   1.6,
+   11.9,
+   48.2
+  ],
+  "lift": 0.0
+ },
+ "models/custom/cementery/tombstone80.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -2.0,
+   -11.9,
+   -0.2,
+   1.6,
+   11.9,
+   48.2
+  ],
+  "lift": 0.0
+ },
+ "models/custom/crates/crate010.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -13.0,
+   -25.0,
+   0.0,
+   13.0,
+   25.2,
+   25.8
+  ],
+  "lift": 0.0
+ },
+ "models/custom/crates/crate020.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -13.0,
+   -25.2,
+   0.0,
+   13.0,
+   25.4,
+   26.0
+  ],
+  "lift": 0.0
+ },
+ "models/custom/stone_bench/stone_bench.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -93.7,
+   -29.8,
+   0.0,
+   92.5,
+   30.1,
+   48.9
+  ],
+  "lift": 0.0
+ },
+ "models/custom/streetlamp/street_lamp.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -9.6,
+   -6.9,
+   0.6,
+   8.5,
+   8.8,
+   159.4
+  ],
+  "lift": 0.0
+ },
+ "models/custom/wood_champagne_crate/wood_champagne_crate.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -17.4,
+   -32.9,
+   -0.1,
+   18.0,
+   32.6,
+   38.8
+  ],
+  "lift": 0.0
+ },
+ "models/custom/wood_champagne_crate/wood_champagne_crate_2.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -17.5,
+   -32.7,
+   0.0,
+   17.9,
+   32.7,
+   38.2
+  ],
+  "lift": 0.0
+ },
+ "models/custom/wood_crate/wood_crate.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -17.4,
+   -32.9,
+   -0.1,
+   18.0,
+   32.6,
+   38.8
+  ],
+  "lift": 0.0
+ },
+ "models/custom/wood_crate/wood_crate_e.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -17.5,
+   -32.6,
+   0.0,
+   17.9,
+   32.9,
+   38.2
+  ],
+  "lift": 0.0
+ },
+ "models/custom/wooden_barrel/wooden_barrel.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -35.2,
+   -35.7,
+   0.5,
+   35.9,
+   35.7,
+   102.6
+  ],
+  "lift": 0.0
+ },
+ "models/custom/wooden_barrel/wooden_barrel_2.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -16.3,
+   -15.5,
+   0.0,
+   16.2,
+   17.0,
+   48.0
+  ],
+  "lift": 0.0
+ },
+ "models/custom/woodstack/woodstack.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -59.0,
+   -14.6,
+   -1.1,
+   59.0,
+   14.6,
+   46.5
+  ],
+  "lift": 0.0
+ },
+ "models/milkshape/cubus_ford_truck/cubus_ford_truck.skc": {
+  "bone": "Bone1",
+  "bounds": [
+   -259.4,
+   -98.7,
+   -0.1,
+   255.1,
+   96.6,
+   178.3
+  ],
+  "lift": 0.0
+ },
+ "models/milkshape/cubus_pkmchevy/cubus_pkmchevy.skc": {
+  "bone": "origin",
+  "bounds": [
+   -276.7,
+   -102.6,
+   -0.0,
+   269.4,
+   102.5,
+   145.0
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/ammobox3.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -23.1,
+   -18.8,
+   -0.0,
+   23.3,
+   18.8,
+   23.1
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/ammobox4.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -64.4,
+   -21.6,
+   -0.0,
+   64.4,
+   21.6,
+   26.5
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/bathtub5.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -116.1,
+   -52.8,
+   -15.4,
+   115.5,
+   55.0,
+   82.9
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/bookshelf_shortdoor.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -28.5,
+   -60.3,
+   -0.1,
+   31.6,
+   63.5,
+   213.4
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/bookshelf_wide.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -28.5,
+   -129.8,
+   -0.1,
+   31.6,
+   135.0,
+   269.0
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/cod_boxcar_c.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -53.9,
+   -201.3,
+   0.1,
+   53.1,
+   202.2,
+   161.4
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/cod_boxcar_o.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -201.3,
+   -53.7,
+   0.2,
+   202.2,
+   53.4,
+   161.5
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/cod_flatcar.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -47.8,
+   -231.6,
+   0.1,
+   48.4,
+   231.8,
+   67.8
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/common_table.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -91.9,
+   -43.3,
+   0.0,
+   91.9,
+   43.3,
+   92.7
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/dining_table_sq.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -132.1,
+   -58.5,
+   0.0,
+   138.3,
+   55.0,
+   80.6
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/flowerplants.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -104.3,
+   -106.5,
+   -0.5,
+   108.7,
+   106.5,
+   106.1
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/flowerplants2.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -487.0,
+   -394.4,
+   -0.0,
+   490.7,
+   385.1,
+   152.1
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/hedgerow.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -673.6,
+   -399.7,
+   -185.6,
+   707.4,
+   389.0,
+   604.4
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/refrigerator.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -35.6,
+   -31.4,
+   -0.5,
+   35.7,
+   33.1,
+   171.9
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/sink_bathroom.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -32.0,
+   -25.3,
+   0.2,
+   32.0,
+   32.7,
+   104.5
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/sink_kitchen.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -38.9,
+   -122.6,
+   0.0,
+   41.7,
+   115.5,
+   126.5
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/street_lamp5.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -19.1,
+   -18.8,
+   0.0,
+   18.8,
+   18.8,
+   373.3
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/w_barrel.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -16.3,
+   -15.5,
+   0.0,
+   16.2,
+   17.0,
+   48.0
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/w_barrel_5.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -91.0,
+   -45.1,
+   0.3,
+   91.0,
+   45.4,
+   126.7
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/waw_bed.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -82.5,
+   -106.9,
+   0.0,
+   82.5,
+   107.2,
+   128.4
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/waw_bush.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -138.3,
+   -138.0,
+   -10.6,
+   120.3,
+   107.3,
+   191.6
+  ],
+  "lift": 0.0
+ },
+ "models/renan_models/waw_stove.skc": {
+  "bone": "ORIGIN",
+  "bounds": [
+   -63.7,
+   -54.6,
+   0.4,
+   110.0,
+   52.0,
+   265.9
+  ],
+  "lift": 0.0
+ },
+ "models/static/hitpmodels/natural/hitpgrass_bush2_regular.skc": {
+  "bone": "grass01",
+  "bounds": [
+   -36.5,
+   -36.1,
+   -36.0,
+   37.0,
+   36.1,
+   36.0
+  ],
+  "lift": 36.0
+ }
+}

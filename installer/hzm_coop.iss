@@ -100,6 +100,8 @@ Source: "{#Mod}\zzzzzz_co-op_hzm_mod_code.pk3"; DestDir: "{app}\home\maintt"; Fl
 ; MUST stay in lockstep with $stage in package_installer.ps1 - that list seeds
 ; installed_manifest.json, so shipping a file the seed does not name makes the seed lie.
 Source: "{#Mod}\zzzzzzzzz_coop_terrain.pk3"; DestDir: "{app}\home\maintt"; Flags: ignoreversion
+; [v1.10.113] the small assets older paks left out (gen_smallfix_pak.py): no Panzerfaust projectile without it
+Source: "{#Mod}\zzzzzzzzzz_coop_smallfix.pk3"; DestDir: "{app}\home\maintt"; Flags: ignoreversion
 Source: "{#Gog}\maintt\zzzzzz_hd_charskins.pk3"; DestDir: "{app}\home\maintt"; Flags: ignoreversion
 Source: "{#Gog}\maintt\zzzzzz_hd_fx.pk3"; DestDir: "{app}\home\maintt"; Flags: ignoreversion
 Source: "{#Gog}\maintt\zzzzzz_hd_skybox.pk3"; DestDir: "{app}\home\maintt"; Flags: ignoreversion

@@ -27,6 +27,7 @@ $must = @(
     "$mod\zzzzzz_co-op_hzm_mod_code.pk3",
     "$mod\zzzzzz_co-op_hzm_mod_assets_snd.pk3",
     "$mod\zzzzzz_co-op_hzm_mod_assets_tex.pk3",
+    "$mod\zzzzzzzzzz_coop_smallfix.pk3",
     "$dev\updater\updater.ps1",
     "$dev\updater\launch_coop.vbs"
 )
@@ -62,7 +63,7 @@ $stage["hzm_server_settings.json"] = "$dev\docs\generated\server_settings.json"
 # in hzm_coop.iss. The two lists must agree: this one seeds installed_manifest.json, which is
 # the updater's idea of what is on disk, so a file shipped but not seeded is re-downloaded on
 # first launch, and a file seeded but not shipped makes the first diff fail.
-foreach ($p in @("zzzzzz_co-op_hzm_mod_assets_snd.pk3","zzzzzz_co-op_hzm_mod_assets_tex.pk3","zzzzzz_co-op_hzm_mod_code.pk3","zzzzzzzzz_coop_terrain.pk3")) {
+foreach ($p in @("zzzzzz_co-op_hzm_mod_assets_snd.pk3","zzzzzz_co-op_hzm_mod_assets_tex.pk3","zzzzzz_co-op_hzm_mod_code.pk3","zzzzzzzzz_coop_terrain.pk3","zzzzzzzzzz_coop_smallfix.pk3")) {
     $stage["home/maintt/$p"] = "$mod\$p"
 }
 $stage["home/maintt/autoexec.cfg"] = "$mod\autoexec.cfg"

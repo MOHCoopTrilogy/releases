@@ -171,6 +171,14 @@ python "C:\mohaa-coop-dev\docs\tools\gen_burn_screams.py" check
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_burn_screams check - run: python docs/tools/gen_burn_screams.py" -ForegroundColor Red; exit 1 }
 python "C:\mohaa-coop-dev\docs\tools\gen_burn_pak.py" build
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_burn_pak build - see its message" -ForegroundColor Red; exit 1 }
+# [v1.10.113] zzzzzzzzzz_coop_smallfix.pk3 (docs/tools/gen_smallfix_pak.py): small assets the released paks left out (the
+# Panzerfaust warhead's clip, build-mode prop clips, one action icon). Rebuilt from its sources on every build.
+python "C:\mohaa-coop-dev\docs\tools\gen_smallfix_pak.py" build
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_smallfix_pak - see its message" -ForegroundColor Red; exit 1 }
+# [v1.10.113, bug-13924] every .tik of ours must find its mesh and clips: a model the engine refuses is silent in play (the
+# Panzerfaust fired nothing for six weeks). About 30 s. Known gaps: docs/tools/tik_sweep_baseline.json.
+python "C:\mohaa-coop-dev\docs\tools\tik_sweep.py" check
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by tik_sweep - a model file is missing (see its lines); fix the path or ship the file" -ForegroundColor Red; exit 1 }
 # [user 2026-08-18] WIRING GATE: every exec resolves to a real file (exact case), every vstr
 # in our namespaces is assigned somewhere, every bus token is registered AND dispatched.
 python "C:\mohaa-coop-dev\docs\tools\ui_wiring_audit.py"
@@ -619,7 +627,7 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
     #    out of models/ and sound/ so the tex / snd paks keep their sha256. The code pak's drop scripts NEED it: ship together.
     #  - [v1.10.112] zzzzzzzzzz_coop_t1l2edge.pk3 (mod _research/t1l2edge/gen_t1l2_edge.py): t1l2's road edge and solid convoy vehicles.
     #    The code pak's t1l2 scripts NEED it (the convoy cannot pass the south wire without it): ship together.
-    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3')) {
+    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3')) {
         $t1Path = Join-Path $srcDir $t1Pak
         if (Test-Path $t1Path) {
             Copy-Item -Path $t1Path -Destination (Join-Path $destDir $t1Pak) -Force
