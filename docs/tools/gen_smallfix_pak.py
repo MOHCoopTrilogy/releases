@@ -46,7 +46,6 @@ MODFILES = (
     "models/coop/sqbags_ghost_atk.tik",
     "models/coop_t1l1/legbag_ground.tik",
     "models/fx/coop_t1l1_drip.tik",
-    "models/fx/coop_t1l1_wm_long.tik",
     "models/human/animation/scripted/level_t1l1.tik",
     "models/human/animation/viewmodel/coop_reload/mg42_reload_ads.skc",
     "models/human/coop_t1l1_wmpara.tik",
@@ -86,15 +85,12 @@ MODFILES = (
     "textures/coop_fpv/fl/coop_fpv_fl_sten_smg.tga",
     "textures/coop_t1l1_wm/coat_a.jpg",
     "textures/coop_t1l1_wm/coat_b.jpg",
-    "textures/coop_t1l1_wm/drop.tga",
     "textures/coop_t1l1_wm/face_a.jpg",
     "textures/coop_t1l1_wm/face_b.jpg",
     "textures/coop_t1l1_wm/hand_a.jpg",
     "textures/coop_t1l1_wm/hand_b.jpg",
-    "textures/coop_t1l1_wm/long.tga",
     "textures/coop_t1l1_wm/pants_a.jpg",
     "textures/coop_t1l1_wm/pants_b.jpg",
-    "textures/coop_t1l1_wm/splat.tga",
 )
 STRESSFILES = ("models/player/base/anims_shared.txt",)       # shipped by gen_stress_members.py; split_tex.py skips them too
 
