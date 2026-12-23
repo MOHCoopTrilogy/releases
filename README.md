@@ -53,10 +53,11 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 ### v1.10.112 - Road to Foxhound
 
 - **Foxhound can always be finished.** The gates, the upstairs door, the 88 crew and the way out no longer wait for something that cannot happen any more. Gate and doors open by themselves or when you press Use, and the way out tells you what is still open.
-- **Foxhound: a real convoy to destroy.** The vehicles are solid, the cargo sits on the truck beds, and any explosive destroys them. Placed charges show red marks, and there are PIATs along the way. The squad holds at the first 88 until the convoy is gone.
+- **Foxhound: a real convoy to destroy.** The vehicles are solid, the cargo sits on the truck beds, and any explosive destroys them. While it is there, everyone starts with a PIAT and four rockets, more PIATs lie ready under a light, and red marks on every vehicle show where you can plant a charge. The squad holds at the first 88 until the convoy is gone.
+- **Foxhound: the objectives are listed in the order you play them.**
 - **Your squad's .30 cal man obeys every order**, also while he is setting up or firing. He packs up the gun, carries it on his back and sets off at once.
 - **Squad men walk round you** when you stand in their way.
-- **New music when you complete an objective.** 38 full endings from the game's own scores, picked at random. The mission's own music steps back while one plays.
+- **New music when you complete an objective.** 38 full endings from the Medal of Honor scores, picked at random. The mission's own music steps back while one plays.
 - **A different piece of music on every mission load.**
 - **Automatic Updates can be switched off** in Coop Options > Field Settings. The main menu still tells you when an update is out.
 - **Gore Off keeps heads and limbs on.** The server app has a Gore choice too: Off, Low or Full.
