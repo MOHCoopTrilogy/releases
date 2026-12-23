@@ -27,7 +27,10 @@ ROAD = [(-7250, -4000), (-6900, -4000), (-6600, -4000), (-6300, -3980), (-6020, 
 YARD = [(-6940, -2720), (-6820, -3020), (-6500, -3080), (-6180, -3020), (-5880, -2900), (-7150, -2600), (-7180, -2800)]
 WOODN = [(-5560, -800), (-5300, -900), (-5000, -1000), (-4700, -1050), (-4430, -1040), (-5450, -1050), (-5000, -760), (-4700, -780), (-4430, -800)]
 FIELD = [(x, y) for x in (-5250, -4950, -4650, -4350, -4004) for y in range(-4450, -1850, 290)]
-WOODS = [(x, y) for x in range(-6730, -4300, 270) for y in (-4720, -4930)] + [(-4300, -4700), (-4300, -4930), (-4004, -4690), (-4004, -4960)]
+# the rail fences along y -4700..-4900 and x -4440 / -4250 (CONTENTS_FENCE) shut the deep wood off from here to the end of the map, so the
+# men of the wood start at its edge, in the strip between the field's clip (y -4575) and the first fence
+WOODS = [(x, y) for x in range(-5230, -4150, 150) for y in (-4640,)] + [(-5060, -4600), (-4640, -4600),
+         (-4640, -4690), (-4110, -4800), (-4110, -4930), (-4004, -4690)]
 MAXLINK = 440.0
 
 
@@ -76,7 +79,7 @@ def split(d):
 def main(a):
     src, dst = a[0], a[1]
     import bsptrace
-    bsptrace.CONTENTS_SOLID = 0x1 | 0x20000 | 0x10000
+    bsptrace.CONTENTS_SOLID = 0x1 | 0x20000 | 0x10000 | 0x2000    # 0x2000 = rail fences, which stop a man too
     import gen_t1l1_trees as GT
     import re
     b = GT.pak_read("maps/%s.bsp" % GT.MAP)
