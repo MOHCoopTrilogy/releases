@@ -172,7 +172,7 @@ if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_burn_screams check -
 python "C:\mohaa-coop-dev\docs\tools\gen_burn_pak.py" build
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_burn_pak build - see its message" -ForegroundColor Red; exit 1 }
 # [v1.10.113] zzzzzzzzzz_coop_smallfix.pk3 (docs/tools/gen_smallfix_pak.py): small assets the released paks left out (the
-# Panzerfaust warhead's clip, build-mode prop clips, one action icon). Rebuilt from its sources on every build.
+# Panzerfaust warhead's clip, one action icon). Rebuilt from its sources on every build.
 python "C:\mohaa-coop-dev\docs\tools\gen_smallfix_pak.py" build
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_smallfix_pak - see its message" -ForegroundColor Red; exit 1 }
 # [v1.10.113, bug-13924] every .tik of ours must find its mesh and clips: a model the engine refuses is silent in play (the
