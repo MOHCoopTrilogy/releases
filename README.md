@@ -50,6 +50,29 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.112 - Road to Foxhound
+
+- **Foxhound can always be finished.** The gates, the upstairs door, the 88 crew and the way out no longer wait for something that cannot happen any more. Gate and doors open by themselves or when you press Use, and the way out tells you what is still open.
+- **Foxhound: a real convoy to destroy.** The vehicles are solid, the cargo sits on the truck beds, and any explosive destroys them. Placed charges show red marks, and there are PIATs along the way. The squad holds at the first 88 until the convoy is gone.
+- **Your squad's .30 cal man obeys every order**, also while he is setting up or firing. He packs up the gun, carries it on his back and sets off at once.
+- **Squad men walk round you** when you stand in their way.
+- **New music when you complete an objective.** 38 full endings from the game's own scores, picked at random. The mission's own music steps back while one plays.
+- **A different piece of music on every mission load.**
+- **Automatic Updates can be switched off** in Coop Options > Field Settings. The main menu still tells you when an update is out.
+- **Gore Off keeps heads and limbs on.** The server app has a Gore choice too: Off, Low or Full.
+
+Also in this update:
+
+- Wounds are painted onto skin and uniform at the size of real bullet holes, instead of a patch that floats over the body.
+- Dropped magazines come to rest on what is under them, and ride along on a moving truck or lift.
+- The convoy halftrack's gunner can now be hit in the chest from road level too. The windscreen and the armour plates still stop bullets.
+- The "New Objective" heading no longer goes missing when a kill popup is on the screen.
+- When the alarm goes off after the first player has left the game, the men it sends now attack the players who are still there.
+- Fewer script errors when a player leaves the game while downed.
+- Foxhound: the reflections include all the trees and lamps.
+
+<img src="docs/screenshots/v10112-convoy.jpg" width="49%" alt="Foxhound at night: the convoy halftrack burns on the road after two PIAT shots"> <img src="docs/screenshots/v10112-wounds.jpg" width="49%" alt="A wound on a soldier's face: before, a dark patch floats beside his cheek; now it is painted on the skin">
+
 ### v1.10.111 - Hotfix
 
 A small, quick update from player reports. The host needs it too: the first fix runs on the machine that hosts the game.
