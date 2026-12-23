@@ -279,7 +279,7 @@ def build(rows, files, mod):
             put("wbs%d_%d.cfg" % (j, lv), ["// GENERATED - ledger row %d progress level %d" % (j, lv)]
                 + ["set coop_loWb%d_%d %d" % (j, i, 1 if i == lv else 0) for i in range(1, 11)] + ['set coop_loWp%d "%d%%"' % (j, lv * 10)])
 
-    # [bug-13948] the page has NC card positions: gun 19 of a tab would have no card and write over the progress bar of the last one
+    # [bug-13949] the page has NC card positions: gun 19 of a tab would have no card and write over the progress bar of the last one
     for t in range(6):
         if len(tabs[t]) > NC:
             raise SystemExit("gen_armory: tab %s has %d guns, the page has %d card positions - move a gun to another tab" % (TABNAMES[t], len(tabs[t]), NC))
