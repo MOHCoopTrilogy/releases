@@ -1426,7 +1426,7 @@ def patch_bsp(b, for_ring=False):
 # H:/hzm_work/t1l1seams/tools/contact.py) become such entities too, named for gags/coop_t1l1_treefall.scr, facing the way
 # they fall, spawnflags 1 (FALLEN_NOT_SOLID: kills nobody, blocks nobody).
 FALLTREES = os.environ.get("TREES_FALL", "1") == "1"
-FALL_H = 280.0      # drawn height of 1_1_omniTree1 at scale 1
+FALL_H = {1: 357.0, 2: 364.0}      # drawn height of 1_1_omniTree1 / 2 at scale 1, idle pose (280 drew them 1.28 x too tall, bug-13913)
 FALL_TIK = "coop_t1l1/falltree%d.tik"
 # the ones a set piece fells are the SECOND pine: it snaps 45 u up and its trunk ends flat on the ground, toward its own LEFT
 # (+y). The first one snaps 111 u up and its crown stays hanging on the stump: seen from behind that read as a crown sliding
@@ -1482,12 +1482,12 @@ def fall_trees(b, defs, n_ap0):
         x, y, z = map(float, re.search(r'"origin"\s+"([^"]+)"', t).group(1).split())
         h = take(x, y, 25.0)
         n_om += 1
-        t = t.replace(q.group(0), '"model" "%s"' % (FALL_TIK % int(q.group(1))))
-        if h:
-            t = re.sub(r'"scale"\s+"[^"]*"', '"scale" "%.3f"' % (h / FALL_H), t)
         sp = [f for f in FALL_OMNI if math.hypot(f[0] - x, f[1] - y) < 3.0]
+        k = FALL_K if sp else int(q.group(1))
+        t = t.replace(q.group(0), '"model" "%s"' % (FALL_TIK % k))
+        if h:
+            t = re.sub(r'"scale"\s+"[^"]*"', '"scale" "%.3f"' % (h / FALL_H[k]), t)
         if sp:
-            t = t.replace(FALL_TIK % (3 - FALL_K), FALL_TIK % FALL_K)
             t = re.sub(r'"angles?"\s+"[^"]*"\s*', "", t)
             t = t[:t.rindex("}")] + '"angle" "%d"\n"spawnflags" "1"\n"$targetname" "%s"\n}' % ((sp[0][3] + FALL_YAW) % 360, sp[0][2])
         return t
@@ -1500,7 +1500,7 @@ def fall_trees(b, defs, n_ap0):
         g = _heights()[0](x, y)
         z = g if g is not None else gzs
         new.append('{\n"classname" "addon_animate_natural_fallingtrees_tree07_orientedfalling"\n"model" "%s"\n"origin" "%.0f %.0f %.0f"\n'
-                   '"scale" "%.3f"\n"angle" "%d"\n"spawnflags" "1"\n"$targetname" "%s"\n}\n' % (FALL_TIK % FALL_K, x, y, z, h / FALL_H, (yaw + FALL_YAW) % 360, name))
+                   '"scale" "%.3f"\n"angle" "%d"\n"spawnflags" "1"\n"$targetname" "%s"\n}\n' % (FALL_TIK % FALL_K, x, y, z, h / FALL_H[FALL_K], (yaw + FALL_YAW) % 360, name))
     n_clip = n_view = 0
     for i, e in enumerate(D):
         if not kind[i] or i in gone:
