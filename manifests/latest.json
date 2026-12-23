@@ -1,7 +1,7 @@
 ﻿{
     "manifestVersion":  1,
-    "version":  "1.10.110",
-    "created":  "2026-12-22T04:41:11Z",
+    "version":  "1.10.111",
+    "created":  "2026-12-23T00:28:39Z",
     "files":  [
                   {
                       "path":  "openmohaa.exe",
@@ -11,15 +11,15 @@
                   },
                   {
                       "path":  "cgame.dll",
-                      "size":  1596928,
-                      "sha256":  "e953aa159146aebca8e1fc9356db81dddf64349ad4a05c1ef522f866dc5fd578",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.110/cgame.dll"
+                      "size":  1597440,
+                      "sha256":  "50a713bb104761769cf7c60cd69e54481173accf6579f7a34df113e79746ee78",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.111/cgame.dll"
                   },
                   {
                       "path":  "game.dll",
                       "size":  3849728,
-                      "sha256":  "cead22bd7e5d056dbc98b72344b5dda58005d4377abf4421aab78abff6f7c6ea",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.110/game.dll"
+                      "sha256":  "e648d963dd55f6b75154ef6568513f2896cc36bb2b34903cc16b81d7ec201ca2",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.111/game.dll"
                   },
                   {
                       "path":  "renderer_opengl1.dll",
@@ -95,9 +95,9 @@
                   },
                   {
                       "path":  "home/maintt/zzzzzz_co-op_hzm_mod_code.pk3",
-                      "size":  34101405,
-                      "sha256":  "8a468e3d95996cfdaebc1fda8c7665df502221722da4b6964052e7130f0466ab",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.110/zzzzzz_co-op_hzm_mod_code.pk3"
+                      "size":  34653152,
+                      "sha256":  "d479daf7970d0f94b37d08ea17d42c9f1f483e78ba129a76d37e5ce77700d66e",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.111/zzzzzz_co-op_hzm_mod_code.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzz_coop_terrain.pk3",
