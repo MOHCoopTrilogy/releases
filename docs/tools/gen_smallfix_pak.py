@@ -13,10 +13,12 @@ WHAT IS IN IT
 
 THE BUILD-MODE PROPS (switch PROPS below, off; HZM_SMALLFIX_PROPS=1 turns them on for a test pak). 64 props of the build-mode
 catalogue came out of the MOHAARU map packs without their clips, so none can be placed (bug-13925), and there is no clearance
-note for the packs. NOTHING of those packs is in this folder: with the switch on, the one-bone props (52 of the 64) get a rest
+note for the packs. NOTHING of those packs is in this folder: with the switch on, 46 one-bone props of the 64 get a rest
 pose written here (one frame, the bone at the origin, assets/smallfix_props/props.json = bone name and bounds read from the
 meshes the paks already ship) and the seven tiks whose `setup` block never closes are closed. The other 12 (palms, the jeep, the C-47) have
 several bones whose places are known only from the original clips; they stay out. Do not turn it on without the user's word.
+NEVER, whatever the answer: cod_boxcar_c, cod_boxcar_o, cod_flatcar, waw_bed, waw_bush, waw_stove, cubus_jurassic_jeep_top. Their
+names point to other commercial products (coordinator 2026-12-23); BARRED refuses them.
 
 docs/tools/tik_sweep.py checks that every tik in our paks finds its mesh and clips.
 Deterministic: members sorted, fixed timestamp, deflate 9 for the .tga only.
@@ -31,6 +33,7 @@ PROPS = os.environ.get("HZM_SMALLFIX_PROPS", "0") == "1"      # shipped builds: 
 PROPSRC = os.path.join(ROOT, "docs", "tools", "assets", "smallfix_props", "props.json")
 MOD = os.path.join(ROOT, "hzm-mohaa-coop-mod")
 OPEN_SETUP = ("ammobox3", "ammobox4", "bookshelf_shortdoor", "bookshelf_wide", "common_table", "dining_table_sq", "w_barrel_5")
+BARRED = ("cod_", "waw_", "cubus_jurassic")
 NEEDED = ("models/projectiles/coop_panzerfaust/projectile_bazooka.skc", "textures/hud/loot/coop_act_mgpack.tga")
 
 
@@ -49,6 +52,9 @@ def rest_clip(bone, bounds=(-1, -1, -1, 1, 1, 1), lift=0.0, radius=None):
 
 def props():
     out = [(k, rest_clip(v["bone"], v["bounds"], v["lift"])) for k, v in json.load(open(PROPSRC, encoding="utf-8")).items()]
+    bad = [k for k, _b in out if k.split("/")[-1].startswith(BARRED)]
+    if bad:
+        raise SystemExit("gen_smallfix_pak FAIL: never to be switched on: " + ", ".join(bad))
     for n in OPEN_SETUP:
         t = open(os.path.join(MOD, "models", n + ".tik"), "rb").read().decode("latin1")
         i = re.search(r"^init", t, re.M).start()

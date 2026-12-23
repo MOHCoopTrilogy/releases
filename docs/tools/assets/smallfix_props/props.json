@@ -347,42 +347,6 @@
   ],
   "lift": 0.0
  },
- "models/renan_models/cod_boxcar_c.skc": {
-  "bone": "ORIGIN",
-  "bounds": [
-   -53.9,
-   -201.3,
-   0.1,
-   53.1,
-   202.2,
-   161.4
-  ],
-  "lift": 0.0
- },
- "models/renan_models/cod_boxcar_o.skc": {
-  "bone": "ORIGIN",
-  "bounds": [
-   -201.3,
-   -53.7,
-   0.2,
-   202.2,
-   53.4,
-   161.5
-  ],
-  "lift": 0.0
- },
- "models/renan_models/cod_flatcar.skc": {
-  "bone": "ORIGIN",
-  "bounds": [
-   -47.8,
-   -231.6,
-   0.1,
-   48.4,
-   231.8,
-   67.8
-  ],
-  "lift": 0.0
- },
  "models/renan_models/common_table.skc": {
   "bone": "ORIGIN",
   "bounds": [
@@ -512,42 +476,6 @@
    91.0,
    45.4,
    126.7
-  ],
-  "lift": 0.0
- },
- "models/renan_models/waw_bed.skc": {
-  "bone": "ORIGIN",
-  "bounds": [
-   -82.5,
-   -106.9,
-   0.0,
-   82.5,
-   107.2,
-   128.4
-  ],
-  "lift": 0.0
- },
- "models/renan_models/waw_bush.skc": {
-  "bone": "ORIGIN",
-  "bounds": [
-   -138.3,
-   -138.0,
-   -10.6,
-   120.3,
-   107.3,
-   191.6
-  ],
-  "lift": 0.0
- },
- "models/renan_models/waw_stove.skc": {
-  "bone": "ORIGIN",
-  "bounds": [
-   -63.7,
-   -54.6,
-   0.4,
-   110.0,
-   52.0,
-   265.9
   ],
   "lift": 0.0
  },
