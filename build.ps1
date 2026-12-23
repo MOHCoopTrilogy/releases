@@ -617,7 +617,9 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
     #  - [sh_drop r24] zzzzzzzzzz_coop_t1l1sky2.pk3 (docs/tools/build_t1l1_sky2.py): the air war seen from the ground (sky room 2).
     #  - [sh_drop r24] zzzzzzzzzz_coop_t1l1drop.pk3 (docs/tools/build_t1l1_drop.py): the drop's fx tikis + coop_c47_dive.wav,
     #    out of models/ and sound/ so the tex / snd paks keep their sha256. The code pak's drop scripts NEED it: ship together.
-    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3')) {
+    #  - [v1.10.112] zzzzzzzzzz_coop_t1l2edge.pk3 (mod _research/t1l2edge/gen_t1l2_edge.py): t1l2's road edge and solid convoy vehicles.
+    #    The code pak's t1l2 scripts NEED it (the convoy cannot pass the south wire without it): ship together.
+    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3')) {
         $t1Path = Join-Path $srcDir $t1Pak
         if (Test-Path $t1Path) {
             Copy-Item -Path $t1Path -Destination (Join-Path $destDir $t1Pak) -Force
