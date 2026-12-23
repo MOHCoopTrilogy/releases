@@ -5598,10 +5598,10 @@
   "excluded_hidden": 472,
   "excluded_name": 318,
   "excluded_test_only": 41,
-  "page_gameplay": 1305,
+  "page_gameplay": 1306,
   "page_server": 18,
   "page_tuning": 16,
-  "server": 1339
+  "server": 1340
  },
  "missions": [
   {
@@ -18545,7 +18545,7 @@
    "label": "Half-track gunner miss distance (units)",
    "name": "coop_htAimOff",
    "page": "gameplay",
-   "script_anchor": "coop_mod/alarmveh.scr:993",
+   "script_anchor": "coop_mod/alarmveh.scr:1048",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -18561,7 +18561,7 @@
    "flags": "",
    "name": "coop_htGunnerKill",
    "page": "gameplay",
-   "script_anchor": "coop_mod/alarmveh.scr:595",
+   "script_anchor": "coop_mod/alarmveh.scr:596",
    "script_reads": 3,
    "seeds": [],
    "server": true,
@@ -18578,7 +18578,7 @@
    "label": "Half-track gunner bullet spread",
    "name": "coop_htSpread",
    "page": "gameplay",
-   "script_anchor": "coop_mod/alarmveh.scr:1043",
+   "script_anchor": "coop_mod/alarmveh.scr:1098",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -21730,7 +21730,7 @@
    "label": "Filler music when a map is silent",
    "name": "coop_musicFiller",
    "page": "gameplay",
-   "script_anchor": "coop_mod/flmusic.scr:134",
+   "script_anchor": "coop_mod/flmusic.scr:135",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -24865,6 +24865,22 @@
    "unseeded": true
   },
   {
+   "category": "Other",
+   "default": "",
+   "description": "",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_stingRecent",
+   "page": "gameplay",
+   "script_anchor": "coop_mod/flstings.scr:7",
+   "script_reads": 1,
+   "seeds": [],
+   "server": true,
+   "type": "string",
+   "ui": false,
+   "unseeded": true
+  },
+  {
    "category": "Weather and world",
    "default": "",
    "description": "",
@@ -25932,7 +25948,7 @@
    "flags": "",
    "name": "coop_t1l2ConvoyDelay",
    "page": "gameplay",
-   "script_anchor": "coop_mod/convoy_t1l2.scr:317",
+   "script_anchor": "coop_mod/convoy_t1l2.scr:318",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -26021,7 +26037,7 @@
    "label": "Team revive",
    "name": "coop_teamRevive",
    "page": "gameplay",
-   "script_anchor": "coop_mod/dbno.scr:840",
+   "script_anchor": "coop_mod/dbno.scr:842",
    "script_reads": 1,
    "seeds": [
     {
@@ -26045,7 +26061,7 @@
    "label": "Team revive dropout grace (s)",
    "name": "coop_teamReviveGrace",
    "page": "gameplay",
-   "script_anchor": "coop_mod/dbno.scr:850",
+   "script_anchor": "coop_mod/dbno.scr:852",
    "script_reads": 1,
    "seeds": [
     {
@@ -26069,7 +26085,7 @@
    "label": "Team revive range (units)",
    "name": "coop_teamReviveRange",
    "page": "gameplay",
-   "script_anchor": "coop_mod/dbno.scr:841",
+   "script_anchor": "coop_mod/dbno.scr:843",
    "script_reads": 1,
    "seeds": [
     {
@@ -26093,7 +26109,7 @@
    "label": "Team revive time (s)",
    "name": "coop_teamReviveTime",
    "page": "gameplay",
-   "script_anchor": "coop_mod/dbno.scr:843",
+   "script_anchor": "coop_mod/dbno.scr:845",
    "script_reads": 1,
    "seeds": [
     {
@@ -26141,7 +26157,7 @@
    "label": "World sound volume after tinnitus",
    "name": "coop_tinnitusBaseVol",
    "page": "gameplay",
-   "script_anchor": "coop_mod/dbno.scr:1360",
+   "script_anchor": "coop_mod/dbno.scr:1362",
    "script_reads": 10,
    "seeds": [
     {
