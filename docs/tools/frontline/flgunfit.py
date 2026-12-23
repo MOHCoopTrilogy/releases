@@ -826,6 +826,46 @@ def lens_surface(base, Rf, u, radius, bone):
     return ("lens", verts, tri, None)
 
 
+# the surface commands of a weapon body: `surface sten_Clip* +nodraw`
+SURF_CMD_RX = re.compile(r"(?mi)^(?!\s*//)[^\n/]*?\bsurface\s+(\S+)\s+[+-]")
+
+
+def stock_order(surfs, base, body, filler):
+    """[bug-13895] every surface the body's anims hide or show goes to the INDEX it has in the stock mesh.
+    `surface <name> +nodraw` runs on the server and travels as a bit per surface NUMBER (entityState surfaces[]), so the
+    number must mean the same part on every mesh that can stand in for this gun: the converted mesh, the shipped stub
+    (stock mesh: a server or a friend without the disc files) and the first-person stand-in (flgunfpv.py). The disc Sten had
+    its magazine at 0, the stock Sten its whole body: "hide the magazine" hid the gun.
+    A commanded stock surface the disc mesh lacks, and a hole before the last one, become invisible fillers (one
+    zero-size triangle, `filler` = the gun bone). -> (surfs, {name: index})"""
+    names = [s.name for s in base["skd"].surfaces]
+    rx = [re.compile(re.escape(q).replace(r"\*", ".*") + "$", re.I)
+          for q in sorted(set(SURF_CMD_RX.findall(body))) if q.lower() != "all"]
+    want = {i: n for i, n in enumerate(names) if any(r.match(n) for r in rx)}
+    if not want:
+        return surfs, {}
+    z = (0.0, 0.0, 0.0)
+    tex = next((s[3] for s in surfs if s[3] is not None), None)
+
+    def empty(nm):
+        return (nm, [(z, (0.0, 0.0, 1.0), (0.0, 0.0), [(filler, 1.0, z)])] * 3, [(0, 1, 2)], tex)
+    rest = list(surfs)
+    out = {}
+    for i, n in want.items():
+        hit = next((s for s in rest if s[0].lower() == n.lower()), None)
+        if hit is not None:
+            rest = [s for s in rest if s is not hit]
+        out[i] = hit if hit is not None else empty(n)
+    i = 0
+    while rest or i <= max(want):
+        if i not in out:
+            out[i] = rest.pop(0) if rest else empty("coop_pad%d" % i)
+        i += 1
+    if len(out) > 32:                # MAX_MODEL_SURFACES: never seen; the old order is the lesser evil
+        return surfs, {}
+    return [out[i] for i in sorted(out)], {n: i for i, n in want.items()}
+
+
 def write_gun(key, disc, fr, snd_paths, rows_json=None):
     """-> ({pak path: bytes, "_row": sight row bytes}, info). Raises MissingBase when the install lacks the base gun
     or the shipped body the converted tik includes (an old mod build): the caller skips that gun."""
@@ -889,6 +929,10 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
         # engine sizes the PiP picture as relief / 3.57 at the eye distance, so with this relief the glass disc fills exactly the
         # picture circle every base scope shows (the base relief put the Mosin PU's small ocular inside a bigger circle)
         info["relief"] = round(float(np.clip(2.38 * 1.5 * info["lens_r"], 1.2, 5.0)), 3)
+    surfs, so = stock_order(surfs, base, (vfs.read("models/weapons/byo/body/%s.txt" % body) or b"").decode("latin-1"),
+                            base["roles"]["gun"])
+    if so:
+        info["stock_order"] = so
     files = {}
     files["%s/%s.skd" % (mdir, stub)] = write_skd("byo_" + stub, base["block"], len(base["names"]),
                                                   [(s[0], s[1], s[2]) for s in surfs])
