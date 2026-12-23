@@ -53,7 +53,7 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 ### v1.10.112 - Road to Foxhound
 
 - **Foxhound can always be finished.** The gates, the upstairs door, the 88 crew and the way out no longer wait for something that cannot happen any more. Gate and doors open by themselves or when you press Use, and the way out tells you what is still open.
-- **Foxhound: a real convoy to destroy.** The vehicles are solid, the cargo sits on the truck beds, and any explosive destroys them. While it is there, everyone starts with a PIAT and four rockets, more PIATs lie ready under a light, and red marks on every vehicle show where you can plant a charge. The squad holds at the first 88 until the convoy is gone.
+- **Foxhound: a real convoy to destroy.** The vehicles are solid, the cargo sits on the truck beds, and rockets, the PIAT, frag grenades or a planted charge destroy them. Known issue: the Panzerfaust does not fire its warhead in this version, on any map. While it is there, everyone starts with a PIAT and four rockets, more PIATs lie ready under a light, and red marks on every vehicle show where you can plant a charge. The squad holds at the first 88 until the convoy is gone.
 - **Foxhound: the objectives are listed in the order you play them.**
 - **Your squad's .30 cal man obeys every order**, also while he is setting up or firing. He packs up the gun, carries it on his back and sets off at once.
 - **Squad men walk round you** when you stand in their way.
