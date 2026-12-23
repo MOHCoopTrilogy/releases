@@ -33,6 +33,52 @@ QUIET = ["set s_volume 0", "set s_musicvolume 0", "set s_ambientvolume 0", "set 
          "set coop_tinnitusBaseVol 0", "set coop_tinnitusMuffle 0", "set coop_woundMuffleVol 0"]
 
 
+# 2026-12-23: a code pak replaced under a running server made its log grow to 38 GB, and text() took all of the PC's memory
+LOG_PART = 50 << 20     # a log over twice this is read as its first and last part
+LOG_STOP = 200 << 20    # a log over this ends the run
+
+
+def log_size(path):
+    try:
+        return os.path.getsize(path)
+    except OSError:
+        return 0
+
+
+def read_log(path, start=None):
+    """the log as text (latin-1: one byte, one character). Over 2 * LOG_PART: its first and last LOG_PART; with start,
+    what follows byte start, at most the last LOG_PART"""
+    try:
+        with open(path, "rb") as f:
+            size = os.fstat(f.fileno()).st_size
+            if size <= 2 * LOG_PART:
+                return f.read(2 * LOG_PART).decode("latin-1")[start or 0:]
+            if start is not None:
+                f.seek(max(start, size - LOG_PART))
+                return f.read(LOG_PART).decode("latin-1")
+            head = f.read(LOG_PART)
+            f.seek(size - LOG_PART)
+            return (head + b"\n[byoclient: %d MB left out]\n" % ((size - 2 * LOG_PART) >> 20) + f.read(LOG_PART)).decode("latin-1")
+    except OSError:
+        return ""
+
+
+def search_log(path, rx, start=0):
+    """rx.search from start on; the match counts from the log's first byte (drawaudit cuts text() with it) while it is read whole"""
+    if log_size(path) <= 2 * LOG_PART:
+        return rx.search(read_log(path), start)
+    return rx.search(read_log(path, start))
+
+
+def log_guard(path, proc):
+    """ends proc (a process this module started) when its log passes LOG_STOP; the next check / wait raises"""
+    size = log_size(path)
+    if size > LOG_STOP and proc is not None and proc.poll() is None:
+        print("byoclient: LOG TOO BIG, %d MB: %s - run ended" % (size >> 20, path), flush=True)
+        proc.kill()
+        proc.wait(10)
+
+
 class GuardTrip(RuntimeError):
     pass
 
@@ -97,10 +143,8 @@ class Client:
 
     # ---------------------------------------------------------------- io
     def text(self):
-        try:
-            return open(self.log, "rb").read().decode("latin-1")
-        except OSError:
-            return ""
+        log_guard(self.log, self.c.proc if self.c is not None else None)
+        return read_log(self.log)
 
     def check(self):
         v = getattr(getattr(self.c, "watcher", None), "violations", None)
@@ -114,7 +158,8 @@ class Client:
         t = time.time()
         while time.time() - t < timeout:
             self.check()
-            m = rx.search(self.text(), start)
+            log_guard(self.log, self.c.proc if self.c is not None else None)
+            m = search_log(self.log, rx, start)
             if m:
                 return m
             time.sleep(1.0)
@@ -138,13 +183,13 @@ class Client:
         mk = "BYOSTEP_%d_done" % self.n
         open(os.path.join(self.maintt, "byostep.cfg"), "w", newline="\n").write(
             "\n".join(["set s_volume 0", "set s_musicvolume 0"] + list(lines) + ["set s_volume 0", "echo " + mk]) + "\n")
-        start = len(self.text())
+        start = log_size(self.log)
         self.rcon("exec byostep.cfg")
         if not self.wait(re.escape(mk), timeout, max(0, start - 10)):
             raise RuntimeError("step timed out: %s" % lines[:3])
 
     def join(self, team="allies"):
-        start = len(self.text())
+        start = log_size(self.log)
         for _ in range(5):
             self.step(["popmenu 0", "wait 10", "primarydmweapon rifle", "wait 5", "join_team " + team, "wait 20",
                        "popmenu 0", "wait 40", "popmenu 0", "wait 20"])
@@ -165,7 +210,10 @@ class Client:
         return None
 
     def keep_log(self, path):
-        shutil.copyfile(self.log, path)
+        if log_size(self.log) > 2 * LOG_PART:
+            open(path, "w", encoding="latin-1", newline="").write(read_log(self.log))
+        else:
+            shutil.copyfile(self.log, path)
 
 
 def user_playing():
@@ -214,10 +262,8 @@ class Server:
         return False
 
     def text(self):
-        try:
-            return open(self.log, "rb").read().decode("latin-1")
-        except OSError:
-            return ""
+        log_guard(self.log, self.p)
+        return read_log(self.log)
 
     def wait(self, pat, timeout, start=0, clients=()):
         rx = re.compile(pat)
@@ -227,7 +273,8 @@ class Server:
                 c.check()
             if self.p.poll() is not None:
                 raise RuntimeError("server exited")
-            m = rx.search(self.text(), start)
+            log_guard(self.log, self.p)
+            m = search_log(self.log, rx, start)
             if m:
                 return m
             time.sleep(1.0)
