@@ -516,6 +516,8 @@ def render_all(rows):
     gfu.build(out, lambda n: _read(os.path.join(UI, "s%dsel.cfg" % n)), lambda: _read(os.path.join(UI, "init.cfg")))
     import gen_armory as ga
     extra = ga.build(rows, out, MOD)
+    import gen_bench as gb                          # [bench 2026-12-23] the four Bench screens and their cfgs (ui/bench/)
+    gb.build(rows, out, extra, MOD)
     for rel, text in extra.items():
         if rel.startswith("ui/loadout/"):
             out[rel[len("ui/loadout/"):]] = text
@@ -689,6 +691,7 @@ def main():
             io.open(p, "w", encoding="latin-1", newline="").write(text)
         for rel, text in sorted(EXTRA.items()):      # [armory B] files outside ui/loadout/ (the urc)
             p = os.path.join(MOD, rel.replace("/", os.sep))
+            os.makedirs(os.path.dirname(p), exist_ok=True)
             io.open(p, "w", encoding="latin-1", newline="").write(text.replace("\n", _eol(p)))
         # Compute BEFORE opening for write. open(..., "w") truncates immediately, and the
         # argument is evaluated after - so reading the file inside the write call reads the empty

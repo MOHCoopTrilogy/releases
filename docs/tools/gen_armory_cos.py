@@ -29,12 +29,24 @@ def pad(n):
     return "%02d" % n if n < 10 else str(n)
 
 
+def natural(kind):
+    """([pages: those without a gate first, each group in its natural order], how many have no gate) - what the server's cos_exportOrder pushes for
+    a player who owns nothing"""
+    import re
+    d, ltr = FAM[kind][:2]
+    base = os.path.join(os.environ.get("HZM_MOD") or os.path.join(HERE, "..", "..", "hzm-mohaa-coop-mod"), "ui", "loadout", d)
+    gated = {pg for pg in ring()[kind]
+             if re.search(r"(?m)^set coop_loCosLk 1", open(os.path.join(base, "%s%s.cfg" % (ltr, pad(pg))), encoding="latin-1").read())}
+    free = [pg for pg in ring()[kind] if pg not in gated]
+    return free + [pg for pg in ring()[kind] if pg in gated], len(free)
+
+
 def defaults():
     """armory_defaults.cfg lines: the natural ring"""
     R = ring()
     out = ["// natural order of the uniform / helmet / glove pages (patch_armory_cos.py); the server re-points them unlocked first"]
     for kind, (d, ltr, nx, pv, _fl) in FAM.items():
-        order = R[kind]
+        order = natural(kind)[0]
         n = len(order)
         for j, pg in enumerate(order):
             nxt, prv = order[(j + 1) % n], order[(j - 1) % n]
@@ -103,6 +115,7 @@ cos_exportOrder local.player local.kind:{
 		}
 		local.j++
 	}
+	local.open = local.m	//[bench 2026-12-23] how many pages are open: the uniform list prints it and starts "still to earn" right after them
 	local.j = 0
 	while( local.j < local.n ){
 		local.pg = level.coop_cosRing[local.kind][local.j]
@@ -142,6 +155,26 @@ cos_exportOrder local.player local.kind:{
 			}
 		}
 		local.j++
+	}
+	//[bench 2026-12-23] the list screen (ui/coop_bench_wear.urc): coop_bnUo<K> = the count page, coop_bnUf<K> / coop_bnUl<K> = first open / first locked page
+	local.sig = "" + local.open + "," + local.ord[0]
+	local.lkp = local.ord[0]
+	if( local.open < local.n ){ local.lkp = local.ord[local.open] }
+	local.sig = local.sig + "," + local.lkp
+	if( local.player.flags["coop_loCosCnt" + local.kind] != local.sig ){
+		local.player.flags["coop_loCosCnt" + local.kind] = local.sig
+		local.K = "Sk"
+		if( local.kind == "helm" ){ local.K = "Hm" }
+		if( local.kind == "glove" ){ local.K = "Gl" }
+		local.fs = "" + local.ord[0]
+		if( local.ord[0] < 10 ){ local.fs = "0" + local.ord[0] }
+		local.ls = "" + local.lkp
+		if( local.lkp < 10 ){ local.ls = "0" + local.lkp }
+		local.pre = " exec ui/loadout/" + level.coop_cosDir[local.kind] + "/" + level.coop_cosLtr[local.kind]
+		local.player stufftext ( "seta coop_bnUo" + local.K + " exec ui/bench/uc" + local.K + local.open + ".cfg" )
+		local.player stufftext ( "seta coop_bnUf" + local.K + local.pre + local.fs + ".cfg" )
+		local.player stufftext ( "seta coop_bnUl" + local.K + local.pre + local.ls + ".cfg" )
+		local.player stufftext "vstr coop_bnUre"
 	}
 }end
 '''
