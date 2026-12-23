@@ -1445,6 +1445,10 @@ animations
 	// belt end out to the left, lay a new one on the feed tray and seat it, pull the cover shut and slap it home, charging
 	// handle on the right with the right hand (MG42 first, pulled and pushed; M1919 last, pulled twice).
 	coopr_mg42_reload	viewmodel/coop_reload/mg42_reload.skc	crossblend 0.3
+	// [flgerguns 2026-12-22, bug-13743] AIMED: the same hands and belt work on the aim pose, the gun lowered straight down
+	// under the centre box and pitched muzzle-down (never rolled), back to the exact aim (flgerguns tools/mgads.py).
+	// Without it an aimed reload fell back to the hip clip, which stands the gun on end across the view. Both MG42s.
+	coopr_mg42_reload_ads	viewmodel/coop_reload/mg42_reload_ads.skc	crossblend 0.1
 	coopr_m1919_30cal_reload	viewmodel/coop_reload/m1919_reload.skc	crossblend 0.3
 	// HZM coop [lobbyanim 2026-10-15] aliases for the lobby mannequin director (coop_mod/lobbyanim.scr). Paths are relative
 	// to `$path models/human/animation` (bug-381). Existing coop_act_* / coop_pose_* aliases above are reused as they are;

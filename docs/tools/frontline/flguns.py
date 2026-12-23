@@ -14,6 +14,7 @@ no gun at all -> no pak (an old one is removed).
 
     convert(image, home, mohaa, progress, opts) -> [pak path] or []
     opts: vgm (vgmstream-cli.exe), esrgan (realesrgan-ncnn-vulkan.exe), upscale (default True), keys"""
+import math
 import os
 import shutil
 import struct
@@ -29,7 +30,8 @@ KEYS = ["fl_th", "fl_bar", "fl_mp40", "fl_stg44", "fl_sg",                      
         "fl_spring", "fl_g43",                                                      # batch 3: scoped
         "fl_bazooka", "fl_panzer",                                                  # batch 4: launchers
         "fl_markIIgrenade", "fl_stickgrenade",                                      # batch 5: grenades
-        "fl_kar98"]                                                                 # batch 6: the AI-held Kar98 mesh
+        "fl_kar98",                                                                 # batch 6: the AI-held Kar98 mesh
+        "fl_mg42p", "fl_r713", "fl_sten", "fl_enfield"]                                                      # batch 7: AI-only guns (flgerguns)
 import flgunfit as _fgf
 if not _fgf.KAR98_PLAYER:           # [user 2026-11-29: "Stock"] the player's Kar98 is the stock one: batch 6 is not built
     KEYS.remove("fl_kar98")
@@ -44,7 +46,18 @@ GUNBONES = ("weapon", "bolt", "mag", "clip", "hammer", "handgrip", "bipod", "wea
 # [standins 2026-11-24] a gun with no first-person mesh on the disc: the AI-held object mesh of a level (flcore.Level.mesh:
 # metres, +y = muzzle, z up, one rigid piece). bolt = the box [y0, y1, x0, x1, z0, z1] (mesh metres) whose whole triangles
 # go onto the base bolt bone (the Kar98 handle: it sticks out right of the receiver, x > 0.012)
-MSH = {"kar98": dict(level="1_1", msh="KAR98.msh", bolt=(-0.175, -0.125, 0.012, 0.05, -0.06, 0.06))}
+# [flgerguns 2026-12-20] hq = a flgunloft.RECIPES key: the AI mesh is rebuilt for the eye distance at conversion time
+# (rounded lofts, a swept trigger guard, added sights, a new 2048 atlas baked from the disc texture); the recipe gives
+# the bolt pieces their bones, so the bolt box is not used then
+MSH = {"kar98": dict(level="1_1", msh="KAR98.msh", bolt=(-0.175, -0.125, 0.012, 0.05, -0.06, 0.06), hq="kar98"),
+       # [flgerguns 2026-12-20] the mounted MG42's AI mesh as the portable gun: muzzle -y on the disc (flip); its bipod
+       # stands splayed under the jacket - closed (each leg turned in about its hinge) and folded back along the jacket
+       "r713": dict(level="5_3", msh="EnemyMauserR713.msh", hq="r713"),
+       "sten": dict(level="3_3", msh="enemysten.msh", hq="sten"),
+       "enfield": dict(level="3_3", msh="enemyleeenfield.msh", hq="enfield"),
+       "mg42p": dict(level="1_1", msh="mg42gun.msh", flip=True, hq="mg42", fold=[
+           {"box": [0.0, 0.3, -0.05, 0.05, -0.01, 0.236], "steps": [("y", 50, [0.02, 0, 0.237]), ("x", -90, [0, 0, 0.237]), ("t", [0.027, 0, 0.032])]},
+           {"box": [-0.3, 0.0, -0.05, 0.05, -0.01, 0.236], "steps": [("y", -50, [-0.02, 0, 0.237]), ("x", -90, [0, 0, 0.237]), ("t", [-0.025, 0, 0.032])]}])}
 
 
 # ------------------------------------------------------------------ the disc cut (private fldisc.py / fl_gunpart.py)
@@ -63,6 +76,39 @@ def read_dmf(b):
 def is_gun(b):
     b = b.lower()
     return any(b.startswith(g) for g in GUNBONES)
+
+
+def _rot(axis, deg):
+    a = math.radians(deg)
+    c, s_ = math.cos(a), math.sin(a)
+    i = "xyz".index(axis)
+    R = np.eye(3)
+    j, k = (i + 1) % 3, (i + 2) % 3
+    R[j, j], R[j, k], R[k, j], R[k, k] = c, -s_, s_, c
+    return R
+
+
+def xform_msh(V, m):
+    """[flgerguns 2026-12-20] MSH[key] "flip": the mesh's muzzle is -y (mg42gun.msh): turned 180 deg about z so +y = muzzle
+    as for every other gun. "fold": [{"box": [x0, x1, y0, y1, z0, z1], "steps": [(axis, deg, pivot), ...]}] - the
+    vertices in the box (after the flip) turn about each pivot in order (the MG42's bipod legs, splayed and down on the
+    AI mesh, closed and folded back under the jacket for a carried gun)"""
+    if m.get("flip"):
+        V = V * np.array([-1.0, -1.0, 1.0])
+    for f in m.get("fold", ()):
+        x0, x1, y0, y1, z0, z1 = f["box"]
+        sel = (V[:, 0] >= x0) & (V[:, 0] <= x1) & (V[:, 1] >= y0) & (V[:, 1] <= y1) & (V[:, 2] >= z0) & (V[:, 2] <= z1)
+        P = V[sel]
+        for st in f["steps"]:
+            if st[0] == "t":                    # ("t", [dx, dy, dz]): a move (the folded legs in under the jacket)
+                P = P + np.asarray(st[1], float)
+                continue
+            axis, deg, piv = st
+            piv = np.asarray(piv, float)
+            P = (P - piv) @ _rot(axis, deg).T + piv
+        V = V.copy()
+        V[sel] = P
+    return V
 
 
 class DiscGuns:
@@ -92,7 +138,7 @@ class DiscGuns:
                 continue
             tn = "%s_%d" % (key, len(texs))
             texs[tn] = (t["w"], t["h"], bytes(t["rgba"]))
-            V = np.array(dd["verts"], dtype=float)[:, :3]
+            V = xform_msh(np.array(dd["verts"], dtype=float)[:, :3], m)
             inb = (V[:, 1] >= y0) & (V[:, 1] <= y1) & (V[:, 0] >= x0) & (V[:, 0] <= x1) & (V[:, 2] >= z0) & (V[:, 2] <= z1)
             T = np.array(dd["tris"], dtype=int)
             bolt = np.zeros(len(V), bool)
@@ -101,7 +147,17 @@ class DiscGuns:
                           "bone": ["bolt" if b else "weapon" for b in bolt]})
         if not parts:
             raise KeyError("%s: %s has no textured draw on %s" % (key, m["msh"], m["level"]))
-        return {"parts": parts, "tex": texs}
+        d = {"parts": parts, "tex": texs}
+        if m.get("hq") and os.environ.get("FL_GUNHQ", "1") == "1":
+            import flgunloft
+            up = None
+            if getattr(self, "esrgan", None):
+                import flgunup
+                up = lambda img: flgunup.upscale_rgba(self.esrgan, img)
+            d = flgunloft.rebuild(d, flgunloft.RECIPES[m["hq"]], up)
+            self.hq_report = getattr(self, "hq_report", {})
+            self.hq_report[key] = d.pop("report")
+        return d
 
     def load(self, key):
         import flchar
@@ -503,9 +559,11 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     flgunvfs.setup(mohaa, home)
     disc = flcore.Disc(image)
     guns = DiscGuns(disc)
+    guns.esrgan = opts.get("esrgan") if opts.get("upscale", True) else None     # [flgerguns] the hq rebuild's source upscale
     specs = flgunsight.load_specs(opts.get("specs"))
     tmp = tempfile.mkdtemp(prefix="flguns_")
     files, rows, report = {}, [], {}
+    fp_rows = []                        # [flgerguns] first-person stand-in rows, written LAST (flgunfpv.py)
     try:
         keys = opts.get("keys", KEYS)
         # [snd round 3] the disc's own handling sounds (reload stages, bolt, pump, ping) over the stock slots
@@ -544,10 +602,20 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
             except flgunfit.MissingBase as e:
                 progress(step="guns", gun=k, skipped="not in this mod build: %s" % e)
                 continue
+            try:                             # [flgerguns option B] the stock mesh in first person
+                import flgunfpv
+                f, fr_rows = flgunfpv.patch(k, flgunfit.GUNS[k], f, flgunvfs)
+                fp_rows += fr_rows
+                if fr_rows:
+                    info["fpv"] = "models/weapons/byo/%s_fpv.tik" % flgunfit.GUNS[k]["stub"]
+            except Exception as e:           # never fails the conversion: the disc mesh stays in first person too
+                progress(step="guns", gun=k, skipped="first-person stand-in: %s" % e)
             if "_row" in f:                  # a grenade has no sight row
                 rows.append(f.pop("_row").decode())
             files.update(f)
             report[k] = info
+            if k[3:] in getattr(guns, "hq_report", {}):
+                info["hq"] = guns.hq_report[k[3:]]
         if SHELL["key"] in report:      # [standins r7] the converted bazooka fires the disc's own rocket
             try:
                 sf = shell_files(disc, flgunvfs)
@@ -560,7 +628,9 @@ def build_files(image, home, mohaa, progress=lambda **kv: None, opts=None):
     if not files:                       # nothing converted (a grenade-only key list still writes the marker)
         return {}, report
     files[ROWS_FILE] = ("// HZM coop discguns: converted on this PC (sight rows of the fitted disc meshes)\n"
-                        + "\n".join(sorted(rows, key=lambda r: r.split()[1])) + "\n").encode()
+                        + "\n".join(sorted(rows, key=lambda r: r.split()[1])) + "\n"
+                        # [flgerguns] after every sight row: an older cgame stops reading the file at `fpmodel`
+                        + "".join(r + "\n" for r in sorted(fp_rows, key=lambda r: (r.split()[0] != "alias", r)))).encode()
     if opts.get("upscale", True):
         try:
             import flgunup

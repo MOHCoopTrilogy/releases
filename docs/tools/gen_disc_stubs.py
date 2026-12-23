@@ -70,9 +70,21 @@ STUBS = [
     ("m2frag_grenade_sp_start_fl", "m2frag_grenade_sp_start", "Frag Grenade (Frontline)", 4013),
     ("steilhandgranate_start_fl", "steilhandgranate_start", "Stielhandgranate (Frontline)", 4014),
     # [standins 2026-11-24] Frontline batch 6: the Kar98 (the level's AI-held KAR98.msh fitted as a player gun, flguns MSH)
-    # [user 2026-11-29: "Stock"] off: no loadout row (flgunfit.KAR98_PLAYER False - the player's Kar98 stays stock); the stub
-    # files stay so the fit can be switched back on
-    ("kar98_fl", "kar98", "Kar98k (Frontline)", 4015, {"off": True}),
+    # [user 2026-11-29: "Stock"] was off (too blurry). [user 2026-12-20, flgerguns: "make the german weapons from frontline
+    # that you cant pickup ... variants too ... full ads and coverage like all of our weapons"] back ON: flguns rebuilds the
+    # AI mesh for the eye distance at conversion time (flgunloft), so it gets its loadout row again
+    ("kar98_fl", "kar98", "Kar98k (Frontline)", 4015),
+    # [flgerguns 2026-12-20, user: "make the german weapons from frontline that you cant pickup ... variants too ... full ads
+    # and coverage like all of our weapons"; Sten / Lee-Enfield: "Yes"] batch 7: the guns only AI soldiers carry on the
+    # disc, each rebuilt from its AI mesh at conversion time (flgunloft). The Schnellfeuer is a NEW gun on the C96 rig: full
+    # auto, the disc's own numbers (weapbul ENEMYMAUSERR713: 30 rounds, refire 5 ticks at 60 Hz = 0.083 s)
+    ("mg42portable_fl", "mg42portable", "MG42 (Frontline)", 4016),
+    ("mauser_c96_r713_fl", "mauser_c96", "Mauser Schnellfeuer (Frontline)", 4017,
+     {"body": "mauser_c96_r713_fl", "new": True, "auto": True,
+      "set": {"sp firedelay": "0.0667", "dm firedelay": "0.0667", "realism firedelay": "0.0667", "clipsize": "30",
+              "sp startammo": "30", "dm startammo": "90", "sprealism startammo": "30", "dmrealism startammo": "60"}}),
+    ("sten_fl", "sten", "Sten (Frontline)", 4018),
+    ("enfield_fl", "enfield", "Lee-Enfield (Frontline)", 4019),
     # [coordinator 2026-11-16, 4b + decision 3] EA's Sten is the Mk II(S): its OWN weapon on the Sten rig. Its name does not
     # split to "Sten Mark II", so the base-name lookups (cgame CoopStripSkinSuffix, fgame CoopWeaponBaseName) reach the Sten
     # through its alias row below; its recoil / ROF / pattern rows are its own (coop_mod tables, stem sten_mk2s).
@@ -214,11 +226,15 @@ def make(stub, base, display, rank, opts=None):
     for s in clip_surface(text):
         body = re.sub(r"(?mi)(\bsurface\s+)%s(\s+[+-]\w+)" % re.escape(s), r"\g<1>%s*\2" % s, body)
     for k, v in sorted(opts.get("set", {}).items()):
-        mode, key = k.split()
-        body, n = re.subn(r"(?mi)^(\s*%s\s+%s\s+)\S+" % (re.escape(mode), re.escape(key)),
+        # "<mode> <key>" or a bare "<key>" ([flgerguns] "clipsize")
+        body, n = re.subn(r"(?mi)^(\s*%s\s+)\S+" % r"\s+".join(re.escape(w) for w in k.split()),
                           lambda m: m.group(1) + v, body, count=1)
         if n != 1:
             raise SystemExit("%s: no '%s' line to set" % (base, k))
+    if opts.get("auto"):        # [flgerguns] a select-fire variant of a semi-auto base (the Schnellfeuer): no semiauto line
+        body, n = re.subn(r"(?mi)^(\s*)semiauto\b", r"\1// [gen_disc_stubs] full auto: semiauto", body)
+        if n != 1:
+            raise SystemExit("%s: auto, but %d semiauto lines" % (base, n))
     if opts.get("proj"):
         for stock, pst in PROJ[opts["proj"]]:
             body, n = re.subn(r"(?i)(?<![\w/])%s(?!\w)" % re.escape(stock), "models/projectiles/byo/%s.tik" % pst, body)

@@ -36,7 +36,8 @@ TRUE = 16.0 / 0.3048          # MOHAA units per metre (16 u / ft)
 # disc key -> base tik, stub name, display name, role overrides (disc bone prefix -> role)
 # [user 2026-11-29: "Stock"] False = the player never gets the Frontline Kar98 (fl_kar98): enemies keep KAR98.msh in third
 # person, a dead man drops the stock kar98. True = the fitted disc Kar98 (flguns batch 6, flpack pick kar98_fl)
-KAR98_PLAYER = False
+# [user 2026-12-20, flgerguns] True again: the AI mesh is rebuilt for the eye distance (flgunloft RECIPES["kar98"])
+KAR98_PLAYER = True
 
 GUNS = {
     "fl_th":    dict(base="thompsonsmg", stub="thompsonsmg_fl", name="Thompson (Frontline)"),
@@ -89,8 +90,32 @@ GUNS = {
     # [user 2026-11-29: "Stock"] the low-detail AI mesh is too blurry in first person: the player's Kar98 is the stock HD
     # kar98 (KAR98_PLAYER False: flguns leaves fl_kar98 out of the guns pak, flpack's Kar98 pick is the stock kar98.tik).
     # The fit below is kept for KAR98_PLAYER True
-    "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", empty_clip=True, k=1.35, shift=-6.1,
-                     bolt_knob={"rot": -30.0}),
+    # [flgerguns 2026-12-20, user: "we will need full ads and coverage like all of our weapons"] the hq rebuild (flgunloft)
+    # has no stripper clip either: the base gun's own clip surfaces ride in for the reload (deviation: MOHAA's Mauser clip)
+    "fl_kar98": dict(base="kar98", stub="kar98_fl", name="Kar98k (Frontline)", keep_base=["material7", "material8"],
+                     k=1.35, shift=-6.1, bolt_knob={"rot": -30.0, "clear": 0.15},
+                     # the fit anchors the disc rear sight on the base row's rear, so the added leaf's place moves the gun:
+                     # [bug-13741] the leaf now stands on the barrel 0.14 m further forward (flgunloft RECIPES kar98 rear y
+                     # 0.07, the stock kar98 row's rear), so the same grips need the gun 9.92 u further forward
+                     hq_shift=-0.15),
+    # [flgerguns 2026-12-20, user: "make the german weapons from frontline that you cant pickup ... variants too"] batch 7:
+    # the AI-only guns, each rebuilt from its AI mesh at conversion time (flgunloft RECIPES) like the Kar98. The portable
+    # MG42 = the mounted gun's mesh (the player never carries one on the disc); the base belt surface rides in for the reload
+    "fl_mg42p": dict(base="mg42portable", stub="mg42portable_fl", name="MG42 (Frontline)", keep_base=["shellbelt"]),
+    # the Schnellfeuer on the C96 rig: the base's stripper-clip reload stays (an M712 also loads through the top from
+    # stripper clips with its box magazine in; the disc magazine rides the gun bone)
+    "fl_r713": dict(base="mauser_c96", stub="mauser_c96_r713_fl", name="Mauser Schnellfeuer (Frontline)",
+                    body="mauser_c96_r713_fl",        # a NEW gun: its own body (full auto, gen_disc_stubs)
+                    k=1.17),   # the AI mesh is real size (29.7 cm), the base C96 view model 1.17x: lengths match, muzzle at tag_barrel
+    # [user 2026-12-20: Sten / Lee-Enfield variants "Yes"] the British guns the disc's soldiers carry on 3_3
+    "fl_sten": dict(base="sten", stub="sten_fl", name="Sten (Frontline)"),
+    # no bolt handle on the AI mesh: the base gun's own bolt surface rides in (it cycles with the base anims)
+    "fl_enfield": dict(base="enfield", stub="enfield_fl", name="Lee-Enfield (Frontline)", keep_base=["enfieldbolt"],
+                       k=1.17,      # real-size AI mesh vs the oversize stock view model (as the Kar98 1.35, the C96 1.17)
+                       # the AI mesh's fore-end stands 4 cm over the bore, so its sights do too: matched sight lines put the
+                       # disc bore 2.2 u under tag_barrel (the flash in the air). The bore goes on the base bore instead
+                       # (the launchers' fit); the aimed row is measured from the fitted disc and the sight solve centres it
+                       fit="bore"),
 }
 # disc sound per base alias slot (FL: the GunBnk stream index of level 7_1, identified by level presence + envelope).
 # Slots not listed keep the base sound. Server-side slots (pickup / ammo pickup / no-ammo) are always base.
@@ -118,6 +143,12 @@ SOUNDS = {
     # the Kar98: the AI soldiers' Kar98 fire of 1_1 ("<level>:<stream>" = a stream of THAT level's GunBnk; flpack AI_GUNS 1_1
     # kar98 body 4) - the disc has no player Kar98 clip
     "fl_kar98": {"kar98_snd_fire": "1_1:4"},
+    # [flgerguns 2026-12-20] the AI-only guns: 7_1's GunBnk holds slots 0..32 live, and its stream index = the weapbul AMMO
+    # TYPE (+0x4c; checks out on every player gun above: Colt 2, MP40 15, StG 18, BAR 19 ...): MG42.MSH ammo 27
+    "fl_mg42p": {"mg42_gun_snd_fire": 27},
+    "fl_r713": {"c96_snd_fire": 14},          # ENEMYMAUSERR713.MSH ammo 14
+    "fl_sten": {"sten_snd_fire": 17},         # ENEMYSTEN.MSH ammo 17
+    "fl_enfield": {"enfield_snd_fire": 12},   # ENEMYLEEENFIELD.MSH ammo 12
     # [flsnd 2026-12-06, FIDELITY SX2, emulator trace xt/gren11] a player frag throw sends GunBnk module 1 event 26 (the
     # fire body = the grenade's ammo type, 0x991d6) and 4 ms later event 24 (0x98fc8: only for projectile 3, the frag) at
     # the RELEASE; a cooked (held) throw sends event 20 at the press (Player.cbs, 0x29f4d), then the same 26 + 24 at the
@@ -196,6 +227,12 @@ BASE_SND = {
     "silencer_snd_fire": ("sound/weapons/fire/SilencedFire2.wav", "1.10 0.1 0.95 0.1 480 8000 weapon"),
     "springfield_snd_fire": ("sound/weapons/fire/SpringfieldFire2.WAV", "1.69 0.2 0.95 0.1 480 8000 weapon"),
     "gewehr43_snd_fire": ("sound/weapons/fire/gewehr43fire2.WAV", "1.52 0.2 1.0 0.05 480 8000 weapon"),
+    # [flgerguns 2026-12-20] batch 7 (the stock / mod aliascache rows: ubersound mg42_gun_snd_fire, c96_snd_fire1,
+    # sten_snd_fire1, enfield_snd_fire1 - the first of each pool)
+    "mg42_gun_snd_fire": ("sound/weapons/fire/MG42Fire5.wav", "1.32 0.2 0.95 0.15 480 12000 weapon"),
+    "c96_snd_fire": ("sound/weapons/fire/c96_snd_fire1.wav", "1.40 0.2 0.95 0.1 480 8000 weapon"),
+    "sten_snd_fire": ("sound/weapons/fire/wpnfire_sten02.wav", "1.4 0.01 0.95 0.1 400 8000 weapon"),
+    "enfield_snd_fire": ("sound/weapons/fire/wpnfire_LeeEnfield01.wav", "1.5 0.1 0.9 0.0 400 8000 weapon"),
     "bazooka_snd_fire": ("sound/weapons/fire/BazookaFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "panzerschreck_snd_fire": ("sound/weapons/fire/PanzershrekFire2.wav", "1.95 0.0 0.92 0.15 500 9000 weapon"),
     "kar98_snd_fire": ("sound/weapons/fire/Mauser98Fire1.wav", "1.22 0.1 0.8 0.1 480 8000 weapon"),
@@ -378,6 +415,8 @@ def role_of(bone, over):
             return v
     if b.startswith("magazine") or b.startswith("clip") or b.startswith("mag_release"):
         return "mag" if b.startswith(("magazine", "clip")) else "gun"
+    if b.startswith("boltbody"):        # [flgerguns] rides the base bolt bone, NOT moved by bolt_knob
+        return "boltbody"
     if b.startswith("bolt"):
         return "bolt"
     return "gun"
@@ -637,7 +676,7 @@ def build_surfaces(base, disc, T, t, M, over, prefix, shift=None):
     for p in disc["parts"]:
         V = (p["V"] @ M.T) @ T + t           # base frame, TIKI-scaled
         roles = np.array([role_of(b, over) for b in p["bone"]])
-        for role in ("gun", "bolt", "pump", "mag"):
+        for role in ("gun", "bolt", "boltbody", "pump", "mag"):
             sel = roles == role
             Vr = V
             if shift and role in shift:
@@ -647,7 +686,7 @@ def build_surfaces(base, disc, T, t, M, over, prefix, shift=None):
             tri = p["T"][sel[p["T"]].all(1)]
             if not len(tri):
                 continue
-            bi = base["roles"][role]
+            bi = base["roles"]["bolt" if role == "boltbody" else role]
             Mb = mats[bi]
             chunks, cur, cmap = [], [], {}
             for tr in tri:
@@ -667,6 +706,12 @@ def build_surfaces(base, disc, T, t, M, over, prefix, shift=None):
                 lt = np.array([[cmap[x] for x in tr] for tr in ct])
                 lt = lt[:, ::-1] if FLIP_WINDING else lt
                 N = vnormals(Vs, lt)
+                if p.get("N") is not None:       # [flgerguns] the part's own smooth normals (seams of a loft welded)
+                    Rn = T / np.linalg.norm(T[0])
+                    Nn = np.asarray(p["N"])[order] @ M.T @ Rn
+                    if shift and role in shift and isinstance(shift[role], dict):
+                        Nn = Nn @ shift[role]["R"] / np.linalg.norm(shift[role]["R"][0])
+                    N = Nn / np.maximum(1e-12, np.linalg.norm(Nn, axis=1, keepdims=True))
                 verts = []
                 for j in range(len(order)):
                     lp = Vs[j] / sc
@@ -711,9 +756,26 @@ def bolt_knob(base, disc, T, t, M, Ff, Rf, cfg, info):
     kd = _knob(np.vstack([v for v in dv if len(v)]), Ff, Rf)
     a = math.radians(o.get("rot", 0.0))
     Rx = np.array([[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]]) * o.get("scale", 1.0)
-    info["bolt_knob"] = dict(base=np.round(kb, 2).tolist(), disc=np.round(kd, 2).tolist(), move=np.round(kb - kd, 2).tolist(),
+    d = kb - kd
+    if o.get("clear"):
+        # [flgerguns] the disc stock is wider than the base gun's: the base knob spot lies INSIDE the wood. Push the handle
+        # out sideways (the knob side) until its knob clears the gun's own surface there by o["clear"] units
+        hv = np.vstack([v for v in dv if len(v)])
+        kn = hv[np.linalg.norm(hv - kd, axis=1) < o.get("knob_r", 1.2)]
+        kn = (kn - kd) @ Rx + kd + d
+        gv = np.vstack([((p["V"] @ M.T) @ T + t)[np.array([role_of(b, cfg.get("roles")) == "gun" for b in p["bone"]])]
+                        for p in disc["parts"]])
+        side = 1.0 if kb[1] >= Rf[1] else -1.0
+        w = gv[(np.abs(gv[:, 0] - kb[0]) < 2.0) & (np.abs(gv[:, 2] - kb[2]) < 1.5)]
+        if len(w):
+            edge = (w[:, 1] * side).max()
+            push = edge + o["clear"] - (kn[:, 1] * side).min()
+            if push > 0:
+                d = d + np.array([0.0, side * push, 0.0])
+                info.setdefault("bolt_knob_push", round(float(push), 2))
+    info["bolt_knob"] = dict(base=np.round(kb, 2).tolist(), disc=np.round(kd, 2).tolist(), move=np.round(d, 2).tolist(),
                              rot=o.get("rot", 0.0), scale=o.get("scale", 1.0))
-    return {"p": kd, "R": Rx, "d": kb - kd}
+    return {"p": kd, "R": Rx, "d": d}
 
 
 def drop_parts(disc, fr, rules):
@@ -764,6 +826,46 @@ def lens_surface(base, Rf, u, radius, bone):
     return ("lens", verts, tri, None)
 
 
+# the surface commands of a weapon body: `surface sten_Clip* +nodraw`
+SURF_CMD_RX = re.compile(r"(?mi)^(?!\s*//)[^\n/]*?\bsurface\s+(\S+)\s+[+-]")
+
+
+def stock_order(surfs, base, body, filler):
+    """[bug-13895] every surface the body's anims hide or show goes to the INDEX it has in the stock mesh.
+    `surface <name> +nodraw` runs on the server and travels as a bit per surface NUMBER (entityState surfaces[]), so the
+    number must mean the same part on every mesh that can stand in for this gun: the converted mesh, the shipped stub
+    (stock mesh: a server or a friend without the disc files) and the first-person stand-in (flgunfpv.py). The disc Sten had
+    its magazine at 0, the stock Sten its whole body: "hide the magazine" hid the gun.
+    A commanded stock surface the disc mesh lacks, and a hole before the last one, become invisible fillers (one
+    zero-size triangle, `filler` = the gun bone). -> (surfs, {name: index})"""
+    names = [s.name for s in base["skd"].surfaces]
+    rx = [re.compile(re.escape(q).replace(r"\*", ".*") + "$", re.I)
+          for q in sorted(set(SURF_CMD_RX.findall(body))) if q.lower() != "all"]
+    want = {i: n for i, n in enumerate(names) if any(r.match(n) for r in rx)}
+    if not want:
+        return surfs, {}
+    z = (0.0, 0.0, 0.0)
+    tex = next((s[3] for s in surfs if s[3] is not None), None)
+
+    def empty(nm):
+        return (nm, [(z, (0.0, 0.0, 1.0), (0.0, 0.0), [(filler, 1.0, z)])] * 3, [(0, 1, 2)], tex)
+    rest = list(surfs)
+    out = {}
+    for i, n in want.items():
+        hit = next((s for s in rest if s[0].lower() == n.lower()), None)
+        if hit is not None:
+            rest = [s for s in rest if s is not hit]
+        out[i] = hit if hit is not None else empty(n)
+    i = 0
+    while rest or i <= max(want):
+        if i not in out:
+            out[i] = rest.pop(0) if rest else empty("coop_pad%d" % i)
+        i += 1
+    if len(out) > 32:                # MAX_MODEL_SURFACES: never seen; the old order is the lesser evil
+        return surfs, {}
+    return [out[i] for i in sorted(out)], {n: i for i, n in want.items()}
+
+
 def write_gun(key, disc, fr, snd_paths, rows_json=None):
     """-> ({pak path: bytes, "_row": sight row bytes}, info). Raises MissingBase when the install lacks the base gun
     or the shipped body the converted tik includes (an old mod build): the caller skips that gun."""
@@ -783,7 +885,7 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
         T, t, M, Ff, Rf, info = fit_center(fr, base, disc)
     else:
         T, t, M, Ff, Rf, info = fit(fr, base, disc, cfg.get("maxtilt"), cfg.get("k"), cfg.get("fit"), cfg.get("slide", 8.0),
-                                    cfg.get("shift"))
+                                    cfg.get("hq_shift", cfg.get("shift")) if disc.get("sights") else cfg.get("shift"))
     if dropped:
         info["dropped"] = dropped
     if fr.get("cut"):              # a peep aperture cut into the mesh (discguns_sights.json punch "mesh"): after the fit
@@ -827,6 +929,10 @@ def write_gun(key, disc, fr, snd_paths, rows_json=None):
         # engine sizes the PiP picture as relief / 3.57 at the eye distance, so with this relief the glass disc fills exactly the
         # picture circle every base scope shows (the base relief put the Mosin PU's small ocular inside a bigger circle)
         info["relief"] = round(float(np.clip(2.38 * 1.5 * info["lens_r"], 1.2, 5.0)), 3)
+    surfs, so = stock_order(surfs, base, (vfs.read("models/weapons/byo/body/%s.txt" % body) or b"").decode("latin-1"),
+                            base["roles"]["gun"])
+    if so:
+        info["stock_order"] = so
     files = {}
     files["%s/%s.skd" % (mdir, stub)] = write_skd("byo_" + stub, base["block"], len(base["names"]),
                                                   [(s[0], s[1], s[2]) for s in surfs])

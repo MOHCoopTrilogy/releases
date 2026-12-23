@@ -27,3 +27,4 @@ coop_bren	-	5	-	-	500-520
 coop_fg42_irons	-	4	-	-	as fg42
 mp44scoped	-	5	-	-	as mp44
 sten_mk2s_ea	450	5	-	-	[discguns] Sten Mk II(S) about 450 rpm (suppressed, lighter-sprung bolt; PLAN 4b), not the Mk II measured 532
+mauser_c96_r713_fl	900	6	-	-	[flgerguns] user 2026-12-20 "Real one": the M712's quoted 850-1000 rpm, middle 900 (0.0667 s); the Frontline disc's own rate is 720 (weapbul interval 5 frames) - listed as a deviation from the disc

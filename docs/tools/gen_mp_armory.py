@@ -45,7 +45,7 @@ import sys
 import gen_mp_challenges  # the MP challenge table (same dir); the Service Record renders its list
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MOD = os.path.join(ROOT, "hzm-mohaa-coop-mod")
+MOD = os.environ.get("HZM_MOD") or os.path.join(ROOT, "hzm-mohaa-coop-mod")     # HZM_MOD: a mod worktree
 TSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mp_armory_roster.tsv")
 LW_TSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loadout_weapons.tsv")
 ROSTER_SCR = os.path.join(MOD, "coop_mod", "loadoutroster.scr")
