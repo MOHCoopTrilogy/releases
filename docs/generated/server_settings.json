@@ -5598,10 +5598,10 @@
   "excluded_hidden": 472,
   "excluded_name": 318,
   "excluded_test_only": 41,
-  "page_gameplay": 1304,
+  "page_gameplay": 1305,
   "page_server": 18,
   "page_tuning": 16,
-  "server": 1338
+  "server": 1339
  },
  "missions": [
   {
@@ -7937,7 +7937,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 631,
+     "line": 632,
      "value": "18",
      "verb": "seta"
     }
@@ -7973,7 +7973,7 @@
    "label": "Enemy cover-seekers share (%)",
    "name": "coop_aiCoverShare",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:2735",
+   "script_anchor": "coop_mod/officer.scr:2876",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -8012,7 +8012,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 654,
+     "line": 655,
      "value": "35",
      "verb": "seta"
     }
@@ -8036,7 +8036,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 655,
+     "line": 656,
      "value": "30",
      "verb": "seta"
     }
@@ -8060,7 +8060,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 656,
+     "line": 657,
      "value": "30",
      "verb": "seta"
     }
@@ -8149,7 +8149,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 648,
+     "line": 649,
      "value": "15",
      "verb": "seta"
     }
@@ -8207,7 +8207,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 649,
+     "line": 650,
      "value": "55",
      "verb": "seta"
     }
@@ -8231,7 +8231,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 650,
+     "line": 651,
      "value": "1.2",
      "verb": "seta"
     }
@@ -8267,7 +8267,7 @@
    "label": "Enemy chase range bonus (units)",
    "name": "coop_aiLeashBonus",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:2692",
+   "script_anchor": "coop_mod/officer.scr:2833",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -8289,7 +8289,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 804,
+     "line": 805,
      "value": "0",
      "verb": "seta"
     }
@@ -8313,7 +8313,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 805,
+     "line": 806,
      "value": "8",
      "verb": "seta"
     }
@@ -8337,7 +8337,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 807,
+     "line": 808,
      "value": "0.15",
      "verb": "seta"
     }
@@ -8361,7 +8361,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 806,
+     "line": 807,
      "value": "2048",
      "verb": "seta"
     }
@@ -8409,7 +8409,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 665,
+     "line": 666,
      "value": "10",
      "verb": "seta"
     }
@@ -8481,7 +8481,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 657,
+     "line": 658,
      "value": "1",
      "verb": "seta"
     }
@@ -8505,7 +8505,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 646,
+     "line": 647,
      "value": "1",
      "verb": "seta"
     }
@@ -8589,7 +8589,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 630,
+     "line": 631,
      "value": "1",
      "verb": "seta"
     }
@@ -8682,12 +8682,12 @@
    "label": "Enemy dive-slide chance (%)",
    "name": "coop_aiSlideChance",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:2563",
+   "script_anchor": "coop_mod/officer.scr:2704",
    "script_reads": 1,
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 629,
+     "line": 630,
      "value": "35",
      "verb": "seta"
     }
@@ -8741,7 +8741,7 @@
    "category": "Difficulty and AI",
    "default": "1",
    "description": "you can push or flank. coop_aiSuppress 1/0 = on/off; coop_aiSuppressRadius = how close a round must land; coop_aiSuppressTime = seconds the AI stays suppressed per near-miss; coop_aiSuppressAccuracy = aim multiplier while suppressed (lower = more suppressed, 0.2 = quite suppressed). Friendly AI are exempt.",
-   "engine_anchor": "fgame/actor.cpp:12700",
+   "engine_anchor": "fgame/actor.cpp:12744",
    "flags": "CVAR_ARCHIVE",
    "label": "AI suppressing fire",
    "name": "coop_aiSuppress",
@@ -8765,7 +8765,7 @@
    "category": "Difficulty and AI",
    "default": "0.2",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12701",
+   "engine_anchor": "fgame/actor.cpp:12745",
    "flags": "CVAR_ARCHIVE",
    "label": "Suppressed enemy accuracy (x)",
    "name": "coop_aiSuppressAccuracy",
@@ -8806,7 +8806,7 @@
    "category": "Difficulty and AI",
    "default": "1",
    "description": "nearest cover node and fights from it; if the map has no cover near it, it just keeps aiming in place - safe either way). Sticky for the rest of that engagement; its idle/patrol behavior is untouched. Mounted MGs and scripted special attackers are left alone. 0 = aim-degrade only (no movement).",
-   "engine_anchor": "fgame/actor.cpp:12714",
+   "engine_anchor": "fgame/actor.cpp:12758",
    "flags": "CVAR_ARCHIVE",
    "label": "AI suppress from cover",
    "name": "coop_aiSuppressCover",
@@ -8859,12 +8859,12 @@
    "label": "Enemy suppression reaction chance (%)",
    "name": "coop_aiSuppressReact",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:6307",
+   "script_anchor": "coop_mod/officer.scr:6448",
    "script_reads": 1,
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 632,
+     "line": 633,
      "value": "45",
      "verb": "seta"
     }
@@ -8912,7 +8912,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 647,
+     "line": 648,
      "value": "35",
      "verb": "seta"
     }
@@ -9615,7 +9615,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "master on/off (also needs com_blood 1)",
-   "engine_anchor": "fgame/sentient.cpp:5011",
+   "engine_anchor": "fgame/sentient.cpp:5034",
    "flags": "CVAR_ARCHIVE",
    "label": "Artery bleeding",
    "name": "coop_artery",
@@ -9625,7 +9625,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 612,
+     "line": 613,
      "value": "1",
      "verb": "seta"
     }
@@ -9639,7 +9639,7 @@
    "category": "Engine coop features",
    "default": "8",
    "description": "seconds until a hit soldier bleeds out; 0 = spurt only, never kills",
-   "engine_anchor": "fgame/sentient.cpp:5169",
+   "engine_anchor": "fgame/sentient.cpp:5192",
    "flags": "CVAR_ARCHIVE",
    "label": "Artery bleed-out time (s)",
    "name": "coop_arteryBleedTime",
@@ -9649,7 +9649,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 614,
+     "line": 615,
      "value": "8",
      "verb": "seta"
     }
@@ -9663,7 +9663,7 @@
    "category": "Engine coop features",
    "default": "25",
    "description": "% for a thigh hit; neck is x2, upper arm x0.6",
-   "engine_anchor": "fgame/sentient.cpp:5012",
+   "engine_anchor": "fgame/sentient.cpp:5035",
    "flags": "CVAR_ARCHIVE",
    "label": "Artery hit chance (%)",
    "name": "coop_arteryChance",
@@ -9673,7 +9673,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 613,
+     "line": 614,
      "value": "25",
      "verb": "seta"
     }
@@ -9687,7 +9687,7 @@
    "category": "Engine coop features",
    "default": "4",
    "description": "most jets alive at once, all bodies together (ceiling 8)",
-   "engine_anchor": "fgame/sentient.cpp:5013",
+   "engine_anchor": "fgame/sentient.cpp:5036",
    "flags": "CVAR_ARCHIVE",
    "label": "Max blood jets at once",
    "name": "coop_arteryMax",
@@ -9697,7 +9697,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 615,
+     "line": 616,
      "value": "4",
      "verb": "seta"
     }
@@ -9850,7 +9850,7 @@
    "label": "Artillery needs open sky over target",
    "name": "coop_binoc_skyCheck",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:5169",
+   "script_anchor": "coop_mod/officer.scr:5310",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -10078,7 +10078,7 @@
    "category": "Engine coop features",
    "default": "1.0",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:7177",
+   "engine_anchor": "fgame/sentient.cpp:7200",
    "flags": "CVAR_ARCHIVE",
    "label": "Blood splat size (x)",
    "name": "coop_bloodSplatScale",
@@ -10095,7 +10095,7 @@
    "category": "Gore and blood",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6895",
+   "engine_anchor": "fgame/sentient.cpp:6918",
    "flags": "CVAR_ARCHIVE",
    "label": "Wounded blood trails",
    "name": "coop_bloodTrail",
@@ -10119,7 +10119,7 @@
    "category": "Engine coop features",
    "default": "0.8",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6970",
+   "engine_anchor": "fgame/sentient.cpp:6993",
    "flags": "CVAR_ARCHIVE",
    "label": "Blood trail drop chance (0-1)",
    "name": "coop_bloodTrailChance",
@@ -10143,7 +10143,7 @@
    "category": "Engine coop features",
    "default": "56",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6951",
+   "engine_anchor": "fgame/sentient.cpp:6974",
    "flags": "CVAR_ARCHIVE",
    "label": "Blood trail spacing (units)",
    "name": "coop_bloodTrailDist",
@@ -10167,7 +10167,7 @@
    "category": "Engine coop features",
    "default": "0.5",
    "description": "Droplets are spaced by time (coop_bloodTrailInterval sec) AND distance travelled (coop_bloodTrailDist units) so it's a trail of drips, not a smear. coop_bloodTrail 0 = off. Requires com_blood 1 (vanilla on). coop_bloodTrail: default relocated to coop_defaults.cfg so your changes persist across restart.",
-   "engine_anchor": "fgame/sentient.cpp:6906",
+   "engine_anchor": "fgame/sentient.cpp:6929",
    "flags": "CVAR_ARCHIVE",
    "label": "Blood trail health threshold",
    "name": "coop_bloodTrailHealthFrac",
@@ -10191,7 +10191,7 @@
    "category": "Engine coop features",
    "default": "0.45",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6942",
+   "engine_anchor": "fgame/sentient.cpp:6965",
    "flags": "CVAR_ARCHIVE",
    "label": "Blood trail interval (s)",
    "name": "coop_bloodTrailInterval",
@@ -10215,7 +10215,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6930",
+   "engine_anchor": "fgame/sentient.cpp:6953",
    "flags": "CVAR_ARCHIVE",
    "label": "Blood trail strength (x)",
    "name": "coop_bloodTrailScale",
@@ -10495,7 +10495,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 621,
+     "line": 622,
      "value": "0.10",
      "verb": "seta"
     }
@@ -10723,7 +10723,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 870,
+     "line": 871,
      "value": "2",
      "verb": "seta"
     }
@@ -10747,7 +10747,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 497,
+     "line": 498,
      "value": "15",
      "verb": "seta"
     }
@@ -10771,7 +10771,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 498,
+     "line": 499,
      "value": "40",
      "verb": "seta"
     }
@@ -10795,7 +10795,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 504,
+     "line": 505,
      "value": "15",
      "verb": "seta"
     }
@@ -10819,7 +10819,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 507,
+     "line": 508,
      "value": "0",
      "verb": "seta"
     }
@@ -10843,7 +10843,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 503,
+     "line": 504,
      "value": "320",
      "verb": "seta"
     }
@@ -10867,7 +10867,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 500,
+     "line": 501,
      "value": "10",
      "verb": "seta"
     }
@@ -10891,7 +10891,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 487,
+     "line": 488,
      "value": "400",
      "verb": "seta"
     }
@@ -10915,7 +10915,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 493,
+     "line": 494,
      "value": "4.5",
      "verb": "seta"
     }
@@ -10939,7 +10939,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 485,
+     "line": 486,
      "value": "112",
      "verb": "seta"
     }
@@ -11055,7 +11055,7 @@
    "category": "Engine coop features",
    "default": "6",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:8331",
+   "engine_anchor": "fgame/sentient.cpp:8354",
    "flags": "CVAR_ARCHIVE",
    "label": "Max ejected shell casings",
    "name": "coop_caseEjectMax",
@@ -11174,7 +11174,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 538,
+     "line": 539,
      "value": "14",
      "verb": "seta"
     }
@@ -11198,7 +11198,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 540,
+     "line": 541,
      "value": "28",
      "verb": "seta"
     }
@@ -11222,7 +11222,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 541,
+     "line": 542,
      "value": "8",
      "verb": "seta"
     }
@@ -11253,7 +11253,7 @@
    "category": "Gore and blood",
    "default": "1",
    "description": "master on/off for post-death gore",
-   "engine_anchor": "fgame/sentient.cpp:4198",
+   "engine_anchor": "fgame/sentient.cpp:4212",
    "flags": "CVAR_ARCHIVE",
    "label": "Corpse gore",
    "name": "coop_corpseGore",
@@ -11263,7 +11263,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 594,
+     "line": 595,
      "value": "1",
      "verb": "seta"
     }
@@ -11277,7 +11277,7 @@
    "category": "Engine coop features",
    "default": "6",
    "description": "max corpse wound props spawned per server frame",
-   "engine_anchor": "fgame/sentient.cpp:4199",
+   "engine_anchor": "fgame/sentient.cpp:4213",
    "flags": "0",
    "label": "Corpse gore per frame",
    "name": "coop_corpseGoreBudget",
@@ -11287,7 +11287,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 595,
+     "line": 596,
      "value": "6",
      "verb": "seta"
     }
@@ -11301,7 +11301,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:3626",
+   "engine_anchor": "fgame/sentient.cpp:3628",
    "flags": "CVAR_ARCHIVE",
    "label": "Corpses jolt when shot",
    "name": "coop_corpseImpulse",
@@ -11311,7 +11311,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 678,
+     "line": 679,
      "value": "1",
      "verb": "seta"
     }
@@ -11349,7 +11349,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:14266",
+   "engine_anchor": "fgame/actor.cpp:14310",
    "flags": "CVAR_ARCHIVE",
    "label": "Shootable corpses",
    "name": "coop_corpseShootable",
@@ -12013,7 +12013,7 @@
    "label": "Enemies react to officer death",
    "name": "coop_deathReact",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:4272",
+   "script_anchor": "coop_mod/officer.scr:4413",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -12083,7 +12083,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "master on/off",
-   "engine_anchor": "fgame/sentient.cpp:3627",
+   "engine_anchor": "fgame/sentient.cpp:3629",
    "flags": "CVAR_ARCHIVE",
    "label": "Decapitation",
    "name": "coop_decap",
@@ -12093,7 +12093,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 556,
+     "line": 557,
      "value": "1",
      "verb": "seta"
     }
@@ -12107,7 +12107,7 @@
    "category": "Engine coop features",
    "default": "3",
    "description": "max decaps per server frame - do not raise casually",
-   "engine_anchor": "fgame/sentient.cpp:3629",
+   "engine_anchor": "fgame/sentient.cpp:3631",
    "flags": "0",
    "label": "Decapitations per frame",
    "name": "coop_decapBudget",
@@ -12117,7 +12117,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 558,
+     "line": 559,
      "value": "3",
      "verb": "seta"
     }
@@ -12131,7 +12131,7 @@
    "category": "Engine coop features",
    "default": "30",
    "description": "percent chance on a qualifying death (100 = always)",
-   "engine_anchor": "fgame/sentient.cpp:3628",
+   "engine_anchor": "fgame/sentient.cpp:3630",
    "flags": "CVAR_ARCHIVE",
    "label": "Decapitation chance (%)",
    "name": "coop_decapChance",
@@ -12141,7 +12141,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 557,
+     "line": 558,
      "value": "30",
      "verb": "seta"
     }
@@ -12155,7 +12155,7 @@
    "category": "Engine coop features",
    "default": "3",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:4834",
+   "engine_anchor": "fgame/sentient.cpp:4857",
    "flags": "CVAR_ARCHIVE",
    "label": "Gore props per beheading",
    "name": "coop_decapGoreProps",
@@ -12182,7 +12182,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 559,
+     "line": 560,
      "value": "0",
      "verb": "seta"
     }
@@ -12196,7 +12196,7 @@
    "category": "Engine coop features",
    "default": "32",
    "description": "most severed heads alive at once; the oldest fades when exceeded",
-   "engine_anchor": "fgame/sentient.cpp:4329",
+   "engine_anchor": "fgame/sentient.cpp:4343",
    "flags": "CVAR_ARCHIVE",
    "label": "Max severed heads",
    "name": "coop_decapMax",
@@ -12206,7 +12206,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 571,
+     "line": 572,
      "value": "32",
      "verb": "seta"
     }
@@ -12362,7 +12362,7 @@
     },
     {
      "cfg": "coop_defaults.cfg",
-     "line": 473,
+     "line": 474,
      "value": "1",
      "verb": "seta"
     }
@@ -12454,7 +12454,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 825,
+     "line": 826,
      "value": "1",
      "verb": "seta"
     }
@@ -12502,7 +12502,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 820,
+     "line": 821,
      "value": "1",
      "verb": "seta"
     }
@@ -14500,7 +14500,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 479,
+     "line": 480,
      "value": "10",
      "verb": "seta"
     }
@@ -14582,7 +14582,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 661,
+     "line": 662,
      "value": "1",
      "verb": "seta"
     }
@@ -14606,7 +14606,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 679,
+     "line": 680,
      "value": "1",
      "verb": "seta"
     }
@@ -14984,7 +14984,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 889,
+     "line": 890,
      "value": "1",
      "verb": "set"
     }
@@ -15007,7 +15007,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 890,
+     "line": 891,
      "value": "6",
      "verb": "set"
     }
@@ -15158,7 +15158,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 883,
+     "line": 884,
      "value": "1",
      "verb": "seta"
     }
@@ -15181,7 +15181,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 888,
+     "line": 889,
      "value": "0",
      "verb": "set"
     }
@@ -15204,7 +15204,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 886,
+     "line": 887,
      "value": "0",
      "verb": "set"
     }
@@ -15227,7 +15227,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 887,
+     "line": 888,
      "value": "1",
      "verb": "set"
     }
@@ -15250,7 +15250,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 884,
+     "line": 885,
      "value": "10",
      "verb": "set"
     }
@@ -15273,7 +15273,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 885,
+     "line": 886,
      "value": "120",
      "verb": "set"
     }
@@ -17416,7 +17416,7 @@
    ],
    "default": "2",
    "description": "Lost limbs and open wounds, for everyone on this server. Off = none. Low = limbs come off only to explosions. Full = everything. Ordinary blood stays: turn Blood off as well for a server without any.",
-   "engine_anchor": "fgame/sentient.cpp:5491",
+   "engine_anchor": "fgame/sentient.cpp:5514",
    "flags": "CVAR_ARCHIVE | CVAR_SERVERINFO",
    "label": "Gore",
    "max": 2,
@@ -17429,7 +17429,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 671,
+     "line": 672,
      "value": "2",
      "verb": "seta"
     }
@@ -17470,7 +17470,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 560,
+     "line": 561,
      "value": "6",
      "verb": "seta"
     }
@@ -17494,7 +17494,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 667,
+     "line": 668,
      "value": "1",
      "verb": "seta"
     }
@@ -17628,7 +17628,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "0 = explosion deaths only reach the ordinary heavy tier",
-   "engine_anchor": "fgame/sentient.cpp:4064",
+   "engine_anchor": "fgame/sentient.cpp:4078",
    "flags": "CVAR_ARCHIVE",
    "label": "Gib skins on explosions",
    "name": "coop_goreGibSkins",
@@ -17662,7 +17662,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 599,
+     "line": 600,
      "value": "1",
      "verb": "seta"
     }
@@ -17830,7 +17830,7 @@
    "category": "Engine coop features",
    "default": "8",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:3775",
+   "engine_anchor": "fgame/sentient.cpp:3789",
    "flags": "CVAR_ARCHIVE",
    "label": "Max wound patches per body",
    "name": "coop_goreWoundMax",
@@ -17840,7 +17840,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 605,
+     "line": 606,
      "value": "8",
      "verb": "seta"
     }
@@ -17854,7 +17854,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "1 = wound patches centre on the hit and follow the bone (bug-2191);",
-   "engine_anchor": "fgame/sentient.cpp:3901",
+   "engine_anchor": "fgame/sentient.cpp:3915",
    "flags": "CVAR_ARCHIVE",
    "label": "Wound patches follow bone",
    "name": "coop_goreWoundPivot",
@@ -17864,7 +17864,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 563,
+     "line": 564,
      "value": "1",
      "verb": "seta"
     }
@@ -17878,7 +17878,7 @@
    "category": "Engine coop features",
    "default": "0.25",
    "description": "how far a wound patch sits proud of the skin, in units. 0 = flush",
-   "engine_anchor": "fgame/sentient.cpp:3856",
+   "engine_anchor": "fgame/sentient.cpp:3870",
    "flags": "CVAR_ARCHIVE",
    "label": "Wound patch height (units)",
    "name": "coop_goreWoundProud",
@@ -17888,7 +17888,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 568,
+     "line": 569,
      "value": "0.25",
      "verb": "seta"
     }
@@ -17902,7 +17902,7 @@
    "category": "Gore and blood",
    "default": "1",
    "description": "BULLET HOLES (wound props). NOTE coop_goreWounds must be 1 or NO holes appear at all. coop_goreWoundMax is how many a single body carries; once full the OLDEST is recycled, so holes follow where you are shooting now instead of stopping after the first few.",
-   "engine_anchor": "fgame/sentient.cpp:3724",
+   "engine_anchor": "fgame/sentient.cpp:3738",
    "flags": "CVAR_ARCHIVE",
    "label": "Bullet wound patches",
    "name": "coop_goreWounds",
@@ -17918,7 +17918,7 @@
     },
     {
      "cfg": "coop_defaults.cfg",
-     "line": 604,
+     "line": 605,
      "value": "1",
      "verb": "seta"
     }
@@ -17932,7 +17932,7 @@
    "category": "Engine coop features",
    "default": "1.6",
    "description": "size multiplier for the wound patches on bodies. 1 = the small",
-   "engine_anchor": "fgame/sentient.cpp:3872",
+   "engine_anchor": "fgame/sentient.cpp:3886",
    "flags": "CVAR_ARCHIVE",
    "label": "Wound patch size scale",
    "name": "coop_goreWoundScale",
@@ -17942,7 +17942,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 565,
+     "line": 566,
      "value": "1.6",
      "verb": "seta"
     }
@@ -18713,7 +18713,7 @@
    "category": "Engine coop features",
    "default": "10",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6591",
+   "engine_anchor": "fgame/sentient.cpp:6614",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbBleedTime",
    "page": "gameplay",
@@ -18729,7 +18729,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6420",
+   "engine_anchor": "fgame/sentient.cpp:6443",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbBlood",
    "page": "gameplay",
@@ -18745,7 +18745,7 @@
    "category": "Engine coop features",
    "default": "0",
    "description": "wound craters: OFF in every tier until their look passes QA (dismember-80). 1 = on (look-pass testing only).",
-   "engine_anchor": "fgame/sentient.cpp:5587",
+   "engine_anchor": "fgame/sentient.cpp:5610",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbCraters",
    "page": "gameplay",
@@ -18754,7 +18754,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 677,
+     "line": 678,
      "value": "0",
      "verb": "seta"
     }
@@ -18768,7 +18768,7 @@
    "category": "Engine coop features",
    "default": "50",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:5681",
+   "engine_anchor": "fgame/sentient.cpp:5704",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbDecay",
    "page": "gameplay",
@@ -18816,7 +18816,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6590",
+   "engine_anchor": "fgame/sentient.cpp:6613",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbDying",
    "page": "gameplay",
@@ -18864,7 +18864,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:6198",
+   "engine_anchor": "fgame/sentient.cpp:6221",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbGibs",
    "page": "gameplay",
@@ -18880,7 +18880,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:4509",
+   "engine_anchor": "fgame/sentient.cpp:4532",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbNeck",
    "page": "gameplay",
@@ -18896,7 +18896,7 @@
    "category": "Engine coop features",
    "default": "300",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:5680",
+   "engine_anchor": "fgame/sentient.cpp:5703",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbPool",
    "page": "gameplay",
@@ -18928,7 +18928,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:5679",
+   "engine_anchor": "fgame/sentient.cpp:5702",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbs",
    "page": "gameplay",
@@ -18944,7 +18944,7 @@
    "category": "Engine coop features",
    "default": "70",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:5682",
+   "engine_anchor": "fgame/sentient.cpp:5705",
    "flags": "CVAR_ARCHIVE",
    "name": "coop_limbTipPool",
    "page": "gameplay",
@@ -18960,7 +18960,7 @@
    "category": "Gore and blood",
    "default": "0",
    "description": "the waist split (Full only: heavy ordnance on the dead / the killing blow). 0 = never.",
-   "engine_anchor": "fgame/sentient.cpp:5777",
+   "engine_anchor": "fgame/sentient.cpp:5800",
    "flags": "CVAR_ARCHIVE",
    "label": "Bodies torn in two (Full gore only)",
    "name": "coop_limbWaist",
@@ -18970,7 +18970,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 673,
+     "line": 674,
      "value": "0",
      "verb": "seta"
     }
@@ -19134,7 +19134,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 857,
+     "line": 858,
      "value": "1",
      "verb": "seta"
     }
@@ -19742,7 +19742,7 @@
    "category": "Engine coop features",
    "default": "0.5",
    "description": "",
-   "engine_anchor": "fgame/sentient.cpp:8246",
+   "engine_anchor": "fgame/sentient.cpp:8269",
    "flags": "0",
    "label": "Hide own dropped magazine (s)",
    "name": "coop_magEjectOwnerHide",
@@ -19785,7 +19785,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 896,
+     "line": 897,
      "value": "1",
      "verb": "set"
     }
@@ -21803,7 +21803,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 512,
+     "line": 513,
      "value": "2.5",
      "verb": "seta"
     }
@@ -21827,7 +21827,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 513,
+     "line": 514,
      "value": "512",
      "verb": "seta"
     }
@@ -22125,7 +22125,7 @@
    "label": "Officer accuracy per extra player (%)",
    "name": "coop_officerAccPct",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:2296",
+   "script_anchor": "coop_mod/officer.scr:2437",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -22142,7 +22142,7 @@
    "label": "Officer scaling base player count",
    "name": "coop_officerBasePc",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:2198",
+   "script_anchor": "coop_mod/officer.scr:2339",
    "script_reads": 3,
    "seeds": [],
    "server": true,
@@ -22158,7 +22158,7 @@
    "flags": "",
    "name": "coop_officerGuardSafe",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:808",
+   "script_anchor": "coop_mod/officer.scr:812",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -22175,7 +22175,7 @@
    "label": "Officer health per extra player (%)",
    "name": "coop_officerHealthPct",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:2284",
+   "script_anchor": "coop_mod/officer.scr:2425",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -22192,7 +22192,7 @@
    "label": "Officer max self-heals",
    "name": "coop_officerMaxHeals",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:1070",
+   "script_anchor": "coop_mod/officer.scr:1168",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -22209,7 +22209,7 @@
    "label": "Officer waves scale with players",
    "name": "coop_officerScale",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:2196",
+   "script_anchor": "coop_mod/officer.scr:2337",
    "script_reads": 3,
    "seeds": [],
    "server": true,
@@ -22247,7 +22247,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 675,
+     "line": 676,
      "value": "0",
      "verb": "seta"
     }
@@ -22343,7 +22343,7 @@
    "label": "Paratrooper MG on tripod",
    "name": "coop_paraMgTripod",
    "page": "gameplay",
-   "script_anchor": "coop_mod/parasquad.scr:2078",
+   "script_anchor": "coop_mod/parasquad.scr:2077",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -22741,7 +22741,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 775,
+     "line": 776,
      "value": "1",
      "verb": "seta"
     }
@@ -22765,7 +22765,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 781,
+     "line": 782,
      "value": "14",
      "verb": "seta"
     }
@@ -22789,7 +22789,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 809,
+     "line": 810,
      "value": "0",
      "verb": "seta"
     }
@@ -22813,7 +22813,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 776,
+     "line": 777,
      "value": "0.18",
      "verb": "seta"
     }
@@ -22837,7 +22837,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 810,
+     "line": 811,
      "value": "1",
      "verb": "seta"
     }
@@ -22861,7 +22861,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 779,
+     "line": 780,
      "value": "12",
      "verb": "seta"
     }
@@ -22885,7 +22885,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 778,
+     "line": 779,
      "value": "0.30",
      "verb": "seta"
     }
@@ -22909,7 +22909,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 784,
+     "line": 785,
      "value": "0 0 -25",
      "verb": "seta"
     }
@@ -22933,7 +22933,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 783,
+     "line": 784,
      "value": "-6 5 -4",
      "verb": "seta"
     }
@@ -22957,7 +22957,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 777,
+     "line": 778,
      "value": "0.25",
      "verb": "seta"
     }
@@ -22981,7 +22981,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 782,
+     "line": 783,
      "value": "1",
      "verb": "seta"
     }
@@ -23005,7 +23005,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 780,
+     "line": 781,
      "value": "0",
      "verb": "seta"
     }
@@ -23320,7 +23320,7 @@
    "label": "Idle reinforcements push on",
    "name": "coop_reinfIdle",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:1523",
+   "script_anchor": "coop_mod/officer.scr:1664",
    "script_reads": 3,
    "seeds": [
     {
@@ -23368,7 +23368,7 @@
    "label": "Reinforcements join squad and morale",
    "name": "coop_reinfLayers",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:870",
+   "script_anchor": "coop_mod/officer.scr:884",
    "script_reads": 2,
    "seeds": [
     {
@@ -23416,7 +23416,7 @@
    "label": "Enemy MG team aimed fire",
    "name": "coop_reinfMgAim",
    "page": "gameplay",
-   "script_anchor": "coop_mod/parasquad.scr:2688",
+   "script_anchor": "coop_mod/parasquad.scr:2687",
    "script_reads": 2,
    "seeds": [
     {
@@ -23560,7 +23560,7 @@
    "label": "Reinforcements rally at officer first",
    "name": "coop_reinfRoute",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:1962",
+   "script_anchor": "coop_mod/officer.scr:2103",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -23958,7 +23958,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 685,
+     "line": 686,
      "value": "1",
      "verb": "seta"
     }
@@ -24477,7 +24477,7 @@
    "flags": "",
    "name": "coop_sqAtkLine",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:2306",
+   "script_anchor": "coop_mod/squadcmd.scr:2344",
    "script_reads": 2,
    "seeds": [],
    "server": true,
@@ -24494,7 +24494,7 @@
    "label": "Squad attack order length (s)",
    "name": "coop_sqAtkTime",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:2155",
+   "script_anchor": "coop_mod/squadcmd.scr:2193",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -24593,7 +24593,7 @@
    "label": "Squad responds when under fire",
    "name": "coop_sqGuard",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:1343",
+   "script_anchor": "coop_mod/squadcmd.scr:1381",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -24708,7 +24708,7 @@
    "label": "Squad voice lines",
    "name": "coop_sqVoice",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:2876",
+   "script_anchor": "coop_mod/squadcmd.scr:2914",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -24724,7 +24724,7 @@
    "flags": "",
    "name": "coop_sqvOwn",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:2907",
+   "script_anchor": "coop_mod/squadcmd.scr:2945",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -24741,7 +24741,7 @@
    "label": "Idle squadmates re-engage",
    "name": "coop_sqWake",
    "page": "gameplay",
-   "script_anchor": "coop_mod/squadcmd.scr:1386",
+   "script_anchor": "coop_mod/squadcmd.scr:1424",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -24837,7 +24837,7 @@
     },
     {
      "cfg": "coop_defaults.cfg",
-     "line": 468,
+     "line": 469,
      "value": "1",
      "verb": "seta"
     }
@@ -25256,7 +25256,7 @@
    "category": "Engine coop features",
    "default": "1",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12900",
+   "engine_anchor": "fgame/actor.cpp:12944",
    "flags": "CVAR_ARCHIVE",
    "label": "Keep body parts on model swap",
    "name": "coop_surfCarry",
@@ -25283,7 +25283,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 666,
+     "line": 667,
      "value": "1",
      "verb": "seta"
     }
@@ -25909,7 +25909,7 @@
    "flags": "",
    "name": "coop_t1l2Convoy",
    "page": "gameplay",
-   "script_anchor": "coop_mod/convoy_t1l2.scr:40",
+   "script_anchor": "coop_mod/convoy_t1l2.scr:44",
    "script_reads": 1,
    "seeds": [
     {
@@ -25932,7 +25932,7 @@
    "flags": "",
    "name": "coop_t1l2ConvoyDelay",
    "page": "gameplay",
-   "script_anchor": "coop_mod/convoy_t1l2.scr:258",
+   "script_anchor": "coop_mod/convoy_t1l2.scr:317",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -25971,6 +25971,29 @@
    "type": "string",
    "ui": false,
    "unseeded": true
+  },
+  {
+   "category": "Other",
+   "default": "1",
+   "description": "t1l2: a portable MG42 with a spare belt in the windmill over the convoy road (gags/coop_t1l2_mg.scr); 0 = none",
+   "engine_anchor": "",
+   "flags": "",
+   "name": "coop_t1l2WindmillMg",
+   "page": "gameplay",
+   "script_anchor": "gags/coop_t1l2_mg.scr:21",
+   "script_reads": 1,
+   "seeds": [
+    {
+     "cfg": "coop_defaults.cfg",
+     "line": 468,
+     "value": "1",
+     "verb": "seta"
+    }
+   ],
+   "server": true,
+   "type": "bool",
+   "ui": false,
+   "unseeded": false
   },
   {
    "category": "Mission tuning",
@@ -26118,7 +26141,7 @@
    "label": "World sound volume after tinnitus",
    "name": "coop_tinnitusBaseVol",
    "page": "gameplay",
-   "script_anchor": "coop_mod/dbno.scr:1358",
+   "script_anchor": "coop_mod/dbno.scr:1360",
    "script_reads": 10,
    "seeds": [
     {
@@ -26450,7 +26473,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 662,
+     "line": 663,
      "value": "1",
      "verb": "seta"
     }
@@ -26520,7 +26543,7 @@
    "label": "Fallen-out-of-map removal depth (u)",
    "name": "coop_voidDrop",
    "page": "gameplay",
-   "script_anchor": "coop_mod/officer.scr:2244",
+   "script_anchor": "coop_mod/officer.scr:2385",
    "script_reads": 1,
    "seeds": [],
    "server": true,
@@ -27194,7 +27217,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 837,
+     "line": 838,
      "value": "1",
      "verb": "seta"
     }
@@ -27310,7 +27333,7 @@
    "seeds": [
     {
      "cfg": "coop_defaults.cfg",
-     "line": 545,
+     "line": 546,
      "value": "0",
      "verb": "seta"
     }
@@ -27787,7 +27810,7 @@
    "category": "Engine game rules",
    "default": "1000",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12728",
+   "engine_anchor": "fgame/actor.cpp:12772",
    "flags": "0",
    "label": "AI aim long-range band (units)",
    "name": "g_ailongrange",
@@ -27804,7 +27827,7 @@
    "category": "Engine game rules",
    "default": "0.965",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12684",
+   "engine_anchor": "fgame/actor.cpp:12728",
    "flags": "0",
    "label": "AI max aim deviation",
    "name": "g_aimaxdeviation",
@@ -27821,7 +27844,7 @@
    "category": "Engine game rules",
    "default": "0.80",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12683",
+   "engine_anchor": "fgame/actor.cpp:12727",
    "flags": "0",
    "label": "AI accuracy vs targets in cover (x)",
    "name": "g_aimcoverfactor",
@@ -27838,7 +27861,7 @@
    "category": "Engine game rules",
    "default": "700",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12727",
+   "engine_anchor": "fgame/actor.cpp:12771",
    "flags": "0",
    "label": "AI aim medium-range band (units)",
    "name": "g_aimediumrange",
@@ -27855,7 +27878,7 @@
    "category": "Engine game rules",
    "default": "0.33",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12685",
+   "engine_anchor": "fgame/actor.cpp:12729",
    "flags": "0",
    "label": "AI minimum accuracy",
    "name": "g_aiminaccuracy",
@@ -27889,7 +27912,7 @@
    "category": "Engine game rules",
    "default": "45.0",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12687",
+   "engine_anchor": "fgame/actor.cpp:12731",
    "flags": "0",
    "label": "AI scatter height (units)",
    "name": "g_aiScatterHeight",
@@ -27906,7 +27929,7 @@
    "category": "Engine game rules",
    "default": "16.0",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12686",
+   "engine_anchor": "fgame/actor.cpp:12730",
    "flags": "0",
    "label": "AI scatter width (units)",
    "name": "g_aiScatterWide",
@@ -27923,7 +27946,7 @@
    "category": "Engine game rules",
    "default": "500",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12726",
+   "engine_anchor": "fgame/actor.cpp:12770",
    "flags": "0",
    "label": "AI aim short-range band (units)",
    "name": "g_aishortrange",
@@ -27940,7 +27963,7 @@
    "category": "Engine game rules",
    "default": "2200",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12729",
+   "engine_anchor": "fgame/actor.cpp:12773",
    "flags": "0",
    "label": "AI aim sniper-range band (units)",
    "name": "g_aisniperrange",
@@ -27957,7 +27980,7 @@
    "category": "Engine game rules",
    "default": "2.0",
    "description": "",
-   "engine_anchor": "fgame/actor.cpp:12682",
+   "engine_anchor": "fgame/actor.cpp:12726",
    "flags": "0",
    "label": "AI suppressing fire scatter (x)",
    "name": "g_aiSupressScatter",
