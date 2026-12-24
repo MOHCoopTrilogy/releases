@@ -89,11 +89,11 @@ def T(d):
     return dict(default=d)
 
 
-def C(d, opts, caption=None, also=(), gate=""):
+def C(d, opts, caption=None, also=(), gate="", wide=None):
     # [dismember C3, user 2026-12-18] a CHOICE row: one plate per value, a line of help under it.
     # [firstrun v1.10.114] opts = (value, word) or (value, word, {other cvar: value}): the other cvars are written with it. also = those
     # cvars as (cvar, seed, reader). gate = an extra condition of the lit plate (gore: com_blood!=0). No caption = a row as low as a toggle.
-    return dict(default=d, opts=[tuple(o) + ({},) * (3 - len(o)) for o in opts], caption=caption, also=also, gate=gate)
+    return dict(default=d, opts=[tuple(o) + ({},) * (3 - len(o)) for o in opts], caption=caption, also=also, gate=gate, wide=wide or {})   # wide = {word: plate width}
 
 
 # ---------------------------------------------------------------- THE TABLE
@@ -156,9 +156,9 @@ HOST_SECTIONS = [
         # [user 2026-12-18] dismemberment tier, a settings row (not an attic prop): Off / Low (blasts only) / Full.
         # com_blood 0 forces Off in the engine (CoopGoreTier), so OFF shows chosen then and LOW / FULL do not take a click.
         ("Gore", "choice", "Gore", "coop_gore", C(2, ((0, "OFF"), (1, "LOW"), (2, "FULL")),
-                                                 "Lost limbs and open wounds.", gate="com_blood!=0"),
+                                                 "Lost limbs and open wounds.", gate="com_blood!=0", wide={"FULL": 56}),   # FULL: at 4:3 the letters are a third wider, clear of the lamp
          "openmohaa-hzm/code/fgame/sentient.cpp"),
-        ("Cover", "toggle", "Auto Take-Cover", "coop_coverAuto", T(1), "openmohaa-hzm/code/fgame/player.cpp"),
+        ("Cover", "toggle", "Take Cover By Itself", "coop_coverAuto", T(1), "openmohaa-hzm/code/fgame/player.cpp"),
         ("Tinnitus", "toggle", "Shell Shock Effects", "coop_tinnitus", T(1), "hzm-mohaa-coop-mod/coop_mod/tinnitus.scr"),
         ("XpPopup", "toggle", "XP Gain Popups", "coop_xpKillPopup", T(1), "hzm-mohaa-coop-mod/coop_mod/xp.scr"),
         ("ChalPopup", "toggle", "Pinned Challenge Progress", "coop_chalPopup", T(1), "hzm-mohaa-coop-mod/coop_mod/challenges.scr"),
@@ -177,20 +177,24 @@ HOST_SECTIONS = [
         ("Alarm", "choice", "Enemy Alarms", "coop_alarm", C(1, ((0, "OFF", {"coop_counter": 0}), (1, "ON", {"coop_counter": 1})), None,
                                                             (("coop_counter", 1, "hzm-mohaa-coop-mod/coop_mod/coop_counter.scr"),)),
          "hzm-mohaa-coop-mod/coop_mod/alarm.scr"),
-        ("Fire", "choice", "Fire", "coop_burn", C(2, ((0, "OFF", {"coop_fireSpread": 0}), (1, "LOW", {"coop_fireSpread": 0}), (2, "FULL", {"coop_fireSpread": 1})),
-                                                  "Low: only burning bodies. Full: fires spread.",
-                                                  (("coop_fireSpread", 1, "hzm-mohaa-coop-mod/coop_mod/firespread.scr"),)),
+        ("Fire", "choice", "Fire", "coop_burn", C(2, ((0, "OFF", {"coop_fireSpread": 0}), (1, "BODIES ONLY", {"coop_fireSpread": 0}), (2, "FULL", {"coop_fireSpread": 1})),
+                                                  "Burning enemies, and fire that spreads.",
+                                                  (("coop_fireSpread", 1, "hzm-mohaa-coop-mod/coop_mod/firespread.scr"),), wide={"BODIES ONLY": 108, "FULL": 56}),
          "hzm-mohaa-coop-mod/coop_mod/burning.scr"),
     ]),
     (1, "HARDCORE", [
         ("Hardcore", "toggle", "Hardcore", "coop_hardcore", T(0), "hzm-mohaa-coop-mod/coop_mod/hardcore.scr"),
     ]),
 ]
-# Help lines printed under the host rows (verdana-12, MUTED; each must fit the 464px note width - gate_sheet measures).
+# Help lines printed under the host rows (verdana-12, MUTED; under the HARDCORE row in the right column, each must fit its
+# 262px - gate_sheet measures). Option words and row names are the first-launch setup's (gen_firstrun.py) [coordinator 2026-12-23].
 HOST_NOTES = [
-    "Health capped at 250. No crosshair, health bar, stamina or hit markers; ammo on reload.",
-    "Half the bleed-out, no self-revive while a teammate is up, 1 medkit, no enemy health drops.",
-    "Respawns come in 20s waves. Takes effect on the next map. +100 XP on completion.",
+    "Health capped at 250. No crosshair, health bar,",
+    "stamina or hit markers; ammo on reload.",
+    "Half the bleed-out, no self-revive while a",
+    "teammate is up, 1 medkit, no enemy health drops.",
+    "Respawns come in 20s waves. Takes effect on the",
+    "next map. +100 XP on completion.",
 ]
 
 # The HOST RULES opener on coop_start.urc (hand-edited file; verified here, not written).
@@ -274,16 +278,17 @@ def lay_sheet(sections, colx, top, colw):
             # every plate drawn unchosen first; the chosen plate + lit lamp on top, gated on the value (no complement
             # gates needed). A transparent Button over each plate is the click target.
             opts = spec["opts"]
-            g["labels"].append(text_label("lbl" + key, (x + 8, y, colw - len(opts) * (PLATE_W + C_GAP) - 14, ROW_H), text,
+            ws = [spec["wide"].get(word, PLATE_W) for _v, word, _m in opts]
+            g["labels"].append(text_label("lbl" + key, (x + 8, y, colw - sum(ws) - len(ws) * C_GAP - 14, ROW_H), text,
                                           "facfont-20", INK, "left"))
             if spec["caption"]:
                 g["captions"].append(text_label("cap" + key, (x + 8, y + ROW_H, colw - 16, C_CAP), spec["caption"],
                                                 "verdana-12", MUTED, "left"))
             for k, (val, word, more) in enumerate(opts):
-                px = x + colw - PLATE_W - (len(opts) - 1 - k) * (PLATE_W + C_GAP)
-                tag = key + word.title()
+                px = x + colw - sum(ws[k:]) - (len(ws) - 1 - k) * C_GAP
+                tag = key + word.title().replace(" ", "")
                 sel = " ".join(["%s==%d" % (cvar, val)] + ["%s==%d" % kv for kv in more.items()] + ([spec["gate"]] if spec["gate"] else []))
-                r = (px, y + 1, PLATE_W, PLATE_H)
+                r = (px, y + 1, ws[k], PLATE_H)
                 g["plates"].append(text_label("off" + tag, r, word, "facfont-20", OFFTEXT, "center", dontlocalize=True,
                                               bg=OFFPLATE, border="INDENT_BORDER"))
                 g["plates"].append(text_label("on" + tag, r, word, "facfont-20", AMBER, "center", dontlocalize=True,
@@ -359,11 +364,11 @@ def sheet_settings():
 def sheet_host():
     # [firstrun v1.10.114] two columns since the four new rows; the sheet spans the canvas. CLOSE (530,422) must not move: it sits over the
     # one empty pocket of coop_start (gate_fallthrough), so everything above is placed upwards from it.
-    top = 170
+    top = 142
     chrome = [
-        label("folder", (8, top - 76, 624, 374), bg=FOLDER, border="3D_BORDER"),
+        label("folder", (8, top - 76, 624, 468 - (top - 76)), bg=FOLDER, border="3D_BORDER"),
         text_label("foldertab", (28, top - 96, 140, 24), "HOST RULES", "facfont-20", TABINK, "center", bg=TAB, border="3D_BORDER"),
-        label("paper", (20, top - 64, 600, 352), bg=PAPER, border="3D_BORDER"),
+        label("paper", (20, top - 64, 600, 458 - (top - 64)), bg=PAPER, border="3D_BORDER"),
         label("titlePlate", (32, top - 54, 576, 26), bg=PLATE, border="3D_BORDER"),
         text_label("titleText", (44, top - 51, 220, 20), "WHEN YOU HOST", "facfont-20", BEIGE, "left"),
         text_label("scopeBadge", (436, top - 48, 160, 14), "HOST ONLY", "verdana-12", HOSTRED, "right", dontlocalize=True),
@@ -371,10 +376,11 @@ def sheet_host():
                    "verdana-12", MUTED, "left"),
     ]
     rows, g = lay_sheet(HOST_SECTIONS, {0: 32, 1: 330}, top, 278)
-    notes_y = max(r[1] for r in rows) + 24
-    footer = [text_label("hcNote%d" % (i + 1), (40, notes_y + 14 * i, 560, 14), t, "verdana-12", MUTED, "left")
+    notes_y = next(r[1] for r in rows if r[3] == "Hardcore") + 22
+    footer = [text_label("hcNote%d" % (i + 1), (338, notes_y + 14 * i, 262, 14), t, "verdana-12", MUTED, "left")
               for i, t in enumerate(HOST_NOTES)]
-    foot = notes_y + 14 * len(HOST_NOTES) + 8
+    foot = 414
+    assert notes_y + 14 * len(HOST_NOTES) <= foot and max(r[1] for r in rows) + ROW_H <= foot
     footer.append(label("footRule", (32, foot, 576, 1), bg=RULE))
     buttons = [plate_button("closeBtn", (530, foot + 8, 78, 24), "CLOSE", "sound/menu/back.wav", "popmenu 0")]
     return rows, ordered(chrome, g, footer, buttons), (20, top - 64, 620, 458)
