@@ -846,9 +846,19 @@ def convert(img, level, out_pk3, scale=48.0, mirror=False, flip_render=None, fli
     sob_models = []
     for rec, sob, ms in sob_dyn:
         sids, tri_world = [], []
-        # hinged leaves (the gates) are built around their hinge - the placement's own origin - and the entity's
+        # hinged leaves (the gates) are built around their hinge and the entity's
         # "origin" puts them back: a script_object rotates about that point, so the gate swings instead of vanishing
         piv = X(rec.pos) if "Gate" in sob or sob in easettle.REST else (0.0, 0.0, 0.0)
+        # [sofix 2026-12-24, bug-14065] a gate leaf hangs on its post: both leaves are placed at the point where they MEET
+        # (the middle of the gateway; the disc boxes run from there to 2.0 m on either side), so turning about the
+        # placement left them standing as a wall down the middle. The hinge is the leaf's far end. The disc's own swing
+        # (state __open_state) is not decoded: side and angle stay the map script's
+        if "Gate" in sob:
+            o_ = piv
+            vs_ = [X(v) for m in ms for v in m["verts"]]
+            far_ = max(math.hypot(v[0] - o_[0], v[1] - o_[1]) for v in vs_)
+            end_ = [v for v in vs_ if math.hypot(v[0] - o_[0], v[1] - o_[1]) > far_ - 4.0]
+            piv = (sum(v[0] for v in end_) / len(end_), sum(v[1] for v in end_) / len(end_), o_[2])
         for m in ms:
             P = [tuple(q[k] - piv[k] for k in range(3)) for q in (X(v) for v in m["verts"])]
             tris = [wind(a, b, c, flip_render) for a, b, c in m["tris"]]
