@@ -39,6 +39,8 @@ def onoff(cv, off="Off", on="On"):
     return [(off, "seta %s 0" % cv, ["!" + cv]), (on, "seta %s 1" % cv, [cv])]
 
 
+# False takes the Picture quality row out (coordinator 2026-12-23: it stays only while Faster measurably shortens the frames of a busy scene)
+PICTURE_ROW = True
 PIC = [("Faster", 2, "medium"), ("Balanced", 3, "high"), ("Best", 4, "ultra")]
 PAGES = [
     ("Welcome, soldier", "Action", "This is how your game is set. Change anything you like.", [
@@ -84,6 +86,8 @@ PAGES = [
           ("Full", "seta coop_burn 2; seta coop_fireSpread 1", ["coop_burn==2"])]),
     ], ["You can change these later as well: Options, then Gameplay and its SETUP key,", "or Host Rules when you start a game."]),
 ]
+if not PICTURE_ROW:
+    PAGES[2] = PAGES[2][:2] + ("How it stays up to date.", PAGES[2][3][1:], ["You can change these later as well: Options, then Gameplay and its SETUP key."])
 # every cvar the pages write -> its shipped value ("Play as recommended" shows only while ALL of them stand at it)
 DEFAULT = {"cg_freeAim": "1", "coop_camMotion": "1", "coop_weaponFeel": "1", "cg_weaponLag": "0.7", "cg_sprintLower": "1", "coop_idleInspect": "1",
            "r_ppLowHealth": "1", "r_ppSuppression": "1", "coop_compassBar": "1", "coop_hitMarker": "1", "coop_dmgIndicator": "1", "coop_hudFade": "1",
@@ -96,6 +100,8 @@ HOME = {"ui/hzm_radio_gameplay.urc": ["cg_freeAim", "coop_camMotion", "coop_weap
         "ui/coop_hostrules.urc": ["coop_gore", "coop_bloodTrail", "coop_coverAuto", "coop_dbno", "coop_ddaEnabled", "coop_alarm", "coop_counter", "coop_burn",
                                   "coop_fireSpread"],
         "ui/coop_settings.urc": ["coop_autoUpdate", "coop_setup"]}
+if not PICTURE_ROW:
+    del DEFAULT["coop_gfxPreset"], HOME["ui/hzm_radio_video.urc"]
 # LATCH or restart-only values keep reading the old number until the next start: ui_suPic (this session's pick) lights the button meanwhile
 SKIP_MATCH = {"coop_gfxPreset"}
 BOOL = {"r_ext_texture_filter_anisotropic", "r_drawSun", "r_flares", "cg_footprints"}       # 0 / 1 switches: the short form (the parser stops at 511 characters)
@@ -231,7 +237,7 @@ def build_menu():
             w = bw("Play as recommended")
             # any value that is not the shipped one: the honest name for the same button. The picture values count too: a player whose
             # config came from the retail game (common.c takes unnamedsoldier.cfg as the template) has his own there.
-            for c, v in list(DEFAULT.items()) + [cv for cv in preset_values("high") if cv[0] not in DEFAULT]:
+            for c, v in list(DEFAULT.items()) + [cv for cv in (preset_values("high") if PICTURE_ROW else []) if cv[0] not in DEFAULT]:
                 for gg in ["%s coop_setupAuto %s!=%s" % (pg, c, v)]:
                     m.art.add(("cap", w - 6, 22))
                     m.raw("Label", (X0 + 3, FOOT_Y + 4, w - 6, 22), shader="cap_%dx22.tga" % (w - 6), en=gg)
