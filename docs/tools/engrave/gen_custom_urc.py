@@ -26,7 +26,7 @@ def build():
     INK, INK2, SUB, YEL = gu.INK, gu.INK2, gu.SUB, gu.YELLOW
     s.btn(20, 17, 80, 28, "< Back", "hzmcust done", sound=gu.BACK, name="back")
     s.t(112, 17, 180, link="coop_bnNm", big=True)
-    s.t(112, 36, 320, "Click the gun to place it. Drag to turn the gun.", col=SUB, name="pvHint", en="cl_custHasGun")
+    s.t(112, 36, 320, "Click the gun to place it. Drag to turn the gun.", col=SUB, name="pvHint", en="cl_custHasGun cl_custZoom==0")
     # why a click was refused ("NOT ON THE SCOPE", "NO ROOM THERE"): four seconds
     s.t(300, 20, 320, link="cl_custPickNote", col=YEL, align="right", name="pvNote")
     s.pic("lookSh", 100, 190, 440, 34, "textures/mohmenu/bench/shadow.tga")
@@ -45,8 +45,10 @@ def build():
     s.btn(532, 240, 88, 27, "Fine-tune", "set coop_bnEf 1", en=E0, name="fineOn")
     s.btn(532, 240, 88, 27, "Fine-tune", "set coop_bnEf 0", "tabon", en=E1, name="fineOff")
     s.btn(436, 240, 88, 27, "Turn over", "hzmcust turn", en=E1, name="turn")
-    s.btn(340, 240, 88, 27, "Zoom", "hzmcust zoom", en=E1, name="zoom")
-    s.btn(436, 240, 88, 27, "Look closer", "hzmcust zoom", en=E0, name="zoom0")     # words are small on a whole rifle: whole gun -> the part -> the piece -> whole gun
+    s.btn(340, 240, 88, 27, "Zoom", "hzmcust zoom", en=E1 + " cl_custZoom==0", name="zoom")
+    s.btn(340, 240, 88, 27, "Zoom", "hzmcust zoom", "tabon", en=E1 + " cl_custZoom", name="zoomOn")
+    s.btn(436, 240, 88, 27, "Look closer", "hzmcust zoom", "tabon", en=E0 + " cl_custZoom", name="zoom0On")
+    s.btn(436, 240, 88, 27, "Look closer", "hzmcust zoom", en=E0 + " cl_custZoom==0", name="zoom0")     # words are small on a whole rifle: whole gun -> the part -> the piece -> whole gun
     # the menu opens with the keyboard in the words field (showcommand runs when the menu shows)
 
     def field(name, x, y, w, h, link, en):
