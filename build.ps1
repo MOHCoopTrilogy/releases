@@ -627,7 +627,9 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
     #    out of models/ and sound/ so the tex / snd paks keep their sha256. The code pak's drop scripts NEED it: ship together.
     #  - [v1.10.112] zzzzzzzzzz_coop_t1l2edge.pk3 (mod _research/t1l2edge/gen_t1l2_edge.py): t1l2's road edge and solid convoy vehicles.
     #    The code pak's t1l2 scripts NEED it (the convoy cannot pass the south wire without it): ship together.
-    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3')) {
+    #  - [v1.10.114] zzzzzzzzzzzzzzz_coop_radiokey.pk3 (docs/tools/gen_radiokey_pak.py): the SETUP key on the 3D Gameplay radio; goes
+    #    when hzm_menus3d is next rebuilt with the key. The key runs ui/setup/open.cfg of the code pak: ship together.
+    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3', 'zzzzzzzzzzzzzzz_coop_radiokey.pk3')) {
         $t1Path = Join-Path $srcDir $t1Pak
         if (Test-Path $t1Path) {
             Copy-Item -Path $t1Path -Destination (Join-Path $destDir $t1Pak) -Force

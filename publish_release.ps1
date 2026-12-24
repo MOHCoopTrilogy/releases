@@ -47,7 +47,7 @@ if (-not (Test-Path $gh)) { throw "gh CLI not found" }
 # --- 1. preflight ---
 # [bug-13970] what ships is named by the caller, never taken from a default place
 if (-not $HzmconvZip -or -not (Test-Path -LiteralPath $HzmconvZip -PathType Leaf)) { throw "name the converter: -HzmconvZip <hzmconv.zip of this release> (given: '$HzmconvZip')" }
-$engineNames = @('openmohaa.exe','cgame.dll','game.dll','renderer_opengl1.dll','renderer_opengl2.dll')
+$engineNames = @('omohaaded.exe', 'openmohaa.exe','cgame.dll','game.dll','renderer_opengl1.dll','renderer_opengl2.dll')
 if (-not $EngineDir) { throw "name the engine: -EngineDir <folder with the gated $($engineNames -join ', ')>" }
 foreach ($n in $engineNames) {
     if (-not (Test-Path -LiteralPath "$EngineDir\$n" -PathType Leaf)) { throw "-EngineDir $EngineDir has no $n" }
@@ -146,7 +146,7 @@ $stage["renderer_opengl2.dll"] = "$EngineDir\renderer_opengl2.dll"
 # no map) and bug-1667 (timeBeginPeriod sat inside #ifndef DEDICATED, so every 25ms frame quantised
 # to ~31.2ms and the "slow server" icon stayed lit). game.dll already shipped, so the server-side
 # game fixes reached hosts - the executable meant to run them did not.
-$stage["omohaaded.exe"]        = "$gog\omohaaded.exe"
+$stage["omohaaded.exe"]        = "$EngineDir\omohaaded.exe"      # [v1.10.114] from the gated set too: it is built from the same source
 # [2026-08-13] THE GAME'S SUPPORT DLLs. The installer ships these but nothing tracked them, so
 # once installed they could never be updated - if the engine is ever rebuilt against a newer SDL
 # or OpenAL, every existing install keeps the old DLL forever and there is no mechanism that would
@@ -217,7 +217,9 @@ if (Test-Path "$mod\zzzzzzzzzz_coop_groundportal.pk3") { $stage["home/maintt/zzz
 if (-not (Test-Path "$mod\zzzzzzzzzz_coop_t1l2edge.pk3")) { throw 'zzzzzzzzzz_coop_t1l2edge.pk3 is missing in the mod tree (t1l2 needs it)' }
 # [v1.10.113] + zzzzzzzzzz_coop_smallfix.pk3 (gen_smallfix_pak.py): without it a fired Panzerfaust is no projectile at all, so it is required.
 if (-not (Test-Path "$mod\zzzzzzzzzz_coop_smallfix.pk3")) { throw 'zzzzzzzzzz_coop_smallfix.pk3 is missing in the mod tree (run python docs/tools/gen_smallfix_pak.py build)' }
-foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3')) {
+# [v1.10.114] + zzzzzzzzzzzzzzz_coop_radiokey.pk3 (gen_radiokey_pak.py): the SETUP key on the 3D Gameplay radio.
+if (-not (Test-Path "$mod\zzzzzzzzzzzzzzz_coop_radiokey.pk3")) { throw 'zzzzzzzzzzzzzzz_coop_radiokey.pk3 is missing in the mod tree (run python docs/tools/gen_radiokey_pak.py build)' }
+foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3', 'zzzzzzzzzzzzzzz_coop_radiokey.pk3')) {
     if (Test-Path "$mod\$t1Pak") { $stage["home/maintt/$t1Pak"] = "$mod\$t1Pak" }
 }
 # [2026-10-05, weapon HD] Weapon HD texture paks (docs/tools/weapon_hd/gen_weapon_hd_pak.py) - copied by build.ps1 the same
