@@ -450,7 +450,7 @@ def build(rows, out, extra, mod):
         for f in fs:
             r = fin_rungs.get(give(w), {}).get(f)
             if f:
-                L.append('set coop_bnFr%d "%s"' % (f, "%d kills with this gun" % r if r else "Not available yet"))
+                L.append('set coop_bnFr%d "%s"' % (f, "%d kills with it" % r if r else "Not available yet"))
         L += ["vstr coop_bnFU0", "vstr coop_bnFL0", "exec ui/loadout/bench/fo0.cfg"] + ["vstr coop_bnFk%d" % f for f in fs if f] + ["exec ui/loadout/bench/qs.cfg"]
         put("ff%s.cfg" % i, L)
 

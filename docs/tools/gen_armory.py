@@ -347,7 +347,7 @@ def build(rows, files, mod):
         if txt == "":
             return ""
         if txt == "=" or e == cl or LV_NA in (e, cl):
-            return "same" if txt == "=" else txt if LV_NA in (e, cl) else "about the same"      # one rule: every difference has a word; the same bar length = about the same
+            return "same" if txt == "=" else txt if LV_NA in (e, cl) else "similar"      # one rule: every difference has a word; the same bar length = similar ("about the same" does not fit a 4:3 screen)
         return txt + (" better" if cl > e else " worse")
 
     # The LEVEL (0..10 bar length, LV_NA = n/a) is a function of the raw value, so ONE join serves both: dm<r>_<vi>_<c> writes the delta text AND the level
