@@ -273,6 +273,10 @@ def main(argv):
     cmd = argv[1] if len(argv) > 1 else "check"
     mem, fails, overlay = members()
     fails += shadows(overlay)
+    sys.path.insert(0, HERE)
+    import gen_blast_smoke
+    if gen_blast_smoke.main("check"):
+        fails.append("night blast files differ from docs/tools/gen_blast_smoke.py")
     vfs = shipped_vfs()
     mem[SPRITESIZE] = spritesize_shader(vfs)
     rep, rf = repaired(vfs)
