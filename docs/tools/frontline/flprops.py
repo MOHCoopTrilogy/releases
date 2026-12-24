@@ -530,6 +530,10 @@ def _mg42(L, level, mohaa_base, files, lines, log):
     files[name] = t.encode("latin-1")
     lines.append('\tlevel.fl_prop_tik["mg42"] = "%s"' % name)
     lines.append('\tlevel.fl_prop_own["mg42"] = 1')
+    # [sofix 2026-12-23, bug-13998] where the disc gun's pivot (the mesh origin, what the MountedMachineGun record places)
+    # lies from the turret origin, along the barrel and up
+    pv = eaprops._add(to_map_w((0.0, 0.0, 0.0)), off)
+    lines.append('\tlevel.fl_mg_pivoff = ( %.1f %.1f %.1f )' % tuple(pv))
     # [fl110 2026-12-20, bug-13540] the mesh's lowest point under the turret origin (its feet / legs), map units: the maps
     # set the gun on its support by it (feet on the bags) instead of the stock turret's +19 (1_3: 13.5 -> the legs hung
     # 5.5u over the bags)

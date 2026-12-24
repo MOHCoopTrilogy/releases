@@ -1761,6 +1761,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         elif cls == "MountedMachineGun":
             nm += 1
             lines.append(f'\tlevel.fl_mg[{nm}] = {o}')
+            # [sofix 2026-12-23, bug-13998] the record's own point: the disc gun's pivot (its receiver) stands there, on
+            # its stand or its bags; fl_mg above is the floor under it
+            q_ = X(e["pos"])
+            lines.append(f'\tlevel.fl_mg_pivot[{nm}] = ( {q_[0]:.1f} {q_[1]:.1f} {q_[2]:.1f} )')
             # [flpolish] its facing and whether Frontline places it broken (the jeep's .30 cal on the wreck)
             # [flfix2 bug-11015] Frontline's MountedMachineGun record faces the GUNNER's side (its yaw is the way the
             # stock end points: 1_1 gun 1 yaw 304 with its three nest gunners standing at bearing 274-338 from it, the
