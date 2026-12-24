@@ -416,6 +416,70 @@ def _pieces():
 
 FINGER_CURL = (30.0, 45.0, 30.0)      # knuckle, middle, tip (the stock hands are modelled in a grip)
 THUMB_CURL = (10.0, 15.0, 15.0)
+# [sofix 2026-12-24] the disc's clips DO pose the fingers, and they share one hand per side: the closed grip round a gun
+# (1_1 / 1_3 / 3_1: 182 / 212 / 212 left and 103 / 125 / 124 right hands of ~560 clips; knuckles 20-90, middle 20-70).
+# Our body has no finger bones (FL_TO_BIP: they ride the hand), so ONE pose is baked: the commonest one of the level's
+# clips, joint by joint. The curls above are nearer to the disc's relaxed hand and left the hand open beside the gun.
+# DEVIATION: an empty hand keeps the grip (the disc relaxes it). FL_FINGERS=0 = the fixed curls.
+GRIP = {}
+
+
+def set_grip(L, level, skl):
+    """GRIP = {finger joint: (ax, ay, az) int16 local angles} from the level's clips; {} when it has none"""
+    import collections
+    import flanim
+    GRIP.clear()
+    raw = L.files.get("emt_%s.emt" % level)
+    if os.environ.get("FL_FINGERS", "1") == "0" or not raw:
+        return {}
+    emt = flanim.Emt(bytes(raw))
+    ix = {nm: i for i, nm in enumerate(skl["names"])}
+    cnt = {}
+    for side in "LR":
+        J = ["digit_%s%s%s" % (side, f, j) for f in "ABCDE" for j in "123"]
+        if any(x not in ix for x in J):
+            continue
+        seen, first = collections.Counter(), {}
+        for aid in sorted(emt.anims):
+            if not emt.anims[aid]["variants"]:
+                continue
+            try:
+                fr = emt.frames(emt.anims[aid]["variants"][0][0])
+            except (ValueError, IndexError, struct.error):
+                continue
+            if not fr or len(fr[0][2]) <= max(ix[x] for x in J):
+                continue
+            ang = fr[len(fr) // 2][2]
+            key = tuple(int(round(c / 910.0)) for x in J for c in ang[ix[x]])        # 5 degree steps
+            seen[key] += 1
+            first.setdefault(key, {x: ang[ix[x]] for x in J})
+        if seen:
+            key, cnt[side] = min(seen.items(), key=lambda q: (-q[1], q[0]))
+            GRIP.update(first[key])
+    return cnt
+
+
+def _grip_xf(B, E, side, h, s):
+    """{finger joint: transform} of GRIP on this body's bind hand (disc space), carried by the hand piece h"""
+    out = {}
+    C = [[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]            # to_moh's axes
+    for f in "ABCDE":
+        par = "hand" + side
+        Jp, Wp = B[par]
+        for j in "123":
+            jn = "digit_%s%s%s" % (side, f, j)
+            if jn not in B or jn not in GRIP:
+                break
+            loc = _mv(_tr3(B[par][1]), _sub(B[jn][0], B[par][0]))
+            Jp, Wp = _add(Jp, _mv(Wp, loc)), _mm(Wp, _euler(GRIP[jn]))
+            M = _mm(C, _mm(_mm(Wp, _tr3(B[jn][1])), _tr3(C)))
+            out[jn] = (E[jn], _xf(h, to_moh(Jp, s)), _mm(h[2], M), h[3], 1.0)
+            par = jn
+    return out
+
+
+def _tr3(M):
+    return [[M[j][i] for j in range(3)] for i in range(3)]
 
 
 def _xf(t, x):
@@ -463,6 +527,9 @@ def repose(B, pose):
         h = piece.get("hand" + side)
         w, kn = "hand" + side, ("digit_%sB1" % side, "digit_%sD1" % side)
         if not h or w not in E or any(x not in E for x in kn):
+            continue
+        if kn[0] in GRIP:
+            out.update(_grip_xf(B, E, side, h, s))
             continue
         hu = _norm(_sub(fl_pt(kn), E[w]))
         pn = _norm(_cross(hu, _sub(E[kn[0]], E[kn[1]])))
@@ -945,6 +1012,7 @@ def build(L, level, mohaa_base, files, log=print):
             face_inc = ""
     tdir = "textures/fl_%s_chr" % level
     written = set()
+    grip_set = False
     for h, (team, classes) in sorted(actor_chars(L).items()):
         defn = defs.get(h)
         if not defn or any(defn[k] not in L.files for k in ("skl", "body", "head")):
@@ -953,6 +1021,10 @@ def build(L, level, mohaa_base, files, log=print):
             gsp = spec_(level).get("gear_nodes")
             surfs, B = character_surfaces(dict(defn, hash=h), L.files, tpk, L,
                                           gear=(dict(gsp.get("pick", {}), on=1) if isinstance(gsp, dict) else bool(gsp)))
+            if not grip_set:            # [sofix] the disc's own finger pose, once per level
+                grip_set = True
+                log("flchar: the disc's finger pose baked, clips that share it (of the commonest):",
+                    set_grip(L, level, read_skl(L.files[defn["skl"]])) or "none (fixed curls)")
             ps, s = posed(surfs, B, {nm: (p, _axes(*a)) for nm, (p, a) in POSE.items()})
             label = "chr_" + h
             # [lipsync] the head (the surfaces carrying morph deltas) in its own .skd: the engine morphs every skelmodel
