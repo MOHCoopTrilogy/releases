@@ -1637,7 +1637,9 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         elif grid is not None and cls != "Player":
             # [bug-10623] a Frontline placement can sit where the bigger MOHAA player box overlaps collision:
             # move it to the nearest free standing spot (deterministic ring search, <= 96u)
-            q = grid.item_spot(p) if cls in AMMO or cls in HEALTH else None
+            # a mounted gun too stands where the disc has it, as long as a man has room within 48u (1_1's tower gun, rec
+            # 384, was moved 24u off the ledge it stands at)
+            q = grid.item_spot(p) if cls in AMMO or cls in HEALTH else (grid.item_spot(p, 48, 8) if cls == "MountedMachineGun" else None)
             moved = 0.0
             if q is None:
                 q, moved = grid.free_spot(p)
