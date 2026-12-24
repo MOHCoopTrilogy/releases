@@ -170,10 +170,10 @@ cos_exportOrder local.player local.kind:{
 		if( local.ord[0] < 10 ){ local.fs = "0" + local.ord[0] }
 		local.ls = "" + local.lkp
 		if( local.lkp < 10 ){ local.ls = "0" + local.lkp }
-		local.pre = " exec ui/loadout/" + level.coop_cosDir[local.kind] + "/" + level.coop_cosLtr[local.kind]
-		local.player stufftext ( "seta coop_bnUo" + local.K + " exec ui/bench/uc" + local.K + local.open + ".cfg" )
-		local.player stufftext ( "seta coop_bnUf" + local.K + local.pre + local.fs + ".cfg" )
-		local.player stufftext ( "seta coop_bnUl" + local.K + local.pre + local.ls + ".cfg" )
+		local.pre = level.coop_cosDir[local.kind] + "/" + level.coop_cosLtr[local.kind]
+		local.player stufftext ( "seta coop_bnUo" + local.K + " exec ui/loadout/bench/uc" + local.K + local.open + ".cfg" )
+		local.player stufftext ( "seta coop_bnUf" + local.K + " exec ui/loadout/" + local.pre + local.fs + ".cfg" )
+		local.player stufftext ( "seta coop_bnUl" + local.K + " exec ui/loadout/" + local.pre + local.ls + ".cfg" )
 		local.player stufftext "vstr coop_bnUre"
 	}
 }end

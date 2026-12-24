@@ -142,16 +142,16 @@ CY = [95, 184, 273]
 
 
 def kit():
-    s = Scr("coop_loadout", "exec ui/bench/esc.cfg", "Your kit")
+    s = Scr("coop_loadout", "exec ui/loadout/bench/esc.cfg", "Your kit")
     s.t(20, 15, 200, "Your kit", big=True)
     s.t(20, 35, 330, "Click anything on the bench to change it.", col=SUB)
     # the soldier
     s.pic("solSh", 22, 352, 146, 26, "textures/mohmenu/bench/shadow.tga")
-    s.soldier("charRender", 10, 62, 176, 312, click="exec ui/bench/wear.cfg ; set coop_bnClk")
+    s.soldier("charRender", 10, 62, 176, 312, click="exec ui/loadout/bench/wear.cfg ; set coop_bnClk")
     s.art("tag", 24, 383, 140, 42)
     s.t(49, 387, 110, "Uniform", col=INK, big=True)
     s.t(49, 405, 110, "Helmet, gloves", col=INK2)
-    s.zone(10, 62, 170, 364, "exec ui/bench/wear.cfg", name="kitWear")
+    s.zone(10, 62, 170, 364, "exec ui/loadout/bench/wear.cfg", name="kitWear")
     import gen_bench as gb
     spots = {1: (192, 70, "First gun", (196, 154)), 2: (192, 216, "Second gun", (196, 304)), 3: (462, 213, "Pistol", (444, 304)),
              4: (326, 354, "Grenade", (410, 368))}
@@ -164,9 +164,9 @@ def kit():
         s.art("tag", tag[0], tag[1], 186, 42)
         s.t(tag[0] + 25, tag[1] + 4, 158, link="coop_bnKN%d" % n, col=INK, big=True)
         s.t(tag[0] + 25, tag[1] + 22, 158, cap, col=INK2)
-        s.zone(*zones[n], "exec ui/bench/pl%d.cfg" % n, name="kitPlace%d" % n)
+        s.zone(*zones[n], "exec ui/loadout/bench/pl%d.cfg" % n, name="kitPlace%d" % n)
     s.t(20, 450, 240, "Saved for every mission.", col=SUB)
-    s.btn(394, 443, 126, 28, "Use map default", "exec ui/bench/default.cfg", sound=None, name="resetBtn")
+    s.btn(394, 443, 126, 28, "Use map default", "exec ui/loadout/bench/default.cfg", sound=None, name="resetBtn")
     s.btn(532, 440, 88, 33, "Done", "exec ui/loadout/done.cfg", "go", big=True, sound=BACK, name="closeBtn")
     s.gate()
     s.fitpanel()
@@ -175,8 +175,8 @@ def kit():
 
 def pick():
     import gen_armory as ga
-    s = Scr("coop_bench_pick", "exec ui/bench/back.cfg", "pick a gun")
-    s.btn(20, 17, 80, 28, "< Your kit", "exec ui/bench/back.cfg", sound=BACK, name="backBtn")
+    s = Scr("coop_bench_pick", "exec ui/loadout/bench/back.cfg", "pick a gun")
+    s.btn(20, 17, 80, 28, "< Your kit", "exec ui/loadout/bench/back.cfg", sound=BACK, name="backBtn")
     for n, w in ((1, "first gun"), (2, "second gun"), (3, "pistol"), (4, "grenade")):
         s.t(112, 22, 220, "Pick your " + w, big=True, en="coop_bnPl==%d" % n)
     for t in range(6):
@@ -186,7 +186,7 @@ def pick():
     for t in range(6):
         k = t if t < 4 else 0
         pl = "coop_bnPl<3" if t < 4 else "coop_bnPl==%d" % (t - 1)
-        cmd = "append name ,w0t%d ; exec ui/bench/tab%d.cfg" % (t, t)
+        cmd = "append name ,w0t%d ; exec ui/loadout/bench/tab%d.cfg" % (t, t)
         x = 20 + k * 70
         w = 66
         s.btn(x, 59, w, 28, gb.TAB_P[t], cmd, en="%s !coop_loTA%d" % (pl, t), name="tab%d" % t)
@@ -235,8 +235,8 @@ def pick():
     s.t(236, 393, 68, link="coop_loWp0", col=YELLOW, align="right", en="coop_loWv0 coop_bnShow==0")
     s.t(30, 405, 280, link="coop_loWr0", col=SUB, en="coop_loWv0 coop_bnShow==0")
     s.t(30, 396, 280, "Click one to see how to earn it.", col=SUB, en="coop_bnShow==1 coop_bnCl>0")
-    s.btn(314, 382, 90, 28, "Show them", "exec ui/bench/show1.cfg ; vstr coop_loRefill", en="coop_bnShow==0 coop_bnCl>0", name="showLocked")
-    s.btn(314, 382, 90, 28, "Show mine", "exec ui/bench/show0.cfg ; vstr coop_loRefill", en="coop_bnShow==1", name="showMine")
+    s.btn(314, 382, 90, 28, "Show them", "exec ui/loadout/bench/show1.cfg ; vstr coop_loRefill", en="coop_bnShow==0 coop_bnCl>0", name="showLocked")
+    s.btn(314, 382, 90, 28, "Show mine", "exec ui/loadout/bench/show0.cfg ; vstr coop_loRefill", en="coop_bnShow==1", name="showMine")
     # the paper card
     X, W = 440, 168
     s.art("paper", 426, 57, 196, 367)
@@ -271,8 +271,8 @@ def pick():
     own = "coop_loCanEq"
     for k, lk in enumerate(("coop_bnLk", "coop_bnLkF coop_byoGunsFl", "coop_bnLkE coop_byoGunsEa !coop_byoGunsFl")):      # a grenade: disc owners only
         n = "" if k == 0 else str(k)
-        s.btn(X, 291, W, 27, "Looks and versions", "exec ui/bench/looks.cfg", en="coop_bnMine %s %s" % (lk, on), name="looksBtn" + n)
-        s.btn(X, 291, W, 27, "Looks and versions", "exec ui/bench/take_looks.cfg", en="coop_bnMine==0 %s %s" % (lk, own), sound=None, name="takeLooksBtn" + n)
+        s.btn(X, 291, W, 27, "Looks and versions", "exec ui/loadout/bench/looks.cfg", en="coop_bnMine %s %s" % (lk, on), name="looksBtn" + n)
+        s.btn(X, 291, W, 27, "Looks and versions", "exec ui/loadout/bench/take_looks.cfg", en="coop_bnMine==0 %s %s" % (lk, own), sound=None, name="takeLooksBtn" + n)
         s.t(X, 320, W, "Finish, engraving, model" if k == 0 else "The disc versions", col=INK2, align="center", en="coop_bnMine %s %s" % (lk, on))
         for a, b in ((("This also takes the gun.", "coop_bnPl<3"), ("This also takes the pistol.", "coop_bnPl==3")) if k == 0 else (("This also takes the grenade.", "coop_bnPl==4"),)):
             s.t(X, 320, W, a, col=INK2, align="center", en="coop_bnMine==0 %s %s %s" % (lk, b, own))
@@ -280,7 +280,7 @@ def pick():
     s.t(X, 350, W, "your second gun goes back.", col=RED, align="center", en="coop_bnMine==0 coop_bnClash coop_bnPl==1 " + own)
     s.t(X, 350, W, "your first gun goes back.", col=RED, align="center", en="coop_bnMine==0 coop_bnClash coop_bnPl==2 " + own)
     for n, w in ((1, "Take this gun"), (2, "Take this gun"), (3, "Take this pistol"), (4, "Take this grenade")):
-        s.btn(X, 370, W, 40, w, "exec ui/bench/take.cfg", "go", en="coop_bnMine==0 coop_bnPl==%d %s" % (n, own), big=True, sound=None, name="takeBtn%d" % n)
+        s.btn(X, 370, W, 40, w, "exec ui/loadout/bench/take.cfg", "go", en="coop_bnMine==0 coop_bnPl==%d %s" % (n, own), big=True, sound=None, name="takeBtn%d" % n)
     s.t(X, 382, W, "You carry this one.", col=INK, big=True, align="center", en="coop_bnMine " + on)
     # not yours yet: how to earn it
     lk = "coop_loHeroLk"
@@ -301,7 +301,7 @@ def pick():
 
 def looks_tabs(s, y, en, on):
     """Versions / Finish / Engraving; `on` = the tab that is lit (its enable gate per tab)"""
-    for k, (lab, cmd) in enumerate((("Versions", "exec ui/bench/lk0.cfg"), ("Finish", "exec ui/bench/lk1.cfg"), ("Engraving", "exec ui/bench/engrave.cfg"))):
+    for k, (lab, cmd) in enumerate((("Versions", "exec ui/loadout/bench/lk0.cfg"), ("Finish", "exec ui/loadout/bench/lk1.cfg"), ("Engraving", "exec ui/loadout/bench/engrave.cfg"))):
         x = 20 + k * 94
         g = (en + " " if en else "") + ("coop_bnPl<4 " if k else "")
         s.btn(x, y, 88, 27, lab, cmd, en=(g + on[k][0]).strip() or None, name="tab%d" % k)
@@ -341,15 +341,15 @@ def looks(counts, vpages):
             s.t(20, 397, 130, "Yours: %d of %d" % (k, n), col=SUB, en="%s !coop_bnStc coop_bnFn==%d coop_bnFc==%d" % (L1, n, k))
     # a refused finish says how far this gun is ("37 / 100 MP40 kills")
     s.t(150, 397, 250, link="coop_loFinNm", col=YELLOW, align="center", en=L1 + " coop_bnMsg")
-    s.btn(492, 390, 128, 28, "Show locked ones", "exec ui/bench/fpg1_0.cfg", en=L1 + " coop_bnFShow==0 coop_bnFcl>0", name="fShowLocked")
-    s.btn(492, 390, 128, 28, "Show mine", "exec ui/bench/fpg0_0.cfg", en=L1 + " coop_bnFShow==1", name="fShowMine")
+    s.btn(492, 390, 128, 28, "Show locked ones", "exec ui/loadout/bench/fpg1_0.cfg", en=L1 + " coop_bnFShow==0 coop_bnFcl>0", name="fShowLocked")
+    s.btn(492, 390, 128, 28, "Show mine", "exec ui/loadout/bench/fpg0_0.cfg", en=L1 + " coop_bnFShow==1", name="fShowMine")
     for m, cnt in ((0, "coop_bnFc"), (1, "coop_bnFcl")):
         for p in range(gb.FPAGES):
             g = "%s coop_bnFShow==%d coop_bnFPg==%d" % (L1, m, p)
             if p:
-                s.btn(408, 391, 26, 26, "<", "exec ui/bench/fpg%d_%d.cfg" % (m, p - 1), en=g)
+                s.btn(408, 391, 26, 26, "<", "exec ui/loadout/bench/fpg%d_%d.cfg" % (m, p - 1), en=g)
             if p < gb.FPAGES - 1:
-                s.btn(440, 391, 26, 26, ">", "exec ui/bench/fpg%d_%d.cfg" % (m, p + 1), en="%s %s>%d" % (g, cnt, 6 * p + 6))
+                s.btn(440, 391, 26, 26, ">", "exec ui/loadout/bench/fpg%d_%d.cfg" % (m, p + 1), en="%s %s>%d" % (g, cnt, 6 * p + 6))
     s.t(20, 397, 380, "Your locks for this gun are checked once you are in a game.", col=YELLOW, en=L1 + " coop_bnStc !coop_bnMsg")
     # ---- version cards: (coop_bnVv<c>) 1 = always, 2 = Frontline disc, 3 = European Assault disc on this PC
     for c in range(6):
@@ -374,15 +374,15 @@ def looks(counts, vpages):
         "Your other gun is of one of these kinds: picking it puts that gun back.", 380) else s.t(
         20, 397, 380, "Taking a new kind may put your other gun back.", col=YELLOW, en=L0 + " coop_bnClash !coop_bnStc")
     s.t(20, 397, 380, "Your locks for this gun are checked once you are in a game.", col=YELLOW, en=L0 + " coop_bnStc")
-    s.btn(532, 440, 88, 33, "Done", "exec ui/bench/lkdone.cfg", "go", big=True, sound=BACK, name="doneBtn")
+    s.btn(532, 440, 88, 33, "Done", "exec ui/loadout/bench/lkdone.cfg", "go", big=True, sound=BACK, name="doneBtn")
     return s.out()
 
 
 def wear():
     import gen_bench as gb
-    s = Scr("coop_bench_wear", "exec ui/bench/wearesc.cfg", "uniform, helmet, gloves")
+    s = Scr("coop_bench_wear", "exec ui/loadout/bench/wearesc.cfg", "uniform, helmet, gloves")
     s.has_gate = True
-    s.btn(20, 17, 80, 28, "< Your kit", "exec ui/bench/weardone.cfg", sound=BACK, name="backBtn")
+    s.btn(20, 17, 80, 28, "< Your kit", "exec ui/loadout/bench/weardone.cfg", sound=BACK, name="backBtn")
     s.t(112, 22, 180, "Uniform", big=True, en="coop_bnWt==0")
     s.t(112, 22, 180, "Helmet", big=True, en="coop_bnWt==1")
     s.t(112, 22, 180, "Gloves", big=True, en="coop_bnWt==2")
@@ -396,9 +396,9 @@ def wear():
     s.art("paper", 356, 42, 268, 384)
     for t, lab in enumerate(("Uniform", "Helmet", "Gloves")):
         x = 372 + t * 80
-        s.btn(x, 54, 76, 27, lab, "exec ui/bench/wt%d.cfg" % t, en="coop_bnWt!=%d" % t, name="tab%d" % t)
-        s.btn(x, 54, 76, 27, lab, "exec ui/bench/wt%d.cfg" % t, "tabon", en="coop_bnWt==%d" % t, name="tabon%d" % t)
-    row = lambda k: CHANGE + "vstr coop_bnUg%d ; vstr coop_bnUgo ; exec ui/bench/umark.cfg" % k
+        s.btn(x, 54, 76, 27, lab, "exec ui/loadout/bench/wt%d.cfg" % t, en="coop_bnWt!=%d" % t, name="tab%d" % t)
+        s.btn(x, 54, 76, 27, lab, "exec ui/loadout/bench/wt%d.cfg" % t, "tabon", en="coop_bnWt==%d" % t, name="tabon%d" % t)
+    row = lambda k: CHANGE + "vstr coop_bnUg%d ; vstr coop_bnUgo ; exec ui/loadout/bench/umark.cfg" % k
     for k in range(gb.UROWS):
         y = 88 + k * 34
         e = "coop_bnUv%d coop_bnUShow==0" % k
@@ -421,13 +421,13 @@ def wear():
     s.t(470, 364, 76, link="coop_bnUpt", col=INK2, align="right")
     s.btn(550, 360, 26, 24, "<", "vstr coop_bnUgp", en="coop_bnUhp", name="uPrev")
     s.btn(582, 360, 26, 24, ">", "vstr coop_bnUgn", en="coop_bnUhn", name="uNext")
-    s.btn(372, 389, 236, 28, "Show how to earn the others", "exec ui/bench/ushow1.cfg", en="coop_bnUShow==0 coop_bnUcl>0", name="uLocked")
-    s.btn(372, 389, 236, 28, "Show mine", "exec ui/bench/ushow0.cfg", en="coop_bnUShow==1", name="uMine")
+    s.btn(372, 389, 236, 28, "Show how to earn the others", "exec ui/loadout/bench/ushow1.cfg", en="coop_bnUShow==0 coop_bnUcl>0", name="uLocked")
+    s.btn(372, 389, 236, 28, "Show mine", "exec ui/loadout/bench/ushow0.cfg", en="coop_bnUShow==1", name="uMine")
     # a locked piece that is being looked at
     s.t(20, 438, 480, link="coop_bnUhow0", col=YELLOW, en="coop_loCosLk")
     s.t(20, 452, 480, link="coop_bnUhow1", col=YELLOW, en="coop_loCosLk")
     s.t(20, 450, 400, "Saved for every mission.", col=SUB, en="coop_loCosLk==0")
-    s.btn(532, 440, 88, 33, "Done", "exec ui/bench/weardone.cfg", "go", big=True, sound=BACK, name="doneBtn")
+    s.btn(532, 440, 88, 33, "Done", "exec ui/loadout/bench/weardone.cfg", "go", big=True, sound=BACK, name="doneBtn")
     s.gate()
     return s.out().replace('modelxformcvar "coop_loXfmH"', 'modelxformcvar "coop_bnXH"')     # own framing (gen_bench.py wear())
 

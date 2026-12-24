@@ -516,7 +516,7 @@ def render_all(rows):
     gfu.build(out, lambda n: _read(os.path.join(UI, "s%dsel.cfg" % n)), lambda: _read(os.path.join(UI, "init.cfg")))
     import gen_armory as ga
     extra = ga.build(rows, out, MOD)
-    import gen_bench as gb                          # [bench 2026-12-23] the four Bench screens and their cfgs (ui/bench/)
+    import gen_bench as gb                          # [bench 2026-12-23] the four Bench screens and their cfgs (ui/loadout/bench/)
     gb.build(rows, out, extra, MOD)
     for rel, text in extra.items():
         if rel.startswith("ui/loadout/"):

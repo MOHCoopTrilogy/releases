@@ -49,11 +49,11 @@ def main():
     unlocked = {"01", "24", "48", "64", "02", "03", "28"}
     push_locks(sim, rows, unlocked)
     sim.run("seta coop_loInspectS1 exec ui/loadout/p01.cfg ; seta coop_loInspectS2 exec ui/loadout/p24.cfg ; seta coop_loPubS1 exec ui/loadout/pubgun01.cfg ; seta coop_loPubS2 exec ui/loadout/pubgun24.cfg")
-    sim.run("seta coop_loInspectS3 exec ui/loadout/p48.cfg ; seta coop_loPubS3 exec ui/loadout/pubgun48.cfg ; exec ui/bench/boot.cfg")
+    sim.run("seta coop_loInspectS3 exec ui/loadout/p48.cfg ; seta coop_loPubS3 exec ui/loadout/pubgun48.cfg ; exec ui/loadout/bench/boot.cfg")
     sim.exec("ui/loadout/open.cfg")
     check("open: the kit shows the three guns, no grenade picked", [sim.get("coop_bnKN%d" % n) for n in (1, 2, 3, 4)]
           == ["M1 Garand", "Thompson M1", "Colt M1911", "Map default"], [sim.get("coop_bnKN%d" % n) for n in (1, 2, 3, 4)])
-    sim.exec("ui/bench/pl1.cfg")
+    sim.exec("ui/loadout/bench/pl1.cfg")
     lay = layout(sim)
     check("open: rifle tab, unlocked first", [lay.get(0), lay.get(1), lay.get(2)] == ["01", "02", "03"], lay)
     check("open: slot-1 gun inspected, hero lit", sim.get("coop_loHero") == "1" and sim.get("coop_loPrevId") == "01", (sim.get("coop_loHero"), sim.get("coop_loPrevId")))
@@ -79,7 +79,7 @@ def main():
     check("equip: equipped mark on the card", sim.get("coop_loEqP%d" % c28) == "1", sim.get("coop_loEqP%d" % c28))
     check("equip: compare now equal", sim.get("coop_loCeq0") == "1" and sim.get("coop_loCpl0") == "0")
     # click a locked gun (Thompson drum, 25)
-    sim.run("exec ui/bench/show1.cfg ; vstr coop_loRefill")
+    sim.run("exec ui/loadout/bench/show1.cfg ; vstr coop_loRefill")
     got = layout(sim)
     check("locked view: the other SMGs", list(got.values()) == [i for i in ids if i not in unlocked], got)
     c25 = [c for c, g in got.items() if g == "25"][0]
@@ -88,7 +88,7 @@ def main():
           and sim.get("coop_loCanEq") == "0" and sim.get("coop_loKs%d" % c25) == "1" and sum(sim.get("coop_loKs%d" % c) == "1" for c in range(ga.NC)) == 1)
     check("click locked: requirement text", sim.get("coop_loReq", "").startswith("UNLOCK"), sim.get("coop_loReq"))
     # slot 3 (sidearm) -> pistol tab
-    sim.exec("ui/bench/pl3.cfg")
+    sim.exec("ui/loadout/bench/pl3.cfg")
     check("slot 3: pistol tab", sim.get("coop_loTA4") == "1", sim.get("coop_loTA4"))
     pgot = layout(sim)
     check("slot 3: pistols sorted, 48 first", pgot.get(0) == "48", pgot)

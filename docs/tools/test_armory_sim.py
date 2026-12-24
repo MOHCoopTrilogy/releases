@@ -37,7 +37,7 @@ def layout(sim):
 
 def main():
     rows = gl.load()
-    files, _clipped = gl.render_all(rows)          # ui/loadout pages by name, everything else (ui/bench/, the screens) by its path
+    files, _clipped = gl.render_all(rows)          # ui/loadout pages by name, everything else (ui/loadout/bench/, the screens) by its path
     out = gl.EXTRA
     tmp = tempfile.mkdtemp(prefix="armsim_")
     try:
@@ -67,7 +67,7 @@ def main():
                 un = [i for i in ids if i in unl]
                 lk = [i for i in ids if i not in unl]
                 for view, mine in ((0, un), (1, lk)):       # [bench] what you own / what is still to earn
-                    sim.exec("ui/bench/show%d.cfg" % view)
+                    sim.exec("ui/loadout/bench/show%d.cfg" % view)
                     sim.exec("ui/loadout/fill%d.cfg" % t)
                     lay = layout(sim)
                     want = {c: g for c, g in enumerate(mine)}
@@ -86,7 +86,7 @@ def main():
         for t in tabs.values():
             for w in t:
                 sim.run('set coop_loSrt%s "exec ui/loadout/%s%s.cfg"' % (w["id"], "sru" if w["id"] in {"01", "02", "24"} else "srl", w["id"]))
-        sim.exec("ui/bench/show0.cfg")
+        sim.exec("ui/loadout/bench/show0.cfg")
         sim.exec("ui/loadout/fill0.cfg")
         pos = [c for c, g in layout(sim).items() if g == "02"][0]
         sim.run("vstr coop_loEqOn02")
@@ -108,7 +108,7 @@ def main():
               and sim.get("coop_loCmi4") == "0" and sim.get("coop_loCeq4") == "0"
               and all(sim.get("coop_loCb%s4_%d" % (c, i)) == "0" for c in "ngr" for i in range(1, 11)))
         # progress join on a locked card
-        sim.exec("ui/bench/show1.cfg")
+        sim.exec("ui/loadout/bench/show1.cfg")
         sim.exec("ui/loadout/fill0.cfg")
         lpos = [c for c, g in layout(sim).items() if g == "05"][0]
         sim.run('set coop_loPgA05 "vstr coop_loPgX7"')

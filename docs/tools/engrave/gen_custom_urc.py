@@ -1,6 +1,6 @@
 """gen_custom_urc.py - ui/coop_custom.urc: the ENGRAVING tab of the Bench's looks screen (engrave PLAN 2026-11-09; the Bench 2026-12-23).
 
-Opened with `hzmcust open; pushmenu coop_custom` (ui/bench/engrave.cfg). It edits the gun on the looks screen (coop_loPrev). Every control is
+Opened with `hzmcust open; pushmenu coop_custom` (ui/loadout/bench/engrave.cfg). It edits the gun on the looks screen (coop_loPrev). Every control is
 the client command `hzmcust` (client/cl_engrave.cpp); the command publishes the bench's state as display cvars (cl_cust*Txt, cl_custItem<n>,
 cl_custState) and the unsaved choices as cl_custEdit, which the preview here and the gun in hand both draw. Leaving keeps the work
 (`hzmcust done` = save + popmenu 0), also with ESC. The first view has the words, one emblem and Done; "Fine-tune" shows all the other controls.
@@ -36,8 +36,8 @@ def build():
                  ("modeltiltcvar", '"cl_custTilt"'),                      # the drag tilts too (+-60, engine-clamped)
                  ("modelclickcommand", '"hzmcust click"')])               # a click that is not a drag puts the selected piece there
     s.t(120, 130, 400, "This gun has no place for engraving yet.", col=SUB, align="center", en="cl_custNoGun", name="pvNone")
-    s.btn(20, 240, 88, 27, "Versions", "hzmcust done ; exec ui/bench/lk0.cfg", name="ltab0")
-    s.btn(114, 240, 88, 27, "Finish", "hzmcust done ; exec ui/bench/lk1.cfg", name="ltab1")
+    s.btn(20, 240, 88, 27, "Versions", "hzmcust done ; exec ui/loadout/bench/lk0.cfg", name="ltab0")
+    s.btn(114, 240, 88, 27, "Finish", "hzmcust done ; exec ui/loadout/bench/lk1.cfg", name="ltab1")
     s.btn(208, 240, 88, 27, "Engraving", "set coop_loNop 0", "tabon", name="ltabon2")
     # two views of the same screen: coop_bnEf 0 = words, emblem, Done (what the drawing shows); 1 = every fine control
     E0, E1 = "coop_bnEf==0", "coop_bnEf==1"
@@ -45,6 +45,7 @@ def build():
     s.btn(532, 240, 88, 27, "Fine-tune", "set coop_bnEf 0", "tabon", en=E1, name="fineOff")
     s.btn(436, 240, 88, 27, "Turn over", "hzmcust turn", en=E1, name="turn")
     s.btn(340, 240, 88, 27, "Zoom", "hzmcust zoom", en=E1, name="zoom")
+    s.btn(436, 240, 88, 27, "Look closer", "hzmcust zoom", en=E0, name="zoom0")     # words are small on a whole rifle: whole gun -> the part -> the piece -> whole gun
     # the menu opens with the keyboard in the words field (showcommand runs when the menu shows)
 
     def field(name, x, y, w, h, link, en):
@@ -95,9 +96,9 @@ def build():
         s.t(56, 318, 210, link="cl_custEmb%dTxt" % i, align="center", en=e, name="emb%dV" % i)
         s.btn(270, 312, 26, 24, ">", "hzmcust emblem 1", en=e, name="emb%dP" % i)
         s.t(26, 346, 270, "Choose one, then click the gun to place it.", col=SUB, en=e)
-    s.btn(26, 400, 132, 22, "Take it off", "hzmcust finish", en=E1 + " !cl_custNoFin", name="finOff")
-    s.btn(26, 400, 132, 22, "Put it on", "hzmcust finish", en=E1 + " cl_custNoFin", name="finOn")
-    s.t(168, 405, 130, "the finish's emblem", col=SUB, en=E1, name="finState")
+    s.btn(214, 400, 86, 22, "Take it off", "hzmcust finish", en=E1 + " !cl_custNoFin", name="finOff")
+    s.btn(214, 400, 86, 22, "Put it on", "hzmcust finish", en=E1 + " cl_custNoFin", name="finOn")
+    s.t(28, 405, 180, "Emblem that came with the finish", col=SUB, en=E1, name="finState")
     # where and how
     s.t(326, 318, 40, "Place", en=E1)
     s.btn(370, 312, 26, 24, "<", "hzmcust spot -1", en=E1, name="spotM")

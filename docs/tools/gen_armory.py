@@ -393,7 +393,7 @@ def build(rows, files, mod):
 
     put("../bench/pubnone.cfg", ["// GENERATED - nothing in the active place: no black line, no better / worse"] + ["set coop_loEv%d \"\"" % r for r in range(5)]
         + ["exec ui/loadout/dpub%d_%d.cfg" % (r, len(vals[r])) for r in range(5)])
-    out["ui/bench/pubnone.cfg"] = out.pop(U + "../bench/pubnone.cfg")
+    out["ui/loadout/bench/pubnone.cfg"] = out.pop(U + "../bench/pubnone.cfg")
 
     # ---- per gun: sort steps, publishers, placements, compare publish
     for t in range(6):
@@ -438,7 +438,7 @@ def build(rows, files, mod):
                 + ["set coop_loCdA \"%s\"" % cd1, "set coop_loCdB \"%s\"" % cd2]
                 + ["set coop_loCandRe \"exec ui/loadout/cand%s.cfg\"" % g]
                 # [bench] a row without a value is not shown; a launcher's damage is its blast (word, no bar)
-                + ["set coop_bnRw%d %d" % (r, 1 if rt[r] != "n/a" else 2 if r == 0 and w["tab"] == "3" else 0) for r in range(5)]
+                + ["set coop_bnRw%d %d" % (r, 1 if rt[r] != "n/a" and not (r == 2 and rt[r] == "0") else 2 if r == 0 and w["tab"] == "3" else 0) for r in range(5)]
                 + (['set coop_loCv0 "Blast"'] if rt[0] == "n/a" and w["tab"] == "3" else [])
                 + ["vstr coop_loJ%d_%d" % (r, vidx(r, st)) for r in range(5)])
             put("pubgun%s.cfg" % g, ["// GENERATED - publish gun %s as the EQUIPPED side of the compare" % g]
@@ -446,7 +446,7 @@ def build(rows, files, mod):
                 + ["exec ui/loadout/dpub%d_%d.cfg" % (r, vidx(r, st)) for r in range(5)])
             for sl in "1234":
                 put("nsn%s_%s.cfg" % (sl, g), ["// GENERATED - slot %s tile name for gun %s" % (sl, g), 'set coop_loNs%s "%s"' % (sl, BG[g]["name"])]
-                    + (["exec ui/bench/k%s_%s.cfg" % (g, sl)] if sl in w["slots"] else []))
+                    + (["exec ui/loadout/bench/k%s_%s.cfg" % (g, sl)] if sl in w["slots"] else []))
 
     # ---- defaults a never-connected client needs (exec'd from coop_defaults.cfg, BEFORE the saved config: they never override a push)
     D = ["// GENERATED - ARMORY defaults, exec'd by coop_defaults.cfg. The saved config loads after this and wins, so a server push (seta) is never overridden.",
@@ -458,7 +458,7 @@ def build(rows, files, mod):
             D.append("seta coop_loPgA%s \"set coop_loNop 0\"" % w["id"])
             D.append("seta coop_loPgT%s set coop_loReqPg -" % w["id"])
     for s in "1234":                                        # [bench] an empty place is "Map default": nothing to compare with
-        D.append("seta coop_loPubS%s \"exec ui/bench/pubnone.cfg\"" % s)
+        D.append("seta coop_loPubS%s \"exec ui/loadout/bench/pubnone.cfg\"" % s)
     for s in "1234":
         D.append("seta coop_loFNmS%s \"set coop_loFinNm STD\"" % s)
     D.append("set coop_loFinNm STD")

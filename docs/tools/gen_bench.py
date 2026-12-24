@@ -6,7 +6,7 @@
     ui/coop_bench_looks.urc  Versions / Finish  (Engraving = ui/coop_custom.urc, engrave/gen_custom_urc.py)
     ui/coop_bench_wear.urc   Uniform / Helmet / Gloves
 
-Called from gen_loadout.render_all (so ONE `gen_loadout.py check` covers it): `build(rows, out, extra, mod)` adds the ui/bench/ cfgs and
+Called from gen_loadout.render_all (so ONE `gen_loadout.py check` covers it): `build(rows, out, extra, mod)` adds the ui/loadout/bench/ cfgs and
 the screens to `extra` and appends to pages that already exist in `out`. Everything the server reads or pushes keeps its name
 and format (docs/proposals/armory_pitch_2026-12-23/INVENTORY.md); all new cvars start with coop_bn.
 
@@ -26,7 +26,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-B = "ui/bench/"
+B = "ui/loadout/bench/"
 NOP = "set coop_loNop 0"
 KIND_N = ["rifle", "sniper rifle", "submachine gun", "heavy gun", "pistol", "grenade"]          # "3 more rifles to earn"
 KIND_P = ["rifles", "sniper rifles", "submachine guns", "heavy guns", "pistols", "grenades"]
@@ -293,8 +293,8 @@ def build(rows, out, extra, mod):
                 'seta coop_bnXo%d "%s"' % (n, ("set coop_bnXc_%s set coop_bnClash 1" % byid[i]["cls"]) if n < 3 and byid[i]["cls"] else NOP)])
     L = ["set coop_loPrev \"\""]
     for n in (1, 2, 3, 4):
-        L += ["exec ui/bench/kc%d.cfg" % n, "vstr coop_loInspectS%d" % n, "vstr coop_bnPk%d" % n, "vstr coop_loFinPrevS%d" % n, "vstr coop_bnFp%d" % n]
-    L += ["exec ui/bench/noins.cfg", "exec ui/loadout/s1sel.cfg"]
+        L += ["exec ui/loadout/bench/kc%d.cfg" % n, "vstr coop_loInspectS%d" % n, "vstr coop_bnPk%d" % n, "vstr coop_loFinPrevS%d" % n, "vstr coop_bnFp%d" % n]
+    L += ["exec ui/loadout/bench/noins.cfg", "exec ui/loadout/s1sel.cfg"]
     put("kit.cfg", L)
     # nothing inspected yet (the place is empty)
     put("noins.cfg", ['set coop_loPrev ""', "set coop_bnNone 1", "set coop_loHero 0", "set coop_loHeroLk 0", "set coop_loCanEq 0", "set coop_bnMine 0",
@@ -302,19 +302,19 @@ def build(rows, out, extra, mod):
         + ["set coop_loDiscV%d 0" % f for f in gfu.DISC_FIDS] + ["exec ui/loadout/hpg0.cfg", "exec ui/loadout/kselclr.cfg"]
         + ["exec ui/loadout/cmclr%d.cfg" % r for r in range(5)] + ['set coop_loCv%d ""' % r for r in range(5)] + ['set coop_loDl%d ""' % r for r in range(5)])
     # launch: the kit cvars are archived, but every other page needs init.cfg once (F7 pushes the menu without open.cfg)
-    put("boot.cfg", ["vstr coop_loOpenGlove", "exec ui/loadout/init.cfg", "exec ui/bench/show0.cfg", 'set coop_loDnSv "set coop_loDnNop 0"',
-                     "exec ui/bench/kit.cfg", "exec ui/bench/wt0.cfg"])
+    put("boot.cfg", ["vstr coop_loOpenGlove", "exec ui/loadout/init.cfg", "exec ui/loadout/bench/show0.cfg", 'set coop_loDnSv "set coop_loDnNop 0"',
+                     "exec ui/loadout/bench/kit.cfg", "exec ui/loadout/bench/wt0.cfg"])
     put("esc.cfg", ["set coop_loDnShow 0", "exec ui/loadout/donego.cfg"])
     # "Use map default": the four places empty, on the server too (,w0c in reset.cfg)
     put("default.cfg", ["exec ui/coop_armory_snd.cfg", "exec ui/loadout/reset.cfg"]
         + ['seta coop_loFinPrevS%d ""' % n for n in (1, 2, 3, 4)]
-        + ['seta coop_loPubS%d "exec ui/bench/pubnone.cfg"' % n for n in (1, 2, 3, 4)]
+        + ['seta coop_loPubS%d "exec ui/loadout/bench/pubnone.cfg"' % n for n in (1, 2, 3, 4)]
         + ['seta coop_loEqR%d_%d ""' % (t, n) for t in range(6) for n in (1, 2, 3, 4)]
         + ['seta coop_loWho_%s ""' % c for c in CLASSES] + ['seta coop_loUnregP%d ""' % n for n in (1, 2)]
-        + ['set lp_w%d ""' % n for n in (1, 2, 3, 4)] + ['set lp_f%d ""' % n for n in (1, 2, 3, 4)] + ["exec ui/bench/kit.cfg"])
+        + ['set lp_w%d ""' % n for n in (1, 2, 3, 4)] + ['set lp_f%d ""' % n for n in (1, 2, 3, 4)] + ["exec ui/loadout/bench/kit.cfg"])
     for nm, n in [("clrP1", 1), ("clrP2", 2), ("clr3", 3), ("clr4", 4)] + [("clrk%d" % n, n) for n in (1, 2, 3, 4)]:
         if os.path.exists(os.path.join(mod, "ui", "loadout", nm + ".cfg")):
-            app(nm + ".cfg", ["exec ui/bench/kc%d.cfg" % n, 'seta coop_loPubS%d "exec ui/bench/pubnone.cfg"' % n, 'seta coop_loInspectS%d ""' % n])
+            app(nm + ".cfg", ["exec ui/loadout/bench/kc%d.cfg" % n, 'seta coop_loPubS%d "exec ui/loadout/bench/pubnone.cfg"' % n, 'seta coop_loInspectS%d ""' % n])
 
     # ================================================================ per gun: inspect page, commit, locked page
     for i in ids:
@@ -326,18 +326,18 @@ def build(rows, out, extra, mod):
             # a grenade has no finishes and no models: "Looks and versions" is there only for the owner of a disc with its own one
             + ["set coop_bnLk %d" % (t < 5), "set coop_bnLkF %d" % (t == 5 and 60 in dv0(i)), "set coop_bnLkE %d" % (t == 5 and bool(set(dv0(i)) - {60}))] + [
              "set coop_bnTg \"exec ui/loadout/lktab%d.cfg\"" % t, 'set coop_bnSlMe "vstr coop_loSlOn%s"' % i]
-            + ["set coop_bnPk%d \"exec ui/bench/k%s_%d.cfg\"" % (n, i, n) for n in slots_of(i)]
+            + ["set coop_bnPk%d \"exec ui/loadout/bench/k%s_%d.cfg\"" % (n, i, n) for n in slots_of(i)]
             + ["set coop_bnFp%d \"%s\"" % (n, NOP) for n in slots_of(i)]
-            + ["set coop_bnVq%d \"exec ui/bench/vs%s_%d.cfg\"" % (n, i, n) for n in slots_of(i)]
-            + ['set coop_bnFsel "vstr coop_bnFz0"', 'set coop_bnVsq "vstr coop_bnVz0"', 'set coop_bnFfill "exec ui/bench/ff%s.cfg"' % i,
-               'set coop_bnVfill "exec ui/bench/v%s_0.cfg"' % i,
+            + ["set coop_bnVq%d \"exec ui/loadout/bench/vs%s_%d.cfg\"" % (n, i, n) for n in slots_of(i)]
+            + ['set coop_bnFsel "vstr coop_bnFz0"', 'set coop_bnVsq "vstr coop_bnVz0"', 'set coop_bnFfill "exec ui/loadout/bench/ff%s.cfg"' % i,
+               'set coop_bnVfill "exec ui/loadout/bench/v%s_0.cfg"' % i,
                "vstr coop_bnMeClr", 'set coop_bnMeClr "set coop_bnMe%s %s"' % (i, NOP), "set coop_bnMine 0", 'set coop_bnMe%s "set coop_bnMine 1"' % i,
                "vstr coop_bnMineQ", "set coop_bnClash 0"] + (["vstr coop_bnXc_%s" % w["cls"]] if w["cls"] else [])) + "\n"
         for n in slots_of(i):
             f = "w%s_s%d.cfg" % (i, n)
             fpk = "vstr coop_loFPk%s\n" % i
             assert out[f].endswith(fpk), f
-            out[f] = out[f][:-len(fpk)] + "exec ui/bench/k%s_%d.cfg\n" % (i, n) + 'seta coop_bnSt%d "exec ui/bench/stale.cfg"\n' % n + fpk \
+            out[f] = out[f][:-len(fpk)] + "exec ui/loadout/bench/k%s_%d.cfg\n" % (i, n) + 'seta coop_bnSt%d "exec ui/loadout/bench/stale.cfg"\n' % n + fpk \
                 + 'set coop_bnMine 1\n'
         out["lkw%s.cfg" % i] += "\n".join(
             [MARK, "set coop_bnNone 0", "set coop_bnMine 0", "set coop_bnClash 0", 'set coop_bnNm "%s"' % g["name"], 'set coop_bnKd "%s"' % kd2(g)[0], 'set coop_bnKe "%s"' % kd2(g)[1],
@@ -359,34 +359,34 @@ def build(rows, out, extra, mod):
                 if not os.path.exists(os.path.join(mod, "ui", "loadout", nm)):
                     continue
                 if x is None:
-                    app(nm, ["exec ui/bench/k%s_%d.cfg" % (i, n), 'set coop_bnXL "%s"' % fit(i, BOX_LOOKS), 'set coop_bnFsel "vstr coop_bnFz0"',
+                    app(nm, ["exec ui/loadout/bench/k%s_%d.cfg" % (i, n), 'set coop_bnXL "%s"' % fit(i, BOX_LOOKS), 'set coop_bnFsel "vstr coop_bnFz0"',
                              'set coop_bnVsq "vstr coop_bnVz0"', 'set coop_bnFp%d "%s"' % (n, NOP)])
                 else:
                     app(nm, ['seta coop_bnKM%d "%s"' % (n, x[5]), 'seta coop_bnKX%d "%s"' % (n, vfit(i, x, BOX_KIT[n], KIT_FILL[n])),
                              'set coop_bnFp%d "%s"' % (n, NOP), 'set coop_bnPm "%s"' % x[5], 'set coop_bnXL "%s"' % vfit(i, x, BOX_LOOKS),
                              'set coop_bnFsel "%s"' % NOP, 'set coop_bnVsq "vstr coop_bnVz%d"' % k])
     for n in (1, 2, 3, 4):
-        app("fin0_s%d.cfg" % n, ["vstr coop_bnPk%d" % n, "exec ui/bench/qs.cfg"])
+        app("fin0_s%d.cfg" % n, ["vstr coop_bnPk%d" % n, "exec ui/loadout/bench/qs.cfg"])
         for f in FINS[1:] + list(gfu.DISC_FIDS):
             nm = "fin%d_s%d.cfg" % (f, n)
             if nm in out or os.path.exists(os.path.join(mod, "ui", "loadout", nm)):
-                app(nm, ["vstr coop_bnFp%d" % n, "exec ui/bench/qs.cfg"])
+                app(nm, ["vstr coop_bnFp%d" % n, "exec ui/loadout/bench/qs.cfg"])
         # s<n>sel: whose gun is "mine", which class the OTHER place holds, fail-locked finish verdicts, how many models are open
         out["s%dsel.cfg" % n] = re.sub(r"(?m)^(exec ui/loadout/ffill\d\.cfg|set coop_loMastApply .*)\n", "", old("s%dsel.cfg" % n).replace("\r\n", "\n"))
         app("s%dsel.cfg" % n,
             head=['set coop_bnMineQ "vstr coop_bnIs%d"' % n, 'set coop_bnVq "vstr coop_bnVq%d"' % n]
             + ['set coop_bnXc_%s "%s"' % (c, NOP) for c in CLASSES] + (["vstr coop_bnXo%d" % (3 - n)] if n < 3 else [])
-            + ['set coop_bnFk%d "exec ui/bench/fl%d.cfg"' % (f, f) for f in FINS[1:]] + ["set coop_bnStc 0"],
+            + ['set coop_bnFk%d "exec ui/loadout/bench/fl%d.cfg"' % (f, f) for f in FINS[1:]] + ["set coop_bnStc 0"],
             tail=["vstr coop_loMvO%d" % n, "vstr coop_bnSt%d" % n,
                   'set coop_loMastApply "exec ui/loadout/lkfin.cfg ; vstr coop_loMast%d ; vstr coop_loMvLk%d ; set coop_bnStc 0 ; vstr coop_loMvO%d ; vstr coop_bnSt%d ; vstr coop_bnLkRe"' % (n, n, n, n)])
-        put("pl%d.cfg" % n, ["set coop_bnPl %d" % n, "exec ui/bench/noins.cfg", "exec ui/bench/show0.cfg", "set coop_bnPg 0",
+        put("pl%d.cfg" % n, ["set coop_bnPl %d" % n, "exec ui/loadout/bench/noins.cfg", "exec ui/loadout/bench/show0.cfg", "set coop_bnPg 0",
                              'set coop_bnTg "%s"' % NOP, 'set coop_bnSlMe "%s"' % NOP, "exec ui/loadout/s%dsel.cfg" % n, "vstr coop_bnTg", "vstr coop_bnSlMe",
                              "pushmenu coop_bench_pick"])
         # after a pick: back on the bench, the kit file already moved the gun there
     # the verdicts of the gun that WAS in the place are no longer true and the server has not answered yet: everything can be picked, no padlock,
     # one line says that the locks are not checked yet (the server checks the pick when the player is in a game)
-    put("stale.cfg", ["set coop_bnStc 1", "exec ui/bench/mo%d.cfg" % max(len(v) for v in V.values())]
-        + ['set coop_bnFk%d "exec ui/bench/fo%d.cfg"' % (f, f) for f in FINS[1:]] + ['set coop_loFcmt%d "vstr coop_loFgo%d"' % (f, f) for f in FINS[1:]])
+    put("stale.cfg", ["set coop_bnStc 1", "exec ui/loadout/bench/mo%d.cfg" % max(len(v) for v in V.values())]
+        + ['set coop_bnFk%d "exec ui/loadout/bench/fo%d.cfg"' % (f, f) for f in FINS[1:]] + ['set coop_loFcmt%d "vstr coop_loFgo%d"' % (f, f) for f in FINS[1:]])
 
     # ================================================================ picker: owned / still to earn
     import gen_armory as ga
@@ -409,9 +409,9 @@ def build(rows, out, extra, mod):
         for k in range(NF + 1):
             nx = "%d_%d" % (p, k + 1) if k < NF else None
             put("fn%d_%d.cfg" % (p, k), ["set coop_bnFc %d" % (k + 1)] + (["vstr coop_bnFJ%d" % (k - 6 * p)] if 0 <= k - 6 * p < 6 else [])
-                + ['set coop_bnFU "%s"' % ("exec ui/bench/fn%s.cfg" % nx if nx else NOP)])
+                + ['set coop_bnFU "%s"' % ("exec ui/loadout/bench/fn%s.cfg" % nx if nx else NOP)])
             put("fm%d_%d.cfg" % (p, k), ["set coop_bnFcl %d" % (k + 1)] + (["vstr coop_bnFJ%d" % (k - 6 * p)] if 0 <= k - 6 * p < 6 else [])
-                + ['set coop_bnFL "%s"' % ("exec ui/bench/fm%s.cfg" % nx if nx else NOP)])
+                + ['set coop_bnFL "%s"' % ("exec ui/loadout/bench/fm%s.cfg" % nx if nx else NOP)])
     for f in FINS:
         for c in range(6):
             base = ["set coop_bnQ%d %d" % (c, f), 'set coop_bnQn%d "%s"' % (c, FIN_NAME[f]),
@@ -419,17 +419,17 @@ def build(rows, out, extra, mod):
             put("fp%d_%d.cfg" % (f, c), base + ["set coop_bnQl%d 0" % c])
             if f:
                 put("fq%d_%d.cfg" % (f, c), base + ["set coop_bnQl%d 1" % c])
-        put("fo%d.cfg" % f, ['set coop_bnFJ%d "exec ui/bench/fp%d_%d.cfg"' % (c, f, c) for c in range(6)] + ["vstr coop_bnFU"])
+        put("fo%d.cfg" % f, ['set coop_bnFJ%d "exec ui/loadout/bench/fp%d_%d.cfg"' % (c, f, c) for c in range(6)] + ["vstr coop_bnFU"])
         if f:
-            put("fl%d.cfg" % f, ['set coop_bnFJ%d "exec ui/bench/fq%d_%d.cfg"' % (c, f, c) for c in range(6)] + ["vstr coop_bnFL"])
+            put("fl%d.cfg" % f, ['set coop_bnFJ%d "exec ui/loadout/bench/fq%d_%d.cfg"' % (c, f, c) for c in range(6)] + ["vstr coop_bnFL"])
             for v, a in ((0, "fo"), (1, "fl")):
-                app("lkc%d_%d.cfg" % (f, v), ['set coop_bnFk%d "exec ui/bench/%s%d.cfg"' % (f, a, f)])
+                app("lkc%d_%d.cfg" % (f, v), ['set coop_bnFk%d "exec ui/loadout/bench/%s%d.cfg"' % (f, a, f)])
             app("fdeny%d.cfg" % f, ["set coop_bnMsg 1"], ['set coop_loFinNm "Not yours yet"'])
     for m in (0, 1):
         for p in range(FPAGES):
             put("fpg%d_%d.cfg" % (m, p), ["set coop_bnFShow %d" % m, "set coop_bnFPg %d" % p, "set coop_bnMsg 0",
-                                          'set coop_bnFU0 "set coop_bnFU exec ui/bench/fn%d_0.cfg"' % (p if m == 0 else 9),
-                                          'set coop_bnFL0 "set coop_bnFL exec ui/bench/fm%d_0.cfg"' % (p if m == 1 else 9), "vstr coop_bnFfill"])
+                                          'set coop_bnFU0 "set coop_bnFU exec ui/loadout/bench/fn%d_0.cfg"' % (p if m == 0 else 9),
+                                          'set coop_bnFL0 "set coop_bnFL exec ui/loadout/bench/fm%d_0.cfg"' % (p if m == 1 else 9), "vstr coop_bnFfill"])
     counts = set()
     for i in ids:
         w = byid[i]
@@ -441,13 +441,13 @@ def build(rows, out, extra, mod):
                 fs[f] = re.search(r'set coop_loPrev "([^"]+)"', out[nm]).group(1)
         n = len(fs)
         counts.add(n)
-        L = ["exec ui/bench/fclr.cfg", "set coop_bnFn %d" % n, 'set coop_bnFx "%s"' % fit(i, BOX_CELL)]
+        L = ["exec ui/loadout/bench/fclr.cfg", "set coop_bnFn %d" % n, 'set coop_bnFx "%s"' % fit(i, BOX_CELL)]
         L += ['set coop_bnFm%d "%s"' % (f, tik) for f, tik in fs.items()]
         for f in fs:
             r = fin_rungs.get(give(w), {}).get(f)
             if f:
                 L.append('set coop_bnFr%d "%s"' % (f, "%d kills with this gun" % r if r else "Not available yet"))
-        L += ["vstr coop_bnFU0", "vstr coop_bnFL0", "exec ui/bench/fo0.cfg"] + ["vstr coop_bnFk%d" % f for f in fs if f] + ["exec ui/bench/qs.cfg"]
+        L += ["vstr coop_bnFU0", "vstr coop_bnFL0", "exec ui/loadout/bench/fo0.cfg"] + ["vstr coop_bnFk%d" % f for f in fs if f] + ["exec ui/loadout/bench/qs.cfg"]
         put("ff%s.cfg" % i, L)
 
     # ================================================================ looks: versions
@@ -489,12 +489,12 @@ def build(rows, out, extra, mod):
         vpages = max(vpages, np)
         for p in range(np):
             C = cells[p * 6:p * 6 + 6]
-            L = ["exec ui/bench/vclr.cfg", "vstr coop_bnVq", 'set coop_bnVfill "exec ui/bench/v%s_%d.cfg"' % (i, p), "set coop_bnClash 0"]
+            L = ["exec ui/loadout/bench/vclr.cfg", "vstr coop_bnVq", 'set coop_bnVfill "exec ui/loadout/bench/v%s_%d.cfg"' % (i, p), "set coop_bnClash 0"]
             nxt = cells[p * 6 + 6:]
             only = {c[5] for c in nxt if c[0] == "disc"} if nxt and all(c[0] == "disc" for c in nxt) else None
             L += ["set coop_bnVp %d" % p, "set coop_bnVnF %d" % (1 if only and 60 in only else 0), "set coop_bnVnE %d" % (1 if only and only - {60} else 0),
-                  "set coop_bnVn %d" % (1 if nxt and only is None else 0), 'set coop_bnVgn "exec ui/bench/v%s_%d.cfg"' % (i, min(p + 1, np - 1)),
-                  'set coop_bnVgp "exec ui/bench/v%s_%d.cfg"' % (i, max(p - 1, 0))]
+                  "set coop_bnVn %d" % (1 if nxt and only is None else 0), 'set coop_bnVgn "exec ui/loadout/bench/v%s_%d.cfg"' % (i, min(p + 1, np - 1)),
+                  'set coop_bnVgp "exec ui/loadout/bench/v%s_%d.cfg"' % (i, max(p - 1, 0))]
             for c, (kd, nm, tik, xf, rq, key, *by) in enumerate(C):
                 vis = 1 if kd != "disc" else (2 if key == 60 else 3)
                 L += ["set coop_bnVv%d %d" % (c, vis), 'set coop_bnVm%d "%s"' % (c, tik), 'set coop_bnVx%d "%s"' % (c, xf), 'set coop_bnVt%d "%s"' % (c, nm),
@@ -503,7 +503,7 @@ def build(rows, out, extra, mod):
                     L += ['set coop_bnVgo%d "vstr coop_loFgo0"' % c, 'set coop_bnVz0 "set coop_bnVsel%d 1"' % c]
                 elif kd == "gun":
                     L += ['set coop_bnVl%d 1' % c, 'set coop_bnVgo%d "vstr coop_loDeny"' % c,
-                          'set coop_loNxU "set coop_bnVl%d 0 ; set coop_bnVgo%d exec ui/bench/vg%s.cfg"' % (c, c, key), 'set coop_loNxL "%s"' % NOP,
+                          'set coop_loNxU "set coop_bnVl%d 0 ; set coop_bnVgo%d exec ui/loadout/bench/vg%s.cfg"' % (c, c, key), 'set coop_loNxL "%s"' % NOP,
                           "vstr coop_loSrt%s" % key]
                     if byid[key]["cls"] and byid[key]["cls"] != w["cls"]:
                         L += ["vstr coop_bnXc_%s" % byid[key]["cls"]]
@@ -512,26 +512,26 @@ def build(rows, out, extra, mod):
                           'set coop_bnMx "set coop_bnVl%d 0 ; set coop_bnVgo%d vstr coop_bnVk%d"' % (c, c, key), "vstr coop_bnMu%d" % key]
                 else:
                     L += ['set coop_bnVgo%d "vstr coop_loFgo%d"' % (c, key), 'set coop_bnVz%d "set coop_bnVsel%d 1"' % (key, c)]
-            L += ["exec ui/bench/qs.cfg"]
+            L += ["exec ui/loadout/bench/qs.cfg"]
             put("v%s_%d.cfg" % (i, p), L)
-        put("vg%s.cfg" % i, ["exec ui/loadout/p%s.cfg" % i, "vstr coop_loCcur", "exec ui/bench/lkin.cfg"])
+        put("vg%s.cfg" % i, ["exec ui/loadout/p%s.cfg" % i, "vstr coop_loCcur", "exec ui/loadout/bench/lkin.cfg"])
         for n in slots_of(i):
-            put("vs%s_%d.cfg" % (i, n), ['set coop_bnVk%d "exec ui/bench/mv%s_%d_%d.cfg"' % (x[0], i, x[0], n) for x in V.get(i, [])] or [NOP])
+            put("vs%s_%d.cfg" % (i, n), ['set coop_bnVk%d "exec ui/loadout/bench/mv%s_%d_%d.cfg"' % (x[0], i, x[0], n) for x in V.get(i, [])] or [NOP])
             for x in V.get(i, []):
                 fid = 88 if x[1] == 8 else x[1]        # 8 means "next model" to the server; 88 = exactly model 8 (loadoutpick.scr)
                 put("mv%s_%d_%d.cfg" % (i, x[0], n), ["exec ui/loadout/mvp%s_%d_s%d.cfg" % (i, x[0], n), "append name ,f%d%d" % (n, fid),
-                                                       "set lp_f%d %d" % (n, fid), 'seta coop_loFinPrevS%d "exec ui/loadout/mvp%s_%d_s%d.cfg"' % (n, i, x[0], n), "exec ui/bench/qs.cfg"])
+                                                       "set lp_f%d %d" % (n, fid), 'seta coop_loFinPrevS%d "exec ui/loadout/mvp%s_%d_s%d.cfg"' % (n, i, x[0], n), "exec ui/loadout/bench/qs.cfg"])
     # the looks screen: Versions (0) or Finish (1); lkin = refresh for the gun now carried in the active place
-    put("lkin.cfg", ["set coop_bnSpin 0", "set coop_bnTilt 0", "vstr coop_loMastApply", "exec ui/bench/fpg0_0.cfg", "vstr coop_bnVfill",
+    put("lkin.cfg", ["set coop_bnSpin 0", "set coop_bnTilt 0", "vstr coop_loMastApply", "exec ui/loadout/bench/fpg0_0.cfg", "vstr coop_bnVfill",
                      'set coop_bnLkRe "vstr coop_bnFfill ; vstr coop_bnVfill"'])
     put("lk0.cfg", ["set coop_bnLt 0"])
     put("lk1.cfg", ["set coop_bnLt 1"])
-    put("looks.cfg", ["set coop_bnLt 0", "exec ui/bench/lkin.cfg", "pushmenu coop_bench_looks"])
+    put("looks.cfg", ["set coop_bnLt 0", "exec ui/loadout/bench/lkin.cfg", "pushmenu coop_bench_looks"])
     # from the picker with a gun that is not carried yet: it is taken first (padlocks belong to the carried gun)
-    put("take_looks.cfg", ["exec ui/coop_armory_snd.cfg", "vstr coop_loCcur", "exec ui/bench/looks.cfg"])
-    put("take.cfg", ["exec ui/coop_armory_snd.cfg", "vstr coop_loCcur", "exec ui/bench/back.cfg"])
-    put("back.cfg", ["exec ui/bench/kit.cfg", "popmenu 0"])       # back to the kit: the soldier holds the first gun again, not the last one looked at
-    put("lkdone.cfg", ["popmenu 0", "wait 80", "exec ui/bench/back.cfg"])   # Done on the looks screen: past the picker, straight to the kit (a pop locks the menus for a frame)
+    put("take_looks.cfg", ["exec ui/coop_armory_snd.cfg", "vstr coop_loCcur", "exec ui/loadout/bench/looks.cfg"])
+    put("take.cfg", ["exec ui/coop_armory_snd.cfg", "vstr coop_loCcur", "exec ui/loadout/bench/back.cfg"])
+    put("back.cfg", ["exec ui/loadout/bench/kit.cfg", "popmenu 0"])       # back to the kit: the soldier holds the first gun again, not the last one looked at
+    put("lkdone.cfg", ["popmenu 0", "wait 80", "exec ui/loadout/bench/back.cfg"])   # Done on the looks screen: past the picker, straight to the kit (a pop locks the menus for a frame)
     # engraving: the bench edits coop_loPrev; leaving it (hzmcust done) pops back to the looks screen
     put("engrave.cfg", ["set coop_bnEf 0", "hzmcust open", "hzmcust item 0", "pushmenu coop_custom"])
 
@@ -540,14 +540,14 @@ def build(rows, out, extra, mod):
     import gen_bench_urc as gu
     o = old("open.cfg").replace("\r\n", "\n")
     o = re.sub(re.escape(MARK) + r" begin\n.*?" + re.escape(MARK) + r" end\n", "", o, flags=re.S)
-    blk = "%s begin\nset coop_bnLkRe \"%s\"\nexec ui/bench/show0.cfg\nexec ui/bench/kit.cfg\n%s end\n" % (MARK, NOP, MARK)
+    blk = "%s begin\nset coop_bnLkRe \"%s\"\nexec ui/loadout/bench/show0.cfg\nexec ui/loadout/bench/kit.cfg\n%s end\n" % (MARK, NOP, MARK)
     assert o.count("pushmenu coop_loadout\n") == 1
     # the glove seed used to be page g00 itself, which also ARCHIVES "bare hands": opened without a server, the Armory forgot the gloves.
     # The archived page is replayed instead (its default is g00, wear_defaults)
     o = o.replace("exec ui/loadout/glove/g00.cfg\n", "vstr coop_loOpenGlove\n")
     out["open.cfg"] = o.replace("pushmenu coop_loadout\n", blk + "pushmenu coop_loadout\n")
     d = extra["ui/loadout/armory_defaults.cfg"]
-    d += "// the Bench\n" + "".join('seta coop_bnKN%d "Map default"\nseta coop_bnKV%d 0\nseta coop_loMvO%d "exec ui/bench/mo0.cfg"\n' % (n, n, n) for n in (1, 2, 3, 4))
+    d += "// the Bench\n" + "".join('seta coop_bnKN%d "Map default"\nseta coop_bnKV%d 0\nseta coop_loMvO%d "exec ui/loadout/bench/mo0.cfg"\n' % (n, n, n) for n in (1, 2, 3, 4))
     d += "\n".join(wear_defaults()) + "\n"
     extra["ui/loadout/armory_defaults.cfg"] = d
     for nm, text in gu.build(sorted(counts), vpages).items():
@@ -596,7 +596,7 @@ def wear_defaults():
          "set coop_bnUcSk exec ui/loadout/skin/s34.cfg", "set coop_bnUcHm exec ui/loadout/helm/h01.cfg", "set coop_bnUcGl exec ui/loadout/glove/g00.cfg"]
     for kind, d, l, K, _o, _g in KINDS:
         order, k = gac.natural(kind)
-        L.append('seta coop_bnUo%s "exec ui/bench/uc%s%d.cfg"' % (K, K, k))
+        L.append('seta coop_bnUo%s "exec ui/loadout/bench/uc%s%d.cfg"' % (K, K, k))
         L.append('seta coop_bnUf%s "exec ui/loadout/%s/%s%s.cfg"' % (K, d, l, gac.pad(order[0])))
         L.append('seta coop_bnUl%s "exec ui/loadout/%s/%s%s.cfg"' % (K, d, l, gac.pad(order[k] if k < len(order) else order[0])))
     return L
@@ -608,8 +608,8 @@ def wear(out, extra, mod, put, app):
     A page body (ui/loadout/skin/s<NN>.cfg) ends with `vstr coop_bnUwalk`. Normally that notes the page as the current one; during a walk it
     runs the row file u/<l><NN>.cfg, which writes its name into row k and steps on. The walked bodies overwrite the "current page" cvars, so a
     walk ends by running the body of the page that really is current (coop_bnUc<K>).
-    The server pushes how many pages of a kind are open (coop_bnUo<K> = exec ui/bench/uc<K><k>.cfg) and the first open / first locked page."""
-    listgo = lambda q, c, R: "set coop_bnUlst exec ui/bench/uwalk%d.cfg ; exec ui/bench/%s%d_0.cfg" % ((c - 1) % R + 1, q, (c + R - 1) // R) if c else "exec ui/bench/unone.cfg"
+    The server pushes how many pages of a kind are open (coop_bnUo<K> = exec ui/loadout/bench/uc<K><k>.cfg) and the first open / first locked page."""
+    listgo = lambda q, c, R: "set coop_bnUlst exec ui/loadout/bench/uwalk%d.cfg ; exec ui/loadout/bench/%s%d_0.cfg" % ((c - 1) % R + 1, q, (c + R - 1) // R) if c else "exec ui/loadout/bench/unone.cfg"
     T = cos_texts(mod)
     ring = json.load(open(os.path.join(HERE, "assets", "armory_cos_ring.json")))
     for t, (kind, d, l, K, opn, go) in enumerate(KINDS):
@@ -622,7 +622,7 @@ def wear(out, extra, mod, put, app):
             if gated and chal:           # the Done banner named an older target on four pages (s02 s27 s36 s77): the challenge table is the truth
                 body = re.sub(r'(coop_loDnM3 )[^"\n]*"', lambda m: m.group(1) + chal.replace(";", ",").replace('"', "'") + '"', body)
             head = ['set coop_bnUsaP "seta coop_bnUa%s exec %s"' % (K, me)]
-            tail = (["vstr coop_bnUok", "vstr coop_bnUsa"] if not gated else ['set coop_bnUhow0 "%s is not yours yet."' % nm, 'set coop_bnUhow1 "%s"' % how]) + ['set coop_bnUr "exec ui/bench/u/%s%s.cfg"' % (l, nn),
+            tail = (["vstr coop_bnUok", "vstr coop_bnUsa"] if not gated else ['set coop_bnUhow0 "%s is not yours yet."' % nm, 'set coop_bnUhow1 "%s"' % how]) + ['set coop_bnUr "exec ui/loadout/bench/u/%s%s.cfg"' % (l, nn),
                     'set coop_bnUsv "set coop_bnUc%s exec %s"' % (K, me), 'set coop_bnUme "vstr coop_bnUz%s%s"' % (K, nn), "vstr coop_bnUwalk"]
             if kind == "helm":           # the measured framing of the helmet by itself (the shared 1.00 transform cut its top off)
                 m = re.search(r'set coop_loXfmH "([^"]+)"', body)
@@ -649,9 +649,9 @@ def wear(out, extra, mod, put, app):
                                         'set coop_bnUm1 "%s"' % listgo("ul", c1, LROWS)])
         # wt<t>: open the list of this kind on the owned page 1; coop_bnUf<K> / coop_bnUl<K> = first open / first locked page (server)
         put("wt%d.cfg" % t, ["set coop_bnWt %d" % t, 'set coop_bnUcur "vstr coop_bnUc%s"' % K, 'set coop_bnUacc "vstr coop_bnUa%s"' % K,
-                             'set coop_bnUre "exec ui/bench/wt%d.cfg"' % t, 'set coop_bnUgo "vstr %s"' % go,
+                             'set coop_bnUre "exec ui/loadout/bench/wt%d.cfg"' % t, 'set coop_bnUgo "vstr %s"' % go,
                              'set coop_bnUf "vstr coop_bnUf%s"' % K, 'set coop_bnUl "vstr coop_bnUl%s"' % K, "vstr coop_bnUo%s" % K,
-                             "set coop_loHelmView %d" % (1 if t == 1 else 0), "exec ui/bench/ushow0.cfg"])
+                             "set coop_loHelmView %d" % (1 if t == 1 else 0), "exec ui/loadout/bench/ushow0.cfg"])
     nmax = max(len(ring[k]) for k in ring)
     put("ushow0.cfg", ["set coop_bnUShow 0", 'set coop_bnUst "vstr coop_bnUf"', "vstr coop_bnUm0"])
     put("ushow1.cfg", ["set coop_bnUShow 1", 'set coop_bnUst "vstr coop_bnUl"', "vstr coop_bnUm1"])
@@ -661,41 +661,41 @@ def wear(out, extra, mod, put, app):
             for p in range(P):
                 last = p == P - 1
                 head = ['set coop_bnUpt "%s"' % ("Page %d of %d" % (p + 1, P) if P > 1 else ""), "set coop_bnUhn %d" % (not last), "set coop_bnUhp %d" % (p > 0),
-                        'set coop_bnUgn "set coop_bnUst vstr coop_bnUnxt ; exec ui/bench/%s%d_%d.cfg"' % (q, P, min(p + 1, P - 1)),
-                        'set coop_bnUgp "exec ui/bench/%s%d_%db.cfg"' % (q, P, max(p - 1, 0))]
-                put("%s%d_%d.cfg" % (q, P, p), head + ["vstr coop_bnUlst" if last else "exec ui/bench/uwalk%d.cfg" % R])
+                        'set coop_bnUgn "set coop_bnUst vstr coop_bnUnxt ; exec ui/loadout/bench/%s%d_%d.cfg"' % (q, P, min(p + 1, P - 1)),
+                        'set coop_bnUgp "exec ui/loadout/bench/%s%d_%db.cfg"' % (q, P, max(p - 1, 0))]
+                put("%s%d_%d.cfg" % (q, P, p), head + ["vstr coop_bnUlst" if last else "exec ui/loadout/bench/uwalk%d.cfg" % R])
                 if not last or P == 1:        # the walk first steps R - 1 pages back from the page before row 1
-                    put("%s%d_%db.cfg" % (q, P, p), head + ["exec ui/bench/uback%d.cfg" % R] if P > 1 else [NOP])
+                    put("%s%d_%db.cfg" % (q, P, p), head + ["exec ui/loadout/bench/uback%d.cfg" % R] if P > 1 else [NOP])
     clr = ["vstr coop_bnUzc%d" % k for k in range(UROWS)] + ["set coop_bnUv%d 0" % k for k in range(UROWS)] + ["set coop_bnUs%d 0" % k for k in range(UROWS)] \
         + ['set coop_bnU%s%d ""' % (a, k) for a in "qw" for k in range(UROWS)]
     put("uclr.cfg", clr)
     # walk of r rows: ur<r>_<k> = "row k was just published by its row file" -> write it, then go to the next page or finish
     for r in range(1, UROWS + 1):
-        put("uwalk%d.cfg" % r, ["exec ui/bench/uclr.cfg", 'set coop_bnUsa "%s"' % NOP, 'set coop_bnUwalk "vstr coop_bnUr"', "set coop_bnUL0 1", 'set coop_bnUok "set coop_bnUL0 0"',
-                                'set coop_bnUp "exec ui/bench/ur%d_0.cfg"' % r, "vstr coop_bnUst"])
+        put("uwalk%d.cfg" % r, ["exec ui/loadout/bench/uclr.cfg", 'set coop_bnUsa "%s"' % NOP, 'set coop_bnUwalk "vstr coop_bnUr"', "set coop_bnUL0 1", 'set coop_bnUok "set coop_bnUL0 0"',
+                                'set coop_bnUp "exec ui/loadout/bench/ur%d_0.cfg"' % r, "vstr coop_bnUst"])
         for k in range(r):
             L = ["vstr coop_bnUJ%d" % k, "set coop_bnUv%d 1" % k] + (["vstr coop_bnUfirst"] if k == 0 else [])
             if k < r - 1:
-                L += ["set coop_bnUL%d 1" % (k + 1), 'set coop_bnUok "set coop_bnUL%d 0"' % (k + 1), 'set coop_bnUp "exec ui/bench/ur%d_%d.cfg"' % (r, k + 1), "vstr coop_bnUnx"]
+                L += ["set coop_bnUL%d 1" % (k + 1), 'set coop_bnUok "set coop_bnUL%d 0"' % (k + 1), 'set coop_bnUp "exec ui/loadout/bench/ur%d_%d.cfg"' % (r, k + 1), "vstr coop_bnUnx"]
             else:
-                L += ["vstr coop_bnUafter", "exec ui/bench/uend.cfg"]
+                L += ["vstr coop_bnUafter", "exec ui/loadout/bench/uend.cfg"]
             put("ur%d_%d.cfg" % (r, k), L)
     # step back: coop_bnUprv is the page before row 1 = the last row of the page wanted; R - 1 more steps back, then a normal walk from there
     for R in (UROWS, LROWS):
         put("uback%d.cfg" % R, ['set coop_bnUsa "%s"' % NOP, 'set coop_bnUwalk "vstr coop_bnUr"', 'set coop_bnUok "%s"' % NOP,
-                                'set coop_bnUp "exec ui/bench/ub%d_1.cfg"' % R, "vstr coop_bnUprv"])
+                                'set coop_bnUp "exec ui/loadout/bench/ub%d_1.cfg"' % R, "vstr coop_bnUprv"])
         for k in range(1, R):
-            put("ub%d_%d.cfg" % (R, k), ['set coop_bnUp "exec ui/bench/ub%d_%d.cfg"' % (R, k + 1), "vstr coop_bnUpv"])
-        put("ub%d_%d.cfg" % (R, R), ["vstr coop_bnUhere", "exec ui/bench/uwalk%d.cfg" % R])
+            put("ub%d_%d.cfg" % (R, k), ['set coop_bnUp "exec ui/loadout/bench/ub%d_%d.cfg"' % (R, k + 1), "vstr coop_bnUpv"])
+        put("ub%d_%d.cfg" % (R, R), ["vstr coop_bnUhere", "exec ui/loadout/bench/uwalk%d.cfg" % R])
     # the walk is over: the current page again (its cvars are what Done, the padlock texts and the soldier read), then the "wearing" mark
     put("uend.cfg", ['set coop_bnUp "%s"' % NOP, 'set coop_bnUok "%s"' % NOP, 'set coop_bnUwalk "vstr coop_bnUsv"', 'set coop_bnUsa "vstr coop_bnUsaP"',
-                     "vstr coop_bnUacc", "vstr coop_bnUcur", "exec ui/bench/umark.cfg"])
+                     "vstr coop_bnUacc", "vstr coop_bnUcur", "exec ui/loadout/bench/umark.cfg"])
     put("umark.cfg", ["set coop_bnUs%d 0" % k for k in range(UROWS)] + ["vstr coop_bnUme"])
-    put("unone.cfg", ["exec ui/bench/uclr.cfg", 'set coop_bnUpt ""', "set coop_bnUhn 0", "set coop_bnUhp 0"])
+    put("unone.cfg", ["exec ui/loadout/bench/uclr.cfg", 'set coop_bnUpt ""', "set coop_bnUhn 0", "set coop_bnUhp 0"])
     # Done / "< Your kit": a locked piece on show holds the player here with the banner (verdicts of the three pages); ESC goes back to the pieces
     # that were accepted last
     put("weardone.cfg", ["set coop_loDnShow 0", 'set coop_loDnFin "popmenu 0"', "vstr coop_loDnS", "vstr coop_loDnH", "vstr coop_loDnG", "vstr coop_loDnFin"])
     put("wearesc.cfg", ["set coop_loDnShow 0", "vstr coop_bnUaSk", "vstr coop_bnUaHm", "vstr coop_bnUaGl", "popmenu 0"])
     for k in range(15):          # the arrows turn the soldier in 24 degree steps
-        put("tn%d.cfg" % k, ["set coop_loCharSpin %d" % (k * 24), 'set coop_bnTl "exec ui/bench/tn%d.cfg"' % ((k - 1) % 15), 'set coop_bnTr "exec ui/bench/tn%d.cfg"' % ((k + 1) % 15)])
-    put("wear.cfg", ["exec ui/bench/tn0.cfg", "exec ui/bench/wt0.cfg", "pushmenu coop_bench_wear"])
+        put("tn%d.cfg" % k, ["set coop_loCharSpin %d" % (k * 24), 'set coop_bnTl "exec ui/loadout/bench/tn%d.cfg"' % ((k - 1) % 15), 'set coop_bnTr "exec ui/loadout/bench/tn%d.cfg"' % ((k + 1) % 15)])
+    put("wear.cfg", ["exec ui/loadout/bench/tn0.cfg", "exec ui/loadout/bench/wt0.cfg", "pushmenu coop_bench_wear"])
