@@ -397,6 +397,7 @@ vstr'd values are re-checked as statements (bug-2580). **A new server-vstr'd
 name-bus marker needs a grammar entry in `cg_servercmds_filter.cpp` AND a shipped `cgame.dll` before
 the pk3 change**, or remote clients silently drop it. Self-test: `docs/tools/sec1_filter_selftest/build.bat`.
 
+**Text drawn before the client loaded its fonts closes the game** (bug-14054, a prompt during a map change): skip while the font is 0.
 **`name` is 32 chars: never put a must-not-lose signal on the name bus** (a truncated `,q<side>d` = can't spawn, bug-2767); use a registered `CVAR_USERINFO` cvar via `info_valueforkey`, as kit/cosmetics do.
 **Client->server bulk** (bugs 3904/3905): a packet >~1.3 KB stalls (the exe never sends fragment 2; all unacked cmds ride each packet); dedicated drops cmds <1 s apart; `%` -> `.`. `cg_coopsync.c`.
 
@@ -420,20 +421,16 @@ neighbour (`script_object` = CONTENTS_BBOX, in the mask) answers first. Position
 `ScriptSlave::SetModelEvent` (`scriptslave.cpp:893`) sets SOLID_BBOX for any .tik, so `notsolid` must
 FOLLOW the swap (bug-2496, the Higgins hulls).
 
-**Clip boxes (bug-3210, the m3l3 rocks).** (1) **A `script_model`'s box TURNS with its angles** - `ScriptSlave`
-sets `EF_LINKANGLES` (`scriptslave.cpp:768`) and `CM_TransformedBoxTrace` rotates it, so a `getmins`/`getmaxs`
-box is a crate around the anim bounds, and a clip sized "Y-long for yaw 90" lies ACROSS its target.
-(2) **An asymmetric `setsize` is predicted as a SYMMETRIC box** (`IntegerToBoundingBox` keeps only maxs x/y,
-~28u off): centre each clip on its own origin with integer half-extents. (3) **`disconnect_paths` on the full box
-strands the nodes beside it** (`Path not found`, the actor stands still; `NearestStartNode` lifts its trace
-32u): cut with the box inset by the hull half-width (15u), then restore it. Recipe: `gen_m3l3_rock_clips.py`.
+**Clip boxes (bug-3210):** a `script_model`'s box TURNS with its angles; an asymmetric `setsize` is predicted SYMMETRIC; `disconnect_paths`
+on the full box strands the nodes beside it (inset 15u). Recipe `gen_m3l3_rock_clips.py`, [archive](archive/traps-pruned-2026-12-24.md).
 
-**Wall props are placed by TRACE, never by eye (bug-4038).** Hand-snapped switches sat in doorways. Use `docs/tools/alarm_place.py` over `bsptrace.py`: origin = wall hit + normal * 3.3, yaw =
-atan2(normal) exactly, z = floor + 52 (measured on vanilla; bell same wall +56); one flat plane
-(57x48 patch, visible shader), 96 u clear in front, >= 56 u from every `func_*`/`script_object` mover (doors, windows,
-ladders are NOT in the world brushes, a trace cannot see them), a pathnode near the stand spot, >= 700 u from spawns
-(`info_player_start` is not the coop spawn). Defend zones likewise: `gen_counter_zones.py` (pathnodes float
-0-110 u over the floor; outdoor ground is `terrain_z`, not a brush).
+**Wall props are placed by TRACE, never by eye (bug-4038)**: `docs/tools/alarm_place.py`; doors and ladders are not in the world
+brushes. Defend zones: `gen_counter_zones.py`.
+
+**A model first used in mid-game has NO NAME on the client yet** (bug-14058, v1.10.113 closed on it): its CS_MODELS string rides the reliable
+command queue, the entity rides the snapshot; with many commands waiting the snapshot wins and the tiki is NULL. Every way from
+`hModel` to a tag or bone must take NULL, in BOTH renderers. A saved profile hides it: gate `docs/tools/freshplayer_gate.py`,
+and every client test once with `HZM_EMPTY_PROFILE=1`.
 
 ---
 
