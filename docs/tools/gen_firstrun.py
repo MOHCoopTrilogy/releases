@@ -68,7 +68,7 @@ PAGES = [
          [("Set up later", "", ["!coop_flHave_1_1 !coop_eaHave_1_11"]), ("Set up now", "pushmenu coop_byodisc", [])]),
     ], ["You can change these later as well: Options, then Video for the picture,", "or Gameplay and its SETUP key for the rest."]),
     ("When you host", "When you host", "These count in games you host. When you join, the host decides.", [
-        ("Gore", "Blood, wounds and lost limbs",
+        ("Gore", "Lost limbs, open wounds, blood trails",
          [("Off", "seta coop_gore 0; seta coop_bloodTrail 0", ["!coop_gore", "coop_gore com_blood==0"]),
           ("Low", "seta coop_gore 1; seta coop_bloodTrail 1; seta com_blood 1", ["coop_gore==1 com_blood!=0"]),
           ("Full", "seta coop_gore 2; seta coop_bloodTrail 1; seta com_blood 1", ["coop_gore==2 com_blood!=0"])]),
