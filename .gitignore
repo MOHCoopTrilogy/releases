@@ -18,3 +18,5 @@ installer/installed_manifest_seed.json
 build_out/
 __pycache__/
 symbols/
+# drawn by docs/tools/gen_bench_art.py
+docs/tools/assets/bench/

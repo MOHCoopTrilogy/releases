@@ -142,6 +142,11 @@ if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_loadart_pak check - 
 python "C:\mohaa-coop-dev\docs\tools\gen_tileart_pak.py" check
 if ($LASTEXITCODE -ne 0 -and $env:HZM_SKIP_LOADOUT_CHECK -eq '1') { Write-Host "WARNING: gen_tileart_pak check failed - SKIPPED by HZM_SKIP_LOADOUT_CHECK=1 (generator ahead of the shipped files)" -ForegroundColor Yellow; $global:LASTEXITCODE = 0 }
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_tileart_pak check - regenerate with: python docs/tools/gen_tileart_pak.py build" -ForegroundColor Red; exit 1 }
+# [the Bench 2026-12-23] the co-op Armory's drawn art (felt table, paper, buttons) ships in its own out-of-band pak
+# (docs/tools/gen_bench_art.py); `check` = drawn by this version of the generator and exactly the pictures the four screens ask for.
+python "C:\mohaa-coop-dev\docs\tools\gen_bench_art.py" check
+if ($LASTEXITCODE -ne 0 -and $env:HZM_SKIP_LOADOUT_CHECK -eq '1') { Write-Host "WARNING: gen_bench_art check failed - SKIPPED by HZM_SKIP_LOADOUT_CHECK=1 (generator ahead of the shipped files)" -ForegroundColor Yellow; $global:LASTEXITCODE = 0 }
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_bench_art check - regenerate with: python docs/tools/gen_bench_art.py build" -ForegroundColor Red; exit 1 }
 # [2026-10-05, weapon HD] The weapon HD paks (zzzzzzzzzz_coop_hd_wpn_*.pk3, docs/tools/weapon_hd) are out of band like
 # the tile art; `check` = every pak present matches its committed manifest, and the wear pak's generated TIK copies
 # still match a regeneration from today's effective TIKs (so a TIK edit elsewhere can never be silently shadowed).
@@ -586,6 +591,13 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
     if (Test-Path $tileartPak) {
         Copy-Item -Path $tileartPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_tileart.pk3') -Force
         Write-Host "  Deployed tile-art pak -> $destDir"
+    }
+    # [the Bench 2026-12-23] the co-op Armory's drawn art (textures/mohmenu/bench/), out of the mod tree for the same reason as the
+    # loading art (bug-3251). Listed in publish_release.ps1 in the same change.
+    $benchPak = Join-Path $srcDir 'zzzzzzzzzz_coop_bench.pk3'
+    if (Test-Path $benchPak) {
+        Copy-Item -Path $benchPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_bench.pk3') -Force
+        Write-Host "  Deployed Armory art pak -> $destDir"
     }
     # [2026-09-28, bug-3251] Overrides pak (docs/tools/gen_fixes_pak.py): the post-release fix of an asset-bucket file
     # (today models/human/new_generic_human.tik, bug-3196). THE NAME IS LOAD-BEARING: ten z sorts it after

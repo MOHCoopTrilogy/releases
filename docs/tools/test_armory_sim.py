@@ -37,14 +37,15 @@ def layout(sim):
 
 def main():
     rows = gl.load()
-    files, _clipped = gl.render_all(rows)
-    out = ga.build(rows, files, gl.MOD)
+    files, _clipped = gl.render_all(rows)          # ui/loadout pages by name, everything else (ui/loadout/bench/, the screens) by its path
+    out = gl.EXTRA
     tmp = tempfile.mkdtemp(prefix="armsim_")
     try:
         for rel, text in out.items():
             p = os.path.join(tmp, rel.replace("/", os.sep))
             os.makedirs(os.path.dirname(p), exist_ok=True)
             io.open(p, "w", encoding="latin-1", newline="").write(text)
+        import gen_bench as gb
         for name, text in files.items():           # the generated gun pages too (t<id>, p<id>, eq/lkw ...)
             p = os.path.join(tmp, "ui", "loadout", name)
             os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -63,36 +64,29 @@ def main():
                     sim.run('set coop_loSrt%s "exec ui/loadout/%s%s.cfg"' % (w["id"], "sru" if w["id"] in unl else "srl", w["id"]))
             for t in range(6):
                 ids = [w["id"] for w in tabs[t]]
-                sim.exec("ui/loadout/fill%d.cfg" % t)
                 un = [i for i in ids if i in unl]
                 lk = [i for i in ids if i not in unl]
-                lay = layout(sim)
-                want = {c: g for c, g in enumerate(un)}
-                want.update({len(un) + j: g for j, g in enumerate(lk)})
-                check("trial %d tab %d layout (unlocked first, the locked group right after)" % (trial, t), lay == want, (lay, want))
-                locks = {c: sim.get("coop_loK%dL" % c) for c in lay}
-                check("trial %d tab %d lock flags" % (trial, t), all(locks[c] == ("0" if lay[c] in unl else "1") for c in lay), locks)
-                check("trial %d tab %d counts" % (trial, t),
-                      sim.get("coop_loUnTxt") == "UNLOCKED %d" % len(un) and sim.get("coop_loLkTxt") == "LOCKED %d" % len(lk),
-                      (sim.get("coop_loUnTxt"), sim.get("coop_loLkTxt")))
-                # one LOCKED label, over the first locked card (row, col); UNLOCKED over card 0
-                want_l = {"coop_loLbS%d_%d" % (r, c): "0" for r in range(ga.NC // ga.COLS) for c in range(ga.COLS)}
-                if lk:
-                    want_l["coop_loLbS%d_%d" % (len(un) // ga.COLS, len(un) % ga.COLS)] = "1"
-                got_l = {k: sim.get(k) for k in want_l}
-                check("trial %d tab %d section labels (LOCKED over card %d, UNLOCKED %s)" % (trial, t, len(un), "shown" if un else "hidden"),
-                      got_l == want_l and sim.get("coop_loLbU") == ("1" if un else "0"), ([k for k in got_l if got_l[k] != want_l[k]], sim.get("coop_loLbU")))
-                # the ledger = the first four locked guns, in tab order
-                for j in range(ga.NLEDGER):
-                    shown = sim.get("coop_loWv%d" % j) == "1"
-                    check("trial %d tab %d ledger row %d" % (trial, t, j), shown == (j < len(lk)) and (not shown or sim.get("coop_loWn%d" % j) != ""),
-                          (shown, sim.get("coop_loWn%d" % j)))
+                for view, mine in ((0, un), (1, lk)):       # [bench] what you own / what is still to earn
+                    sim.exec("ui/loadout/bench/show%d.cfg" % view)
+                    sim.exec("ui/loadout/fill%d.cfg" % t)
+                    lay = layout(sim)
+                    want = {c: g for c, g in enumerate(mine)}
+                    nm = "trial %d tab %d view %d " % (trial, t, view)
+                    check(nm + "layout (tab order)", lay == want, (lay, want))
+                    locks = {c: sim.get("coop_loK%dL" % c) for c in lay}
+                    check(nm + "lock flags", all(locks[c] == ("0" if lay[c] in unl else "1") for c in lay), locks)
+                    check(nm + "counts", sim.get("coop_bnCu") == "%d" % len(un) and sim.get("coop_bnCl") == "%d" % len(lk) and sim.get("coop_loLkTxt") == ga.more_text(t, len(lk)),
+                          (sim.get("coop_bnCu"), sim.get("coop_bnCl"), sim.get("coop_loLkTxt")))
+                    # "Next:" = the first locked gun, in tab order
+                    shown = sim.get("coop_loWv0") == "1"
+                    check(nm + "next gun", shown == bool(lk) and (not shown or sim.get("coop_loWn0") == "Next: " + gb.guns()[lk[0]]["name"]), sim.get("coop_loWn0"))
         # equipped / selected marks follow the card position
         sim = cfgsim.Sim(tmp)
         sim.exec("ui/loadout/armory_defaults.cfg")
         for t in tabs.values():
             for w in t:
                 sim.run('set coop_loSrt%s "exec ui/loadout/%s%s.cfg"' % (w["id"], "sru" if w["id"] in {"01", "02", "24"} else "srl", w["id"]))
+        sim.exec("ui/loadout/bench/show0.cfg")
         sim.exec("ui/loadout/fill0.cfg")
         pos = [c for c, g in layout(sim).items() if g == "02"][0]
         sim.run("vstr coop_loEqOn02")
@@ -108,12 +102,13 @@ def main():
               sim.get("coop_loCpl0") == "1" and sim.get("coop_loCmi0") == "0" and sim.get("coop_loCbg0_%s" % s3["dmgL"]) == "1")
         check("rate: candidate below equipped -> red -", sim.get("coop_loCmi1") == "1" and sim.get("coop_loCpl1") == "0")
         check("equipped bar level", sim.get("coop_loEb0_%s" % s1["dmgL"]) == "1" and sim.get("coop_loEb0_%d" % (int(s1["dmgL"]) + 1)) == "0")
-        # n/a: gun 04 has no reload time
-        sim.exec("ui/loadout/cand04.cfg")
+        # n/a: the Welrod (63) has no reload time (gun 04 got its real one from the _start clip)
+        sim.exec("ui/loadout/cand63.cfg")
         check("n/a reload shows n/a, no bar, no mark", sim.get("coop_loCv4") == "n/a" and sim.get("coop_loCpl4") == "0"
               and sim.get("coop_loCmi4") == "0" and sim.get("coop_loCeq4") == "0"
               and all(sim.get("coop_loCb%s4_%d" % (c, i)) == "0" for c in "ngr" for i in range(1, 11)))
         # progress join on a locked card
+        sim.exec("ui/loadout/bench/show1.cfg")
         sim.exec("ui/loadout/fill0.cfg")
         lpos = [c for c, g in layout(sim).items() if g == "05"][0]
         sim.run('set coop_loPgA05 "vstr coop_loPgX7"')
@@ -124,11 +119,11 @@ def main():
         sim.exec("ui/loadout/cand03.cfg")
         d_dmg, d_rpm = sim.get("coop_loDl0"), sim.get("coop_loDl1")
         check("delta text kar98k vs garand (dmg %s, rate %s)" % (d_dmg, d_rpm),
-              d_dmg == "%+g" % (float(stats["03"]["dmg"]) - float(stats["01"]["dmg"])) and d_rpm == "%+g" % (float(stats["03"]["rpm"]) - float(stats["01"]["rpm"])))
-        sim.exec("ui/loadout/cand04.cfg")
+              d_dmg == "%+g better" % (float(stats["03"]["dmg"]) - float(stats["01"]["dmg"])) and d_rpm == "%+g worse" % (float(stats["03"]["rpm"]) - float(stats["01"]["rpm"])))
+        sim.exec("ui/loadout/cand63.cfg")
         check("delta of an n/a stat is blank", sim.get("coop_loDl4") == "")
         sim.exec("ui/loadout/cand01.cfg")
-        check("delta against itself is =", all(sim.get("coop_loDl%d" % r) in ("=", "") for r in range(5)))
+        check("delta against itself is \"same\"", all(sim.get("coop_loDl%d" % r) in ("same", "") for r in range(5)))
         # slot tile name
         sim.exec("ui/loadout/nsn1_05.cfg")
         check("slot tile name", sim.get("coop_loNs1") != "")
