@@ -52,6 +52,8 @@ def data_points(text):
 
 
 class Walker:
+    strict = False
+
     def __init__(self, M, step):
         self.M, self.g = M, step
 
@@ -93,7 +95,10 @@ class Walker:
         tot = 0
         # from 12u up: a low drawn thing (a crate, a kerb) taller than the step is the visible reason for the stop
         # (sampling only above the step height called every such stop 'invisible' once the step became 34)
-        for dz in range(12, int(STAND_H) + 1, 12):
+        # [discproof 2026-12-23] --strict starts at 24u: on ground drawn 4u over the collision the 12u sample always finds
+        # the ground itself, and a seeded 60u invisible post counted as "visible". What stops a man is higher than the
+        # step (18 / 34u), so a drawn reason always reaches the 24u sample (+-8u).
+        for dz in range(24 if Walker.strict else 12, int(STAND_H) + 1, 12):
             for lat in (-12, 0, 12):
                 q = (cx + (lat if d[1] else 0), cy + (lat if d[0] else 0), z + dz)
                 tot += 1
@@ -174,10 +179,12 @@ def main():
     ap.add_argument("--data", default=None, help="data script inside the pak (default maps/<map>_data.scr)")
     ap.add_argument("--step", type=float, default=16.0)
     ap.add_argument("--png", action="store_true")
+    ap.add_argument("--strict", action="store_true", help="the drawn ground alone is no reason for a stop (discproof)")
     ap.add_argument("--cells", action="store_true", help="also write the reachable cells (cells.npy) for diffs")
     ap.add_argument("--step-height", type=float, default=0, help="override the map's step height (0 = the map's own)")
     a = ap.parse_args()
     t0 = time.time()
+    Walker.strict = a.strict
     os.makedirs(a.outdir, exist_ok=True)
     M = mapgeo.MapGeo.load(a.pk3, a.mapname)
     global STEP
