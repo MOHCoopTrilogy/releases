@@ -27,6 +27,16 @@ def git(mod, *a):
     return r.stdout
 
 
+class Blobs:
+    """the files of HEAD through one git process (one 'git show' per file took ten minutes for the 12,000 files of v1.10.114)"""
+    def __init__(self, mod): self.p = subprocess.Popen(["git", "-C", mod, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    def __call__(self, f):
+        self.p.stdin.write(("HEAD:%s\n" % f).encode("utf-8")); self.p.stdin.flush()
+        h = self.p.stdout.readline().split()
+        if len(h) != 3 or h[1] != b"blob": raise SystemExit("pak_shadow: git has no HEAD:" + f)
+        d = self.p.stdout.read(int(h[2])); self.p.stdout.read(1); return d
+
+
 def norm(b):
     return b.replace(b"\r\n", b"\n")
 
@@ -63,6 +73,7 @@ def main():
         for x in zips[n].namelist():
             win[x.lower()] = (n, x)
     bad, cnt, total = [], {}, 0
+    blob = Blobs(mod)
     for line in git(mod, "-c", "core.quotepath=off", "diff", "--name-status", "--no-renames", since, "HEAD").decode("utf-8").splitlines():
         st, f = line.split("\t", 1)
         if f.startswith(NOT_PACKED):
@@ -75,7 +86,7 @@ def main():
         total += 1
         if not w:
             bad.append("%s: in no pak" % f)
-        elif norm(zips[w[0]].read(w[1])) != norm(git(mod, "show", "HEAD:" + f)):
+        elif norm(zips[w[0]].read(w[1])) != norm(blob(f)):
             bad.append("%s: the player gets another version, from %s" % (f, w[0]))
         else:
             cnt[w[0]] = cnt.get(w[0], 0) + 1
