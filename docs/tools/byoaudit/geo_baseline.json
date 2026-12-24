@@ -1,0 +1,19 @@
+{
+ "note": "geoaudit.py --strict on the released 1.10.113.1 paks (discproof 2026-12-23). The gate fails on more, never on these. Lower them when stops are removed; raise one only after looking at the new stops.",
+ "coop_fl_1_1": {
+  "invisible_brushes": 200,
+  "invisible_on_route": 362
+ },
+ "coop_fl_1_3": {
+  "invisible_brushes": 24,
+  "invisible_on_route": 128
+ },
+ "coop_fl_3_1": {
+  "invisible_brushes": 603,
+  "invisible_on_route": 823
+ },
+ "coop_ea_1_11": {
+  "invisible_brushes": 299,
+  "invisible_on_route": 329
+ }
+}

@@ -89,9 +89,11 @@ def T(d):
     return dict(default=d)
 
 
-def C(d, opts, caption):
-    # [dismember C3, user 2026-12-18] a CHOICE row: one plate per value, a line of help under it
-    return dict(default=d, opts=opts, caption=caption)
+def C(d, opts, caption=None, also=(), gate="", wide=None):
+    # [dismember C3, user 2026-12-18] a CHOICE row: one plate per value, a line of help under it.
+    # [firstrun v1.10.114] opts = (value, word) or (value, word, {other cvar: value}): the other cvars are written with it. also = those
+    # cvars as (cvar, seed, reader). gate = an extra condition of the lit plate (gore: com_blood!=0). No caption = a row as low as a toggle.
+    return dict(default=d, opts=[tuple(o) + ({},) * (3 - len(o)) for o in opts], caption=caption, also=also, gate=gate, wide=wide or {})   # wide = {word: plate width}
 
 
 # ---------------------------------------------------------------- THE TABLE
@@ -149,14 +151,14 @@ UPDATE_NOTE = "Off: the main menu says when an update is out."
 # Host-decided settings: one value for the whole server, so they live on the host's own sheet. No DEFAULTS button
 # here, so the table default is informational; the seeds already exist in coop_defaults.cfg.
 HOST_SECTIONS = [
-    (0, "SERVER-WIDE", [
+    (0, "EVERYONE", [
         ("Blood", "toggle", "Blood Trails", "coop_bloodTrail", T(1), "openmohaa-hzm/code/fgame/sentient.cpp"),
         # [user 2026-12-18] dismemberment tier, a settings row (not an attic prop): Off / Low (blasts only) / Full.
         # com_blood 0 forces Off in the engine (CoopGoreTier), so OFF shows chosen then and LOW / FULL do not take a click.
         ("Gore", "choice", "Gore", "coop_gore", C(2, ((0, "OFF"), (1, "LOW"), (2, "FULL")),
-                                                 "Lost limbs and open wounds. Players who join see your choice."),
+                                                 "Lost limbs and open wounds.", gate="com_blood!=0", wide={"FULL": 56}),   # FULL: at 4:3 the letters are a third wider, clear of the lamp
          "openmohaa-hzm/code/fgame/sentient.cpp"),
-        ("Cover", "toggle", "Auto Take-Cover", "coop_coverAuto", T(1), "openmohaa-hzm/code/fgame/player.cpp"),
+        ("Cover", "toggle", "Take Cover By Itself", "coop_coverAuto", T(1), "openmohaa-hzm/code/fgame/player.cpp"),
         ("Tinnitus", "toggle", "Shell Shock Effects", "coop_tinnitus", T(1), "hzm-mohaa-coop-mod/coop_mod/tinnitus.scr"),
         ("XpPopup", "toggle", "XP Gain Popups", "coop_xpKillPopup", T(1), "hzm-mohaa-coop-mod/coop_mod/xp.scr"),
         ("ChalPopup", "toggle", "Pinned Challenge Progress", "coop_chalPopup", T(1), "hzm-mohaa-coop-mod/coop_mod/challenges.scr"),
@@ -167,15 +169,32 @@ HOST_SECTIONS = [
         ("LmsLate", "toggle", "LMS: Late Joiners Can Spawn", "coop_lmsLateJoin", T(1), "hzm-mohaa-coop-mod/coop_mod/main.scr"),
     ]),
     # [user 2026-09-25] Coop HARDCORE - one row; every rule lives in coop_mod/hardcore.scr (latched per map).
-    (0, "HARDCORE", [
+    # [firstrun v1.10.114, user 2026-12-23] the four the first-launch setup offers that had no row anywhere (docs/tools/gen_firstrun.py).
+    # One ENEMY ALARMS row writes both halves: the alarm system and the last attack after the objectives.
+    (1, "TEAM & ENEMIES", [
+        ("Dbno", "toggle", "Reviving Teammates", "coop_dbno", T(1), "hzm-mohaa-coop-mod/coop_mod/dbno.scr"),
+        ("Dda", "toggle", "Difficulty That Adapts", "coop_ddaEnabled", T(1), "hzm-mohaa-coop-mod/coop_mod/director.scr"),
+        ("Alarm", "choice", "Enemy Alarms", "coop_alarm", C(1, ((0, "OFF", {"coop_counter": 0}), (1, "ON", {"coop_counter": 1})), None,
+                                                            (("coop_counter", 1, "hzm-mohaa-coop-mod/coop_mod/coop_counter.scr"),)),
+         "hzm-mohaa-coop-mod/coop_mod/alarm.scr"),
+        ("Fire", "choice", "Fire", "coop_burn", C(2, ((0, "OFF", {"coop_fireSpread": 0}), (1, "BODIES ONLY", {"coop_fireSpread": 0}), (2, "FULL", {"coop_fireSpread": 1})),
+                                                  "Burning enemies, and fire that spreads.",
+                                                  (("coop_fireSpread", 1, "hzm-mohaa-coop-mod/coop_mod/firespread.scr"),), wide={"BODIES ONLY": 108, "FULL": 56}),
+         "hzm-mohaa-coop-mod/coop_mod/burning.scr"),
+    ]),
+    (1, "HARDCORE", [
         ("Hardcore", "toggle", "Hardcore", "coop_hardcore", T(0), "hzm-mohaa-coop-mod/coop_mod/hardcore.scr"),
     ]),
 ]
-# Help lines printed under the host rows (verdana-12, MUTED; each must fit the 464px note width - gate_sheet measures).
+# Help lines printed under the host rows (verdana-12, MUTED; under the HARDCORE row in the right column, each must fit its
+# 262px - gate_sheet measures). Option words and row names are the first-launch setup's (gen_firstrun.py) [coordinator 2026-12-23].
 HOST_NOTES = [
-    "Health capped at 250. No crosshair, health bar, stamina or hit markers; ammo on reload.",
-    "Half the bleed-out, no self-revive while a teammate is up, 1 medkit, no enemy health drops.",
-    "Respawns come in 20s waves. Takes effect on the next map. +100 XP on completion.",
+    "Health capped at 250. No crosshair, health bar,",
+    "stamina or hit markers; ammo on reload.",
+    "Half the bleed-out, no self-revive while a",
+    "teammate is up, 1 medkit, no enemy health drops.",
+    "Respawns come in 20s waves. Takes effect on the",
+    "next map. +100 XP on completion.",
 ]
 
 # The HOST RULES opener on coop_start.urc (hand-edited file; verified here, not written).
@@ -231,14 +250,14 @@ def lay_sheet(sections, colx, top, colw):
         for i, it in enumerate(items):
             rows.append((col, ry, i) + tuple(it))
             slider = it[1] == "slider"
-            choice = it[1] == "choice"
+            choice = it[1] == "choice" and it[4]["caption"]
             bottoms[col] = ry + (32 if slider else ROW_H + (C_CAP if choice else 0))
             ry += S_PITCH if slider else T_PITCH + (C_CAP if choice else 0)
     g = dict(stripes=[], headers=[], labels=[], plates=[], lamps=[], notches=[], captions=[], sliders=[], checkboxes=[])
     for col, y, i, key, kind, text, cvar, spec, reader in rows:
         if i % 2 == 1:
             g["stripes"].append(label("stripe" + key, (colx[col], y - 2, colw, S_PITCH if kind == "slider" else
-                                                       T_PITCH + (C_CAP if kind == "choice" else 0)), bg=STRIPE))
+                                                       T_PITCH + (C_CAP if kind == "choice" and spec["caption"] else 0)), bg=STRIPE))
     for col, title, y in heads:
         tag = re.sub(r"[^A-Za-z]", "", title.title())
         g["headers"].append(text_label("hdr" + tag, (colx[col], y, colw, 18), title, "facfont-20", RUST, "left"))
@@ -259,28 +278,31 @@ def lay_sheet(sections, colx, top, colw):
             # every plate drawn unchosen first; the chosen plate + lit lamp on top, gated on the value (no complement
             # gates needed). A transparent Button over each plate is the click target.
             opts = spec["opts"]
-            g["labels"].append(text_label("lbl" + key, (x + 8, y, colw - len(opts) * (PLATE_W + C_GAP) - 14, ROW_H), text,
+            ws = [spec["wide"].get(word, PLATE_W) for _v, word, _m in opts]
+            g["labels"].append(text_label("lbl" + key, (x + 8, y, colw - sum(ws) - len(ws) * C_GAP - 14, ROW_H), text,
                                           "facfont-20", INK, "left"))
-            g["captions"].append(text_label("cap" + key, (x + 8, y + ROW_H, colw - 16, C_CAP), spec["caption"],
-                                            "verdana-12", MUTED, "left"))
-            for k, (val, word) in enumerate(opts):
-                px = x + colw - PLATE_W - (len(opts) - 1 - k) * (PLATE_W + C_GAP)
-                tag = key + word.title()
-                sel = "%s==%d com_blood!=0" % (cvar, val)
-                r = (px, y + 1, PLATE_W, PLATE_H)
+            if spec["caption"]:
+                g["captions"].append(text_label("cap" + key, (x + 8, y + ROW_H, colw - 16, C_CAP), spec["caption"],
+                                                "verdana-12", MUTED, "left"))
+            for k, (val, word, more) in enumerate(opts):
+                px = x + colw - sum(ws[k:]) - (len(ws) - 1 - k) * C_GAP
+                tag = key + word.title().replace(" ", "")
+                sel = " ".join(["%s==%d" % (cvar, val)] + ["%s==%d" % kv for kv in more.items()] + ([spec["gate"]] if spec["gate"] else []))
+                r = (px, y + 1, ws[k], PLATE_H)
                 g["plates"].append(text_label("off" + tag, r, word, "facfont-20", OFFTEXT, "center", dontlocalize=True,
                                               bg=OFFPLATE, border="INDENT_BORDER"))
                 g["plates"].append(text_label("on" + tag, r, word, "facfont-20", AMBER, "center", dontlocalize=True,
                                               bg=PLATE, border="3D_BORDER", enabledcvar=sel))
                 g["lamps"].append(label("lampOff" + tag, (px + 4, y + 6, 4, 8), bg=LAMP_OFF))
                 g["lamps"].append(label("lampOn" + tag, (px + 4, y + 6, 4, 8), bg=LAMP_ON, enabledcvar=sel))
-                if val == 0:      # blood off: the engine runs Off whatever the cvar says, so OFF shows chosen
+                if val == 0 and spec["gate"]:      # blood off: the engine runs Off whatever the cvar says, so OFF shows chosen
                     g["plates"].append(text_label("on" + tag + "NoBlood", r, word, "facfont-20", AMBER, "center",
                                                   dontlocalize=True, bg=PLATE, border="3D_BORDER", enabledcvar="com_blood==0"))
                     g["lamps"].append(label("lampOn" + tag + "NoBlood", (px + 4, y + 6, 4, 8), bg=LAMP_ON, enabledcvar="com_blood==0"))
                 g["checkboxes"].append(W("bt" + tag, "Button", r, fg=CLEAR, bg=CLEAR, border="NONE",
-                                         clicksound="sound/menu/apply.wav", stuffcommand="seta %s %d" % (cvar, val),
-                                         **({} if val == 0 else {"enabledcvar": "com_blood!=0"})))
+                                         clicksound="sound/menu/apply.wav",
+                                         stuffcommand="; ".join("seta %s %d" % kv for kv in [(cvar, val)] + list(more.items())),
+                                         **({"enabledcvar": spec["gate"]} if val and spec["gate"] else {})))
         else:
             g["labels"].append(text_label("lbl" + key, (x + 8, y, SLIDER_X - 12, ROW_H), text, "facfont-20", INK, "left"))
             pos = (spec["default"] - spec["lo"]) / float(spec["hi"] - spec["lo"])
@@ -327,39 +349,41 @@ def sheet_settings():
         text_label("footHint", (348, foot + 5, 140, 14), "Applies instantly.", "verdana-12", MUTED, "center"),
     ]
     buttons = [
-        plate_button("defaultsBtn", (44, foot, 112, 24), "DEFAULTS", "sound/menu/apply.wav", "exec coop_mod/cfg/coop_fielddefaults.cfg"),
+        plate_button("defaultsBtn", (44, foot, 92, 24), "DEFAULTS", "sound/menu/apply.wav", "exec coop_mod/cfg/coop_fielddefaults.cfg"),
         # [v1.10.68] bring-your-own-disc: Frontline / European Assault missions from the player's own disc (ui/coop_byodisc.urc).
         # Left of the hint: options_main's DOCUMENTS hotspot (350 386 140 58) sits over x 350-490, so a double-click there
         # must land on the hint label, never on this button.
-        plate_button("discsBtn", (196, foot, 140, 24), "OWN DISCS", "sound/menu/apply.wav", "pushmenu coop_byodisc"),
+        # [firstrun v1.10.114] the first-launch setup again (docs/tools/gen_firstrun.py)
+        plate_button("setupBtn", (144, foot, 76, 24), "SETUP", "sound/menu/apply.wav", "exec ui/setup/open.cfg"),
+        plate_button("discsBtn", (228, foot, 108, 24), "OWN DISCS", "sound/menu/apply.wav", "pushmenu coop_byodisc"),
         plate_button("closeBtn", (496, foot, 100, 24), "CLOSE", "sound/menu/back.wav", "popmenu 0"),
     ]
     return rows, ordered(chrome, g, footer, buttons), (32, 38, 608, 466)
 
 
 def sheet_host():
-    # [2026-09-25] grown for the HARDCORE section + its three help lines: folder/paper 100px taller, footer below the notes
+    # [firstrun v1.10.114] two columns since the four new rows; the sheet spans the canvas. CLOSE (530,422) must not move: it sits over the
+    # one empty pocket of coop_start (gate_fallthrough), so everything above is placed upwards from it.
+    top = 142
     chrome = [
-        # [2026-10-12] top edge up 18 px (folder / paper 18 taller, bottoms unchanged) for the LMS row: CLOSE cannot move
-        # down, the start button of coop_start is right under it (gate_fallthrough)
-        # [dismember C3 2026-12-18] up another 36 for the Gore choice row and its help line, bottoms unchanged
-        label("folder", (104, 42, 528, 426), bg=FOLDER, border="3D_BORDER"),
-        text_label("foldertab", (124, 22, 140, 24), "HOST RULES", "facfont-20", TABINK, "center", bg=TAB, border="3D_BORDER"),
-        label("paper", (116, 54, 504, 404), bg=PAPER, border="3D_BORDER"),
-        label("titlePlate", (128, 64, 480, 26), bg=PLATE, border="3D_BORDER"),
-        text_label("titleText", (140, 67, 220, 20), "WHEN YOU HOST", "facfont-20", BEIGE, "left"),
-        text_label("scopeBadge", (436, 70, 160, 14), "HOST ONLY", "verdana-12", HOSTRED, "right", dontlocalize=True),
-        text_label("scopeNote", (136, 96, 464, 14), "Applies to everyone on your server. Ignored when you join someone else's.",
+        label("folder", (8, top - 76, 624, 468 - (top - 76)), bg=FOLDER, border="3D_BORDER"),
+        text_label("foldertab", (28, top - 96, 140, 24), "HOST RULES", "facfont-20", TABINK, "center", bg=TAB, border="3D_BORDER"),
+        label("paper", (20, top - 64, 600, 458 - (top - 64)), bg=PAPER, border="3D_BORDER"),
+        label("titlePlate", (32, top - 54, 576, 26), bg=PLATE, border="3D_BORDER"),
+        text_label("titleText", (44, top - 51, 220, 20), "WHEN YOU HOST", "facfont-20", BEIGE, "left"),
+        text_label("scopeBadge", (436, top - 48, 160, 14), "HOST ONLY", "verdana-12", HOSTRED, "right", dontlocalize=True),
+        text_label("scopeNote", (40, top - 22, 560, 14), "Applies to everyone on your server. Ignored when you join someone else's.",
                    "verdana-12", MUTED, "left"),
     ]
-    rows, g = lay_sheet(HOST_SECTIONS, {0: 128}, 118, 480)
-    notes_y = max(r[1] for r in rows) + 24
-    footer = [text_label("hcNote%d" % (i + 1), (136, notes_y + 14 * i, 464, 14), t, "verdana-12", MUTED, "left")
+    rows, g = lay_sheet(HOST_SECTIONS, {0: 32, 1: 330}, top, 278)
+    notes_y = next(r[1] for r in rows if r[3] == "Hardcore") + 22
+    footer = [text_label("hcNote%d" % (i + 1), (338, notes_y + 14 * i, 262, 14), t, "verdana-12", MUTED, "left")
               for i, t in enumerate(HOST_NOTES)]
-    foot = notes_y + 14 * len(HOST_NOTES) + 8
-    footer.append(label("footRule", (128, foot, 480, 1), bg=RULE))
+    foot = 414
+    assert notes_y + 14 * len(HOST_NOTES) <= foot and max(r[1] for r in rows) + ROW_H <= foot
+    footer.append(label("footRule", (32, foot, 576, 1), bg=RULE))
     buttons = [plate_button("closeBtn", (530, foot + 8, 78, 24), "CLOSE", "sound/menu/back.wav", "popmenu 0")]
-    return rows, ordered(chrome, g, footer, buttons), (116, 54, 620, 458)
+    return rows, ordered(chrome, g, footer, buttons), (20, top - 64, 620, 458)
 
 
 # ---------------------------------------------------------------- emit
@@ -434,12 +458,17 @@ SETTINGS_INTRO = """\
 HOST_INTRO = """\
 // HZM coop - HOST RULES: settings one value of which applies to the whole server (game.dll and server scripts read
 // them), so they are the HOST's choice and are ignored when you join someone else's game. Pushed from
-// ui/coop_start.urc (hostRulesBtn). Offset right on purpose: its CLOSE sits over the one empty pocket of coop_start,
-// so a double-click cannot fall through onto a map tile. [user 2026-09-13]"""
+// ui/coop_start.urc (hostRulesBtn). Its CLOSE sits over the one empty pocket of coop_start,
+// so a double-click cannot fall through onto a map tile. [user 2026-09-13] Two columns since v1.10.114."""
 
 
 def sheet_cvars(sections):
-    return [(it[3], it[1], it[4]) for _c, _t, items in sections for it in items]
+    out = []
+    for _c, _t, items in sections:
+        for it in items:
+            out.append((it[3], it[1], it[4]))
+            out += [(c, "choice", dict(default=d)) for c, d, _r in it[4].get("also", ())]
+    return out
 
 
 def emit_fielddefaults():
@@ -621,7 +650,7 @@ def gate_text(tag, text, problems):
 def gate_readers(problems):
     for sections in (SETTINGS_SECTIONS, UPDATE_SECTIONS, HOST_SECTIONS):
         for _c, _t, items in sections:
-            for key, kind, text, cvar, spec, reader in items:
+            for cvar, reader in [x for it in items for x in [(it[3], it[5])] + [(c, r) for c, _d, r in it[4].get("also", ())]]:
                 p = os.path.join(ROOT, reader.replace("/", os.sep))
                 if not os.path.exists(p):
                     problems.append("reader file missing for %s: %s" % (cvar, reader))

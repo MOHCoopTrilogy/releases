@@ -142,6 +142,11 @@ if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_loadart_pak check - 
 python "C:\mohaa-coop-dev\docs\tools\gen_tileart_pak.py" check
 if ($LASTEXITCODE -ne 0 -and $env:HZM_SKIP_LOADOUT_CHECK -eq '1') { Write-Host "WARNING: gen_tileart_pak check failed - SKIPPED by HZM_SKIP_LOADOUT_CHECK=1 (generator ahead of the shipped files)" -ForegroundColor Yellow; $global:LASTEXITCODE = 0 }
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_tileart_pak check - regenerate with: python docs/tools/gen_tileart_pak.py build" -ForegroundColor Red; exit 1 }
+# [the Bench 2026-12-23] the co-op Armory's drawn art (felt table, paper, buttons) ships in its own out-of-band pak
+# (docs/tools/gen_bench_art.py); `check` = drawn by this version of the generator and exactly the pictures the four screens ask for.
+python "C:\mohaa-coop-dev\docs\tools\gen_bench_art.py" check
+if ($LASTEXITCODE -ne 0 -and $env:HZM_SKIP_LOADOUT_CHECK -eq '1') { Write-Host "WARNING: gen_bench_art check failed - SKIPPED by HZM_SKIP_LOADOUT_CHECK=1 (generator ahead of the shipped files)" -ForegroundColor Yellow; $global:LASTEXITCODE = 0 }
+if ($LASTEXITCODE -ne 0) { Write-Host "BUILD BLOCKED by gen_bench_art check - regenerate with: python docs/tools/gen_bench_art.py build" -ForegroundColor Red; exit 1 }
 # [2026-10-05, weapon HD] The weapon HD paks (zzzzzzzzzz_coop_hd_wpn_*.pk3, docs/tools/weapon_hd) are out of band like
 # the tile art; `check` = every pak present matches its committed manifest, and the wear pak's generated TIK copies
 # still match a regeneration from today's effective TIKs (so a TIK edit elsewhere can never be silently shadowed).
@@ -587,6 +592,13 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
         Copy-Item -Path $tileartPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_tileart.pk3') -Force
         Write-Host "  Deployed tile-art pak -> $destDir"
     }
+    # [the Bench 2026-12-23] the co-op Armory's drawn art (textures/mohmenu/bench/), out of the mod tree for the same reason as the
+    # loading art (bug-3251). Listed in publish_release.ps1 in the same change.
+    $benchPak = Join-Path $srcDir 'zzzzzzzzzz_coop_bench.pk3'
+    if (Test-Path $benchPak) {
+        Copy-Item -Path $benchPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_bench.pk3') -Force
+        Write-Host "  Deployed Armory art pak -> $destDir"
+    }
     # [2026-09-28, bug-3251] Overrides pak (docs/tools/gen_fixes_pak.py): the post-release fix of an asset-bucket file
     # (today models/human/new_generic_human.tik, bug-3196). THE NAME IS LOAD-BEARING: ten z sorts it after
     # zzzzzz_co-op_hzm_mod_assets_tex.pk3, whose released copy it must override (last-sorted pak wins,
@@ -627,7 +639,9 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
     #    out of models/ and sound/ so the tex / snd paks keep their sha256. The code pak's drop scripts NEED it: ship together.
     #  - [v1.10.112] zzzzzzzzzz_coop_t1l2edge.pk3 (mod _research/t1l2edge/gen_t1l2_edge.py): t1l2's road edge and solid convoy vehicles.
     #    The code pak's t1l2 scripts NEED it (the convoy cannot pass the south wire without it): ship together.
-    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3')) {
+    #  - [v1.10.114] zzzzzzzzzzzzzzz_coop_radiokey.pk3 (docs/tools/gen_radiokey_pak.py): the SETUP key on the 3D Gameplay radio; goes
+    #    when hzm_menus3d is next rebuilt with the key. The key runs ui/setup/open.cfg of the code pak: ship together.
+    foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3', 'zzzzzzzzzzzzzzz_coop_radiokey.pk3')) {
         $t1Path = Join-Path $srcDir $t1Pak
         if (Test-Path $t1Path) {
             Copy-Item -Path $t1Path -Destination (Join-Path $destDir $t1Pak) -Force

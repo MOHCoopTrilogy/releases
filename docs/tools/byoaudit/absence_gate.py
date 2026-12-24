@@ -25,6 +25,8 @@ reasons) are committed):
   2 shot     shotaudit.py   bullets over every clip sheet / low obstacle and across the field of fire [offline]
   2b dshot   drawnshot.py   bullets at / over every low DRAWN object (rails, railings, cards, windows) pass or stop as
                             the disc's own bullet rule says (Frontline; EA: not covered yet)          [offline]
+  3b geo     geoaudit.py --strict  invisible stops of the walking hull; FAIL only on MORE than geo_baseline.json has for the
+                              mission (the known ones are not all judged; discproof 2026-12-23) [offline]
   3 step     stepaudit.py   every stair / door / opening on the AI graph and the player's walk, standing [offline]
   4 spawn    spawnaudit.py  every record the original spawns, against a mission walk's server log  [dedicated walk]
   5 stills   drawaudit.py   fixed camera spots, contact sheet for a human (not pass/fail)             [live client]
@@ -60,7 +62,7 @@ PY = sys.executable
 def conv_state():
     sys.path.insert(0, os.path.join(ROOT, "docs", "tools", "frontline"))
     import conv_guard  # noqa: E402
-    items, _newest = conv_guard.tree_now()
+    items = conv_guard.tree_now()
     ver = conv_guard.version_of(open(os.path.join(ROOT, "docs", "tools", "frontline", "hzmconv.py"),
                                      encoding="utf-8").read()) if os.path.exists(
         os.path.join(ROOT, "docs", "tools", "frontline", "hzmconv.py")) else "?"
@@ -97,13 +99,16 @@ def must(args, log):
         raise SystemExit("ABSENCE GATE STOPPED: %s failed, see %s" % (os.path.basename(args[1]), log))
 
 
+LANE = os.environ.get("BYO_GATE_LANE", "")     # missions side by side: each run its own client / walker folder, ports and lane name
+
+
 def slot(what, minutes=15, agent="absence"):
     # never the words solo / fps / frame time in `what`: screen_slot runs such a hold ALONE and stalls everyone
-    return subprocess.run([PY, "-I", SLOT, "acquire", agent, str(minutes), what]).returncode == 0
+    return subprocess.run([PY, "-I", SLOT, "acquire", agent + LANE, str(minutes), what]).returncode == 0
 
 
 def unslot(agent="absence"):
-    subprocess.run([PY, "-I", SLOT, "release", agent])
+    subprocess.run([PY, "-I", SLOT, "release", agent + LANE])
 
 
 # ------------------------------------------------------------------ the walk for the spawn audit
@@ -331,6 +336,15 @@ def judge(mapname, mdir, W):
                                  "fails": sum(1 for r in rows if r["waived"] is None)}
     else:
         res["audits"]["step"] = {"ran": False, "fails": None}
+    q = load(os.path.join("geo", "geoaudit.json"))
+    if q:
+        base = json.load(open(os.path.join(HERE, "geo_baseline.json"), encoding="utf-8")).get(mapname)
+        now = {k: q[k] for k in ("invisible_brushes", "invisible_on_route")}
+        more = ["%s %d, baseline %s" % (k, v, base[k] if base else "missing") for k, v in now.items() if not base or v > base[k]]
+        res["audits"]["geo"] = {"ran": True, "checked": now["invisible_brushes"], "now": now, "baseline": base, "rows": more,
+                                "fails": len(more)}
+    else:
+        res["audits"]["geo"] = {"ran": False, "fails": None}
     p = load("spawnaudit.json")
     if p:
         kinds = {"MISSED", "REFUSED", "LATE"} | ({"NOT_REACHED"} if p["walk_completed"] else set())
@@ -355,7 +369,7 @@ def judge(mapname, mdir, W):
 
 def report(out, results, digest, ver):
     L = ["# Absence gate - converter %s" % ver, "", "digest `%s`, %s" % (digest[:16], time.strftime("%Y-%m-%d %H:%M")), "",
-         "| map | draw | shot | dshot | step | spawn | stills | verdict |", "|---|---|---|---|---|---|---|---|"]
+         "| map | draw | shot | dshot | step | geo | spawn | stills | verdict |", "|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         A = r["audits"]
 
@@ -364,12 +378,14 @@ def report(out, results, digest, ver):
             if k not in A or not a["ran"]:
                 return "not run"
             return a["note"] if a.get("note") else "%d fail / %s" % (a["fails"], a.get("checked"))
-        L.append("| %s | %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("dshot"), cell("step"),
+        L.append("| %s | %s | %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("dshot"), cell("step"), cell("geo"),
                                                               cell("spawn"), "sheet" if r["stills"] else "-",
                                                               "PASS" if r["pass"] else "FAIL"))
     for r in results:
         A = r["audits"]
         L += ["", "## %s" % r["map"]]
+        for x in A.get("geo", {}).get("rows") or []:
+            L += ["", "**geo: more invisible stops than the baseline: %s** (geo/geoaudit.json)" % x]
         if A["draw"]["ran"]:
             L += ["", "### draw (%s)" % A["draw"]["verdicts"], "", "| verdict | model | name | ent | surfs | pixels | camera | waived |", "|---|---|---|---|---|---|---|---|"]
             for x in A["draw"]["rows"]:
@@ -411,6 +427,43 @@ def report(out, results, digest, ver):
     json.dump(results, open(os.path.join(out, "absence_report.json"), "w"), indent=1, default=str)
 
 
+def geo_run(maps, paks, out):
+    """geoaudit --strict for each map, side by side at BelowNormal (offline). geo/done.json names the pak and the tool a
+    result belongs to: the same pair is not run again, any other old result is removed first"""
+    jobs = []
+    for m in maps:
+        pk3, d = os.path.join(paks, "zzzz_%s.pk3" % m), os.path.join(out, m, "geo")
+        os.makedirs(d, exist_ok=True)
+        want, mark, res = [_sha(pk3), _sha(os.path.join(HERE, "geoaudit.py"))], os.path.join(d, "done.json"), os.path.join(d, "geoaudit.json")
+        if os.path.exists(mark) and os.path.exists(res) and json.load(open(mark)) == want:
+            continue
+        for f in (mark, res):
+            if os.path.exists(f):
+                os.remove(f)
+        lg = open(os.path.join(d, "geo.log"), "w")
+        jobs.append((m, mark, want, lg, subprocess.Popen(
+            [PY, os.path.join(HERE, "geoaudit.py"), pk3, m, d, "--strict"], stdout=lg, stderr=subprocess.STDOUT,
+            creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0))))
+    for m, mark, want, lg, p in jobs:
+        rc = p.wait()
+        lg.close()
+        if rc == 0:
+            json.dump(want, open(mark, "w"))
+        print("geo %s rc %d" % (m, rc), flush=True)
+    return max([p.returncode != 0 for *_x, p in jobs] or [0])
+
+
+def cmd_geo(a):
+    """the geo step alone, all maps at once; the later 'run' of each map takes these results"""
+    out = os.path.join(a.out, conv_state()[1])
+    rc = geo_run(a.maps.split(","), a.paks, out)
+    for m in a.maps.split(","):
+        g = judge(m, os.path.join(out, m), {})["audits"]["geo"]
+        print("geo %s: %s" % (m, "NOT RUN" if not g["ran"] else "%s %s, baseline %s" % ("FAIL" if g["fails"] else "ok", g["now"], g["baseline"])))
+        rc |= g["fails"] != 0
+    return int(rc)
+
+
 def cmd_run(a):
     digest, ver = conv_state()
     out = os.path.join(a.out, ver)
@@ -433,6 +486,7 @@ def cmd_run(a):
         sh([PY, os.path.join(HERE, "shotaudit.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "drawnshot.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "stepaudit.py"), pk3, m, mdir], log)
+        geo_run([m], a.paks, out)          # nothing to do when the geo step already judged this very pak
         if not a.offline:
             sys.path.insert(0, HERE)
             import scriptpin  # noqa: E402
@@ -443,7 +497,8 @@ def cmd_run(a):
                 if not a.no_draw:
                     if slot("absence drawaudit %s SP client muted capped 60" % m):
                         try:
-                            must([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT], log)
+                            must([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT,
+                                  "--port", os.environ.get("BYO_DRAWPORT", "12871")], log)
                         finally:
                             unslot()
             finally:
@@ -482,6 +537,8 @@ def stamp(results, digest, ver, paks, out):
         maps[m] = v
     for r in results:
         e = {k: (v["fails"] if v["ran"] else "not run") for k, v in r["audits"].items()}
+        if r["audits"].get("geo", {}).get("ran"):
+            e["geo_counts"] = r["audits"]["geo"]["now"]
         e.update({"pass": r["pass"], "converter_digest": digest, "converter_version": ver, "paks": paks,
                   "paks_id": paks_id, "date": now, "report": rep})
         if relp:
@@ -567,6 +624,10 @@ def main():
     r.add_argument("--walk", action="append", help="<map>=<server qconsole.log of a finished walk>")
     r.add_argument("--mod", help="mod checkout under test (default: the installed mod)")
     r.add_argument("--release", help="folder with the release paks under test: linked into every harness home, hashes stamped")
+    q = sub.add_parser("geo")
+    q.add_argument("--maps", default=",".join(MAPS))
+    q.add_argument("--paks", default=PAKS)
+    q.add_argument("--out", default=OUT)
     k = sub.add_parser("check")
     k.add_argument("--staged", help="the staged mod tree: fail unless the runs used these very paks")
     p = sub.add_parser("report")
@@ -575,7 +636,7 @@ def main():
     p.add_argument("--maps", default=",".join(MAPS))
     p.add_argument("--stamp", action="store_true")
     a = ap.parse_args()
-    sys.exit({"run": cmd_run, "check": cmd_check, "report": cmd_report}[a.cmd](a) or 0)
+    sys.exit({"run": cmd_run, "geo": cmd_geo, "check": cmd_check, "report": cmd_report}[a.cmd](a) or 0)
 
 
 if __name__ == "__main__":

@@ -185,7 +185,7 @@ MP_OWNED_MENUS = {"mpoptions"}
 # ONLY this file: the MP-facing menus are left unlocked on purpose - the user approved coop edits to them
 # (Select Game Type cleanup, mod copies of the MP options screens, 2026-09-13).
 LOCKS = {
-    "ui/coop_loadout.urc": {"sha256_lf": "2ffb0afae0f6fffe9ae5bb5b40cef8f03d69e2b8bd4db7c81872dc4b4954b408", "sha256_crlf": "deace567dd07dd6d2d37e45bd12325ea651a1b4411e2ac948ae7c5f26fe03ec9", "lf_bytes": 191791, "blob": "bc877d153b29c3683f0c54537641d1a0f5b6933c", "eol": "lf", "commit": "5c7bff94d", "locked": "2026-11-22 discguns ship: the disc variant chips FRONTLINE / EUR ASSAULT / EA M9 (ee0f225e, bug-11417) + every Armory change plays ui/coop_armory_snd.cfg (aa72ee21, bug-11395), all from gen_armory_urc.py via gen_loadout build - deliberate coop change (the lock was stale since ee0f225e)"},
+    "ui/coop_loadout.urc": {"sha256_lf": "dd643dfe84827efcfee73c12fffa0db851f57b4c7165bbf6a99b11124ed12f50", "sha256_crlf": "c97310615f3f0fbf4b35ea0d4f92a26d349e3f98ca7b5796d7836ca037c67aa0", "lf_bytes": 18891, "blob": "7287bff4935934407a34062195c64bdf10ef230e", "prev": {"sha256_lf": "2ffb0afae0f6fffe9ae5bb5b40cef8f03d69e2b8bd4db7c81872dc4b4954b408", "sha256_crlf": "deace567dd07dd6d2d37e45bd12325ea651a1b4411e2ac948ae7c5f26fe03ec9"}, "eol": "lf", "commit": "armory-next", "locked": "the Bench: OK on the notice puts the own pieces back"},
 }
 
 # Clauses 4/5. Every saved coop cvar MP could plausibly touch [bug-2564]; each would follow the player into coop.
