@@ -10,6 +10,8 @@ WHAT IS IN IT
   models/projectiles/coop_panzerfaust/projectile_bazooka.skc   both Panzerfaust projectile tiks name it in that folder and
         it was never there: the engine refused the model and the shot vanished. Made here: one frame, bone `origin` at rest.
   textures/hud/loot/coop_act_mgpack.tga   the icon of Man / Dismantle on a left machine gun.
+  models/weapons/garand/garand_scoped_coop.skd, garand_silenced_coop.skd   the two Garands with the back of the action whole
+        again (bug-14026); written by weapon_hd/garand_wrist.py, over the copies in the assets_tey pak.
   textures/hzm/decal/fin_*.tga   the emblems that come with a finish (bug-14037); written by engrave/gen_engrave_decals.py.
 
   MODFILES: new and changed files under models/ and textures/ of the mod repo since v1.10.112. split_tex.py would move them into the
@@ -41,6 +43,7 @@ MOD = os.path.join(ROOT, "hzm-mohaa-coop-mod")
 OPEN_SETUP = ("ammobox3", "ammobox4", "bookshelf_shortdoor", "bookshelf_wide", "common_table", "dining_table_sq", "w_barrel_5")
 BARRED = ("cod_", "waw_", "cubus_jurassic")
 NEEDED = ("models/projectiles/coop_panzerfaust/projectile_bazooka.skc", "textures/hud/loot/coop_act_mgpack.tga",
+          "models/weapons/garand/garand_scoped_coop.skd", "models/weapons/garand/garand_silenced_coop.skd",
           "textures/hzm/decal/fin_ab82.tga", "textures/hzm/decal/fin_ab101.tga", "textures/hzm/decal/fin_crest.tga", "textures/hzm/decal/fin_plaque.tga")
 
 MODFILES = (
