@@ -102,6 +102,11 @@ class Client:
         res = os.environ.get("BYO_TEST_RES") or "auto"  # user 2026-11-15: primary, or the small monitor while the user plays Anno 117
         os.environ["HZM_TEST_RES"] = res
         os.makedirs(self.maintt, exist_ok=True)
+        if os.environ.get("HZM_EMPTY_PROFILE") == "1":
+            # [coordinator 2026-12-24, bug-14058] every client test runs once as a new player: no progress, no settings
+            import shutil
+            for d in ("coop_mod", "coop_freeze", "hzm_preload", "configs"):
+                shutil.rmtree(os.path.join(self.maintt, d), ignore_errors=True)
         for fn in os.listdir(self.maintt):
             if fn.lower().endswith(".pid") or fn == "qconsole.log":
                 os.remove(os.path.join(self.maintt, fn))
