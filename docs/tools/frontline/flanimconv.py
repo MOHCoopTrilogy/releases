@@ -1042,6 +1042,91 @@ def disc_gun_rot(tg, skl, G, Rz, hand):
     return mohskel.rows_to_quat(_mm([bar, y, dn], _tr([list(r) for r in hand[:3]])))
 
 
+# [sofix 2026-12-24, coordinator's look at the grip films] the stock arms are shorter than the disc's (25.6 + 26.0 cm against
+# 27.6 + 26.4, and the body is drawn 4 % larger) while the clips carry the disc's joint TURNS: the gun hangs exactly in one
+# hand (disc_hold), so the other one stood 2.6 to 3.8 cm beside its place on the gun - on the Kar98 the right hand 3.1 cm too
+# far forward and 1.4 cm below the neck of the stock, its finger over the trigger guard. Where the disc has both hands on
+# the gun, both arms are bent (two-bone, elbow plane and hand turn kept), each half the way, until hand to hand is the
+# disc's own vector. Weight 1 up to 16 cm between the free hand and the barrel's line, 0 from 26 cm (one-handed poses, a
+# throw). The gun-on-a-stand clips are left alone (their hands are placed on the stand's gun). FL_ARMIK=0: the old arms
+def arm_ik(aid):
+    return aid is not None and (14000 <= aid < 15000 or aid in SNIPER_AIM + SNIPER_FIRE + SNIPER_ONCE + SNIPER_HIT) \
+        and os.environ.get("FL_ARMIK", "1") != "0"
+
+
+def _turn(u, v):
+    """row-vector matrix turning direction u onto v by the shortest way (x' = x M)"""
+    u, v = _nv(u), _nv(v)
+    k = _cx(u, v)
+    c = sum(u[i] * v[i] for i in range(3))
+    if c < -0.9999:
+        return [list(r) for r in I3]
+    f = 1.0 / (1.0 + c)
+    K = [[0.0, -k[2], k[1]], [k[2], 0.0, -k[0]], [-k[1], k[0], 0.0]]
+    K2 = _mm(K, K)
+    return _tr([[I3[i][j] + K[i][j] + f * K2[i][j] for j in range(3)] for i in range(3)])
+
+
+def _two_hands(skl, G, Rz, drec, bmap, rows, glob):
+    """turns rows[] of both arms (see arm_ik); glob holds Bip01 and the pelvis"""
+    names = skl["names"]
+    if not drec or "handL" not in names or "handR" not in names:
+        return
+    pL, pR = G[names.index("handL")][1], G[names.index("handR")][1]
+    # the free hand's distance from the barrel's line, for a gun in either hand
+    near = 1e9
+    for hand, M3 in drec.values():
+        att = skl.get("attach", {}).get(hand)
+        if not att:
+            continue
+        bi, A, at = att
+        Rh, ph = G[bi]
+        Rg = _mm(_mm(Rh, _tr([list(r) for r in A])), M3)
+        g = [ph[k] + _mv(Rh, list(at))[k] for k in range(3)]
+        bar = _nv([Rg[k][1] for k in range(3)])
+        o = pR if hand == "lt_hand" else pL
+        d = [o[k] - g[k] for k in range(3)]
+        t = sum(d[k] * bar[k] for k in range(3))
+        near = min(near, math.sqrt(sum((d[k] - t * bar[k]) ** 2 for k in range(3))) * 100.0)
+    w = max(0.0, min(1.0, (26.0 - near) / 10.0))
+    if w <= 0.0:
+        return
+    pos = {}
+
+    def place(nm):
+        if nm in glob:
+            return glob[nm][:3], glob[nm][3]
+        if nm not in pos:
+            Rp, tp = place(bmap[nm][1])
+            v = bmap[nm][3]
+            R = rows[nm] if nm in rows else Rp
+            pos[nm] = (R, [tp[k] + v[0] * Rp[0][k] + v[1] * Rp[1][k] + v[2] * Rp[2][k] for k in range(3)])
+        return pos[nm]
+    H = {s: place("Bip01 %s Hand" % s)[1] for s in "LR"}
+    want = _mv(Rz, _mv(C3, [(pR[k] - pL[k]) * 100.0 for k in range(3)]))
+    e = [(want[k] - (H["R"][k] - H["L"][k])) * w * 0.5 for k in range(3)]
+    for s, sg in (("R", 1.0), ("L", -1.0)):
+        up, fo = "Bip01 %s UpperArm" % s, "Bip01 %s Forearm" % s
+        S, E_ = place(up)[1], place(fo)[1]
+        T = [H[s][k] + sg * e[k] for k in range(3)]
+        a, b = math.dist(S, E_), math.dist(E_, H[s])
+        dv = [T[k] - S[k] for k in range(3)]
+        D = min(math.sqrt(sum(x * x for x in dv)), (a + b) * 0.999)
+        u = _nv(dv)
+        # the elbow stays on its side of the line shoulder - hand
+        q = [E_[k] - S[k] for k in range(3)]
+        n = [q[k] - sum(q[j] * u[j] for j in range(3)) * u[k] for k in range(3)]
+        if math.sqrt(sum(x * x for x in n)) < 1e-3:
+            continue
+        n = _nv(n)
+        x = (a * a + D * D - b * b) / (2.0 * D)
+        y = math.sqrt(max(0.0, a * a - x * x))
+        E2 = [S[k] + x * u[k] + y * n[k] for k in range(3)]
+        T2 = [S[k] + D * u[k] for k in range(3)]
+        rows[up] = _mm(rows[up], _turn([E_[k] - S[k] for k in range(3)], [E2[k] - S[k] for k in range(3)]))
+        rows[fo] = _mm(rows[fo], _turn([H[s][k] - E_[k] for k in range(3)], [T2[k] - E2[k] for k in range(3)]))
+
+
 def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root_fix=None):
     """(.skc bytes, frames) of one disc clip for the stock human skeleton. B = flchar.bind(skl, body dmf) of the
     character the skin was built from; bones = mohskel.read_skd_bones of the stock skd"""
@@ -1090,6 +1175,8 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch["Bip01 Pelvis rot"] = mohskel.rows_to_quat(rows["Bip01 Pelvis"])
         glob = {"Bip01": [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0], porg],
                 "Bip01 Pelvis": rows["Bip01 Pelvis"] + [porg]}
+        if arm_ik(aid):         # [sofix 2026-12-24] both hands on the gun, as far apart as on the disc
+            _two_hands(skl, G, Rz, drec, bmap, rows, glob)
         for nm, par, jt, v in bones:
             if nm in glob or par not in glob:
                 continue

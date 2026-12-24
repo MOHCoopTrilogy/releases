@@ -174,7 +174,9 @@ def _shader_text(pre, texkey, flat=False):
             head = "\tcull none\n\tpolygonOffset\n"
         else:
             st = "\t\talphaFunc GE128\n" if mode else ""
-            head = "\tcull none\n"
+            # [sofix 2026-12-24] a soldier's gun: its trigger guard is a cut-out ring two or three pixels wide, which the
+            # smaller mip levels average below the alpha test: gone from two metres on
+            head = "\tcull none\n" + ("\tnomipmaps\n" if mode and "_ai" in pre else "")
         sh.append("%s_%s\n{\n%s\t{\n\t\tmap %s\n%s\t\trgbGen %s\n\t}\n}\n" % (pre, key, head, tp, st, "identity" if flat else "lightingSpherical"))
     return "\n".join(sh)
 
