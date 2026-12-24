@@ -9,7 +9,7 @@ Rewrite of the lost scratchpad scanners, now comment- and string-AWARE (the raw-
 Usage: python docs/tools/scrlint.py [root]   (default: hzm-mohaa-coop-mod)
 Exit 1 on any FAIL. Wired into build.ps1 as a hard gate.
 """
-import sys, os, glob
+import re, sys, os, glob
 
 root = sys.argv[1] if len(sys.argv) > 1 else r"C:\mohaa-coop-dev\hzm-mohaa-coop-mod"
 fails = []
@@ -37,6 +37,9 @@ def lint(path):
                     state = "linecomment"; break
                 elif c == "/" and i + 1 < len(line) and line[i+1] == "*":
                     state = "blockcomment"; i += 1
+                elif c == "(" and re.match(r"-[\d.]", line[i+1:i+3]):
+                    fails.append(f"{rel}:{ln}: minus right after '(' (\"unexpected TOKEN_MINUS\", the whole file does not load; write \"( -1\")")
+                    return
                 elif c == "{":
                     depth += 1
                 elif c == "}":
