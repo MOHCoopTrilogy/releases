@@ -424,6 +424,43 @@ def report(out, results, digest, ver):
     json.dump(results, open(os.path.join(out, "absence_report.json"), "w"), indent=1, default=str)
 
 
+def geo_run(maps, paks, out):
+    """geoaudit --strict for each map, side by side at BelowNormal (offline). geo/done.json names the pak and the tool a
+    result belongs to: the same pair is not run again, any other old result is removed first"""
+    jobs = []
+    for m in maps:
+        pk3, d = os.path.join(paks, "zzzz_%s.pk3" % m), os.path.join(out, m, "geo")
+        os.makedirs(d, exist_ok=True)
+        want, mark, res = [_sha(pk3), _sha(os.path.join(HERE, "geoaudit.py"))], os.path.join(d, "done.json"), os.path.join(d, "geoaudit.json")
+        if os.path.exists(mark) and os.path.exists(res) and json.load(open(mark)) == want:
+            continue
+        for f in (mark, res):
+            if os.path.exists(f):
+                os.remove(f)
+        lg = open(os.path.join(d, "geo.log"), "w")
+        jobs.append((m, mark, want, lg, subprocess.Popen(
+            [PY, os.path.join(HERE, "geoaudit.py"), pk3, m, d, "--strict"], stdout=lg, stderr=subprocess.STDOUT,
+            creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0))))
+    for m, mark, want, lg, p in jobs:
+        rc = p.wait()
+        lg.close()
+        if rc == 0:
+            json.dump(want, open(mark, "w"))
+        print("geo %s rc %d" % (m, rc), flush=True)
+    return max([p.returncode != 0 for *_x, p in jobs] or [0])
+
+
+def cmd_geo(a):
+    """the geo step alone, all maps at once; the later 'run' of each map takes these results"""
+    out = os.path.join(a.out, conv_state()[1])
+    rc = geo_run(a.maps.split(","), a.paks, out)
+    for m in a.maps.split(","):
+        g = judge(m, os.path.join(out, m), {})["audits"]["geo"]
+        print("geo %s: %s" % (m, "NOT RUN" if not g["ran"] else "%s %s, baseline %s" % ("FAIL" if g["fails"] else "ok", g["now"], g["baseline"])))
+        rc |= g["fails"] != 0
+    return int(rc)
+
+
 def cmd_run(a):
     digest, ver = conv_state()
     out = os.path.join(a.out, ver)
@@ -446,7 +483,7 @@ def cmd_run(a):
         sh([PY, os.path.join(HERE, "shotaudit.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "drawnshot.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "stepaudit.py"), pk3, m, mdir], log)
-        sh([PY, os.path.join(HERE, "geoaudit.py"), pk3, m, os.path.join(mdir, "geo"), "--strict"], log)
+        geo_run([m], a.paks, out)          # nothing to do when the geo step already judged this very pak
         if not a.offline:
             sys.path.insert(0, HERE)
             import scriptpin  # noqa: E402
@@ -496,6 +533,8 @@ def stamp(results, digest, ver, paks, out):
         maps[m] = v
     for r in results:
         e = {k: (v["fails"] if v["ran"] else "not run") for k, v in r["audits"].items()}
+        if r["audits"].get("geo", {}).get("ran"):
+            e["geo_counts"] = r["audits"]["geo"]["now"]
         e.update({"pass": r["pass"], "converter_digest": digest, "converter_version": ver, "paks": paks,
                   "paks_id": paks_id, "date": now, "report": rep})
         if relp:
@@ -581,6 +620,10 @@ def main():
     r.add_argument("--walk", action="append", help="<map>=<server qconsole.log of a finished walk>")
     r.add_argument("--mod", help="mod checkout under test (default: the installed mod)")
     r.add_argument("--release", help="folder with the release paks under test: linked into every harness home, hashes stamped")
+    q = sub.add_parser("geo")
+    q.add_argument("--maps", default=",".join(MAPS))
+    q.add_argument("--paks", default=PAKS)
+    q.add_argument("--out", default=OUT)
     k = sub.add_parser("check")
     k.add_argument("--staged", help="the staged mod tree: fail unless the runs used these very paks")
     p = sub.add_parser("report")
@@ -589,7 +632,7 @@ def main():
     p.add_argument("--maps", default=",".join(MAPS))
     p.add_argument("--stamp", action="store_true")
     a = ap.parse_args()
-    sys.exit({"run": cmd_run, "check": cmd_check, "report": cmd_report}[a.cmd](a) or 0)
+    sys.exit({"run": cmd_run, "geo": cmd_geo, "check": cmd_check, "report": cmd_report}[a.cmd](a) or 0)
 
 
 if __name__ == "__main__":
