@@ -39,8 +39,8 @@ def onoff(cv, off="Off", on="On"):
     return [(off, "seta %s 0" % cv, ["!" + cv]), (on, "seta %s 1" % cv, [cv])]
 
 
-# False takes the Picture quality row out (coordinator 2026-12-23: it stays only while Faster measurably shortens the frames of a busy scene)
-PICTURE_ROW = True
+# False takes the Picture quality row out (coordinator 2026-12-23: it stays only if Faster measurably shortens the frames of a busy scene; not measured yet, so it is out)
+PICTURE_ROW = False
 PIC = [("Faster", 2, "medium"), ("Balanced", 3, "high"), ("Best", 4, "ultra")]
 PAGES = [
     ("Welcome, soldier", "Action", "This is how your game is set. Change anything you like.", [
