@@ -874,8 +874,12 @@ def pin_mode():
 
 
 def twr9u():
-    """tag_weapon_right keeps the it112 (nij31 9u) rule in rifle clips (default): the FL MG hand grip is tuned to it"""
-    return os.environ.get("FL_TWR9U", "1") != "0"
+    """[sofix 2026-12-23, bug-13991] FL_TWR9U=1: tag_weapon_right on the nij31 9u rule in rifle clips. Off (default): the
+    mounted gun a gunner holds hangs on this tag with fl_mg.scr's grip, and that grip fits the stock rule - tools/mgpitch.py
+    on the built clips 776 / 777 / 823: barrel -6 deg from his facing with the stock rule (1_1 / 1_3 as shipped, d13j in
+    game), -54 / -158 deg with the 9u rule (3_1 as shipped; d13r in game: the gun on end, roll 200). The men's own guns do
+    not need it any more: the option A copies hang on the hand bone"""
+    return os.environ.get("FL_TWR9U", "0") != "0"
 
 
 def gun_local(level, tag):
@@ -1056,7 +1060,7 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
     hipm = flchar.to_moh(hip0, s)
     hold = tag_hold(aid)
     drec = GUN_REC.get(_LEVEL[0], {})       # [fl110 option A] the decoded hold on the new hand tags (all families)
-    rrec = None             # [nij31 9u] tag_weapon_right on the disc hold in rifle clips (FL_TWR9U, the it112 rule)
+    rrec = None             # [nij31 9u] tag_weapon_right on the disc hold in rifle clips (FL_TWR9U=1 only)
     if hold.get("tag_weapon_right") == TAG_HOLD["rifle"]["tag_weapon_right"]:
         rrec = RIFLE_REC.get(_LEVEL[0])
     frames = []
