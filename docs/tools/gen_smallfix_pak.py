@@ -13,6 +13,7 @@ WHAT IS IN IT
   models/weapons/garand/garand_scoped_coop.skd, garand_silenced_coop.skd   the two Garands with the back of the action whole
         again (bug-14026); written by weapon_hd/garand_wrist.py, over the copies in the assets_tey pak.
   textures/hzm/t50/   the drum Thompson's two pictures in the tone of the normal Thompson (bug-14028); weapon_hd/thompson50_tone.py
+  textures/hzm/garand/  the pictures of the scoped and the silenced M1 Garand in the tone of the normal one (bug-14082); weapon_hd/garand_tone.py
   textures/hzm/east/   stock and blued steel receiver of the SMLE Scoped and the M1903 (bug-14036); weapon_hd/smle_steel.py
   textures/hzm/decal/fin_*.tga   the emblems that come with a finish (bug-14037); written by engrave/gen_engrave_decals.py.
 
@@ -47,7 +48,7 @@ BARRED = ("cod_", "waw_", "cubus_jurassic")
 NEEDED = ("models/projectiles/coop_panzerfaust/projectile_bazooka.skc", "textures/hud/loot/coop_act_mgpack.tga",
           "models/weapons/garand/garand_scoped_coop.skd", "models/weapons/garand/garand_silenced_coop.skd",
           "textures/hzm/decal/fin_ab82.tga", "textures/hzm/decal/fin_ab101.tga", "textures/hzm/decal/fin_crest.tga", "textures/hzm/decal/fin_plaque.tga",
-          "textures/hzm/t50/s93_thompson.jpg", "textures/hzm/t50/clip50.jpg", "textures/hzm/east/smle_steel.jpg", "textures/hzm/east/smle_body.jpg")
+          "textures/hzm/t50/s93_thompson.jpg", "textures/hzm/t50/clip50.jpg", "textures/hzm/garand/s93_garand.jpg", "textures/hzm/garand/m1d2.jpg", "textures/hzm/east/smle_steel.jpg", "textures/hzm/east/smle_body.jpg")
 
 MODFILES = (
     "models/coop/sqbags_ghost.tik",
