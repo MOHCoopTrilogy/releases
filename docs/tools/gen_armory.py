@@ -415,7 +415,7 @@ def build(rows, files, mod):
                                               'set coop_loWn%d "Next: %s"' % (j, BG[g]["name"]), 'set coop_loWr%d "%s"' % (j, gb.plain_req(reqline(w))),
                                               "exec ui/loadout/wpub%d.cfg" % j, "vstr coop_loPgA%s" % g])
             nm = BG[g]["name"]
-            xf = gb.fit(g, gb.BOX_CARD)
+            xf = gb.fit(g, gb.BOX_NADE if w["tab"] == "5" else gb.BOX_CARD)
             for c in range(npos(n)):
                 common = ["set coop_loK%dV 1" % c,
                           "set coop_loK%dM \"%s\"" % (c, w["tik"]), "set coop_loK%dX \"%s\"" % (c, xf),
@@ -437,6 +437,9 @@ def build(rows, files, mod):
                 + ["set coop_loCv%d \"%s\"" % (r, rt[r]) for r in range(5)]
                 + ["set coop_loCdA \"%s\"" % cd1, "set coop_loCdB \"%s\"" % cd2]
                 + ["set coop_loCandRe \"exec ui/loadout/cand%s.cfg\"" % g]
+                # [bench] a row without a value is not shown; a launcher's damage is its blast (word, no bar)
+                + ["set coop_bnRw%d %d" % (r, 1 if rt[r] != "n/a" else 2 if r == 0 and w["tab"] == "3" else 0) for r in range(5)]
+                + (['set coop_loCv0 "Blast"'] if rt[0] == "n/a" and w["tab"] == "3" else [])
                 + ["vstr coop_loJ%d_%d" % (r, vidx(r, st)) for r in range(5)])
             put("pubgun%s.cfg" % g, ["// GENERATED - publish gun %s as the EQUIPPED side of the compare" % g]
                 + ["set coop_loEv%d \"%s\"" % (r, rt[r]) for r in range(5)]

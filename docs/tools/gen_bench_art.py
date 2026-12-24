@@ -59,9 +59,13 @@ def rounded(w, h, r, ss=2):
     return np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
 
 
+GAMMA = 1.35                    # the game brightens menu pictures by r_gamma (1.35 .. 1.6): drawn darker by that, they look as designed
+dim = lambda rgb: 255 * (np.clip(rgb, 0, 255) / 255.0) ** GAMMA
+
+
 def save(name, rgb, a=None):
     h, w = rgb.shape[:2]
-    im = Image.fromarray(np.uint8(np.clip(rgb, 0, 255)))
+    im = Image.fromarray(np.uint8(dim(rgb)))
     if a is not None:
         im.putalpha(Image.fromarray(np.uint8(np.clip(a, 0, 1) * 255)))
     im = im.resize((pot(w), pot(h)), Image.LANCZOS)
@@ -79,7 +83,7 @@ def felt():
     t2 = np.clip((d - .55) / .55, 0, 1)[..., None]
     col = lerp(lerp(a, b, t), c, t2 ** 1.1)
     spot = np.exp(-(((u - .55) / .26) ** 2 + ((v - .40) / .36) ** 2))[..., None]
-    col += spot * np.array([34, 30, 14], np.float32)
+    col += spot * np.array([33, 29, 12], np.float32)
     # cloth: fine fibre + a faint weave + slow unevenness
     fib = noise(H, W, 1, .7) * 2.6 + noise(H, W, 2, 0) * 1.6 + noise(H, W, 3, 60) * 2.2
     weave = np.sin(x * 2 * np.pi / 4) * np.sin(y * 2 * np.pi / 4) * .8
@@ -101,7 +105,7 @@ def felt():
     col[e + 4:e + 7] = col[e + 4:e + 7] * .55 + np.array(C("#c59a5e"), np.float32) * .3
     for k in range(18):                        # the edge throws a soft line on the cloth
         col[e - 1 - k] *= 1 - .45 * (1 - k / 18.0) ** 2
-    Image.fromarray(np.uint8(np.clip(col, 0, 255))).save(os.path.join(OUT, "felt.jpg"), quality=93, subsampling=0)
+    Image.fromarray(np.uint8(dim(col))).save(os.path.join(OUT, "felt.jpg"), quality=93, subsampling=0)
 
 
 def button(kind, w, h):
@@ -141,7 +145,7 @@ def paper(kind, w, h):
     col *= (1 - .10 * np.clip(1 - edge / 16, 0, 1) ** 2)[..., None]
     A0 = rounded(pw, ph, 6)
     if kind == "tag":
-        cx, cy, ro, ri = 26, ph / 2, 13.5, 7.5
+        cx, cy, ro, ri = 38, ph / 2, 22.0, 13.0
         d = np.sqrt((x - cx) ** 2 + (y - cy) ** 2)
         ring = np.clip(ro - d + .5, 0, 1)[..., None]
         shade = 1 + .30 * ((cy - y) / ro)[..., None] - .10 * ((x - cx) / ro)[..., None]
@@ -159,7 +163,7 @@ def paper(kind, w, h):
 
 def panel(kind, w, h):
     """card (see-through dark), sel (yellow frame), strip (dark), rowp (list row on paper), rowon (chosen row), field (white paper)"""
-    fill, fa, bor, ba, bw = {"card": ("#14160f", .42, "#0c0d08", .55, 3), "sel": ("#fac747", .17, "#fac747", 1.0, 5), "strip": ("#0e0c09", .80, "#0a0806", .85, 2),
+    fill, fa, bor, ba, bw = {"card": ("#14160f", .50, "#0c0d08", .70, 3), "sel": ("#fac747", .17, "#fac747", 1.0, 5), "strip": ("#0e0c09", .80, "#0a0806", .85, 2),
                              "rowp": ("#a08a58", .22, "#8d7847", .60, 3), "rowon": ("#f0bd48", 1.0, "#8a6015", 1.0, 5), "field": ("#fffaf0", 1.0, "#6b4a20", 1.0, 3),
                              "hover": ("#ffe9a8", .10, "#ffe9a8", .35, 3)}[kind]
     W, H = int(w * SX), int(h * SY)

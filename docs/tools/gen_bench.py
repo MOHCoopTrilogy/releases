@@ -31,6 +31,10 @@ NOP = "set coop_loNop 0"
 KIND_N = ["rifle", "sniper rifle", "submachine gun", "heavy gun", "pistol", "grenade"]          # "3 more rifles to earn"
 KIND_P = ["rifles", "sniper rifles", "submachine guns", "heavy guns", "pistols", "grenades"]
 TAB_P = ["Rifles", "Snipers", "SMGs", "Heavy", "Pistols", "Grenades"]
+# the names in the last brackets of the model table are the people who made the model: "by East", not "Gewehr 98 (Bolt) (East)"
+AUTHORS = dict.fromkeys(("Stlkid", "Guanshire", "ACME313", "East", "Schutze", "Leon", "DirtyHarry", "Hobbs", "SOARES93", "DarkAngel", "Hobbs & Recoil", "Dr.Deleto",
+                         "Static", "Flakrider"), "")
+AUTHORS["MOH:PA"] = "from Pacific Assault"
 CLASSES = ("rifle", "sniper", "smg", "heavy")
 PLACE_TABS = {1: (0, 1, 2, 3), 2: (0, 1, 2, 3), 3: (4,), 4: (5,)}
 FIN_NAME = {0: "Standard", 1: "Gold", 2: "Chrome", 3: "Blued", 4: "Bloody", 5: "Woodland", 6: "Winter", 7: "Desert", 40: "Whitewash",
@@ -45,11 +49,14 @@ LROWS = 6                        # rows of the "still to earn" list (name + two 
 
 # model boxes, menu units (w, h).  Every gun is framed for ITS box by fit() from the measured 46x25 card renders.
 BOX_CARD = (176, 41)
+BOX_NADE = (92, 54)           # a grenade is short: it stands beside its name instead of above it
 BOX_PAPER = (176, 44)
 BOX_LOOKS = (600, 132)
+BOX_HELM = (76, 72)          # the helmet by itself on the Uniform screen
+BOX_PAPER4 = (168, 120)          # a grenade has nothing to compare: its picture takes the room of the bars
 BOX_CELL = (180, 38)
-BOX_KIT = {1: (400, 80), 2: (244, 84), 3: (110, 84), 4: (62, 64)}
-KIT_FILL = {1: (0.98, 0.94), 2: (0.98, 0.96), 3: (0.92, 0.92), 4: (0.92, 0.94)}
+BOX_KIT = {1: (400, 80), 2: (244, 84), 3: (150, 88), 4: (78, 72)}
+KIT_FILL = {1: (0.98, 0.94), 2: (0.98, 0.96), 3: (0.96, 0.94), 4: (0.96, 0.96)}
 
 
 # ------------------------------------------------------------------ tables
@@ -85,8 +92,8 @@ def fit(key, box, fill=(0.94, 0.90)):
         _FIT.update(fits())
     ox, oy, oz, sc, p, y, r, w0, h0 = _FIT[key]
     aspect = (box[0] / 640.0 * 16) / (box[1] / 480.0 * 9)
-    # at scale s the gun is w0*s/sc of the box width wide, and h0*s/sc*(aspect/REF_ASPECT) of the box height high
-    s = sc * min(fill[0] / w0, fill[1] * REF_ASPECT / (h0 * aspect))
+    # the 4th number is the camera distance (cl_uistd.cpp: size * scale * 0.5 / 0.268): twice as far = half as big
+    s = sc * max(w0 / fill[0], h0 * aspect / REF_ASPECT / fill[1])
     return " ".join("%g" % round(v, 3) for v in (ox, oy, oz, s, p, y, r))
 
 
@@ -212,6 +219,12 @@ def cos_texts(mod):
                     how = m3.group(1).strip()
             how = how.replace(" (Elite)", "")
             out[(kind, m.group(1))] = (nm, how.replace('"', "'").replace(";", ","), t, gated, ch if gated else None)
+    seen = {}                                                  # different pieces with one name get a number: "Ranger", "Ranger 2" ...
+    for k in sorted(out):
+        q = (k[0], out[k][0])
+        seen[q] = seen.get(q, 0) + 1
+        if seen[q] > 1:
+            out[k] = ("%s %d" % (out[k][0], seen[q]),) + out[k][1:]
     return out
 
 
@@ -260,7 +273,10 @@ def build(rows, out, extra, mod):
     req_of = lambda i: (re.search(r'coop_loReq "([^"]*)"', out.get("req%s.cfg" % i, "")) or [0, ""])[1]
     slots_of = lambda i: [int(s) for s in byid[i]["slots"]]
     give = lambda w: (w["give"] or w["tik"]).lower()
+    paper = lambda key: fit(key, BOX_PAPER4 if byid[key.split(":")[0]]["tab"] == "5" else BOX_PAPER)
 
+    dv0 = lambda i: gl.disc_variants().get(give(byid[i]), {})
+    assert not [i for i in ids if byid[i]["tab"] == "5" and (V.get(i) or any("finp%s_%d.cfg" % (i, f) in out for f in FINS[1:]))], "a grenade has looks now"
     # ================================================================ the kit
     for n in (1, 2, 3, 4):
         put("kc%d.cfg" % n, ["seta coop_bnKM%d \"\"" % n, "seta coop_bnKV%d 0" % n, "seta coop_bnKN%d \"Map default\"" % n,
@@ -306,7 +322,9 @@ def build(rows, out, extra, mod):
         t = int(w["tab"])
         out["p%s.cfg" % i] += "\n".join(
             [MARK, "set coop_bnNone 0", 'set coop_bnNm "%s"' % g["name"], 'set coop_bnKd "%s"' % kd2(g)[0], 'set coop_bnKe "%s"' % kd2(g)[1], 'set coop_bnPm "%s"' % w["tik"],
-             'set coop_bnPx "%s"' % fit(i, BOX_PAPER), 'set coop_bnXL "%s"' % fit(i, BOX_LOOKS),
+             'set coop_bnPx "%s"' % paper(i), 'set coop_bnXL "%s"' % fit(i, BOX_LOOKS)]
+            # a grenade has no finishes and no models: "Looks and versions" is there only for the owner of a disc with its own one
+            + ["set coop_bnLk %d" % (t < 5), "set coop_bnLkF %d" % (t == 5 and 60 in dv0(i)), "set coop_bnLkE %d" % (t == 5 and bool(set(dv0(i)) - {60}))] + [
              "set coop_bnTg \"exec ui/loadout/lktab%d.cfg\"" % t, 'set coop_bnSlMe "vstr coop_loSlOn%s"' % i]
             + ["set coop_bnPk%d \"exec ui/bench/k%s_%d.cfg\"" % (n, i, n) for n in slots_of(i)]
             + ["set coop_bnFp%d \"%s\"" % (n, NOP) for n in slots_of(i)]
@@ -323,7 +341,7 @@ def build(rows, out, extra, mod):
                 + 'set coop_bnMine 1\n'
         out["lkw%s.cfg" % i] += "\n".join(
             [MARK, "set coop_bnNone 0", "set coop_bnMine 0", "set coop_bnClash 0", 'set coop_bnNm "%s"' % g["name"], 'set coop_bnKd "%s"' % kd2(g)[0], 'set coop_bnKe "%s"' % kd2(g)[1],
-             'set coop_bnPm "%s"' % w["tik"], 'set coop_bnPx "%s"' % fit(i, BOX_PAPER)]
+             'set coop_bnPm "%s"' % w["tik"], 'set coop_bnPx "%s"' % paper(i)]
             + ['set coop_bnRq%d "%s"' % (q, s) for q, s in enumerate(wrap(plain_req(req_of(i)) if req_of(i) else "", 168))]) + "\n"
         # finish / disc previews: the kit's picture, the paper picture, the selected mark
         for f in FINS[1:] + list(gfu.DISC_FIDS):
@@ -334,7 +352,7 @@ def build(rows, out, extra, mod):
             out[nm] += "\n".join(['set coop_bnFp%d "seta coop_loFinPrevS%d exec ui/loadout/%s ; seta coop_bnKM%d %s%s"' % (n, n, nm, n, tik, (" ; seta coop_bnKX%d %s" % (n, fit("%s:%d" % (i, f), BOX_KIT[n], KIT_FILL[n]))) if f >= 60 else "") for n in slots_of(i)]
                                  + ['set coop_bnFsel "vstr coop_bnFz%d"' % (f if f < 60 else 0),
                                     'set coop_bnVsq "vstr coop_bnVz%d"' % (f if f >= 60 else 0), 'set coop_bnPm "%s"' % tik]
-                                 + (['set coop_bnXL "%s"' % fit("%s:%d" % (i, f), BOX_LOOKS), 'set coop_bnPx "%s"' % fit("%s:%d" % (i, f), BOX_PAPER)] if f >= 60 else [])) + "\n"
+                                 + (['set coop_bnXL "%s"' % fit("%s:%d" % (i, f), BOX_LOOKS), 'set coop_bnPx "%s"' % paper("%s:%d" % (i, f))] if f >= 60 else [])) + "\n"
         for k, x in [(0, None)] + [(x[0], x) for x in V.get(i, [])]:
             for n in slots_of(i):
                 nm = "mvp%s_%d_s%d.cfg" % (i, k, n)
@@ -365,8 +383,10 @@ def build(rows, out, extra, mod):
                              'set coop_bnTg "%s"' % NOP, 'set coop_bnSlMe "%s"' % NOP, "exec ui/loadout/s%dsel.cfg" % n, "vstr coop_bnTg", "vstr coop_bnSlMe",
                              "pushmenu coop_bench_pick"])
         # after a pick: back on the bench, the kit file already moved the gun there
-    # the verdicts of the gun that WAS in the place are no longer true and the server has not answered yet: show no padlock, say why
-    put("stale.cfg", ["set coop_bnStc 1", "exec ui/bench/mo0.cfg"] + ['set coop_bnFk%d "%s"' % (f, NOP) for f in FINS[1:]])
+    # the verdicts of the gun that WAS in the place are no longer true and the server has not answered yet: everything can be picked, no padlock,
+    # one line says that the locks are not checked yet (the server checks the pick when the player is in a game)
+    put("stale.cfg", ["set coop_bnStc 1", "exec ui/bench/mo%d.cfg" % max(len(v) for v in V.values())]
+        + ['set coop_bnFk%d "exec ui/bench/fo%d.cfg"' % (f, f) for f in FINS[1:]] + ['set coop_loFcmt%d "vstr coop_loFgo%d"' % (f, f) for f in FINS[1:]])
 
     # ================================================================ picker: owned / still to earn
     import gen_armory as ga
@@ -436,13 +456,18 @@ def build(rows, out, extra, mod):
         put("mo%d.cfg" % k, ["set coop_bnMo %d" % k] + ['set coop_bnMu%d "%s"' % (j, "vstr coop_bnMx" if j <= k else NOP) for j in range(1, kmax + 1)])
     vclr = ['set coop_bnVz0 "%s"' % NOP] + ['set coop_bnVz%d "%s"' % (k, NOP) for k in list(range(1, kmax + 1)) + list(gfu.DISC_FIDS)]
     for c in range(6):
-        vclr += ["set coop_bnVv%d 0" % c, "set coop_bnVl%d 0" % c, "set coop_bnVsel%d 0" % c, 'set coop_bnVr%d ""' % c]
+        vclr += ["set coop_bnVv%d 0" % c, "set coop_bnVl%d 0" % c, "set coop_bnVsel%d 0" % c, 'set coop_bnVr%d ""' % c, 'set coop_bnVa%d ""' % c]
     vclr += ["set coop_bnVcl 0"]
     put("vclr.cfg", vclr)
     import gen_bench_urc as gu
 
+    def author(s):
+        """who made the model, from the brackets at the end of the variant table's name -> (name without it, "by ...")"""
+        m = re.match(r"^(.*\S)\s*\((%s)\)$" % "|".join(map(re.escape, AUTHORS)), nice(s))
+        return (m.group(1), AUTHORS[m.group(2)] or "by " + m.group(2)) if m else (nice(s), "")
+
     def mvname(s):
-        s = nice(s)
+        s = author(s)[0]
         return s if gu.fits(s, 178) else re.sub(r"^[^(]*\(([^)]*)\)", r"\1", s)      # "Thompson (27A1 Commando) (Flakrider)" -> "27A1 Commando (Flakrider)"
 
     dv = gl.disc_variants()
@@ -457,7 +482,7 @@ def build(rows, out, extra, mod):
             else:
                 cells.append(("gun", G[m]["name"], byid[m]["tik"], fit(m, BOX_CELL), short_req(req_of(m)) if req_of(m) else "", m))
         for x in V.get(i, []):
-            cells.append(("mv", mvname(x[2]), x[5], vfit(i, x, BOX_CELL), ("%d kills with this gun" % x[3]) if x[3] else ("Rank of " + tok_rank(mod, x[4])), x[0]))
+            cells.append(("mv", mvname(x[2]), x[5], vfit(i, x, BOX_CELL), ("%d kills with this gun" % x[3]) if x[3] else ("Rank of " + tok_rank(mod, x[4])), x[0], author(x[2])[1]))
         dsc = [("disc", DISC_NAME[f], tik, fit("%s:%d" % (i, f), BOX_CELL), "", f) for f, tik in sorted(dv.get(give(w), {}).items())]
         cells += dsc
         np = (len(cells) + 5) // 6
@@ -470,10 +495,10 @@ def build(rows, out, extra, mod):
             L += ["set coop_bnVp %d" % p, "set coop_bnVnF %d" % (1 if only and 60 in only else 0), "set coop_bnVnE %d" % (1 if only and only - {60} else 0),
                   "set coop_bnVn %d" % (1 if nxt and only is None else 0), 'set coop_bnVgn "exec ui/bench/v%s_%d.cfg"' % (i, min(p + 1, np - 1)),
                   'set coop_bnVgp "exec ui/bench/v%s_%d.cfg"' % (i, max(p - 1, 0))]
-            for c, (kd, nm, tik, xf, rq, key) in enumerate(C):
+            for c, (kd, nm, tik, xf, rq, key, *by) in enumerate(C):
                 vis = 1 if kd != "disc" else (2 if key == 60 else 3)
                 L += ["set coop_bnVv%d %d" % (c, vis), 'set coop_bnVm%d "%s"' % (c, tik), 'set coop_bnVx%d "%s"' % (c, xf), 'set coop_bnVt%d "%s"' % (c, nm),
-                      'set coop_bnVr%d "%s"' % (c, rq)]
+                      'set coop_bnVr%d "%s"' % (c, rq)] + (['set coop_bnVa%d "%s"' % (c, by[0])] if by and by[0] else [])
                 if kd == "self":
                     L += ['set coop_bnVgo%d "vstr coop_loFgo0"' % c, 'set coop_bnVz0 "set coop_bnVsel%d 1"' % c]
                 elif kd == "gun":
@@ -501,12 +526,14 @@ def build(rows, out, extra, mod):
                      'set coop_bnLkRe "vstr coop_bnFfill ; vstr coop_bnVfill"'])
     put("lk0.cfg", ["set coop_bnLt 0"])
     put("lk1.cfg", ["set coop_bnLt 1"])
-    put("looks.cfg", ["exec ui/bench/lkin.cfg", "pushmenu coop_bench_looks"])
+    put("looks.cfg", ["set coop_bnLt 0", "exec ui/bench/lkin.cfg", "pushmenu coop_bench_looks"])
     # from the picker with a gun that is not carried yet: it is taken first (padlocks belong to the carried gun)
     put("take_looks.cfg", ["exec ui/coop_armory_snd.cfg", "vstr coop_loCcur", "exec ui/bench/looks.cfg"])
-    put("take.cfg", ["exec ui/coop_armory_snd.cfg", "vstr coop_loCcur", "popmenu 0"])
+    put("take.cfg", ["exec ui/coop_armory_snd.cfg", "vstr coop_loCcur", "exec ui/bench/back.cfg"])
+    put("back.cfg", ["exec ui/bench/kit.cfg", "popmenu 0"])       # back to the kit: the soldier holds the first gun again, not the last one looked at
+    put("lkdone.cfg", ["popmenu 0", "wait 80", "exec ui/bench/back.cfg"])   # Done on the looks screen: past the picker, straight to the kit (a pop locks the menus for a frame)
     # engraving: the bench edits coop_loPrev; leaving it (hzmcust done) pops back to the looks screen
-    put("engrave.cfg", ["hzmcust open", "pushmenu coop_custom"])
+    put("engrave.cfg", ["set coop_bnEf 0", "hzmcust open", "hzmcust item 0", "pushmenu coop_custom"])
 
     wear(out, extra, mod, put, app)
     # ---------------------------------------------------------------- open.cfg: refresh the bench before it is shown
@@ -597,6 +624,9 @@ def wear(out, extra, mod, put, app):
             head = ['set coop_bnUsaP "seta coop_bnUa%s exec %s"' % (K, me)]
             tail = (["vstr coop_bnUok", "vstr coop_bnUsa"] if not gated else ['set coop_bnUhow0 "%s is not yours yet."' % nm, 'set coop_bnUhow1 "%s"' % how]) + ['set coop_bnUr "exec ui/bench/u/%s%s.cfg"' % (l, nn),
                     'set coop_bnUsv "set coop_bnUc%s exec %s"' % (K, me), 'set coop_bnUme "vstr coop_bnUz%s%s"' % (K, nn), "vstr coop_bnUwalk"]
+            if kind == "helm":           # the measured framing of the helmet by itself (the shared 1.00 transform cut its top off)
+                m = re.search(r'set coop_loXfmH "([^"]+)"', body)
+                tail.insert(0, 'set coop_bnXH "%s"' % (fit("h" + nn, BOX_HELM) if "h" + nn in (_FIT or fits()) else m.group(1) if m else "-2 8 -1 1.00 -90 120 150"))
             out[page] = patched(body, tail, head)
             hl = wrap(how.replace(" all still on ", " all on "), 230) if how else ["", ""]
             L = []

@@ -102,8 +102,8 @@ def main():
               sim.get("coop_loCpl0") == "1" and sim.get("coop_loCmi0") == "0" and sim.get("coop_loCbg0_%s" % s3["dmgL"]) == "1")
         check("rate: candidate below equipped -> red -", sim.get("coop_loCmi1") == "1" and sim.get("coop_loCpl1") == "0")
         check("equipped bar level", sim.get("coop_loEb0_%s" % s1["dmgL"]) == "1" and sim.get("coop_loEb0_%d" % (int(s1["dmgL"]) + 1)) == "0")
-        # n/a: gun 04 has no reload time
-        sim.exec("ui/loadout/cand04.cfg")
+        # n/a: the Welrod (63) has no reload time (gun 04 got its real one from the _start clip)
+        sim.exec("ui/loadout/cand63.cfg")
         check("n/a reload shows n/a, no bar, no mark", sim.get("coop_loCv4") == "n/a" and sim.get("coop_loCpl4") == "0"
               and sim.get("coop_loCmi4") == "0" and sim.get("coop_loCeq4") == "0"
               and all(sim.get("coop_loCb%s4_%d" % (c, i)) == "0" for c in "ngr" for i in range(1, 11)))
@@ -120,7 +120,7 @@ def main():
         d_dmg, d_rpm = sim.get("coop_loDl0"), sim.get("coop_loDl1")
         check("delta text kar98k vs garand (dmg %s, rate %s)" % (d_dmg, d_rpm),
               d_dmg == "%+g better" % (float(stats["03"]["dmg"]) - float(stats["01"]["dmg"])) and d_rpm == "%+g worse" % (float(stats["03"]["rpm"]) - float(stats["01"]["rpm"])))
-        sim.exec("ui/loadout/cand04.cfg")
+        sim.exec("ui/loadout/cand63.cfg")
         check("delta of an n/a stat is blank", sim.get("coop_loDl4") == "")
         sim.exec("ui/loadout/cand01.cfg")
         check("delta against itself is \"same\"", all(sim.get("coop_loDl%d" % r) in ("same", "") for r in range(5)))

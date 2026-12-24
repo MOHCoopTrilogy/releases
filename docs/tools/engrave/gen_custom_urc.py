@@ -3,7 +3,7 @@
 Opened with `hzmcust open; pushmenu coop_custom` (ui/bench/engrave.cfg). It edits the gun on the looks screen (coop_loPrev). Every control is
 the client command `hzmcust` (client/cl_engrave.cpp); the command publishes the bench's state as display cvars (cl_cust*Txt, cl_custItem<n>,
 cl_custState) and the unsaved choices as cl_custEdit, which the preview here and the gun in hand both draw. Leaving keeps the work
-(`hzmcust done` = save + popmenu 0), also with ESC.
+(`hzmcust done` = save + popmenu 0), also with ESC. The first view has the words, one emblem and Done; "Fine-tune" shows all the other controls.
 Two sets of words: cl_engraveText for every gun, cl_custWords for this one (empty = it uses the words for every gun).
 
 Called from gen_loadout.py (gen_bench.build); on its own:
@@ -39,71 +39,87 @@ def build():
     s.btn(20, 240, 88, 27, "Versions", "hzmcust done ; exec ui/bench/lk0.cfg", name="ltab0")
     s.btn(114, 240, 88, 27, "Finish", "hzmcust done ; exec ui/bench/lk1.cfg", name="ltab1")
     s.btn(208, 240, 88, 27, "Engraving", "set coop_loNop 0", "tabon", name="ltabon2")
-    s.btn(436, 240, 88, 27, "Zoom", "hzmcust zoom", name="zoom")
-    s.btn(532, 240, 88, 27, "Turn over", "hzmcust turn", name="turn")
+    # two views of the same screen: coop_bnEf 0 = words, emblem, Done (what the drawing shows); 1 = every fine control
+    E0, E1 = "coop_bnEf==0", "coop_bnEf==1"
+    s.btn(532, 240, 88, 27, "Fine-tune", "set coop_bnEf 1", en=E0, name="fineOn")
+    s.btn(532, 240, 88, 27, "Fine-tune", "set coop_bnEf 0", "tabon", en=E1, name="fineOff")
+    s.btn(436, 240, 88, 27, "Turn over", "hzmcust turn", en=E1, name="turn")
+    s.btn(340, 240, 88, 27, "Zoom", "hzmcust zoom", en=E1, name="zoom")
+    # the menu opens with the keyboard in the words field (showcommand runs when the menu shows)
 
-    # ---------------------------------------------------------------- left: the words
-    s.art("paper", 14, 268, 300, 164)
-    s.t(26, 275, 100, "Your words", col=INK, big=True)
-    s.t(124, 279, 180, "Up to 20 letters, cut into the metal", col=INK2, align="right")
-    # the menu opens with the keyboard in this gun's field (showcommand runs when the menu shows)
-    s.new("Label", "focusGunWords", (0, 0, 1, 1), title="", extra=[("showcommand", '"hzmcust focus"')])
+    def field(name, x, y, w, h, link, en):
+        """a name of its own per view; the engine types into defWordsField / gunWordsField (hzmcust focus)"""
+        s.new("Field", name, (x, y, w, h), fg=INK, bg=(1.0, 0.98, 0.94), title="", font="facfont-20", align="left", link=link, sound=gu.CLICK, border="INDENT_BORDER",
+              enable=en, extra=[("SetMaxChars", "20")])
 
-    def field(name, y, link, font):
-        s.new("Field", name, (26, y, 276, 21), fg=INK, bg=(1.0, 0.98, 0.94), title="", font=font, align="left", link=link, sound=gu.CLICK, border="INDENT_BORDER",
-              extra=[("SetMaxChars", "20")])
+    # ---------------------------------------------------------------- first view, left: the words (one field: the words this gun shows)
+    s.art("paper", 14, 268, 300, 164, E0)
+    s.t(28, 277, 130, "Your words", col=INK, big=True, en=E0)
+    s.t(150, 281, 150, "On every gun", col=INK2, align="right", en=E0 + " cl_custWordsMode==0", name="scopeAll")
+    s.t(150, 281, 150, "Only on this gun", col=INK2, align="right", en=E0 + " cl_custWordsMode==1", name="scopeGun")
+    field("defWordsField", 28, 301, 272, 27, "cl_engraveText", E0 + " cl_custWordsMode==0")
+    field("gunWordsField", 28, 301, 272, 27, "cl_custWords", E0 + " cl_custWordsMode==1")
+    s.t(28, 334, 272, "Up to 20 letters, cut into the metal.", col=INK2, en=E0 + " !cl_custHidden", name="wordsHint")
+    s.t(28, 334, 272, "They are hidden on this gun.", col=gu.RED, en=E0 + " cl_custHidden", name="wordsHid")
+    s.btn(28, 389, 272, 30, "Choose a place for the words", "hzmcust item 0", en=E0 + " !cl_custItem0", name="placeWords")
+    s.btn(28, 389, 272, 30, "Now click the gun to place the words", "set coop_loNop 0", "tabon", en=E0 + " cl_custItem0", name="placeWordsOn")
+    # ---------------------------------------------------------------- first view, right: one emblem
+    s.art("card", 326, 272, 294, 156, E0)
+    s.t(340, 277, 130, "Emblem", big=True, en=E0)
+    s.t(450, 281, 156, "Badges, medals, trench art", col=SUB, align="right", en=E0)
+    s.btn(340, 301, 28, 27, "<", "hzmcust item 1;hzmcust emblem -1", en=E0, name="pickM")
+    s.t(372, 308, 202, link="cl_custEmb1Txt", align="center", en=E0, name="pickV")
+    s.btn(578, 301, 28, 27, ">", "hzmcust item 1;hzmcust emblem 1", en=E0, name="pickP")
+    s.t(340, 334, 266, "Use the arrows to choose one.", col=SUB, en=E0)
+    s.btn(340, 389, 266, 30, "Choose a place for the emblem", "hzmcust item 1", en=E0 + " !cl_custItem1", name="placeEmb")
+    s.btn(340, 389, 266, 30, "Now click the gun to place the emblem", "set coop_loNop 0", "tabon", en=E0 + " cl_custItem1", name="placeEmbOn")
 
-    s.t(26, 295, 120, "Only on this gun", col=INK)
-    field("gunWordsField", 308, "cl_custWords", "facfont-20")
-    s.t(26, 335, 120, "On every gun", col=INK)
-    field("defWordsField", 348, "cl_engraveText", "facfont-20")
-    s.btn(166, 330, 136, 17, "Use the ones below", "hzmcust words default", name="wordsDefault")
-    s.btn(26, 375, 130, 20, "Show or hide words", "hzmcust item 0;hzmcust text", name="textToggle")
-    s.t(164, 379, 142, link="cl_custWordsTxt", col=INK2, en="cl_custOwnWords", name="wordsState")
-    s.t(164, 379, 142, link="cl_custWordsTxt", col=INK2, en="cl_custOwnWordsNot", name="wordsStateD")
-    s.btn(26, 399, 130, 20, "Finish emblem on / off", "hzmcust finish", name="finToggle")
-    s.t(164, 403, 142, link="cl_custFinTxt", col=INK2, name="finState")
-
-    # ---------------------------------------------------------------- right: what to place, where, how
-    s.art("paper", 326, 268, 300, 164)
-    s.t(338, 275, 80, "Emblems", col=INK, big=True)
-    s.t(408, 279, 208, "Two per gun: badges, medals, trench art", col=INK2, align="right")
+    # ---------------------------------------------------------------- second view: everything there is, for one piece at a time
+    s.art("card", 14, 272, 606, 156, E1)
     for i, lab in enumerate(("Words", "Emblem 1", "Emblem 2")):
-        x = 338 + i * 94
-        s.btn(x, 294, 88, 21, lab, "hzmcust item %d" % i, name="tab%d" % i)
-        s.btn(x, 294, 88, 21, lab, "hzmcust item %d" % i, "tabon", en="cl_custItem%d" % i, name="tabOn%d" % i)
-
-    def step(name, y, cap, link, cmd, en=None):
-        s.t(338, y + 3, 50, cap, col=INK, en=en, name=name + "Cap")
-        s.btn(392, y, 22, 18, "<", "hzmcust %s -1" % cmd, en=en, name=name + "M")
-        s.t(418, y + 3, 172, link=link, col=INK, align="center", en=en, name=name + "V")
-        s.btn(594, y, 22, 18, ">", "hzmcust %s 1" % cmd, en=en, name=name + "P")
-
-    s.t(338, 321, 50, "Words", col=INK, en="cl_custItem0")
-    s.t(392, 321, 224, link="cl_custEmbTxt", col=INK2, en="cl_custItem0", name="textState")
+        x = 26 + i * 94
+        s.btn(x, 278, 88, 24, lab, "hzmcust item %d" % i, en="%s !cl_custItem%d" % (E1, i), name="tab%d" % i)
+        s.btn(x, 278, 88, 24, lab, "hzmcust item %d" % i, "tabon", en="%s cl_custItem%d" % (E1, i), name="tabOn%d" % i)
+    W0 = E1 + " cl_custItem0"
+    for k, (x, lab, cmd) in enumerate(((26, "On every gun", "hzmcust words default ; set cl_custWordsMode 0"), (164, "Only on this gun", "set cl_custWordsMode 1"))):
+        s.btn(x, 312, 132, 22, lab, cmd, en="%s cl_custWordsMode==%d" % (W0, 1 - k), name="words%d" % k)
+        s.btn(x, 312, 132, 22, lab, "set coop_loNop 0", "tabon", en="%s cl_custWordsMode==%d" % (W0, k), name="wordsOn%d" % k)
+    field("defWordsFine", 26, 341, 270, 23, "cl_engraveText", W0 + " cl_custWordsMode==0")
+    field("gunWordsFine", 26, 341, 270, 23, "cl_custWords", W0 + " cl_custWordsMode==1")
+    s.btn(26, 372, 132, 22, "Hide the words", "hzmcust item 0;hzmcust text", en=W0 + " !cl_custHidden", name="textHide")
+    s.btn(26, 372, 132, 22, "Show the words", "hzmcust item 0;hzmcust text", en=W0 + " cl_custHidden", name="textShow")
+    s.t(168, 377, 130, "Hidden on this gun", col=YEL, en=W0 + " cl_custHidden", name="wordsHid2")
     for i in (1, 2):
-        step("emb%d" % i, 318, "Emblem", "cl_custEmbTxt", "emblem", "cl_custItem%d" % i)
-    step("spot", 338, "Place", "cl_custSpotTxt", "spot")
-    s.t(338, 362, 50, "Move", col=INK)
+        e = "%s cl_custItem%d" % (E1, i)
+        s.btn(26, 312, 26, 24, "<", "hzmcust emblem -1", en=e, name="emb%dM" % i)
+        s.t(56, 318, 210, link="cl_custEmb%dTxt" % i, align="center", en=e, name="emb%dV" % i)
+        s.btn(270, 312, 26, 24, ">", "hzmcust emblem 1", en=e, name="emb%dP" % i)
+        s.t(26, 346, 270, "Choose one, then click the gun to place it.", col=SUB, en=e)
+    s.btn(26, 400, 132, 22, "Take it off", "hzmcust finish", en=E1 + " !cl_custNoFin", name="finOff")
+    s.btn(26, 400, 132, 22, "Put it on", "hzmcust finish", en=E1 + " cl_custNoFin", name="finOn")
+    s.t(168, 405, 130, "the finish's emblem", col=SUB, en=E1, name="finState")
+    # where and how
+    s.t(326, 318, 40, "Place", en=E1)
+    s.btn(370, 312, 26, 24, "<", "hzmcust spot -1", en=E1, name="spotM")
+    s.t(400, 318, 178, link="cl_custSpotTxt", align="center", en=E1, name="spotV")
+    s.btn(582, 312, 26, 24, ">", "hzmcust spot 1", en=E1, name="spotP")
+    s.t(326, 348, 40, "Move", en=E1)
     # a step of a quarter unit, a fast step of 1.5 to cross the gun, up / down in tenths; the engine keeps the whole piece on usable face
-    for j, (lab, cmd) in enumerate((("<<", "move -1.5 0"), ("<", "move -0.25 0"), (">", "move 0.25 0"), (">>", "move 1.5 0"), ("^", "move 0 0.1"), ("v", "move 0 -0.1"))):
-        s.btn(392 + j * 24, 359, 22, 18, lab, "hzmcust " + cmd, name="mv%d" % j)
-    s.btn(544, 359, 72, 18, "Centre", "hzmcust center", name="center")
-    s.t(338, 383, 50, "Tilt", col=INK)
-    s.btn(392, 380, 22, 18, "-", "hzmcust rot -5", name="rotM")
-    s.btn(416, 380, 22, 18, "+", "hzmcust rot 5", name="rotP")
-    s.t(450, 383, 34, "Size", col=INK)
-    s.btn(484, 380, 22, 18, "-", "hzmcust scale -0.25", name="scM")      # 25 % a press, 50..200 %, the face caps it
-    s.btn(508, 380, 22, 18, "+", "hzmcust scale 0.25", name="scP")
-    s.btn(544, 380, 72, 18, "Mirror", "hzmcust mirror", name="mirror")
-    s.t(338, 402, 278, link="cl_custNudgeTxt", col=INK2, name="nudge")
-    s.t(338, 414, 278, link="cl_custSizeNote", col=gu.RED, name="sizeNote")   # MAX FOR THIS SPOT / MIN SIZE
+    for q, (lab, cmd) in enumerate((("<<", "move -1.5 0"), ("<", "move -0.25 0"), (">", "move 0.25 0"), (">>", "move 1.5 0"), ("^", "move 0 0.1"), ("v", "move 0 -0.1"))):
+        s.btn(370 + q * 27, 342, 25, 24, lab, "hzmcust " + cmd, en=E1, name="mv%d" % q)
+    s.btn(536, 342, 72, 24, "Centre", "hzmcust center", en=E1, name="center")
+    s.t(326, 378, 40, "Tilt", en=E1)
+    s.btn(370, 372, 25, 24, "-", "hzmcust rot -5", en=E1, name="rotM")
+    s.btn(397, 372, 25, 24, "+", "hzmcust rot 5", en=E1, name="rotP")
+    s.t(438, 378, 34, "Size", en=E1)
+    s.btn(474, 372, 25, 24, "-", "hzmcust scale -0.25", en=E1, name="scM")      # 25 % a press, 50..200 %, the face caps it
+    s.btn(501, 372, 25, 24, "+", "hzmcust scale 0.25", en=E1, name="scP")
+    s.btn(536, 372, 72, 24, "Mirror", "hzmcust mirror", en=E1, name="mirror")
+    s.t(326, 405, 282, link="cl_custSizeNote", col=YEL, en=E1, name="sizeNote")   # as big as this place allows / the smallest size
 
     # ---------------------------------------------------------------- the oak edge
     s.btn(20, 443, 88, 28, "Start over", "hzmcust reset", name="reset")
     s.t(120, 450, 220, "Leaving keeps your work.", col=SUB, name="keepHint")
-    s.t(340, 450, 180, link="cl_custState", col=YEL, align="right", en="cl_custDirty", name="state")
-    s.t(340, 450, 180, link="cl_custState", col=SUB, align="right", en="cl_custSaved", name="stateOk")
     s.btn(532, 440, 88, 33, "Done", "hzmcust done", "go", big=True, sound="sound/menu/apply.wav", name="save")
     return s.out()
 

@@ -6,7 +6,7 @@
 
 The committed armory_stats.tsv is the INPUT of the Armory generator (gen_loadout.py / gen_armory.py), so a build machine without the
 game paks never needs this step; it is re-run (and `check`ed) whenever a .tik changes. n/a = the value does not exist in the files
-(14 guns whose reload .skc is a version-14 processed anim; the three launchers have no bullet damage): shown as "n/a", never guessed.
+(the launchers have no bullet damage, two of them no reload anim): shown as "n/a", never guessed.
 
 Inputs (read only):
   docs/tools/loadout_weapons.tsv           which guns are in the Armory (id, tik, name, caliber line, tab)
@@ -21,7 +21,8 @@ Per-gun raw values (what the panel prints) and 0-100 scores (what the bars draw)
   acc     bulletspread min/max (world units at bulletrange; lower = tighter)
           spread_eff = 0.5*minspread + 0.5*maxspread                                  score = 100*(1 - spread_eff/ACC_CAP)
   mob     movementspeed (1.0 = full walk speed; absent = 1.0)                         score = (mob-0.5)/(1.1-0.5)
-  reload  seconds = frames x frameTime of the .skc named by the tik's `reload` anim   score = 1 - (t-1.0)/(4.5-1.0)
+  reload  seconds = frames x frameTime of the .skc named by the tik's `reload` anim (a gun loaded round by round: the whole magazine)
+           score = 1 - (t-1.0)/(4.5-1.0)
   recoil  |pitch kick| of the first viewkick in the fire anim (extra; the panel's recoil row)
 
 The caps are constants below, the SAME for every gun, so a bar is comparable across classes. Nothing per-gun is typed.
@@ -162,8 +163,18 @@ def skc_seconds(path_dir, fname):
         data = open(hit[1], "rb").read()
     if data[:4] != b"SKAN":
         return None
+    if struct.unpack_from("<i", data, 4)[0] == 14:      # "processed" (MSG-coded) anim: only its head is needed
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontline"))
+        import flgunskc14
+        m = flgunskc14.Msg(data[8:])
+        m.short(); m.long()
+        ft = m.float()
+        for _ in range(4):
+            m.float()
+        t = m.long() * ft
+        return round(t, 2) if 0.2 <= t <= 12 else None
     if struct.unpack_from("<i", data, 4)[0] != 13:
-        return None          # v14 = "processed" (MSG-coded) anim: not decoded here, see the build note
+        return None
     ft = struct.unpack_from("<f", data, 16)[0]
     frames = struct.unpack_from("<i", data, 44)[0]
     t = frames * ft
@@ -176,7 +187,17 @@ def reload_seconds(text):
     m = re.search(r"^\s*reload\s+(\S+\.skc)", anim, re.M | re.I)
     if not m:
         return None
-    return skc_seconds(path, m.group(1))
+    s = skc_seconds(path, m.group(1))
+    if s is None:                                       # a still picture under `reload`: the empty-gun reload is the real one (FG 42)
+        e = re.search(r"^\s*reload_empty\s+(\S+\.skc)", anim, re.M | re.I)
+        return skc_seconds(path, e.group(1)) if e else None
+    if re.search(r"_reload_start\.skc$", m.group(1), re.I):      # loaded round by round: start + one per round + end
+        one, end = (re.search(r"^\s*reload_%s\s+(\S+\.skc)" % k, anim, re.M | re.I) for k in ("single", "end"))
+        clip = re.search(r"^\s*(?:dm\s+)?clipsize\s+(\d+)", text, re.M | re.I)
+        if one and clip:
+            s += int(clip.group(1)) * (skc_seconds(path, one.group(1)) or 0) + ((end and skc_seconds(path, end.group(1))) or 0)
+            s = round(s, 2)
+    return s
 
 def first_kick(text):
     anim = text.split("\nanimations", 1)[1] if "\nanimations" in text else ""
