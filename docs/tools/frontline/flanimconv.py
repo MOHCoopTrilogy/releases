@@ -1054,19 +1054,6 @@ def arm_ik(aid):
         and os.environ.get("FL_ARMIK", "1") != "0"
 
 
-def _turn(u, v):
-    """row-vector matrix turning direction u onto v by the shortest way (x' = x M)"""
-    u, v = _nv(u), _nv(v)
-    k = _cx(u, v)
-    c = sum(u[i] * v[i] for i in range(3))
-    if c < -0.9999:
-        return [list(r) for r in I3]
-    f = 1.0 / (1.0 + c)
-    K = [[0.0, -k[2], k[1]], [k[2], 0.0, -k[0]], [-k[1], k[0], 0.0]]
-    K2 = _mm(K, K)
-    return _tr([[I3[i][j] + K[i][j] + f * K2[i][j] for j in range(3)] for i in range(3)])
-
-
 def _two_hands(skl, G, Rz, drec, bmap, rows, glob):
     """turns rows[] of both arms (see arm_ik); glob holds Bip01 and the pelvis"""
     names = skl["names"]
@@ -1091,40 +1078,7 @@ def _two_hands(skl, G, Rz, drec, bmap, rows, glob):
     w = max(0.0, min(1.0, (26.0 - near) / 10.0))
     if w <= 0.0:
         return
-    pos = {}
-
-    def place(nm):
-        if nm in glob:
-            return glob[nm][:3], glob[nm][3]
-        if nm not in pos:
-            Rp, tp = place(bmap[nm][1])
-            v = bmap[nm][3]
-            R = rows[nm] if nm in rows else Rp
-            pos[nm] = (R, [tp[k] + v[0] * Rp[0][k] + v[1] * Rp[1][k] + v[2] * Rp[2][k] for k in range(3)])
-        return pos[nm]
-    H = {s: place("Bip01 %s Hand" % s)[1] for s in "LR"}
-    want = _mv(Rz, _mv(C3, [(pR[k] - pL[k]) * 100.0 for k in range(3)]))
-    e = [(want[k] - (H["R"][k] - H["L"][k])) * w * 0.5 for k in range(3)]
-    for s, sg in (("R", 1.0), ("L", -1.0)):
-        up, fo = "Bip01 %s UpperArm" % s, "Bip01 %s Forearm" % s
-        S, E_ = place(up)[1], place(fo)[1]
-        T = [H[s][k] + sg * e[k] for k in range(3)]
-        a, b = math.dist(S, E_), math.dist(E_, H[s])
-        dv = [T[k] - S[k] for k in range(3)]
-        D = min(math.sqrt(sum(x * x for x in dv)), (a + b) * 0.999)
-        u = _nv(dv)
-        # the elbow stays on its side of the line shoulder - hand
-        q = [E_[k] - S[k] for k in range(3)]
-        n = [q[k] - sum(q[j] * u[j] for j in range(3)) * u[k] for k in range(3)]
-        if math.sqrt(sum(x * x for x in n)) < 1e-3:
-            continue
-        n = _nv(n)
-        x = (a * a + D * D - b * b) / (2.0 * D)
-        y = math.sqrt(max(0.0, a * a - x * x))
-        E2 = [S[k] + x * u[k] + y * n[k] for k in range(3)]
-        T2 = [S[k] + D * u[k] for k in range(3)]
-        rows[up] = _mm(rows[up], _turn([E_[k] - S[k] for k in range(3)], [E2[k] - S[k] for k in range(3)]))
-        rows[fo] = _mm(rows[fo], _turn([H[s][k] - E_[k] for k in range(3)], [T2[k] - E2[k] for k in range(3)]))
+    mohskel.two_hands(rows, glob, bmap, _mv(Rz, _mv(C3, [(pR[k] - pL[k]) * 100.0 for k in range(3)])), w)
 
 
 def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root_fix=None):
