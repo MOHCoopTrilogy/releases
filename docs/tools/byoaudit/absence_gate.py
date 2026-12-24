@@ -99,13 +99,16 @@ def must(args, log):
         raise SystemExit("ABSENCE GATE STOPPED: %s failed, see %s" % (os.path.basename(args[1]), log))
 
 
+LANE = os.environ.get("BYO_GATE_LANE", "")     # missions side by side: each run its own client / walker folder, ports and lane name
+
+
 def slot(what, minutes=15, agent="absence"):
     # never the words solo / fps / frame time in `what`: screen_slot runs such a hold ALONE and stalls everyone
-    return subprocess.run([PY, "-I", SLOT, "acquire", agent, str(minutes), what]).returncode == 0
+    return subprocess.run([PY, "-I", SLOT, "acquire", agent + LANE, str(minutes), what]).returncode == 0
 
 
 def unslot(agent="absence"):
-    subprocess.run([PY, "-I", SLOT, "release", agent])
+    subprocess.run([PY, "-I", SLOT, "release", agent + LANE])
 
 
 # ------------------------------------------------------------------ the walk for the spawn audit
@@ -494,7 +497,8 @@ def cmd_run(a):
                 if not a.no_draw:
                     if slot("absence drawaudit %s SP client muted capped 60" % m):
                         try:
-                            must([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT], log)
+                            must([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT,
+                                  "--port", os.environ.get("BYO_DRAWPORT", "12871")], log)
                         finally:
                             unslot()
             finally:
