@@ -50,6 +50,36 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.114 - Kit Check
+
+- **A new Armory.** Your gun lies on a workbench and you turn it with the mouse. Finishes, engraving, emblems and your soldier are all in one place. It opens with F7 in a game and from the LOADOUT button in the lobby.
+- **A short setup on your first start.** Four pages with 16 settings, each with a plain explanation. You see it once. Later you find it under Options, Gameplay, SETUP, and in Field Settings.
+- **Host Rules are in a clearer order**, with the same names as before. A dedicated server started from the menu now takes over all of them.
+- **Joining works at once.** Pick Allies and you are in, also when you come back from Spectator. A player who is out of lives stays out until the round ends.
+- **Airborne drop to Foxhound:** the radio man also hands every player a PIAT with four rockets. If you chose a bazooka in the Armory, you keep the bazooka.
+- **Foxhound:** grenades and shells now hit the convoy trucks instead of flying through them.
+- **Nijmegen:** the charges under the bridge can now be defused on foot, so the mission can be finished.
+- **Airborne drop:** the plane that crashes at the house is solid now. The Germans from the west now climb the fence where it is low.
+- **Auto cover knows where you are.** A narrow hallway no longer pulls you against the wall. Real cover works as before.
+
+<img src="docs/screenshots/v10114-bench.jpg" width="49%" alt="The new Armory: a soldier, a gold BAR with an emblem, a Thompson and a Colt on the workbench"> <img src="docs/screenshots/v10114-engraving.jpg" width="49%" alt="Placing the 82nd Airborne patch on the receiver of the BAR">
+
+Also in this update:
+
+- The game could close when a head came off in a busy fight. That is fixed.
+- A crash when the map changed while you were at a gun mount is gone.
+- Men with a bazooka or a PIAT react when they are hit. They used to freeze.
+- A shot fired close to a man lights him without a white flash.
+
+Known issues:
+
+- The Armory switch "Emblem that came with the finish" saves, but shows nothing yet.
+- The Bren and the Vickers-Berthier lie upside down in the Armory. In your hands they are right.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+- Anchor & Anvil: the second warehouse door can stay shut.
+
+You do not need to convert your discs again.
+
 ### v1.10.113 - Man the Gun
 
 - **Take the machine guns.** When a machine gun's crew is gone, walk up to it and press Use to man it, or hold Use to take it with you. Hold Use for a second to put it down again. It keeps its rounds. This works for German MG 42s and for your own squad's .30 cal.
