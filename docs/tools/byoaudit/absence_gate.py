@@ -25,6 +25,8 @@ reasons) are committed):
   2 shot     shotaudit.py   bullets over every clip sheet / low obstacle and across the field of fire [offline]
   2b dshot   drawnshot.py   bullets at / over every low DRAWN object (rails, railings, cards, windows) pass or stop as
                             the disc's own bullet rule says (Frontline; EA: not covered yet)          [offline]
+  3b geo     geoaudit.py --strict  invisible stops of the walking hull; FAIL only on MORE than geo_baseline.json has for the
+                              mission (the known ones are not all judged; discproof 2026-12-23) [offline]
   3 step     stepaudit.py   every stair / door / opening on the AI graph and the player's walk, standing [offline]
   4 spawn    spawnaudit.py  every record the original spawns, against a mission walk's server log  [dedicated walk]
   5 stills   drawaudit.py   fixed camera spots, contact sheet for a human (not pass/fail)             [live client]
@@ -331,6 +333,15 @@ def judge(mapname, mdir, W):
                                  "fails": sum(1 for r in rows if r["waived"] is None)}
     else:
         res["audits"]["step"] = {"ran": False, "fails": None}
+    q = load(os.path.join("geo", "geoaudit.json"))
+    if q:
+        base = json.load(open(os.path.join(HERE, "geo_baseline.json"), encoding="utf-8")).get(mapname)
+        now = {k: q[k] for k in ("invisible_brushes", "invisible_on_route")}
+        more = ["%s %d, baseline %s" % (k, v, base[k] if base else "missing") for k, v in now.items() if not base or v > base[k]]
+        res["audits"]["geo"] = {"ran": True, "checked": now["invisible_brushes"], "now": now, "baseline": base, "rows": more,
+                                "fails": len(more)}
+    else:
+        res["audits"]["geo"] = {"ran": False, "fails": None}
     p = load("spawnaudit.json")
     if p:
         kinds = {"MISSED", "REFUSED", "LATE"} | ({"NOT_REACHED"} if p["walk_completed"] else set())
@@ -355,7 +366,7 @@ def judge(mapname, mdir, W):
 
 def report(out, results, digest, ver):
     L = ["# Absence gate - converter %s" % ver, "", "digest `%s`, %s" % (digest[:16], time.strftime("%Y-%m-%d %H:%M")), "",
-         "| map | draw | shot | dshot | step | spawn | stills | verdict |", "|---|---|---|---|---|---|---|---|"]
+         "| map | draw | shot | dshot | step | geo | spawn | stills | verdict |", "|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         A = r["audits"]
 
@@ -364,12 +375,14 @@ def report(out, results, digest, ver):
             if k not in A or not a["ran"]:
                 return "not run"
             return a["note"] if a.get("note") else "%d fail / %s" % (a["fails"], a.get("checked"))
-        L.append("| %s | %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("dshot"), cell("step"),
+        L.append("| %s | %s | %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("dshot"), cell("step"), cell("geo"),
                                                               cell("spawn"), "sheet" if r["stills"] else "-",
                                                               "PASS" if r["pass"] else "FAIL"))
     for r in results:
         A = r["audits"]
         L += ["", "## %s" % r["map"]]
+        for x in A.get("geo", {}).get("rows") or []:
+            L += ["", "**geo: more invisible stops than the baseline: %s** (geo/geoaudit.json)" % x]
         if A["draw"]["ran"]:
             L += ["", "### draw (%s)" % A["draw"]["verdicts"], "", "| verdict | model | name | ent | surfs | pixels | camera | waived |", "|---|---|---|---|---|---|---|---|"]
             for x in A["draw"]["rows"]:
@@ -433,6 +446,7 @@ def cmd_run(a):
         sh([PY, os.path.join(HERE, "shotaudit.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "drawnshot.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "stepaudit.py"), pk3, m, mdir], log)
+        sh([PY, os.path.join(HERE, "geoaudit.py"), pk3, m, os.path.join(mdir, "geo"), "--strict"], log)
         if not a.offline:
             sys.path.insert(0, HERE)
             import scriptpin  # noqa: E402
