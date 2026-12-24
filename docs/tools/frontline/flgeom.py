@@ -87,15 +87,31 @@ class TriGrid:
                 best = z
         return best
 
-    def box_free(self, x, y, zfloor, lift=20.0, margin=0.0):
+    def box_free(self, x, y, zfloor, lift=20.0, margin=0.0, tall=None):
         """player box standing on zfloor (feet lifted `lift`u, i.e. above a step) clear of every triangle, with
         `margin` extra on the half-width (the BSP collision is 4u slabs centred on the triangles: +2u each side)"""
-        c = (x, y, zfloor + lift + (PLAYER_H - lift) / 2)
-        h = (PLAYER_HALF + margin, PLAYER_HALF + margin, (PLAYER_H - lift) / 2)
+        tall = tall or PLAYER_H
+        c = (x, y, zfloor + lift + (tall - lift) / 2)
+        h = (PLAYER_HALF + margin, PLAYER_HALF + margin, (tall - lift) / 2)
         for i in self.near(x, y, PLAYER_HALF + margin + 2):
             if tri_box(c, h, *self.tris[i]):
                 return False
         return True
+
+    def item_spot(self, p, reach=24, step=4):
+        """[sofix 2026-12-23, sheet row 20] a pick-up needs no room for a man on its own place, only a spot beside
+        it from which his box (31u wide, 54u crouched) meets the item's (24u wide, Item::Item): then it stays where the
+        disc puts it, on the floor there. None = nobody could touch it (free_spot moves it)"""
+        x0, y0, z0 = p
+        g = self.ground(x0, y0, z0 + 24, z0 - 48)
+        if g is None:
+            return None
+        for dx, dy in sorted(((i, j) for i in range(-reach, reach + 1, step) for j in range(-reach, reach + 1, step)),
+                             key=lambda d: d[0] ** 2 + d[1] ** 2):
+            f = self.ground(x0 + dx, y0 + dy, g + 24, g - 48)
+            if f is not None and self.box_free(x0 + dx, y0 + dy, f, lift=8.0, tall=54.0):
+                return (x0, y0, g)
+        return None
 
     def free_spot(self, p, max_r=160, step=8):
         """deterministic nearest free standing spot around p (x,y,z ~ ground); returns (spot, moved)"""

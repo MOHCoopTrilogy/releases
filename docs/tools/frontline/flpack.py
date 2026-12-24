@@ -1637,7 +1637,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         elif grid is not None and cls != "Player":
             # [bug-10623] a Frontline placement can sit where the bigger MOHAA player box overlaps collision:
             # move it to the nearest free standing spot (deterministic ring search, <= 96u)
-            q, moved = grid.free_spot(p)
+            q = grid.item_spot(p) if cls in AMMO or cls in HEALTH else None
+            moved = 0.0
+            if q is None:
+                q, moved = grid.free_spot(p)
             if moved > 0:
                 nudged.append((cls, round(moved)))
             p = (q[0], q[1], q[2])
