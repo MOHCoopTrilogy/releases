@@ -43,7 +43,8 @@ SCR = """main:{
 				local.a = $ftman[local.i]
 				local.h = local.a gettagposition "Bip01 Head"
 				local.s = ( ( local.k - 1 ) % 3 ) - 1
-				local.a.health = 90000
+				if( local.a == NULL ){ continue }
+				if( isAlive local.a ){ local.a.health = 90000 }
 				local.a damage local.p 40 local.p ( local.h + ( vector_scale local.l ( local.s * 3 ) ) + ( vector_scale local.f -4 ) ) local.f ( vector_scale local.f -1 ) 0 0 9 0
 			}
 			wait 0.15
@@ -77,7 +78,7 @@ def one(folder, paks, tag, shots):
         with b.Client(MAP, folder=folder, port=PORT, w=1152, h=648, name="ft", cfg=[
                 "set com_maxfps 0", "set com_maxfpsUnfocused 0", "set r_swapInterval 0", "seta coop_gore 2", "set coop_dynWeather 0", "set r_gfxProbe 3", "set coop_hudOff 1",
                 'bind F9 "+attackprimary"', "set coop_limbNeck 0"], sets=[("r_swapInterval", "0")]) as c:
-            assert c.wait(r"Detected Coop for ft", 420), "no player"
+            proc = c.c.proc; assert c.wait(r"Detected Coop for ft", 420), "no player"
             time.sleep(6); c.c.post_key(0x78, 200); assert c.wait(r"FT ready 10", 90), "the ten men never stood"
             for st, hits in zip(STATES, (0, 3, 15)):
                 if hits:
@@ -85,6 +86,9 @@ def one(folder, paks, tag, shots):
                 n = b.log_size(c.log); c.rcon("gfxresettiming"); time.sleep(5); c.rcon("gfxprobe"); q = c.wait(r"wall_frame p50=(\S+) p99=(\S+)", 20, n); assert q, "no timing"
                 R[st] = (float(q.group(1)), float(q.group(2)))
                 if shots: c.grab and c.rcon("screenshotJPEG ft_%s_%d" % (tag, STATES.index(st))); time.sleep(1)
+    except RuntimeError as e:
+        code = proc.poll()
+        raise SystemExit("frametime_gate: %s (%s) %s, exit code %s" % (e, tag, folder, "none" if code is None else "0x%08x" % (code & 0xffffffff)))
     finally:
         for _ in range(20):
             try: os.remove(os.path.join(mt, PAK)); break
