@@ -123,8 +123,8 @@ class Scr(gau.Out):
         self.t(x + 20, y + 14, w - 40, "This is not yours yet", col=INK, big=True, en=e, name="doneGateT")
         self.t(x + 20, y + 36, w - 40, link="coop_loDnM2", col=INK, en=e, name="doneGateM2")
         self.t(x + 20, y + 50, w - 40, link="coop_loDnM3", col=INK2, en=e, name="doneGateM3")
-        self.t(x + 20, y + 66, w - 40, "Pick something you own, then press Done.", col=INK2, en=e, name="doneGateHint")
-        self.btn(x + w - 100, y + 82, 80, 24, "OK", "set coop_loDnShow 0", en=e, sound=BACK, name="doneGateOk")
+        self.t(x + 20, y + 66, w - 40, "OK puts your own things back on.", col=INK2, en=e, name="doneGateHint")
+        self.btn(x + w - 100, y + 82, 80, 24, "OK", "exec ui/loadout/bench/wearback.cfg", en=e, sound=BACK, name="doneGateOk")
 
     def fitpanel(self):
         """the developer's model fit panel (uifit), hidden unless coop_loFitUI is on; it now moves the pictures of this screen's models"""

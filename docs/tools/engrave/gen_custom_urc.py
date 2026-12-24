@@ -35,6 +35,7 @@ def build():
                  ("modelrotateoffset", '"0 0 0"'), ("modelangles", '"0 90 180"'), ("modelscale", "1.00"), ("modelanim", "idle"), ("modelspincvar", '"cl_custSpin"'),
                  ("modeltiltcvar", '"cl_custTilt"'),                      # the drag tilts too (+-60, engine-clamped)
                  ("modelclickcommand", '"hzmcust click"')])               # a click that is not a drag puts the selected piece there
+    for r in ((71, 47, 498, 2), (71, 239, 498, 2), (71, 47, 2, 194), (567, 47, 2, 194)): s.fill(*r, (.16, .10, .06), en="cl_custZoom")     # close up the gun fills its box: a frame round it
     s.t(120, 130, 400, "This gun has no place for engraving yet.", col=SUB, align="center", en="cl_custNoGun", name="pvNone")
     s.btn(20, 240, 88, 27, "Versions", "hzmcust done ; exec ui/loadout/bench/lk0.cfg", name="ltab0")
     s.btn(114, 240, 88, 27, "Finish", "hzmcust done ; exec ui/loadout/bench/lk1.cfg", name="ltab1")

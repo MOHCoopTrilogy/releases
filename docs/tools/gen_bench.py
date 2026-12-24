@@ -187,13 +187,14 @@ def cos_texts(mod):
     rd = lambda f: io.open(os.path.join(mod, "coop_mod", f), encoding="latin-1").read()
     chal = {}
     for m in re.finditer(r'chal_def\s+"[^"]+"\s+"[^"]+"\s+"([^"]*)"\s+"([^"]*)"\s+"[^"]*"\s+\S+\s+"([^"]*)"', rd("challenges.scr")):
-        if m.group(3).lower().startswith("models/"):
-            chal[m.group(3).strip().lower()] = m.group(2)
+        if m.group(3).lower().startswith(("models/", "glv_")):
+            chal[m.group(3).strip().lower()] = re.sub(r" to unlock .*$", "", m.group(2))
     xp = rd("xp.scr")
     rn = dict(re.findall(r'coop_xp_rankName\[(\d+)\]\s*=\s*"([^"]+)"', xp))
     rank = {}
     for r, a in re.findall(r'coop_xp_rankUnlock\[(\d+)\]\[.*\]\s*=\s*"([^"]+)"', xp):
         rank.setdefault(a.strip().lower(), rn.get(r, "rank " + r))
+    gtok = dict(re.findall(r'coop_gloveTok\[(\d+)\]\s*=\s*"([^"]+)"', rd("gloves.scr")))
     out = {}
     for kind, d, l, cv in (("skin", "skin", "s", "coop_loChar"), ("helm", "helm", "h", "coop_loHelm"), ("glove", "glove", "g", None)):
         base = os.path.join(mod, "ui", "loadout", d)
@@ -210,6 +211,9 @@ def cos_texts(mod):
                 if cv:
                     tik = re.sub(r"_(nohat|fps)\.tik$", ".tik", re.search(r'set %s\s+"([^"]*)"' % cv, t).group(1).strip().lower())
                     ch, rk = chal.get(tik), rank.get(tik)
+                else:                       # gloves: the page named the rank by its number and cut the challenge up ("to the unlock Wool Mittens")
+                    tik = gtok.get(str(int(m.group(1))), "")
+                    ch, rk = chal.get(tik), rank.get(tik)
                 m3 = re.search(r"coop_loDnM3 ([^\"\n]*)\"", t)
                 if ch and rk:
                     how = "Rank of %s, or: %s" % (rk, ch)
@@ -218,7 +222,7 @@ def cos_texts(mod):
                 elif m3:
                     how = m3.group(1).strip()
             how = how.replace(" (Elite)", "")
-            out[(kind, m.group(1))] = (nm, how.replace('"', "'").replace(";", ","), t, gated, ch if gated else None)
+            out[(kind, m.group(1))] = (nm, how.replace('"', "'").replace(";", ","), t, gated, (ch or (how if kind == "glove" else None)) if gated else None)
     seen = {}                                                  # different pieces with one name get a number: "Ranger", "Ranger 2" ...
     for k in sorted(out):
         q = (k[0], out[k][0])
@@ -695,6 +699,8 @@ def wear(out, extra, mod, put, app):
     # Done / "< Your kit": a locked piece on show holds the player here with the banner (verdicts of the three pages); ESC goes back to the pieces
     # that were accepted last
     put("weardone.cfg", ["set coop_loDnShow 0", 'set coop_loDnFin "popmenu 0"', "vstr coop_loDnS", "vstr coop_loDnH", "vstr coop_loDnG", "vstr coop_loDnFin"])
+    # OK on the banner: the pieces accepted last go back on, in the list that is open (else Done -> banner -> OK -> Done goes round in a circle)
+    put("wearback.cfg", ["set coop_loDnShow 0", "vstr coop_bnUaSk", "vstr coop_bnUaHm", "vstr coop_bnUaGl", "vstr coop_bnUre"])
     put("wearesc.cfg", ["set coop_loDnShow 0", "vstr coop_bnUaSk", "vstr coop_bnUaHm", "vstr coop_bnUaGl", "popmenu 0"])
     for k in range(15):          # the arrows turn the soldier in 24 degree steps
         put("tn%d.cfg" % k, ["set coop_loCharSpin %d" % (k * 24), 'set coop_bnTl "exec ui/loadout/bench/tn%d.cfg"' % ((k - 1) % 15), 'set coop_bnTr "exec ui/loadout/bench/tn%d.cfg"' % ((k + 1) % 15)])
