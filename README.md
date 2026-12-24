@@ -50,6 +50,42 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.113 - Man the Gun
+
+- **Take the machine guns.** When a machine gun's crew is gone, walk up to it and press Use to man it, or hold Use to take it with you. Hold Use for a second to put it down again. It keeps its rounds. This works for German MG 42s and for your own squad's .30 cal.
+- **The Panzerfaust fires its warhead again**, on every map.
+- **Your squad's .30 cal man sets up where you send him**, and he no longer waits behind a standing player.
+- **MG 42 nests on the Spearhead and Breakthrough maps open fire.** They stayed silent before. A nest also fires on after a reload, and turns to another player when it has lost sight of the first.
+- **Berlin: tanks give you a chance.** A tank needs a good two seconds from seeing you to firing, and it ignores a player who waits to respawn.
+- **Berlin: the rocket launcher at the third tank** lies where you can reach it and hit the tank. Every player can take a supply launcher, every time.
+- **Airborne drop.** Your leg bag tears off as you break through the barn roof, falls in view and lies on the floor before you cut loose. In co-op every jumper now loses his own bag, with his own banner and marker. The bag objective stays ticked. The whistle works with two or more players. Your own paratroopers land on the ground and walk on from there. No more square steps in the fog.
+- **Airborne drop: gliders.** They come down when the squad stands in front of the barn. The men of the first one run to the front of the barn. Both gliders are solid once they are down, and the trees in their way fall. The plane that hits the house fells and burns the trees in its path too.
+- **Airborne drop: the windmill.** Attackers and an MG 42 team now also come from the west. The paratrooper hanging on the sail bleeds on, and his uniform turns bloody.
+- **Foxhound: a new objective, Assault the compound.** A machine gun nest behind the wagon and short German positions at the edges.
+- **Airborne drop to Foxhound:** the radio man hands every player a Bren with 120 rounds, on top of the guns you carry. You keep it on Foxhound.
+- **Smoke grenades** have soft smoke at the canister instead of hard round discs.
+
+Your own disc missions:
+
+- **Four more guns from the Frontline disc:** Kar98k, Lee-Enfield, Sten and MG 42, and the Mauser Schnellfeuer.
+- **Wounds on faces and uniforms** have the size of real bullet holes and stay on the side that was hit. Known issue: a hit in the exact middle of a face can still show on both sides.
+- The Frontline MG 42s you can man look right in your own view. Frontline machine gunners who could not get to their guns now walk there and man them.
+- **Please convert both discs again**, Frontline and European Assault. Old conversions keep working, but without these guns and fixes.
+
+Also in this update:
+
+- Foxhound: players on the slope beside the convoy road are no longer pushed down it. The second 88's crew reacts when one of them falls. A vehicle destroyed by the explosion next to it counts for the player who set that off.
+- An aimed MG 42 reload keeps the gun on the target.
+- Looking over your weapon when you stand idle no longer pushes the gun into the camera.
+- Men who die while wounded or crawling fall down instead of staying upright.
+
+Known issues:
+
+- Airborne drop, windmill: the men clip through the top rail when they climb the fence.
+- Airborne drop: the plane that crashes at the house is not solid.
+- Foxhound: grenades can fly through the convoy trucks. Throw them beside the trucks.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+
 ### v1.10.112 - Road to Foxhound
 
 - **Foxhound can always be finished.** The gates, the upstairs door, the 88 crew and the way out no longer wait for something that cannot happen any more. Gate and doors open by themselves or when you press Use, and the way out tells you what is still open.
