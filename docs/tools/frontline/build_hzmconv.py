@@ -52,6 +52,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=r"H:\hzm_work\frontline_tools\hzmconv_release")
     o = ap.parse_args()
+    import conv_guard
+    src_digest = conv_guard.digest(conv_guard.tree_now())      # [bug-13969] what this zip is built from
     work, dist = os.path.join(o.out, "work"), os.path.join(o.out, "dist")
     for d in (work, dist):
         shutil.rmtree(d, ignore_errors=True)
@@ -148,6 +150,11 @@ def main():
     # nothing from a disc may be in here (it never should be: the tree is our code + the runtimes above)
     guard = os.path.join(os.path.dirname(HERE), "byo_guard.py")
     subprocess.run([sys.executable, guard, root], check=True)
+
+    # [bug-13969] the release guard compares this digest with the tree (it used to compare file dates)
+    assert conv_guard.digest(conv_guard.tree_now()) == src_digest, "a converter source changed while the zip was being built - build again"
+    with open(os.path.join(root, *conv_guard.ZIP_STAMP.split("/")), "w") as f:
+        f.write('{"sha256": "%s"}\n' % src_digest)
 
     zp = os.path.join(o.out, "hzmconv.zip")
     names = []

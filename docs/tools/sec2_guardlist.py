@@ -284,6 +284,7 @@ class Tree(object):
         self.cfg = {}                 # lower rel path -> text
         self.assigns = {}             # lower cvar (may hold W) -> set(values)
         self.assign_src = {}          # lower cvar -> set(rel)
+        self._vv, self._wk, self._ef = {}, [], {}     # caches (the armory alone has 13,000 cfgs)
         self.commands = engine_commands()
         for rel, p in mod_files((".cfg", ".urc")):
             txt = read(p)
@@ -306,15 +307,24 @@ class Tree(object):
 
     def vstr_values(self, name):
         name = name.lower()
-        out = set()
-        for k, vs in self.assigns.items():
-            if name_match(name, k):
-                out |= vs
-        return out
+        if name not in self._vv:        # cached; a plain name can only match itself or a name with a runtime piece
+            keys = self.assigns if W in name else [k for k in self.assigns if W in k or k == name] if not self._wk else self._wk + [name]
+            if W not in name and not self._wk:
+                self._wk = [k for k in self.assigns if W in k]
+            out = set()
+            for k in keys:
+                if name_match(name, k):
+                    out |= self.assigns.get(k, set())
+            self._vv[name] = out
+        return self._vv[name]
 
     def exec_files(self, path):
         """cfgs a server-origin `exec <path>` can reach: the filter's path scope, runtime pieces never cross '/'."""
         p = path.lower()
+        if W not in p:
+            return [k for k in sorted({p, p if p.endswith(".cfg") else p + ".cfg"}) if k in self.cfg and k.startswith(EXEC_PREFIXES)]
+        if p in self._ef:
+            return self._ef[p]
         rx = "".join("[^/]*" if c == W else re.escape(c) for c in p)
         if not p.endswith(".cfg"):
             rx += r"(?:\.cfg)?"
@@ -322,7 +332,8 @@ class Tree(object):
         for k in self.cfg:
             if k.startswith(EXEC_PREFIXES) and re.fullmatch(rx, k):
                 out.append(k)
-        return sorted(out)
+        self._ef[p] = sorted(out)
+        return self._ef[p]
 
     def writes(self, tokens):
         """[(name, value)] a tokenized statement writes (bare `<cvar> <value>` = a non-command verb)."""

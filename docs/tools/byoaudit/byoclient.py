@@ -102,6 +102,11 @@ class Client:
         res = os.environ.get("BYO_TEST_RES") or "auto"  # user 2026-11-15: primary, or the small monitor while the user plays Anno 117
         os.environ["HZM_TEST_RES"] = res
         os.makedirs(self.maintt, exist_ok=True)
+        if os.environ.get("HZM_EMPTY_PROFILE") == "1":
+            # [coordinator 2026-12-24, bug-14058] every client test runs once as a new player: no progress, no settings
+            import shutil
+            for d in ("coop_mod", "coop_freeze", "hzm_preload", "configs"):
+                shutil.rmtree(os.path.join(self.maintt, d), ignore_errors=True)
         for fn in os.listdir(self.maintt):
             if fn.lower().endswith(".pid") or fn == "qconsole.log":
                 os.remove(os.path.join(self.maintt, fn))
@@ -309,10 +314,11 @@ def join_client(srv, c, name, timeout=300):
             # joined is not spawned: on a fresh server the rifle is still banned at the first F9, so the first client
             # joined the team without a weapon and stayed a spectator (2026-12-13: one of the two walkers, all walk
             # long). The mod prints PLAYER HIT BACKUP SPAWN every frame for such a player; F9 again picks the weapon
-            for _ in range(12):
-                n = srv.text().count("PLAYER HIT BACKUP SPAWN")
+            # [bug-13966] and a client that joined in its very first frame printed no BACKUP SPAWN at all and stood there
+            # without a kit for the whole walk: only the mod's own KITGIVE line proves he was deployed
+            for _ in range(15):
                 time.sleep(2)
-                if srv.text().count("PLAYER HIT BACKUP SPAWN") == n:
+                if re.search(r"KITGIVE player=" + re.escape(name) + r"\b", srv.text()):
                     return True
                 c.c.post_key(VK_F9)
                 time.sleep(2)

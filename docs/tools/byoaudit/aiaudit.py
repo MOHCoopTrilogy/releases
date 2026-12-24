@@ -103,7 +103,7 @@ def run(mapname, outdir, mode, clients=1, test="1", minutes=12.0, game="fl", pk3
             for c, nm in zip(cl, names):
                 byoclient.join_client(srv, c, nm, 300)
             t0 = time.time()
-            end_pat = r"FLFACEOFF spawned" if mode == "faceoff" else r"FLTEST end|FLMISSION complete"
+            end_pat = r"FLFACEOFF spawned" if mode == "faceoff" else r"FLTEST end|FLMISSION complete|EAMISSION complete"
             limit = minutes * 60
             done_at = None
             uses = 0

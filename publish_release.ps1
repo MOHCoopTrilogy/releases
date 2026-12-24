@@ -20,7 +20,11 @@ param(
     [string]$CatalogueRoot = "",
     # [v1.10.68] the bring-your-own-disc converter, built by docs/tools/frontline/build_hzmconv.py (our code + LGPL /
     # permissive runtimes, no disc data); installer/byo_convert.ps1 unpacks it beside the exe on first use
-    [string]$HzmconvZip = "H:\hzm_work\frontline_tools\hzmconv_release\hzmconv.zip",
+    # [bug-13970] no default: the old one pointed at a December 2 package
+    [string]$HzmconvZip = "",
+    # [bug-13970] folder with the five engine binaries that passed the gates. They used to be taken from the GOG root,
+    # which holds whatever was deployed last (at v1.10.113 it still held .112)
+    [string]$EngineDir = "",
     # [2026-11-24] absence gate override: a non-empty reason publishes past a failing absence gate (printed as a
     # warning). For an emergency hotfix that does not touch the disc missions - never to ship a known absence bug.
     [string]$AbsenceGateOverride = ""
@@ -41,6 +45,14 @@ if (-not (Test-Path $gh)) { $gh = "C:\Program Files\GitHub CLI\gh.exe" }
 if (-not (Test-Path $gh)) { throw "gh CLI not found" }
 
 # --- 1. preflight ---
+# [bug-13970] what ships is named by the caller, never taken from a default place
+if (-not $HzmconvZip -or -not (Test-Path -LiteralPath $HzmconvZip -PathType Leaf)) { throw "name the converter: -HzmconvZip <hzmconv.zip of this release> (given: '$HzmconvZip')" }
+$engineNames = @('omohaaded.exe', 'openmohaa.exe','cgame.dll','game.dll','renderer_opengl1.dll','renderer_opengl2.dll')
+if (-not $EngineDir) { throw "name the engine: -EngineDir <folder with the gated $($engineNames -join ', ')>" }
+foreach ($n in $engineNames) {
+    if (-not (Test-Path -LiteralPath "$EngineDir\$n" -PathType Leaf)) { throw "-EngineDir $EngineDir has no $n" }
+    Write-Host ("engine {0} {1}" -f (Get-FileHash -LiteralPath "$EngineDir\$n").Hash.ToLower().Substring(0,12), $n)
+}
 $eap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
 & $gh auth status *> $null
 if ($LASTEXITCODE -ne 0) { $ErrorActionPreference = $eap; throw "gh not authenticated - run: gh auth login" }
@@ -122,21 +134,19 @@ if (-not $SkipBuild) {
 # --- 3. stage: the complete shippable file set (manifest path -> source file) ---
 $stage = [ordered]@{}
 # engine binaries (root of {app}); grouped last by the updater on swap.
-# [07-21 v1.1.51] staged from the DEPLOYED GOG root, not the build tree: a --clean-first
-# rebuild left .cmake with stale/missing client outputs while the deployed set is the
-# exact binaries play-tested all day (same canonical-deployed policy as the HD paks below).
-$stage["openmohaa.exe"]        = "$gog\openmohaa.exe"
-$stage["cgame.dll"]            = "$gog\cgame.dll"
-$stage["game.dll"]             = "$gog\game.dll"
-$stage["renderer_opengl1.dll"] = "$gog\renderer_opengl1.dll"
-$stage["renderer_opengl2.dll"] = "$gog\renderer_opengl2.dll"
+# [bug-13970] from -EngineDir, the set that passed the gates (the GOG root before that, v1.1.51 .. v1.10.112)
+$stage["openmohaa.exe"]        = "$EngineDir\openmohaa.exe"
+$stage["cgame.dll"]            = "$EngineDir\cgame.dll"
+$stage["game.dll"]             = "$EngineDir\game.dll"
+$stage["renderer_opengl1.dll"] = "$EngineDir\renderer_opengl1.dll"
+$stage["renderer_opengl2.dll"] = "$EngineDir\renderer_opengl2.dll"
 # [user 2026-08-10] SHIP THE DEDICATED SERVER. Without this a downloader cannot host a working
 # dedicated server at all: the binary they already have predates bug-1664 (Cbuf_Execute could not
 # retire a `wait N`, so the command buffer stalled forever and the server booted to silence, loading
 # no map) and bug-1667 (timeBeginPeriod sat inside #ifndef DEDICATED, so every 25ms frame quantised
 # to ~31.2ms and the "slow server" icon stayed lit). game.dll already shipped, so the server-side
 # game fixes reached hosts - the executable meant to run them did not.
-$stage["omohaaded.exe"]        = "$gog\omohaaded.exe"
+$stage["omohaaded.exe"]        = "$EngineDir\omohaaded.exe"      # [v1.10.114] from the gated set too: it is built from the same source
 # [2026-08-13] THE GAME'S SUPPORT DLLs. The installer ships these but nothing tracked them, so
 # once installed they could never be updated - if the engine is ever rebuilt against a newer SDL
 # or OpenAL, every existing install keeps the old DLL forever and there is no mechanism that would
@@ -189,6 +199,8 @@ $stage["home/maintt/zzzzzzzzzz_coop_loadart.pk3"]  = "$mod\zzzzzzzzzz_coop_loada
 # [mission tile art, bug-3274] Coop mission-select tile art (docs/tools/gen_tileart_pak.py) - copied by build.ps1 the
 # same way; out of the assets_tex pk3 so it is not re-downloaded.
 $stage["home/maintt/zzzzzzzzzz_coop_tileart.pk3"]  = "$mod\zzzzzzzzzz_coop_tileart.pk3"
+# [the Bench 2026-12-23] the co-op Armory's drawn art (docs/tools/gen_bench_art.py) - copied by build.ps1 the same way.
+$stage["home/maintt/zzzzzzzzzz_coop_bench.pk3"]  = "$mod\zzzzzzzzzz_coop_bench.pk3"
 # [2026-09-28, bug-3251] Overrides pak (docs/tools/gen_fixes_pak.py) - post-release fixes of asset-bucket files, so the
 # assets_tex pk3 keeps its released sha256. Must ship WITH the matching code/tex paks; copied by build.ps1 the same way.
 $stage["home/maintt/zzzzzzzzzz_coop_fixes.pk3"]  = "$mod\zzzzzzzzzz_coop_fixes.pk3"
@@ -207,7 +219,9 @@ if (Test-Path "$mod\zzzzzzzzzz_coop_groundportal.pk3") { $stage["home/maintt/zzz
 if (-not (Test-Path "$mod\zzzzzzzzzz_coop_t1l2edge.pk3")) { throw 'zzzzzzzzzz_coop_t1l2edge.pk3 is missing in the mod tree (t1l2 needs it)' }
 # [v1.10.113] + zzzzzzzzzz_coop_smallfix.pk3 (gen_smallfix_pak.py): without it a fired Panzerfaust is no projectile at all, so it is required.
 if (-not (Test-Path "$mod\zzzzzzzzzz_coop_smallfix.pk3")) { throw 'zzzzzzzzzz_coop_smallfix.pk3 is missing in the mod tree (run python docs/tools/gen_smallfix_pak.py build)' }
-foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3')) {
+# [v1.10.114] + zzzzzzzzzzzzzzz_coop_radiokey.pk3 (gen_radiokey_pak.py): the SETUP key on the 3D Gameplay radio.
+if (-not (Test-Path "$mod\zzzzzzzzzzzzzzz_coop_radiokey.pk3")) { throw 'zzzzzzzzzzzzzzz_coop_radiokey.pk3 is missing in the mod tree (run python docs/tools/gen_radiokey_pak.py build)' }
+foreach ($t1Pak in @('zzzzzzzzzz_coop_t1l1ring.pk3', 'zzzzzzzzzz_coop_t1l1trees.pk3', 'zzzzzzzzzz_coop_t1l1sky2.pk3', 'zzzzzzzzzz_coop_t1l1drop.pk3', 'zzzzzzzzzz_coop_t1l2edge.pk3', 'zzzzzzzzzz_coop_smallfix.pk3', 'zzzzzzzzzzzzzzz_coop_radiokey.pk3')) {
     if (Test-Path "$mod\$t1Pak") { $stage["home/maintt/$t1Pak"] = "$mod\$t1Pak" }
 }
 # [2026-10-05, weapon HD] Weapon HD texture paks (docs/tools/weapon_hd/gen_weapon_hd_pak.py) - copied by build.ps1 the same
@@ -273,6 +287,11 @@ $stage["hzm_server_settings.json"] = $catFile
 # once; auto-updates never stomp player settings.
 
 foreach ($k in $stage.Keys) { if (-not (Test-Path $stage[$k])) { throw "staged file missing: $($stage[$k])" } }
+
+# [v1.10.114] every file the mod changed since the last release must be what the player loads (a later pak with an old
+# copy wins silently: anims_shared.txt, v1.10.111)
+& python "$dev\docs\tools\pak_shadow.py" check @($stage.Values | ForEach-Object { [string]$_ } | Where-Object { $_ -like '*.pk3' }) --mod $mod
+if ($LASTEXITCODE -ne 0) { throw "PUBLISH BLOCKED by pak_shadow: a changed file is not what the player loads" }
 # the server GUI's catalogue must describe the mod being shipped: regenerate it in memory (~10 s) and compare
 & python "$CatalogueRoot\docs\tools\gen_server_catalogue.py" --check $catFile
 if ($LASTEXITCODE -ne 0) { throw "docs/generated/server_settings.json is stale - run: python docs\tools\docgen.py build" }
@@ -595,6 +614,7 @@ Write-Host "release $tag is LIVE"
 $relJson = & $gh api "repos/$repoSlug/releases/tags/$tag" | ConvertFrom-Json
 $asset = $relJson.assets | Where-Object { $_.name -eq "manifest-$Version.json" }
 if ($asset) { & $gh api -X PATCH "repos/$repoSlug/releases/assets/$($asset.id)" -f name=manifest.json | Out-Null; Write-Host "manifest.json published" }
+& python "$dev\docs\tools\pak_shadow.py" stamp $Version --mod $mod
 & python "$dev\docs\tools\frontline\conv_guard.py" stamp $HzmconvZip   # what shipped is the new baseline for the converter version gate
 
 # --- 6. record manifests in the repo (raw.githubusercontent fallback + audit trail) ---

@@ -149,11 +149,11 @@ rollback mechanism.
 
 ### Releases
 
-`publish_release.ps1` deliberately stages all five engine binaries **from the deployed GOG root**,
-not from the build tree — the stated reason being that a clean rebuild would ship binaries nobody
-has played. The trade is real: the artefact is exactly the tested set, but **there is no recorded
-mapping from a shipped exe back to a commit**, and given the uncommitted engine tree there could not
-be one. Per-file asset reuse is normal (manifest 1.1.55 points `game.dll` at v1.1.55 but
+`publish_release.ps1` ships what the caller names, and refuses without it (since v1.10.114, bug-13970):
+`-EngineDir` = the folder with the five engine binaries that passed the gates (it used to take the GOG root,
+which at v1.10.113 still held .112), `-HzmconvZip` = this release's converter. It also runs
+`docs/tools/pak_shadow.py`: every file the mod changed since the last release must be what the player loads.
+Per-file asset reuse is normal (manifest 1.1.55 points `game.dll` at v1.1.55 but
 `openmohaa.exe`/`cgame.dll` at v1.1.51 and `renderer_opengl1.dll` at v1.1.50).
 
 **Absence gate (own-disc missions, every release; 2026-11-24).** "The mission runs" (no script errors,
@@ -173,7 +173,8 @@ spawn (every record the original spawns, against a dedicated route walk) and the
 writes `ABSENCE_REPORT.md` under `H:\hzm_work\absence\runs\<converter version>\` (local only: disc content) and
 stamps `docs/tools/byoaudit/absence_gate.json`. `publish_release.ps1` runs `absence_gate.py check` and **refuses**
 when the stamp is missing, failing, or older than the converter sources. A finding that is by design gets a
-waiver with a reason in `absence_waivers.json`; `-AbsenceGateOverride "<reason>"` exists only for a hotfix that
+waiver with a reason in `absence_waivers.json`. A walk that did not reach the mission's own end line fails, and a
+man who waited over 30 s fails unless a player had a clear line to his spot for the rest of the wait (HELD); `-AbsenceGateOverride "<reason>"` exists only for a hotfix that
 does not touch the disc missions. The draw audit needs the renderer with `r_hzmdrawdump` / `r_hzmDrawOnly`
 (openmohaa-hzm branch `drawaudit-eng`, in `H:\hzm_work\absence\client`). Tool docs: `docs/tools/byoaudit/README.md`.
 

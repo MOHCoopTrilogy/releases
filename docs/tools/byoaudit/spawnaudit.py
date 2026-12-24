@@ -16,6 +16,9 @@ Verdicts (the walk's own lines: FLSPAWN ..., FLTRIG n fired, FLGRP ... refused, 
   NOT_REACHED   it has starters but none fired in this walk (the walk never went there)              -> FAIL if the
                 walk completed the mission, else WARN
   LATE          it spawned, but waited > 30 s for a spot no player saw (the walk had moved on)        -> FAIL
+                [bug-13967] not when his FLSPAWN line says a player had a CLEAR line to the spot in all but 30 s of the
+                wait (clear=) and he came unseen (visible=0): flag HELD, the user's rule "never made in view" at work.
+                Seconds held by the under-128u rule (close=, counts through walls) do not excuse a wait
   NO_STARTER    nothing in the data starts it and the map script logged it as never spawned, or no starter at all:
                 the original never spawns it either (info)
   PARTIAL (EA)  fewer men than the record's count (info when an EASPOFF line turned the point off)
@@ -53,18 +56,18 @@ def walk_lines(log):
         m = re.search(r"\^~\^~\^ FLSPAWN (axis|ally|allies) (\d+) skipped", ln)
         if m:
             skipped.add((m.group(1)[:4] if m.group(1) != "allies" else "ally", int(m.group(2))))
-        m = re.search(r"\^~\^~\^ FLSPAWN (?:load )?(axis|ally|allies) (\d+) (?:rec \S+ )?at .*?(?:visible=(\d) waited=([\d.]+)|atload=1|$)", ln)
+        m = re.search(r"\^~\^~\^ FLSPAWN (?:load )?(axis|ally|allies) (\d+) (?:rec \S+ )?at .*?(?:visible=(\d) waited=([\d.]+)(?: clear=([\d.]+))?|atload=1|$)", ln)
         if m and "skipped" not in ln and "never" not in ln:
             side = "ally" if m.group(1) in ("ally", "allies") else "axis"
             spawned.setdefault((side, int(m.group(2))), []).append(
-                (int(m.group(3) or 0), float(m.group(4) or 0.0)))
+                (int(m.group(3) or 0), float(m.group(4) or 0.0), float(m.group(5) or 0.0)))
         # [flwire 2026-12-17] 3_1 runs the disc's own logic (flvm.scr): a soldier record is made by its record's
         # CREATECHILD, at its own place, and logged by record ("rec" = record index - 1, the same index fl_*_rec holds)
         m = re.search(r"\^~\^~\^ FLM soldier o\d+ \S+ rec (\d+) own at", ln) or \
             re.search(r"\^~\^~\^ FL31 (?:ally|axis) \d+ rec (\d+) ", ln)       # an ally (Tarver) is made by the map script
         if m:
-            held = hold31.pop(int(m.group(1)), (0, 0.0))
-            spawned.setdefault(("rec", int(m.group(1))), []).append(held)
+            h31 = hold31.pop(int(m.group(1)), (0, 0.0))
+            spawned.setdefault(("rec", int(m.group(1))), []).append(h31)
         # [flwire 2026-12-17] 3_1's spawn gate (coop_fl_3_1.scr fl31_soldier) prints how long a man waited for a spot no
         # player saw, before his FLM soldier line: that is his 'waited'; "still in view after 90 s" = made in view
         m = re.search(r"\^~\^~\^ FL31 spawn rec (\d+) held ([\d.]+) s out of view", ln)
@@ -87,7 +90,9 @@ def walk_lines(log):
         m = re.search(r"\^~\^~\^ EASPOFF (\d+) ", ln)
         if m:
             off[int(m.group(1))] = ln.split("EASPOFF", 1)[1].strip()
-    done = any(k in log for k in ("FLMISSION complete", "FLM end ", "EAMISSION complete", "DISCBOT done", "FLROUTE done", "FLTEST end"))
+    # [bug-13966] only the mission's own end counts. "FLROUTE done" (the route part), "FLTEST end" (printed whatever was
+    # reached) and "DISCBOT done" passed a 1_1 walk that stood at objective 3 of 8 until its time limit
+    done = any(k in log for k in ("FLMISSION complete", "FLM end ", "EAMISSION complete"))
     walk_lines.died = died
     return fired, refused, spawned, never, skipped, off, done
 
@@ -159,6 +164,10 @@ def fl_audit(data, log, logic=None):
                 vis, waited = max(x[0] for x in sp), max(x[1] for x in sp)
                 r["verdict"] = "OK"
                 r["flags"] = ([] if waited <= LATE_S else ["LATE %.0fs" % waited]) + (["IN_VIEW"] if vis else [])
+                late = [x for x in sp if x[1] > LATE_FAIL_S]
+                if late and not vis and all(len(x) > 2 and x[1] - x[2] <= LATE_FAIL_S for x in late):
+                    x = max(late, key=lambda q: q[1])
+                    r["flags"] = ["HELD %.0fs, a player saw the spot %.0fs of it" % (x[1], x[2])]
                 r["spawns"] = len(sp)
             elif g in refused:
                 r["verdict"] = "REFUSED"
@@ -252,7 +261,7 @@ def main():
         for r in rows:
             f.write("\t".join(" ".join(map(str, r[k])) if isinstance(r.get(k), list) else str(r.get(k, "")) for k in keys) + "\n")
     print("spawnaudit %s: %d records %s flags %s, walk %s, FAILS %d" % (
-        mapname, len(rows), dict(v), dict(flags), "complete" if done else "INCOMPLETE", len(fails)))
+        mapname, len(rows), dict(v), dict(flags), "complete" if done else "INCOMPLETE = FAIL", len(fails)))
 
 
 if __name__ == "__main__":
