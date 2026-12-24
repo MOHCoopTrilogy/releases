@@ -286,6 +286,8 @@ def build_set(radio):
     W_ += key_button(pre + "Back", (8, 448, 96, 24), "BACK", R.exit_zoom(radio) + "popmenu 1", "", sound="sound/menu/back.wav")
     W_ += key_button(pre + "Defaults", (272, 448, 96, 24), "DEFAULTS", T.defaults_cmd(DEFAULTS_TAB[radio]) + defaults_extra(radio), "",
                      sound="sound/menu/apply.wav")
+    if radio == "gameplay":      # [firstrun v1.10.114] opens the first-launch setup again (docs/tools/gen_firstrun.py)
+        W_ += key_button(pre + "Setup", (404, 448, 96, 24), "SETUP", "exec ui/setup/open.cfg", "", sound="sound/menu/apply.wav")
     W_ += key_button(pre + "Apply", (536, 448, 96, 24), "APPLY", "ui_checkrestart; " + R.exit_zoom(radio) + "popmenu 0", "", primary=True, sound="sound/menu/apply.wav")
     return W_
 
