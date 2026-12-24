@@ -6,7 +6,8 @@ that ships WITHOUT a new HZMCONV_VERSION never reaches anybody who already conve
 a first-day conversion of Sealed Orders with none of the later fixes).
 
     conv_guard.py check <hzmconv.zip>   exit 1 when the converter sources differ from the last shipped ones and
-                                        HZMCONV_VERSION was not raised, or when hzmconv.zip is older than the sources
+                                        HZMCONV_VERSION was not raised, or when hzmconv.zip was not built from these sources
+                                        ([bug-13969] by content: the digest build_hzmconv.py packs; dates prove nothing)
     conv_guard.py stamp                 record the current sources + version as shipped (publish_release.ps1, after a publish)
     conv_guard.py init <commit>         write the stamp from a commit (one-time)
 """
@@ -40,7 +41,7 @@ def digest(items):
 
 
 def tree_now():
-    out, newest = [], 0.0
+    out = []
     for d in DIRS:
         for base, _dirs, files in os.walk(os.path.join(ROOT, d)):
             if "__pycache__" in base:
@@ -53,8 +54,7 @@ def tree_now():
                 if rel == SELF:
                     continue
                 out.append((rel, open(p, "rb").read()))
-                newest = max(newest, os.path.getmtime(p))
-    return sorted(out), newest
+    return sorted(out)
 
 
 def tree_at(commit):
@@ -64,6 +64,16 @@ def tree_at(commit):
         if rel.endswith(".py") and rel != SELF:
             out.append((rel, subprocess.check_output(["git", "-C", ROOT, "show", "%s:%s" % (commit, rel)])))
     return sorted(out)
+
+
+ZIP_STAMP = "_internal/conv_sources.json"
+
+
+def zip_digest(z):
+    """the source digest build_hzmconv.py packed into the zip, None when there is none"""
+    import zipfile
+    with zipfile.ZipFile(z) as f:
+        return json.loads(f.read(ZIP_STAMP)).get("sha256") if ZIP_STAMP in f.namelist() else None
 
 
 def zip_sha(z):
@@ -86,7 +96,7 @@ def main():
         ver = version_of(dict(items)["docs/tools/frontline/hzmconv.py"].decode("latin-1"))
         write(ver, digest(items), "commit " + sys.argv[2])
         return 0
-    items, newest = tree_now()
+    items = tree_now()
     ver = version_of(dict(items)["docs/tools/frontline/hzmconv.py"].decode("latin-1"))
     dig = digest(items)
     if not os.path.exists(STAMP) and mode != "stamp":
@@ -112,8 +122,10 @@ def main():
         if not os.path.exists(z):
             print("conv_guard: %s is missing" % z)
             return 1
-        if dig != was["sha256"] and os.path.getmtime(z) < newest:
-            print("conv_guard: %s is older than the converter sources - rebuild it (build_hzmconv.py)" % z)
+        built = zip_digest(z)
+        if built != dig:
+            print("conv_guard: %s was %s (sources now %s) - rebuild it (build_hzmconv.py)"
+                  % (z, "built from other sources, " + built[:12] if built else "built without a source digest", dig[:12]))
             return 1
     print("conv_guard: ok (%s, %s)" % (ver, "unchanged since last release" if dig == was["sha256"] else "new version"))
     return 0

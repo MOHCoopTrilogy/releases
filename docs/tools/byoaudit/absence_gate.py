@@ -60,7 +60,7 @@ PY = sys.executable
 def conv_state():
     sys.path.insert(0, os.path.join(ROOT, "docs", "tools", "frontline"))
     import conv_guard  # noqa: E402
-    items, _newest = conv_guard.tree_now()
+    items = conv_guard.tree_now()
     ver = conv_guard.version_of(open(os.path.join(ROOT, "docs", "tools", "frontline", "hzmconv.py"),
                                      encoding="utf-8").read()) if os.path.exists(
         os.path.join(ROOT, "docs", "tools", "frontline", "hzmconv.py")) else "?"

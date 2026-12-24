@@ -309,10 +309,11 @@ def join_client(srv, c, name, timeout=300):
             # joined is not spawned: on a fresh server the rifle is still banned at the first F9, so the first client
             # joined the team without a weapon and stayed a spectator (2026-12-13: one of the two walkers, all walk
             # long). The mod prints PLAYER HIT BACKUP SPAWN every frame for such a player; F9 again picks the weapon
-            for _ in range(12):
-                n = srv.text().count("PLAYER HIT BACKUP SPAWN")
+            # [bug-13966] and a client that joined in its very first frame printed no BACKUP SPAWN at all and stood there
+            # without a kit for the whole walk: only the mod's own KITGIVE line proves he was deployed
+            for _ in range(15):
                 time.sleep(2)
-                if srv.text().count("PLAYER HIT BACKUP SPAWN") == n:
+                if re.search(r"KITGIVE player=" + re.escape(name) + r"\b", srv.text()):
                     return True
                 c.c.post_key(VK_F9)
                 time.sleep(2)
