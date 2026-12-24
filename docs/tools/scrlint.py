@@ -69,7 +69,13 @@ def lint(path):
         fails.append(f"{rel}: brace depth {depth} at EOF")
 
 n = 0
-for f in glob.glob(os.path.join(root, "**", "*.scr"), recursive=True):
+# [bug-14008] a single file is checked as such; nothing to check is a failure, never "0 files clean"
+files = [root] if os.path.isfile(root) else glob.glob(os.path.join(root, "**", "*.scr"), recursive=True)
+if os.path.isfile(root):
+    root = os.path.dirname(os.path.abspath(root))
+if not files:
+    sys.exit("scrlint: NOTHING CHECKED: no .scr under %s" % root)
+for f in files:
     lint(f); n += 1
 
 for w in warns[:10]:
