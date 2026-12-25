@@ -104,8 +104,10 @@ and stays, never the reported line.
   content. **Never `git checkout`/`reset`/`restore` a shared authored doc** (bug-4037). Rebase via `git merge-file`.
   **A release build from a worktree** gets all-CRLF text, but main's copy mixes ends per file and the shipped paks were
   built from it: copy main's bytes for files int-unchanged and equal modulo CR, or generators drift (bug-13631).
-  **`*.TGA` is gitignored in the mod**: every new .tga needs `git add -f`; a branch that misses one still builds and
-  runs on its own worktree (v1.10.107 stump caps, bug-13477). `check_asset_refs.py` (publish preflight) catches it.
+  **The mod's `.gitignore` drops every image, sound and mesh** (`*.TGA *.jpg *.png *.dds *.wav *.mp3 *.skd ...`): a new one needs
+  `git add -f`. A branch that forgot it builds and runs in its own worktree, a loose test overlay hides it too, and it merges without
+  the file: stump caps (bug-13477), t1l1 gliders, nearly an ocean without spray (bug-14173). After packing, run
+  `docs/tools/ignored_assets.py` over every merged worktree; `check_asset_refs.py` (publish preflight) is only the last net.
 - **Derive generated hunks against the base the generator saw.** Diffing a lane's FULL patched
   copy against a text that already carries other lanes' edits turns every one of those edits into
   a deletion - and per-hunk uniqueness asserts pass, because each reverting FIND genuinely occurs

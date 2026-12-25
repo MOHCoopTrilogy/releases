@@ -9,9 +9,7 @@ Anchors are bug ids or `file:line`. Cvars listed are the ones you would actually
 > nobody wrote it down; the record cannot tell the two apart. See
 > [SOURCE_OF_TRUTH.md § Confidence](SOURCE_OF_TRUTH.md#7-confidence).
 
-## Gun Bracing, v1.10.33 quick update
 
-Both records moved verbatim to [`archive/features-dated-2026-08.md`](archive/features-dated-2026-08.md) (2026-11-22). Both still ship; neither is superseded.
 
 ## Domain index
 
@@ -379,13 +377,13 @@ swizzle — use OR folding, not XOR). 339 cues / 103 min + 175 ambience beds shi
 <a name="graphics"></a>
 ## Graphics & FX
 
-### Modern scope view - bug-3462, VERIFIED IN HARNESS 2026-10-12, NOT RELEASED (engine `scopes-next` 17e118ad)
-Every rifle scope (not binoculars) gets its optic's reticle (8 optics / 15 weapon names; `docs/tools/gen_scope_reticles.py`
-builds `zzzzzzzzzz_coop_scopes.pk3`), its real magnification (client fov only, `cg_scopeTrueMag`), an eased scope in/out
-and a scope shadow; gl2 adds the `RB_HZMScope` lens pass, housing flat black (`r_ppScopeOuter 1`; below 1 = the old
-blurred share that read as a grey smudge). gl1 / no post chain: opaque 2D masks. No pak or `cg_hzmScope 0` = retail,
-whole. Its rifles never run the iron-sight ADS view. Frame generation steps aside while scoped (the reticle quad).
-Evidence + harness: `docs/proposals/scopes_2026-10-05/` (`tools/run_scopes2.py`, `media/v2_*`).
+### Modern scope view (bug-3462) - `SHIPPED`
+Every rifle scope (not binoculars) has its optic's reticle (`gen_scope_reticles.py` -> `zzzzzzzzzz_coop_scopes.pk3`), its real
+magnification (client fov only, `cg_scopeTrueMag`), eased in/out and a scope shadow; gl2 adds the `RB_HZMScope` lens pass
+(`r_ppScopeOuter 1` = flat black housing). No pak or `cg_hzmScope 0` = retail. Scoped rifles never run the iron-sight ADS view.
+**v1.10.115:** the table is by gun: SMLE Scoped, G98 Scoped and Silenced Mosin have their own row; the M1903 has no scope, aims over
+its irons with the Springfield's accuracy (`scope_table_check.py`, bug-14083, 14090). Bloom reads the finished picture, so no glow
+over the eyepiece with MSAA (bug-14089). [Full record](archive/features-archived-2026-12.md).
 
 **gl1 post-process suite** — `SHIPPED-VERIFIED`. Bloom and SSAO on by default with user-tuned values
 baked (intensity 1.3, threshold 0.6); DoF, tonemap/grade and FXAA built and opt-in. **⭐ Root cause of
@@ -456,6 +454,11 @@ to `.dds` and tries `LoadDDS` **first** whenever texture compression is on — s
 [TRAPS.md § T6](TRAPS.md#t6). Also: `r_uselod 0` (`CVAR_TEMP`, must be set every launch) is the real
 max-geometry switch, **not** `r_lodscale`.
 
+**Rain on the view (v1.10.115)** - `SHIPPED`, gl2 only: `raindrops_fp.glsl`, drops cling, run and dry instead of glowing beads (bug-14011).
+
+**Night blast smoke (v1.10.115)** - `SHIPPED`. t1l1 / t1l2 blasts leave dark smoke: table `fx/byo/<map>.fxmap` (`model` line swaps a
+server-spawned model on that map; `cg_hzmByoFx` 0 = off, 2 = log), 13 night copies from `gen_blast_smoke.py`. Table and cgame.dll go together (bug-14020).
+
 ---
 
 <a name="ui"></a>
@@ -488,85 +491,34 @@ An empty unlock record (`coop_mod/save/unlocks_<hash>.dat`) denies every pick: *
 **First-start setup (v1.10.114)** - four pages, 16 settings, once per player; again from Options > Gameplay > SETUP or Field Settings.
 `gen_firstrun.py` -> `ui/coop_setup.urc`; a dedicated server started from the menu takes over all Host Rules.
 
-**Medals & Badges** — `SHIPPED-UNVERIFIED` (2026-08-07). New Service Record tab, 12 campaign-wide
-meta-achievements (one per category + a "complete everything" capstone) purely DERIVED from the
-challenge system's own `coop_chalD_<cid>` flags — no new stat tracking, no risk of drifting from
-what challenges.scr already knows. `coop_mod/medals.scr::medal_checkAll` runs after every challenge
-completion (`chal_grant`) and on load (`chal_ensure`); persistence and toast notification both reuse
-challenges.scr's own mechanisms verbatim (`coop_medals_<id>` cvar + file, `chal_notify`). 3×4 icon
-grid, each medal a procedurally-drawn ribbon+medallion (PIL, no external assets) with a dark
-lock-scrim overlay (`coop_uiML<i>`) until earned. ⚠️ Two deliberate scope cuts, flagged to the user
-rather than silently shipped: placeholder art, not the real WW2 medal photography originally
-envisioned (needs a verified-public-domain sourcing pass); name+description are always visible
-rather than hover-only (same tradeoff as the challenge rows below). *Anchor:* `coop_mod/medals.scr`;
-`docs/tools/gen_service_record.py`'s `medals_page_bg`/`draw_medal_icon`.
+**Medals & Badges** - `SHIPPED-UNVERIFIED`. Service Record tab, 12 campaign-wide meta-achievements DERIVED from the challenge
+flags `coop_chalD_<cid>` (no stats of their own). `medals.scr::medal_checkAll` runs after `chal_grant` and in `chal_ensure`;
+persistence and toast are challenges.scr's. Art is drawn placeholder; name and text always visible. [Full record](archive/features-archived-2026-12.md).
 
-**Service Record / challenges** — `SHIPPED-UNVERIFIED`. 299 challenges in 11 categories including
-90 per-weapon (45 families × 2 tiers sharing one `wpn_<id>` stat). Two surfaces: an in-game live panel
-hard-capped at 18 rows, and a paged disconnected menu. **Tab strip reorganized 2026-08-07 (v1.2.2):**
-23 category tabs collapsed to **9**, with the 5 weapon categories sharing one WEAPONS tab and a
-wraparound pager (`Page x/y` + both arrows always emitted at fixed x, so every page is laid out
-identically). `catspec` carries a 5th "tab group" field; `catGroups`/`groupPageIdxs` are built in
-catspec order. Last-known progress bridges via archived
-`coop_uiB<i>`/`coop_uiN<i>` — ⚠️ **never seed those in autoexec (wipes last-known progress).**
-⚠️ bug-461: tabs must flip `enabledcvar` cvars, **not** `popmenu;pushmenu` (`MenuManager m_lock` drops
-the push). Reward ("Unlocks: X") is a HOVER reveal (2026-08-07, bug-1532) — not baked into the row at
-all, after three earlier same-night attempts to share the row with the description all fell short.
-Hovering the row (the same `pinbtn<gi>` Button that already covers it for click-to-pin, since it's
-already the frontmost widget receiving mouse events there) swaps in a small pre-baked PNG via
-`hovershader` (`textures/mohmenu/coop_sr_reward/r<gi>.tga`, `gen_service_record.py::bake_reward_hover`).
-*Anchor:* `coop_mod/challenges.scr`; `ui/coop_sr.urc`; `docs/tools/gen_service_record.py`.
+**Service Record / challenges** - `SHIPPED-UNVERIFIED`. 299 challenges, 11 categories, 90 of them per weapon (45 families x 2 tiers
+on one `wpn_<id>` stat). In-game panel (max 18 rows) + paged disconnected menu, 9 tabs (`catspec` 5th field = tab group). Generated:
+`gen_service_record.py`. Last-known progress sits in archived `coop_uiB<i>`/`coop_uiN<i>`: ⚠️ **never seed those in autoexec (wipes it).**
+⚠️ Tabs flip `enabledcvar` cvars, **not** `popmenu;pushmenu` (`MenuManager m_lock` drops the push, bug-461). "Unlocks: X" is a hover
+picture (`hovershader`, `bake_reward_hover`, bug-1532); three tries to fit it into the row failed. *Anchor:* `coop_mod/challenges.scr`. [Full record](archive/features-archived-2026-12.md).
 
-⚠️ **The row checkbox is `pinbox<gi>` + `pinmk<gi>` — an always-drawn `emptybox.tga` and a
-`filledbox.tga` marker gated on `coop_uiP<gi>`. Do not "improve" this pair.** Six attempts at adding a
-green completion tick (a `coop_uiD` marker, then a single `coop_uiC` shader-path box carrying all three
-states) each replaced this working widget and each shipped worse: ticks on every row, then boxes that
-did not appear until CLEAR PINS was pressed and no longer repainted on click. All six were reverted
-(bug-1544, bug-1546). The root cause was never the widget — `CL_SyncSR_f` (`coop_srsync`) does not
-execute from the disconnected menu, so every fix placed inside it was inert; see
-[TRAPS.md T3](TRAPS.md#t3). Anything that must run on that menu belongs in `CL_Init`, which is proven
-to run, or in `exec` + `seta` builtins (which is why CLEAR PINS works). **A completion tick is still
-wanted — but it must be built alongside the working box and seen to render before the box is touched.**
+⚠️ **Do not "improve" the row checkbox `pinbox<gi>` + `pinmk<gi>`** (box always drawn, marker gated on `coop_uiP<gi>`). Six tries at a
+completion tick each broke it and were reverted (bugs 1544, 1546): `CL_SyncSR_f` does not execute from the disconnected menu
+([TRAPS.md T3](TRAPS.md#t3)); what must run there belongs in `CL_Init` or in `exec` + `seta`. A new tick is built beside the
+working box and seen to render before the box is touched. [Full record](archive/features-archived-2026-12.md).
 
-**Named-NPC trilogy skins** — `SHIPPED-UNVERIFIED` (2026-08-07, bug-1521). 11 campaign characters
-(Ramsey, McMartin, Johnson, Cappy, Hildebrandt, Wilson, Captain Ike, Claus, Burton, Gobbs, Whittaker)
-ported from their retail AI-actor `.tik` into flattened `models/player/*.tik` armory skins, each gated
-on a real survival/completion condition from the owning map's own script state (not invented). A skin
-must be in all three of `helmet.scr`'s `coop_armorySkins[]`/`coop_cosmeticGatedTok[]` and `lobby.scr`'s
-`coop_lobbySkins[]`, or the unlock has no effect. Richards + McDevitt share Ramsey's exact model, left
-on their generic reward. ⚠️ A separate audit (`task_569adfb0`, not yet run) found ~48 *older* challenge
-rewards pointing at `models/player/*.tik` paths absent on disk — unrelated, unfixed.
-*Anchor:* `coop_mod/challenges.scr`; `gen_service_record.py`'s `REWARD_NAMES` for display names.
+**Named-NPC trilogy skins** - `SHIPPED-UNVERIFIED` (bug-1521). 11 campaign characters as `models/player/*.tik` armory skins, each
+gated on a real condition of its map. ⚠️ A skin must be in all three of `helmet.scr`'s `coop_armorySkins[]` / `coop_cosmeticGatedTok[]`
+and `lobby.scr`'s `coop_lobbySkins[]`, or the unlock has no effect. About 48 older rewards named missing tiks (audit never run). [Full record](archive/features-archived-2026-12.md).
 
-**Pinned challenges** — `SHIPPED-UNVERIFIED` (2026-08-04). Up to **five** challenges per player,
-shown in-mission under the Secondary Objectives with live `x/y` progress and a checkbox that ticks on
-completion. The left-edge **quarter-progress popup** (mini HD bar + title + N/T, 25/50/75% milestones,
-3.5s fade) is gated to the player's pinned set only (`chal_pin_isPinned`, 2026-08-07 — was every
-in-progress counter challenge, which let unrelated weapon-kill counters compete for the same slot).
-The checkbox itself is now clickable too (2026-08-07, second Button in the same gutter, lower
-ordernumber than the marker so it always wins the click), and a standalone `coop_pinCount` Label
-("N/5 Pinned", `docs/tools/gen_service_record.py`) sits in the screen margin outside the panel, kept
-in sync by both the connected path (`chal_pin_push`) and the disconnected one (`CL_PinToggle_f`,
-`code/client/cl_main.cpp` — required an `openmohaa.exe` rebuild, cl_main.cpp isn't in cgame.dll).
-A completed challenge can't be pinned (bug-1537) — three independent layers (`chal_pin_toggle`,
-`CL_PinToggle_f`, and `chal_pin_byIndex`'s import-time force-unpin) each refuse it on their own, plus
-`chal_grant` auto-unpins on completion — and shows a green checkmark in place of the pin checkbox
-(`coop_uiD<gi>`, archived so it survives to the disconnected menu).
+**Pinned challenges** - `SHIPPED-UNVERIFIED`. Up to five per player, shown in the mission under the secondary objectives with live
+`x/y`; the quarter-progress popup shows pinned ones only (`chal_pin_isPinned`). **Per player throughout:** `self.flags["coop_pin1..5"]`,
+saved to `coop_pins_<id>.dat`, pushed by `stufftext`. ⚠️ Stored as **cids, not catalogue indices** (one new `chal_def` would re-point
+every pin, bug-1362; `level.coop_chal_idx[cid]` is the reverse). Two surfaces: lobby Service Record / Esc > SERVICE RECORD, and the
+disconnected menu (`,cp<index>` on name-bus token 47; `CL_PinToggle_f` is in the **exe**); server changes are mirrored back (bug-13570).
+A completed challenge cannot be pinned: three independent refusals plus auto-unpin in `chal_grant` (bug-1537). *Anchor:* `chal_pin_*`. [Full record](archive/features-archived-2026-12.md).
 
-**Armory unlock-gate closes the native MP options menu** — `SHIPPED-UNVERIFIED` (2026-08-07). Retail
-`ui/multiplayeroptions.urc`'s "Allies Player Model" button set `dm_playermodel` directly (`cl_ui.cpp:3512`),
-blind to the Armory's unlocks; `manageAliveSpawning` healed the skin back, so the menu "granted" skins
-that silently reverted. The mod overrides that one `.urc`: only that button changes, to `exec
-ui/loadout/open.cfg`. *Anchor:* `ui/multiplayeroptions.urc`. **Pins are per player throughout** — held
-in `self.flags["coop_pin1..5"]`, saved to that player's own `coop_pins_<id>.dat` and pushed with a
-per-player `stufftext`; nothing is a `level.` var, so two players keep separate lists. Storage is
-**cids, not catalogue indices** — file order means inserting one `chal_def` would re-point every saved
-pin (bug-1362), so `chal_def` maintains `level.coop_chal_idx[cid]` for reverse lookup. **Two pin
-surfaces**, both per player: the lobby Service Record (click a row) and the disconnected menu (invisible
-full-row Buttons emit `,cp<catalogue index>` on the name bus token 47; the client cannot know cids so
-the server resolves the baked index). Sixth pin refused with a prompt. In mission: Esc > SERVICE RECORD (same menu).
-Server-side changes are mirrored into the client slots (bug-13570). *Anchor:* `chal_pin_*` in `coop_mod/challenges.scr`; generator
-`docs/tools/gen_service_record.py` (never hand-edit `ui/coop_sr.urc`).
+**Armory unlock-gate closes the native MP options menu** - `SHIPPED-UNVERIFIED`. The mod overrides `ui/multiplayeroptions.urc`: its
+"Allies Player Model" button set `dm_playermodel` past the unlocks, now it execs `ui/loadout/open.cfg`. [Full record](archive/features-archived-2026-12.md).
 
 **Modern compass bar** — `SHIPPED` (runtime-verified m1l1/m2l1/m3l3: bar, toggle, objective marker,
 MP isolation; bug-2581 area, engine commit d580485a). A top-of-screen 150-deg arc with
@@ -576,30 +528,16 @@ scoped/spectating. Coop-only via `coop_isCoopSession`; toggled by a "Modern Comp
 Settings. Design `_research/compass_bar_design.md`. Not yet verified: teammate markers, vehicle
 seats, the resolution matrix.
 
-**MP armories (coop-clone)** — `SHIPPED-UNVERIFIED` (visual render playtest-gated). Generated MP-only armory
-screens (Allied/Axis) + rosters, the live dispatcher (`mp_armory.scr`: name-bus poll, unlock/ban validation,
-spawn-edge kit, auto-deploy, bot branch), defaults screens, side picker, and
-engine hooks E1-E6 (`coop_mpRun`-gated, in `ENGINE_MP_HOOKS`; coop untouched — see ENGINE.md). **Rebuilt to the coop
-loadout** (`gen_mp_armory.py`): each armory + appearance panel carry the **3D character viewer**, a clone
-of `coop_loadout.urc` with per-side cvars (`coop_mp<side>_Char/Helm/Prev/CharSpin/CharAnim`);
-a weapon tile sets the hold pose (`coop_hold_*`, not the `coop_lo*`-banned idle), a skin/helmet tile updates
-the model (paths parsed from `mp_cosmetics.scr` so a preview can't show what the server won't wear).
-**Cosmetics are marker-free** — they ride the userinfo carry alone, so ONE appearance panel
-works in-match AND **disconnected from Multiplayer Options** (defaults screen gained APPEARANCE); the server
-enforces the earned gate at spawn (`mp_cosmetics.scr::apply` checks `cosUnlocked` on the carried id —
-bug-2633, closing the userinfo bypass). **No vstr.** **2026-09-20**: modern **Team Select**
-(`ui/SelectTeam.urc`/`ObjSelectTeam.urc` — Allies/Axis + Spectate + faction icons; overrides stock, all
-entry points incl. pause menu → loadout) and **loadout re-open redisplays saved state** (bug-2777: finish
-`ACTIVE:` label, persisted cosmetic name, 3D preview shows saved skin/helmet via `mp_preview_defaults`).
+**MP armories (coop-clone)** - `SHIPPED-UNVERIFIED`. Allied/Axis armory + appearance screens generated by `gen_mp_armory.py` (clone of
+`coop_loadout.urc`, per-side cvars `coop_mp<side>_*`), dispatcher `mp_armory.scr` (name-bus poll, unlock/ban check, spawn kit, bots),
+engine hooks E1-E6 (`coop_mpRun`-gated, ENGINE.md). A weapon tile sets `coop_hold_*`, never the banned `coop_lo*` idle; previews are
+parsed from `mp_cosmetics.scr` so they cannot show what the server refuses. Cosmetics ride the userinfo carry alone, so one panel
+works in a match and disconnected; `mp_cosmetics.scr::apply` checks the unlock at spawn (bug-2633). **No vstr.** Team Select =
+`ui/SelectTeam.urc` / `ObjSelectTeam.urc`; reopening shows the saved state (bug-2777). [Full record](archive/features-archived-2026-12.md).
 
-**MP Service Record (coop-clone)** — `SHIPPED-UNVERIFIED`. `ui/coop_mp_record.urc` rebuilt as a **generated
-progression ladder** (`gen_mp_armory.py::record_urc`; thresholds parsed from scripts): rank, each class
-with live `coop_mpCnt_<class>` / the N-kill unlock
-+ an **UNLOCKED badge** (`enabledcvar coop_mpUnlockC_<class>`), plus the cosmetic ladder.
-progression ladder** (`gen_mp_armory.py::record_urc`; thresholds parsed from scripts; counts persist
-only since bug-10912): rank, each class with live `coop_mpCnt_<class>` / the N-kill unlock
-+ an **UNLOCKED badge** (`enabledcvar coop_mpUnlockC_<class>`), plus the cosmetic ladder (answers "progression
-not clearly defined").
+**MP Service Record (coop-clone)** - `SHIPPED-UNVERIFIED`. `ui/coop_mp_record.urc`, generated (`gen_mp_armory.py::record_urc`,
+thresholds parsed from the scripts): rank, each class with `coop_mpCnt_<class>` / the N-kill unlock and an UNLOCKED badge
+(`enabledcvar coop_mpUnlockC_<class>`), cosmetic ladder. Counts persist only since bug-10912. [Full record](archive/features-archived-2026-12.md).
 
 **Field Settings (Coop Settings) + Host Rules sheets** - `SHIPPED-UNVERIFIED`; the 2026-09-13
 redesign (bug-2578) is deployed and **not yet opened in game**. `ui/coop_settings.urc` is a two-column
@@ -731,17 +669,11 @@ that cannot be spawned as models. Blueprint format `bpv1`; user saves go to home
 **shipped** templates to `coop_mod/bp/` (a different prefix avoids a homepath twin, bug-960).
 ⚠️ **ENGINE LIMITS: no runtime shader swap** (script `surface` only toggles skin1/skin2/nodraw),
 **uniform scale only** (a single float), no runtime BSP brush creation.
-**Allied squad survivability (downed-not-dead)** — `SHIPPED-UNVERIFIED`. `coop_mod/allysquad.scr`.
-Several retail missions fail when their allied NPC squad is wiped (t2l1's `check_squad_death`), a rule
-balanced for **one** player while this mod duplicates enemy spawns by player count — the same three
-~100hp NPCs face 2-4x the opposition they were authored against. Two paired changes: health scales on
-the same axis enemy counts do (`coop_allyHealthMult`, per extra player), and at zero an ally goes
-**DOWN** instead of dying — parked at 1hp with `nodamage` (never 0: bug-1323, an entity at <=0 that
-never ran its death is unkillable), `disable_ai`, and playing the **player's own** DBNO animation
-(`coop_dbno_collapse` -> `coop_dbno_idle`, shared anims). Findable by the `dbno.scr` medkit + glow, the cgame
-overhead star (`+coopboss`) and an announcement. Revive = proximity, free. `coop_allyBleedOut` 120s, `coop_allyDownAt` / `ReviveDist` / `ReviveFrac`.
-A down ally is still `isAlive`, so the retail wipe check does not fire while anyone is recoverable —
-which is what made it safe to take the blast shield off.
+**Allied squad survivability (downed-not-dead)** - `SHIPPED-UNVERIFIED`. `coop_mod/allysquad.scr`. Retail fails a mission when the NPC
+squad is wiped, balanced for one player. Ally health scales with players (`coop_allyHealthMult`), and at zero an ally goes **DOWN**:
+1 hp + `nodamage` (never 0: such an entity is unkillable, bug-1323), `disable_ai`, the player's own `coop_dbno_*` animations, glow,
+overhead star. Revive = stand close, free; `coop_allyBleedOut` 120, `coop_allyDownAt` / `ReviveDist` / `ReviveFrac`. A down ally is
+still `isAlive`, so the retail wipe check waits: that is what made it safe to take the blast shield off. [Full record](archive/features-archived-2026-12.md).
 
 **Blast shield narrowed to opt-in** — `SHIPPED-UNVERIFIED` (bug-1586). `sentient.cpp` used to drop
 **all** world-attributed explosion damage to allied AI in coop, so mortars and artillery could not
@@ -762,36 +694,12 @@ a random living player, whistle-in then a ground-traced burst, and **no `radiusd
 call) so it can never cause an unavoidable death. Off until `coop_ambBarrage 1` or `level.coop_barrage`.
 Distinct from the `coop_ambArtillery` sweetener, which is distant audio at 2000-4000 units with no impact.
 
-**Crewed AA emplacements** — `SHIPPED-UNVERIFIED`. All three placeable AA guns now carry an
-animated gunner, and the two mannable ones **yield to a player**: the moment someone mounts, the
-cannon takes an owner, the script stops firing and the crewman is removed; both return on dismount.
-The crew is deliberately **theatre** — there is no mounted-gun think for a flak (only
-`machinegunner` mounts a `TurretGun`, and the crewed flak in the Breakthrough maps is scenery whose
-actors carry `type_attack "turret"`, the ordinary hold-your-post think). Retail solves it the same
-way: e2l1's `FlakGunSetup` `disable_ai`s the crew, poses them, and lets the script aim and fire.
-Two mechanisms make this work at runtime: `QueryTurretSlotEntity 0` returns the cannon the base
-TIKI's `spawnturret` created (a runtime cannon has no BSP targetname — retail uses the identical
-idiom at `aaguns.scr::FlakGunSetup`), and the poses `flak88_driver` / `aagun_driver` live in
-`models/player/base/anims_shared.txt`, which **every** human model shares, so no per-model animation
-check is needed. Crew placement is cvar-tuned rather than guessed — `coop_aaCrewFwd` /
-`coop_aaCrewSide` / `coop_aaCrewUp`, seeded nowhere, starting guesses 20 / 0 / 8, all scaling with
-build scale. ⚠️ `startyaw` is re-stated after `.angles` because `m_fStartYaw` is captured when the
-turret is *placed*. Each emplacement now costs gun + cannon + crew against the entity pool.
-
-**Placeable AA emplacements** — `SHIPPED-UNVERIFIED`. Three distinct guns, and the distinction is
-the whole point (bug-1581): `flak_emplacement` is the **AA-campaign 88**, a `VehicleTurretGun` with
-**no seat** that the script aims and fires (`flak88turret.tik` is the only flak model carrying
-`fire_scripted`); `aagun_emplacement` and `flak88_manned` are the **Breakthrough** guns from e2l1's
-glider drop — the Flakvierling quad-20mm (`P_aagun_base.tik`, `$aagun1/3/5`) and the Flak 88
-(`P_flak88.tik`, `$aagun2/4/6`) — both `FixedTurret : VehicleTank : Vehicle`, which is the class a
-**player mans**. Each mannable gun is a single spawn: its base TIKI carries
-`spawnturret 0 "statweapons/P_*_cannon.tik"` in its own init block, so the cannon attaches and its
-slot opens from the TIKI at spawn — the reason this is safe at runtime, where a later `$ent model`
-swap would never re-run `OpenSlotsByModel`. No usability wiring is needed (`m_bPlayerUsable` defaults
-true, `vehicleturret.cpp:228`); e2l1's extra script exists to *restrict* them. Models live in
-`mainta/pak1.pk3`, which mounts under `com_target_game 2`, so they work on AA and SH maps too.
-⚠️ All three must stay on `coop_*` targetnames — `global/turret.scr` runs on every map and scans
-literal `$flak88` / `$mg42` / `$nebel` arrays.
+**AA emplacements, placeable and crewed** - `SHIPPED-UNVERIFIED`. Three guns, not alike (bug-1581): `flak_emplacement` = the AA
+campaign's 88, a `VehicleTurretGun` with **no seat** that the script fires; `aagun_emplacement` (Flakvierling) and `flak88_manned` = the
+Breakthrough guns of e2l1, `FixedTurret`, which a **player mans**. Each is one spawn: the base TIKI's own `spawnturret` attaches the
+cannon (a later `model` swap would never open the slot). The crew is theatre (`disable_ai` + pose, as e2l1 `FlakGunSetup`) and yields to
+a player who mounts; `QueryTurretSlotEntity 0` returns the runtime cannon. Placement `coop_aaCrewFwd/Side/Up` (guesses). ⚠️ Set `startyaw`
+again after `.angles`. ⚠️ Keep `coop_*` targetnames: `global/turret.scr` scans `$flak88` / `$mg42` / `$nebel` on every map. [Full record](archive/features-archived-2026-12.md).
 
 **Baked build-mode structures per map** — `SHIPPED-UNVERIFIED`. Build mode is a **capture** tool,
 not a persistence layer (bug-1554): it appends paste-ready blocks to `coop_mod/save/build_<map>.dat`
@@ -801,14 +709,14 @@ into the map script. Baked so far: `m3l1b` 34 props + 1 manned MG42 nest (`coop_
 **prespawn**, not from `main` — `mg_nest_manned` ground-traces and spawns a live actor. Rename the
 `.dat` after baking or the next session's capture appends behind the old content and re-bakes it.
 
-⚠️ `blueprint.scr:5-7` still carries an `INERT UNTIL WIRED: nothing threads into this file yet`
-header — **it has 22 call sites** (18 in `buildmode.scr`, 4 in `bunker.scr`). The header is stale and
-actively misleading. Related open defect: bug-1001, blueprints render as featureless squares.
+Blueprint shapes were never seen drawn after the root-roll patch (bug-1001).
 
 ---
 
 <a name="vehicles"></a>
 ## Vehicles
+
+**Truck ride exit, e1l4 (v1.10.115)** - `SHIPPED`: the seat state ends even when nobody is alive or connected as the ride ends (bug-14150).
 
 **t2l2 halftrack + truck coop seating** — `SHIPPED-VERIFIED` (finalized + committed 2026-07-01).
 **⭐ SUPERSEDED HARD RULE: riders are now SOLID and take real damage — do NOT re-apply the old
@@ -843,6 +751,11 @@ first."* *Anchor:* bug-309.
 
 <a name="world"></a>
 ## World & maps
+
+**Converted disc missions, v1.10.115 (converter still 1.10.113.1)** - `SHIPPED`: a man is set down beside whoever stands over a ladder hatch, Sealed
+Orders and Anchor & Anvil only (bug-13999); wrecks and pieces turn solid only once nobody stands in them (`coop_disc_solid`, bug-14068, 14098); respawn
+points on the walked route (bug-14121); low sills (`bg_slidemove`, game + cgame pair, bug-14073); Dying Breath blasts fall off as on the disc
+(`self.coop_blastFeet`, bug-14100); warehouse door always opens (bug-14064). **Paradrop men** wait until their place is clear (`paradrop.scr`, bug-14141).
 
 **Spearhead t1l1 drop zone, "Sticks in the Wind"** — `SHIPPED` v1.10.107 (mod `t1l1-dz-combined`). Seven objectives
 after the night jump (leg bag, drop zone, glider troops, British captain, AA gun on the tank, windmill, regroup), house crash, gliders, town, boom lights; per-player compass target (`coop_objpos`, `sv_hzmObjPos`).
@@ -932,13 +845,9 @@ reachable): the TIK `rank <order> <power>` FIRST number is a GLOBAL weapon-selec
 weapontypes**, and every import had copied its parent's order. **Any future import must get a unique
 order.** ⚠️ Non-Boom sounds are ripped from other games and must be swapped before any public release.
 
-**xw guns hip-fire** — `SHIPPED-UNVERIFIED`. Root cause: the S93 pack ships all 10 pistols with
-`semiauto` commented out, so the engine treats them as full-auto and the hip route lands in
-`CHECK_PRIMARY_ATTACK_FULLAUTO`, which only routed smg/mg classes — pistol/rifle-class autos bounce to
-STAND forever. (ADS states don't test `semiauto`, hence "fires only in ADS.") Fixed at both ends (11
-TIKs patched + rifle/pistol fallback rows in the statemap), which also fixed the StG44-scoped and the
-vanilla FG42. ⚠️ **`MEMORY.md`'s index still flags this as OPEN while its own topic file records it
-SOLVED the same day** — see [90-folklore.md](90-folklore.md). Diagnostic rig `coop_fireDebug 1` kept.
+**xw guns hip-fire** - `SHIPPED-UNVERIFIED`. The S93 pack ships its pistols with `semiauto` commented out, so the hip route landed in
+`CHECK_PRIMARY_ATTACK_FULLAUTO`, which knew only smg/mg classes. Fixed at both ends: 11 TIKs + rifle/pistol fallback rows in the
+statemap (also the scoped StG44 and the FG42). Probe `coop_fireDebug 1`. [Full record](archive/features-archived-2026-12.md).
 
 **Visible holstered weapons ("weapons on back")** — `SHIPPED-VERIFIED` (dedicated boot m1l1:
 `WEAPDBG ATTACH holster=1 tag=Bip01 Spine2`). **EA shipped the complete visible-holster system and
@@ -947,18 +856,9 @@ Uncommented 27 mod TIKs + class templates for 10 more + all 32 xw pack TIKs. Eng
 `holsterOffset` was stored but never passed to `attach()`. **Bonus: idle map AI now visibly carry slung
 rifles.** Known minor: a weapon given but never drawn stays hidden until first cycled.
 
-**Helmet unlock gate is now WEAR-time, not just pick-time** — `SHIPPED-UNVERIFIED` (bug-1578).
-`armory_helmet_set`'s gate could only *decline* a locked pick; nothing re-checked what was already
-equipped, and `helmet_apply` — the single choke point every spawn, revive and skin change passes
-through — trusted `flags["coop_helmetIdx"]` with no range check and no unlock check. It now
-re-validates and falls back to a **deterministic** index 1 (Standard Issue), never nearest-unlocked,
-which would drift a player's look on every map load. The skin half of this was already fixed on the
-other side (bug-803, `player.scr::manageAliveSpawning`). No live leak path was demonstrated — every
-writer of the index is itself gated — so this closes the class; the **range** check does fix a real
-crash-shaped case (a stale index above `coop_helmetCount` reads NIL and the tail `attachmodel` errors
-on it). New `helmet_lockNotice` says "locked" once per **distinct** item: `loadoutpick.scr` resends
-the archived `,hn` token on every join (:291) and every armory close (:483), so under the intended
-SHOW-ALL-WITH-LOCK design a preview parked on a locked helmet used to repeat the same line forever.
+**Helmet unlock gate at WEAR time** - `SHIPPED-UNVERIFIED` (bug-1578). `helmet_apply`, the one place every spawn, revive and skin change
+passes, checks range and unlock and falls back to index 1, never "nearest unlocked" (looks would drift per map load). A stale index
+above `coop_helmetCount` used to break the attach. `helmet_lockNotice` speaks once per item, as the archived `,hn` token is resent. [Full record](archive/features-archived-2026-12.md).
 
 **Live helmet switcher** — `SHIPPED-UNVERIFIED`. 12 options; hides the model's baked
 `surface us_helmet` and attachmodels a skeleton-less static helmet prop to `Bip01 Head` — both
@@ -978,12 +878,13 @@ bug that discarded the first lateral velocity component. Reusable probe: `coop_h
 `models/player/*.tik` carry `sethelmet`, so `WearingHelmet()` is always false. The earlier "verified
 working in coop" note was about **actors**.
 
-**Bipod / supported aim** — `PLANNED`. Verdict: **build** a weapon-stance supported aim
-(`Player::TickCoopBipod` cloning the `TickCoopCover` recipe + a ledge-top down-trace, yaw ±40 pitch
-±15 clamp, spread hook in `Weapon::Shoot`), ~250 LOC game.dll + pk3. **Reject** the turret-swap
-approach. Needs **no** new usercmd bit (RMB is bit 13 already), no new PMF (budget FULL), no new stat
-(`STAT_MGHEAT` took the last slot). **⭐ Free future unlock:** retail `CarryableTurret`/`PortableTurret`
-ships complete in maintt pak1, and the SH `mg42tripod_*` 3P mounted-pose anim grid is already there.
+**Gun bracing (bipod / supported aim)** - `SHIPPED` v1.10.33, prone since .110 (bug-13518). `Player::TickCoopBrace`, `coop_brace*` cvars,
+no turret swap. Record: [`archive/features-dated-2026-08.md`](archive/features-dated-2026-08.md); the plan it came from is archived. [Full record](archive/features-archived-2026-12.md).
+**Finish emblems + gun pictures (v1.10.115)** - `SHIPPED-VERIFIED` on the player's own gun; on other players' guns seen on BAR and Johnson,
+partly on Garand, Thompson, MP40. The five finishes that promise an emblem (Airborne, Airborne 101st, Afrika Korps, Parade, Trench Art) show
+it: places per gun from `gen_finish_spots.py`, also on comrades' and dropped guns; "Take it off" is kept and sent (bug-14037). ⚠️ A finish gun is
+`<gun>_fs2_<finish>.tik` in `zzzzzzzzzz_coop_finishes_hd.pk3`: a table keyed on the plain name misses it. Gun pictures and meshes live in the
+small-fixes pak (`gen_smallfix_pak.py`; bugs 14026, 14028, 14036, 14082, 14115, 14139); Bench turn of the Bren and Vickers-Berthier: bug-14106.
 
 **Limb dismemberment (Gore)** — `SHIPPED` v1.10.107 (`dismember-eng` / `-mod`). Renderer cuts the
 mesh along the limb isoline and caps the stump (`renderercommon/hzm_limb_core.inl`, gl1 + gl2); 12 cuts plus the neck
