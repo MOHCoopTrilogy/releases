@@ -480,17 +480,13 @@ choice**; below 25% health never fades; `PMF_COOP_COVER` keeps it up. ⚠️ **T
 3-pass reconcile — **untested live**. O-key also unfades the whole HUD.
 **v1.10.110:** the objectives panel shows each open objective with its distance and direction ("Current 75 m south") - `SHIPPED-VERIFIED` (H1/H4/H4n probes 2026-12-21). Several live targets on the compass: `coop_mod/objmarks.scr` (bug-13541).
 
-**ARMORY loadout picker (69-gun URC menu)** — `SHIPPED-UNVERIFIED`. 2 primaries + 1 sidearm + 1
-grenade from 6 class tabs with live 3D previews and 5 stat bars; picks persist in archived client
-cvars and apply at every spawn via itemhandler tier 2. **⭐ bug-587 needed an ENGINE fix** — stacked
-`enabledcvar`-gated Buttons were unclickable because `FindResponder` hit-tests in reverse file order
-checking only `m_visible`; **the armory REQUIRES that exe.** Three distinct root causes have been
-found for near-identical "loadout not applied" reports: wire quote-truncation (bug-758),
-thread→waitthread ordering (bug-1204), and a **backslash in a script path** that threw a Script Error
-every single time the menu opened and went unnoticed (bug-1205, now fixed at
-`loadoutpick.scr:436-440`). ⭐ The one failure mode that reproduces: an empty unlock record
-(`coop_mod/save/unlocks_<hash>.dat`) denies every pick and silently falls back to the map default kit
-— **diagnostic question for any future report: did an "Armory: X is LOCKED" line flash at spawn?**
+**The Bench: the co-op Armory (v1.10.114)** - `SHIPPED`, seen in the merged harness (picks by mouse, map change, late joiner). F7 in a mission,
+LOADOUT in the lobby: the gun on a workbench turned with the mouse, finishes, engraving, emblems, soldier. **Generated:** `gen_bench*.py`,
+gate `test_bench.py`. Picks persist in archived client cvars and apply at every spawn (itemhandler tier 2). **It needs the exe of
+bug-587** (`FindResponder` hit-tested stacked `enabledcvar` buttons in reverse order). Older "loadout not applied" causes: 758, 1204, 1205.
+An empty unlock record (`coop_mod/save/unlocks_<hash>.dat`) denies every pick: **did an "Armory: X is LOCKED" line flash at spawn?**
+**First-start setup (v1.10.114)** - four pages, 16 settings, once per player; again from Options > Gameplay > SETUP or Field Settings.
+`gen_firstrun.py` -> `ui/coop_setup.urc`; a dedicated server started from the menu takes over all Host Rules.
 
 **Medals & Badges** — `SHIPPED-UNVERIFIED` (2026-08-07). New Service Record tab, 12 campaign-wide
 meta-achievements (one per category + a "complete everything" capstone) purely DERIVED from the

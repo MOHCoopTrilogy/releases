@@ -41,17 +41,17 @@ init
 //		Springfield 1903A4 Sniper's: Max Eff. Range is 650 yds with a muzzle velocity of 2800 ft/s. (30-06 Springfield)
 
 		sp bulletrange		4000	 		//the range at which bulletspread is applied
-		sp bulletspread		0 0 50 50 // 59 59 140 140 	//minpitch minyaw maxpitch maxyaw
+		sp bulletspread		8 8 65 65 	//minpitch minyaw maxpitch maxyaw
 		sp zoomspreadmult	0.055			//bulletspread accuracy boost multiplier when zoomed
 
 		dm bulletrange		4000
 //		dm bulletspread		59 59 150 150
-		dm bulletspread		59 59 300 300	// further increased to encourage standing still while firing
+		dm bulletspread		2 2 65 65	// further increased to encourage standing still while firing
 					// and to counteract the fact that you move slower with the weapon
 		dm zoomspreadmult	0.055
 
 		realism bulletrange	4000
-		realism bulletspread	35 35 80 80
+		realism bulletspread	8 8 65 65
 		realism zoomspreadmult	0.055
 
 	//========================================//
@@ -117,7 +117,7 @@ init
 	//========================================//
 
 		crosshair		1
-		zoom			20
+//		zoom			20		// [armory 1.10.115] no scope on this model: it aims over its own iron sights (cg_adssights.h), accuracy as the unscoped Springfield M1903
 
 	//========================================//
 	//		SOUND, AI, OTHER	  //

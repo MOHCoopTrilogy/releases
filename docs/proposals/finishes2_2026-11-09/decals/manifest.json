@@ -2,12 +2,12 @@
  "source": "docs/proposals/finishes2_2026-11-09/tools/export_decals.py",
  "blend": "straight (not premultiplied) RGBA, alpha blend (GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA); colour bled under alpha 0 so filtering never fringes. Not the engraving modulate/bare-metal convention: emblems are painted, not carved",
  "finish_presets": {
-  "airborne": "ab82",
-  "airborne101": "ab101",
+  "airborne": "fin_ab82",
+  "airborne101": "fin_ab101",
   "ffi": "lorraine",
   "dak": "dak_palm",
-  "trenchart": "crest",
-  "parade": "plaque",
+  "trenchart": "fin_crest",
+  "parade": "fin_plaque",
   "captured_german_gun": "souvenir",
   "captured_allied_gun": "waa"
  },
@@ -509,6 +509,34 @@
      "h": 45
     }
    ]
+  },
+  {
+   "name": "fin_ab82",
+   "from": "ab82",
+   "label": "82nd Airborne \"AA\" patch",
+   "category": "finish",
+   "recommended_long_side_units": 2.1
+  },
+  {
+   "name": "fin_ab101",
+   "from": "ab101",
+   "label": "101st Airborne \"Screaming Eagle\" patch with AIRBORNE tab",
+   "category": "finish",
+   "recommended_long_side_units": 2.36
+  },
+  {
+   "name": "fin_crest",
+   "from": "crest",
+   "label": "Trench-art crest plate",
+   "category": "finish",
+   "recommended_long_side_units": 2.36
+  },
+  {
+   "name": "fin_plaque",
+   "from": "plaque",
+   "label": "Presentation plaque",
+   "category": "finish",
+   "recommended_long_side_units": 2.62
   }
  ]
 }

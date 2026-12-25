@@ -50,6 +50,44 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.115 - Show Your Colors
+
+- **Finish emblems show.** The five finishes that come with an emblem (Airborne, Airborne 101st, Afrika Korps, Parade and Trench Art) now show it on the workbench, in your hands, on other players' guns and on dropped guns. The Armory switch "Emblem that came with the finish" takes it off again.
+- **The M1903 has no scope and no longer zooms.** You now aim over its iron sights. It shoots as accurately as the Springfield M1903, in co-op and multiplayer.
+- **SMLE Scoped, G98 Scoped and Silenced Mosin** aim through their own scope.
+- **Better gun pictures.** The Bren is dark steel instead of pale blue-grey. The drum Thompson is no longer nearly black. The SMLE Scoped and the M1903 have brown wood and blued steel. The sniper and silenced Garands match the normal Garand, and the gap at the back is closed.
+- **Anchor & Anvil:** the warehouse door opens every time. The low sill behind the truck garage no longer stops you. The walkway that comes down no longer closes around a player who stands in it.
+- **Their Dying Breath:** a wreck no longer closes around you if you stand beside the radio tower, the railgun or a Panzer when it blows up.
+- **Coming back after a death** no longer puts the team in a place it cannot leave, in Sealed Orders and Anchor & Anvil.
+- **Their Dying Breath:** grenades and tank shells hurt as in the original game. Close by they are as deadly as before, farther away they hurt less, and cover protects you.
+- **Sealed Orders and Anchor & Anvil:** ladders no longer set you down inside a soldier standing at the top.
+- **Sticks in the Wind and Foxhound:** the smoke of big explosions is dark now, to match the night.
+- **Rain on the view:** raindrops now cling, run down and dry instead of sitting there as pale beads. You see a few when you look ahead, more when you look up, and none under a roof.
+- Soldiers no longer lose their animations when you play several disc missions one after the other.
+- In rare cases, a bullet that went through an object could make a soldier impossible to kill. That's fixed.
+- Paratroopers who get lost are no longer set down right next to you where there's no room. On Sealed Orders, that could block the low passage to the clipboard.
+- Operation Torch - Bizerte Harbor: if nobody was alive or connected when the truck ride ended, players could get stuck on the truck. That's fixed.
+
+<img src="docs/screenshots/v10115-emblems.jpg" width="49%" alt="Six guns on the workbench, each with the emblem of its finish"> <img src="docs/screenshots/v10115-garand.jpg" width="49%" alt="The M1 Garand in the Airborne finish with the 82nd Airborne patch on its stock">
+
+Also in this update:
+
+- In the Armory, the Bren and the Vickers-Berthier lie the right way up.
+- The ring of a rifle scope is solid. Bright walls no longer glow through it.
+
+Known issues:
+
+- Places where you can still get stuck in the disc missions, among others (restarting the mission helps):
+  - Their Dying Breath: a narrow corner of the crypt.
+  - Sealed Orders: the rubble yard below the broken wooden floor, in the ruin with the stained glass window, and the small dark room behind the low window across from the green double door.
+- Battle of Anzio: with a second gunner on the armored car, it only drives while both gunners hold the forward key, and it stops for good if both gunners die. With three or more players, some can be stuck in the ground after the jump at the end of the ride; coming back after a death should free them.
+- Invasion of Monte Cassino - Part 1: the medic jeep can get stuck if another player stands in front of it when the ride starts, and the mission doesn't go on. Keep the road ahead of it clear.
+- Their Dying Breath: the graveyard gate opens the wrong way and can block the gateway.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+- Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
+
+You do not need to convert your discs again.
+
 ### v1.10.114 - Kit Check
 
 - **A new Armory.** Your gun lies on a workbench and you turn it with the mouse. Finishes, engraving, emblems and your soldier are all in one place. It opens with F7 in a game and from the LOADOUT button in the lobby.
