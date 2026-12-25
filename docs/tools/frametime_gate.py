@@ -2,10 +2,14 @@ r"""Release gate [bug-14041]: frame time with ten damaged men in view against th
 that cost 130 ms a frame as soon as ten of them were in view; every still and clip of ONE head looked fine.
   python -I frametime_gate.py --old <folder> --new <folder> [--paks <folder>] [--rounds 4] [--limit 0.3] [--out <json>]
 --old / --new: a folder each with openmohaa.exe, cgame.dll, game.dll, the renderers, SDL2.dll, OpenAL64.dll, libcurl.dll and paks\
-(or --paks for both). One muted client at a time on the second screen, old and new in turn, no frame cap; nothing else may run
-(take the heavy lock with the word SOLO). Ten soldiers stand in front of the player: whole, then hit in the face three times, then
-until the head is gone. PASS (exit 0) = in every state the new median is at most --limit ms over the old one."""
-import argparse, json, os, re, shutil, statistics, sys, time, zipfile
+(or --paks for both). One muted client at a time on the second screen, no frame cap; nothing else may run (take both heavy lanes with
+the word SOLO). Ten soldiers stand in front of the player: whole, then hit in the face three times (no head comes off), then until every
+head is off. Order of the clients: old new new old new old old new. PASS (exit 0) = in every state the new median is at most --limit ms
+over the old one, and so is the rise from whole men to hurt men. Look at the stills it names.
+[bug-14097] v1.10.114's first run measured the 125 cap (8.0 ms) and a random mix of heads: the cap and coop_decapChance are now set by
+rcon and read back, and a whole-men median beside a cap (5.0, 8.0, 16.7 ms) is refused (exit 2). One build differs by up to 0.8 ms between
+two client starts, so 0.30 ms needs many rounds; --first / --add <json> go on with rounds measured before."""
+import argparse, json, os, re, shutil, statistics, subprocess, sys, time, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "byoaudit")]
 os.environ["ALSOFT_DRIVERS"] = "null"
 MAP, PORT, PAK = "m5l1a", 14990, "z" * 38 + "_frametime.pk3"
@@ -62,6 +66,20 @@ clean:{
 """
 
 
+def cap(c, name="com_maxfps"):
+    for _ in range(5):
+        q = re.search(name + r'\W+is:?\W*"?(\d+)', re.sub(r"\^\d", "", c.rcon(name)))
+        if q: return int(q.group(1))
+        time.sleep(1)
+    raise RuntimeError("%s cannot be read back: %r" % (name, c.rcon(name)))
+
+
+def uncap(c):
+    for n in ("com_maxfps", "com_maxfpsUnfocused", "com_maxfpsMinimized", "r_swapInterval"): c.rcon("set %s 0" % n)
+    time.sleep(1); v = cap(c); print("com_maxfps read back: %d" % v, flush=True)
+    if v: raise RuntimeError("com_maxfps is %d, not 0" % v)
+
+
 def one(folder, paks, tag, shots):
     import byoclient as b
     mt = os.path.join(folder, "home", "maintt"); os.makedirs(mt, exist_ok=True)
@@ -80,12 +98,22 @@ def one(folder, paks, tag, shots):
                 'bind F9 "+attackprimary"', "set coop_limbNeck 0"], sets=[("r_swapInterval", "0")]) as c:
             proc = c.c.proc; assert c.wait(r"Detected Coop for ft", 420), "no player"
             time.sleep(6); c.c.post_key(0x78, 200); assert c.wait(r"FT ready 10", 90), "the ten men never stood"
+            uncap(c); time.sleep(60)   # start_server.cfg sets com_maxfps 125 after our own cfg ran [bug-14097]; one minute to warm up
             for st, hits in zip(STATES, (0, 3, 15)):
-                if hits:
+                if hits:   # no head may come off at three hits, every head must come off at fifteen (it was a 30 % roll)
+                    want = 0 if hits == 3 else 100; c.rcon("set coop_decapChance %d" % want); assert cap(c, "coop_decapChance") == want, "coop_decapChance"
+                    print("   coop_decapChance read back: %d" % want, flush=True)
                     n = b.log_size(c.log); c.rcon("set ft_hits %d" % hits); assert c.wait(r"FT hit %d men 10" % hits, 60, n), "hits never landed"
-                n = b.log_size(c.log); c.rcon("gfxresettiming"); time.sleep(5); c.rcon("gfxprobe"); q = c.wait(r"wall_frame p50=(\S+) p99=(\S+)", 20, n); assert q, "no timing"
-                R[st] = (float(q.group(1)), float(q.group(2)))
-                if shots: c.grab and c.rcon("screenshotJPEG ft_%s_%d" % (tag, STATES.index(st))); time.sleep(1)
+                W = []
+                for _ in range(5):
+                    n = b.log_size(c.log); c.rcon("gfxresettiming"); time.sleep(4); c.rcon("gfxprobe"); q = c.wait(r"wall_frame p50=(\S+) p99=(\S+)", 20, n); assert q, "no timing"
+                    W.append(float(q.group(1)))
+                g = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu,clocks.gr,clocks.mem,pstate", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
+                R[st] = (statistics.median(W), max(W) - min(W), W)
+                print("   %s %-24s %s | gpu %s" % (tag, st, " ".join("%.2f" % x for x in W), g), flush=True)
+                assert cap(c) == 0, "com_maxfps came back during " + st
+                sh = "ft_%s_%d_%s" % (tag, STATES.index(st), time.strftime("%H%M%S")); c.rcon("screenshotJPEG " + sh); time.sleep(1.5)
+                sp = os.path.join(mt, "screenshots", sh + ".jpg"); print("   still %s %s" % (sp, os.path.exists(sp)), flush=True)
     except RuntimeError as e:
         code = proc.poll()
         raise SystemExit("frametime_gate: %s (%s) %s, exit code %s" % (e, tag, folder, "none" if code is None else "0x%08x" % (code & 0xffffffff)))
@@ -98,18 +126,28 @@ def one(folder, paks, tag, shots):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--old", required=True); a.add_argument("--new", required=True); a.add_argument("--paks")
-    a.add_argument("--rounds", type=int, default=4); a.add_argument("--limit", type=float, default=0.3); a.add_argument("--out"); a = a.parse_args()
+    a.add_argument("--rounds", type=int, default=4); a.add_argument("--limit", type=float, default=0.3); a.add_argument("--first", type=int, default=0); a.add_argument("--add", nargs="*", default=[]); a.add_argument("--out"); a = a.parse_args()
     T = {"old": [], "new": []}
-    for r in range(a.rounds):
-        for w in (("old", "new") if r % 2 == 0 else ("new", "old")):
+    for f in a.add:   # rounds already measured in the same way
+        for w, xs in json.load(open(f))["states"]["samples"].items(): T[w] += [{k: (statistics.median(v), max(v) - min(v), v) for k, v in x.items()} for x in xs]
+    for r in range(a.first, a.first + a.rounds):
+        for w in (("old", "new") if r % 4 in (0, 3) else ("new", "old")):
             f = getattr(a, w); x = one(f, a.paks or os.path.join(f, "paks"), w, r == 0); T[w].append(x)
             print("round %d %s: %s" % (r + 1, w, ", ".join("%s %.2f" % (s, x[s][0]) for s in STATES)), flush=True)
     bad, J = 0, {}
     for s in STATES:
         o, n = (sorted(x[s][0] for x in T[w]) for w in ("old", "new")); d = statistics.median(n) - statistics.median(o)
-        if min(o + n) > 16.0: print("frametime_gate: the frame rate was capped, nothing measured"); return 2
+        if s == STATES[0]:
+            for m in (statistics.median(o), statistics.median(n)):
+                for k in (5.0, 8.0, 16.7):
+                    if abs(m - k) <= 0.2: print("frametime_gate: whole men %.2f ms sits on a frame cap (%.1f ms), nothing measured" % (m, k)); return 2
         J[s] = dict(old=o, new=n, diff=round(d, 3)); bad += d > a.limit
         print("%-24s old %.2f ms, new %.2f ms, %+.2f ms (limit %.2f) %s" % (s, statistics.median(o), statistics.median(n), d, a.limit, "FAIL" if d > a.limit else "ok"))
+    for s in STATES[1:]:   # the rise inside each client, whole men -> hurt men
+        o, n = ([round(x[s][0] - x[STATES[0]][0], 2) for x in T[w]] for w in ("old", "new")); d = statistics.median(n) - statistics.median(o); bad += d > a.limit
+        J["rise " + s] = dict(old=o, new=n, diff=round(d, 3)); print("rise to %-23s old %s, new %s, %+.2f ms (limit %.2f) %s" % (s, o, n, d, a.limit, "FAIL" if d > a.limit else "ok"))
+    J["samples"] = {w: [{k: v[2] for k, v in x.items()} for x in T[w]] for w in T}
+    print("largest spread of the five samples: old %.2f, new %.2f ms" % tuple(max(x[s][1] for x in T[w] for s in STATES) for w in ("old", "new")))
     print("frametime_gate: " + ("FAIL" if bad else "PASS"))
     if a.out: json.dump(dict(passed=not bad, limit=a.limit, states=J), open(a.out, "w"), indent=1)
     return 1 if bad else 0
