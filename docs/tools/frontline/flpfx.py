@@ -150,9 +150,10 @@ READING = {"col": "avg255", "alp": "trans", "rate": "scaled", "size": 2.0}
 # So far only for the templates seen there; the jeep mine above says the same of the alpha bytes.
 # few: the share of the code's rate that is seen: about 45 flames at once on the truck where the rate gives 160 (counted by eye in
 # 12 frames; whether the engine caps them or most are too dim to see is not known).
+# The smoke takes the same share: with all of it a player on the fallen walkway, the only way up, sees nothing at all.
 LIFE = {"life": True, "size": 1.0}
 TEMPLATE_READING = {"ExpSmDirt_Fire1": {"alp": "opac128"}, "ExpSmDirt_Smoke1": {"alp": "opac128"},
-                    "uboat_burning_smoke_1_3": LIFE, "uboat_burning_fire_1_3": dict(LIFE, few=0.4), "uboat_burning_sparks_1_3": LIFE,
+                    "uboat_burning_smoke_1_3": dict(LIFE, few=0.4), "uboat_burning_fire_1_3": dict(LIFE, few=0.4), "uboat_burning_sparks_1_3": LIFE,
                     "CarBurningFire01": LIFE, "CarBurningSmoke01": LIFE}
 # [standins r8c] per placed-record exceptions, (level, record) -> readings, each with its evidence. Anchor & Anvil
 # glows 672-679 (one white 32 px glow sprite, no motion, 60 / s x 0.24 s = ~14 sprites on top of each other): at the
