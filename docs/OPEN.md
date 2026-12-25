@@ -570,10 +570,10 @@ Perches proven with `canshoot`; open: `Actor::FriendlyInLineOfFire` lets a squad
 - Engine refused-join text names ANCHOR & ANVIL: rel-1.10.38-engine 402fee29 (bug-11523), verified on a test server; not built into the release yet.
 - The board header and campaign row now read 'Brittany' (was 'St. Mathieu'): user review.
 
-## Left over from v1.10.114 (2026-12-24)
-- **Name the severed-head and gore models at map start** (bug-14058, proposed for .115): the client no longer closes, but the first head still has no name for a moment.
-- **Manned Frontline MG 42 barrel** still jerks. **Last man standing** with two or more players: bug-14013.
-- **A remote player's first Fire press on t1l2** did nothing, the second did (bug-14067).
-- **Frame time gate** (bug-14097): `frametime_gate.py` measured the 125 cap of `start_server.cfg`. Uncapped, one build differs by 0.7 ms between two client starts, so
-  0.30 ms needs a cvar switch inside ONE client. Fixed scene: `coop_decapChance` 0 for hurt faces, 100 for heads off. **New head damage** waits for .115.
-- **Sealed Orders fixes** (sofix) are on hold.
+## Left over from v1.10.115 (2026-12-25)
+- **Name the severed-head and gore models at map start** (bug-14058): the client no longer closes, but the first head still has no name for a moment.
+- **Manned Frontline MG 42 barrel** still jerks. **Last man standing** with two or more players: bug-14013. **First Fire press of a remote player on t1l2** does nothing: bug-14067.
+- **Known issues of the notes, not fixed:** e3l1 medic jeep blocked by a player in front of it (bug-14161, 14167); e3l3 armored car with two gunners (bug-14166, 14171, 14172);
+  Sealed Orders rubble yard and small dark room (bug-14134, 14135, fixed on `clipseal`, needs the next conversion); crypt corner and graveyard gate of Dying Breath.
+- **Moved to .116:** sofix (engine + conversion), Omaha obstacle script (aclimb-slab), Omaha water, new head damage.
+- **Seen in tests, not reported by anyone:** on small guns the left hand covers the finish emblem on another player's gun (MP40, Grease Gun, Bren).
