@@ -80,7 +80,7 @@ Known issues:
 - Places where you can still get stuck in the disc missions, among others (restarting the mission helps):
   - Their Dying Breath: a narrow corner of the crypt.
   - Sealed Orders: the rubble yard below the broken wooden floor, in the ruin with the stained glass window, and the small dark room behind the low window across from the green double door.
-- Battle of Anzio: with a second gunner on the armored car, it only drives while both gunners hold the forward key.
+- Battle of Anzio: with a second gunner on the armored car, it only drives while both gunners hold the forward key, and it stops for good if both gunners die. With three or more players, some can be stuck in the ground after the jump at the end of the ride; coming back after a death should free them.
 - Invasion of Monte Cassino - Part 1: the medic jeep can get stuck if another player stands in front of it when the ride starts, and the mission doesn't go on. Keep the road ahead of it clear.
 - Their Dying Breath: the graveyard gate opens the wrong way and can block the gateway.
 - Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
