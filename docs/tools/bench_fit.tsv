@@ -19,7 +19,7 @@ key	tik	xform	w	h
 33	models/weapons/it_w_moschetto.tik	0 7.9026 1.0275 1.055 0 270 180	0.9287	0.4705
 36	models/weapons/bar.tik	0 14.4806 0.7824 1.0478 0 270 180	0.9306	0.3545
 38	models/weapons/mp44scoped.tik	0 6.7873 1.2404 1.007 0 270 180	0.9306	0.8909
-40	models/weapons/uk_w_vickers.tik	0 11.64 0.6333 1.0539 0 270 0	0.9306	0.7227
+40	models/weapons/uk_w_vickers.tik	0 11.2708 -12.1388 1.0552 0 270 180	0.9296	0.7205
 42	models/weapons/30calportable.tik	0 -14.1523 -5.7337 1.0799 0 90 180	0.9306	0.5227
 44	models/weapons/shotgun.tik	0 7.6686 2.2272 1.0706 0 270 180	0.9306	0.5045
 46	models/weapons/panzerschreck.tik	0 -1.8044 -8.2332 1.0779 0 90 180	0.9296	0.4364
@@ -38,7 +38,7 @@ key	tik	xform	w	h
 74	models/weapons/mauser_c96.tik	0 7.8285 1.3901 1.6012 0 270 180	0.6407	0.8955
 78	models/weapons/coop_g43_irons.tik	0 14.9342 -2.767 1.0686 0 270 180	0.9296	0.3432
 79	models/weapons/coop_fg42_irons.tik	0 11.7889 -4.8969 1.0697 0 270 180	0.9306	0.5455
-82	models/weapons/coop_bren.tik	0 8.3794 -0.8992 1.0628 0 270 0	0.9222	0.7545
+82	models/weapons/coop_bren.tik	0 8.3499 -11.3107 1.0542 0 270 180	0.9296	0.7591
 84	models/weapons/coop_panzerfaust.tik	0 -3.0081 -8.1298 0.7583 0 90 180	0.9296	0.3318
 36:1	models/weapons/bar_pabar.tik	0 14.5058 0.6906 1.0489 0 270 180	0.9296	0.3545
 36:3	models/weapons/bar_bar1918a1.tik	0 14.3294 0.6318 1.0757 0 270 180	0.9296	0.3523
