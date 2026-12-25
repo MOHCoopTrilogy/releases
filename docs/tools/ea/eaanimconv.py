@@ -90,6 +90,27 @@ def clip_heading(bank, clip, skel, t):
     return math.degrees(math.atan2(a[1] - b[1], a[0] - b[0]))
 
 
+# [sofix 2026-12-24] the stock arms are shorter than the original's while the clips carry its joint TURNS: with the gun held
+# exactly in one hand the other one stood 8.7 cm (median of 76 two-hand clips, up to 11.9) short of its place on the gun.
+# Both arms are bent, half the way each, until hand to hand is the original's own vector (mohskel.two_hands; the Frontline
+# clips the same, flanimconv.arm_ik). Weight 1 while the gun joint is within 20 cm of the right wrist and the left one within
+# 16 cm of the barrel's line, 0 from 30 / 26 cm on (one-handed poses, a throw, a put-down). EA_ARMIK=0: the old arms
+ARM_IK = os.environ.get("EA_ARMIK", "1") != "0"
+
+
+def _two_hands(G, byname, Rz, bmap, rows, glob):
+    Ro, po = G[byname["JO_object_R"]]
+    pr, pl = G[byname["JO_wrist_R"]][1], G[byname["JO_wrist_L"]][1]
+    bar = [Ro[k][1] for k in range(3)]
+    d = [pl[k] - po[k] for k in range(3)]
+    t = sum(d[k] * bar[k] for k in range(3))
+    off = 100.0 * math.dist(d, [t * x for x in bar])
+    held = 100.0 * math.dist(po, pr)
+    w = max(0.0, min(1.0, (26.0 - off) / 10.0)) * max(0.0, min(1.0, (30.0 - held) / 10.0))
+    if w > 0.0:
+        mohskel.two_hands(rows, glob, bmap, _mv(Rz, _mv(C3, [(pr[k] - pl[k]) * 100.0 for k in range(3)])), w)
+
+
 def convert_clip(bank, clip, skel, bones, fps=30.0, root_motion=True, yaw=0.0, fwd=0.0, lat=0.0, objtag=None,
                  unturn=False, yaw_end=None):
     """MOHAA .skc bytes of one EA clip for the stock human skeleton (bones = mohskel.read_skd_bones of the stock skd);
@@ -158,6 +179,8 @@ def convert_clip(bank, clip, skel, bones, fps=30.0, root_motion=True, yaw=0.0, f
         ch["Bip01 Pelvis rot"] = mohskel.rows_to_quat(rows["Bip01 Pelvis"])
         glob = {"Bip01": [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0], porg],
                 "Bip01 Pelvis": rows["Bip01 Pelvis"] + [porg]}
+        if ARM_IK and not objtag and all(q in byname for q in ("JO_object_R", "JO_wrist_R", "JO_wrist_L")):
+            _two_hands(G, byname, Rz, bmap, rows, glob)
         # rotation bones down the hierarchy (file order: parents first)
         for nm, par, jt, v in bones:
             if nm in glob or par not in glob:

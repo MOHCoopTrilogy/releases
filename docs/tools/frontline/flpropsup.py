@@ -38,9 +38,18 @@ ESRGAN_KEYS = ("317971c7", "76f48835", "9362be6e", "aac16783", "c3961048", "dd71
 SMALL_ESRGAN = {"d77e4235": [], "05632ed4": [], "346f1668": [], "2f357a95": [], "b2a5a201": [],
                 "55a5bd02": [(0.25, 0.22, 0.75, 0.78)], "bcae40eb": [(0.33, 0.42, 0.78, 0.88)],
                 "9b5907d3": [(0.0, 0.45, 1.0, 1.0)]}
+# [sofix 2026-12-24] the soldiers' own guns (flprops.ai_msh_gun: Kar98, M1, G43, P38, MP40, Thompson): drawn at arm's length
+# they had no recipe and stayed at 64 to 128 pixels beside the sharp hands and coats. The stamp on the M1 is resampled only
+SMALL_ESRGAN["9b230c6c"] = [(0.5, 0.43, 0.82, 0.56)]
+SMALL_ESRGAN.update({k: [] for k in (
+    "eaf6d063", "e103d172", "6163d225", "cf4c2c31", "e322bdf3", "ac4e1c2b", "7e06f8de", "4878b502", "f72ecc78",
+    "b92cd7e6", "43435943", "156c112b", "0f2071ae", "625da178", "b069f014", "e070d235", "f484c701", "d0e106f1",
+    "b7104030", "54b8f63e", "12d05cd0", "b29cab3e", "e524d2f7", "517a6b3f", "ef04c928", "c066e991", "ad100102",
+    "3929d34a", "f4768006", "3aa42c73", "6e2a433d",)})
 SMALL_CC0 = {"be98d783": [("Metal016", 3.0, 1.0, (1, 1))], "46c54721": [("Metal016", 3.0, 1.0, (1, 1))],
              "025442bf": [("Leather030", 5.0, 1.5, (1, 1))], "44e8a029": [("Leather030", 5.0, 1.5, (1, 1))]}
-KEEP = ("63307873", "2acf05fb", "286d3260", "b4c7de87")
+KEEP = ("63307873", "2acf05fb", "286d3260", "b4c7de87",
+        "bbde159b", "344c7742", "d0992e40", "99ae274c", "df2acc18")      # the guns' cut-outs and 16 pixel pieces
 
 
 def _protect(b, bic, rects, w, h):

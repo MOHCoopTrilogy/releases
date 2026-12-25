@@ -141,7 +141,21 @@ READING = {"col": "avg255", "alp": "trans", "rate": "scaled", "size": 2.0}
 # the "trans" reading drew both at full opacity (52 sprites of ~2.4 m for 4.9 s: a grey wall over the arch for ~3 s;
 # hotfix s_rel/mine_sheet.jpg). Their alpha bytes are 0..8; read as opacity (0x80 = 1.0) they are near invisible,
 # which is what the frames show. The shrapnel specks (alpha 107 / 172) keep the default reading.
-TEMPLATE_READING = {"ExpSmDirt_Fire1": {"alp": "opac128"}, "ExpSmDirt_Smoke1": {"alp": "opac128"}}
+# [discproof 2026-12-24, bug-14123] LIFE: the record's colours are two pairs, 0x71 -> 0x75 and 0x7a -> 0x7d: a particle starts
+# somewhere between the first of each and ends between the second of each; its alpha starts between 0x74 and 0x80 and ends at
+# 0x78, as opacity (0x80 = 1.0; the end is 0 to 2 on 179 of 244 templates: they fade out). Seen on the burning 4th truck of Anchor
+# & Anvil in the running original (ref walk13 rec_r13, 210-244 s, 20 frames/s): yellow flames, some dim, that turn red and thin out
+# on their way up, 0.3 to 0.9 m wide = the first size pair as the full width, not growing; smoke that leaves the crane arm clear.
+# Read the old way that was a grey wall and orange sheets of up to 4 m. Drawn by the engine's convfx life curves.
+# So far only for the templates seen there; the jeep mine above says the same of the alpha bytes.
+# few: the share of the code's rate that is seen: about 45 flames at once on the truck where the rate gives 160 (counted by eye in
+# 12 frames; whether the engine caps them or most are too dim to see is not known).
+# The smoke takes the same share. near: ours, not the disc's: the smoke fades out from 500 to 250 u before the viewer's eyes, so that
+# a player on the fallen walkway, the only way up, sees it and its end (30 stills in 60 s from three places on it). The sparks likewise: right at the eye one was a red ball.
+LIFE = {"life": True, "size": 1.0}
+TEMPLATE_READING = {"ExpSmDirt_Fire1": {"alp": "opac128"}, "ExpSmDirt_Smoke1": {"alp": "opac128"},
+                    "uboat_burning_smoke_1_3": dict(LIFE, few=0.4, near=(250, 500)), "uboat_burning_fire_1_3": dict(LIFE, few=0.4), "uboat_burning_sparks_1_3": dict(LIFE, near=(60, 160)),
+                    "CarBurningFire01": LIFE, "CarBurningSmoke01": LIFE}
 # [standins r8c] per placed-record exceptions, (level, record) -> readings, each with its evidence. Anchor & Anvil
 # glows 672-679 (one white 32 px glow sprite, no motion, 60 / s x 0.24 s = ~14 sprites on top of each other): at the
 # emulator's frames (FIDELITY S17, stills xemu_8b glow678_e / glow672_b_zoom) each is a small white-hot core fading out
@@ -230,15 +244,18 @@ def emitter_tik(f, spr, X, note="", opt=None):
     s1 = [v * k * s / float(px) for v in f["size1"]]
     a0, a1 = sum(s0) / 2.0, sum(s1) / 2.0
     srate = (a1 / a0 - 1.0) / life if a0 > 0 else 0.0
+    lifec = (opt or {}).get("life")
+    if lifec:
+        srate = 0.0
     rgb, alpha, fd, rate = look(f, opt)
     if "alpha" in (opt or {}):
         alpha = opt["alpha"]
     dk, s0c = darkens(f)
-    dk = dk and not OLD and "alpha" not in (opt or {})
+    dk = dk and not OLD and not lifec and "alpha" not in (opt or {})
     if dk:
         rgb = [min(1.0, c / 255.0) for c in s0c]
         DARKENED.append(note)
-    rate = max(0.1, rate)
+    rate = max(0.1, rate * (opt or {}).get("few", 1.0))
     burst = 0 < f["dur"] <= BURST_MAX_S
 
     def ax(rng, k):
@@ -259,7 +276,13 @@ def emitter_tik(f, spr, X, note="", opt=None):
     spin = max(abs(f["spin"][0]), abs(f["spin"][1])) * 57.2958
     if spin > 0.5:
         em.append("avelocity 0 0 crandom %.0f" % spin)
-    if dk:
+    if lifec:
+        rgb4 = lambda a, b: " ".join("%.3f" % (v / 255.0) for v in tuple(a) + tuple(b))      # noqa: E731
+        em += ["convfx color " + rgb4(f["rgb_a"], f["rgb_end_a"]), "convfx colorend " + rgb4(f["rgb_b"], f["rgb_end_b"]),
+               "convfx alpha %.3f %.3f %.3f 0 1" % tuple(min(1.0, v / 128.0) for v in (f["a_a"], f["a_end"], f["a_b"]))]
+        if opt.get("near"):
+            em.append("convfx dist %g %g 0 0" % opt["near"])
+    elif dk:
         em.append("fade")
     elif fd < 0.999:
         em.append("fadedelay %.2f" % (fd * life))

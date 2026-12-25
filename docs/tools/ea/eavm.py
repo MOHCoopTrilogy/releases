@@ -1177,6 +1177,10 @@ def build(db, X, spot, ground, text, lines, log=print):
         # [0.7.50, AUDIT gap 14] TreadedVehicle EnableWeapons (w27, 087ec7f5) and StartActive (w25); Tactics is the
         # Tactic_Vehicle_Default sheet on all three of 1_11 (word 17)
         L(f"\tlevel.ea_tk_wpn[{n}] = {1 if (len(r.w) > 27 and r.u(27)) else 0}")
+        # [sofix 2026-12-24] bug-14091: EngagementDistance (w28, crc32 3150250039, metres): the gun takes a player this near
+        eng = r.f(28)
+        if eng and 1.0 <= eng <= 500.0:
+            L(f"\tlevel.ea_tk_reach[{n}] = {eng * 48:.0f}")
     L(f"\tlevel.ea_tk_n = {n}")
     # [0.7.50, AUDIT gap 14] the Panzer's behaviour sheet: the <treadedVehicle> XML in the level file (chunk 0c5ba43d),
     # metres / radians / seconds. Read by name; the map script turns them into the stock VehicleTank's units
