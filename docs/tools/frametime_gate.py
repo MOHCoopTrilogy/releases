@@ -76,8 +76,12 @@ def cap(c, name="com_maxfps"):
 
 def uncap(c):
     for n in ("com_maxfps", "com_maxfpsUnfocused", "com_maxfpsMinimized", "r_swapInterval"): c.rcon("set %s 0" % n)
-    time.sleep(1); v = cap(c); print("com_maxfps read back: %d" % v, flush=True)
-    if v: raise RuntimeError("com_maxfps is %d, not 0" % v)
+    time.sleep(1); limits(c, "before")
+
+
+def limits(c, when):   # the frame cap and vsync: with either one on, the screen's rate is measured and not the game
+    v = [cap(c, n) for n in ("com_maxfps", "r_swapInterval")]; print("   limits %s: com_maxfps %d, r_swapInterval %d" % (when, v[0], v[1]), flush=True)
+    if any(v): raise RuntimeError("com_maxfps %d / r_swapInterval %d, not 0" % tuple(v))
 
 
 def one(folder, paks, tag, shots):
@@ -111,7 +115,7 @@ def one(folder, paks, tag, shots):
                 g = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu,clocks.gr,clocks.mem,pstate", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
                 R[st] = (statistics.median(W), max(W) - min(W), W)
                 print("   %s %-24s %s | gpu %s" % (tag, st, " ".join("%.2f" % x for x in W), g), flush=True)
-                assert cap(c) == 0, "com_maxfps came back during " + st
+                limits(c, "after " + st)
                 sh = "ft_%s_%d_%s" % (tag, STATES.index(st), time.strftime("%H%M%S")); c.rcon("screenshotJPEG " + sh); time.sleep(1.5)
                 sp = os.path.join(mt, "screenshots", sh + ".jpg"); print("   still %s %s" % (sp, os.path.exists(sp)), flush=True)
     except RuntimeError as e:
