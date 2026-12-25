@@ -150,10 +150,11 @@ READING = {"col": "avg255", "alp": "trans", "rate": "scaled", "size": 2.0}
 # So far only for the templates seen there; the jeep mine above says the same of the alpha bytes.
 # few: the share of the code's rate that is seen: about 45 flames at once on the truck where the rate gives 160 (counted by eye in
 # 12 frames; whether the engine caps them or most are too dim to see is not known).
-# The smoke takes the same share: with all of it a player on the fallen walkway, the only way up, sees nothing at all.
+# The smoke takes the same share. near: ours, not the disc's: the smoke fades out from 500 to 250 u before the viewer's eyes, so that
+# a player on the fallen walkway, the only way up, sees it and its end (30 stills in 60 s from three places on it).
 LIFE = {"life": True, "size": 1.0}
 TEMPLATE_READING = {"ExpSmDirt_Fire1": {"alp": "opac128"}, "ExpSmDirt_Smoke1": {"alp": "opac128"},
-                    "uboat_burning_smoke_1_3": dict(LIFE, few=0.4), "uboat_burning_fire_1_3": dict(LIFE, few=0.4), "uboat_burning_sparks_1_3": LIFE,
+                    "uboat_burning_smoke_1_3": dict(LIFE, few=0.4, near=(250, 500)), "uboat_burning_fire_1_3": dict(LIFE, few=0.4), "uboat_burning_sparks_1_3": LIFE,
                     "CarBurningFire01": LIFE, "CarBurningSmoke01": LIFE}
 # [standins r8c] per placed-record exceptions, (level, record) -> readings, each with its evidence. Anchor & Anvil
 # glows 672-679 (one white 32 px glow sprite, no motion, 60 / s x 0.24 s = ~14 sprites on top of each other): at the
@@ -279,6 +280,8 @@ def emitter_tik(f, spr, X, note="", opt=None):
         rgb4 = lambda a, b: " ".join("%.3f" % (v / 255.0) for v in tuple(a) + tuple(b))      # noqa: E731
         em += ["convfx color " + rgb4(f["rgb_a"], f["rgb_end_a"]), "convfx colorend " + rgb4(f["rgb_b"], f["rgb_end_b"]),
                "convfx alpha %.3f %.3f %.3f 0 1" % tuple(min(1.0, v / 128.0) for v in (f["a_a"], f["a_end"], f["a_b"]))]
+        if opt.get("near"):
+            em.append("convfx dist %g %g 0 0" % opt["near"])
     elif dk:
         em.append("fade")
     elif fd < 0.999:
