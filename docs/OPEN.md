@@ -572,7 +572,7 @@ Perches proven with `canshoot`; open: `Actor::FriendlyInLineOfFire` lets a squad
 
 ## Left over from v1.10.114 (2026-12-24)
 - **Name the severed-head and gore models at map start** (bug-14058, proposed for .115): the client no longer closes, but the first head still has no name for a moment.
-- **"Emblem that came with the finish"** saves and shows nothing (bug-14037). **Manned Frontline MG 42 barrel** still jerks. **Last man standing** with two or more players: bug-14013.
+- **Manned Frontline MG 42 barrel** still jerks. **Last man standing** with two or more players: bug-14013.
 - **A remote player's first Fire press on t1l2** did nothing, the second did (bug-14067).
 - **Frame time gate** (bug-14097): `frametime_gate.py` measured the 125 cap of `start_server.cfg`. Uncapped, one build differs by 0.7 ms between two client starts, so
   0.30 ms needs a cvar switch inside ONE client. Fixed scene: `coop_decapChance` 0 for hurt faces, 100 for heads off. **New head damage** waits for .115.

@@ -19,11 +19,16 @@ import json
 import os
 import sys
 
+import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
 
 ASPECTS = (0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 8.0)   # == HZE_ASPECTS in qcommon/hzm_engrave_table.h
-DECALS = r"H:\hzm_work\finishes2-root\docs\proposals\finishes2_2026-11-09\decals"
+DECALS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "proposals", "finishes2_2026-11-09", "decals")
 RES = 256
+# the finishes' own emblems ship in the small-fixes pak (gen_smallfix_pak.py): new files under textures/ of the mod tree would make
+# every player load a big pak again
+SMALLFIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "smallfix").replace("\\", "/") + "/"
 
 # MOH series art read at runtime from the player's own retail paks: (name, image, w:h of the art, long side, label)
 SERIES = [
@@ -59,6 +64,26 @@ def pad(im, qa):
     return c.resize((max(4, int(round(cw * k))), max(4, int(round(ch * k)))), Image.LANCZOS)
 
 
+def finish_art(name, im):
+    """[bug-14037] the emblem that comes with a finish, toned for a gun in the world: the map lighting doubles the picture, so
+    white cloth and a silver plate burn out to a blank patch, and the dark crest vanishes on dark wood"""
+    a = np.asarray(im.convert("RGBA"), float)
+    rgb, al = a[..., :3], a[..., 3:] / 255
+    if name == "plaque":        # worn silver: darker plate with a soft sheen, darker rim and lines
+        lum = rgb.mean(2, keepdims=True)
+        y = np.linspace(-1, 1, a.shape[0])[:, None, None]
+        k = np.clip((lum - 110) / 88, 0, 1)
+        k = ndi.minimum_filter(k, (5, 5, 1))
+        rgb = (30 + k * (82 + 26 * np.exp(-((y + .35) / .3) ** 2))) * np.array([1.0, 1.0, 1.04])
+    elif name == "crest":       # brass wire laid into the wood, in a dark groove
+        line = ndi.maximum_filter(al, (5, 5, 1))
+        al = np.maximum(line, .95 * ndi.gaussian_filter(ndi.maximum_filter(al, (25, 25, 1)), (3, 3, 0)))
+        rgb = np.array([12.0, 8, 4]) * (1 - line) + np.array([138.0, 104, 48]) * line
+    else:                       # a cloth patch
+        rgb = rgb * .6
+    return Image.fromarray(np.clip(np.concatenate([rgb * np.ones(a.shape[:2] + (3,)), al * 255], 2), 0, 255).astype("uint8"), "RGBA")
+
+
 def shader(name, image, extra="", clamp=False):
     return ("textures/hzm/decal/%s\n{\n\tqer_editorimage %s\n\tcull none\n\tpolygonOffset\n\tsort decal\n\t{\n\t\t%s %s\n"
             "\t\tblendFunc blend\n\t\trgbGen lightingSpherical\n%s\t}\n}\n\n") % (name, image, "clampmap" if clamp else "map", image, extra)
@@ -76,13 +101,17 @@ def build(mod, decals_dir):
         src = os.path.join(decals_dir, "%s_%d.png" % (d["name"], RES))
         if not os.path.exists(src):
             src = os.path.join(decals_dir, "%s_512.png" % d["name"])
+        if d.get("from"):
+            src = os.path.join(decals_dir, "%s_512.png" % d["from"])
         im = Image.open(src).convert("RGBA")
+        if d.get("from"):
+            im = finish_art(d["from"], im)
         qa = nearest(im.size[0] / float(im.size[1]))
         out = pad(im, qa)
         b = io.BytesIO()
         out.save(b, "TGA")
         rel = "textures/hzm/decal/%s.tga" % d["name"]
-        files[rel] = b.getvalue()
+        files[rel if not d.get("from") else SMALLFIX + rel] = b.getvalue()
         sh.append(shader(d["name"], rel))
         # the long side of the PADDED quad, so the art itself keeps the manifest's recommended size
         a_art = im.size[0] / float(im.size[1])

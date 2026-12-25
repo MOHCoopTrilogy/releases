@@ -577,7 +577,8 @@ def main():
                 print("                                           server: %s" % s[:150])
 
     if a.check:
-        cur = open(HEADER, "rb").read().decode("ascii") if os.path.exists(HEADER) else ""
+        # a fresh checkout on Windows has CRLF: same list, not stale
+        cur = open(HEADER, "rb").read().decode("ascii").replace("\r\n", "\n") if os.path.exists(HEADER) else ""
         if cur != text:
             print("sec2_guardlist: STALE - %s no longer matches the tree; run python docs/tools/sec2_guardlist.py"
                   % os.path.relpath(HEADER, DEV))
