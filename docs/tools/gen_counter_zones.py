@@ -49,6 +49,8 @@ NEAR = {
     "m2l1": [(3880.0, 7788.0, -110.0)],     # obj3_trigger2: the end building's nodes are unlinked singletons
     "m6l2b": [(5394.0, 6203.0, 291.0)],     # obj3_used_radio: the radio room upstairs, small node islands
 }
+# [bug-14069] ground measured by the game's own trace where terrain_z finds no terrain, or the ground is a curved surface: (x, y) -> z
+TRUEZ = {"e3l1": {(1136.0, 800.0): 74.7}, "m1l2a": {(5432.0, -2880.0): -77.5, (5392.0, -3792.0): -76.8, (1835.0, 2823.0): -197.1}}
 NEAR_R = 2600.0
 NEAR_Z = 400.0
 GHULL = ((-14, -14, -28), (14, 14, 28))   # graph edges: node-to-node swept body (nodes float 0-110 u over the floor)
@@ -239,6 +241,8 @@ def zones_for(m):
             name = "the courtyard" if mt["sky"] else ("the hall" if mt["med"] >= 350 else "the room")
             out.append({"pos": [round(q[0], 1), round(q[1], 1), round(q[2], 1)], "rad": round(mt["rad"]), "name": name})
             break
+    for o in out:
+        o["pos"][2] = TRUEZ.get(m, {}).get((o["pos"][0], o["pos"][1]), o["pos"][2])
     return out, len(nodes), len(raw)
 
 
@@ -291,7 +295,7 @@ def main(argv):
         print("wrote", OUT)
         return 0
     cur = io.open(OUT, "r", encoding="ascii", newline="").read() if os.path.exists(OUT) else ""
-    if cur != render(d):
+    if cur.replace("\r\n", "\n") != render(d):   # git may hand it out with CRLF
         print("DRIFT")
         return 1
     print("ok")
