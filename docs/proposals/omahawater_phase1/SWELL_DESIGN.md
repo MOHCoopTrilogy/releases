@@ -73,13 +73,20 @@ origins, clips, AI paths and triggers are untouched.
 | Men, bodies, ramp, fire, smoke inside a hull | drawn with the hull's own shift | an open ramp stays on the sand |
 | Life preservers, twelve pieces set adrift | ride and tilt, forward on a crest and back in the trough, in to the wash line over minutes, round posts and hulls | 17 u to and fro; helmets sink after 3 to 7 minutes |
 | Helmets knocked off men in the water | every other one floats crown up until the game removes it (30 s) | |
-| Severed pieces that fall in | float awash | |
+| Severed pieces that fall in | float awash and ride, 2 u deep (bug-14193); a cut arm no longer shows the ranger's hidden bangalore tube (bug-14195) | |
+| Blood on the water, blood clouds, bubbles | lie on and follow the drawn surface (bug-14187, bug-14194) | |
+| Shell plumes, bullet spouts and spray set off by scripts, a shell or grenade that bursts in the water | start at the drawn surface (bug-14194) | |
+| Flat ripple rings of the original game | left out while the swell is drawn: a level ring cuts through a wave (bug-14194) | |
+| Foam collar round men and posts | next to the eye its edge is ragged, no hard tiles (bug-14196) | |
 | Posts, hedgehogs, ramps, crates of the map | do not move; foam collar, broken water behind, spray as a crest strikes | |
 
 Frozen (eased out in 0.8 s): while a script drives the hull and for 1.5 s after, and while any player is inside it.
 No water is drawn inside an intact hull, at rest or under way (a crest stood in the well).
 Off switches: `cg_hzmSwellHulls 0`, `cg_hzmSwellFloats 0`, `cg_hzmSwellSpray 0`, script `level.coop_adriftOn 0`.
 Rifles, ammunition and the bodies the map lays on the bed stay sunk (user, 2026-09-02).
+
+- The six later landing craft of m3l1a land their men as in v1.10.115: a man can appear in view (bug-14185). Two landings with
+  the swell on: 20 and 23 men (v1.10.115: 29 and 19), ramps down at the same times. Real men aboard: with the fleet boats, .117.
 
 ## Cost (measured 2026-12-25, 1:02 to 1:15 AM CST, machine alone, vsync off)
 
