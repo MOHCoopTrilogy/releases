@@ -86,7 +86,7 @@ Off switches: `cg_hzmSwellHulls 0`, `cg_hzmSwellFloats 0`, `cg_hzmSwellSpray 0`,
 Rifles, ammunition and the bodies the map lays on the bed stay sunk (user, 2026-09-02).
 
 - The six later landing craft of m3l1a land their men as in v1.10.115: a man can appear in view (bug-14185). Two landings with
-  the swell on: 20 and 23 men (v1.10.115: 29 and 19), ramps down at the same times. Real men aboard: with the fleet boats, .117.
+  the swell on: 20 and 23 men (v1.10.115: 29 and 19), ramps down at the same times. Real men aboard: .117, last section.
 
 ## Cost (measured 2026-12-25, 1:02 to 1:15 AM CST, machine alone, vsync off)
 
@@ -115,3 +115,24 @@ water before phase 1.
 - Side by side in the breakers, at an obstacle, at the boats, wading ashore, downed and revived by the other (5 s, his position on the server
   counts), dead in the water, back again: nobody in a hull, an obstacle or the ground; 0 script errors.
 - Guest with Water Reflections off: lifted 0.0 in 324 readings; the host sees him float, up to 27 u. Row on again: lifted at once.
+
+## Real men aboard the later boats (.117, branch omahaland-117-mod, 2026-12-25)
+
+Switch `coop_omahaBoatMen` (default 1; 0 = the boats as in v1.10.115, fleet boats' places included). Scripts only, no engine
+change. `maps/m3l1a/coopified.scr`, `coop_boatMenRun` and the labels after it; log lines `^~^~^ BOATMEN`.
+
+- **The map's own recipe** (setup_higgins): five to seven real soldiers and a man at the wheel on the original eight places,
+  `physics_off`, set with the hull every frame. The painted crew is gone from these boats. The lift is drawn by the client as
+  for everything else in a hull's box.
+- **She sets out at y -6300** and only while no player can see that spot (`coop_unseen`); after two minutes of waiting she is left out.
+  170 units a second, then the old run-out onto the sand. She starts 14 s earlier, so the ramps open when they used to.
+- **Out**: each man is carried over deck and ramp by script (the hull is not solid), down into the water, and let go on the sand.
+  No search for a free spot, nobody is put down in view. One falls on the ramp, one in the water, the rest go up the beach.
+- **Hittable** aboard and on the ramp; not solid while a player is within 60 units of him. A player in the way holds a man up
+  for three seconds at most.
+- **Lanes**: the fleet boats came to rest in the later lanes. Boats 1, 3, 4 and 5 now ride at x -3800, -1920, 2290 and 3500; the
+  first later lane is -2262. Boats 3 and 4 no longer run through higgins4 and higgins6 (bug-14208).
+
+Headless (tools in `H:/hzm_work/omahaland117`): two sets of six boats, 71 men aboard: 48 ashore, 16 shot on the ramp, 7 hit in the boat; every ramp opened, no man moved
+more than 16 units in a frame, no script error. All men dead: ramp opens, lane free 1.2 s later. Second player joining on the way,
+player under the ramp and in front of it, swell on and off, switch off: as they should be. Not yet: film, cost with a client.
