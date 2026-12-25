@@ -15,7 +15,10 @@ WHAT IS IN IT
   textures/hzm/t50/   the drum Thompson's two pictures in the tone of the normal Thompson (bug-14028); weapon_hd/thompson50_tone.py
   textures/hzm/garand/  the pictures of the scoped and the silenced M1 Garand in the tone of the normal one (bug-14082); weapon_hd/garand_tone.py
   textures/hzm/east/   stock and blued steel receiver of the SMLE Scoped and the M1903 (bug-14036); weapon_hd/smle_steel.py
-  models/weapons/coop_{m1903,smlescope}/   their meshes with the wood of the sides on the top and bottom of the stock, and its picture smle_stock.jpg (bug-14139); weapon_hd/smle_stock_top.py
+        smle_stock.jpg = the stock's picture of both, bright enough to survive compression (bug-14139); weapon_hd/smle_stock_top.py
+        and the pictures of the Gewehr 98, G98 Scoped, C96 (trench) and Webley Mk VI; weapon_hd/east_paint.py
+  models/weapons/coop_{smlescope,m1903,g98,g98scope,p14,c96trench,colt1911w}/   the meshes of those guns without the triangles folded
+        the wrong way round (a bright line on the SMLE and the M1903, bug-14036); weapon_hd/east_flip.py, over the copies in the assets_tex pak.
   textures/hzm/decal/fin_*.tga   the emblems that come with a finish (bug-14037); written by engrave/gen_engrave_decals.py.
 
   MODFILES: new and changed files under models/ and textures/ of the mod repo since v1.10.112. split_tex.py would move them into the
@@ -50,7 +53,8 @@ NEEDED = ("models/projectiles/coop_panzerfaust/projectile_bazooka.skc", "texture
           "models/weapons/garand/garand_scoped_coop.skd", "models/weapons/garand/garand_silenced_coop.skd",
           "textures/hzm/decal/fin_ab82.tga", "textures/hzm/decal/fin_ab101.tga", "textures/hzm/decal/fin_crest.tga", "textures/hzm/decal/fin_plaque.tga",
           "textures/hzm/t50/s93_thompson.jpg", "textures/hzm/t50/clip50.jpg", "textures/hzm/garand/s93_garand.jpg", "textures/hzm/garand/m1d2.jpg", "textures/hzm/east/smle_steel.jpg", "textures/hzm/east/smle_body.jpg", "textures/hzm/east/smle_stock.jpg",
-          "models/weapons/coop_m1903/springfield.skd", "models/weapons/coop_smlescope/SMLEscope.skd")
+          *("textures/hzm/east/%s.jpg" % n for n in ("g98_body", "g98_steel", "g98_sleeve", "g98_bolt", "g98_scope", "c96t_body", "c96t_grip", "c96t_back", "webley6_body", "webley6_parts", "webley6_guard", "webley6_barrel", "webley6_cylinder")),
+          *("models/weapons/%s" % n for n in ("coop_c96trench/c96.skd", "coop_colt1911w/colt45.skd", "coop_g98/KAR98.skd", "coop_g98scope/kar98sniper.skd", "coop_m1903/springfield.skd", "coop_p14/p14.skd", "coop_smlescope/SMLEscope.skd")))
 
 MODFILES = (
     "models/coop/sqbags_ghost.tik",
