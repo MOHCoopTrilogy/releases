@@ -1,7 +1,8 @@
 # Omaha: the swell with real height, and the men it lifts (design, 2026-12-22)
 
 User: "Shouldn't waves also have more depth? Maybe make it so players are kinda lifted up by then slightly so they don't
-end up under the water." Omaha (m3l1a) only. Textures and skybox untouched. **Switch: `sv_omahaSwell`, default 0.**
+end up under the water." Omaha (m3l1a) only. Textures and skybox untouched. **Switch: `sv_omahaSwell`, default 1
+since 2026-12-25 (.116; not saved in any config, so an old 0 cannot linger).**
 
 ## One formula
 `code/qcommon/hzm_swell.h`: height above the still water = f(x, y, server time). Written in C once and repeated in
@@ -41,7 +42,9 @@ own for each wave. It breaks first where it stands highest, and passes into whol
 A man standing on the sea bed in water at least waist deep goes up with the crest (levels off at 20 u, about 1.7 ft) and is
 set down again; a rare crest that would still close over his eyes carries him higher, as far as keeps them 14 u clear. His origin, hit box and movement on the server do not change. So prediction cannot drift, there is no fall
 to be hurt by, and nothing can push him into a wall or under a hull. His shots do leave the lifted eye, because the client
-sends its eye height with every packet. In first person the eye is built twice a frame; the lift has to go into the second
+sends its eye height with every packet (as one signed byte, so the reported eye is capped at 126.4: at the very highest
+crests a shot starts at most about 7 u below the drawn eye, bug-14182). Measured on the host and
+on a guest with 100 ms ping, trough to crest (lift up to 35 u): every hit within 0.5 u of the crosshair at 92, 292, 1492 and some 3900 u. The use key starts at the lifted eye too; a team revive goes by the distance of the two men on the server. In first person the eye is built twice a frame; the lift has to go into the second
 (`CG_OffsetFirstPersonView`), with the same amount as his model, or the gun leaves the view while the eye goes under. Not lifted: anyone on a deck, wreck, beam or ladder, prone, on a gun, or with
 something solid over his head. Offline, 1.5 million places and times: never under a crest,
 least clearance 14 u; the lift is 21 u or less 99 % of the time, 52 u at the very most (deep water, highest crest).
@@ -51,7 +54,9 @@ Rejected: raising the player's origin (fights gravity, ground checks, prediction
 
 ## Known limits
 - A lifted man's hit box stays where he stands (as far below what is drawn as he is lifted: see above).
-- gl1 players and `r_hzmWaterSwell 0` see the flat sheet, but the craft still ride the server's swell.
+- A player whose machine draws no waves (older renderer, Water Reflections off in the graphics menu, which the Low and Medium
+  presets also do, or `r_hzmWaterSwell 0`) is not lifted on his own screen and sees nobody lifted; players who do draw them see him float in
+  their waves. The craft still ride the server's swell, so for him they rise and fall up to 23 u over a flat sheet.
 - The switch reaches clients through the server's system info, like `pmove_msec`; it can be changed during a game.
 
 ## Boats and light things (2026-12-22, second order)
@@ -94,3 +99,12 @@ water before phase 1.
 - The 45 ms spikes of the earlier runs did not come back: slowest of 1295 frames 33 ms (28 s on the running beach). Those
   runs shared the machine with other jobs.
 - One of the six windows at "obstacles", 2304 x 1296, has no reading for the swell and is left out.
+
+## Two players (measured 2026-12-25, 100 ms ping, default switches)
+
+- A copy of an existing player's settings and a brand-new profile, each once as host: swell on for both without touching anything.
+- Same moment, same place, both machines: 824 comparisons, median difference 0.003 u, largest 0.14 u.
+- Lift from frame to frame on the guest: 99 % of the changes of pace under 0.4 u, largest 2.1 u; no jitter seen.
+- Side by side in the breakers, at an obstacle, at the boats, wading ashore, downed and revived by the other (5 s, his position on the server
+  counts), dead in the water, back again: nobody in a hull, an obstacle or the ground; 0 script errors.
+- Guest with Water Reflections off: lifted 0.0 in 324 readings; the host sees him float, up to 27 u. Row on again: lifted at once.
