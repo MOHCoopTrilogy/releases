@@ -36,7 +36,21 @@ MOD = os.environ.get("COUNTER_MOD") or os.path.join(ROOT, "hzm-mohaa-coop-mod")
 OUT = os.path.join(MOD, "coop_mod", "coop_counter_zones.scr")
 JSON = os.path.join(HERE, "counter_zones.json")
 # the maps coop_counter.scr lets run (counter_denied is the complement; BUILD.md step 3)
-MAPS = "m1l1 m4l1 m1l2a m2l1 m3l2 m5l1a m6l3b t1l2 t2l1 t3l1 e3l1 e3l2".split()
+MAPS = "m1l1 m4l1 m1l2a m2l1 m3l2 m5l1a m6l3b t1l2 t2l1 t3l1 e3l1 e3l2 m6l2b".split()
+# [v1.10.53] user 2026-11-01 (hold review, docs/proposals/hold_review_2026-11-01): zones a wave cannot get into, dropped with the ground round them
+# (centre, radius, why) so a rebuild never brings them, or a neighbour standing on the same spot, back
+REJECT = {
+    "t2l1": [((6949.0, 2926.0, 1904.1), 300.0, "zone #6: a room walled by exploder / explodersmashed brushes - 5 of its 7 pathnodes are an "
+                                               "11-node island, waves stand outside; it was the zone picked at the ending (615 u from the trigger)")],
+}
+# [v1.10.53] mission-end points: the best candidate within NEAR_R of each is always vetted (the score-ranked top MAXZ can miss the place the
+# squad actually ends at), so coop_counter.scr::counter_zone_pick_reach has a reachable zone to walk back to when the one at the squad is not
+NEAR = {
+    "m2l1": [(3880.0, 7788.0, -110.0)],     # obj3_trigger2: the end building's nodes are unlinked singletons
+    "m6l2b": [(5394.0, 6203.0, 291.0)],     # obj3_used_radio: the radio room upstairs, small node islands
+}
+NEAR_R = 2600.0
+NEAR_Z = 400.0
 GHULL = ((-14, -14, -28), (14, 14, 28))   # graph edges: node-to-node swept body (nodes float 0-110 u over the floor)
 HULL = ((-14, -14, -10), (14, 14, 28))   # centred floor+30: spans floor+20..floor+58, so a stair step <=18 is crossed
 MAXZ = 10
@@ -202,6 +216,8 @@ def zones_for(m):
         score = mt["med"] + (120 if mt["sky"] else 0) + 4 * min(near, 40)
         cands.append((score, q, mt))
     cands.sort(key=lambda c: -c[0])
+    for (rp, rr, _why) in REJECT.get(m, []):
+        cands = [c for c in cands if not (math.hypot(c[1][0] - rp[0], c[1][1] - rp[1]) <= rr and abs(c[1][2] - rp[2]) <= 150)]
     out = []
     for score, q, mt in cands:
         if any(math.hypot(q[0] - o["pos"][0], q[1] - o["pos"][1]) < 800 and abs(q[2] - o["pos"][2]) < 150 for o in out):
@@ -209,6 +225,19 @@ def zones_for(m):
         name = "the courtyard" if mt["sky"] else ("the hall" if mt["med"] >= 350 else "the room")
         out.append({"pos": [round(q[0], 1), round(q[1], 1), round(q[2], 1)], "rad": round(mt["rad"]), "name": name})
         if len(out) >= MAXZ:
+            break
+    for ep in NEAR.get(m, []):
+        def near_ep(p):
+            return math.hypot(p[0] - ep[0], p[1] - ep[1]) <= NEAR_R and abs(p[2] - ep[2]) <= NEAR_Z
+        if any(near_ep(o["pos"]) for o in out):
+            continue
+        for score, q, mt in cands:
+            if not near_ep(q):
+                continue
+            if any(math.hypot(q[0] - o["pos"][0], q[1] - o["pos"][1]) < 800 and abs(q[2] - o["pos"][2]) < 150 for o in out):
+                continue
+            name = "the courtyard" if mt["sky"] else ("the hall" if mt["med"] >= 350 else "the room")
+            out.append({"pos": [round(q[0], 1), round(q[1], 1), round(q[2], 1)], "rad": round(mt["rad"]), "name": name})
             break
     return out, len(nodes), len(raw)
 
