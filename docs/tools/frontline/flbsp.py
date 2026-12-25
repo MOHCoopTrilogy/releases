@@ -183,7 +183,7 @@ class BSP:
         for (e, dd), opp in zip(planes[2:], (c, a, b)):
             if _dot(e, opp) - dd > 0.01:
                 return None
-        if not os.environ.get("FL_NO_BEVELS"):      # test switch: the sheets without their edge planes (before)
+        if os.environ.get("FL_BEVELS"):      # [bug-13990] off since 1.10.116.2: a player could hang on a ledge in Nijmegen with them; FL_BEVELS=1 = on for tests
             planes = planes + edge_bevels(pts, ((0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (0, 3), (1, 4), (2, 5)), planes)
         return self.add_brush_planes(shader_ix, planes, lo, hi)
 
