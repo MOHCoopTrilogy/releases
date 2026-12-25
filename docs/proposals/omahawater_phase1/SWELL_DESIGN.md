@@ -136,3 +136,11 @@ change. `maps/m3l1a/coopified.scr`, `coop_boatMenRun` and the labels after it; l
 Headless (tools in `H:/hzm_work/omahaland117`): two sets of six boats, 71 men aboard: 48 ashore, 16 shot on the ramp, 7 hit in the boat; every ramp opened, no man moved
 more than 16 units in a frame, no script error. All men dead: ramp opens, lane free 1.2 s later. Second player joining on the way,
 player under the ramp and in front of it, swell on and off, switch off: as they should be. Not yet: film, cost with a client.
+
+## Idea for .117: men who wade in from the sea
+
+The men who run up the beach are placed at the water's edge, out of every player's view. With a large group looking
+about, few spots there are unseen (8 players, 2026-12-25: the middle of the beach almost none; bug-14224). Men could start in
+the sea behind the players instead and wade in. That keeps the rule (never placed in view) and suits the landing.
+To solve: the placing routine pushes everyone up to the dry edge (`coop_placeGround`), the charge legs assume dry sand,
+and a player who looks back out to sea closes these spots too. Untested.
