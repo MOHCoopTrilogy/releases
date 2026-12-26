@@ -548,7 +548,7 @@ def cmd_run(a):
         os.environ["BYO_RELEASE"] = os.path.abspath(a.release)
     walks = dict(kv.split("=", 1) for kv in (a.walk or []))
     for m in a.maps.split(","):
-        if m in WALK_ONLY and m not in walks and not a.offline:
+        if m in WALK_ONLY and m not in walks and not a.offline and not a.no_walk:
             raise SystemExit("ABSENCE GATE STOPPED: %s needs its own walk: %s" % (m, WALK_ONLY[m]))
     results = []
     for m in a.maps.split(","):
@@ -577,13 +577,15 @@ def cmd_run(a):
                             unslot()
             finally:
                 scriptpin.restore(rec)      # [flwire-11] the draw client's home as it was, pass or fail
-            wl = walks.get(m) or walk(m, os.path.join(mdir, "walk"), a.paks)
-            sh([PY, os.path.join(HERE, "spawnaudit.py"), pk3, m, wl, mdir], log)
+            if not a.no_walk:
+                wl = walks.get(m) or walk(m, os.path.join(mdir, "walk"), a.paks)
+                sh([PY, os.path.join(HERE, "spawnaudit.py"), pk3, m, wl, mdir], log)
         elif m in walks:
             sh([PY, os.path.join(HERE, "spawnaudit.py"), pk3, m, walks[m], mdir], log)
         results.append(judge(m, mdir, W))
     report(out, results, digest, ver)
-    stamp(results, digest, ver, a.paks, out)
+    if not a.no_walk:                          # half a run is no verdict: the walk comes later, then report --stamp judges
+        stamp(results, digest, ver, a.paks, out)
     print(open(os.path.join(out, "ABSENCE_REPORT.md"), encoding="utf-8").read().split("\n## ")[0])
 
 
@@ -765,6 +767,8 @@ def main():
     r.add_argument("--out", default=OUT)
     r.add_argument("--offline", action="store_true")
     r.add_argument("--no-draw", action="store_true")
+    r.add_argument("--no-walk", action="store_true", help="all but the walk (a later game.dll is coming): no stamp; put the walk's "
+                                                          "spawnaudit.json into <out>/<version>/<map> and run report --stamp")
     r.add_argument("--walk", action="append", help="<map>=<server qconsole.log of a finished walk>")
     r.add_argument("--mod", help="mod checkout under test (default: the installed mod)")
     r.add_argument("--release", help="folder with the release paks under test: linked into every harness home, hashes stamped")
