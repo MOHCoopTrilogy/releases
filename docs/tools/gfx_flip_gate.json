@@ -53,7 +53,8 @@
   "8ecb6141c4eaf2a62028501ba1d3729510a09133edec8b5d65e743853591a830",
   "84165cac4bb0633c839706b24a65d7fd750af78f375a0a350175d04a265bd7f6",
   "0f8655fee7eeb4bee9613c8971ebcfa79d40d879ab9fa6341ad36e61d46758bd",
-  "4b7bba9fff57a95142d96522ae54bf38b13c6c7f0cf043e563691c366e3dbe9e"
+  "4b7bba9fff57a95142d96522ae54bf38b13c6c7f0cf043e563691c366e3dbe9e",
+  "aea682c225fc829ec4ede656c6be446fef7911624b544c04856b65d50f667fed"
  ],
  "notes": {
   "731f1ad5be49e821d6c2620a07654e9b3825d66903b13801295bf43db94d6cbb": "v1.10.13 main-tree build of engine 68bb8881 (renderer source == bc2c3072, the flip that passed G1/G5/P6.3 boots+equal with A2C off on 2026-10-04); this exact DLL boot-smoked on m2l1+m5l3: MSAA path=new n=8, 0 script errors",
@@ -107,6 +108,7 @@
   "8ecb6141c4eaf2a62028501ba1d3729510a09133edec8b5d65e743853591a830": "int111 engine 9f97e230 build for v1.10.112 (int110 e87b9a12 + gorehead-eng wound marks in world units (gl2 + gl1), loading music, updater notice, Gore Off heads, alarm order; hotfix 7eda6b4d merged; flip defaults unchanged). Built 2026-12-22 H:\\hzm_work\\int111_build (Release).",
   "84165cac4bb0633c839706b24a65d7fd750af78f375a0a350175d04a265bd7f6": "int112 engine b6fcf5c4 build for v1.10.113 (int111 9f97e230 + abb52b66: a modulate-x2 stage fogs toward 0.5 (bug-13588); goresize / goremirror: wound marks on converted heads and uniforms sized by the surface, on the hit side (bug-13897, 13898)). Built 2026-12-23 H:\\hzm_work\\int112_build (Release). Looked at on this DLL: t1l1 drop film (fog, 0 Script Errors), converted face wound, squad gun film. Flip defaults unchanged.",
   "0f8655fee7eeb4bee9613c8971ebcfa79d40d879ab9fa6341ad36e61d46758bd": "int114 engine d4434080 build for v1.10.114 (int112 b6fcf5c4 + a shot's flash lights the man near it without a white frame (bug-13963), no crash on an entity without a model (bug-14058), gun mount prompt over a map change (bug-14051); the goreface heads are reverted). Built 2026-12-24 H:\\hzm_work\\int114_build (Release). Same DLL run in: 53 maps with an empty profile (gl2, PASS), the absence gate walks of the four disc missions, three Nijmegen drives (0 script errors), the frame time gate against v1.10.113 (PASS, +0.27 ms at three hits in the face, bug-14097), Bench pictures. Flip defaults unchanged.",
-  "4b7bba9fff57a95142d96522ae54bf38b13c6c7f0cf043e563691c366e3dbe9e": "int115 engine 4a1a4f5e build for v1.10.115 (int114 d4434080 + rain on the view with drops that run (bug-14011))"
+  "4b7bba9fff57a95142d96522ae54bf38b13c6c7f0cf043e563691c366e3dbe9e": "int115 engine 4a1a4f5e build for v1.10.115 (int114 d4434080 + rain on the view with drops that run (bug-14011))",
+  "aea682c225fc829ec4ede656c6be446fef7911624b544c04856b65d50f667fed": "int116 engine build for v1.10.116 (int115 4a1a4f5e + the moving sea off Omaha Beach (swell, off on Low, Medium and with Water Reflections off)). Built 2026-12-25 H:\\hzm_work\\int116_final (Release); unchanged since, only game.dll was built again (d00ad77a). Same DLL run in: 55 map starts against v1.10.115 (no difference), real clients on Omaha Beach, m2l1 and t1l2, the walks of the four disc missions (the drawing part of the disc gates runs with a diagnostic build of the same renderer), joins / late join / down and revive / cut men with a map change, the frame time gate against v1.10.115 (PASS, whole +0.07 ms, three hits in the face +0.13 ms, limit 0.30). Known: from a free camera a white gap can show in the sea beside a moving landing craft (bug-14249). Flip defaults unchanged."
  }
 }
