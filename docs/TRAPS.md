@@ -536,7 +536,9 @@ published (bug-2579) - check `$LASTEXITCODE`. **Gate on the tool's exit code, no
 **Absence of a marker is not absence of behaviour** (`playsound` prints nothing): every new beat gets a `^~^~^`
 marker or a census reads it as missing.
 *(h)* **A rubric gates only what it measures**: "the disc mission runs" passed an invisible jeep, blocked
-bullets, crouch-only stairs, lost spawns: `byoaudit/absence_gate.py`.
+bullets, crouch-only stairs, lost spawns: `byoaudit/absence_gate.py`. **A TOTAL hides a swap**: nine clip boxes stuck through the
+upper stairs while the closed-place count stayed fine (bug-14257): list what was LOST against the last release (`lostcells.py`).
+**A test where nothing moves is no pass**: only the test `game.dll` reads scripted keys - first try = a control walk.
 
 **Harness:** ⭐ **the server UN-MUTES test clients at spawn** (bug-10805): `player.scr` stufftexts
 `s_volume <coop_tinnitusBaseVol>` (0.9) per spawn, tinnitus/wound muffles fixed volumes. After autoexec, on the
