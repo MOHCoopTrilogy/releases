@@ -16,6 +16,9 @@ bug-11569 bullets blocked over railings, bug-11568 fire escape only crouched, bu
         (docs/tools/frontline/conv_guard.py digest + HZMCONV_VERSION). Any converter change voids the stamp.
   python absence_gate.py report <out>
         re-render the report from the audits already in <out> (no runs)
+  python absence_gate.py carry --maps M --old-paks DIR --paks DIR --out <out>
+        a converter change that leaves a mission's paks identical byte for byte: its stamp moves to the new converter, with
+        what it was carried from; refused when any file the mission uses differs, or without a pass of the lost step
 
 Per map, the five audits (all ours; everything they write is converted disc content and stays LOCAL under
 H:\\hzm_work\\absence - only absence_gate.json (counts and a digest) and absence_waivers.json (ids, coordinates and
@@ -27,6 +30,8 @@ reasons) are committed):
                             the disc's own bullet rule says (Frontline; EA: not covered yet)          [offline]
   3b geo     geoaudit.py --strict  invisible stops of the walking hull; FAIL only on MORE than geo_baseline.json has for the
                               mission (the known ones are not all judged; discproof 2026-12-23) [offline]
+  3c lost    lostcells.py   every place a player could stand in the last RELEASED pak (--prev / BYO_PREV) and no longer can,
+                            listed by area; FAIL for each one that no box of lost_cells.json explains (bug-14257) [offline]
   3 step     stepaudit.py   every stair / door / opening on the AI graph and the player's walk, standing [offline]
   4 spawn    spawnaudit.py  every record the original spawns, against a mission walk's server log  [dedicated walk]
   5 stills   drawaudit.py   fixed camera spots, contact sheet for a human (not pass/fail)             [live client]
@@ -55,6 +60,7 @@ PAKS = r"H:\hzm_work\rel1092\verify\paks"
 OUT = r"H:\hzm_work\absence\runs"
 CLIENT = os.environ.get("BYO_GATE_CLIENT", r"H:\hzm_work\absence\client")   # [flwire-11] env override: an agent's own harness copy
 WALKER = os.environ.get("BYO_GATE_WALKER", r"H:\hzm_work\absence\client2")     # the walks' own folder (srvhome, home, home2): they can overlap a draw run
+PREV = os.environ.get("BYO_PREV", "")       # the last released conversion's paks, for the lost step
 SLOT = r"H:\hzm_work\screen_slot.py"
 PY = sys.executable
 
@@ -345,6 +351,14 @@ def judge(mapname, mdir, W):
                                 "fails": len(more)}
     else:
         res["audits"]["geo"] = {"ran": False, "fails": None}
+    q = load(os.path.join("lost", "lostcells.json"))
+    if q:
+        A = [dict(x, kind=k) for k in ("lost", "fine") for x in q[k]]
+        res["audits"]["lost"] = {"ran": True, "checked": sum(x["cells"] for x in A), "areas": A, "gained": q["gained"],
+                                 "unexplained": sum(x["unexplained"] for x in A), "old": q["old"],
+                                 "rows": [x for x in A if x["unexplained"]], "fails": sum(1 for x in A if x["unexplained"])}
+    else:
+        res["audits"]["lost"] = {"ran": False, "fails": None}
     p = load("spawnaudit.json")
     if p:
         kinds = {"MISSED", "REFUSED", "LATE"} | ({"NOT_REACHED"} if p["walk_completed"] else set())
@@ -369,7 +383,7 @@ def judge(mapname, mdir, W):
 
 def report(out, results, digest, ver):
     L = ["# Absence gate - converter %s" % ver, "", "digest `%s`, %s" % (digest[:16], time.strftime("%Y-%m-%d %H:%M")), "",
-         "| map | draw | shot | dshot | step | geo | spawn | stills | verdict |", "|---|---|---|---|---|---|---|---|---|"]
+         "| map | draw | shot | dshot | step | geo | lost | spawn | stills | verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         A = r["audits"]
 
@@ -378,7 +392,7 @@ def report(out, results, digest, ver):
             if k not in A or not a["ran"]:
                 return "not run"
             return a["note"] if a.get("note") else "%d fail / %s" % (a["fails"], a.get("checked"))
-        L.append("| %s | %s | %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("dshot"), cell("step"), cell("geo"),
+        L.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | **%s** |" % (r["map"], cell("draw"), cell("shot"), cell("dshot"), cell("step"), cell("geo"), cell("lost"),
                                                               cell("spawn"), "sheet" if r["stills"] else "-",
                                                               "PASS" if r["pass"] else "FAIL"))
     for r in results:
@@ -386,6 +400,12 @@ def report(out, results, digest, ver):
         L += ["", "## %s" % r["map"]]
         for x in A.get("geo", {}).get("rows") or []:
             L += ["", "**geo: more invisible stops than the baseline: %s** (geo/geoaudit.json)" % x]
+        if A.get("lost", {}).get("ran"):
+            L += ["", "### lost against %s" % os.path.basename(os.path.dirname(A["lost"]["old"])), "",
+                  "| kind | places | from | to | height | path nodes | data | not explained | why |", "|---|---|---|---|---|---|---|---|---|"]
+            for x in A["lost"]["areas"] + [dict(g, kind="gained", unexplained="-", why=[]) for g in A["lost"]["gained"][:20]]:
+                L.append("| %s | %d | %s | %s | %s | %s | %s | %s | %s |" % (x["kind"], x["cells"], x["lo"], x["hi"], x["z_median"],
+                                                                      x["pathnodes"][:4], " ".join(x["data"][:5]), x["unexplained"], "; ".join(x["why"])))
         if A["draw"]["ran"]:
             L += ["", "### draw (%s)" % A["draw"]["verdicts"], "", "| verdict | model | name | ent | surfs | pixels | camera | waived |", "|---|---|---|---|---|---|---|---|"]
             for x in A["draw"]["rows"]:
@@ -442,7 +462,7 @@ def geo_run(maps, paks, out):
                 os.remove(f)
         lg = open(os.path.join(d, "geo.log"), "w")
         jobs.append((m, mark, want, lg, subprocess.Popen(
-            [PY, os.path.join(HERE, "geoaudit.py"), pk3, m, d, "--strict"], stdout=lg, stderr=subprocess.STDOUT,
+            [PY, os.path.join(HERE, "geoaudit.py"), pk3, m, d, "--strict", "--cells"], stdout=lg, stderr=subprocess.STDOUT,
             creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0))))
     for m, mark, want, lg, p in jobs:
         rc = p.wait()
@@ -451,6 +471,59 @@ def geo_run(maps, paks, out):
             json.dump(want, open(mark, "w"))
         print("geo %s rc %d" % (m, rc), flush=True)
     return max([p.returncode != 0 for *_x, p in jobs] or [0])
+
+
+def lost_run(maps, paks, out):
+    """[int116 2026-12-25, bug-14257] lostcells.py: the last released pak against this one, place by place"""
+    if not PREV:
+        print("lost: no --prev / BYO_PREV, not run", flush=True)
+        return
+    for m in maps:
+        old, new = os.path.join(PREV, "zzzz_%s.pk3" % m), os.path.join(paks, "zzzz_%s.pk3" % m)
+        d = os.path.join(out, m, "lost")
+        os.makedirs(d, exist_ok=True)
+        want = [_sha(old), _sha(new)] + [_sha(os.path.join(HERE, f)) for f in ("geoaudit.py", "lostcells.py", "lost_cells.json")]
+        mark, res = os.path.join(d, "done.json"), os.path.join(d, "lostcells.json")
+        if os.path.exists(mark) and os.path.exists(res) and json.load(open(mark)) == want:
+            continue
+        for f in (mark, res):
+            if os.path.exists(f):
+                os.remove(f)
+        cells, jobs = {}, []
+        for k, pk in (("old", old), ("new", new)):
+            g = os.path.join(out, m, "geo", "cells.npy")
+            gd = os.path.join(out, m, "geo", "done.json")
+            if k == "new" and os.path.exists(g) and os.path.exists(gd) and json.load(open(gd))[0] == want[1]:
+                cells[k] = g
+                continue
+            c = os.path.join(d, k)
+            cells[k] = os.path.join(c, "cells.npy")
+            with open(os.path.join(d, k + ".log"), "w") as lg:
+                jobs.append((k, subprocess.Popen([PY, os.path.join(HERE, "geoaudit.py"), pk, m, c, "--strict", "--cells"],
+                                                 stdout=lg, stderr=subprocess.STDOUT)))
+        bad = [k for k, p in jobs if p.wait()]
+        if bad:
+            print("lost %s: the walk of the %s pak failed" % (m, " and ".join(bad)), flush=True)
+            continue
+        with open(os.path.join(d, "lost.log"), "w") as lg:
+            rc = subprocess.call([PY, os.path.join(HERE, "lostcells.py"), old, new, m, d, "--old-cells", cells["old"],
+                                  "--new-cells", cells["new"]], stdout=lg, stderr=subprocess.STDOUT)
+        if rc == 0:
+            json.dump(want, open(mark, "w"))
+        print("lost %s rc %d" % (m, rc), flush=True)
+
+
+def cmd_lost(a):
+    """the lost step alone, before anything is converted for good or any client starts"""
+    out = os.path.join(a.out, conv_state()[1])
+    lost_run(a.maps.split(","), a.paks, out)
+    rc = 0
+    for m in a.maps.split(","):
+        g = judge(m, os.path.join(out, m), {})["audits"]["lost"]
+        print("lost %s: %s" % (m, "NOT RUN" if not g["ran"] else "%s, %d places lost in %d areas, %d not explained" % (
+            "FAIL" if g["fails"] else "ok", g["checked"], len(g["areas"]), g["unexplained"])))
+        rc |= not g["ran"] or g["fails"] != 0
+    return int(rc)
 
 
 def cmd_geo(a):
@@ -487,6 +560,7 @@ def cmd_run(a):
         sh([PY, os.path.join(HERE, "drawnshot.py"), pk3, m, mdir], log)
         sh([PY, os.path.join(HERE, "stepaudit.py"), pk3, m, mdir], log)
         geo_run([m], a.paks, out)          # nothing to do when the geo step already judged this very pak
+        lost_run([m], a.paks, out)
         if not a.offline:
             sys.path.insert(0, HERE)
             import scriptpin  # noqa: E402
@@ -602,6 +676,57 @@ def cmd_check(a):
     return 0
 
 
+def pak_files(folder, mapname):
+    """name in pak -> sha for every pak a mission mounts: its own and the shared ones, not another mission's"""
+    import re
+    import zipfile
+    me = mapname.split("_", 2)[-1]
+    ids = [m.split("_", 2)[-1] for m in MAPS]
+    out = {}
+    for n in sorted(os.listdir(folder)):
+        k = re.search(r"_(%s)(_film)?\.pk3$" % "|".join(ids), n)
+        if not n.endswith(".pk3") or (k and k.group(1) != me):
+            continue
+        z = zipfile.ZipFile(os.path.join(folder, n))
+        for i in z.infolist():
+            if not i.is_dir():
+                out[n + ":" + i.filename] = hashlib.sha256(z.read(i)).hexdigest()
+    return out
+
+
+def cmd_carry(a):
+    """[int116 2026-12-25, coordinator's ruling] a stamp may move to a new converter only for paks that did not change"""
+    digest, ver = conv_state()
+    g = json.load(open(GATE))
+    out = os.path.join(a.out, ver)
+    rc = 0
+    for m in a.maps.split(","):
+        v = dict(g["maps"].get(m) or {})
+        x, y = pak_files(a.old_paks, m), pak_files(a.paks, m)
+        diff = sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k))
+        lost = judge(m, os.path.join(out, m), {})["audits"]["lost"]
+        why = ("no pass on record" if not v.get("pass") else "%d of %d files differ: %s" % (len(diff), len(y), diff[:4]) if diff or not y
+               else "the lost step has not passed on the new paks" if not lost["ran"] or lost["fails"] else None)
+        if why:
+            print("carry %s: REFUSED, %s" % (m, why))
+            rc = 1
+            continue
+        paks_id = hashlib.sha256("".join("%s:%d" % (p, os.path.getsize(os.path.join(a.paks, p))) for p in sorted(os.listdir(a.paks))
+                                         if p.endswith(".pk3")).encode()).hexdigest()[:16]
+        v["carried_from"] = {k: v.get(k) for k in ("converter_digest", "converter_version", "paks", "paks_id", "date", "report")}
+        v["carried_from"]["reason"] = "%d files of %s identical byte for byte in both conversions" % (len(y), m)
+        v.update({"lost": 0, "converter_digest": digest, "converter_version": ver, "paks": a.paks, "paks_id": paks_id})
+        g["maps"][m] = v
+        print("carry %s: ok, %s" % (m, v["carried_from"]["reason"]))
+    rel = {m: v for m, v in g["maps"].items() if m in MAPS}
+    ds = {v.get("converter_digest") for v in rel.values()}
+    g["converter_digest"] = digest if ds == {digest} else "mixed"
+    g["converter_version"], g["paks"] = ver, a.paks
+    g["pass"] = all(v.get("pass") for v in rel.values()) and set(rel) >= set(MAPS) and ds == {digest}
+    json.dump(g, open(GATE, "w"), indent=1)
+    return rc
+
+
 def cmd_report(a):
     digest, ver = conv_state()
     W = waivers()
@@ -628,6 +753,18 @@ def main():
     q.add_argument("--maps", default=",".join(MAPS))
     q.add_argument("--paks", default=PAKS)
     q.add_argument("--out", default=OUT)
+    for n in ("run", "lost"):
+        x = r if n == "run" else sub.add_parser("lost")
+        x.add_argument("--prev", default=PREV, help="folder with the last RELEASED conversion's paks (lost step)")
+        if n == "lost":
+            x.add_argument("--maps", default=",".join(MAPS))
+            x.add_argument("--paks", default=PAKS)
+            x.add_argument("--out", default=OUT)
+    y = sub.add_parser("carry")
+    y.add_argument("--maps", required=True)
+    y.add_argument("--old-paks", required=True, help="the conversion the stamp on record was made with")
+    y.add_argument("--paks", required=True)
+    y.add_argument("--out", default=OUT)
     k = sub.add_parser("check")
     k.add_argument("--staged", help="the staged mod tree: fail unless the runs used these very paks")
     p = sub.add_parser("report")
@@ -636,7 +773,8 @@ def main():
     p.add_argument("--maps", default=",".join(MAPS))
     p.add_argument("--stamp", action="store_true")
     a = ap.parse_args()
-    sys.exit({"run": cmd_run, "geo": cmd_geo, "check": cmd_check, "report": cmd_report}[a.cmd](a) or 0)
+    globals()["PREV"] = getattr(a, "prev", "") or PREV
+    sys.exit({"run": cmd_run, "lost": cmd_lost, "carry": cmd_carry, "geo": cmd_geo, "check": cmd_check, "report": cmd_report}[a.cmd](a) or 0)
 
 
 if __name__ == "__main__":
