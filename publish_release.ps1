@@ -25,6 +25,8 @@ param(
     # [bug-13970] folder with the five engine binaries that passed the gates. They used to be taken from the GOG root,
     # which holds whatever was deployed last (at v1.10.113 it still held .112)
     [string]$EngineDir = "",
+    # [bug-14285] the build folders the programs of -EngineDir come from (a late single DLL may have its own): their PDBs are archived
+    [string[]]$SymbolDirs = @(),
     # [2026-11-24] absence gate override: a non-empty reason publishes past a failing absence gate (printed as a
     # warning). For an emergency hotfix that does not touch the disc missions - never to ship a known absence bug.
     [string]$AbsenceGateOverride = ""
@@ -82,6 +84,11 @@ if ($LASTEXITCODE -ne 0) {
     if ($AbsenceGateOverride) { Write-Warning "ABSENCE GATE OVERRIDDEN: $AbsenceGateOverride" }
     else { throw "absence gate failed (see above) - run docs\tools\byoaudit\absence_gate.py run; fix or waive each finding" }
 }
+
+# [bug-14285] a crash dump of this release can only be read with the symbols of THIS build: checked before anything is published
+if (-not $SymbolDirs) { throw "name the build folders of the programs: -SymbolDirs <folder>[,<folder>]" }
+& python "$PSScriptRoot\docs\tools\archive_symbols.py" $EngineDir --check @SymbolDirs
+if ($LASTEXITCODE -ne 0) { throw "no matching debug symbols for the programs of $EngineDir (see above)" }
 
 # [2026-08-11] WHAT'S NEW CARD GATE. v1.2.6 shipped with the card still titled v1.2.5-era content,
 # and the stealth route was flipped ON minutes after publishing - so the next release could have
@@ -666,35 +673,9 @@ if ($hook) {
 # with the PDB whose GUID/age matches the shipped binary, so keep a per-version copy. These are local-
 # only (symbols/ is gitignored - PDBs are large and not for the public repo). With symbols/<version>/
 # next to a report's minidump, WinDbg/cdb turns "cgame.dll +0x159960" into a real function name.
-try {
-    $symDir = Join-Path $dev "symbols\$Version"
-    New-Item -ItemType Directory -Path $symDir -Force | Out-Null
-    $cm = "$dev\openmohaa-hzm\.cmake"
-    # every shipped binary's PDB + linker MAP (RVA->function, no debugger needed - bug-2666)
-    $srcs = @(
-        "$cm\Release\openmohaa",
-        "$cm\Release\omohaaded",
-        "$cm\code\server\fgame\Release\game",
-        "$cm\code\client\cgame\Release\cgame",
-        "$cm\code\renderercommon\renderergl1\Release\renderer_opengl1",
-        "$cm\code\renderercommon\renderergl2\Release\renderer_opengl2"
-    )
-    $n = 0
-    foreach ($s in $srcs) {
-        # bug-11455: the release recipe copied only the binaries into .cmake, so v1.10.89 archived October PDB/MAPs
-        # that resolve a dump to the wrong function. A symbol file must be as new as its binary (the linker writes both).
-        $bin = if (Test-Path "$s.dll") { "$s.dll" } else { "$s.exe" }
-        foreach ($ext in @(".pdb", ".map")) {
-            if ((Test-Path $bin) -and (Test-Path "$s$ext") -and ((Get-Item $bin).LastWriteTime - (Get-Item "$s$ext").LastWriteTime).TotalMinutes -gt 10) {
-                Write-Host "WARNING: $(Split-Path "$s$ext" -Leaf) is older than its binary - copy the matching symbols from the engine build folder" -ForegroundColor Yellow
-            }
-        }
-        foreach ($ext in @(".pdb", ".map")) {
-            if (Test-Path "$s$ext") { Copy-Item "$s$ext" (Join-Path $symDir (Split-Path "$s$ext" -Leaf)) -Force; $n++ }
-        }
-    }
-    Write-Host "archived $n symbol file(s) -> symbols\$Version (PDBs + MAPs for symbolicating v$Version dumps)"
-} catch { Write-Host "WARNING: PDB archive step failed: $($_.Exception.Message)" -ForegroundColor Yellow }
+# [bug-14285] from the build folders named in -SymbolDirs; openmohaa-hzm\.cmake is whatever was built there last
+& python "$PSScriptRoot\docs\tools\archive_symbols.py" $EngineDir "$dev\symbols\$Version" @SymbolDirs
+if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: symbols of v$Version not archived - do it by hand (docs\tools\archive_symbols.py)" -ForegroundColor Yellow }
 
 Write-Host ""
 Write-Host "Done. Testers on the updater get v$Version on next launch."

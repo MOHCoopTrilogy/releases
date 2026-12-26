@@ -128,6 +128,29 @@ def one(folder, paks, tag, shots):
     return R
 
 
+BUSY = r"""$a=@{}; Get-Process | % { $a[$_.Id]=$_.CPU }; $t=Get-Date; Start-Sleep 4; $n=((Get-Date)-$t).TotalSeconds
+$w=@{}; Get-CimInstance Win32_Process | % { $w[[int]$_.ProcessId]=$_ }
+Get-Process | ? { $a.ContainsKey($_.Id) -and $_.Id -gt 4 } | % { $c=100*($_.CPU-$a[$_.Id])/$n; $k=$_.Name -match '^(openmohaa|omohaaded|cl|link)$' -or ($_.Name -eq 'MSBuild' -and $c -ge 5)
+ if($c -ge 50 -or $k){ $p=$w[[int]$_.Id]; $q=$w[[int]$p.ParentProcessId]; $l=([string]$p.CommandLine); $m=([string]$q.CommandLine)
+  "{0}`t{1}`t{2:n0}`t{3}`t{4}`t{5}" -f $_.Id,$_.Name,$c,$p.CreationDate,$l.Substring(0,[Math]::Min(160,$l.Length)),$m.Substring(0,[Math]::Min(100,$m.Length)) } }"""
+WORK = {"openmohaa", "omohaaded", "cl", "link", "msbuild", "grep", "python", "python3", "blender", "ffmpeg", "cmake", "node", "7z"}
+
+
+def quiet(wait=300):
+    """Before every client: no other game, no build, and no worker process with half a core or more. Names what it waits for; after 5 minutes it gives up."""
+    end = time.time() + wait
+    while True:
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", BUSY], capture_output=True, text=True, errors="replace")
+        if r.returncode or r.stderr.strip(): print("frametime_gate: cannot list the processes: " + r.stderr.strip()[:300]); return False
+        block = []
+        for l in filter(None, (x.strip() for x in r.stdout.splitlines())):
+            f = l.split("\t", 5); b = f[1].lower() in WORK and int(f[0]) != os.getpid(); block += [l] if b else []
+            print("   %s pid %s %s, %s %% of a core, since %s: %s (parent: %s)" % ("BUSY" if b else "also running", f[0], f[1], f[2], f[3], f[4], f[5] if len(f) > 5 else "?"), flush=True)
+        if not block: return True
+        if time.time() >= end: print("frametime_gate: the machine is not quiet after %d s, stopped; see BUSY above" % wait, flush=True); return False
+        time.sleep(20)
+
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--old", required=True); a.add_argument("--new", required=True); a.add_argument("--paks")
     a.add_argument("--rounds", type=int, default=4); a.add_argument("--limit", type=float, default=0.3); a.add_argument("--first", type=int, default=0); a.add_argument("--add", nargs="*", default=[]); a.add_argument("--out"); a = a.parse_args()
@@ -136,6 +159,7 @@ def main():
         for w, xs in json.load(open(f))["states"]["samples"].items(): T[w] += [{k: (statistics.median(v), max(v) - min(v), v) for k, v in x.items()} for x in xs]
     for r in range(a.first, a.first + a.rounds):
         for w in (("old", "new") if r % 4 in (0, 3) else ("new", "old")):
+            if not quiet(): return 2
             f = getattr(a, w); x = one(f, a.paks or os.path.join(f, "paks"), w, r == 0); T[w].append(x)
             print("round %d %s: %s" % (r + 1, w, ", ".join("%s %.2f" % (s, x[s][0]) for s in STATES)), flush=True)
     bad, J = 0, {}

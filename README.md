@@ -50,6 +50,42 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.117 - On Your Feet
+
+<img src="docs/screenshots/v10117-getup.gif" width="60%" alt="A revived player gets up from the ground in one movement">
+
+<img src="docs/screenshots/v10117-sprint1.gif" width="49%" alt="A player sprints with a submachine gun"> <img src="docs/screenshots/v10117-sprint2.gif" width="49%" alt="A player sprints while crouched and stays low">
+
+- **Getting revived:** in co-op you now get up in one movement, from the ground to your feet. You take no damage until you can move again.
+- **When you are down:** you lie on your back to aim and shoot, and crawl forward on your belly. Reloading a revolver on the ground has its own movements.
+- **Sprinting:** with a rifle, submachine gun, machine gun, shotgun or pistol, players now have a run of their own. If you are already crouched, sprint keeps you low. Crouching out of a sprint still starts a slide.
+- **Pistols:** players aim them with both hands, and everyone else can see it.
+- **Operation Torch - Bizerte Harbor:** the truck gets through the first gate with several players aboard. One player showing papers is enough, and it does not matter who. The empty truck no longer runs players over. Whoever comes back while everyone is still in uniform keeps the disguise.
+- **Operation Torch - Bizerte Harbor:** when the alarm is switched off, all sirens fall silent.
+- **Operation Husky - Caltagirone:** whoever comes off the jeep's gun during the ride gets back on. If that player has left, someone else takes the gun.
+- **Sealed Orders:** five challenges that never counted can now be earned: Breakthrough, Sniper's Last Stand, Several Bridges Too Far, Patterson's Promise, and Signed, Sealed, Delivered.
+- **Sealed Orders:** a hit on the tank at the bridge no longer leaves black smoke standing over it.
+- **Clear Skies** on Nijmegen Bridge now gives you five minutes instead of two.
+- **Pole Position** in The Hunt for the King Tiger - Destroyed Village counts all three poles.
+- **After every spawn** you are protected for the full time. Before, a hit could get through after about two seconds.
+
+Servers and players should update together. With different versions, some movements of other players look wrong.
+
+You do not need to convert your discs again if you did so for v1.10.116.
+
+Known issues:
+
+- Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
+- Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
+- Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+- Their Dying Breath: a Panzer can destroy itself with its own shell.
+- Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
+- Grounding the Airfield: with eight players, the jeep can leave the first one behind, and riders can float behind the jeep.
+- After your last life, the team menu can still list you with the Allies. You keep watching until the mission restarts.
+- Operation Husky - Caltagirone: other players can briefly see the jeep's gunner standing on the hood while it drives.
+- Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
+
 ### v1.10.116 - Rising Tide
 
 <img src="docs/screenshots/v10116-sea.gif" width="99%" alt="Landing craft rising and falling on the waves off Omaha Beach">
