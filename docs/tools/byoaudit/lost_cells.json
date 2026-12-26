@@ -1,0 +1,26 @@
+{
+ "note": "places a player could stand in the last released pak and no longer can, closed ON PURPOSE (absence_gate.py lost step, lostcells.py). lo / hi = map units, feet height. Add a box only after looking at the place; keep it as small as the closed place.",
+ "coop_fl_1_1": [
+  {"lo": [1078, 794, -162], "hi": [1158, 882, -100], "why": "bug-14104 narrow gap at the foot of the wall: whoever slid in could not get out; the box is level with the wall on the open side, 7 units in front of the gap on the west side"},
+  {"lo": [1142, 794, -60], "hi": [1158, 896, -40], "why": "bug-14104 same box: a ledge above the gap that neither feet nor a jump reach"},
+  {"lo": [-1690, 4646, -170], "hi": [-1576, 4694, -130], "why": "bug-13993 hole behind the low wall of the tunnel: whoever stepped over it fell out of the world"},
+  {"lo": [-1656, 4616, -70], "hi": [-1576, 4672, -60], "why": "bug-13993 same boxes: top of the stone above, not reachable"},
+  {"lo": [98, 3384, -170], "hi": [174, 3432, -110], "why": "bug-14135 low window in the ruin: in with a jump, no way out; the box is 4 units in front of the wall there"},
+  {"lo": [1176, 2692, 80], "hi": [1652, 2788, 110], "why": "bug-14104 pocket behind the wall: reached only by jumping off the tower, no way out"},
+  {"lo": [1648, 2748, 176], "hi": [1676, 2812, 204], "why": "bug-14104 same boxes: wall top beside the pocket, not reachable"},
+  {"lo": [1172, 2784, 238], "hi": [1212, 2872, 246], "why": "bug-14104 / 14134 same boxes: wall top above, not reachable"},
+  {"lo": [1176, 2876, 100], "hi": [1280, 2932, 108], "why": "bug-14134 edge of the broken upper floor: whoever jumped off landed in a closed yard"},
+  {"lo": [1236, 2928, 246], "hi": [1284, 2964, 270], "why": "bug-14134 same boxes: wall top above, not reachable"},
+  {"lo": [1260, 2904, -6], "hi": [1280, 2924, 2], "why": "bug-14134 same boxes: under the edge, not reachable"}
+ ],
+ "coop_fl_1_3": [
+  {"lo": [-118, -32, -200], "hi": [-52, 2308, 104], "why": "bug-14121 strip without a floor behind the train, east edge of the closed-off yard: whoever got in fell or stayed; neither feet nor a jump reach these places"},
+  {"lo": [-122, 1064, 230], "hi": [-88, 1412, 440], "why": "bug-14121 the edge wall of the same strip starts at the new box: roofs above, not reachable"},
+  {"lo": [-108, 740, 150], "hi": [-52, 776, 160], "why": "bug-14121 same: roof above the strip, not reachable"}
+ ],
+ "coop_fl_3_1": [
+  {"lo": [-1720, 8392, 195], "hi": [1656, 9912, 315], "why": "bug-14104 low ground below the end stairs: the only way in is off the ledge, no way back; the disc has it too (wanted deviation)"},
+  {"lo": [1012, 9140, 405], "hi": [1100, 9240, 425], "why": "bug-14104 outer strip of the ledge beside the end stairs, closed so that nobody steps off"}
+ ],
+ "coop_ea_1_11": []
+}

@@ -7,8 +7,8 @@ Two causes, both corrected here:
     blue, 4 in green) turned the wood into patches of brown, green and purple. smle_stock.jpg is the same picture GAIN times as bright;
     the shaders coop_m1903_SMLEbody and coop_smlescope_SMLEbody take that off again, so the gun is as bright as before. The wood gets
     one hue (half way between its own mean and the fore-end's picture), a faint grain, and even light along the top edge of the butt.
-usage: python smle_stock_top.py <installed zzzzzz_co-op_hzm_mod_assets_tex.pk3> [--check]    reads smle_body.jpg (smle_steel.py)"""
-import io, os, struct, sys, zipfile
+usage: python smle_stock_top.py [--check]    writes the picture from smle_body.jpg (smle_steel.py); the meshes are written by east_flip.py, which calls mesh()"""
+import io, os, struct, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -74,16 +74,14 @@ def picture(src):
     f = io.BytesIO(); Image.fromarray(np.clip(out * GAIN + .5, 0, 255).astype("uint8")).save(f, "JPEG", quality=95, subsampling=0); print("  hue", h.round(2)); return f.getvalue()
 
 
+def light():
+    return np.asarray(Image.open(os.path.join(SF, "textures", "hzm", "east", "smle_body.jpg")).convert("L"), np.float32)
+
+
 def main():
-    z = zipfile.ZipFile(sys.argv[1]); N = {i.lower(): i for i in z.namelist()}; bad = 0; out = {}
-    L = np.asarray(Image.open(os.path.join(SF, "textures", "hzm", "east", "smle_body.jpg")).convert("L"), np.float32)
-    for n in ("models/weapons/coop_m1903/springfield.skd", "models/weapons/coop_smlescope/SMLEscope.skd"): print(n); out[n] = mesh(z.read(N[n.lower()]), L)[0]
-    n = "textures/hzm/east/smle_stock.jpg"; print(n); out[n] = picture(open(os.path.join(SF, "textures", "hzm", "east", "smle_body.jpg"), "rb").read())
-    for n, b in out.items():
-        p = os.path.join(SF, *n.split("/"))
-        if "--check" in sys.argv: ok = os.path.exists(p) and open(p, "rb").read() == b; bad += not ok; print("ok " if ok else "OLD", n)
-        else: os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "wb").write(b)
-    return bad
+    n = "textures/hzm/east/smle_stock.jpg"; b = picture(open(os.path.join(SF, "textures", "hzm", "east", "smle_body.jpg"), "rb").read()); p = os.path.join(SF, *n.split("/"))
+    if "--check" in sys.argv: ok = os.path.exists(p) and open(p, "rb").read() == b; print("ok " if ok else "OLD", n); return not ok
+    open(p, "wb").write(b)
 
 
 if __name__ == "__main__":

@@ -716,6 +716,8 @@ def write_table(report, mod):
     out = os.path.join(mod, "scripts", "hzm_engrave_anchors.txt")
     open(out, "w", newline="\n").write("\n".join(L + uses) + "\n")
     print("wrote", out, len(uses), "guns")
+    import gen_engrave_clips
+    gen_engrave_clips.write(mod)          # what a reload hides (bug-14081)
 
 
 if __name__ == "__main__":

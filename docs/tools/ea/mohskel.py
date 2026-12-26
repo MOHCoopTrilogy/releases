@@ -179,3 +179,59 @@ def _ik(by, nm, get, ch, T):
     e1 = [S[1][j] * cose + S[0][j] * fl for j in range(3)]
     T[el] = [e0, e1, S[2][:], o]
     T[wr] = quat_to_rows(wq) + [wpos]
+
+
+# ---------------- [sofix 2026-12-24] both hands on one gun (used by both disc converters) ----------------
+def _turn(u, v):
+    """row-vector matrix turning direction u onto v by the shortest way (x' = x M)"""
+    lu, lv = (math.sqrt(sum(x * x for x in q)) or 1.0 for q in (u, v))
+    u, v = [x / lu for x in u], [x / lv for x in v]
+    c = sum(u[i] * v[i] for i in range(3))
+    one = [[1.0 if i == j else 0.0 for j in range(3)] for i in range(3)]
+    if c < -0.9999:
+        return one
+    k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    K = [[0.0, -k[2], k[1]], [k[2], 0.0, -k[0]], [-k[1], k[0], 0.0]]
+    R = [[one[i][j] + K[i][j] + sum(K[i][n] * K[n][j] for n in range(3)) / (1.0 + c) for j in range(3)] for i in range(3)]
+    return [[R[j][i] for j in range(3)] for i in range(3)]
+
+
+def two_hands(rows, glob, bmap, want, w=1.0):
+    """bends both arms of a retargeted pose until left hand -> right hand is the vector want (model cm), each arm half the
+    way: two-bone, the elbow keeps its side, the hands keep their turns. rows = {bone: global rows} (changed in place),
+    glob = the bones already placed (Bip01, pelvis), bmap = {bone: read_skd_bones entry}, w = 0..1 how much of it"""
+    pos = {}
+
+    def place(nm):
+        if nm in glob:
+            return glob[nm][:3], glob[nm][3]
+        if nm not in pos:
+            Rp, tp = place(bmap[nm][1])
+            v = bmap[nm][3]
+            pos[nm] = (rows.get(nm, Rp), [tp[k] + v[0] * Rp[0][k] + v[1] * Rp[1][k] + v[2] * Rp[2][k] for k in range(3)])
+        return pos[nm]
+    H = {s: place("Bip01 %s Hand" % s)[1] for s in "LR"}
+    e = [(want[k] - (H["R"][k] - H["L"][k])) * w * 0.5 for k in range(3)]
+    for s, sg in (("R", 1.0), ("L", -1.0)):
+        up, fo = "Bip01 %s UpperArm" % s, "Bip01 %s Forearm" % s
+        S, E = place(up)[1], place(fo)[1]
+        a, b = math.dist(S, E), math.dist(E, H[s])
+        dv = [H[s][k] + sg * e[k] - S[k] for k in range(3)]
+        d = math.sqrt(sum(x * x for x in dv)) or 1.0
+        u = [x / d for x in dv]
+        d = min(d, (a + b) * 0.999)
+        q = [E[k] - S[k] for k in range(3)]
+        t = sum(q[k] * u[k] for k in range(3))
+        n = [q[k] - t * u[k] for k in range(3)]             # the elbow's side of the line shoulder - hand
+        ln = math.sqrt(sum(x * x for x in n))
+        if ln < 1e-3:
+            continue
+        x = (a * a + d * d - b * b) / (2.0 * d)
+        y = math.sqrt(max(0.0, a * a - x * x))
+        e2 = [x * u[k] + y * n[k] / ln for k in range(3)]
+        rows[up] = [list(r) for r in _m3(rows[up], _turn(q, e2))]
+        rows[fo] = [list(r) for r in _m3(rows[fo], _turn([H[s][k] - E[k] for k in range(3)], [d * u[k] - e2[k] for k in range(3)]))]
+
+
+def _m3(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]

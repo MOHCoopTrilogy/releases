@@ -836,11 +836,118 @@ GUN_ATTACH = {"tag_weapon_right": "rt_hand", "tag_weapon_left": "lt_hand"}
 # only the grip point differs, so the tag carries hand x S x E_rot^-1 at the hand point and each AI rifle mesh puts its
 # origin on its own record's point (flprops.ai_msh_gun "grip"): exact for both. The rifle family only (the magazine and
 # pistol guns are byo stubs whose frame is not the disc mesh's). FL_DISCHOLD=0: the old rule
-DISC_HOLD_LEVELS = ("3_1",)
+# [fl110 2026-12-22 bug-13692] 1_1 / 1_3 too: they carry the same KAR98.msh (its left-hand record 4c83c769); their rifle
+# clips kept the stock grip with the direction-only turn, so a relaxed-arm idle (fl_w14323) held the Kar98 level at the
+# belt like a rod. A level whose files lack both rifle meshes keeps the old rule (set_level_guns finds no record)
+DISC_HOLD_LEVELS = ("1_1", "1_3", "3_1")
 GUN_REC = {}
 REC_HAND = {0x4c83c769: "lt_hand", 0xd58a96d3: "rt_hand"}
 RIFLE_MSH = ("EnemyGewehr43.msh", "KAR98.msh")
 _LEVEL = [None]
+# [fl110 2026-12-22 bug-13692, option A, coordinator-approved] ONE tag per clip cannot hold both hands: the disc puts
+# KAR98 / M1 / G43 / P38 in the LEFT hand (record 4c83c769) and MP40 / Thompson in the RIGHT (d58a96d3), and men with
+# either share every clip folder. So the disc hold lives on two NEW tags, one per hand, each keyed in every converted
+# clip as hand x S x E_ref^-1 (disc_hold; E_ref = the first mesh below carrying that hand's record), and each AI gun
+# copy carries its own record onto that tag (flprops.ai_msh_gun: the gun's "origin" bone) and pins itself to it
+# (mainattachtotag / offhandattachtotag). tag_weapon_right / _left keep the stock rule, so everything that reads them
+# (the MG hand grip, the left-hand grenade, the magazine eject, stock-model men) is as before. Same byte length as the
+# stock tag names: the cloned bone records keep every offset. FL_DISCHOLD=0: none of this (the old rule everywhere)
+DISC_GUN_TAGS = (("tag_discgun_lft", "tag_weapon_left", "lt_hand", 0x4c83c769,
+                  ("KAR98.msh", "EnemyGewehr43.msh", "enemym1garand.msh", "WaltherP38.msh")),
+                 ("tag_discgun_rght", "tag_weapon_right", "rt_hand", 0xd58a96d3, ("mp40.msh", "enemythompson.msh")))
+
+
+def hold_on(level):
+    """the decoded disc hold is built on this level"""
+    return level in DISC_HOLD_LEVELS and os.environ.get("FL_DISCHOLD", "1") != "0"
+
+
+# [fl110 2026-12-22 option A, pin] "hand" (default): no new tags; each disc-hold copy pins to its record's hand bone and
+# carries the hand -> grip transform (constant: the hold is rigid in the drawn hand) in its origin bone, so every clip he
+# plays - the disc's and any stock one from new_generic_human - holds it. "tag": the two keyed tags (first build)
+DISC_HAND_BONE = {"tag_discgun_lft": "Bip01 L Hand", "tag_discgun_rght": "Bip01 R Hand"}
+GUN_LOCAL = {}       # level -> tag -> [lp, quat, max pos spread, max turn spread deg, frames]
+
+
+def pin_mode():
+    return "tag" if os.environ.get("FL_DISCPIN", "hand") == "tag" else "hand"
+
+
+def twr9u():
+    """[sofix 2026-12-23, bug-13991] FL_TWR9U=1: tag_weapon_right on the nij31 9u rule in rifle clips. Off (default): the
+    mounted gun a gunner holds hangs on this tag with fl_mg.scr's grip, and that grip fits the stock rule - tools/mgpitch.py
+    on the built clips 776 / 777 / 823: barrel -6 deg from his facing with the stock rule (1_1 / 1_3 as shipped, d13j in
+    game), -54 / -158 deg with the 9u rule (3_1 as shipped; d13r in game: the gun on end, roll 200). The men's own guns do
+    not need it any more: the option A copies hang on the hand bone"""
+    return os.environ.get("FL_TWR9U", "0") != "0"
+
+
+def gun_local(level, tag):
+    """(mean lp xyz, quat, pos spread, turn spread, frames) of the constant hand -> grip transform recorded over the
+    level's converted clips (every body), None"""
+    e = GUN_LOCAL.get(level, {}).get(tag)
+    return None if e is None else ([v / e[4] for v in e[5]], e[1], e[2], e[3], e[4])
+
+
+def _note_local(level, tag, dh):
+    lp, q = list(dh[0][:3]), list(dh[1])
+    e = GUN_LOCAL.setdefault(level, {}).get(tag)
+    if e is None:       # [first lp, first quat, pos spread, turn spread, frames, lp sum]; gun_local hands out the mean lp
+        GUN_LOCAL[level][tag] = [lp, q, 0.0, 0.0, 1, list(lp)]
+        return
+    e[2] = max(e[2], math.sqrt(sum((a - b) ** 2 for a, b in zip(lp, e[0]))))
+    d = min(1.0, abs(sum(a * b for a, b in zip(q, e[1]))))
+    e[3] = max(e[3], math.degrees(2 * math.acos(d)))
+    e[4] += 1
+    e[5] = [a + b for a, b in zip(e[5], lp)]
+
+
+def disc_tag_for(h):
+    """(new tag, hand, hash, ref meshes) of a record hash, None"""
+    for d in DISC_GUN_TAGS:
+        if d[3] == h:
+            return d
+    return None
+
+
+def disc_tag_for_name(tg):
+    """the stock tag a new tag was cloned from (same parent hand bone), None"""
+    for d in DISC_GUN_TAGS:
+        if d[0] == tg:
+            return d[1]
+    return None
+
+
+def ref_rot(files, h):
+    """the rotation rows of hand record h on the first of its reference meshes the level carries, None"""
+    d = disc_tag_for(h)
+    for nm in (d[4] if d else ()):
+        r = msh_record(files.get(nm), h)
+        if r:
+            return r[0]
+    return None
+
+
+def add_disc_tags(block, nbones, idx):
+    """the stock bone block + the two new tags, cloned from tag_weapon_left / _right (same name length, so the cloned
+    record's channel-name offsets hold); -> (block, nbones, idx). Unchanged when a stock tag is missing"""
+    recs, o = {}, 0
+    for _ in range(nbones):
+        nm = block[o:o + 32].split(b"\0")[0].decode("latin-1")
+        oe = struct.unpack_from("<i", block, o + 80)[0]
+        recs[nm] = block[o:o + oe]
+        o += oe
+    out, idx = bytearray(block), dict(idx)
+    for new, old, _hand, _h, _m in DISC_GUN_TAGS:
+        if new in recs:
+            continue
+        r = recs.get(old)
+        if r is None or len(new) != len(old):
+            return block, nbones, idx
+        out += r.replace(old.encode("latin-1"), new.encode("latin-1"))
+        idx[new] = nbones
+        nbones += 1
+    return bytes(out), nbones, idx
 
 
 def msh_record(b, h):
@@ -852,20 +959,40 @@ def msh_record(b, h):
     return [list(m[0:3]), list(m[4:7]), list(m[8:11])], list(m[12:15])
 
 
-def set_level_guns(level, files):
-    """the level's decoded rifle hold -> GUN_REC[level]["rifle"] = (hand, rotation rows)"""
-    GUN_REC.pop(level, None)
-    if level not in DISC_HOLD_LEVELS or os.environ.get("FL_DISCHOLD", "1") == "0":
-        return
+def rifle_ref_rot(files):
+    """[fl110 bug-13692] (hand, rotation rows) of the record the it112 (9u) tag_weapon_right rule is built on: the first of
+    RIFLE_MSH carrying a hand record, None"""
     for nm in RIFLE_MSH:
         for h, hand in REC_HAND.items():
             r = msh_record(files.get(nm), h)
             if r:
-                GUN_REC[level] = {"rifle": (hand, r[0])}
-                return
+                return hand, r[0]
+    return None
 
 
-def disc_hold(skl, G, Rz, s, P, rec):
+RIFLE_REC = {}
+
+
+def set_level_guns(level, files):
+    """[fl110 option A] the level's decoded hold per new hand tag -> GUN_REC[level][tag] = (hand, ref rotation rows)"""
+    GUN_REC.pop(level, None)
+    RIFLE_REC.pop(level, None)      # GUN_LOCAL accumulates over every body of the level (one process per level)
+    if not hold_on(level):
+        return
+    if twr9u():
+        rr = rifle_ref_rot(files)
+        if rr:
+            RIFLE_REC[level] = rr
+    rec = {}
+    for tg, _old, hand, h, _m in DISC_GUN_TAGS:
+        r = ref_rot(files, h)
+        if r:
+            rec[tg] = (hand, r)
+    if rec:
+        GUN_REC[level] = rec
+
+
+def disc_hold(skl, G, Rz, s, P, rec, rigid=True):
     """(local pos, local quat) of tag_weapon_right holding the gun the way the disc draws it (rec = (hand, record
     rotation rows)); the weapon model frame is flgunfit.fit_center's: +X = disc mesh +y, +Y = disc +x, +Z = disc -z"""
     hand, M3 = rec
@@ -880,8 +1007,13 @@ def disc_hold(skl, G, Rz, s, P, rec):
     col = lambda j: [Rg[0][j], Rg[1][j], Rg[2][j]]
     mp = lambda d: _mv(Rz, _mv(C3, d))
     rows = [mp(col(1)), mp(col(0)), mp([-c for c in col(2)])]
-    o = _mv(Rz, list(flchar.to_moh(phs, s)))
-    d = [o[k] - P[3][k] for k in range(3)]
+    # [fl110 2026-12-22 option A] the attach point RIGID in the drawn hand: the disc hand's attach offset (Rh x at), not
+    # the disc hand's own position - the stock skeleton's arm lengths are not the disc's, and the world point slid up to
+    # 13 u against the hand the man is drawn with (proofA.py, 1_1). The turn is the disc's (the stock hand turns with it)
+    d = _mv(Rz, list(flchar.to_moh(_mv(Rh, list(at)), s)))
+    if not rigid:       # the it112 (nij31 9u) rule: the disc hand's own world point
+        o = _mv(Rz, list(flchar.to_moh(phs, s)))
+        d = [o[k] - P[3][k] for k in range(3)]
     lp = [sum(d[k] * P[j][k] for k in range(3)) for j in range(3)]
     return tuple(lp) + (0.0,), mohskel.rows_to_quat(_mm(rows, _tr([list(r) for r in P[:3]])))
 
@@ -910,6 +1042,45 @@ def disc_gun_rot(tg, skl, G, Rz, hand):
     return mohskel.rows_to_quat(_mm([bar, y, dn], _tr([list(r) for r in hand[:3]])))
 
 
+# [sofix 2026-12-24, coordinator's look at the grip films] the stock arms are shorter than the disc's (25.6 + 26.0 cm against
+# 27.6 + 26.4, and the body is drawn 4 % larger) while the clips carry the disc's joint TURNS: the gun hangs exactly in one
+# hand (disc_hold), so the other one stood 2.6 to 3.8 cm beside its place on the gun - on the Kar98 the right hand 3.1 cm too
+# far forward and 1.4 cm below the neck of the stock, its finger over the trigger guard. Where the disc has both hands on
+# the gun, both arms are bent (two-bone, elbow plane and hand turn kept), each half the way, until hand to hand is the
+# disc's own vector. Weight 1 up to 16 cm between the free hand and the barrel's line, 0 from 26 cm (one-handed poses, a
+# throw). The gun-on-a-stand clips are left alone (their hands are placed on the stand's gun). FL_ARMIK=0: the old arms
+def arm_ik(aid):
+    return aid is not None and (14000 <= aid < 15000 or aid in SNIPER_AIM + SNIPER_FIRE + SNIPER_ONCE + SNIPER_HIT) \
+        and os.environ.get("FL_ARMIK", "1") != "0"
+
+
+def _two_hands(skl, G, Rz, drec, bmap, rows, glob):
+    """turns rows[] of both arms (see arm_ik); glob holds Bip01 and the pelvis"""
+    names = skl["names"]
+    if not drec or "handL" not in names or "handR" not in names:
+        return
+    pL, pR = G[names.index("handL")][1], G[names.index("handR")][1]
+    # the free hand's distance from the barrel's line, for a gun in either hand
+    near = 1e9
+    for hand, M3 in drec.values():
+        att = skl.get("attach", {}).get(hand)
+        if not att:
+            continue
+        bi, A, at = att
+        Rh, ph = G[bi]
+        Rg = _mm(_mm(Rh, _tr([list(r) for r in A])), M3)
+        g = [ph[k] + _mv(Rh, list(at))[k] for k in range(3)]
+        bar = _nv([Rg[k][1] for k in range(3)])
+        o = pR if hand == "lt_hand" else pL
+        d = [o[k] - g[k] for k in range(3)]
+        t = sum(d[k] * bar[k] for k in range(3))
+        near = min(near, math.sqrt(sum((d[k] - t * bar[k]) ** 2 for k in range(3))) * 100.0)
+    w = max(0.0, min(1.0, (26.0 - near) / 10.0))
+    if w <= 0.0:
+        return
+    mohskel.two_hands(rows, glob, bmap, _mv(Rz, _mv(C3, [(pR[k] - pL[k]) * 100.0 for k in range(3)])), w)
+
+
 def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root_fix=None):
     """(.skc bytes, frames) of one disc clip for the stock human skeleton. B = flchar.bind(skl, body dmf) of the
     character the skin was built from; bones = mohskel.read_skd_bones of the stock skd"""
@@ -927,9 +1098,10 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
     hip0 = bind["Hip"][1]
     hipm = flchar.to_moh(hip0, s)
     hold = tag_hold(aid)
-    drec = None             # [nij31 9u] the decoded disc hold (rifle family, DISC_HOLD_LEVELS)
+    drec = GUN_REC.get(_LEVEL[0], {})       # [fl110 option A] the decoded hold on the new hand tags (all families)
+    rrec = None             # [nij31 9u] tag_weapon_right on the disc hold in rifle clips (FL_TWR9U=1 only)
     if hold.get("tag_weapon_right") == TAG_HOLD["rifle"]["tag_weapon_right"]:
-        drec = GUN_REC.get(_LEVEL[0], {}).get("rifle")
+        rrec = RIFLE_REC.get(_LEVEL[0])
     frames = []
     for k_, (_tick, root, ang) in enumerate(poses):
         if root_fix:            # [animgaps-13] e.g. the turn-fire's yaw as a residual about the engine's turn
@@ -957,6 +1129,8 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch["Bip01 Pelvis rot"] = mohskel.rows_to_quat(rows["Bip01 Pelvis"])
         glob = {"Bip01": [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0], porg],
                 "Bip01 Pelvis": rows["Bip01 Pelvis"] + [porg]}
+        if arm_ik(aid):         # [sofix 2026-12-24] both hands on the gun, as far apart as on the disc
+            _two_hands(skl, G, Rz, drec, bmap, rows, glob)
         for nm, par, jt, v in bones:
             if nm in glob or par not in glob:
                 continue
@@ -991,13 +1165,22 @@ def convert_clip(emt, ci, skl, B, bones, keep_root=True, yaw=0.0, aid=None, root
         ch["ORIGIN pos"], ch["ORIGIN rot"] = (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.7071068, 0.7071068)
         for tg, (tp, tr) in hold.items():         # [animgaps-9] the weapon tags, stock hold (bug-11918)
             if tg in bmap:
-                if drec and tg == "tag_weapon_right":
-                    dh = disc_hold(skl, G, Rz, s, glob.get(bmap[tg][1]), drec)
+                if rrec and tg == "tag_weapon_right":
+                    dh = disc_hold(skl, G, Rz, s, glob.get(bmap[tg][1]), rrec, rigid=False)
                     if dh:
                         ch[tg + " pos"], ch[tg + " rot"] = dh
                         continue
                 ch[tg + " pos"] = tuple(tp) + (0.0,)
                 ch[tg + " rot"] = disc_gun_rot(tg, skl, G, Rz, glob.get(bmap[tg][1])) or tuple(tr)
+        for tg, rec in drec.items():            # [fl110 option A] the disc's own hold, rigid in the record's hand
+            old = disc_tag_for_name(tg)
+            if old is None or old not in bmap:
+                continue
+            dh = disc_hold(skl, G, Rz, s, glob.get(bmap[old][1]), rec)
+            if dh:
+                _note_local(_LEVEL[0], tg, dh)
+            if tg in bmap and pin_mode() == "tag":
+                ch[tg + " pos"], ch[tg + " rot"] = dh if dh else ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0))
         frames.append(ch)
     chans = sorted(frames[0], key=lambda c: order.index(c.rsplit(" ", 1)[0]) if c.rsplit(" ", 1)[0] in order else 999)
     ft = info["frame_time"] / flanim.TICKS_PER_SECOND
@@ -1066,6 +1249,12 @@ def _build_fsm(emt, level, skl, B, bones, files, label, log, done, foley, classe
         if not a:
             continue
         ci = a["variants"][0][0]
+        # [fl110 2026-12-22, bug-13752] an MG aim grid's plain clip is its (0, 0) centre (FL FIDELITY AN53: the
+        # selector gives the centre 1 - |x|). variants[0] is a corner on the disc ((-45, -45) for 784 / 826,
+        # (-45, 45) for 2966 / 2967 on 1_1 and 1_3), so the "level" step aimed his hands ~45 deg off and down -
+        # the held gun swung 42 deg off his aim on every centre pause / fire (d13j). FL_MGCENTRE=0: variants[0]
+        if aid in FSM_MGAIM and os.environ.get("FL_MGCENTRE", "1") == "1":
+            ci = _grid_centre(emt, a, ci)
         try:
             fr = emt.frames(ci)
         except Exception as e:
@@ -1312,6 +1501,15 @@ FSM_MG = ("1_1 1_3 3_1", (776, 777, 784, 810, 823, 826, 853, 865, 2963, 2964, 29
 # the fire clips whose 0xc804 marks fire the gun (level.fl_fsm_sh[id][k], seconds; coop_flmgshot)
 FSM_SHOTS = (784, 2967)
 FSM_MGAIM = (784, 826, 2966, 2967)    # [nativeai101] the gunner's aim grids written with pitch steps (FL AN53)
+
+
+def _grid_centre(emt, a, default):
+    """[bug-13752] the clip index of an aim grid's (0, 0) variant (params W1 = pitch, W2 = yaw), else default"""
+    for ci, _w, prm in a["variants"]:
+        W = struct.unpack_from("<9i", emt.d, prm + 4) if prm else (0,) * 9
+        if (W[1], W[2]) == (0, 0):
+            return ci
+    return default
 
 
 def _mg_pitch(emt, a, skl, B, bones, aid):

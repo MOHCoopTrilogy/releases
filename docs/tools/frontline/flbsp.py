@@ -51,6 +51,38 @@ def _norm(a):
     return (a[0] / l, a[1] / l, a[2] / l) if l > 1e-12 else None
 
 
+def edge_bevels(pts, edges, planes):
+    """[sofix 2026-12-23, bug-13990] q3map's AddBrushBevels for a thin sheet: the (normal, dist) planes a swept BOX needs along
+    the sheet's slanted edges. The engine moves each side out by the box and clips against the sides alone
+    (CM_TraceThroughBrush), so where two sloped faces meet at a sharp angle and no side stands across the edge, the grown
+    brush runs far past the sheet: a man was stopped, or lifted 5.9u (the 1_1 nest gunner), by a triangle that lay 16u away.
+    One plane per slanted edge and axis, on the edge, with the whole sheet behind it; put SLACK further out so it never
+    touches the sheet itself: the navmesh's windings and every point trace (bullets) are the same as without it."""
+    SLACK = 0.02
+    out = []
+    ns = [n for n, _d in planes]
+    for i, j in edges:
+        e = _sub(pts[j], pts[i])
+        for ax in range(3):
+            w = [0.0, 0.0, 0.0]
+            w[(ax + 1) % 3], w[(ax + 2) % 3] = e[(ax + 2) % 3], -e[(ax + 1) % 3]
+            if math.sqrt(sum(x * x for x in w)) < 0.05:
+                continue                        # the edge runs along this axis
+            w = _norm(tuple(w))
+            if w is None or max(abs(x) for x in w) > 0.99999:
+                continue                        # the box side is already there
+            for s in (1.0, -1.0):
+                q = (w[0] * s, w[1] * s, w[2] * s)
+                d = max(_dot(q, p) for p in pts)
+                if d - max(_dot(q, pts[i]), _dot(q, pts[j])) > 0.01:
+                    continue                    # part of the sheet stands in front: no outer edge that way
+                if any(_dot(q, n) > 0.9999 for n in ns):
+                    continue
+                ns.append(q)
+                out.append((q, d + SLACK))
+    return out
+
+
 class BSP:
     def __init__(self):
         self.shaders = []          # (name, surfaceFlags, contentFlags)
@@ -151,6 +183,8 @@ class BSP:
         for (e, dd), opp in zip(planes[2:], (c, a, b)):
             if _dot(e, opp) - dd > 0.01:
                 return None
+        if os.environ.get("FL_BEVELS"):      # [bug-13990] off since 1.10.116.2: a player could hang on a ledge in Nijmegen with them; FL_BEVELS=1 = on for tests
+            planes = planes + edge_bevels(pts, ((0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (0, 3), (1, 4), (2, 5)), planes)
         return self.add_brush_planes(shader_ix, planes, lo, hi)
 
     def entity(self, kv):

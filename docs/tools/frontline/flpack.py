@@ -1637,7 +1637,12 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         elif grid is not None and cls != "Player":
             # [bug-10623] a Frontline placement can sit where the bigger MOHAA player box overlaps collision:
             # move it to the nearest free standing spot (deterministic ring search, <= 96u)
-            q, moved = grid.free_spot(p)
+            # a mounted gun too stands where the disc has it, as long as a man has room within 48u (1_1's tower gun, rec
+            # 384, was moved 24u off the ledge it stands at)
+            q = grid.item_spot(p) if cls in AMMO or cls in HEALTH else (grid.item_spot(p, 48, 8) if cls == "MountedMachineGun" else None)
+            moved = 0.0
+            if q is None:
+                q, moved = grid.free_spot(p)
             if moved > 0:
                 nudged.append((cls, round(moved)))
             p = (q[0], q[1], q[2])
@@ -1756,6 +1761,10 @@ def build(disc, L, level, X, vgm, files, log=print, mohaa_base=None, grid=None, 
         elif cls == "MountedMachineGun":
             nm += 1
             lines.append(f'\tlevel.fl_mg[{nm}] = {o}')
+            # [sofix 2026-12-23, bug-13998] the record's own point: the disc gun's pivot (its receiver) stands there, on
+            # its stand or its bags; fl_mg above is the floor under it
+            q_ = X(e["pos"])
+            lines.append(f'\tlevel.fl_mg_pivot[{nm}] = ( {q_[0]:.1f} {q_[1]:.1f} {q_[2]:.1f} )')
             # [flpolish] its facing and whether Frontline places it broken (the jeep's .30 cal on the wreck)
             # [flfix2 bug-11015] Frontline's MountedMachineGun record faces the GUNNER's side (its yaw is the way the
             # stock end points: 1_1 gun 1 yaw 304 with its three nest gunners standing at bearing 274-338 from it, the
@@ -2218,9 +2227,16 @@ AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["body"] = [34]
 # gpu_s31), so the copy carries it (as the Kar98 carries KAR98.msh) instead of the byo first-person stub; both rifles put
 # their origin on the mesh's own left-hand record (flanimconv.disc_hold). FL_DISCHOLD=0: the stub and the box centre
 if os.environ.get("FL_DISCHOLD", "1") != "0":
-    AI_GUNS["3_1"]["guns"]["g 43"] = {"key": "g43", "tik": "models/weapons/g43.tik", "msh": "EnemyGewehr43.msh",
-                                      "grip": 0x4c83c769}
-    AI_GUNS["3_1"]["guns"]["mauser kar 98k"]["grip"] = 0x4c83c769
+    # [fl110 2026-12-22 bug-13692, option A, coordinator rulings 1 + 5] every disc gun the level's own files carry is
+    # its level mesh on its own hand record (flanimconv.DISC_GUN_TAGS; flprops.ai_msh_gun builds a plain copy for
+    # stock-model men and a disc-hold copy for the disc's men): Kar98 / M1 / G43 / P38 left, MP40 / Thompson right. A gun
+    # whose mesh the level lacks keeps its byo stub (ai_msh_gun returns None). A dead man still drops the byo player gun
+    for _lv in ("1_1", "1_3", "3_1"):
+        for _gn, _msh, _h in (("mauser kar 98k", "KAR98.msh", 0x4c83c769), ("m1 garand", "enemym1garand.msh", 0x4c83c769),
+                              ("g 43", "EnemyGewehr43.msh", 0x4c83c769), ("walther p38", "WaltherP38.msh", 0x4c83c769),
+                              ("mp40", "mp40.msh", 0xd58a96d3), ("thompson", "enemythompson.msh", 0xd58a96d3)):
+            if _gn in AI_GUNS[_lv]["guns"]:
+                AI_GUNS[_lv]["guns"][_gn].update({"msh": _msh, "grip": _h})
 AI_GUNS["3_1"]["guns"]["walther p38"]["body"] = [30]
 AI_GUNS["3_1"]["guns"]["mp40"].update({"body": [35], "tail": [49, 39, 39]})
 AI_GUNS["3_1"]["guns"]["m1 garand"].update({"body": [31], "tail": [46, 47, 48]})
@@ -2492,18 +2508,21 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
             t, wn = eaprops.disc_gun_stats(t, wst)
             statted = any(wn.values())
             log("ai guns:", name, "disc numbers", wnote, wst, "lines", wn)
-        out, look = None, "stock mesh"
-        if g.get("stub"):
+        out, out_d, look = None, None, "stock mesh"
+        if g.get("msh") and L is not None:     # [fl110 option A] the level mesh first, the byo stub when it is missing
+            import flprops
+            res = flprops.ai_msh_gun(L, level, mohaa_base, files, t, g, log)
+            if res:
+                hd_ = ("\n// GENERATED on this PC by the Frontline converter: an AI-only copy of " + g["tik"] +
+                       " on the level's own " + g["msh"] + "; " + note + "%s\nsetup")
+                out = res[0].replace("\nsetup", hd_ % "", 1)
+                if res[1]:
+                    out_d = res[1].replace("\nsetup", hd_ % " (the disc's hand hold, disc characters only)", 1)
+                look = "level mesh " + g["msh"] + (" + disc hold" if out_d else "")
+        if out is None and g.get("stub"):
             out = eaprops.ai_gun_copy(t, g["stub"], "GENERATED on this PC by the Frontline converter: an AI-only copy of "
                                       + g["tik"] + " (this install's own) on the disc gun " + g["stub"] + "; " + note)
             look = "disc mesh " + g["stub"]
-        elif g.get("msh") and L is not None:
-            import flprops
-            out = flprops.ai_msh_gun(L, level, mohaa_base, files, t, g, log)
-            if out:
-                out = out.replace("\nsetup", "\n// GENERATED on this PC by the Frontline converter: an AI-only copy of "
-                                  + g["tik"] + " on the level's own " + g["msh"] + "; " + note + "\nsetup", 1)
-                look = "level mesh " + g["msh"]
         if out is None:
             if not nsub and not flashed and not statted:
                 continue        # nothing of the disc's to carry: the stock gun as it is
@@ -2514,6 +2533,13 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
         files[rel] = out.encode("latin-1")
         lines.append(f'\tlevel.fl_gun_tik["{name}"] = "{rel}"')
         lines.append(f'\tlevel.fl_gun_ai["{g["tik"]}"] = "{rel}"')
+        rel_d = None
+        if out_d:       # [fl110 option A] the disc characters' copy (global/weapon.scr picks it by the man's model)
+            rel_d = f"models/weapons/coop_{pre}_{g['key']}_d.tik"
+            files[rel_d] = out_d.encode("latin-1")
+            lines.append(f'\tlevel.fl_gun_aid["{g["tik"]}"] = "{rel_d}"')
+            lines.append(f'\tlevel.fl_gun_tikd["{name}"] = "{rel_d}"')
+            lines.append(f'\tlevel.fl_gun_dframe["{rel_d}"] = 1')
         if statted:
             nm_ = _re.search(r'(?mi)^\s*name\s+"([^"]+)"', out)
             for n_ in sorted({nm_.group(1), nm_.group(1).lower()} if nm_ else ()):     # string keys are case-sensitive
@@ -2529,6 +2555,8 @@ def _ai_guns(disc, level, files, lines, tmp, d, vgm, carried, mohaa_base, log, L
             else:
                 pick = "models/weapons/byo/%s.tik" % pk
             lines.append(f'\tlevel.fl_gun_pick["{rel}"] = "{pick}"')
+            if rel_d:
+                lines.append(f'\tlevel.fl_gun_pick["{rel_d}"] = "{pick}"')
         log("ai guns:", name, "->", rel, look, "fire lines", nsub, "body", g.get("body", []), "tail", g.get("tail", []))
     tg = spec.get("turret")
     rel_t = f"models/statweapons/fl_{level}_mg42.tik"
