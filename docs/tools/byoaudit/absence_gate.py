@@ -16,7 +16,7 @@ bug-11569 bullets blocked over railings, bug-11568 fire escape only crouched, bu
         (docs/tools/frontline/conv_guard.py digest + HZMCONV_VERSION). Any converter change voids the stamp.
   python absence_gate.py report <out>
         re-render the report from the audits already in <out> (no runs)
-  python absence_gate.py carry --maps M --old-paks DIR --paks DIR --out <out>
+  python absence_gate.py carry --maps M --old-paks DIR --old-out DIR --paks DIR --out <out> [--walk M=DIR]
         a converter change that leaves a mission's paks identical byte for byte: its stamp moves to the new converter, with
         what it was carried from; refused when any file the mission uses differs, or without a pass of the lost step
 
@@ -697,15 +697,29 @@ def pak_files(folder, mapname):
 def cmd_carry(a):
     """[int116 2026-12-25, coordinator's ruling] a stamp may move to a new converter only for paks that did not change"""
     digest, ver = conv_state()
+    import shutil
     g = json.load(open(GATE))
     out = os.path.join(a.out, ver)
+    walks = dict(kv.split("=", 1) for kv in (a.walk or []))
     rc = 0
     for m in a.maps.split(","):
         v = dict(g["maps"].get(m) or {})
         x, y = pak_files(a.old_paks, m), pak_files(a.paks, m)
         diff = sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k))
-        lost = judge(m, os.path.join(out, m), {})["audits"]["lost"]
-        why = ("no pass on record" if not v.get("pass") else "%d of %d files differ: %s" % (len(diff), len(y), diff[:4]) if diff or not y
+        # the audits of the old conversion are judged again beside the lost step of the new one; --walk <map>=<dir> puts a
+        # newer walk's spawnaudit.json in the place of the old one (the walk belongs to the programs, not to the paks)
+        d = os.path.join(out, m)
+        src = os.path.join(a.old_out, m)
+        for f in ("shotaudit.json", "drawnshot.json", "stepaudit.json", "spawnaudit.json", os.path.join("draw", "drawaudit.json"),
+                  os.path.join("draw", "refstills_sheet.jpg"), os.path.join("geo", "geoaudit.json"), os.path.join("geo", "done.json")):
+            q = os.path.join(walks[m], f) if f == "spawnaudit.json" and m in walks else os.path.join(src, f)
+            if os.path.exists(q):
+                os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True)
+                shutil.copyfile(q, os.path.join(d, f))
+        res = judge(m, d, waivers())
+        lost = res["audits"]["lost"]
+        open_ = {k: x["fails"] for k, x in res["audits"].items() if not x["ran"] or x["fails"]}
+        why = ("no pass: %s" % open_ if not res["pass"] else "%d of %d files differ: %s" % (len(diff), len(y), diff[:4]) if diff or not y
                else "the lost step has not passed on the new paks" if not lost["ran"] or lost["fails"] else None)
         if why:
             print("carry %s: REFUSED, %s" % (m, why))
@@ -715,7 +729,12 @@ def cmd_carry(a):
                                          if p.endswith(".pk3")).encode()).hexdigest()[:16]
         v["carried_from"] = {k: v.get(k) for k in ("converter_digest", "converter_version", "paks", "paks_id", "date", "report")}
         v["carried_from"]["reason"] = "%d files of %s identical byte for byte in both conversions" % (len(y), m)
-        v.update({"lost": 0, "converter_digest": digest, "converter_version": ver, "paks": a.paks, "paks_id": paks_id})
+        if m in walks:
+            v["carried_from"]["walk"] = walks[m]
+        if not v.get("pass"):
+            v["earlier_fail"] = {k: x for k, x in v.items() if k not in ("earlier_fail", "carried_from")}
+        v.update({k: x["fails"] for k, x in res["audits"].items()})
+        v.update({"pass": True, "converter_digest": digest, "converter_version": ver, "paks": a.paks, "paks_id": paks_id})
         g["maps"][m] = v
         print("carry %s: ok, %s" % (m, v["carried_from"]["reason"]))
     rel = {m: v for m, v in g["maps"].items() if m in MAPS}
@@ -762,6 +781,8 @@ def main():
             x.add_argument("--out", default=OUT)
     y = sub.add_parser("carry")
     y.add_argument("--maps", required=True)
+    y.add_argument("--old-out", required=True, help="<out>/<version> folder with the results of that conversion")
+    y.add_argument("--walk", action="append", help="<map>=<folder with the spawnaudit.json of a newer finished walk>")
     y.add_argument("--old-paks", required=True, help="the conversion the stamp on record was made with")
     y.add_argument("--paks", required=True)
     y.add_argument("--out", default=OUT)
