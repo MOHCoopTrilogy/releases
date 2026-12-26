@@ -120,6 +120,13 @@ def run(mapname, outdir, mode, clients=1, test="1", minutes=12.0, game="fl", pk3
                     done_at = time.time()
                 if done_at and time.time() - done_at > (150 if mode == "faceoff" else 30):
                     break
+                # [2026-12-26, .118 gate] a walker who is killed stayed dead for the rest of the run: nobody pressed fire for him.
+                # On coop_fl_1_1 the other one sits on the tower gun, which takes him back after each move, so objective 5
+                # never had a player near it and the walk did not complete
+                for c, nm in zip(cl, names):
+                    if byoclient.is_dead(s, nm):
+                        print("walker %s is dead: fire to come back" % nm, flush=True)
+                        c.c.post_key(byoclient.VK_F8, 150)
                 for _ in range(10):      # the map's test route asks for the use key (a server cannot press it)
                     n = srv.text().count("FLROUTE wants use")
                     if n > uses:
