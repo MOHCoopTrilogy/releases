@@ -50,6 +50,46 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.116 - Rising Tide
+
+<img src="docs/screenshots/v10116-sea.gif" width="99%" alt="Landing craft rising and falling on the waves off Omaha Beach">
+
+<img src="docs/screenshots/v10116-boat.jpg" width="49%" alt="A landing craft on the moving sea"> <img src="docs/screenshots/v10116-water.jpg" width="49%" alt="A soldier wading through the waves at Omaha Beach">
+
+- **Omaha Beach - The Landing has a moving sea.** Waves now lift the boats, the players, the bodies and everything that floats. With the Low or Medium graphics preset, or with Water Reflections off, the sea stays flat, but the landing craft still rise and fall.
+- **Omaha soldiers keep clear of the beach obstacles** and no longer get stuck in them or stand on top of them.
+- **Invasion of Monte Cassino - Part 1:** players who wait at the camp no longer stop the jeep, and nobody is pushed through the ground after the truck crash. The others still wait at the camp during the ride.
+- **Battle of Anzio:** the armored car drives on with several players aboard. At the end of the ride everyone lands on solid ground.
+- **Operation Husky - Caltagirone:** the jeep no longer stops for good beside a truck.
+- **Drop the Span:** you can look around and use your weapons from the start.
+- **Special Delivery and Drop the Span:** a player who joins or comes back during the ride no longer destroys the truck or the tank.
+- **Disc missions:** soldiers hold their guns with both hands, and their guns look sharper.
+- **Disc missions:** comrades make room for you in doorways and on stairs.
+- **Sealed Orders, Anchor & Anvil and Nijmegen Bridge:** enemy grenades and rockets hurt as in the original game.
+- **Sealed Orders:** the snipers at the bridge stay at their posts.
+- **Places where you could get stuck are fixed:** the rubble yard in Sealed Orders, and the small dark room there with no way out: you can no longer jump in through its low window. The hole behind the train in Anchor & Anvil is closed.
+- **Nijmegen Bridge:** the mounted machine guns stand on their tripods.
+- **Their Dying Breath:** the graveyard gate opens the right way, into the graveyard, and no longer blocks the gateway.
+- **Their Dying Breath:** the tanks fire only within the range of the original game, and not the moment they see you.
+- **Anchor & Anvil:** soldiers on balconies often did not fire at you. Now they do.
+- **Armory:** the Gewehr 98, G98 Scoped, C96 and Webley have proper wood and metal instead of plain beige.
+
+**Please convert your discs again**, Frontline and European Assault. Old conversions keep working, but without the fixes for the disc missions.
+
+Known issues:
+
+- Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
+- Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
+- Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+- Their Dying Breath: a Panzer can destroy itself with its own shell.
+- Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
+- Operation Torch - Bizerte Harbor: the truck can stay at the first gate, most often when several players ride along. When it stops, everyone aboard should press fire right away to show their papers; that gives you the best chance. If the gate stays shut, restart the mission.
+- Grounding the Airfield: with eight players, the jeep can leave the first one behind, and riders can float behind the jeep.
+- Sealed Orders: after the first rocket hits the tank at the bridge, thick black smoke stays over it. Five challenges cannot be earned: Breakthrough, Sniper's Last Stand, Several Bridges Too Far, Patterson's Promise, and Signed, Sealed, Delivered.
+- Clear Skies on Nijmegen Bridge can hardly be done within its two minutes, and Pole Position in The Hunt for the King Tiger - Destroyed Village only counts one pole per playthrough.
+- Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
+
 ### v1.10.115 - Show Your Colors
 
 - **Finish emblems show.** The five finishes that come with an emblem (Airborne, Airborne 101st, Afrika Korps, Parade and Trench Art) now show it on the workbench, in your hands, on other players' guns and on dropped guns. The Armory switch "Emblem that came with the finish" takes it off again.
