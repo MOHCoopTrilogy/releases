@@ -84,6 +84,7 @@ Known issues:
 - Grounding the Airfield: with eight players, the jeep can leave the first one behind, and riders can float behind the jeep.
 - After your last life, the team menu can still list you with the Allies. You keep watching until the mission restarts.
 - Operation Husky - Caltagirone: other players can briefly see the jeep's gunner standing on the hood while it drives.
+- If you join a server within seconds of starting the game, the screen can stay black. Open the console (~) and type uiveil 0 0.
 - Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
 
 ### v1.10.116 - Rising Tide
