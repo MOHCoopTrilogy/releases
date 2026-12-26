@@ -130,7 +130,7 @@ class Client:
             args += ["+set", "g_gametype", "0", "+exec", "byoaudit_on.cfg", "+map", self.map]
         d = hw.test_display()
         args, late = hw.apply_policy(args, width=self.w, height=self.h, display=d)
-        on = QUIET + ([JOIN_BIND, USE_BIND] if self.connect else []) + ["set rconPassword %s" % self.pw, "set sv_maxbots 0", "set sv_numbots 0", "set coop_dev 1",
+        on = QUIET + ([JOIN_BIND, USE_BIND, FIRE_BIND] if self.connect else []) + ["set rconPassword %s" % self.pw, "set sv_maxbots 0", "set sv_numbots 0", "set coop_dev 1",
                       "set g_teamswitchdelay 0"] + self.cfg + late
         open(os.path.join(self.maintt, "byoaudit_on.cfg"), "w", newline="\n").write("\n".join(on) + "\n")
         self.c = hw.launch_background(args[0], args[1:], self.folder, policy=False, display=d, below_normal=True,
@@ -303,6 +303,15 @@ USE_BIND = 'bind F10 "+use"'      # a test route's use press: a joined client ha
 JOIN_BIND = ('bind F9 "popmenu 0; wait 10; primarydmweapon rifle; wait 5; join_team allies; wait 30; popmenu 0; '
              'wait 30; popmenu 0"')
 VK_F9 = 0x78
+VK_F8 = 0x77
+FIRE_BIND = 'bind F8 "+attackprimary"'      # a dead player comes back when he presses fire (Player::ClientThink), like anyone
+
+
+def is_dead(text, name):
+    """the server log's last word on this client: his obituary, with no new kit after it"""
+    d = [m.start() for m in re.finditer(r"\} " + re.escape(name) + r"(?: ,\S+)* (?!has )\w", text)]
+    k = max(text.rfind("KITGIVE player=" + name), text.rfind("REISSUE called player=" + name))
+    return bool(d) and d[-1] > k
 
 
 def join_client(srv, c, name, timeout=300):
