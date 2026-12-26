@@ -578,5 +578,5 @@ Perches proven with `canshoot`; open: `Actor::FriendlyInLineOfFire` lets a squad
 - **Known issue of .115, missing in its notes: Anchor & Anvil has a hole beside a wagon on the far side of the train** (bug-14177). Put it into the
   next README edit and the .116 notes; the clip box is in the sofix converter, not proven in play. No live edit needed (coordinator).
 - **Known issues of .116** are in its notes and in buglog (14211, 14213, 14216 to 14218, 14220, 14221, 14249, 14263, 14267). Fix branches wait for .117: `flsmoke117`, `flchal117`, `flsnip117`.
-- **Known issues of .117** are in its notes and in buglog (14351, 14352, 14353 and the .116 ones). For .118: Omaha and Higgins branches, the bridge, converter `sofix117`, `flsnip117`, `btcoop-warp117`, a confirming frame time round.
+- **Known issues of .118** are in its notes. For .119: Omaha and Higgins branches, bandages, `getup-118`, `getupfoot-118`, `flsnip117`, converter 1.10.118.1 with four disc gates, the search change, team menu for a player who is out (engine `player.cpp`, `pushmenu_teamselect`), man frozen after a reload on the run (bug-14391), dialogue scene script errors m3l1a (bug-14378), 14352, `btcoop-warp117`.
 - **Seen in tests, not reported by anyone:** on small guns the left hand covers the finish emblem on another player's gun (MP40, Grease Gun, Bren).
