@@ -577,6 +577,5 @@ Perches proven with `canshoot`; open: `Actor::FriendlyInLineOfFire` lets a squad
   Sealed Orders rubble yard and small dark room (bug-14134, 14135, fixed on `clipseal`, needs the next conversion); crypt corner and graveyard gate of Dying Breath.
 - **Known issue of .115, missing in its notes: Anchor & Anvil has a hole beside a wagon on the far side of the train** (bug-14177). Put it into the
   next README edit and the .116 notes; the clip box is in the sofix converter, not proven in play. No live edit needed (coordinator).
-- **For .116, on `int116`:** sofix engine + scripts, Omaha obstacles, Omaha ocean (swell switch still off), armory pictures. Still out: sofix converter
-  (one conversion for all four), new head damage, btcoop, grapple, tank loop.
+- **Known issues of .116** are in its notes and in buglog (14211, 14213, 14216 to 14218, 14220, 14221, 14249, 14263, 14267). Fix branches wait for .117: `flsmoke117`, `flchal117`, `flsnip117`.
 - **Seen in tests, not reported by anyone:** on small guns the left hand covers the finish emblem on another player's gun (MP40, Grease Gun, Bren).

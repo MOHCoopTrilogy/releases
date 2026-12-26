@@ -716,6 +716,10 @@ Blueprint shapes were never seen drawn after the root-roll patch (bug-1001).
 <a name="vehicles"></a>
 ## Vehicles
 
+**Omaha sea with waves (v1.10.116)** - `SHIPPED`: script command `coop_swell` gives the height the clients draw, so boats, players and bodies ride it; flat on Low / Medium or with Water Reflections off, craft still rise. Design and measurements: `docs/proposals/omahawater_phase1/SWELL_DESIGN.md`.
+
+**Disc soldiers' bullet spread (v1.10.116)** - `SHIPPED`: a factor per Frontline mission keeps hits per shot at the .115 level (0.90 / 1.02 / 1.14), Dying Breath has none (bug-14261).
+
 **Truck ride exit, e1l4 (v1.10.115)** - `SHIPPED`: the seat state ends even when nobody is alive or connected as the ride ends (bug-14150).
 
 **t2l2 halftrack + truck coop seating** — `SHIPPED-VERIFIED` (finalized + committed 2026-07-01).
