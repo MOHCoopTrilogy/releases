@@ -50,6 +50,36 @@ They ship enabled so testers can get unstuck (`coop_dev 1`: noclip, god, heal, t
 
 ## What's new
 
+### v1.10.118 - Firm Footing
+
+<img src="docs/screenshots/v10118-feet.gif" width="80%" alt="Slow motion of a sprinting player, v1.10.117 on the left with a foot folded up against the shin, v1.10.118 on the right with the feet moving as they should">
+
+- **Sprinting:** since v1.10.117, feet bent wrongly while sprinting. That is fixed.
+- **Joining a server right after starting the game** no longer leaves you with a black screen.
+- **Changing your uniform in the Armory** keeps the gun in your right hand. Before, other players could see it hanging from the left one.
+- **After your last life** you stay a spectator. Picking a team no longer lists you with the Allies.
+- **Operation Husky - Caltagirone:** other players see the jeep's gunner at the gun, no longer standing on the hood.
+- **Close shotgun hits** take a head off only once. Before, a second one could fly off and leave the collar open.
+- **The Nebelwerfer Hunt:** shells no longer hurt you deep inside the church.
+- **Rifle blows:** a soldier's blow hits the man he strikes at. Before, it could hurt someone far away.
+- **Soldiers who fall back** now head for a place nearby instead of one far out of reach.
+
+Servers and players should update together.
+
+You do not need to convert your discs again if you did so for v1.10.116.
+
+Known issues:
+
+- Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
+- Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
+- Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+- Their Dying Breath: a Panzer can destroy itself with its own shell.
+- Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
+- Grounding the Airfield: with eight players, the jeep can leave the first one behind, and riders can float behind the jeep.
+- After your last life, the team menu can still open. Picking a team there does nothing.
+- Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
+
 ### v1.10.117 - On Your Feet
 
 <img src="docs/screenshots/v10117-getup.gif" width="60%" alt="A revived player gets up from the ground in one movement">
