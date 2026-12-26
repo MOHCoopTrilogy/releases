@@ -716,6 +716,10 @@ Blueprint shapes were never seen drawn after the root-roll patch (bug-1001).
 <a name="vehicles"></a>
 ## Vehicles
 
+**Get-up, downed, sprint and pistol movements (v1.10.117)** - `SHIPPED`: get-up in `dbno.scr::dbno_getup`; the engine command `coop_revivesafe 1/0` holds damage off and gives back afterwards what `nodamage`, `takedamage` or the spawn timer asked for meanwhile, so mod and `game.dll` ship together. Crouched sprint: `coop_crouchSprint` (default 1). Rocket tubes and grenades keep the .116 sprint. Adding clips changes the numbers clips are sent by, so `models/player/base/anims_shared.txt` in the stress pak must be generated again (`gen_stress_members.py`) or the new names do not load.
+
+**Bizerte Harbor truck (v1.10.117)** - `SHIPPED`: in co-op it waits up to 20 s for a player in its path, then creeps, moves players aside and passes through whoever it cannot move, without damage. Whoever comes back in uniform keeps empty hands and the disguise.
+
 **Omaha sea with waves (v1.10.116)** - `SHIPPED`: script command `coop_swell` gives the height the clients draw, so boats, players and bodies ride it; flat on Low / Medium or with Water Reflections off, craft still rise. Design and measurements: `docs/proposals/omahawater_phase1/SWELL_DESIGN.md`.
 
 **Disc soldiers' bullet spread (v1.10.116)** - `SHIPPED`: a factor per Frontline mission keeps hits per shot at the .115 level (0.90 / 1.02 / 1.14), Dying Breath has none (bug-14261).
