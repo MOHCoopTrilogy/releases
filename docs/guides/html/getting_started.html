@@ -1,0 +1,71 @@
+<p>You need your own copy of the game and one small setup program. The setup finds your game, downloads the rest and puts a shortcut on your desktop. This guide takes you from there to your first mission.</p>
+<p style="text-align:center;"><img src="https://raw.githubusercontent.com/MOHCoopTrilogy/releases/main/docs/screenshots/v10120-menu.jpg" alt="The main menu, an attic with a map table, radios and a long bench" width="620" /><br /><em>The main menu is a room. Click the things in it.</em></p>
+
+<h2>What you need</h2>
+<ul>
+<li>A Windows PC with an internet connection</li>
+<li>Your own GOG copy of <strong>Medal of Honor: Allied Assault War Chest</strong>, installed</li>
+<li>About 10 GB of free space</li>
+</ul>
+
+<h2>Install with the setup program</h2>
+<ol>
+<li>Download <a href="https://github.com/MOHCoopTrilogy/releases/releases/latest/download/MOHCoopTrilogy-WebSetup.exe">MOHCoopTrilogy-WebSetup.exe</a> and run it. It is about 3 MB and does not need administrator rights.</li>
+<li>Setup looks for your GOG game. If it cannot find it, it asks you to point at the folder.</li>
+<li>Pick a folder for the mod. It must be a folder of its own, not your game folder.</li>
+<li>If you own the Xbox disc of Frontline or European Assault, you can add it on the next page. You can also skip this and do it later.</li>
+<li>Leave the last box ticked and finish. The download starts.</li>
+</ol>
+<p>The mod only reads your GOG game. It never changes it.</p>
+
+<h2>If Windows shows a warning</h2>
+<p>Our files are not signed, so Windows may say <strong>Windows protected your PC</strong>. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+<p>If there is no such button, right-click the file, choose <strong>Properties</strong>, tick <strong>Unblock</strong> and click <strong>OK</strong>. Smart App Control on Windows 11 is stricter and has no button to go on. Our <a href="https://github.com/MOHCoopTrilogy/releases/blob/main/docs/public/WINDOWS_SECURITY.md">Windows security page</a> explains what you can do then, and how to check that your file is the real one.</p>
+<p>Only download the mod from our GitHub releases page.</p>
+
+<h2>The first start</h2>
+<p>Always start the game from the shortcut <strong>Medal of Honor Ultimate Assault</strong>. The first time it downloads several gigabytes, and a window shows how far it is. The game starts by itself when this is done.</p>
+<p>If the connection drops, click <strong>Retry</strong>, or start the shortcut again later. The download goes on where it stopped.</p>
+
+<h2>The settings screen</h2>
+<p>At the first start the game shows four short pages. Every row already has a setting, so you can click <strong>Play as recommended</strong> on the first page and be done.</p>
+<!-- PICTURE: v10120-setup-page1.jpg - the first settings page, "1 of 4: Action" -->
+<ul>
+<li><strong>Action</strong>: free aim, camera movement, weapon movement and battle stress</li>
+<li><strong>Screen</strong>: compass, hit markers, damage direction, and whether the display hides when it is quiet</li>
+<li><strong>Game</strong>: automatic updates, and your own Frontline or European Assault disc</li>
+<li><strong>When you host</strong>: gore, take cover, reviving, difficulty, enemy alarms and fire</li>
+</ul>
+<p>You can change all of it later. Open <strong>OPTIONS</strong>, turn to <strong>GAMEPLAY</strong> and press <strong>SETUP</strong> to see the same pages again.</p>
+
+<h2>Your first mission, alone</h2>
+<ol>
+<li>In the main menu choose <strong>MULTIPLAYER</strong>, then <strong>HOST GAME</strong>.</li>
+<li>Click the top row, <strong>Medal of Honor Ultimate Assault (Co-op)</strong>.</li>
+<li>Pick a campaign on the left, then a mission.</li>
+<li>Click <strong>LAUNCH MISSION</strong>.</li>
+</ol>
+<!-- PICTURE: v10120-host-coop.jpg - the page HOST A CO-OP GAME with a mission picked -->
+<p>You need this route even when you play alone. Other players can still join you, unless you set a password.</p>
+<p>First you stand in the lobby. Press <strong>A</strong> and <strong>D</strong> to change your uniform. Press <strong>F</strong> when you are ready. The countdown runs from five, and the mission loads. Alone, only you need to be ready.</p>
+<!-- PICTURE: v10120-lobby.jpg - the lobby with one player who is ready -->
+<p>The first tile of a campaign is a briefing film, not a mission. It moves on to the mission when everyone has pressed <strong>F</strong>.</p>
+<p>New to this? Try <strong>Training Camp</strong> first. After that, <a href="https://github.com/MOHCoopTrilogy/releases/blob/main/docs/guides/staying_alive.md">Staying alive</a> explains being downed, reviving and medkits.</p>
+
+<h2>How updates arrive</h2>
+<p>Each time you use the shortcut, it looks for a new version. It downloads only the files that changed, then starts the game. No connection? Then the version you have starts.</p>
+<p>If the main menu says that an update is available, close the game and start it again from the shortcut. If it also says that automatic updates are off, turn them on again on the third settings page.</p>
+
+<h2>Installing by hand</h2>
+<p>If you do not want to use the setup program, take the <strong>NoInstaller</strong> zip files from the <a href="https://github.com/MOHCoopTrilogy/releases/releases/latest">release page</a>. Download every part.</p>
+<ol>
+<li>Read <strong>INSTALL.txt</strong> in the first part.</li>
+<li>Make a backup of the files it names.</li>
+<li>Unzip all parts into your War Chest folder, the one with <strong>MOHAA.exe</strong>. This does overwrite files there.</li>
+<li>Make a shortcut to <strong>openmohaa.exe</strong>. In its <strong>Properties</strong>, add this to the end of <strong>Target</strong>, after a space: <code>+set com_target_game 2</code></li>
+<li>Always start the game with that shortcut. Without it you get the plain original game, with no co-op.</li>
+</ol>
+<p>A copy installed by hand does not update itself. For each new version you download the parts again. The settings screen does not open by itself either, so look for it under <strong>GAMEPLAY</strong>, <strong>SETUP</strong>.</p>
+<p>Stuck? Ask on <a href="https://discord.gg/ukumnzBAhK">Discord</a> or open an issue on <a href="https://github.com/MOHCoopTrilogy/releases/issues">GitHub</a>.</p>
+<p><em>Every player needs their own copy of the games. Get the mod at <a href="https://github.com/MOHCoopTrilogy/releases">github.com/MOHCoopTrilogy/releases</a>.</em></p>
+<p>Written for v1.10.120.</p>

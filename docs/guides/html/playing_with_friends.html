@@ -1,0 +1,62 @@
+<p>One player hosts, the others join. You can find a game in the server list or type a friend's address. This guide covers both sides, and what to check when it does not work.</p>
+
+<h2>Before you start</h2>
+<ul>
+<li>Everyone needs the mod and their own copy of the game.</li>
+<li>Everyone needs the same version. The game updates itself when you start it from the desktop shortcut, so let every player restart once. Servers and players should update together.</li>
+<li>The missions are built for four players. More can play, but expect some issues, and please report them.</li>
+</ul>
+
+<h2>Join from the server list</h2>
+<ol>
+<li>In the main menu choose <strong>MULTIPLAYER</strong>, then <strong>JOIN GAME</strong>.</li>
+<li>Pick a tab: <strong>INTERNET</strong>, <strong>LAN</strong> or <strong>FAVOURITES</strong>.</li>
+<li>Click a server, then <strong>JOIN</strong>.</li>
+</ol>
+<p><strong>CO-OP ONLY</strong>, <strong>HIDE FULL</strong> and <strong>HIDE EMPTY</strong> make the list shorter. <strong>REFRESH</strong> loads it again. <strong>FAVOURITE</strong> keeps a server for next time. Our public co-op servers are in the same list.</p>
+<!-- PICTURE: v10120-join-game.jpg - the page JOIN GAME with the server list -->
+
+<h2>Join by address</h2>
+<p>Type your friend's address in the <strong>ADDRESS</strong> field on the same page and click <strong>CONNECT</strong>.</p>
+<p>You can also use the console. Open it with the key above <strong>Tab</strong> and type <code>connect</code> and the address. If the host uses another port than 12203, add a colon and the port number.</p>
+<p>If the server has a password, type <code>password</code> and the word in the console first. Then connect.</p>
+
+<h2>Host from inside the game</h2>
+<p>This is the quick way for one evening.</p>
+<ol>
+<li>Choose <strong>MULTIPLAYER</strong>, <strong>HOST GAME</strong>, then <strong>Medal of Honor Ultimate Assault (Co-op)</strong>.</li>
+<li>Pick a mission. Set the server name, a password and <strong>Max players</strong> if you like. It starts at four.</li>
+<li>Click <strong>LAUNCH MISSION</strong>.</li>
+</ol>
+<p>Everyone meets in the lobby. When all players have pressed <strong>F</strong>, the mission starts. If someone never gets ready, it starts after five minutes anyway.</p>
+<p>This kind of server runs inside your game, so it ends when you quit. With <strong>DEDICATED SERVER</strong> ticked, your game starts a separate server and then joins it. <strong>HOST RULES</strong> on the same page sets gore, reviving, alarms and more. See <a href="https://github.com/MOHCoopTrilogy/releases/blob/main/docs/guides/host_rules.md">Host rules</a>.</p>
+
+<h2>Host with the server launcher</h2>
+<p>Do you want a server that keeps running, or one on another PC? Use the <strong>Ultimate Assault Server</strong> window. It has its own guide: <a href="https://www.moddb.com/mods/medal-of-honor-ultimate-assault/tutorials/field-guide-hosting-with-the-server-launcher">hosting with the server launcher</a>.</p>
+<p style="text-align:center;"><img src="https://raw.githubusercontent.com/MOHCoopTrilogy/releases/main/docs/screenshots/server-window.png" alt="The Ultimate Assault Server window with its tabs and settings" width="620" /><br /><em>The server launcher keeps every setting in one window.</em></p>
+
+<h2>Open the port</h2>
+<p>Friends on your home network do not need this. For friends on the internet, forward <strong>12203 UDP</strong> on your router to the PC that hosts. That one port is all a game needs.</p>
+<p>A server from the launcher that should also show in the public server list needs <strong>12300 UDP</strong> as well. Friends who type your address never need that one.</p>
+<p>Also let the game through the Windows firewall when it asks. Then give your friends your public address, not the one from your home network.</p>
+<p>The launcher can try to forward the ports for you. Inside the game you do it by hand on your router's own page. If you run several servers on one PC, each needs ports of its own.</p>
+
+<h2>Play on a home network</h2>
+<p>Host as usual. The others open <strong>JOIN GAME</strong> and the <strong>LAN</strong> tab. If the server is not there, they type the address of the hosting PC in the <strong>ADDRESS</strong> field.</p>
+
+<h2>Join late</h2>
+<p>You can join while a mission is running. There is one exception. The host can play with a limited number of lives, and can turn off <strong>LMS: Late Joiners Can Spawn</strong>. Then a player who comes in more than three minutes after the start waits for the next mission.</p>
+<p>If you lose the connection in a game with limited lives, come back. The server remembers how many you had left.</p>
+
+<h2>When joining fails</h2>
+<ul>
+<li><strong>The message speaks of an older or a newer build.</strong> Your versions differ. The player or the server named in the message has to update.</li>
+<li><strong>OWN DISC NEEDED.</strong> The server is on a Frontline or European Assault mission. You need to convert your own disc first. See <a href="https://github.com/MOHCoopTrilogy/releases/blob/main/docs/guides/disc_missions.md">Frontline and European Assault missions</a>.</li>
+<li><strong>Invalid password.</strong> Set the password in the console again, then connect.</li>
+<li><strong>No answer.</strong> Check the address and the port. Ask the host whether 12203 UDP is forwarded and the firewall lets the game through.</li>
+<li><strong>Not in the list.</strong> Turn off the filters and click <strong>REFRESH</strong>. Servers from the launcher start unlisted, so try the address.</li>
+<li><strong>The server is full.</strong> The host can raise <strong>Max players</strong> and start again.</li>
+</ul>
+<p>Still stuck, or looking for a squad? Come to <a href="https://discord.gg/ukumnzBAhK">Discord</a>, or open an issue on <a href="https://github.com/MOHCoopTrilogy/releases/issues">GitHub</a>.</p>
+<p><em>Every player needs their own copy of the games. Get the mod at <a href="https://github.com/MOHCoopTrilogy/releases">github.com/MOHCoopTrilogy/releases</a>.</em></p>
+<p>Written for v1.10.120.</p>

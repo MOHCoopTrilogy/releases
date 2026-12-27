@@ -2,6 +2,11 @@
 
 Short guides to playing Medal of Honor Ultimate Assault. Each one covers one subject, in plain steps. Each guide says at its end which version it was written for.
 
+## Start here
+
+- [Getting started](getting_started.md): install, the first start, and your first mission.
+- [Playing with friends](playing_with_friends.md): join a game, host one, and what to check when it does not work.
+
 ## Playing
 
 - [Missions](missions.md): all 59 co-op missions in order, and how a mission runs with a squad.
