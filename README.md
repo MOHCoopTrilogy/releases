@@ -17,7 +17,7 @@
 
 <p align="center"><img src="docs/screenshots/00-norway-banner.jpg" width="100%" alt="Norway: the facility goes up as the train pulls out"></p>
 
-- **Three campaigns, 50+ missions**, built for 4 players: objectives, cutscenes, escorts and most vehicle rides work with your squad.
+- **Three campaigns, 50+ missions**, built for 4 players (more than 4 can play, but expect some issues, and please report them): objectives, cutscenes, escorts and most vehicle rides work with your squad.
 - **Four missions from Frontline and European Assault**, converted on your PC from your own disc.
 - **A dozen multiplayer modes** with friends or bots, for up to 16.
 - **New gunplay, smarter enemies, ragdolls, a full sound overhaul, HD visuals** and an Armory where everything is earned by playing.
@@ -158,7 +158,7 @@ Known issues:
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/05-challenges.jpg" width="100%" alt="Unlock skins, weapons and equipment through Service Record challenges"></td>
-<td width="50%"><img src="docs/screenshots/06-hero.jpg" width="100%" alt="Build your hero through unlocks and progression"></td>
+<td width="50%"><img src="docs/screenshots/v10114-bench.jpg" width="100%" alt="The new Armory: your kit lies on a workbench, and everything is earned by playing"></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/07-paratroopers.jpg" width="100%" alt="Your paratrooper squad holds the line and sets up a .30 cal you can take over"></td>
@@ -212,7 +212,7 @@ Known issues:
 
 - Guns have weight: recoil, recovery, sway and breathing scale with what you carry
 - Aim down sights on its own key, with **reloads and bolt / pump work that keep you on target**
-- Sprint and stamina, lean, vault, weapon bash, quick draw, take cover *(experimental)*
+- Sprint and stamina, lean, go prone, vault, weapon bash, quick draw, take cover *(experimental)*
 - Take over machine guns: man them, or carry them to a better spot
 - First person, third person and a free camera on one key; emotes; deployable ammo boxes and sandbags
 </details>
