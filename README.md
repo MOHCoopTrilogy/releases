@@ -257,7 +257,7 @@ Known issues:
 
 - **Demo Studio**: record a mission, then film it with a free camera, slow motion, camera paths and photo mode
 - A HUD that fades when things are quiet; Coop Settings, Advanced Graphics and Post-FX menus
-- Persistent XP with 13 WW2 US Army ranks, 400+ challenges, Daily Orders, medals, and pinned challenge tracking
+- Persistent XP with 22 WW2 US Army ranks, 1,500+ challenges, Daily Orders, medals, and pinned challenge tracking
 - A What's New report after each update and a Report a Bug button in game
 </details>
 
@@ -281,13 +281,20 @@ Found something else? Use **Report a Problem**, post on [Discord](https://discor
 
 No dates and no promises: more missions from *Frontline* and *European Assault*, and better versions of what is already here.
 
-**Want to help?** We're looking for testers, animators, mappers and artists. It's a passion project and nobody is paid, including me. Say hi on **[Discord](https://discord.gg/ukumnzBAhK)**.
+## Want to contribute?
+
+We are accepting community-made skins, weapons, maps and more, and we're always looking for testers, animators, mappers and artists. Feel free to post what you've made on **[Discord](https://discord.gg/ukumnzBAhK)**.
+
+- Please send only work that is your own, or that you have its author's permission to share.
+- **Note:** no one gets paid, including the developer. It's a passion project.
 
 ## Links
 
 - **Discord:** https://discord.gg/ukumnzBAhK
 - **ModDB:** https://www.moddb.com/mods/medal-of-honor-ultimate-assault
 - **Downloads and release notes:** https://github.com/MOHCoopTrilogy/releases/releases
+- **Field guides:** [the missions](https://www.moddb.com/mods/medal-of-honor-ultimate-assault/tutorials/field-guide-the-missions) · [challenges and medals](https://www.moddb.com/mods/medal-of-honor-ultimate-assault/tutorials/field-guide-challenges-medals-and-the-service-record) · [unlockables](https://www.moddb.com/mods/medal-of-honor-ultimate-assault/tutorials/field-guide-everything-you-can-unlock) · [hosting a server](https://www.moddb.com/mods/medal-of-honor-ultimate-assault/tutorials/field-guide-hosting-with-the-server-launcher) · [recording and editing films](https://www.moddb.com/mods/medal-of-honor-ultimate-assault/tutorials/field-guide-recording-and-editing-your-own-films)
+- **Full lists:** [challenges](docs/public/CHALLENGES.md) · [unlockables](docs/public/UNLOCKABLES.md) · [missions](docs/public/MAPS.md) · [demo editor manual](docs/demo-editor/DEMO_EDITOR.md)
 
 ## Credits
 
