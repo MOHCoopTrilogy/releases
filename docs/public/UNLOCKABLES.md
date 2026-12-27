@@ -4,17 +4,22 @@
 
 # Unlockables
 
-Everything you can earn, and exactly what earns it. Nothing here is bought or random - every unlock is attached to a specific challenge, and completing that challenge grants it.
+Everything you can earn, and exactly what earns it. Nothing here is bought or random - every unlock is attached to a specific challenge or rank, and reaching it grants it.
 
-**244 unlocks** across 5 kinds. Unlock names are derived from the game assets themselves, so they match what you see in the menus.
+**1424 unlocks**: 237 from the Service Record challenges, 31 weapons opened by rank, 1079 weapon finishes earned gun by gun, and 77 model variants. Unlock names are derived from the game files themselves.
 
 | Kind | Unlocks | What they are |
 |---|---:|---|
 | **Weapons** | 45 | Usable weapons added to your loadout options. |
 | **Perks** | 15 | Passive squad abilities and extra equipment. |
-| **Helmets** | 52 | Headgear for your soldier, picked in the Helmet selector. |
+| **Helmets** | 52 | Headgear for your soldier. |
 | **Uniforms & skins** | 123 | Player appearances, picked in the Armory. |
-| **Weapon finishes** | 7 | Gun finishes (gold, chrome, blued, camo...). Unlocking a finish TYPE makes it available on every gun that supports it - the in-game finish count multiplies these across the roster. |
+| **Gloves** | 2 | Gloves for your soldier's hands. |
+| **Weapons opened by rank** | 31 | Guns and grenades the Armory opens as you rise in rank. |
+| **Weapon finishes** | 1079 | Gun finishes (blued, camo, chrome, gold...), earned separately for each gun. |
+| **Model variants** | 77 | Different guns entirely on a host gun's slot, each with its own challenge. |
+
+The medals and badges for finishing whole challenge categories are listed on the [Challenges](CHALLENGES.md#medals-and-badges) page.
 
 ## Weapons
 
@@ -22,51 +27,51 @@ Usable weapons added to your loadout options.
 
 | Unlock | Earned by | How to earn it |
 |---|---|---|
-| **30calportable** | Belt-Fed Fury | Get 40 kills with the .30 Cal |
-| **Arisaka Sniper** | Palm Nest | Get 100 kills with the Arisaka |
-| **BAR** | Iron Curtain Smasher | Eliminate 250 Wehrmacht infantry |
-| **Bazooka** | Bob Burns' Horn | Get 15 kills with the Bazooka |
-| **Beretta Silenced** | Bella Silenziosa | Get 50 kills with the Beretta |
-| **Breda** | Apennine Breakthrough | Eliminate 110 Italian infantry |
-| **Carcano Sniper** | Cecchino | Get 100 kills with the Carcano |
-| **Colt Silenced** | Old Slabsides | Get 50 kills with the Colt .45 |
-| **Coop Bergmann** | Before the MP40 | Get 60 kills with the MP40 |
-| **Coop BREN** | Section Gun | Get 60 kills with the Vickers |
-| **Coop Dbshotgun** | Both Barrels | Get 60 kills with the Shotgun |
-| **Coop Panzerfaust** | Faust | Get 10 kills with the Panzerschreck |
-| **Delisle** | The Silent Carbine | Get 25 kills with the De Lisle |
-| **Dp28** | Pan Fed | Kill 200 reinforcements to unlock the DP-28 |
-| **Enfield Sniper** | His Majesty's Marksman | Get 25 kills with the L42A1 |
-| **G43 Sniper** | Walther's Finest | Get 100 kills with the Gewehr 43 |
-| **Garand Scoped** | Sniper's Eye | Get 100 kills with the M1 Garand |
-| **Garand Silenced** | Quiet Ping | Get 175 kills with the M1 Garand |
-| **Greasegun Silenced** | Oiled and Quiet | Get 100 kills with the Grease Gun |
-| **Johnson M1941** | Near as Good | Get 120 long-range kills to unlock the Johnson M1941 |
-| **KAR98 Sniper** | Mauser Master | Get 100 kills with the Kar98k |
-| **KAR98 Snipersilenced** | Their Own Scope | Get 40 kills with the Kar98 Sniper |
-| **L42A1** | Sniper's Enfield | Get 100 kills with the Lee-Enfield |
-| **Lugerp08 Silenced** | Toggle Silencer | Get 50 kills with the Luger P08 |
-| **M10 Revolver** | Victory Model | Get 250 headshots to unlock the S&W M10 .38 |
-| **Mauser C96** | Broomhandle | Get 150 headshots to unlock the Mauser C96 |
-| **Mg42portable** | Bonesaw | Get 40 kills with the MG42 |
+| **ARISAKA SNIPER** | Palm Nest | Get 100 kills with the Arisaka |
+| **BAR M1918** | Iron Curtain Smasher | Eliminate 250 Wehrmacht infantry |
+| **BERETTA SILENCED** | Bella Silenziosa | Get 50 kills with the Beretta |
+| **BREDA M30** | Apennine Breakthrough | Eliminate 110 Italian infantry |
+| **BREN MK I** | Section Gun | Get 60 kills with the Vickers |
+| **CARCANO SNIPER** | Cecchino | Get 100 kills with the Carcano |
+| **COLT M1911 SILENCED** | Old Slabsides | Get 50 kills with the Colt .45 |
+| **DE LISLE CARBINE** | The Silent Carbine | Get 25 kills with the De Lisle |
+| **DOUBLE BARREL** | Both Barrels | Get 60 kills with the Shotgun |
+| **DP-28** | Pan Fed | Kill 200 reinforcements to unlock the DP-28 |
+| **ENFIELD L42A1** | Sniper's Enfield | Get 100 kills with the Lee-Enfield |
+| **G43 SNIPER** | Walther's Finest | Get 100 kills with the Gewehr 43 |
+| **JOHNSON M1941** | Near as Good | Get 120 long-range kills to unlock the Johnson M1941 |
+| **KAR98K SNIPER** | Mauser Master | Get 100 kills with the Kar98k |
+| **KAR98K SNIPER SILENCED** | Their Own Scope | Get 40 kills with the Kar98 Sniper |
+| **LEE-ENFIELD SNIPER** | His Majesty's Marksman | Get 25 kills with the L42A1 |
+| **LUGER P08 SILENCED** | Toggle Silencer | Get 50 kills with the Luger P08 |
+| **M1 GARAND SCOPED** | Sniper's Eye | Get 100 kills with the M1 Garand |
+| **M1 GARAND SILENCED** | Quiet Ping | Get 175 kills with the M1 Garand |
+| **M1919 .30 CAL** | Belt-Fed Fury | Get 40 kills with the .30 Cal |
+| **M1A1 BAZOOKA** | Bob Burns' Horn | Get 15 kills with the Bazooka |
+| **M3 GREASE SILENCED** | Oiled and Quiet | Get 100 kills with the Grease Gun |
+| **MAUSER C96** | Broomhandle | Get 150 headshots to unlock the Mauser C96 |
+| **MG42** | Bonesaw | Get 40 kills with the MG42 |
+| **MOSIN SNIPER** | Rodina's Rifle | Get 100 kills with the Mosin-Nagant |
+| **MOSIN SNIPER SILENCED** | Zaitsev's Trade | Get 30 kills with the Mosin Sniper |
+| **MP 28** | Before the MP40 | Get 60 kills with the MP40 |
 | **MP40** | Not a Schmeisser | Get 50 kills with the MP40 |
-| **MP40 Silenced** | Hush Puppy | Get 100 kills with the MP40 |
-| **MP44** | First of Its Kind | Enter the armory and steal an StG44 |
-| **MP44** | Order of Battle | Kill at least one soldier from 8 different Axis units |
-| **Mp44scoped** | Sturm Scope | Get 100 kills with the StG44 |
-| **Nagant Sniper** | Rodina's Rifle | Get 100 kills with the Mosin-Nagant |
-| **Nagant Sniper Silenced** | Zaitsev's Trade | Get 30 kills with the Mosin Sniper |
-| **P38 Silenced** | Officer's Whisper | Get 50 kills with the Walther P38 |
-| **Panzerschreck** | Tank Terror | Get 15 kills with the Panzerschreck |
+| **MP40 SILENCED** | Hush Puppy | Get 100 kills with the MP40 |
+| **PANZERFAUST 60** | Faust | Get 10 kills with the Panzerschreck |
+| **PANZERSCHRECK** | Tank Terror | Get 15 kills with the Panzerschreck |
 | **PIAT** | Spring-Loaded Suicide | Get 15 kills with the PIAT |
-| **Ppsh43 Silenced** | Silent Papasha | Get 100 kills with the PPSh-41 |
-| **Shotgun** | Shadow Hunter | Eliminate 12 Gestapo officers |
-| **Springfield** | Kopfschuss | Get 25 headshot kills |
-| **Thompson50** | More Dakka | Get 100 kills with the Thompson |
+| **PPS-43 SILENCED** | Silent Papasha | Get 100 kills with the PPSh-41 |
+| **S&W M10 .38** | Victory Model | Get 250 headshots to unlock the S&W M10 .38 |
+| **SPRINGFIELD SNIPER** | Kopfschuss | Get 25 headshot kills |
+| **STG 44** | First of Its Kind | Enter the armory and steal an StG44 |
+| **STG 44** | Order of Battle | Kill at least one soldier from 8 different Axis units |
+| **STG 44 SCOPED** | Sturm Scope | Get 100 kills with the StG44 |
+| **THOMPSON DRUM** | More Dakka | Get 100 kills with the Thompson |
 | **Thompsonsmg Gold** | Chicago Typewriter | Get 250 kills with the Thompson to unlock it in gold |
-| **Tt33 Silenced** | Soviet Silencer | Get 50 kills with the TT-33 |
-| **Vickers** | Sands of Victory | Eliminate 150 Afrika Korps soldiers |
-| **Welrod** | Knuckle and Blade | Get 45 melee kills |
+| **TRENCH GUN** | Shadow Hunter | Eliminate 12 Gestapo officers |
+| **TT-33 SILENCED** | Soviet Silencer | Get 50 kills with the TT-33 |
+| **VICKERS-BERTHIER** | Sands of Victory | Eliminate 150 Afrika Korps soldiers |
+| **WALTHER P38 SILENCED** | Officer's Whisper | Get 50 kills with the Walther P38 |
+| **WELROD MK II** | Knuckle and Blade | Get 45 melee kills |
 
 ## Perks
 
@@ -92,7 +97,7 @@ Passive squad abilities and extra equipment.
 
 ## Helmets
 
-Headgear for your soldier, picked in the Helmet selector.
+Headgear for your soldier.
 
 | Unlock | Earned by | How to earn it |
 |---|---|---|
@@ -279,57 +284,177 @@ Player appearances, picked in the Armory.
 | **Whittaker** | Doc at the Wheel | Finish the Italy jeep run with Whittaker still alive |
 | **Wilson Sh** | No Man Left | Finish the Normandy bridge raid with the private still at your side |
 
-## Weapon finishes
+## Gloves
 
-Gun finishes (gold, chrome, blued, camo...). Unlocking a finish TYPE makes it available on every gun that supports it - the in-game finish count multiplies these across the roster.
+Gloves for your soldier's hands.
 
 | Unlock | Earned by | How to earn it |
 |---|---|---|
-| **Finish Bloody** | Red Right Hand | Get 150 melee kills to unlock the BLOODY finish |
-| **Finish Blued** | Gun Blue | Get 150 headshots to unlock the BLUED finish |
-| **Finish Camo Desert** | Scorched Sand | Get 150 kills in North Africa to unlock DESERT |
-| **Finish Camo Winter** | Cold Snap | Get 150 kills on snow maps to unlock WINTER |
-| **Finish Camo Woodland** | Home Front | Get 150 kills in the US campaign to unlock WOODLAND |
-| **Finish Chrome** | Untouchable | Complete a mission with no deaths to unlock CHROME |
-| **Finish Gold** | Midas Touch | Get 250 kills to unlock the GOLD finish |
+| **Wool Knit Gloves** | Frozen Fingers | Get 150 kills in snow to unlock the Wool Knit Gloves |
+| **Wool Mittens** | Steady Hands | Finish 5 missions without dying to unlock the Wool Mittens |
+
+## Weapons opened by rank
+
+These are not tied to a challenge: the Armory opens them when you reach the rank shown.
+
+| Weapon | Rank needed |
+|---|---|
+| **M1 CARBINE** | Private First Class |
+| **WALTHER P38** | Private First Class |
+| **GEWEHR 43 (IRON SIGHTS)** | Technician Fifth Grade |
+| **HI-STANDARD HDM** | Technician Fifth Grade |
+| **STIELHANDGRANATE** | Technician Fifth Grade |
+| **KAR98K** | Corporal |
+| **MILLS BOMB** | Corporal |
+| **LUGER P08** | Technician Fourth Grade |
+| **STEN MK II** | Technician Fourth Grade |
+| **GEWEHR 43** | Sergeant |
+| **M18 SMOKE** | Sergeant |
+| **PPSH-41** | Technician Third Grade |
+| **WEBLEY MK VI** | Technician Third Grade |
+| **LEE-ENFIELD NO.4** | Staff Sergeant |
+| **NAMBU TYPE 14** | Staff Sergeant |
+| **M3 GREASE GUN** | Technical Sergeant |
+| **NAGANT M1895** | Technical Sergeant |
+| **NEBELHANDGRANATE** | First Sergeant |
+| **SPRINGFIELD M1903** | First Sergeant |
+| **BERETTA M1934** | Master Sergeant |
+| **CARCANO M91/38** | Master Sergeant |
+| **WALTHER PPK** | Second Lieutenant |
+| **SVT-40** | First Lieutenant |
+| **TOKAREV TT-33** | First Lieutenant |
+| **BREDA MOD.35** | Captain |
+| **MOSIN-NAGANT** | Captain |
+| **BERETTA M38A** | Major |
+| **ARISAKA TYPE 99** | Lieutenant Colonel |
+| **TYPE 100 SMG** | Brigadier General |
+| **FG 42 (IRON SIGHTS)** | Lieutenant General |
+| **FG 42** | Lieutenant General |
+
+## Weapon finishes
+
+Finishes are earned gun by gun: kills **with that gun** open that gun's finishes, one after another. A finish earned on one gun does not carry over to another.
+
+**1079 finishes** across 54 guns.
+
+The usual ladder, the same for 49 guns:
+
+| Finish | Kills with that gun |
+|---|---:|
+| Blued | 25 |
+| Woodland | 50 |
+| Battle-Worn | 75 |
+| Winter | 100 |
+| Airborne | 125 |
+| Afrika Korps | 150 |
+| Desert | 175 |
+| Whitewash | 200 |
+| Kriegsmarine | 225 |
+| Chrome | 250 |
+| Telo | 300 |
+| Pea Dot | 325 |
+| Bloody | 350 |
+| Amoeba | 400 |
+| Splinter | 450 |
+| Gold | 500 |
+| Airborne 101St | 550 |
+| Captured | 600 |
+| Trench Art | 650 |
+| Parade | 750 |
+
+Guns on it: .30 Cal, Arisaka, Arisaka Sniper, BAR, Beretta, Beretta M38, Breda 30, Bren, Carcano, Carcano Sniper, Colt .45, De Lisle, DP-28, FG 42, G43 Sniper, Gewehr 43, Johnson M1941, Kar98 Sniper, Kar98k, L42A1, Lee-Enfield, Lewis Gun, Luger P08, M1 Carbine, M1 Garand, M3 Grease Gun, Mauser C96, MG42, Mosin Sniper, Mosin-Nagant, MP 28, MP40, Nagant Revolver, Nambu, PPSh-41, S&W M10 .38, Shotgun, Silenced Pistol, Springfield '03, Sten, StG44, SVT-40, TT-33, Type 100, Vickers, Walther P38, Walther PPK, Webley, Welrod.
+
+These guns have their own counts:
+
+| Gun | Finishes, and the kills with that gun that open each |
+|---|---|
+| **Bazooka** | Blued 25, Battle-Worn 30, Woodland 40, Airborne 50, Winter 60, Afrika Korps 70, Whitewash 80, Desert 90, Kriegsmarine 100, Telo 110, Chrome 125, Pea Dot 140, Amoeba 150, Bloody 175, Splinter 200, Airborne 101St 225, Gold 250, Captured 275, Trench Art 300, Parade 350 |
+| **Panzerfaust** | Blued 25, Woodland 40, Winter 60, Battle-Worn 75, Desert 90, Chrome 125, Airborne 125, Afrika Korps 150, Bloody 175, Whitewash 200, Kriegsmarine 225, Gold 250, Telo 300, Pea Dot 325, Amoeba 400, Splinter 450, Airborne 101St 550, Captured 600, Trench Art 650, Parade 750 |
+| **Panzerschreck** | Blued 25, Battle-Worn 30, Woodland 40, Airborne 50, Winter 60, Afrika Korps 70, Whitewash 80, Desert 90, Kriegsmarine 100, Telo 110, Chrome 125, Pea Dot 140, Amoeba 150, Bloody 175, Splinter 200, Airborne 101St 225, Gold 250, Captured 275, Trench Art 300, Parade 350 |
+| **PIAT** | Blued 25, Battle-Worn 30, Woodland 40, Airborne 50, Winter 60, Afrika Korps 70, Whitewash 80, Desert 90, Kriegsmarine 100, Telo 110, Chrome 125, Pea Dot 140, Amoeba 150, Bloody 175, Splinter 200, Airborne 101St 225, Gold 250, Captured 275, Trench Art 300, Parade 350 |
+| **Thompson** | Blued 25, Woodland 50, Battle-Worn 75, Winter 100, Airborne 125, Afrika Korps 150, Desert 175, Whitewash 200, Kriegsmarine 225, Telo 300, Pea Dot 325, Chrome 350, Amoeba 400, Splinter 450, Bloody 500, Airborne 101St 550, Captured 600, Trench Art 650, Parade 750 |
 
 ## Model variants
 
-**81 community-credited model variants** across 26 host guns - different guns entirely, not reskins, each credited to its original author in the name. They are not individual challenge rewards: variants for a gun unlock together at that gun's **ELITE challenge**, after mastering the gun (its kill challenge).
+**77 community-credited model variants** across 23 host guns - different guns entirely, not reskins, each credited to its original author in the name. Every variant has its own challenge: kills with its host gun, on a count that rises from one variant to the next.
 
-| Host gun | Variants |
-|---|---|
-| **BAR M1918** | BAR (PACIFIC) (MOH:PA), M1918 CLASSIC (STLKID), M1918A1 (STLKID), M1918A2 (STLKID) |
-| **BERETTA M1934** | TEAM TACTICS (LEON) |
-| **BERETTA M38A** | BERETTA M38A (SOARES93) |
-| **CARCANO M91/38** | TEAM TACTICS (LEON) |
-| **COLT M1911** | COLT 45 (PACIFIC) (ACME313), WEBLEY MK VI (EAST), M1911 COVERT, 1911 CLASSIC, M1911 BLOODY EIC (SCHUTZE), COLT 1911 (GUANSHIRE), TEAM TACTICS (LEON) |
-| **DE LISLE CARBINE** | TEAM TACTICS (LEON), WEHRMACHT DELISLE (LEON) |
-| **ENFIELD L42A1** | CAMO L42A1 (DIRTYHARRY) |
-| **GEWEHR 43** | GEWEHR 98 (BOLT) (EAST), FLECKTARN G43 (DIRTYHARRY), WOODLAND G43 (HOBBS), URBAN G43 (HOBBS), TEAM TACTICS (LEON) |
-| **GEWEHR 43 (IRON SIGHTS)** | FLECKTARN G43 (DIRTYHARRY), WOODLAND G43 (HOBBS), URBAN G43 (HOBBS), TEAM TACTICS (LEON) |
-| **KAR98K** | WORN KAR 98K (HOBBS), WOODLAND KAR 98K (HOBBS), TEAM TACTICS (LEON) |
-| **KAR98K SNIPER** | G98 SCOPED (EAST), TEAM TACTICS (LEON), MAUSER 98 KS (LEON) |
-| **LEE-ENFIELD NO.4** | P14 ENFIELD (EAST), URBAN ENFIELD (HOBBS), TEAM TACTICS (LEON) |
-| **M1 GARAND** | M1 GARAND (PACIFIC) (ACME313), M1 GARAND (GUANSHIRE), TEAM TACTICS (LEON) |
-| **M1A1 BAZOOKA** | REALISTIC BAZOOKA (GUANSHIRE) |
-| **MAUSER C96** | C96 (TRENCH) (EAST) |
-| **MOSIN-NAGANT** | URBAN MOSIN (HOBBS), TEAM TACTICS (LEON) |
-| **MP40** | MP40 (REACTIVATED), MP18 (EAST), MP40 (GUANSHIRE), SILVER MP40 (GUANSHIRE), MP 75 AUSF D (LEON) |
-| **PANZERSCHRECK** | OFENROHR (LEON) |
-| **SPRINGFIELD SNIPER** | URBAN '03 (HOBBS), TEAM TACTICS (LEON), SMLE SCOPED (EAST), M1903 SPRINGFIELD (EAST), DESERT CAMO '03 (DIRTYHARRY), DIGITAL CAMO '03 (DIRTYHARRY), TIGER CAMO '03 (DIRTYHARRY), WINTER CAMO '03 (DIRTYHARRY), LIGHTWOOD '03 (GUANSHIRE), SPRINGFIELD II (GUANSHIRE), WOODLAND '03 (HOBBS) |
-| **STG 44** | STG 44 (STRAPPED) (DARKANGEL), SS STG 44 (DIRTYHARRY), STG 44 (GUANSHIRE), TEAM TACTICS (LEON) |
-| **SVT-40** | WOODLAND SVT-40 (HOBBS) |
-| **THOMPSON DRUM** | THOMPSON (1928 TOMMY) (DR.DELETO) |
-| **THOMPSON M1** | THOMPSON (M1928) (STATIC), THOMPSON (27A1 COMMANDO) (FLAKRIDER), M1A1 REMODEL (DARKANGEL), WORN THOMPSON (HOBBS), THOMPSON (GUANSHIRE), TEAM TACTICS (LEON), FAMAS THOMPSON II (LEON) |
-| **TRENCH GUN** | AUTHENTIC WOOD, BLACK TACTICAL (DIRTYHARRY), CHROME TACTICAL (DIRTYHARRY), RECOIL SHOTTY (HOBBS & RECOIL), SHOTGUN (GUANSHIRE), TEAM TACTICS (LEON) |
-| **WALTHER P38** | WALTHER P38 (GUANSHIRE), TEAM TACTICS (LEON) |
-| **WEBLEY MK VI** | TEAM TACTICS (LEON) |
-
-## Other
-
-| Unlock | Earned by | How to earn it |
-|---|---|---|
-| **Glv Wool** | Frozen Fingers | Get 150 kills in snow to unlock the Wool Knit Gloves |
-| **Glv Mittens** | Steady Hands | Finish 5 missions without dying to unlock the Wool Mittens |
+| Host gun | Variant | Kills with the host gun |
+|---|---|---:|
+| **BAR** | BAR (PACIFIC) (MOH:PA) | 200 |
+| **BAR** | LEWIS GUN (EAST) | 275 |
+| **BAR** | M1918 CLASSIC (STLKID) | 350 |
+| **BAR** | M1918A1 (STLKID) | 450 |
+| **BAR** | M1918A2 (STLKID) | 550 |
+| **Bazooka** | REALISTIC BAZOOKA (GUANSHIRE) | 50 |
+| **Beretta** | TEAM TACTICS (LEON) | 125 |
+| **Carcano** | TEAM TACTICS (LEON) | 125 |
+| **Colt .45** | COLT 45 (PACIFIC) (ACME313) | 150 |
+| **Colt .45** | WEBLEY MK VI (EAST) | 225 |
+| **Colt .45** | M1911 COVERT | 275 |
+| **Colt .45** | 1911 CLASSIC | 375 |
+| **Colt .45** | M1911 BLOODY EIC (SCHUTZE) | 450 |
+| **Colt .45** | COLT 1911 (GUANSHIRE) | 525 |
+| **Colt .45** | TEAM TACTICS (LEON) | 625 |
+| **De Lisle** | TEAM TACTICS (LEON) | 100 |
+| **De Lisle** | WEHRMACHT DELISLE (LEON) | 125 |
+| **Gewehr 43** | GEWEHR 98 (BOLT) (EAST) | 150 |
+| **Gewehr 43** | FLECKTARN G43 (DIRTYHARRY) | 225 |
+| **Gewehr 43** | WOODLAND G43 (HOBBS) | 275 |
+| **Gewehr 43** | URBAN G43 (HOBBS) | 375 |
+| **Gewehr 43** | TEAM TACTICS (LEON) | 450 |
+| **Kar98 Sniper** | G98 SCOPED (EAST) | 150 |
+| **Kar98 Sniper** | TEAM TACTICS (LEON) | 225 |
+| **Kar98 Sniper** | MAUSER 98 KS (LEON) | 275 |
+| **Kar98k** | WORN KAR 98K (HOBBS) | 200 |
+| **Kar98k** | WOODLAND KAR 98K (HOBBS) | 275 |
+| **Kar98k** | TEAM TACTICS (LEON) | 350 |
+| **L42A1** | CAMO L42A1 (DIRTYHARRY) | 100 |
+| **Lee-Enfield** | P14 ENFIELD (EAST) | 150 |
+| **Lee-Enfield** | URBAN ENFIELD (HOBBS) | 225 |
+| **Lee-Enfield** | TEAM TACTICS (LEON) | 275 |
+| **M1 Garand** | M1 GARAND (PACIFIC) (ACME313) | 200 |
+| **M1 Garand** | M1 GARAND (GUANSHIRE) | 275 |
+| **M1 Garand** | TEAM TACTICS (LEON) | 350 |
+| **Mauser C96** | C96 (TRENCH) (EAST) | 125 |
+| **Mosin-Nagant** | URBAN MOSIN (HOBBS) | 150 |
+| **Mosin-Nagant** | TEAM TACTICS (LEON) | 225 |
+| **MP40** | MP40 (REACTIVATED) | 200 |
+| **MP40** | MP18 (EAST) | 275 |
+| **MP40** | MP40 (GUANSHIRE) | 350 |
+| **MP40** | SILVER MP40 (GUANSHIRE) | 450 |
+| **MP40** | MP 75 AUSF D (LEON) | 550 |
+| **Panzerschreck** | OFENROHR (LEON) | 50 |
+| **Shotgun** | AUTHENTIC WOOD | 125 |
+| **Shotgun** | BLACK TACTICAL (DIRTYHARRY) | 175 |
+| **Shotgun** | CHROME TACTICAL (DIRTYHARRY) | 225 |
+| **Shotgun** | RECOIL SHOTTY (HOBBS & RECOIL) | 275 |
+| **Shotgun** | SHOTGUN (GUANSHIRE) | 325 |
+| **Shotgun** | TEAM TACTICS (LEON) | 400 |
+| **Springfield '03** | SMLE SCOPED (EAST) | 150 |
+| **Springfield '03** | M1903 SPRINGFIELD (EAST) | 200 |
+| **Springfield '03** | DESERT CAMO '03 (DIRTYHARRY) | 250 |
+| **Springfield '03** | DIGITAL CAMO '03 (DIRTYHARRY) | 300 |
+| **Springfield '03** | TIGER CAMO '03 (DIRTYHARRY) | 350 |
+| **Springfield '03** | WINTER CAMO '03 (DIRTYHARRY) | 425 |
+| **Springfield '03** | LIGHTWOOD '03 (GUANSHIRE) | 475 |
+| **Springfield '03** | SPRINGFIELD II (GUANSHIRE) | 550 |
+| **Springfield '03** | WOODLAND '03 (HOBBS) | 600 |
+| **Springfield '03** | URBAN '03 (HOBBS) | 675 |
+| **Springfield '03** | TEAM TACTICS (LEON) | 750 |
+| **StG44** | STG 44 (STRAPPED) (DARKANGEL) | 150 |
+| **StG44** | SS STG 44 (DIRTYHARRY) | 225 |
+| **StG44** | STG 44 (GUANSHIRE) | 275 |
+| **StG44** | TEAM TACTICS (LEON) | 375 |
+| **SVT-40** | WOODLAND SVT-40 (HOBBS) | 125 |
+| **Thompson** | THOMPSON (M1928) (STATIC) | 200 |
+| **Thompson** | THOMPSON (1928 TOMMY) (DR.DELETO) | 250 |
+| **Thompson** | THOMPSON (27A1 COMMANDO) (FLAKRIDER) | 325 |
+| **Thompson** | M1A1 REMODEL (DARKANGEL) | 400 |
+| **Thompson** | WORN THOMPSON (HOBBS) | 475 |
+| **Thompson** | THOMPSON (GUANSHIRE) | 575 |
+| **Thompson** | TEAM TACTICS (LEON) | 650 |
+| **Thompson** | FAMAS THOMPSON II (LEON) | 750 |
+| **Walther P38** | WALTHER P38 (GUANSHIRE) | 150 |
+| **Walther P38** | TEAM TACTICS (LEON) | 225 |
+| **Webley** | TEAM TACTICS (LEON) | 125 |
 

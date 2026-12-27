@@ -11,7 +11,9 @@ into the game: nothing to install, nothing external. Run it from the numeric key
 1. **Record while you play.** Press **F9** to start and stop (hosting, each recording gets its own dated
    name, `srv_<map>_<date>_<time>`), or type `record mynight` in the
    console (`~` or `§`) and `stoprecord` when you are done.
-2. **Play it back** with `demo mynight`. The editor is on for every demo, old ones included.
+2. **Play it back** with `demo mynight`. The editor is on for every demo.
+   Demos recorded before v1.10.94 do not play in the current version; use the game version that
+   recorded them.
 3. **Press KP 0** to leave the soldier's eyes. Fly with **W A S D** and the mouse; **Space** goes
    up, **Ctrl** goes down.
 4. **Press Del** to pause, **KP 4 / KP 6** to jump 5 seconds back or forward. At the end, the demo
@@ -26,8 +28,8 @@ Camera, Path, Playback, Picture, Overlays, and the rest - each line with its sho
 - **Switches** (ON / OFF): click to turn the tool on or off.
 - **Values** (zoom, tilt, speed, letterbox shape, filter strength ...): click **-** or **+**, or drag
   the slider.
-- **Text** (captions): click the box, type, **Enter** to keep it, **Esc** to drop it.
-- **Buttons** (GO): run the action, like adding a waypoint or jumping to the next highlight.
+- **Buttons** (GO): run the action, like adding a waypoint or jumping to the next highlight. For a
+  caption, click GO beside **Add caption**, then type.
 
 The mouse has its own cursor while the menu is open, and the shortcut keys keep working. The
 **mouse wheel** scrolls when the list is longer than the screen. **F1**, **Esc** or the **X** in
@@ -83,7 +85,8 @@ nothing in your config is changed.
 | Right mouse (hold) | In the free camera: the timeline cursor instead of looking |
 | Esc | Leave the demo |
 
-Your own key bindings are untouched, F10 and F11 included.
+Your own key bindings are untouched, F10 and F11 included. More keys are under
+[More tools](#more-tools).
 
 ## Timeline
 
@@ -110,11 +113,14 @@ plays with the full HUD. It shows the time played and the demo's full length, ac
   cursor.
 - The bar is never in a clean picture: it hides with the KP - modes, and neither the bar nor the
   editor panel is in an F10 render. `demo_timeline 0` turns it off.
-- **F10 renders** play steady at 60 fps, however slow the PC renders, and stop by themselves at
-  the demo's last frame. With [ffmpeg](https://ffmpeg.org) installed (on your PATH, or named by
-  `cl_ffmpegPath`) the result is a small `videos/videoNNNN.mp4`; without it you get the AVI as
-  before. `cl_aviMp4 2` keeps both, `0` AVI only. The video carries the game's sound (see
-  Render sound below).
+- **F10** (press it twice) renders your newest recording, once you have made one with F9 in this
+  session; it leaves the current game. **F11** ends the render early and returns to the menu. To
+  render any other demo, select it in the [Film Room](#the-film-room) and click **MAKE VIDEO**.
+- **Renders** play steady at 60 fps, or the render preset's rate, however slow the PC renders, and stop
+  by themselves at the demo's last frame. With [ffmpeg](https://ffmpeg.org) installed (on your PATH, in
+  the game's own folder on Windows, or named by `cl_ffmpegPath`) the result is a small
+  `videos/videoNNNN.mp4`; without it you get the AVI as before. `cl_aviMp4 2` keeps both, `0` AVI only.
+  The video carries the game's sound (see Render sound below).
 
 **Preview pictures.** Hover over the timeline, or drag along it, and a small picture of that moment
 shows above the time, like a video site's scrub preview. The pictures are collected as you watch and
@@ -153,12 +159,13 @@ Put text on screen at a moment of the demo; it burns into renders.
   Emptying the text and pressing Enter removes it too. Changing Caption length while a caption is
   selected changes that one.
 - Captions are kept per demo, in `demos/cameras/<demo>.cap`; deleting the demo in the Film Room removes
-  them.
+  them. Rename a film before you add captions or clip points: those do not follow the new name.
 
 ## Highlight reel
 
-**KP 8** builds a reel of about a minute from the demo's best highlights and plays it. Press
-**F10** while it plays to render just the reel. `demo_reel clear` goes back to the whole demo.
+**KP 8** builds a reel of about a minute from the demo's best highlights, plays it and saves it. To
+render just the reel, select the demo in the [Film Room](#the-film-room) and click **MAKE VIDEO**; F10
+does it too when the demo is your newest recording. `demo_reel clear` goes back to the whole demo.
 
 ## Free camera
 
@@ -181,14 +188,15 @@ where he faces, 80 units up.
 
 ![Two players from the free camera](media/two-players.jpg)
 
-**Follow anything.** **Q** locks the camera onto a target: the soldier, vehicle or projectile nearest
-the middle of the picture first, then the next one each time you press it. You can also click a target
-in the picture (hold the right mouse button for the cursor). **Shift+Q** lets go. A small gold bracket
-marks the target while you edit.
+**Follow anything.** **Q** locks the camera onto a target: the soldier, vehicle, projectile, aircraft
+or explosion nearest the middle of the picture first, then the next one each time you press it. You can
+also click a target in the picture (hold the right mouse button for the cursor). **Shift+Q** lets go. A
+small gold bracket marks the target while you edit.
 
 - **Aim** (the default): the camera stays where you put it and turns to keep the target in the middle.
   W A S D still move it.
-- **Chase**: the camera rides behind and above the target as it moves.
+- **Chase**: the camera rides behind and above the target as it moves. An explosion is always filmed
+  with Aim.
 - **Projectile cam**: a grenade, rocket or tank shell always gets this. The camera rides right behind
   it, looking along its flight. When it bursts, the camera holds on the impact for 3 seconds, then lets go.
 
@@ -201,8 +209,8 @@ keeps it in the middle.
 | `demo_follow next` / `stop` | Next target / let go (Q / Shift+Q) |
 | `demo_follow 214` | Follow entity 214 (`demo_follow list` shows them) |
 | `demo_follow style aim` / `chase` | How the camera follows |
-| `demo_follow kinds soldiers` | Only soldiers (`vehicles`, `projectiles`, `all`) |
-| `demo_followDist 200` | How far behind a chase rides (vehicles: twice that) |
+| `demo_follow kinds soldiers` | Only soldiers (`vehicles`, `projectiles`, `aircraft`, `explosions`, `all`) |
+| `demo_followDist 200` | How far behind a chase rides (default 160; vehicles: about twice that, aircraft: five times) |
 
 ## Camera paths
 
@@ -210,6 +218,10 @@ Pause, place the camera, press **KP Enter**; move on in the demo, place it again
 again. **KP +** flies the camera through every waypoint on a smooth curve, in step with the demo's
 own time. Waypoints added at the same moment play as a fly-through instead
 (`demo_pathSegTime` seconds per leg).
+
+Two waypoints on the same moment are enough to turn the whole path into a fly-through. Its markers
+then sit at the start of the timeline and cannot be dragged. If you did not mean it, press **U** to
+undo the last change.
 
 ![A camera path](media/path.gif)
 
@@ -252,9 +264,10 @@ waypoint to the next, the same way it eases the speed. The menu has a slider for
 line, and a numbered marker at every waypoint with a short tick along where it looks. The selected
 waypoint is white. The path is never drawn in a render, while it plays, or with the HUD hidden.
 
-**Edit a waypoint.** On the timeline every waypoint is a marker. Click one to select it; drag it left or
-right to change its time (it stays between its neighbours). **N** selects the next waypoint and puts the
-camera on it, **Shift+N** the previous one. With a waypoint selected:
+**Edit a waypoint.** On the timeline every waypoint is a marker. Click one to select it; drag it left
+or right to change its time (it stays between its neighbours; a fly-through's markers cannot be
+dragged). **N** selects the next waypoint and puts the camera on it, **Shift+N** the previous one. With
+a waypoint selected:
 
 | Key | Does |
 |---|---|
@@ -272,6 +285,47 @@ steps for each demo.
 | `demo_wp move` / `retime` / `delete` | Move the selected waypoint to the camera / and retime it / delete it |
 | `demo_wp show` | Path on / off (V) |
 | `demo_undo` / `demo_redo` | Undo / redo (U / Shift+U) |
+
+## More tools
+
+| Key | Does | Command and defaults |
+|---|---|---|
+| T | Tactical view from above: W A S D pan, Space / Ctrl change the height, T again leaves it | `demo_tactical` |
+| P | Watch through the next player's own eyes, full screen | `demo_pov next`, `demo_pov <slot>`, `demo_pov off` |
+| 8 | Bullet time here: the moment freezes while the camera swings around it; 8 again on the mark removes it | `demo_bullet`; `demo_bulletSec` 3 (seconds), `demo_bulletOrbit` 120 (degrees) |
+| Shift+8 | Speed key here, with the speed set now; again on the key removes it | `demo_speedkey`; `demo_speedCurve` 1 (`0` ignores the keys) |
+| 9 | Newsreel 1944 look on / off | `filter 11` |
+| Shift+9 | Title card here: type `#TITLE\|a line under it`, Enter keeps it | `demo_caption card` |
+| 0 / Shift+0 | Next / previous music track under renders | `demo_music next` / `prev` / `none`; `demo_musicVolume` 0.35 |
+| - | Split screen: off, 2, 3 or 4 players | `demo_split` 0 |
+| = | Trails of where the players went, then a heatmap, then off | `demo_trails` 0 |
+| ; | Draw on the picture, on / off | `demo_draw`; `demo_drawSec` 4 (seconds a drawing shows) |
+| Shift+; | Take the last drawing back | `demo_draw undo` |
+| ' | Handheld camera shake: off, light, medium, heavy | `demo_handheld` 0 (up to 1) |
+| Shift+C | Cut the best moments into a montage | `demo_autoreel`; `demo_reelMax` 6 (1 to 12 clips), `demo_reelLongShot` 1600 |
+
+- **Other players' eyes** (P, the corner view and the split screen) need a recording that holds them:
+  one you made as the host, or one made by a server.
+- **Bullet time** swings around the target you follow with Q, or what the path aims at, or whatever is
+  in the middle of the picture. It plays in renders too. `demo_bullet clear` removes every mark.
+- **Speed keys** ease the playback from one key's speed to the next. Set the speed with KP 1 / 2 / 3 /
+  7 / 9 or `demo_speed` first, then press Shift+8. `demo_speedkey clear` removes them all.
+- **Drawing** pauses the demo and brings up the cursor. Drag with the left button for an arrow, with the
+  right button for a circle, or click to type a label. Drawings go into renders. `demo_draw clear`
+  removes them all.
+- **Music under renders** goes into the MP4, so it needs ffmpeg. It drops when the game gets loud.
+  Montages keep their own music.
+- **Trails and heatmap** go into renders too, except those bigger than your screen (see Render presets).
+- **Shift+C** picks multi-kills, headshots, long shots, vehicles and aircraft, puts the clips in the
+  montage editor with crossfades and music, and opens it. **R** there renders it.
+
+**Death camera.** When the player you are watching dies, the camera pulls back and circles slowly
+around them until they respawn. **KP 0** starts the free camera from there.
+`demo_deathCam 0` turns it off.
+
+**Limits.** A demo holds up to 128 waypoints, 64 captions of 95 characters, 64 speed keys, 32
+bullet-time marks and 96 drawings. Zoom goes from 10 to 130 degrees, tilt up to 60 degrees each way.
+**U** takes back path, clip and caption changes only, not speed keys, bullet-time marks or drawings.
 
 ## The auto-director
 
@@ -294,10 +348,12 @@ not the HUD. The console command is `cleanhud`.
 |---|---|
 | ![Full HUD](media/hud-full.jpg) | ![Clean](media/hud-clean.jpg) |
 
-**KP *** and **KP /** step through ten film looks, in play or in a demo. The name shows for a
+**KP *** and **KP /** step through thirteen film looks, in play or in a demo. The name shows for a
 moment, unless the HUD is hidden, so it never lands in a clean recording.
 
-![The ten filters](media/filters.jpg)
+![Ten of the thirteen filters](media/filters.jpg)
+
+The three not in the picture are **Newsreel 1944**, **Sepia newsreel** and **Kodachrome**.
 
 **H** is the clean shot: no HUD, crosshair, gun, arms, name tags or icons over heads, just the
 scene. Through a scope the scope view stays. Press **H** again to get back what you had.
@@ -328,8 +384,9 @@ seeking keeps them. "As recorded" on both puts everything back exactly as it was
 **Photo mode.** **F** takes a high-resolution still of the frame on screen: twice the screen's size
 each way by default (4K from a 1080p screen), up to 6 times (`demo_photoScale`, or the menu). It uses
 everything you set up - free camera, zoom, tilt, filter, depth of field, clean shot - and puts the
-letterbox on the finished picture. The HUD, the timeline and the menu are left out. The demo pauses for
-a moment while it is taken and then plays on.
+letterbox on the finished picture. The HUD, the timeline, the menu, captions, drawings and the corner
+view are left out, and a photo has no motion blur. The demo pauses for a moment while it is taken and
+then plays on.
 
 Photos are saved as PNG in `photos/`. To get a JPG as well, turn on *Photo as JPG too* in the menu, or
 type `demo_photoFormat jpg`. The JPG needs ffmpeg (see Recording everything).
@@ -423,8 +480,8 @@ The new name shows over his head, on the scoreboard and in the kill feed.
 | `demo_speed 0.25` | Playback speed, 0.05 to 16 |
 | `demo_camera ...` | `on`, `off`, `fov 70`, `speed 500`, `chase`, `where`, `set`, `save`, `load` |
 | `demo_waypoint ...` | See Camera paths |
-| `demo_path play` | Play / stop the path |
-| `demo_hidehud` | Cycle the demo HUD modes, or `0` / `1` / `2` |
+| `demo_path` | Play / stop the path (`play`, `stop`) |
+| `demo_hidehud` | Cycle the demo HUD modes, or `0` / `1` / `2`; `3` is the clean shot |
 | `cleanhud` | Hide / restore every HUD element |
 | `filter ...` | Pick a filter |
 | `demo_names` | List the players by slot |
@@ -437,7 +494,7 @@ The new name shows over his head, on the scoreboard and in the kill feed.
 | `demo_reel` | Build and play the highlight reel; `play`, `clear` |
 | `encodevideo <name>` | Encode `videos/<name>.avi` to MP4 |
 | `demo_zoom +` / `-` / `<fov>` | Zoom the free camera (Z / X) |
-| `demo_tilt +` / `-` / `<deg>` | Tilt the free camera (, / .) |
+| `demo_tilt +` / `-` / `<deg>` | Tilt the free camera (. / ,) |
 | `demo_director` | Auto-director on / off (G); `on`, `off` |
 | `demo_overlay <killfeed\|chat\|compass\|objectives> [0\|1]` | One overlay on / off (1 - 4) |
 | `demo_clip in` / `out` / `save [name]` / `clear` | Trim and save a clip ([ ] \\) |
@@ -456,6 +513,7 @@ The new name shows over his head, on the scoreboard and in the kill feed.
 | `demo_gif` | GIF of the marked clip, or the whole demo (Shift+R) |
 | `demo_stats next` / `0` - `3` | Stats overlay (5); `demo_stats print` writes them to the console |
 | `demo_montage ...` | The montage editor (C) |
+| `demo_recnames` | How recordings are named, and the name of this demo |
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -466,6 +524,12 @@ The new name shows over his head, on the scoreboard and in the kill feed.
 | `demo_editor` | 1 | `0` plays demos the old way |
 | `demo_timeline` | 1 | `0` hides the timeline bar |
 | `demo_letterbox` | 0 | Letterbox aspect; 0 is off |
+| `demo_thumbs` | 1 | Timeline preview pictures (E) |
+| `demo_pathShow` | 1 | The camera path drawn in the free camera (V) |
+| `demo_startPaused` | 0 | `1` starts a demo paused on its first frame |
+| `demo_pipCorner` | 1 | The corner view's corner: `0` top left, `1` top right, `2` bottom left, `3` bottom right |
+| `demo_pipSize` | 0.3 | The corner view's share of the screen, 0.15 to 0.5 |
+| `demo_statsCardSec` | 4 | Seconds a render holds the stats end card |
 | `demo_ovKillfeed`, `demo_ovChat`, `demo_ovCompass`, `demo_ovObjectives` | 1 | Overlays shown in demos (1 - 4) |
 | `demo_renderRange` | 0 | `1` renders only the marked clip |
 | `demo_captionLen` | 4 | Seconds a new caption shows |
@@ -485,11 +549,11 @@ press **F9** again. It keeps going across map changes, and F10 renders it as bef
 
 **Every recording keeps its own name.** Hosting, each F9 recording is saved as
 `demos/srv_<map>_<date>_<time>` - for example `srv_m2l3_2026-11-04_21-40-27` - so a new one never
-overwrites the last. To pick the name yourself, type `record <name>` in the console instead of
-pressing F9 (`stoprecord`, or F9, stops it); a name that is taken gets `_2`, `_3` ... added. The Film
-Room lists them under their names and can rename any of them. F10 always renders the newest
-recording. (On someone else's server F9 still writes `demos/lastclip`.) The F1 menu's **Recording
-names** line shows the name of the demo playing.
+overwrites the last. To pick the name yourself, type `record <name>` in the console instead of pressing
+F9. Stop it with `stoprecord`; F9 would start a new recording. A name that is taken gets `_2`, `_3` ...
+added. The Film Room lists them under their names and can rename any of them. F10 renders the newest
+recording once you have made one with F9 in this session. (On someone else's server F9 still writes
+`demos/lastclip`.) The F1 menu's **Recording names** line shows the name of the demo playing.
 
 ![A U-boat pen worker far from the host, only in a whole-map demo](media/record-everything.jpg)
 
@@ -529,10 +593,46 @@ Motion blur is left off for those presets. ffmpeg then scales or crops the video
 nothing is marked. The GIF preset also turns any render into a GIF. GIFs are saved in `videos/` beside
 the videos and need ffmpeg.
 
+## Instant replay
+
+Something good just happened and you were not recording? Press **HOME**, or type `savereplay` in the
+console, and the last 2 minutes are saved as `demos/replay_<date>_<time>_<map>`. `savereplay <name>`
+picks the name. When you host it holds the whole map, on someone else's server what you saw.
+
+Set the length in the Film Room, or with these (in seconds, `0` is off):
+
+| Setting | Default | Does |
+|---|---|---|
+| `sv_replay` | 120 | Length kept while you host |
+| `cl_replay` | 120 | Length kept on someone else's server |
+
+## The Film Room
+
+The Film Room is where Medal of Honor Ultimate Assault keeps all your demos. Click the film projector
+in the main menu to open it. Every demo is a card with its picture; select one to see its maps, length,
+date and players.
+
+- **Filters:** ALL, RECORDINGS, REPLAYS, CLIPS and SERVER (what a server recorded).
+- **PLAY** (or **Enter**) plays the selected demo in the editor.
+- **MAKE VIDEO** renders it. A demo with a saved highlight reel renders the reel, and *Render range
+  only* renders the marked clip.
+- **RENAME:** type a new name first. Letters, digits, `-` and `_` are kept, spaces become `_`. The
+  camera path and the renamed players go along; captions, clip points, the reel, weather, speed keys and
+  drawings do not.
+- **DELETE** (or **Del**) asks first.
+- **CREDITS** plays the credits.
+- **INSTANT REPLAY:** **<** and **>** set its length: off, 30 seconds, 1, 2 or 5 minutes.
+- **GET THIS SERVER'S LAST MATCH** shows while you are on someone else's server. It downloads the
+  server's newest finished demo, and the game holds still until it is in. You find it under SERVER.
+  `getdemo last` does the same from the console, `demolist` asks the server for its list and
+  `getdemo <name>` gets one of them. Server owners can turn this off with `sv_allowDemoDownload 0`
+  (default `1`).
+
 ## Montages
 
-**C** opens the montage editor: your saved clips on the left (everything **\\** has saved), the montage
-on the right in playing order, each clip with the transition into the next one.
+**C** opens the montage editor: every demo in your `demos/` folder on the left, saved clips included,
+the montage on the right in playing order, each clip with the transition into the next one. A montage
+holds up to 24 clips.
 
 | Key (while it is open) | Does |
 |---|---|
@@ -559,6 +659,9 @@ are always MP4: pick a preset other than GIF.
 | `demo_montage save bestof` / `load bestof` | Save / load `demos/montages/bestof.mtg` |
 | `demo_montage render` | Render it |
 | `demo_montage list` | Show it |
+| `demo_montage open` | Open / close the editor (C) |
+| `demo_montage remove 2` / `move 2 -1` | Take clip 2 out / move it one place earlier (`1`: later) |
+| `demo_montage clear` | Empty the montage |
 
 ## Where things are saved
 
@@ -568,10 +671,19 @@ are always MP4: pick a preset other than GIF.
 | `demos/cameras/mynight.cam` | Its camera path |
 | `demos/cameras/mynight.names` | Its renamed players |
 | `demos/cameras/mynight.wx` | Its weather and time of day |
+| `demos/cameras/mynight.clip` | Its clip start and end |
+| `demos/cameras/mynight.cap` | Its captions and title cards |
+| `demos/cameras/mynight.reel` | Its highlight reel |
+| `demos/cameras/mynight.spd` | Its speed keys and bullet-time marks |
+| `demos/cameras/mynight.tel` | Its drawings |
+| `demos/mynight.dmi` | Its details for the Film Room: maps, date, length, players |
+| `demos/mynight.jpg` | Its picture in the Film Room |
+| `demos/mynight.animtab` | The names of its animations, so they play right on another PC |
 | `demos/montages/bestof.mtg` | A montage: its clips, transitions and music (plain text) |
 | `photos/mynight_01-23.png` | A photo taken at 1:23 |
 | `videos/bestof.mp4` | A rendered montage |
 | `videos/video0003.gif` | A GIF |
 
 They live in your game's `maintt` home folder. The `.cam` and `.names` files are plain text: send
-them with a demo to share a finished camera move.
+them with a demo to share a finished camera move. Send the `.animtab` file as well, and the `.cap`,
+`.spd`, `.tel` and `.wx` files if you used them.

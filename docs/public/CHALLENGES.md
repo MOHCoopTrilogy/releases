@@ -4,9 +4,9 @@
 
 # Challenges
 
-Every challenge in the mod, grouped exactly as the in-game **Service Record** groups them (Join Game -> Service Record). Challenges marked *(Elite)* are the harder second tier of the same weapon or feat.
+Every challenge in the mod. The main categories are grouped exactly as the in-game **Service Record** groups them (Join Game -> Service Record). Challenges marked *(Elite)* are the harder second tier of the same weapon or feat.
 
-**412 challenges** across **12 categories**.
+**1568 challenges**: 412 in the Service Record categories, 1079 per-gun finish challenges and 77 model variant challenges.
 
 | Category | Challenges |
 |---|---:|
@@ -21,6 +21,11 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | [CAMPAIGN](#campaign) | 106 |
 | [STEALTH & FEATS](#stealth--feats) | 61 |
 | [AXIS FORCES](#axis-forces) | 23 |
+| [FINISHES](#finishes) | 7 |
+| [PER-GUN FINISHES](#per-gun-finishes) | 1079 |
+| [MODEL VARIANTS](#model-variants) | 77 |
+
+Finishing a whole category earns a medal or badge: see [Medals and badges](#medals-and-badges).
 
 ## RIFLES
 
@@ -484,6 +489,8 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 
 ## FINISHES
 
+These seven are older than the per-gun finishes. They still count in your Service Record, but they no longer open a finish on their own. A finish you earned through one of them before that change stays yours.
+
 | Challenge | How to earn it |
 |---|---|
 | **Midas Touch** | Get 250 kills to unlock the GOLD finish |
@@ -493,4 +500,148 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | **Home Front** | Get 150 kills in the US campaign to unlock WOODLAND |
 | **Cold Snap** | Get 150 kills on snow maps to unlock WINTER |
 | **Scorched Sand** | Get 150 kills in North Africa to unlock DESERT |
+
+## PER-GUN FINISHES
+
+One challenge for each gun and finish: kills **with that gun** open that gun's finishes, one after another. The table gives the kill count for each step.
+
+The usual ladder, the same for 49 guns:
+
+| Finish | Kills with that gun |
+|---|---:|
+| Blued | 25 |
+| Woodland | 50 |
+| Battle-Worn | 75 |
+| Winter | 100 |
+| Airborne | 125 |
+| Afrika Korps | 150 |
+| Desert | 175 |
+| Whitewash | 200 |
+| Kriegsmarine | 225 |
+| Chrome | 250 |
+| Telo | 300 |
+| Pea Dot | 325 |
+| Bloody | 350 |
+| Amoeba | 400 |
+| Splinter | 450 |
+| Gold | 500 |
+| Airborne 101St | 550 |
+| Captured | 600 |
+| Trench Art | 650 |
+| Parade | 750 |
+
+Guns on it: .30 Cal, Arisaka, Arisaka Sniper, BAR, Beretta, Beretta M38, Breda 30, Bren, Carcano, Carcano Sniper, Colt .45, De Lisle, DP-28, FG 42, G43 Sniper, Gewehr 43, Johnson M1941, Kar98 Sniper, Kar98k, L42A1, Lee-Enfield, Lewis Gun, Luger P08, M1 Carbine, M1 Garand, M3 Grease Gun, Mauser C96, MG42, Mosin Sniper, Mosin-Nagant, MP 28, MP40, Nagant Revolver, Nambu, PPSh-41, S&W M10 .38, Shotgun, Silenced Pistol, Springfield '03, Sten, StG44, SVT-40, TT-33, Type 100, Vickers, Walther P38, Walther PPK, Webley, Welrod.
+
+These guns have their own counts:
+
+| Gun | Finishes, and the kills with that gun that open each |
+|---|---|
+| **Bazooka** | Blued 25, Battle-Worn 30, Woodland 40, Airborne 50, Winter 60, Afrika Korps 70, Whitewash 80, Desert 90, Kriegsmarine 100, Telo 110, Chrome 125, Pea Dot 140, Amoeba 150, Bloody 175, Splinter 200, Airborne 101St 225, Gold 250, Captured 275, Trench Art 300, Parade 350 |
+| **Panzerfaust** | Blued 25, Woodland 40, Winter 60, Battle-Worn 75, Desert 90, Chrome 125, Airborne 125, Afrika Korps 150, Bloody 175, Whitewash 200, Kriegsmarine 225, Gold 250, Telo 300, Pea Dot 325, Amoeba 400, Splinter 450, Airborne 101St 550, Captured 600, Trench Art 650, Parade 750 |
+| **Panzerschreck** | Blued 25, Battle-Worn 30, Woodland 40, Airborne 50, Winter 60, Afrika Korps 70, Whitewash 80, Desert 90, Kriegsmarine 100, Telo 110, Chrome 125, Pea Dot 140, Amoeba 150, Bloody 175, Splinter 200, Airborne 101St 225, Gold 250, Captured 275, Trench Art 300, Parade 350 |
+| **PIAT** | Blued 25, Battle-Worn 30, Woodland 40, Airborne 50, Winter 60, Afrika Korps 70, Whitewash 80, Desert 90, Kriegsmarine 100, Telo 110, Chrome 125, Pea Dot 140, Amoeba 150, Bloody 175, Splinter 200, Airborne 101St 225, Gold 250, Captured 275, Trench Art 300, Parade 350 |
+| **Thompson** | Blued 25, Woodland 50, Battle-Worn 75, Winter 100, Airborne 125, Afrika Korps 150, Desert 175, Whitewash 200, Kriegsmarine 225, Telo 300, Pea Dot 325, Chrome 350, Amoeba 400, Splinter 450, Bloody 500, Airborne 101St 550, Captured 600, Trench Art 650, Parade 750 |
+
+## MODEL VARIANTS
+
+One challenge for each model variant: kills with the host gun, on a count that rises from one variant to the next.
+
+| Challenge | How to earn it |
+|---|---|
+| **Bar Variant 1** | Get 200 kills with the Bar to unlock BAR (PACIFIC) (MOH:PA) |
+| **Bar Variant 2** | Get 275 kills with the Bar to unlock LEWIS GUN (EAST) |
+| **Bar Variant 3** | Get 350 kills with the Bar to unlock M1918 CLASSIC (STLKID) |
+| **Bar Variant 4** | Get 450 kills with the Bar to unlock M1918A1 (STLKID) |
+| **Bar Variant 5** | Get 550 kills with the Bar to unlock M1918A2 (STLKID) |
+| **Bazooka Variant 1** | Get 50 kills with the Bazooka to unlock REALISTIC BAZOOKA (GUANSHIRE) |
+| **Colt Variant 1** | Get 150 kills with the Colt to unlock COLT 45 (PACIFIC) (ACME313) |
+| **Colt Variant 2** | Get 225 kills with the Colt to unlock WEBLEY MK VI (EAST) |
+| **Colt Variant 3** | Get 275 kills with the Colt to unlock M1911 COVERT |
+| **Colt Variant 4** | Get 375 kills with the Colt to unlock 1911 CLASSIC |
+| **Colt Variant 5** | Get 450 kills with the Colt to unlock M1911 BLOODY EIC (SCHUTZE) |
+| **Colt Variant 6** | Get 525 kills with the Colt to unlock COLT 1911 (GUANSHIRE) |
+| **Colt Variant 7** | Get 625 kills with the Colt to unlock TEAM TACTICS (LEON) |
+| **Delisle Variant 1** | Get 100 kills with the Delisle to unlock TEAM TACTICS (LEON) |
+| **Delisle Variant 2** | Get 125 kills with the Delisle to unlock WEHRMACHT DELISLE (LEON) |
+| **Enfield Variant 1** | Get 150 kills with the Enfield to unlock P14 ENFIELD (EAST) |
+| **Enfield Variant 2** | Get 225 kills with the Enfield to unlock URBAN ENFIELD (HOBBS) |
+| **Enfield Variant 3** | Get 275 kills with the Enfield to unlock TEAM TACTICS (LEON) |
+| **G43 Variant 1** | Get 150 kills with the G43 to unlock GEWEHR 98 (BOLT) (EAST) |
+| **G43 Variant 2** | Get 225 kills with the G43 to unlock FLECKTARN G43 (DIRTYHARRY) |
+| **G43 Variant 3** | Get 275 kills with the G43 to unlock WOODLAND G43 (HOBBS) |
+| **G43 Variant 4** | Get 375 kills with the G43 to unlock URBAN G43 (HOBBS) |
+| **G43 Variant 5** | Get 450 kills with the G43 to unlock TEAM TACTICS (LEON) |
+| **Beretta Variant 1** | Get 125 kills with the Beretta to unlock TEAM TACTICS (LEON) |
+| **Carcano Variant 1** | Get 125 kills with the Carcano to unlock TEAM TACTICS (LEON) |
+| **Kar98 Variant 1** | Get 200 kills with the Kar98 to unlock WORN KAR 98K (HOBBS) |
+| **Kar98 Variant 2** | Get 275 kills with the Kar98 to unlock WOODLAND KAR 98K (HOBBS) |
+| **Kar98 Variant 3** | Get 350 kills with the Kar98 to unlock TEAM TACTICS (LEON) |
+| **Kar98Sniper Variant 1** | Get 150 kills with the Kar98Sniper to unlock G98 SCOPED (EAST) |
+| **Kar98Sniper Variant 2** | Get 225 kills with the Kar98Sniper to unlock TEAM TACTICS (LEON) |
+| **Kar98Sniper Variant 3** | Get 275 kills with the Kar98Sniper to unlock MAUSER 98 KS (LEON) |
+| **Garand Variant 1** | Get 200 kills with the Garand to unlock M1 GARAND (PACIFIC) (ACME313) |
+| **Garand Variant 2** | Get 275 kills with the Garand to unlock M1 GARAND (GUANSHIRE) |
+| **Garand Variant 3** | Get 350 kills with the Garand to unlock TEAM TACTICS (LEON) |
+| **C96 Variant 1** | Get 125 kills with the C96 to unlock C96 (TRENCH) (EAST) |
+| **Mosin Variant 1** | Get 150 kills with the Mosin to unlock URBAN MOSIN (HOBBS) |
+| **Mosin Variant 2** | Get 225 kills with the Mosin to unlock TEAM TACTICS (LEON) |
+| **Mp40 Variant 1** | Get 200 kills with the Mp40 to unlock MP40 (REACTIVATED) |
+| **Mp40 Variant 2** | Get 275 kills with the Mp40 to unlock MP18 (EAST) |
+| **Mp40 Variant 3** | Get 350 kills with the Mp40 to unlock MP40 (GUANSHIRE) |
+| **Mp40 Variant 4** | Get 450 kills with the Mp40 to unlock SILVER MP40 (GUANSHIRE) |
+| **Mp40 Variant 5** | Get 550 kills with the Mp40 to unlock MP 75 AUSF D (LEON) |
+| **Stg44 Variant 1** | Get 150 kills with the Stg44 to unlock STG 44 (STRAPPED) (DARKANGEL) |
+| **Stg44 Variant 2** | Get 225 kills with the Stg44 to unlock SS STG 44 (DIRTYHARRY) |
+| **Stg44 Variant 3** | Get 275 kills with the Stg44 to unlock STG 44 (GUANSHIRE) |
+| **Stg44 Variant 4** | Get 375 kills with the Stg44 to unlock TEAM TACTICS (LEON) |
+| **P38 Variant 1** | Get 150 kills with the P38 to unlock WALTHER P38 (GUANSHIRE) |
+| **P38 Variant 2** | Get 225 kills with the P38 to unlock TEAM TACTICS (LEON) |
+| **Panzerschreck Variant 1** | Get 50 kills with the Panzerschreck to unlock OFENROHR (LEON) |
+| **Shotgun Variant 1** | Get 125 kills with the Shotgun to unlock AUTHENTIC WOOD |
+| **Shotgun Variant 2** | Get 175 kills with the Shotgun to unlock BLACK TACTICAL (DIRTYHARRY) |
+| **Shotgun Variant 3** | Get 225 kills with the Shotgun to unlock CHROME TACTICAL (DIRTYHARRY) |
+| **Shotgun Variant 4** | Get 275 kills with the Shotgun to unlock RECOIL SHOTTY (HOBBS & RECOIL) |
+| **Shotgun Variant 5** | Get 325 kills with the Shotgun to unlock SHOTGUN (GUANSHIRE) |
+| **Shotgun Variant 6** | Get 400 kills with the Shotgun to unlock TEAM TACTICS (LEON) |
+| **Springfield Variant 1** | Get 150 kills with the Springfield to unlock SMLE SCOPED (EAST) |
+| **Springfield Variant 2** | Get 200 kills with the Springfield to unlock M1903 SPRINGFIELD (EAST) |
+| **Springfield Variant 3** | Get 250 kills with the Springfield to unlock DESERT CAMO '03 (DIRTYHARRY) |
+| **Springfield Variant 4** | Get 300 kills with the Springfield to unlock DIGITAL CAMO '03 (DIRTYHARRY) |
+| **Springfield Variant 5** | Get 350 kills with the Springfield to unlock TIGER CAMO '03 (DIRTYHARRY) |
+| **Springfield Variant 6** | Get 425 kills with the Springfield to unlock WINTER CAMO '03 (DIRTYHARRY) |
+| **Springfield Variant 7** | Get 475 kills with the Springfield to unlock LIGHTWOOD '03 (GUANSHIRE) |
+| **Springfield Variant 8** | Get 550 kills with the Springfield to unlock SPRINGFIELD II (GUANSHIRE) |
+| **Springfield Variant 9** | Get 600 kills with the Springfield to unlock WOODLAND '03 (HOBBS) |
+| **Springfield Variant 10** | Get 675 kills with the Springfield to unlock URBAN '03 (HOBBS) |
+| **Springfield Variant 11** | Get 750 kills with the Springfield to unlock TEAM TACTICS (LEON) |
+| **Svt Variant 1** | Get 125 kills with the Svt to unlock WOODLAND SVT-40 (HOBBS) |
+| **Thompson Variant 1** | Get 200 kills with the Thompson to unlock THOMPSON (M1928) (STATIC) |
+| **Thompson Variant 2** | Get 250 kills with the Thompson to unlock THOMPSON (1928 TOMMY) (DR.DELETO) |
+| **Thompson Variant 3** | Get 325 kills with the Thompson to unlock THOMPSON (27A1 COMMANDO) (FLAKRIDER) |
+| **Thompson Variant 4** | Get 400 kills with the Thompson to unlock M1A1 REMODEL (DARKANGEL) |
+| **Thompson Variant 5** | Get 475 kills with the Thompson to unlock WORN THOMPSON (HOBBS) |
+| **Thompson Variant 6** | Get 575 kills with the Thompson to unlock THOMPSON (GUANSHIRE) |
+| **Thompson Variant 7** | Get 650 kills with the Thompson to unlock TEAM TACTICS (LEON) |
+| **Thompson Variant 8** | Get 750 kills with the Thompson to unlock FAMAS THOMPSON II (LEON) |
+| **L42A1 Variant 1** | Get 100 kills with the L42A1 to unlock CAMO L42A1 (DIRTYHARRY) |
+| **Webley Variant 1** | Get 125 kills with the Webley to unlock TEAM TACTICS (LEON) |
+
+## Medals and badges
+
+Earned from the challenges above, with nothing extra to track.
+
+| Medal or badge | How to earn it |
+|---|---|
+| **Rifle Expert Badge** | Complete every Rifles challenge |
+| **Distinguished Marksman Badge** | Complete every Marksman challenge |
+| **Combat Infantryman Badge** | Complete every Submachine Gun challenge |
+| **Pistol Expert Badge** | Complete every Sidearm challenge |
+| **Machine Gunner's Badge** | Complete every Support Weapons challenge |
+| **Tank Destroyer Badge** | Complete every Armor & Vehicles challenge |
+| **Bronze Star Medal** | Complete every Combat challenge |
+| **Silver Star Medal** | Complete every Fireteam challenge |
+| **Distinguished Service Cross** | Complete every Campaign challenge |
+| **Legion of Merit** | Complete every Stealth & Feats challenge |
+| **Combat Action Medal** | Complete every Axis Forces challenge |
+| **Medal of Honor** | Complete every challenge in the Service Record |
 

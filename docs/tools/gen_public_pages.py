@@ -85,20 +85,122 @@ def load_challenges():
     return order, labels, rows
 
 
+# [2026-12-27] The pages said "every challenge in the mod: 412" while the game defined ~1,570:
+# since the per-gun finish ladder (finchal_gen.scr) and the per-variant challenges (mvchal_gen.scr)
+# moved into GENERATED script files, a reader of challenges.scr alone saw neither. Both files use
+# the same chal_def call, so the same pattern reads them. The pages also described the old unlock
+# rules (finish TYPE on every gun; all of a gun's variants at its Elite challenge), which the game
+# no longer follows.
+_CHAL_PAT = (r'chal_def\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]*)"\s+"([^"]*)"'
+             r'(?:\s+"([^"]*)"\s+(\S+)\s+"([^"]*)")?')
+
+
+def _chal_rows(fname):
+    path = os.path.join(MOD, "coop_mod", fname)
+    if not os.path.exists(path):
+        return []
+    rows = []
+    for m in re.finditer(_CHAL_PAT, read(path, "latin-1")):
+        rows.append({"cid": m.group(1), "cat": m.group(2), "name": m.group(3),
+                     "desc": m.group(4), "counter": (m.group(5) or ""),
+                     "reward": (m.group(7) or "")})
+    return rows
+
+
+_ROSTER = None
+
+
+def roster_names():
+    """Asset -> the name the Armory shows for it (loadoutroster.scr), read once."""
+    global _ROSTER
+    if _ROSTER is None:
+        _ROSTER = {}
+        path = os.path.join(MOD, "coop_mod", "loadoutroster.scr")
+        if os.path.exists(path):
+            for give, name in re.findall(
+                    r'local\.r\["give"\]\s*=\s*"([^"]+)"\s*\n\s*local\.r\["name"\]\s*=\s*"([^"]+)"',
+                    read(path, "latin-1").replace("\r\n", "\n")):
+                _ROSTER.setdefault(give.lower(), name)
+    return _ROSTER
+
+
+def load_finish_ladder():
+    """Per-gun finishes: OrderedDict gun -> [(finish, kills)], plus rows that did not parse."""
+    guns, odd = OrderedDict(), []
+    for r in _chal_rows("finchal_gen.scr"):
+        m = re.match(r"Get (\d+) kills with the (.+) to unlock the (.+) finish$", r["desc"])
+        if not m:
+            odd.append(r)
+            continue
+        guns.setdefault(m.group(2), []).append((m.group(3), int(m.group(1))))
+    return guns, odd
+
+
+def load_variant_challenges():
+    """Per-variant challenges: [(host gun, variant, kills)], plus rows that did not parse."""
+    nice = {}
+    for r in _chal_rows("finchal_gen.scr"):
+        m = re.match(r"Get \d+ kills with the (.+) to unlock the ", r["desc"])
+        if m and r["counter"]:
+            nice.setdefault(r["counter"], m.group(1))
+    out, odd = [], []
+    for r in _chal_rows("mvchal_gen.scr"):
+        m = re.match(r"Get (\d+) kills with the (.+?) to unlock (.+)$", r["desc"])
+        if not m:
+            odd.append(r)
+            continue
+        out.append((nice.get(r["counter"], m.group(2)), m.group(3), int(m.group(1))))
+    return out, odd
+
+
+def load_medals():
+    path = os.path.join(MOD, "coop_mod", "medals.scr")
+    if not os.path.exists(path):
+        return []
+    return [(m.group(3), m.group(4)) for m in re.finditer(
+        r'medal_def\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"', read(path, "latin-1"))]
+
+
+def load_rank_unlocks():
+    """Guns the armory gates on RANK rather than on a challenge (unlockprog_gen.scr, Kind "R").
+    Returns [(rank number, rank name, asset)]. Empty when the data is not in the shape expected,
+    so the page drops the section rather than printing something half-read."""
+    path = os.path.join(MOD, "coop_mod", "unlockprog_gen.scr")
+    xp = os.path.join(MOD, "coop_mod", "xp.scr")
+    if not (os.path.exists(path) and os.path.exists(xp)):
+        return []
+    src = read(path, "latin-1")
+    kind = dict(re.findall(r'coop_unlockProgKind\["([^"]+)"\]\s*=\s*"([A-Z])"', src))
+    key = dict(re.findall(r'coop_unlockProgKey\["([^"]+)"\]\s*=\s*"?([0-9]+)"?', src))
+    names = dict((int(n), v) for n, v in re.findall(
+        r'coop_xp_rankName\[(\d+)\]\s*=\s*"([^"]+)"', read(xp, "latin-1")))
+    out = []
+    for asset, k in kind.items():
+        if k != "R" or asset not in key:
+            continue
+        rank = int(key[asset])
+        if rank not in names:
+            return []
+        out.append((rank, names[rank], asset))
+    return sorted(out)
+
+
 # A challenge's 7th chal_def argument is its reward - empty for most, an asset path or a perk
 # token for the 213 that unlock something. That field IS the unlock table; there is no separate
 # list to fall out of step with it.
 UNLOCK_KINDS = [
     ("models/weapons", "Weapons", "Usable weapons added to your loadout options."),
     ("perk", "Perks", "Passive squad abilities and extra equipment."),
-    ("models/coop_helmets", "Helmets", "Headgear for your soldier, picked in the Helmet selector."),
+    ("models/coop_helmets", "Helmets", "Headgear for your soldier."),
     ("models/player", "Uniforms & skins", "Player appearances, picked in the Armory."),
-    # [user 2026-08-21] finishes were falling through to "Other", which buried the whole
-    # 357-finish system under a miscellaneous heading on a public page.
-    ("finish", "Weapon finishes", "Gun finishes (gold, chrome, blued, camo...). Unlocking a "
-     "finish TYPE makes it available on every gun that supports it - the in-game finish "
-     "count multiplies these across the roster."),
+    # [2026-12-27] gloves were falling through to "Other" under raw names ("Glv Wool").
+    ("glv_", "Gloves", "Gloves for your soldier's hands."),
 ]
+# Finishes are NOT in the list above any more: since 2026-10-19 they are earned per gun
+# (finchal_gen.scr), so they get their own section built from that ladder. The seven older
+# account-wide finish challenges still exist in challenges.scr (reward "finish_*") but no longer
+# open a finish by themselves, so listing them as unlocks would be false.
+LEGACY_FINISH_PREFIX = "finish"
 
 
 def variant_rows():
@@ -178,51 +280,140 @@ def kind_of(reward):
     return "Other"
 
 
+def _unlock_name(u):
+    """Gloves carry a token ("glv_wool"), not an asset path; their challenge text names them."""
+    if u["reward"].startswith("glv_"):
+        m = re.search(r"to unlock the (.+)$", u["desc"])
+        if m:
+            return m.group(1)
+    return asset_name(u["reward"])
+
+
+def asset_name(asset):
+    """The Armory's own name for a gun where it has one, else a name derived from the file."""
+    return roster_names().get(asset.lower()) or pretty_asset(asset)
+
+
+def _finish_ladder_table(guns):
+    # Most guns climb the SAME ladder, so print it once and name the guns on it; only a gun whose
+    # ladder differs gets its own row. Printing 54 near-identical rows of 20 steps hid the rule.
+    def ladder(gun):
+        return tuple(sorted(guns[gun], key=lambda s: s[1]))
+
+    common = Counter(ladder(g) for g in guns).most_common(1)[0][0]
+    on_common = sorted((g for g in guns if ladder(g) == common), key=lambda g: g.lower())
+    others = sorted((g for g in guns if ladder(g) != common), key=lambda g: g.lower())
+
+    out = ["The usual ladder, the same for %d guns:\n\n" % len(on_common)]
+    out.append("| Finish | Kills with that gun |\n|---|---:|\n")
+    for fin, n in common:
+        out.append("| %s | %d |\n" % (esc(fin.title()), n))
+    out.append("\nGuns on it: %s.\n\n" % esc(", ".join(on_common)))
+    if others:
+        out.append("These guns have their own counts:\n\n")
+        out.append("| Gun | Finishes, and the kills with that gun that open each |\n|---|---|\n")
+        for gun in others:
+            out.append("| **%s** | %s |\n" % (
+                esc(gun), esc(", ".join("%s %d" % (fin.title(), n) for fin, n in ladder(gun)))))
+        out.append("\n")
+    return "".join(out)
+
+
+LEGACY_FINISH_NOTE = (
+    "These seven are older than the per-gun finishes. They still count in your Service Record, "
+    "but they no longer open a finish on their own. A finish you earned through one of them "
+    "before that change stays yours.\n\n"
+)
+
+
 def page_unlockables(rows_full):
-    unlocks = [r for r in rows_full if r["reward"].strip()]
+    unlocks = [r for r in rows_full
+               if r["reward"].strip() and not r["reward"].startswith(LEGACY_FINISH_PREFIX)]
+    fin_guns, fin_odd = load_finish_ladder()
+    fin_total = sum(len(v) for v in fin_guns.values()) + len(fin_odd)
+    mv, mv_odd = load_variant_challenges()
+    ranks = load_rank_unlocks()
 
     out = [BANNER, "# Unlockables\n\n"]
     out.append(
         "Everything you can earn, and exactly what earns it. Nothing here is bought or random - "
-        "every unlock is attached to a specific challenge, and completing that challenge grants it.\n\n"
+        "every unlock is attached to a specific challenge or rank, and reaching it grants it.\n\n"
     )
     out.append(
-        "**%d unlocks** across %d kinds. Unlock names are derived from the game assets themselves, "
-        "so they match what you see in the menus.\n\n" % (len(unlocks), len(UNLOCK_KINDS))
-    )
+        "**%d unlocks**: %d from the Service Record challenges, %d weapons opened by rank, %d "
+        "weapon finishes earned gun by gun, and %d model variants. Unlock names are derived "
+        "from the game files themselves.\n\n"
+        % (len(unlocks) + len(ranks) + fin_total + len(mv) + len(mv_odd), len(unlocks),
+           len(ranks), fin_total, len(mv) + len(mv_odd)))
 
     out.append("| Kind | Unlocks | What they are |\n|---|---:|---|\n")
     for _, title, blurb in UNLOCK_KINDS:
         n = sum(1 for u in unlocks if kind_of(u["reward"]) == title)
         if n:
             out.append("| **%s** | %d | %s |\n" % (title, n, blurb))
+    if ranks:
+        out.append("| **Weapons opened by rank** | %d | Guns and grenades the Armory opens as "
+                   "you rise in rank. |\n" % len(ranks))
+    if fin_total:
+        out.append("| **Weapon finishes** | %d | Gun finishes (blued, camo, chrome, gold...), "
+                   "earned separately for each gun. |\n" % fin_total)
+    if mv or mv_odd:
+        out.append("| **Model variants** | %d | Different guns entirely on a host gun's slot, "
+                   "each with its own challenge. |\n" % (len(mv) + len(mv_odd)))
     out.append("\n")
+    out.append("The medals and badges for finishing whole challenge categories are listed on the "
+               "[Challenges](CHALLENGES.md#medals-and-badges) page.\n\n")
 
     for _, title, blurb in UNLOCK_KINDS:
         items = [u for u in unlocks if kind_of(u["reward"]) == title]
         if not items:
             continue
-        items.sort(key=lambda u: pretty_asset(u["reward"]).lower())
+        items.sort(key=lambda u: _unlock_name(u).lower())
         out.append("## %s\n\n%s\n\n" % (title, blurb))
         out.append("| Unlock | Earned by | How to earn it |\n|---|---|---|\n")
         for u in items:
             out.append("| **%s** | %s | %s |\n" % (
-                esc(pretty_asset(u["reward"])), esc(u["name"]), esc(u["desc"])))
+                esc(_unlock_name(u)), esc(u["name"]), esc(u["desc"])))
         out.append("\n")
 
-    mv = variant_rows()
-    if mv:
-        total = sum(len(v) for v in mv.values())
+    if ranks:
+        out.append("## Weapons opened by rank\n\n")
+        out.append("These are not tied to a challenge: the Armory opens them when you reach the "
+                   "rank shown.\n\n")
+        out.append("| Weapon | Rank needed |\n|---|---|\n")
+        for _, rname, asset in ranks:
+            out.append("| **%s** | %s |\n" % (esc(asset_name(asset)), esc(rname)))
+        out.append("\n")
+
+    if fin_total:
+        out.append("## Weapon finishes\n\n")
+        out.append(
+            "Finishes are earned gun by gun: kills **with that gun** open that gun's finishes, "
+            "one after another. A finish earned on one gun does not carry over to another.\n\n"
+            "**%d finishes** across %d guns.\n\n" % (fin_total, len(fin_guns)))
+        out.append(_finish_ladder_table(fin_guns))
+        if fin_odd:
+            out.append("| Finish | How to earn it |\n|---|---|\n")
+            for r in fin_odd:
+                out.append("| **%s** | %s |\n" % (esc(r["name"]), esc(r["desc"])))
+            out.append("\n")
+
+    if mv or mv_odd:
+        hosts = OrderedDict()
+        for host, variant, n in mv:
+            hosts.setdefault(host, []).append((n, variant))
         out.append("## Model variants\n\n")
         out.append(
             "**%d community-credited model variants** across %d host guns - different guns "
-            "entirely, not reskins, each credited to its original author in the name. They are "
-            "not individual challenge rewards: variants for a gun unlock together at that gun's "
-            "**ELITE challenge**, after mastering the gun (its kill challenge).\n\n"
-            % (total, len(mv)))
-        out.append("| Host gun | Variants |\n|---|---|\n")
-        for gun in sorted(mv):
-            out.append("| **%s** | %s |\n" % (esc(gun), esc(", ".join(mv[gun]))))
+            "entirely, not reskins, each credited to its original author in the name. Every "
+            "variant has its own challenge: kills with its host gun, on a count that rises "
+            "from one variant to the next.\n\n" % (len(mv) + len(mv_odd), len(hosts)))
+        out.append("| Host gun | Variant | Kills with the host gun |\n|---|---|---:|\n")
+        for host in sorted(hosts, key=lambda h: h.lower()):
+            for n, variant in sorted(hosts[host]):
+                out.append("| **%s** | %s | %d |\n" % (esc(host), esc(variant), n))
+        for r in mv_odd:
+            out.append("| - | %s | %s |\n" % (esc(r["name"]), esc(r["desc"])))
         out.append("\n")
 
     other = [u for u in unlocks if kind_of(u["reward"]) == "Other"]
@@ -230,42 +421,94 @@ def page_unlockables(rows_full):
         out.append("## Other\n\n| Unlock | Earned by | How to earn it |\n|---|---|---|\n")
         for u in other:
             out.append("| **%s** | %s | %s |\n" % (
-                esc(pretty_asset(u["reward"])), esc(u["name"]), esc(u["desc"])))
+                esc(_unlock_name(u)), esc(u["name"]), esc(u["desc"])))
         out.append("\n")
     return "".join(out)
+
+
+def _anchor(title):
+    return re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
 
 
 def page_challenges(order, labels, rows):
     by_cat = defaultdict(list)
     for r in rows:
         by_cat[r["cat"]].append(r)
+    extra = sorted(c for c in by_cat if c not in order)
+    fin_guns, fin_odd = load_finish_ladder()
+    fin_total = sum(len(v) for v in fin_guns.values()) + len(fin_odd)
+    mv_rows = _chal_rows("mvchal_gen.scr")
+    medals = load_medals()
 
     out = [BANNER, "# Challenges\n\n"]
     out.append(
-        "Every challenge in the mod, grouped exactly as the in-game **Service Record** groups them "
-        "(Join Game -> Service Record). Challenges marked *(Elite)* are the harder second tier of "
-        "the same weapon or feat.\n\n"
+        "Every challenge in the mod. The main categories are grouped exactly as the in-game "
+        "**Service Record** groups them (Join Game -> Service Record). Challenges marked "
+        "*(Elite)* are the harder second tier of the same weapon or feat.\n\n"
     )
-    out.append("**%d challenges** across **%d categories**.\n\n" % (len(rows), len(by_cat)))
+    out.append(
+        "**%d challenges**: %d in the Service Record categories, %d per-gun finish challenges "
+        "and %d model variant challenges.\n\n"
+        % (len(rows) + fin_total + len(mv_rows), len(rows), fin_total, len(mv_rows)))
+
+    def title_of(cat):
+        return labels.get(cat, cat.upper())
 
     out.append("| Category | Challenges |\n|---|---:|\n")
-    for cat in order:
+    # a category present in the data but missing from catOrder still gets its row AND its
+    # section, so neither the table nor the page can silently drop challenges
+    for cat in order + extra:
         if by_cat.get(cat):
-            out.append("| [%s](#%s) | %d |\n" % (labels.get(cat, cat.upper()),
-                                                 labels.get(cat, cat).lower().replace(" ", "-").replace("&", ""),
+            out.append("| [%s](#%s) | %d |\n" % (title_of(cat), _anchor(title_of(cat)),
                                                  len(by_cat[cat])))
+    if fin_total:
+        out.append("| [PER-GUN FINISHES](#per-gun-finishes) | %d |\n" % fin_total)
+    if mv_rows:
+        out.append("| [MODEL VARIANTS](#model-variants) | %d |\n" % len(mv_rows))
     out.append("\n")
+    if medals:
+        out.append("Finishing a whole category earns a medal or badge: see "
+                   "[Medals and badges](#medals-and-badges).\n\n")
 
-    # any category present in the data but missing from catOrder still gets printed, so the
-    # page can never silently drop challenges just because the taxonomy list fell behind
-    for cat in order + sorted(c for c in by_cat if c not in order):
+    for cat in order + extra:
         items = by_cat.get(cat)
         if not items:
             continue
-        out.append("## %s\n\n" % labels.get(cat, cat.upper()))
+        out.append("## %s\n\n" % title_of(cat))
+        if cat == "finishes":
+            out.append(LEGACY_FINISH_NOTE)
         out.append("| Challenge | How to earn it |\n|---|---|\n")
         for r in items:
             out.append("| **%s** | %s |\n" % (esc(r["name"]), esc(r["desc"])))
+        out.append("\n")
+
+    if fin_total:
+        out.append("## PER-GUN FINISHES\n\n")
+        out.append(
+            "One challenge for each gun and finish: kills **with that gun** open that gun's "
+            "finishes, one after another. The table gives the kill count for each step.\n\n")
+        out.append(_finish_ladder_table(fin_guns))
+        if fin_odd:
+            out.append("| Challenge | How to earn it |\n|---|---|\n")
+            for r in fin_odd:
+                out.append("| **%s** | %s |\n" % (esc(r["name"]), esc(r["desc"])))
+            out.append("\n")
+
+    if mv_rows:
+        out.append("## MODEL VARIANTS\n\n")
+        out.append("One challenge for each model variant: kills with the host gun, on a count "
+                   "that rises from one variant to the next.\n\n")
+        out.append("| Challenge | How to earn it |\n|---|---|\n")
+        for r in mv_rows:
+            out.append("| **%s** | %s |\n" % (esc(r["name"]), esc(r["desc"])))
+        out.append("\n")
+
+    if medals:
+        out.append("## Medals and badges\n\n")
+        out.append("Earned from the challenges above, with nothing extra to track.\n\n")
+        out.append("| Medal or badge | How to earn it |\n|---|---|\n")
+        for name, desc in medals:
+            out.append("| **%s** | %s |\n" % (esc(name), esc(desc)))
         out.append("\n")
     return "".join(out)
 
@@ -370,8 +613,16 @@ def load_maps(bugs):
     fixes = defaultdict(list)
     for b in bugs:
         blob = " ".join(b.get("tags", [])) + " " + str(b.get("file", ""))
-        for m in set(re.findall(r"\b([met]\d+l\d+[a-c]?)\b", blob.lower())):
+        # [2026-12-27] the suffix class was [a-c], which silently dropped m6l3d and m6l3e (the
+        # last two Fort Schmerzen maps) from a page that claimed to list every mission.
+        for m in set(re.findall(r"\b([met]\d+l\d+[a-e]?|coop_(?:fl|ea)_\d+_\d+)\b", blob.lower())):
             fixes[m].append(b)
+        if re.search(r"maps/training\b|\btraining\.scr\b", blob.lower()):
+            fixes["training"].append(b)
+
+    # Mission names come from the game's own table, never from memory.
+    names = dict(re.findall(r'coop_mapDescription\["([^"]+)"\]\s*=\s*"([^"]*)"',
+                            read(os.path.join(MOD, "coop_mod", "variables.scr"), "latin-1")))
 
     maps = {}
     mapdir = os.path.join(MOD, "maps")
@@ -379,13 +630,23 @@ def load_maps(bugs):
         if not fn.lower().endswith(".scr") or "precache" in fn.lower():
             continue
         name = fn[:-4].lower()
-        if not re.match(r"^[met]\d+l\d+[a-c]?$", name):
+        if re.match(r"^[met]\d+l\d+[a-e]?$", name):
+            group = name[0]
+        elif name == "training":
+            group = "training"
+        elif re.match(r"^coop_(fl|ea)_\d+_\d+$", name) and name in names:
+            # helper scripts share the prefix (coop_fl_face, coop_ea_1_11_seat...); only a map
+            # the game itself names as a mission is one
+            group = "disc"
+        else:
             continue
         try:
             body = read(os.path.join(mapdir, fn), "latin-1")
         except Exception:
             continue
         maps[name] = {
+            "group": group,
+            "title": names.get(name, ""),
             "integrated": "coop_mod/main.scr::main" in body,
             "lines": body.count("\n") + 1,
             "fixes": len(fixes.get(name, [])),
@@ -396,24 +657,34 @@ def load_maps(bugs):
 def page_maps(maps):
     out = [BANNER, "# Maps\n\n"]
     out.append(
-        "Every mission in the trilogy that has a coop script, what state it is in, and how much "
-        "repair work it has taken. **Coop-integrated** means the map script calls the coop "
-        "framework entry point (`coop_mod/main.scr::main`) - that is the single objective test, "
-        "not a judgement call.\n\n"
+        "Every mission that has a coop script, what state it is in, and how much repair work it "
+        "has taken: the Allied Assault, Spearhead and Breakthrough campaigns, the training camp, "
+        "and the missions rebuilt from Medal of Honor: Frontline and European Assault. "
+        "**Coop-integrated** means the map script calls the coop framework entry point "
+        "(`coop_mod/main.scr::main`) - that is the single objective test, not a judgement call.\n\n"
     )
     total = len(maps)
     integ = sum(1 for v in maps.values() if v["integrated"])
     out.append("**%d map scripts, %d coop-integrated.**\n\n" % (total, integ))
 
-    for prefix, title in CAMPAIGN:
-        rows = sorted((k, v) for k, v in maps.items() if k.startswith(prefix))
+    sections = list(CAMPAIGN) + [("training", "Training"),
+                                 ("disc", "Frontline and European Assault missions")]
+    for group, title in sections:
+        rows = sorted((k, v) for k, v in maps.items() if v["group"] == group)
         if not rows:
             continue
         out.append("## %s\n\n" % title)
-        out.append("| Map | Coop | Script lines | Logged fixes |\n|---|---|---:|---:|\n")
+        if group == "disc":
+            out.append(
+                "The content of these missions is not part of the download. Each player "
+                "converts their own disc of the original game on their own PC; nothing from "
+                "those games is distributed with the mod.\n\n")
+        out.append("| Map | Mission | Coop | Script lines | Logged fixes |\n"
+                   "|---|---|---|---:|---:|\n")
         for name, v in rows:
-            out.append("| `%s` | %s | %d | %d |\n" % (
-                name, "yes" if v["integrated"] else "-", v["lines"], v["fixes"]))
+            out.append("| `%s` | %s | %s | %d | %d |\n" % (
+                name, esc(v["title"]) or "-", "yes" if v["integrated"] else "-",
+                v["lines"], v["fixes"]))
         out.append("\n")
 
     hot = sorted(maps.items(), key=lambda kv: -kv[1]["fixes"])[:15]
@@ -425,9 +696,9 @@ def page_maps(maps):
             "means the map carries a bespoke system - a vehicle, a stealth layer, a scripted "
             "sequence - rather than that it is fragile.\n\n"
         )
-        out.append("| Map | Logged fixes |\n|---|---:|\n")
+        out.append("| Map | Mission | Logged fixes |\n|---|---|---:|\n")
         for name, v in hot:
-            out.append("| `%s` | %d |\n" % (name, v["fixes"]))
+            out.append("| `%s` | %s | %d |\n" % (name, esc(v["title"]) or "-", v["fixes"]))
         out.append("\n")
     return "".join(out)
 
@@ -565,6 +836,17 @@ def build():
 def main():
     check = "--check" in sys.argv
     pages = build()
+    # --only A.md,B.md writes (or checks) just those pages. The other pages are built from the
+    # authored docs and the bug log, which can hold notes on work that is not released yet, so a
+    # fix to one page must not drag every other page onto GitHub with it.
+    for a in sys.argv[1:]:
+        if a.startswith("--only="):
+            want = set(x.strip() for x in a[len("--only="):].split(",") if x.strip())
+            missing = want - set(pages)
+            if missing:
+                print("unknown page(s): %s" % ", ".join(sorted(missing)))
+                return 2
+            pages = OrderedDict((k, v) for k, v in pages.items() if k in want)
     if not check:
         for sub in ("", "fixes"):
             d = os.path.join(OUT, sub) if sub else OUT
