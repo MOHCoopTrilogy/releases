@@ -716,6 +716,8 @@ Blueprint shapes were never seen drawn after the root-roll patch (bug-1001).
 <a name="vehicles"></a>
 ## Vehicles
 
+**Frame time gate judges its own disturbance (v1.10.119)** - `docs/tools/frametime_gate.py`: 8 rounds, a load log every 10 s next to the result, a round in which another job used half a core or more is replaced (at most 2), verdict with and without the disturbed rounds; anything else is NOT DECIDED, never a pass.
+
 **Joint-angle check of body clips (v1.10.118)** - release gate: `H:/hzm_work/getup/tools/jointcheck.py <pack>` must find nothing on `coop_sprint_*`; the rest is listed. The .117 sprints folded both feet up to 169 degrees against the shin and every other gate passed them.
 
 **Get-up, downed, sprint and pistol movements (v1.10.117)** - `SHIPPED`: get-up in `dbno.scr::dbno_getup`; the engine command `coop_revivesafe 1/0` holds damage off and gives back afterwards what `nodamage`, `takedamage` or the spawn timer asked for meanwhile, so mod and `game.dll` ship together. Crouched sprint: `coop_crouchSprint` (default 1). Rocket tubes and grenades keep the .116 sprint. Adding clips changes the numbers clips are sent by, so `models/player/base/anims_shared.txt` in the stress pak must be generated again (`gen_stress_members.py`) or the new names do not load.
