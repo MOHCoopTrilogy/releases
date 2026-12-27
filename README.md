@@ -52,7 +52,7 @@ Unofficial fan-made mod. Not affiliated with or endorsed by Electronic Arts.
    - **WebSetup.exe**: pick this for a normal install (it finds your game and downloads everything).
    - **NoInstaller zip** (several parts, unzip all into your game folder; INSTALL.txt inside): pick this if Windows blocks the installer or you prefer to unzip by hand.
    - **ModFilesOnly zip** (only on releases that do not change the exe/dll files): pick this if you already run the previous release and just want the new mod files.
-3. **Host:** Multiplayer → Start Game → **Medal of Honor Ultimate Assault** (the top row; up to v1.10.119: *MOH Coop Trilogy (HZM)*), pick a mission, Apply. **Join:** Multiplayer → Join Game, or `connect <ip>` in the console.
+3. **Host:** Multiplayer → Host Game → **Medal of Honor Ultimate Assault (Co-op)** (the top row; up to v1.10.119: *MOH Coop Trilogy (HZM)*), pick a mission, Launch Mission. **Join:** Multiplayer → Join Game, or `connect <ip>` in the console.
 
 **Needs:** Windows, a GOG install of [MOH: Allied Assault War Chest](https://www.gog.com/game/medal_of_honor_allied_assault_war_chest), an internet connection, and about 10 GB free.
 
@@ -198,7 +198,7 @@ Known issues:
 
 - A dozen modes with friends or bots: Push, Base Assault, Domination, King of the Hill, CTF, Countdown, Assassination, Demolition, Gun Game, Freeze Tag, Prop Hunt, Last Man Standing
 - Modifiers: One-Shot, One-Ammo, Hardcore, Realism
-- Bots that play the objective; drivable tanks and jeeps, mountable Flak 88s and Nebelwerfers
+- Bots that play the objective
 - Campaign maps playable in Push and Base Assault; XP and challenges carry across co-op and multiplayer
 - Kept fully separate from co-op by an automated check on every build
 </details>

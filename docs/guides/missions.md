@@ -8,7 +8,7 @@ Medal of Honor Ultimate Assault has **59 missions** you can play in co-op: the f
 
 ## How a mission runs in co-op
 
-The missions are built for 4 players. More than 4 can play, but expect some issues. To host, choose Multiplayer, then Start Game, then the mod's own row at the top. Pick a mission and press Apply. To join a friend, choose Multiplayer, then Join Game.
+The missions are built for 4 players. More than 4 can play, but expect some issues. To host, choose Multiplayer, then Host Game, then the mod's own row at the top. Pick a mission and press Launch Mission. To join a friend, choose Multiplayer, then Join Game.
 
 - **You start together.** There is a squad lobby before every mission, and players can also join in the middle of one.
 - **You share the objectives.** Press **O** to see every objective of the mission in one list. The current one is marked, with its distance and direction, and the compass bar points the way.
