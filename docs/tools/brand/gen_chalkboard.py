@@ -3,7 +3,8 @@
   python docs/tools/brand/gen_chalkboard.py <hzm_atc_chalk.jpg from the hzm_menus3d pak>
 
 Writes docs/tools/assets/radiokey/textures/menu/hzm_atc_chalk.jpg; gen_radiokey_pak.py ships it (its pak loads over hzm_menus3d).
-The board lies sideways in the picture: up on the wall = left. The old letters are painted over with the board's own columns."""
+The board lies sideways in the picture: up on the wall = RIGHT, as the old letters stood. The first version had it the other way
+round and hung upside down in the menu (bug-14599). The old letters are painted over with the board's own columns."""
 import os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -65,11 +66,14 @@ def line(text, height, cx, cy, width):
     return Image.fromarray(q.clip(0, 255).astype(np.uint8)), (int(cx - w / 2), int(cy - height / 2))
 
 
-for text, h, cy, w in (("MEDAL OF HONOR", 62, 88, 760), ("ULTIMATE ASSAULT", 74, 176, 860)):
+# in this turned picture the letters stand on their heads: the first line lies nearer the lower edge of the board (its top on the wall).
+# the first line is the shorter one: a roof beam hides the upper left corner of the board in the main view
+for text, h, cy, w in (("MEDAL OF HONOR", 62, 182, 600), ("ULTIMATE ASSAULT", 74, 94, 860)):
     g, at = line(text, h, W / 2, cy, w)
+    g = g.rotate(180)
     base.paste(Image.new("RGB", g.size, (186, 190, 180)), at, g)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 base.rotate(-turn, expand=True).save(OUT, quality=95, subsampling=0)
 print("wrote", OUT)
 if len(sys.argv) > 2:
-    base.crop((0, 0, W, 470)).save(sys.argv[2])
+    base.crop((0, 0, W, 470)).rotate(180).save(sys.argv[2])     # to look at: the upper board is the lower one here
