@@ -253,6 +253,7 @@ class Server:
                 "+set", "net_ip", "127.0.0.1", "+set", "sv_maxclients", "4", "+set", "g_gametype", "2",
                 "+set", "logfile", "2", "+set", "developer", "1", "+set", "cheats", "1", "+set", "thereisnomonkey", "1",
                 "+set", "coop_joinCard", "0", "+set", "g_teamswitchdelay", "0", "+set", "rconpassword", self.pw,
+                "+set", "sv_timeout", "400",   # a loaded PC: a client needed over 2 minutes and was dropped before he joined
                 "+set", "g_inactivekick", "0", "+set", "g_inactivespectate", "0"]   # a parked audit player is not idle
         # [fl110 2026-12-22 bug-13819] the run's own sets go in byoaudit_srv.cfg, not on the command line: the engine keeps
         # only 32 '+' commands (MAX_CONSOLE_LINES) and dropped +exec / +map past them - the server then idled with no map
@@ -311,7 +312,7 @@ def is_dead(text, name):
     """the server log's last word on this client: his obituary, with no new kit after it"""
     d = [m.start() for m in re.finditer(r"\} " + re.escape(name) + r"(?: ,\S+)* (?!has )\w", text)]
     k = max(text.rfind("KITGIVE player=" + name), text.rfind("REISSUE called player=" + name))
-    return bool(d) and d[-1] > k
+    return bool(d) and k >= 0 and d[-1] > k     # never had a kit = never joined, not dead
 
 
 def join_client(srv, c, name, timeout=300):
@@ -336,4 +337,4 @@ def join_client(srv, c, name, timeout=300):
             c.c.post_key(VK_F9)
         c.check()
         time.sleep(5)
-    return False
+    raise RuntimeError("join_client: %s never joined within %d s - the walk did not start" % (name, timeout))
