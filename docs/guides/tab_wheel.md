@@ -19,11 +19,15 @@ To use another key, open **CONTROLS** and look for **Weapon / Ability Wheel (hol
 
 ## Page 1: WEAPONS
 
+![The WEAPONS page with the Thompson slot pointed at. The middle shows the gun and its ammo.](../screenshots/v10120-wheel-weapons.jpg)
+
 The slots are Pistol, Rifle, SMG, Machine gun, Heavy and Grenade. Each slot shows the gun you carry and its ammo. A slot with nothing in it says "Empty".
 
 If you carry two guns of one kind, point at the slot and turn the mouse wheel to choose between them. On a controller, use left and right on the D-pad.
 
 ## Page 2: ABILITIES
+
+![The ABILITIES page. This player has no airstrike, so its slot is grey and the middle says how to get one.](../screenshots/v10120-wheel-abilities.jpg)
 
 - **Ammo box**, **Sandbags** and **Medkit**: put down ammo, build cover, heal. They have their own guide.
 - **Airstrike**: takes out your binoculars. Aim at a target under open sky and fire to call a bombing run.
@@ -35,6 +39,8 @@ The number on a slot is how many you have left. At zero the slot says "None left
 Airstrike and Paradrop say "Earn it from an officer" when you have none. Officers drop them, one at a time. On missions that give you binoculars, Airstrike works with those too. The field guide "Officers" tells you more.
 
 ## Pages 3 to 5: EMOTES
+
+![The first EMOTES page. Salute is open, the others show a padlock.](../screenshots/v10120-wheel-emotes.jpg)
 
 Emotes are poses and gestures other players can see. There are 22. **Salute** is open from the start. The others show a padlock and what you need to unlock them.
 
@@ -76,4 +82,4 @@ You find these challenges in your Service Record. Point at a locked emote on the
 
 Find other players on [Discord](https://discord.gg/ukumnzBAhK). *Every player needs their own copy of the games. Get the mod at [github.com/MOHCoopTrilogy/releases](https://github.com/MOHCoopTrilogy/releases).*
 
-Written for v1.10.119.
+Written for v1.10.120.
