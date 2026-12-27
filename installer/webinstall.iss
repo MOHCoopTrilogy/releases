@@ -154,11 +154,11 @@ begin
   ByoPage := CreateInputOptionPage(wpSelectDir,
     'Your own discs (optional)',
     'Own Medal of Honor: Frontline or European Assault? Add their missions.',
-    'If you own the Xbox (USA) disc of either game, Medal of Honor Ultimate Assault can convert one of its missions on this PC ' +
-    'into a co-op mission. Nothing from those games is downloaded or shipped: the conversion reads your own disc ' +
+    'If you own the Xbox (USA) disc of either game, Medal of Honor Ultimate Assault can convert missions from it on this PC ' +
+    'into co-op missions. Nothing from those games is downloaded or shipped: the conversion reads your own disc ' +
     'image. Leave both unticked to skip - you can add them later in the game (Settings -> OWN DISCS).',
     False, False);
-  ByoPage.Add('Medal of Honor: Frontline - SEALED ORDERS, ANCHOR AND ANVIL (Brittany, 1944)');  { [v1.10.91] 'AND': an & in a caption is an accelerator }
+  ByoPage.Add('Medal of Honor: Frontline - SEALED ORDERS, ANCHOR AND ANVIL, NIJMEGEN BRIDGE');  { [v1.10.91] 'AND': an & in a caption is an accelerator }
   ByoPage.Add('Medal of Honor: European Assault - THEIR DYING BREATH (Stalingrad, 1943)');
   ByoFiles := CreateInputFilePage(ByoPage.ID,
     'Your own discs (optional)',
