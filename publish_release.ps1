@@ -509,7 +509,9 @@ Medal of Honor Ultimate Assault $Version - no-installer download ({PARTS} part f
    (the GOG one that contains MOHAA.exe). Say yes to overwrite. Engine files land next to MOHAA.exe, mod files in maintt\.
 2. Before you overwrite, keep a backup copy of your old openmohaa.exe, omohaaded.exe, cgame.dll, game.dll and the
    renderer_*.dll files, in case you want to go back.
-3. Start openmohaa.exe. If Windows blocks it, read WINDOWS_SECURITY.md on the releases page (SmartScreen / Smart App Control).
+3. Make a shortcut to openmohaa.exe and add  +set com_target_game 2  at the end of its Target, after a space. Always start with
+   that shortcut: started without it, the plain original game runs with no co-op. If Windows blocks
+   openmohaa.exe, read WINDOWS_SECURITY.md on the releases page (SmartScreen / Smart App Control).
 4. Check each part against the SHA-256 on the release page before you unzip (PowerShell: Get-FileHash .\<file> -Algorithm SHA256).
 "@
     $installMod = @"
