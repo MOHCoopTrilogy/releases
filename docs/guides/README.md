@@ -1,6 +1,6 @@
 # Field guides
 
-Short guides to playing Medal of Honor Ultimate Assault. Each one covers one subject, in plain steps. All are written for v1.10.119.
+Short guides to playing Medal of Honor Ultimate Assault. Each one covers one subject, in plain steps. Each guide says at its end which version it was written for.
 
 ## Playing
 
@@ -12,16 +12,24 @@ Short guides to playing Medal of Honor Ultimate Assault. Each one covers one sub
 - [Squad](squad.md): how to command the soldiers who fight beside you.
 - [The TAB wheel](tab_wheel.md): weapons, abilities and emotes on one key.
 - [Controller](controller.md): play with a gamepad, and change its buttons.
+- [Gunplay and movement](gunplay_movement.md): aiming, recoil, sprinting, going prone, vaulting and resting your gun.
+- [Vehicles and rides](vehicles.md): who sits where, what you can do on board, and joining during a ride.
+- [Frontline and European Assault missions](disc_missions.md): convert your own disc and find the four extra missions.
+- [Multiplayer modes and bots](multiplayer_modes.md): every mode, how it is won, and how to add bots.
 
 ## Rewards
 
 - [Challenges](challenges.md): challenges, medals and the Service Record.
 - [Unlockables](unlockables.md): everything you can earn, and what earns it.
+- [The Armory](armory.md): build a loadout, and pick versions, finishes, engravings and uniforms.
+- [Daily orders and the war map](daily_orders_war_map.md): five orders a day, and what the war map shows.
 
 ## Hosting and films
 
 - [Server launcher](server_launcher.md): set up your own co-op server from one window.
 - [Films](films.md): record a mission, edit it and render a video.
+- [Photo mode](photo_mode.md): take large, clean pictures of a recorded moment.
+- [Host rules](host_rules.md): gore, reviving, alarms, fire and Hardcore for your own server.
 
 ## Help
 
