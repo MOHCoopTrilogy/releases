@@ -573,7 +573,7 @@ if ($extraNotes) {
     [System.IO.File]::WriteAllText($withExtra, $baseTxt + $extraNotes, (New-Object System.Text.UTF8Encoding($false)))
     $notesFile = $withExtra
 }
-& $gh release create $tag --repo $repoSlug --draft --title "MOH Coop Trilogy $Version" --notes-file $notesFile
+& $gh release create $tag --repo $repoSlug --draft --title "Medal of Honor Ultimate Assault $Version" --notes-file $notesFile
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
 
 foreach ($n in $uploads.Keys) {
@@ -651,7 +651,7 @@ if ($hook) {
     # format the MB in isolation first - do NOT run -f over the notes, whose text may contain { } (e.g. a
     # bugfix note describing a brace typo) which would break the format operator and skip the announcement
     $mb = "{0:N0}" -f $totalUploadMB
-    $msg = ":flag_us: :rocket: **MOH Coop Trilogy v$Version is live!**`n`n$notesTrim`n`nUpdates automatically on your next launch ($mb MB download). Full notes: https://github.com/$repoSlug/releases/tag/$tag"
+    $msg = ":flag_us: :rocket: **Medal of Honor Ultimate Assault v$Version is live!**`n`n$notesTrim`n`nUpdates automatically on your next launch ($mb MB download). Full notes: https://github.com/$repoSlug/releases/tag/$tag"
     # [2026-08-14] SEND THE BODY AS UTF-8 BYTES, not as a string. PowerShell 5.1 encodes a string
     # body as ISO-8859-1, so any non-ASCII character in the notes - an em-dash, a curly quote, an
     # accented name like Fallschirmjaeger - reaches Discord as mojibake inside otherwise-valid JSON
