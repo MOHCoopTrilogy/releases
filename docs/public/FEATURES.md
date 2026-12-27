@@ -4,7 +4,7 @@
 
 # Features
 
-Every system built for the trilogy coop mod, grouped by domain. Generated from the project's own feature record, so it stays in step with what is actually in the build - including the parts that are shipped but not yet confirmed in play.
+Every system built for Medal of Honor Ultimate Assault, grouped by domain. Generated from the project's own feature record, so it stays in step with what is actually in the build - including the parts that are shipped but not yet confirmed in play.
 
 **164 systems** across **16 domains**.
 

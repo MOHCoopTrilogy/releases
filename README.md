@@ -1,8 +1,13 @@
-# MOH Coop Trilogy
+# Medal of Honor Ultimate Assault
 
-![MOH Coop Trilogy](docs/badge.png)
+<p align="center"><img src="docs/badge.png" width="100%" alt="Medal of Honor Ultimate Assault: Allied Assault, Spearhead and Breakthrough in co-op"></p>
 
-> *The MOH Trilogy Coop Mod is a love letter to the early Medal of Honor franchise.*
+**Play the complete Allied Assault, Spearhead and Breakthrough campaigns in co-op, plus missions from Medal of Honor: Frontline and European Assault, with more planned.**
+
+> *Medal of Honor Ultimate Assault is a love letter to the early Medal of Honor franchise.*
+
+Formerly MOH Coop Trilogy.<br>
+Unofficial fan-made mod. Not affiliated with or endorsed by Electronic Arts.
 
 <p align="center"><img src="docs/screenshots/00-norway-banner.jpg" width="100%" alt="Norway: the facility goes up as the train pulls out"></p>
 
@@ -20,19 +25,25 @@
 > This is an **early alpha**, and we need people to play it. Grab some friends (or come find a squad), play
 > through missions, and tell us what breaks, what feels off and what you love.
 > **[Join the Discord](https://discord.gg/ukumnzBAhK)** to find games and send feedback. If something breaks, Start menu →
-> **MOH Trilogy Coop - Report a Problem** sends us your logs in one click.
+> **Medal of Honor Ultimate Assault - Report a Problem** sends us your logs in one click (up to v1.10.119 it is called
+> *MOH Trilogy Coop - Report a Problem*).
 
-Play the complete **Allied Assault**, **Spearhead** and **Breakthrough** campaigns in co-op, **built for 4** (multiplayer modes scale to 16). Built on the [HaZardModding Coop Mod](https://github.com/HaZardModding/hzm-mohaa-coop-mod) and a custom fork of the [OpenMOHAA](https://github.com/openmoh/openmohaa) engine, then heavily extended: weighty guns, aimed reloads, ragdolls, an unlockable Armory, smarter enemies, a full audio overhaul and HD visuals. Updates install themselves at every launch, and your original game is never touched.
+All three campaigns are **built for 4 players** (multiplayer modes scale to 16). Built on the [HaZardModding Coop Mod](https://github.com/HaZardModding/hzm-mohaa-coop-mod) and a custom fork of the [OpenMOHAA](https://github.com/openmoh/openmohaa) engine, then heavily extended: weighty guns, aimed reloads, ragdolls, an unlockable Armory, smarter enemies, a full audio overhaul and HD visuals. Updates install themselves at every launch, and your original game is never touched.
+
+**Frontline and European Assault:** four missions so far - Sealed Orders, Anchor & Anvil and Nijmegen Bridge from *Frontline*, Their Dying Breath from *European Assault*. They are converted on your PC from your own disc image; no disc content is in the download. They are still being finished, and more are planned.
+
+> [!NOTE]
+> **The name is new, the mod is the same.** Up to v1.10.119 the game, its shortcuts and its server app still say *MOH Coop Trilogy*, *MOH Trilogy Coop* and *MOH Coop Server*; the next update renames them. The download files and web addresses keep `MOHCoopTrilogy`, so every install keeps updating.
 
 ## Install
 
-1. **[Download the installer](https://github.com/MOHCoopTrilogy/releases/releases/latest/download/MOHCoopTrilogy-WebSetup.exe)** (~3 MB) and run it. It finds your GOG game and creates a **MOH Trilogy Coop** shortcut. No admin rights needed.
+1. **[Download the installer](https://github.com/MOHCoopTrilogy/releases/releases/latest/download/MOHCoopTrilogy-WebSetup.exe)** (~3 MB) and run it. It finds your GOG game and creates a **Medal of Honor Ultimate Assault** shortcut (up to v1.10.119: *MOH Trilogy Coop*). No admin rights needed.
 2. **Launch from the shortcut.** The first launch downloads about 8 GB of game files from GitHub, with a progress bar. After that, each launch fetches only what changed.
    **Other downloads** (every file has a SHA-256 on the release page; see [WINDOWS_SECURITY.md](docs/public/WINDOWS_SECURITY.md) if Windows blocks something):
    - **WebSetup.exe**: pick this for a normal install (it finds your game and downloads everything).
    - **NoInstaller zip** (several parts, unzip all into your game folder; INSTALL.txt inside): pick this if Windows blocks the installer or you prefer to unzip by hand.
    - **ModFilesOnly zip** (only on releases that do not change the exe/dll files): pick this if you already run the previous release and just want the new mod files.
-3. **Host:** Multiplayer → Start Game → **MOH Coop Trilogy (HZM)**, pick a mission, Apply. **Join:** Multiplayer → Join Game, or `connect <ip>` in the console.
+3. **Host:** Multiplayer → Start Game → **Medal of Honor Ultimate Assault** (the top row; up to v1.10.119: *MOH Coop Trilogy (HZM)*), pick a mission, Apply. **Join:** Multiplayer → Join Game, or `connect <ip>` in the console.
 
 **Needs:** Windows, a GOG install of [MOH: Allied Assault War Chest](https://www.gog.com/game/medal_of_honor_allied_assault_war_chest), an internet connection, and about 10 GB free.
 
@@ -481,12 +492,12 @@ Known issue: a convoy truck that gets stuck at the road entrance drops off the c
 - **Their Dying Breath:** the original's AI routes and cover, enemy toughness and drops, Panzers that fire, the original's sky, clouds and sounds.
 - **Sealed Orders:** the original's explosions, barks and vehicle sounds; snipers and the church tower MG fixed; breaking window glass.
 - **Everyone:** no more sliding down hills, tanks fire on the Spearhead maps, disc guns stay picked on EQUIP, safe respawn checkpoints on the disc missions.
-- **MOH Coop Server app:** TPS and lag log, crash report, reachability test, player admin, demo library, playlists (whole chapters and campaigns), session history, resource monitor, plain setting names.
+- **Server app:** TPS and lag log, crash report, reachability test, player admin, demo library, playlists (whole chapters and campaigns), session history, resource monitor, plain setting names.
 
 ### v1.10.90 - Own Your Arsenal (hotfix)
 
 - **No more crash when joining a server from the main menu** on the default OpenGL 2 renderer.
-- **MOH Coop Server app:** 0 keeps every demo, start with Windows with the window open, the real port shown (and no silent move off 12203 when the game is open), new profiles on 12203, automatic restart after an error, timeout up to 3600 s.
+- **Server app:** 0 keeps every demo, start with Windows with the window open, the real port shown (and no silent move off 12203 when the game is open), new profiles on 12203, automatic restart after an error, timeout up to 3600 s.
 - **Menu bird calls play again.**
 
 ### v1.10.89 - Own Your Arsenal
@@ -499,7 +510,7 @@ Known issue: a convoy truck that gets stuck at the road entrance drops off the c
 
 ### v1.10.88 - Host and Hold
 
-- **New MOH Coop Server app** (desktop icon): easy setup, every coop setting, dedicated or host-and-play, pick the CPU thread the server runs on, automatic per-map recording, router and firewall setup (asks first), auto-restart, Discord notices.
+- **New Server app** (desktop icon): easy setup, every coop setting, dedicated or host-and-play, pick the CPU thread the server runs on, automatic per-map recording, router and firewall setup (asks first), auto-restart, Discord notices.
 - **Disc missions:** no more invisible low walls to jump, and the crawl tunnels and crouch spots work.
 - **Sealed Orders:** hold the bridge until the paratroopers land, the far-bank wave waits for the tower MG, snipers in real cover, a proper officer fight.
 - **Their Dying Breath:** hold the church until a friendly squad arrives; the partisan leader faces the room and holds his PPSh; people lit from the original game's own light, with its soft indoor haze.
@@ -873,7 +884,7 @@ Known issue: a convoy truck that gets stuck at the road entrance drops off the c
 - **v1.10.29 - 31** - smarter Germans (squad tactics, alarms they run for, counter-attacks after the main objective), a cleaner HUD, a better Armory
 - **v1.10.23 - 28** - your XP, rank, challenges and unlocks follow you to any server; smooth joins and play on dedicated servers at any frame rate; briefing and lobby fixes
 
-**Public co-op servers:** **MOH Coop Trilogy #1, #2 and #3** run the whole trilogy back to back - find them in Multiplayer > Join Game.
+**Public co-op servers:** #1 and #2 run all three campaigns back to back, #3 plays Norway on repeat (listed as *MOH Coop Trilogy* until they are renamed) - find them in Multiplayer > Join Game.
 
 ### v1.10.22 - Eyes on Target
 
@@ -1082,7 +1093,7 @@ No dates promised: online play without port forwarding, skill trees (Ranger, Cor
 - **Sound design** from licensed professional sound libraries
 - **2015, Inc. / Electronic Arts** - the original *Medal of Honor: Allied Assault* trilogy
 
-*MOH Coop Trilogy is an independent, non-commercial fan project, not affiliated with or endorsed by Electronic Arts, 2015 Inc. or any other Medal of Honor rights holder. All trademarks and assets remain their owners' property. A legitimate copy of the game is required.*
+*Medal of Honor Ultimate Assault is an independent, non-commercial fan project, not affiliated with or endorsed by Electronic Arts, 2015 Inc. or any other Medal of Honor rights holder. All trademarks and assets remain their owners' property. A legitimate copy of the game is required.*
 
 ## License
 
