@@ -109,7 +109,14 @@ class Client:
                 shutil.rmtree(os.path.join(self.maintt, d), ignore_errors=True)
         for fn in os.listdir(self.maintt):
             if fn.lower().endswith(".pid") or fn == "qconsole.log":
-                os.remove(os.path.join(self.maintt, fn))
+                for k in range(20):         # the server before this one may still hold its log for a moment
+                    try:
+                        os.remove(os.path.join(self.maintt, fn))
+                        break
+                    except PermissionError:
+                        if k == 19:
+                            raise
+                        time.sleep(1)
         # bug-12190: since bug-11702 a client binds an ephemeral port unless it hosts a multiplayer map; the draw
         # client runs a single-player listen map, so without net_clientEphemeral 0 nothing listens on net_port for rcon
         base = [("com_target_game", "2"), ("fs_basepath", GOG), ("fs_homepath", self.home),
@@ -177,7 +184,7 @@ class Client:
             s.sendto(MAGIC + b"\x02rcon " + self.pw.encode() + b" " + cmd.encode(), ("127.0.0.1", self.port))
             try:
                 return s.recvfrom(16384)[0][4:].decode("latin-1")
-            except socket.timeout:
+            except (socket.timeout, ConnectionResetError):     # no answer (yet); the callers repeat and give up by themselves
                 return ""
         finally:
             s.close()
@@ -243,7 +250,14 @@ class Server:
         os.makedirs(self.maintt, exist_ok=True)
         for fn in os.listdir(self.maintt):
             if fn.lower().endswith(".pid") or fn == "qconsole.log":
-                os.remove(os.path.join(self.maintt, fn))
+                for k in range(20):         # the server before this one may still hold its log for a moment
+                    try:
+                        os.remove(os.path.join(self.maintt, fn))
+                        break
+                    except PermissionError:
+                        if k == 19:
+                            raise
+                        time.sleep(1)
         open(os.path.join(self.maintt, "byoaudit_srv.cfg"), "w", newline="\n").write("\n".join(
             ["set coop_tinnitusBaseVol 0", "set coop_tinnitusMuffle 0", "set coop_woundMuffleVol 0", "set developer 1",
              "set thereisnomonkey 1", "set cheats 1", "set g_inactivekick 0", "set g_inactivespectate 0"]
@@ -293,7 +307,7 @@ class Server:
             s.sendto(MAGIC + b"\x02rcon " + self.pw.encode() + b" " + cmd.encode(), ("127.0.0.1", self.port))
             try:
                 return s.recvfrom(16384)[0][4:].decode("latin-1")
-            except socket.timeout:
+            except (socket.timeout, ConnectionResetError):     # no answer (yet); the callers repeat and give up by themselves
                 return ""
         finally:
             s.close()

@@ -479,7 +479,7 @@ def step(c, lines, timeout=600):
     open(os.path.join(c.maintt, "byostep.cfg"), "w", newline=NL).write(
         NL.join(["echo " + b, "set s_volume 0", "set s_musicvolume 0"] + list(lines) + ["echo " + d]) + NL)
     start = max(0, len(c.text()) - 10)
-    for _ in range(6):
+    for _ in range(20):         # 160 s: on a loaded PC a client answered later than 48 s
         c.rcon("exec byostep.cfg")
         if c.wait(re.escape(b), 8, start):
             break
