@@ -17,7 +17,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STAMP = os.path.join(HERE, "shipped_mod.json")
-NOT_PACKED = ("docs/", "_research/", ".")          # never part of a pak
+NOT_PACKED = ("docs/", "_research/", ".", "README.md")          # never part of a pak (README.md: the page of the repository)
 
 
 def git(mod, *a):
