@@ -1,5 +1,5 @@
 /*
- * hzm_rendezvous - MOH Coop Trilogy UDP rendezvous / hole-punch signaler.
+ * hzm_rendezvous - Medal of Honor Ultimate Assault UDP rendezvous / hole-punch signaler.
  *
  * One tiny UDP service. Hosts register a memorable code; joiners ask for it; the
  * daemon tells BOTH sides the other's public endpoint so their punches cross.

@@ -1,4 +1,4 @@
-﻿# HZM MOH Coop Trilogy - installer packaging
+﻿# Medal of Honor Ultimate Assault - installer packaging
 # Usage:  .\build.ps1 ; .\installer\package_installer.ps1 [-AppVersion "1.1.0"] [-ReportWebhook "<discord url>"]
 # Sources are referenced in-place (freshly built pk3s in the mod tree, HD pk3s in the GOG maintt,
 # fresh .cmake binaries), so ALWAYS run build.ps1 (and any engine builds) first.
@@ -54,7 +54,8 @@ $stage["home/maintt/dedicated_example.cfg"] = "$mod\coop_mod\cfg\dedicated_examp
 $stage["updater.ps1"]          = "$dev\updater\updater.ps1"
 $stage["launch_coop.vbs"]      = "$dev\updater\launch_coop.vbs"
 $stage["report_problem.ps1"]   = "$dev\installer\report_problem.ps1"
-# [v1.10.88] MOH Coop Server window - lockstep with hzm_coop.iss [Files] and publish_release.ps1
+$stage["mohcoop.ico"]          = "$dev\installer\mohcoop.ico"
+# [v1.10.88] Ultimate Assault Server window - lockstep with hzm_coop.iss [Files] and publish_release.ps1
 $stage["hzm_server_gui.ps1"]       = "$dev\installer\servergui\hzm_server_gui.ps1"
 $stage["hzm_server_gui.vbs"]       = "$dev\installer\servergui\hzm_server_gui.vbs"
 $stage["mohcoop_server.ico"]       = "$dev\installer\servergui\mohcoop_server.ico"

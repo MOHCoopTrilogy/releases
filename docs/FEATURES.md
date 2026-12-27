@@ -980,7 +980,9 @@ port forwarding. ⚠️ MOHAA OOB packets are `4×FF` + a **direction byte** —
 silently runs nothing (bug-1143). ⚠️ The engine-side commit records an unresolved **dedicated-server
 crash under investigation** with no follow-up found.
 
-**MOH Coop Server window** - `SHIPPED-UNVERIFIED` (v1.10.88; harness-tested). Shortcut "MOH Coop Server" -> `installer/servergui/hzm_server_gui.ps1` (WPF). Unconverted disc boards greyed (bug-11616). Dedicated (hidden WMI supervisor, bug-11282) or listen (iGPU = gl1 + Low). Settings pages = `docs/generated/server_settings.json`; only changes are written. `updater.ps1` makes the shortcut once. Records matches (sv_autoRecord). Rig: `H:\hzm_work\servergui\tools\selftest.ps1`.
+**Public name (v1.10.120)**: Medal of Honor Ultimate Assault, formerly MOH Coop Trilogy. What deliberately keeps the old name (GitHub address, download names, install and server data folders, firewall rule, icon file names, report zip): `docs/proposals/rebrand_2026-12-26/INVENTORY.md`. `updater.ps1::RenameShortcuts` renames an install's old shortcuts once.
+
+**Ultimate Assault Server window** (was MOH Coop Server) - `SHIPPED-UNVERIFIED` (v1.10.88; harness-tested). Shortcut "Ultimate Assault Server" -> `installer/servergui/hzm_server_gui.ps1` (WPF). Unconverted disc boards greyed (bug-11616). Dedicated (hidden WMI supervisor, bug-11282) or listen (iGPU = gl1 + Low). Settings pages = `docs/generated/server_settings.json`; only changes are written. `updater.ps1` makes the shortcut once. Records matches (sv_autoRecord). Rig: `H:\hzm_work\servergui\tools\selftest.ps1`.
 
 **Server-command filter hardening (SEC1)** - layer 1 `SHIPPED-VERIFIED` (bug-2580, runtime-verified
 2026-09-13): `cg_servercmds_filter.cpp` splits statements exactly like `Cbuf_Execute` and checks what a

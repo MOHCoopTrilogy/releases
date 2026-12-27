@@ -42,7 +42,7 @@ Unofficial fan-made mod. Not affiliated with or endorsed by Electronic Arts.
 > *MOH Trilogy Coop - Report a Problem*).
 
 > [!NOTE]
-> **The name is new, the mod is the same.** Up to v1.10.119 the game, its shortcuts and its server app still say *MOH Coop Trilogy*, *MOH Trilogy Coop* and *MOH Coop Server*; the next update renames them. The download files and web addresses keep `MOHCoopTrilogy`, so every install keeps updating.
+> **The name is new, the mod is the same.** Up to v1.10.119 the game, its shortcuts and its server app said *MOH Coop Trilogy*, *MOH Trilogy Coop* and *MOH Coop Server*; v1.10.120 renames them. The download files and web addresses keep `MOHCoopTrilogy`, so every install keeps updating.
 
 ## Install
 
@@ -122,18 +122,16 @@ A **server launcher** comes with the mod, with its own desktop icon. No config f
 
 Every earlier version: **[the full changelog](docs/public/CHANGELOG.md)**.
 
-### v1.10.119 - In Stride
+### v1.10.120 - Under a New Name
 
-<img src="docs/screenshots/v10119-crouch.gif" width="80%" alt="Crouched sprint in v1.10.119 at real speed, with a rifle on the left and a bazooka on the right">
+<img src="docs/screenshots/v10120-menu.jpg" width="80%" alt="The main menu of v1.10.120 with the new name in chalk on the board">
 
-- **Gun arms:** in first person, the sleeves on your gun now match the uniform you picked in the Armory. Before, nearly every uniform showed an American jacket.
-- **Crouched sprint** has movements of its own, for rifles, pistols, grenades and rocket launchers.
-- **Panzerfaust, Panzerschreck and PIAT** are carried in their own way while sprinting, and the sprint steps match your speed.
-- **Down on the ground:** better crawling, lying and reloading. When someone gets you up, your foot comes down flat.
-- **Soldiers** no longer freeze after reloading on the run.
-- **Enemies who lost you** search the place where they last knew you to be. Before, they walked to where you really were.
-- **Sticks in the Wind:** you are told to meet the glider troops only once their glider has landed. Until then the objective asks you to wait for it, and the marker then points at the men.
-- **After your last life**, pressing fire no longer opens the team menu, and the screen says that you are out.
+**MOH Coop Trilogy is now Medal of Honor Ultimate Assault.** It is the same mod, by the same people, and you do not need to install anything again. The game window, the menus, the server window and the icon carry the new name. Your shortcuts are renamed for you the second time you start the game after this update. Your saved settings, unlocks and discs stay as they are, and so do the download page and the file names.
+
+- **Foxhound:** your squad stays calm during the radio call at the start and no longer goes after Germans in the distance.
+- **Foxhound:** you can hear the convoy. Its engines and doors had no sound before.
+- **Foxhound:** soldiers who climb out of the convoy come onto the road. Before, one could be left standing in the air.
+- **The Command Post:** the opening truck ride has been reworked for players who join while it is under way. This is not yet confirmed.
 
 Servers and players should update together.
 
@@ -150,6 +148,7 @@ Known issues:
 - Grounding the Airfield: with eight players, the jeep can leave the first one behind, and riders can float behind the jeep.
 - 21 American jackets and vests in the Armory still share one sleeve in first person.
 - Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
+- The red beret and the Soviet seaman's hat that come with a few uniforms can float above the head.
 
 ## Screenshots
 

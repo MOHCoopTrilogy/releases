@@ -43,7 +43,7 @@ def onoff(cv, off="Off", on="On"):
 PICTURE_ROW = False
 PIC = [("Faster", 2, "medium"), ("Balanced", 3, "high"), ("Best", 4, "ultra")]
 PAGES = [
-    ("Welcome, soldier", "Action", "This is how your game is set. Change anything you like.", [
+    ("Welcome, soldier", "Action", "This is how Ultimate Assault is set. Change anything you like.", [
         ("Free aim", "The gun moves a little before your view does", onoff("cg_freeAim")),
         ("Camera movement", "Shake from explosions and running",
          [("Steady", "seta coop_camMotion 0", ["!coop_camMotion"]), ("Normal", "seta coop_camMotion 1", ["coop_camMotion==1"]),

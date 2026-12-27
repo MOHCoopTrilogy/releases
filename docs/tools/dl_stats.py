@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# MOH Coop Trilogy - GitHub download tracker.
+# Medal of Honor Ultimate Assault - GitHub download tracker.
 #   python docs/tools/dl_stats.py            # show current counts + delta since baseline
 #   python docs/tools/dl_stats.py --baseline # (re)set the baseline to "now"
 # The web-installer count is the cleanest signal of NEW players since the one-click funnel went live.

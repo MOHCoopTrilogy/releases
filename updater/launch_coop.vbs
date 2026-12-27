@@ -1,4 +1,4 @@
-' MOH Coop Trilogy launcher shim: runs the updater with no console window.
+' Medal of Honor Ultimate Assault launcher shim: runs the updater with no console window.
 ' The updater checks for updates (fast, silent when up to date) and then starts the game.
 Dim sh, fso, here
 Set sh = CreateObject("WScript.Shell")

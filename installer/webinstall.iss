@@ -1,4 +1,4 @@
-; MOH Coop Trilogy WEB installer - a small stub that downloads the current release from GitHub.
+; Medal of Honor Ultimate Assault WEB installer - a small stub that downloads the current release from GitHub.
 ; Reuses the full installer's GOG detection + side-by-side safety verbatim, but ships ONLY the
 ; small bootstrap files (updater, launcher, config seed, MSVC runtime). The ~7.35 GB payload
 ; (engine, DLLs, all pk3s) is pulled by updater.ps1 on first run: with no installed_manifest.json
@@ -21,9 +21,10 @@
 
 [Setup]
 AppId={{7B7A1C64-HZMC-40OP-TRIL-OGY000000001}
-AppName=MOH Coop Trilogy (HZM Extended)
+AppName=Medal of Honor Ultimate Assault
 AppVersion={#AppVer}
 AppPublisher=HaZardModding / HZM Coop
+; the folder keeps its first name: existing installs live there
 DefaultDirName={localappdata}\MOH Coop Trilogy
 DisableDirPage=no
 DirExistsWarning=auto
@@ -39,7 +40,7 @@ WizardStyle=modern
 UninstallDisplayIcon={app}\mohcoop.ico
 
 [Messages]
-WelcomeLabel2=This small setup installs MOH Coop Trilogy side by side with your GOG copy of Medal of Honor: Allied Assault War Chest - it never modifies your game.%n%nThe game files (about 7 GB) download automatically from GitHub the first time you launch, with a progress bar. You need your GOG game installed and an internet connection.
+WelcomeLabel2=This small setup installs Medal of Honor Ultimate Assault side by side with your GOG copy of Medal of Honor: Allied Assault War Chest - it never modifies your game.%n%nThe game files (about 7 GB) download automatically from GitHub the first time you launch, with a progress bar. You need your GOG game installed and an internet connection.
 
 [Files]
 ; MSVC runtime (app-local; NOT in the update manifest, so the stub must carry it)
@@ -49,7 +50,7 @@ Source: "{#Crt}\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion
 ; bootstrap: icon, problem reporter, the updater + its launcher, and the tuned default settings
 Source: "{#Dev}\installer\mohcoop.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Dev}\installer\report_problem.ps1"; DestDir: "{app}"; Flags: ignoreversion
-; [v1.10.88, servergui 2026-11-22] the MOH Coop Server window (dedicated / host-and-play) + its generated settings
+; [v1.10.88, servergui 2026-11-22] the Ultimate Assault Server window (dedicated / host-and-play) + its generated settings
 ; catalogue. Also in the update manifest (publish_release.ps1), which is how existing installs get it.
 Source: "{#Dev}\installer\servergui\hzm_server_gui.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Dev}\installer\servergui\hzm_server_gui.vbs"; DestDir: "{app}"; Flags: ignoreversion
@@ -64,19 +65,25 @@ Source: "{#Dev}\installer\omconfig_default.cfg"; DestDir: "{app}\home\maintt\con
 [InstallDelete]
 Type: files; Name: "{autodesktop}\MOH Coop Trilogy.lnk"
 Type: files; Name: "{autoprograms}\MOH Coop Trilogy.lnk"
+; the names before the rename to Medal of Honor Ultimate Assault: the new icons replace them
+Type: files; Name: "{autodesktop}\MOH Trilogy Coop.lnk"
+Type: files; Name: "{autoprograms}\MOH Trilogy Coop.lnk"
+Type: files; Name: "{autoprograms}\MOH Trilogy Coop - Report a Problem.lnk"
+Type: files; Name: "{autodesktop}\MOH Coop Server.lnk"
+Type: files; Name: "{autoprograms}\MOH Coop Server.lnk"
 
 [Icons]
-Name: "{autodesktop}\MOH Trilogy Coop"; Filename: "{sys}\wscript.exe"; \
+Name: "{autodesktop}\Medal of Honor Ultimate Assault"; Filename: "{sys}\wscript.exe"; \
   Parameters: """{app}\launch_coop.vbs"""; \
   WorkingDir: "{app}"; IconFilename: "{app}\mohcoop.ico"
-Name: "{autoprograms}\MOH Trilogy Coop"; Filename: "{sys}\wscript.exe"; \
+Name: "{autoprograms}\Medal of Honor Ultimate Assault"; Filename: "{sys}\wscript.exe"; \
   Parameters: """{app}\launch_coop.vbs"""; \
   WorkingDir: "{app}"; IconFilename: "{app}\mohcoop.ico"
-Name: "{autoprograms}\MOH Trilogy Coop - Report a Problem"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\report_problem.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\mohcoop.ico"
-Name: "{autodesktop}\MOH Coop Server"; Filename: "{sys}\wscript.exe"; \
+Name: "{autoprograms}\Medal of Honor Ultimate Assault - Report a Problem"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\report_problem.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\mohcoop.ico"
+Name: "{autodesktop}\Ultimate Assault Server"; Filename: "{sys}\wscript.exe"; \
   Parameters: """{app}\hzm_server_gui.vbs"""; \
-  WorkingDir: "{app}"; IconFilename: "{app}\mohcoop_server.ico"; Comment: "Host the MOH Coop Trilogy: dedicated server or host-and-play"
-Name: "{autoprograms}\MOH Coop Server"; Filename: "{sys}\wscript.exe"; \
+  WorkingDir: "{app}"; IconFilename: "{app}\mohcoop_server.ico"; Comment: "Host Medal of Honor Ultimate Assault: dedicated server or host-and-play"
+Name: "{autoprograms}\Ultimate Assault Server"; Filename: "{sys}\wscript.exe"; \
   Parameters: """{app}\hzm_server_gui.vbs"""; \
   WorkingDir: "{app}"; IconFilename: "{app}\mohcoop_server.ico"
 
@@ -84,7 +91,7 @@ Name: "{autoprograms}\MOH Coop Server"; Filename: "{sys}\wscript.exe"; \
 ; On finish (checkbox, checked by default): run the launcher, which runs the updater. On this
 ; first run there is nothing installed, so the updater downloads the whole game with its own
 ; progress window and then starts it.
-Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch_coop.vbs"""; WorkingDir: "{app}"; Description: "Download the game files and start MOH Coop Trilogy now (~7 GB)"; Flags: nowait postinstall skipifsilent
+Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch_coop.vbs"""; WorkingDir: "{app}"; Description: "Download the game files and start Medal of Honor Ultimate Assault now (~7 GB)"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var
@@ -130,7 +137,7 @@ begin
   GogPage := CreateInputDirPage(wpWelcome,
     'Locate Medal of Honor: Allied Assault War Chest',
     'Where is your MOHAA War Chest installed?',
-    'MOH Coop Trilogy is a mod, not a standalone game - it needs the retail game data from a ' +
+    'Medal of Honor Ultimate Assault is a mod, not a standalone game - it needs the retail game data from a ' +
     'copy of MOHAA War Chest you already own (the GOG edition). That folder is only ever READ; ' +
     'nothing in it is modified, and you can keep playing the original campaign normally.' + #13#10 +
     'If the detected path is wrong or empty, browse to the folder containing MOHAA.exe and the ' +
@@ -147,7 +154,7 @@ begin
   ByoPage := CreateInputOptionPage(wpSelectDir,
     'Your own discs (optional)',
     'Own Medal of Honor: Frontline or European Assault? Add their missions.',
-    'If you own the Xbox (USA) disc of either game, MOH Coop Trilogy can convert one of its missions on this PC ' +
+    'If you own the Xbox (USA) disc of either game, Medal of Honor Ultimate Assault can convert one of its missions on this PC ' +
     'into a co-op mission. Nothing from those games is downloaded or shipped: the conversion reads your own disc ' +
     'image. Leave both unticked to skip - you can add them later in the game (Settings -> OWN DISCS).',
     False, False);
@@ -194,7 +201,7 @@ begin
     WizardForm.DirEdit.Top          := WizardForm.SelectDirBrowseLabel.Top + ScaleY(20);
     WizardForm.DirBrowseButton.Top  := WizardForm.DirEdit.Top - ScaleY(2);
     WizardForm.SelectDirLabel.Caption :=
-      'Choose where to install MOH Coop Trilogy. This is a NEW, self-contained folder - ' +
+      'Choose where to install Ultimate Assault. This is a NEW, self-contained folder - ' +
       'the engine, the mod, and your saves and settings all live here, separate from the ' +
       'copy of the game you already own. Any folder you can write to will do.';
   end;
@@ -242,7 +249,7 @@ begin
     if LooksLikeRetailGame(Dest) then
     begin
       MsgBox('That folder is a Medal of Honor game install.' + #13#10#13#10 +
-             'MOH Coop Trilogy installs SIDE BY SIDE and only ever READS your original game. ' +
+             'Medal of Honor Ultimate Assault installs SIDE BY SIDE and only ever READS your original game. ' +
              'Installing into it would modify it, which is exactly what this installer avoids.' + #13#10#13#10 +
              'Please choose a different folder.', mbError, MB_OK);
       Result := False;
@@ -276,7 +283,7 @@ begin
     if not IsValidGogPath(GogPage.Values[0]) then
     begin
       MsgBox('That folder is missing ' + MissingGameData(GogPage.Values[0]) + '.' + #13#10#13#10 +
-             'MOH Coop Trilogy covers all three games, so it needs a War Chest install ' +
+             'Medal of Honor Ultimate Assault covers all three games, so it needs a War Chest install ' +
              'containing main, mainta and maintt.' + #13#10#13#10 +
              'Please browse to the folder that contains MOHAA.exe and those three subfolders.',
              mbError, MB_OK);
@@ -295,8 +302,10 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
-    { the installer made the MOH Coop Server shortcut: tell updater.ps1 never to make it again (deleted = stays deleted) }
+    { the installer made the Ultimate Assault Server shortcut: tell updater.ps1 never to make it again (deleted = stays deleted);
+      the names are the new ones already, so its rename pass has nothing to do }
     SaveStringToFile(ExpandConstant('{app}') + '\servergui_shortcut.done', 'made by the installer', False);
+    SaveStringToFile(ExpandConstant('{app}') + '\rebrand_shortcuts.done', 'made by the installer', False);
     SaveByoImages();
     SaveStringToFile(ExpandConstant('{app}') + '\install_info.txt',
       'Version=' + '{#AppVer}' + #13#10 +

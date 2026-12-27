@@ -1,10 +1,10 @@
-# MOH Coop Trilogy - launch-time updater
+# Medal of Honor Ultimate Assault - launch-time updater
 # Design: _research/auto_update.md section 4. Rules that must never break:
 #   1. NEVER block play: any failure -> launch the existing install immediately.
 #   2. Never install an unverified file (sha256 checked before any swap).
 #   3. Never re-hash the full install at launch: diff remote manifest vs installed_manifest.json.
 # Runs hidden via launch_coop.vbs; shows a progress window only when there is work to do.
-# -NoLaunch [servergui 2026-11-22]: update only, never start the game (the MOH Coop Server window uses it to update
+# -NoLaunch [servergui 2026-11-22]: update only, never start the game (the Ultimate Assault Server window uses it to update
 # the server files; its servers are stopped first, since a running omohaaded.exe holds its files open).
 # MOHCOOP_UPDATER_TEST_DESKTOP (env, sandbox tests only): shortcuts go to that folder instead of the Desktop, and no
 # window or popup is shown (a test must never take the screen or focus). Players never set it.
@@ -73,7 +73,7 @@ function Show-InstallFailure {
         Add-Type -AssemblyName System.Windows.Forms
         Add-Type -AssemblyName System.Drawing
         $f = New-Object System.Windows.Forms.Form
-        $f.Text = "MOH Coop Trilogy - install not finished"
+        $f.Text = "Medal of Honor Ultimate Assault - install not finished"
         $f.Size = New-Object System.Drawing.Size(520, 250)
         $f.StartPosition = "CenterScreen"
         $f.FormBorderStyle = "FixedDialog"
@@ -84,7 +84,7 @@ function Show-InstallFailure {
         $l.Size = New-Object System.Drawing.Size(480, 140)
         $l.Text = "The game could not be installed yet.`n`n$why`n`n" +
                   "Nothing is lost: everything downloaded so far is saved, and the install continues where it stopped.`n`n" +
-                  "Click Retry to try again now, or Close and start MOH Trilogy Coop from your desktop later."
+                  "Click Retry to try again now, or Close and start Medal of Honor Ultimate Assault from your desktop later."
         $bR = New-Object System.Windows.Forms.Button
         $bR.Text = "Retry"; $bR.Location = New-Object System.Drawing.Point(296, 168); $bR.Size = New-Object System.Drawing.Size(92, 28)
         $bR.Add_Click({ $script:failChoice = "retry" })
@@ -151,7 +151,7 @@ function ByoMaintain {
     } catch { Log "byo: skipped ($_)" }
 }
 
-# [servergui 2026-11-22] "MOH Coop Server" desktop shortcut, ONCE: the first launch that finds the server host window
+# [servergui 2026-11-22] "Ultimate Assault Server" ("MOH Coop Server" before the rename) desktop shortcut, ONCE: the first launch that finds the server host window
 # (hzm_server_gui.ps1, shipped through the manifest) creates it and writes servergui_shortcut.done. The marker is never
 # removed, so a player who deletes the shortcut does not get it back. The installer writes the same marker when it makes
 # the shortcut itself. Never blocks, never fails a launch.
@@ -161,7 +161,7 @@ function EnsureServerShortcut {
         if (Test-Path -LiteralPath $marker) { return }
         $vbs = Join-Path $app "hzm_server_gui.vbs"
         if (-not (Test-Path -LiteralPath (Join-Path $app "hzm_server_gui.ps1")) -or -not (Test-Path -LiteralPath $vbs)) { return }
-        $name = "MOH Coop Server.lnk"
+        $name = "Ultimate Assault Server.lnk"
         $desk = [Environment]::GetFolderPath("Desktop")
         $pub = [Environment]::GetFolderPath("CommonDesktopDirectory")
         if ($script:testDesk) { $desk = $script:testDesk; $pub = "" }
@@ -175,15 +175,59 @@ function EnsureServerShortcut {
             $ico = Join-Path $app "mohcoop_server.ico"
             if (-not (Test-Path -LiteralPath $ico)) { $ico = Join-Path $app "mohcoop.ico" }
             $lnk.IconLocation = "$ico,0"
-            $lnk.Description = "Host the MOH Coop Trilogy: dedicated server or host-and-play"
+            $lnk.Description = "Host Medal of Honor Ultimate Assault: dedicated server or host-and-play"
             $lnk.Save()
-            Log "created the MOH Coop Server desktop shortcut"
+            Log "created the Ultimate Assault Server desktop shortcut"
         }
-        Set-Content -LiteralPath $marker -Value "MOH Coop Server shortcut made $(Get-Date -Format s) - delete the shortcut freely, it is not recreated" -Encoding ascii
+        Set-Content -LiteralPath $marker -Value "Ultimate Assault Server shortcut made $(Get-Date -Format s) - delete the shortcut freely, it is not recreated" -Encoding ascii
     } catch { Log "server shortcut skipped: $_" }
 }
 
+# [rebrand 2026-12-26] the mod is now "Medal of Honor Ultimate Assault": the shortcuts an earlier installer made get the new
+# names, ONCE (rebrand_shortcuts.done, also written by the new installer). Only a shortcut that starts THIS install is touched;
+# one the player renamed or deleted is left as it is; the new name already there and ours = the old one goes. The target, the
+# folder and the icon file stay the same, so a failure leaves a working old shortcut. Never blocks, never fails a launch.
+function RenameShortcuts {
+    try {
+        $marker = Join-Path $app "rebrand_shortcuts.done"
+        if (Test-Path -LiteralPath $marker) { return }
+        $dirs = @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))
+        if ($script:testDesk) { $dirs = @($script:testDesk) }
+        $names = @(@("MOH Trilogy Coop", "Medal of Honor Ultimate Assault"),
+                   @("MOH Trilogy Coop - Report a Problem", "Medal of Honor Ultimate Assault - Report a Problem"),
+                   @("MOH Coop Server", "Ultimate Assault Server"))
+        $ws = New-Object -ComObject WScript.Shell
+        $here = $app.TrimEnd("\")
+        $done = 0
+        foreach ($d in $dirs) {
+            if (-not $d) { continue }
+            foreach ($n in $names) {
+                try {
+                    $old = Join-Path $d ($n[0] + ".lnk"); $new = Join-Path $d ($n[1] + ".lnk")
+                    if (-not (Test-Path -LiteralPath $old)) { continue }
+                    if ($ws.CreateShortcut($old).WorkingDirectory.TrimEnd("\") -ne $here) { continue }
+                    if (Test-Path -LiteralPath $new) {
+                        if ($ws.CreateShortcut($new).WorkingDirectory.TrimEnd("\") -ne $here) { continue }
+                        Remove-Item -LiteralPath $old -Force -ErrorAction Stop
+                    } else {
+                        Rename-Item -LiteralPath $old -NewName ($n[1] + ".lnk") -ErrorAction Stop
+                    }
+                    if ($n[0] -eq "MOH Coop Server") { $l = $ws.CreateShortcut($new); $l.Description = "Host Medal of Honor Ultimate Assault: dedicated server or host-and-play"; $l.Save() }
+                    $done++
+                } catch { Log "shortcut '$($n[0])' left as it is: $_" }
+            }
+        }
+        if ($done) {
+            Log "renamed $done shortcut(s) to Medal of Honor Ultimate Assault"
+            # Windows keeps the old picture of mohcoop.ico until it is told to look again
+            if (-not $script:testDesk) { try { Start-Process -FilePath "$env:SystemRoot\System32\ie4uinit.exe" -ArgumentList "-show" -WindowStyle Hidden } catch {} }
+        }
+        Set-Content -LiteralPath $marker -Value "shortcuts checked for the new name $(Get-Date -Format s)" -Encoding ascii
+    } catch { Log "shortcut rename skipped: $_" }
+}
+
 function LaunchGame {
+    RenameShortcuts
     EnsureServerShortcut
     if ($NoLaunch) { Log "-NoLaunch: update pass done, game not started"; exit }
     try {
@@ -294,7 +338,7 @@ if (Get-Process openmohaa -ErrorAction SilentlyContinue) { Log "game already run
 
 $manifestUrl  = $ini["ManifestUrl"]
 $fallbackUrl  = $ini["ManifestUrlFallback"]
-if (-not $manifestUrl) { Log "no ManifestUrl configured"; $script:failWhy = "The installer settings (updater.ini) are missing the download address. Please run the MOH Coop Trilogy installer again."; LaunchGame }
+if (-not $manifestUrl) { Log "no ManifestUrl configured"; $script:failWhy = "The installer settings (updater.ini) are missing the download address. Please run the Medal of Honor Ultimate Assault installer again."; LaunchGame }
 
 $curl = "$env:SystemRoot\System32\curl.exe"
 if (-not (Test-Path $curl)) { $curl = "curl.exe" }
@@ -339,11 +383,11 @@ if (-not $mp -or ($mf -and (VerKey $mf) -gt (VerKey $mp))) {
     Copy-Item $tmpFallback $tmpManifest -Force
     if ($mp) { Log "fallback manifest ($($mf.version)) newer than CDN ($($mp.version)) - using fallback" }
 }
-if (-not $remote -or $remote.manifestVersion -gt 1) { Log "manifest version unsupported"; $script:failWhy = "This installer is too old for the current release. Please download the newest MOH Coop Trilogy installer."; LaunchGame }
+if (-not $remote -or $remote.manifestVersion -gt 1) { Log "manifest version unsupported"; $script:failWhy = "This installer is too old for the current release. Please download the newest Medal of Honor Ultimate Assault installer."; LaunchGame }
 
 # [srvperf 2026-10-04] "latest seen": the newest release this updater has seen, as plain text in the game's homepath.
-# openmohaa.exe (v1.10.13+) reads it once at startup and shows "Update vX available - restart via the MOH Coop Trilogy
-# shortcut" on the main menu while the RUNNING mod (coop_modVersion) is older - e.g. the update failed or was deferred
+# openmohaa.exe (v1.10.13+) reads it once at startup and shows "Update vX available - restart from the
+# desktop shortcut" on the main menu while the RUNNING mod (coop_modVersion) is older - e.g. the update failed or was deferred
 # below, or the game was started without this shortcut. The game makes no network call; an older exe never opens it.
 try {
     $lsv = "$($remote.version)".Trim()
@@ -388,7 +432,7 @@ if ($work.Count -eq 0 -and $deletes.Count -eq 0) {
 }
 
 # [user 2026-12-22] AUTOMATIC UPDATES OFF (Coop Options > Field Settings, cvar coop_autoUpdate, archived by the game in
-# omconfig.cfg). Only the launch-time update stops: a first or broken install still completes, the MOH Coop Server window's
+# omconfig.cfg). Only the launch-time update stops: a first or broken install still completes, the Ultimate Assault Server window's
 # own update button and check box (-NoLaunch) are the host's separate choice, and the "latest seen" file above still lets
 # the main menu say that an update is out. No readable setting = on, as always.
 function AutoUpdateOff {
@@ -429,7 +473,7 @@ try {
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
     $form = New-Object System.Windows.Forms.Form
-    $form.Text = "MOH Coop Trilogy - updating to v$($remote.version)"
+    $form.Text = "Medal of Honor Ultimate Assault - updating to v$($remote.version)"
     $form.Size = New-Object System.Drawing.Size(480, 140)
     $form.StartPosition = "CenterScreen"
     $form.FormBorderStyle = "FixedDialog"
@@ -569,6 +613,6 @@ try {
     if ($script:testDesk) { throw "sandbox test: no popup" }
     $pop = New-Object -ComObject WScript.Shell
     $tail = if ($NoLaunch) { "The server files are up to date." } else { "The game will now start." }
-    [void]$pop.Popup("MOH Coop Trilogy updated to v$($remote.version).`n`n$tail", 15, "MOH Coop Trilogy - Update Complete", 64)
+    [void]$pop.Popup("Medal of Honor Ultimate Assault updated to v$($remote.version).`n`n$tail", 15, "Medal of Honor Ultimate Assault - Update Complete", 64)
 } catch {}
 LaunchGame

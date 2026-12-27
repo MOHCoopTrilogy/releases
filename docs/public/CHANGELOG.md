@@ -2,6 +2,35 @@
 
 Newest first. The same notes, with the downloads, are on the [Releases page](https://github.com/MOHCoopTrilogy/releases/releases). Up to v1.10.119 the mod was called *MOH Coop Trilogy*.
 
+### v1.10.119 - In Stride
+
+<img src="../screenshots/v10119-crouch.gif" width="80%" alt="Crouched sprint in v1.10.119 at real speed, with a rifle on the left and a bazooka on the right">
+
+- **Gun arms:** in first person, the sleeves on your gun now match the uniform you picked in the Armory. Before, nearly every uniform showed an American jacket.
+- **Crouched sprint** has movements of its own, for rifles, pistols, grenades and rocket launchers.
+- **Panzerfaust, Panzerschreck and PIAT** are carried in their own way while sprinting, and the sprint steps match your speed.
+- **Down on the ground:** better crawling, lying and reloading. When someone gets you up, your foot comes down flat.
+- **Soldiers** no longer freeze after reloading on the run.
+- **Enemies who lost you** search the place where they last knew you to be. Before, they walked to where you really were.
+- **Sticks in the Wind:** you are told to meet the glider troops only once their glider has landed. Until then the objective asks you to wait for it, and the marker then points at the men.
+- **After your last life**, pressing fire no longer opens the team menu, and the screen says that you are out.
+
+Servers and players should update together.
+
+You do not need to convert your discs again if you did so for v1.10.116.
+
+Known issues:
+
+- Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
+- Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
+- Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+- Their Dying Breath: a Panzer can destroy itself with its own shell.
+- Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
+- Grounding the Airfield: with eight players, the jeep can leave the first one behind, and riders can float behind the jeep.
+- 21 American jackets and vests in the Armory still share one sleeve in first person.
+- Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
+
 ### v1.10.118 - Firm Footing
 
 <img src="../screenshots/v10118-feet.gif" width="80%" alt="Slow motion of a sprinting player, v1.10.117 on the left with a foot folded up against the shin, v1.10.118 on the right with the feet moving as they should">
