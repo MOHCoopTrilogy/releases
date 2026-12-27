@@ -6,20 +6,20 @@
 
 Every challenge in the mod, grouped exactly as the in-game **Service Record** groups them (Join Game -> Service Record). Challenges marked *(Elite)* are the harder second tier of the same weapon or feat.
 
-**368 challenges** across **12 categories**.
+**412 challenges** across **12 categories**.
 
 | Category | Challenges |
 |---|---:|
 | [RIFLES](#rifles) | 30 |
 | [MARKSMAN](#marksman) | 18 |
-| [SUBMACHINE GUNS](#submachine-guns) | 19 |
+| [SUBMACHINE GUNS](#submachine-guns) | 20 |
 | [SIDEARMS](#sidearms) | 33 |
-| [SUPPORT WEAPONS](#support-weapons) | 21 |
-| [COMBAT](#combat) | 30 |
-| [FIRETEAM](#fireteam) | 22 |
-| [ARMOR & VEHICLES](#armor--vehicles) | 16 |
-| [CAMPAIGN](#campaign) | 96 |
-| [STEALTH & FEATS](#stealth--feats) | 53 |
+| [SUPPORT WEAPONS](#support-weapons) | 26 |
+| [COMBAT](#combat) | 43 |
+| [FIRETEAM](#fireteam) | 25 |
+| [ARMOR & VEHICLES](#armor--vehicles) | 20 |
+| [CAMPAIGN](#campaign) | 106 |
+| [STEALTH & FEATS](#stealth--feats) | 61 |
 | [AXIS FORCES](#axis-forces) | 23 |
 
 ## RIFLES
@@ -103,6 +103,7 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | **Hush Puppy** | Get 100 kills with the MP40 |
 | **Silent Papasha** | Get 100 kills with the PPSh-41 |
 | **Oiled and Quiet** | Get 100 kills with the Grease Gun |
+| **Before the MP40** | Get 60 kills with the MP40 |
 
 ## SIDEARMS
 
@@ -167,6 +168,11 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | **Ofenrohr Overkill** | Get 45 kills with the Panzerschreck (Elite) |
 | **Spring-Loaded Suicide** | Get 15 kills with the PIAT |
 | **Blacker's Bombard** | Get 45 kills with the PIAT (Elite) |
+| **Both Barrels** | Get 60 kills with the Shotgun |
+| **Faust** | Get 10 kills with the Panzerschreck |
+| **Section Gun** | Get 60 kills with the Vickers |
+| **Rolling Thunder** | Frontline (own disc): get 10 kills from the jeep's .30 cal |
+| **For Whom the Bell Tolls** | Frontline (own disc): take the church-tower MG42 and get 15 kills with it |
 
 ## COMBAT
 
@@ -202,6 +208,19 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | **Turnabout** | Finish the mission having killed with nothing but a sidearm |
 | **The Full Deck** | Face down all eight kinds of reinforcement the Officer can call |
 | **Not Today, Fritz** | Survive a Stuka dive and an artillery barrage on the same map without going down |
+| **Brass Tacks** | Frontline (own disc): kill the officer in the square before he calls a wave |
+| **Nemesis** | EA (own disc): kill the Nemesis within a minute of being sent after him |
+| **Grim Reaper** | Gore on: dismember 100 enemies |
+| **Legless** | Gore on: take 25 legs with a shotgun |
+| **Hand Grenade** | Gore on: tear 3 limbs off with one grenade |
+| **Surgeon** | Gore on: shoot a hand off with a pistol |
+| **Red Mist** | Gore on: take 3 limbs or more with one rocket or tank shell hit |
+| **Flak Happy** | Gore on: dismember an enemy with a 20 mm flak gun |
+| **No Man Left Whole** | Gore on: dismember 5 enemies within 10 seconds |
+| **Mercy** | Gore on: finish off 10 enemies bleeding out from a lost limb |
+| **Two Birds** | Gore on: take limbs off two soldiers with one blast |
+| **Clean Cut** | Gore on: get 10 kills in a row that each took a limb |
+| **Night Owl** | Frontline (own disc): shoot both rooftop snipers at Nijmegen before their scene is over, and kill them |
 
 ## FIRETEAM
 
@@ -229,6 +248,9 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | **Nobody Bled Out** | Finish a mission where every ally who went down was picked back up |
 | **Field Hospital** | Revive an ally while you are taking fire yourself |
 | **Matching Set** | Finish a mission with the whole squad wearing the same helmet |
+| **No Sticks Left Behind** | In the Normandy drop zone, finish with every glider survivor still alive |
+| **Comrade in Arms** | EA (own disc): finish Their Dying Breath with the partisan woman still alive |
+| **Red Cross Run** | Frontline (own disc): escape Nijmegen in the medical supply truck with nobody going down |
 
 ## ARMOR & VEHICLES
 
@@ -250,6 +272,10 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | **Save the Crab** | Bring the minesweeper tank through Bizerte alive |
 | **Nine Tanks, No Ground** | Repel the tank assault with nobody going down |
 | **Nothing Gets Through** | Destroy the munitions convoy without ever raising the alarm |
+| **Breakthrough** | Frontline (own disc): destroy the bridge Panzer with the bazooka |
+| **Ack-Ack Attack** | In the Normandy drop zone, kill the Panzer with the AA gun before it fires a shot |
+| **Steel Rain** | EA (own disc): destroy all three Panzers with no squadmate dying |
+| **Clear Skies** | Frontline (own disc): destroy the AA gun at Nijmegen within 5 minutes of defusing the last charge |
 
 ## CAMPAIGN
 
@@ -351,6 +377,16 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | **All Seven Home** | Cover the prisoners' escape from Monte Battaglia without losing one |
 | **Able, Baker, Charlie** | Hold the bunkers below the castle without going down |
 | **Spotless Record** | Complete 5 missions with every primary objective done and nobody going down |
+| **Sniper's Last Stand** | Frontline (own disc): kill every sniper across the bridge in one run |
+| **Several Bridges Too Far** | Frontline (own disc): complete Defend the Bridge with nobody on your team dying |
+| **Patterson's Promise** | Frontline (own disc): finish Sealed Orders with Private Castro still alive |
+| **Signed, Sealed, Delivered** | Frontline (own disc): complete Sealed Orders at normal difficulty or harder |
+| **Silent Night** | In the Normandy drop zone, hold the barn without its clock ever stopping |
+| **Don Quixote** | In the Normandy drop zone, hold the windmill with nobody going down |
+| **Midnight Sprint** | Finish the Normandy drop zone within 10 minutes of the first man landing |
+| **Sanctuary** | EA (own disc): hold the church without a single German getting inside |
+| **Cold Fingers** | Frontline (own disc): defuse all eight charges under Nijmegen Bridge within 5 minutes of the first |
+| **Market Garden** | Frontline (own disc): finish Nijmegen Bridge within 12 minutes |
 
 ## STEALTH & FEATS
 
@@ -409,6 +445,14 @@ Every challenge in the mod, grouped exactly as the in-game **Service Record** gr
 | **Quiet Professionals** | Finish the coastal battery mission without ever raising the alarm |
 | **Seconds to Spare** | Get clear of the castle in under eight minutes |
 | **The Quiet Type** | Complete five missions without ever raising the alarm |
+| **Seaside Stowaway** | In the U-boat pens, find another way aboard the U-boat for the whole squad |
+| **Saving Private Castro** | Frontline (own disc): kill the interrogator in time - the prisoner takes a rifle and fights |
+| **Graduate** | Complete Advanced Training (m4l0) |
+| **Quick Release** | In the Normandy drop zone, get your leg bag and reach the barn within 45 s of landing |
+| **Witness** | In the Normandy drop zone, be the one looking when the C-47 comes down |
+| **Run Silent** | Frontline (own disc): blow all four supply trucks without the alarm ever ringing |
+| **Paper Trail** | EA (own disc): take the dossier off the Nemesis |
+| **Quiet Night** | Frontline (own disc): defuse all eight charges under Nijmegen Bridge without a lookout ever warning his squad |
 
 ## AXIS FORCES
 

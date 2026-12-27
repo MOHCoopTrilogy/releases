@@ -1,6 +1,6 @@
 # Windows says the installer or game is blocked - what this means
 
-The HZM Coop Mod installer and the OpenMOHAA game files (`openmohaa.exe`, `omohaaded.exe` and the `.dll` files) are
+The Medal of Honor Ultimate Assault installer (formerly MOH Coop Trilogy) and the OpenMOHAA game files (`openmohaa.exe`, `omohaaded.exe` and the `.dll` files) are
 **not code-signed yet**. Code-signing certificates cost money each year and this is a free community project. Windows
 therefore treats the files as "unknown", even though the full source code is public on GitHub.
 
