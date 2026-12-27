@@ -13,7 +13,7 @@
 &nbsp;
 <a href="https://www.moddb.com/mods/medal-of-honor-ultimate-assault"><img src="https://img.shields.io/badge/ModDB-b8232f?style=for-the-badge" alt="ModDB page"></a>
 </p>
-<p align="center"><sub>One ~3 MB installer · needs a GOG copy of MOH: Allied Assault War Chest · <b><a href="#install">How to install</a></b> · <b><a href="https://github.com/MOHCoopTrilogy/releases/releases/latest">Release notes</a></b></sub></p>
+<p align="center"><sub>One ~3 MB installer · you need your own GOG copy of MOH: Allied Assault War Chest · <b><a href="#install">How to install</a></b> · <b><a href="https://github.com/MOHCoopTrilogy/releases/releases/latest">Release notes</a></b></sub></p>
 
 <p align="center"><img src="docs/screenshots/00-norway-banner.jpg" width="100%" alt="Norway: the facility goes up as the train pulls out"></p>
 
@@ -25,6 +25,13 @@
 
 Formerly MOH Coop Trilogy.<br>
 Unofficial fan-made mod. Not affiliated with or endorsed by Electronic Arts.
+
+> [!IMPORTANT]
+> ### You must own the games
+> This mod does **not** include Medal of Honor: Allied Assault, Spearhead, Breakthrough, Frontline or European Assault,
+> and we do not provide them, their disc images or keys.
+> - **The three campaigns** need your own copy of [MOH: Allied Assault War Chest](https://www.gog.com/game/medal_of_honor_allied_assault_war_chest) from GOG. The mod reads it from your PC.
+> - **The Frontline and European Assault missions** need your own original disc of that game. They are converted on your PC from your disc and exist nowhere else. Without a disc, those missions are simply not there.
 
 > [!IMPORTANT]
 > ### 🎖️ Testers wanted - solo players and whole squads
@@ -292,7 +299,14 @@ No dates and no promises: more missions from *Frontline* and *European Assault*,
 - **Sound design** from licensed professional sound libraries
 - **2015, Inc. / Electronic Arts** - the original *Medal of Honor: Allied Assault* trilogy
 
-*Medal of Honor Ultimate Assault is an independent, non-commercial fan project, not affiliated with or endorsed by Electronic Arts, 2015 Inc. or any other Medal of Honor rights holder. All trademarks and assets remain their owners' property. A legitimate copy of the game is required.*
+## Legal
+
+*Medal of Honor Ultimate Assault is an independent, non-commercial fan project, not affiliated with or endorsed by Electronic Arts, 2015 Inc. or any other Medal of Honor rights holder. "Medal of Honor" and all related names, marks and game assets remain the property of their owners.*
+
+- **You must own the games.** The mod does not include Allied Assault, Spearhead, Breakthrough, Frontline or European Assault, and we do not provide them, their disc images or keys. It needs your own GOG copy of the trilogy, and your own original disc for the Frontline and European Assault missions.
+- **Free.** No sales, no paid access, no ads, no donations.
+- **It is a mod, not a replacement.** It does not run without the original game and never changes your copy of it.
+- **Rights holders:** if anything here concerns you, [open an issue](https://github.com/MOHCoopTrilogy/releases/issues) or reach the team on [Discord](https://discord.gg/ukumnzBAhK). We will answer quickly and remove what you ask us to.
 
 ## License
 
