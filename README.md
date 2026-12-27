@@ -122,19 +122,18 @@ A **server launcher** comes with the mod, with its own desktop icon. No config f
 
 Every earlier version: **[the full changelog](docs/public/CHANGELOG.md)**.
 
-### v1.10.118 - Firm Footing
+### v1.10.119 - In Stride
 
-<img src="docs/screenshots/v10118-feet.gif" width="80%" alt="Slow motion of a sprinting player, v1.10.117 on the left with a foot folded up against the shin, v1.10.118 on the right with the feet moving as they should">
+<img src="docs/screenshots/v10119-crouch.gif" width="80%" alt="Crouched sprint in v1.10.119 at real speed, with a rifle on the left and a bazooka on the right">
 
-- **Sprinting:** since v1.10.117, feet bent wrongly while sprinting. That is fixed.
-- **Joining a server right after starting the game** no longer leaves you with a black screen.
-- **Changing your uniform in the Armory** keeps the gun in your right hand. Before, other players could see it hanging from the left one.
-- **After your last life** you stay a spectator. Picking a team no longer lists you with the Allies.
-- **Operation Husky - Caltagirone:** other players see the jeep's gunner at the gun, no longer standing on the hood.
-- **Close shotgun hits** take a head off only once. Before, a second one could fly off and leave the collar open.
-- **The Nebelwerfer Hunt:** shells no longer hurt you deep inside the church.
-- **Rifle blows:** a soldier's blow hits the man he strikes at. Before, it could hurt someone far away.
-- **Soldiers who fall back** now head for a place nearby instead of one far out of reach.
+- **Gun arms:** in first person, the sleeves on your gun now match the uniform you picked in the Armory. Before, nearly every uniform showed an American jacket.
+- **Crouched sprint** has movements of its own, for rifles, pistols, grenades and rocket launchers.
+- **Panzerfaust, Panzerschreck and PIAT** are carried in their own way while sprinting, and the sprint steps match your speed.
+- **Down on the ground:** better crawling, lying and reloading. When someone gets you up, your foot comes down flat.
+- **Soldiers** no longer freeze after reloading on the run.
+- **Enemies who lost you** search the place where they last knew you to be. Before, they walked to where you really were.
+- **Sticks in the Wind:** you are told to meet the glider troops only once their glider has landed. Until then the objective asks you to wait for it, and the marker then points at the men.
+- **After your last life**, pressing fire no longer opens the team menu, and the screen says that you are out.
 
 Servers and players should update together.
 
@@ -149,7 +148,7 @@ Known issues:
 - Their Dying Breath: a Panzer can destroy itself with its own shell.
 - Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
 - Grounding the Airfield: with eight players, the jeep can leave the first one behind, and riders can float behind the jeep.
-- After your last life, the team menu can still open. Picking a team there does nothing.
+- 21 American jackets and vests in the Armory still share one sleeve in first person.
 - Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
 
 ## Screenshots
