@@ -2,7 +2,8 @@
 
 Besides the co-op missions, Medal of Honor Ultimate Assault has a full set of modes for playing against each other. If you do not have enough people, bots fill the empty places. The modes and the bots are among the newest and least tested parts of the mod, so expect a rough edge here and there, and please tell us about it.
 
-<!-- PICTURE: v10120-mp-modes.jpg - the HOST GAME page with the list of custom modes -->
+![HOST GAME: the co-op row on top, the mod's own modes under it, the original modes at the bottom.](../screenshots/v10120-mp-modes.jpg)
+*HOST GAME: the co-op row on top, the mod's own modes under it, the original modes at the bottom.*
 
 ## Start a match
 

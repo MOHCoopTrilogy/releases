@@ -6,7 +6,8 @@ When you host, you decide how rough the game is. The **HOST RULES** page holds t
 
 Choose **MULTIPLAYER**, **HOST GAME**, then **Medal of Honor Ultimate Assault (Co-op)**. Click **HOST RULES**. The page has three groups.
 
-<!-- PICTURE: v10120-host-rules.jpg - the page HOST RULES with all rows -->
+![The HOST RULES page, with every row at its starting value.](../screenshots/v10120-host-rules.jpg)
+*The HOST RULES page, with every row at its starting value.*
 
 ## Everyone
 
