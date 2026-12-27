@@ -1,4 +1,4 @@
-# MOH Coop Trilogy - resume an interrupted publish (draft release with partial assets)
+# Medal of Honor Ultimate Assault - resume an interrupted publish (draft release with partial assets)
 # Reads manifests\manifest-<Version>.json (written by publish_release.ps1 before uploads),
 # uploads whatever assets the draft is still missing, fixes the manifest asset name,
 # undrafts, and pushes the manifests dir.

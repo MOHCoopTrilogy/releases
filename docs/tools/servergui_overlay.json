@@ -69,7 +69,7 @@
     { "name": "Breakthrough", "prefix": "e" }
   ],
 
-  "_labels_note": "labels: the short plain name the MOH Coop Server app shows for each setting (bug-11498). The cvar name stays visible beside it. An overrides label wins. docs/tools/check_servergui_labels.py fails on a visible setting without one.",
+  "_labels_note": "labels: the short plain name the Ultimate Assault Server app shows for each setting (bug-11498). The cvar name stays visible beside it. An overrides label wins. docs/tools/check_servergui_labels.py fails on a visible setting without one.",
   "labels": {
     "coop_wallBlood": "Blood on walls",
     "coop_limbWaist": "Bodies torn in two (Full gore only)",

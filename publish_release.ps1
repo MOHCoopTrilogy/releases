@@ -1,4 +1,4 @@
-﻿# MOH Coop Trilogy - one-command release publisher
+﻿# Medal of Honor Ultimate Assault - one-command release publisher
 # Design: _research/auto_update.md section 6.
 # Usage:  .\publish_release.ps1 -Version 1.1.0 [-Notes "..."] [-DryRun]
 # Flow: preflight -> build -> stage -> manifest w/ asset reuse -> gh release (draft->publish)
@@ -172,6 +172,8 @@ $stage["home/maintt/dedicated_example.cfg"] = "$mod\coop_mod\cfg\dedicated_examp
 $stage["updater.ps1"]     = "$dev\updater\updater.ps1"
 $stage["launch_coop.vbs"] = "$dev\updater\launch_coop.vbs"
 $stage["report_problem.ps1"] = "$dev\installer\report_problem.ps1"   # secret-free: webhook comes from updater.ini
+# the game icon: in the manifest since the rename, so that existing installs get the new one for their shortcuts
+$stage["mohcoop.ico"] = "$dev\installer\mohcoop.ico"
 # mod pk3s (freshly built by build.ps1)
 foreach ($p in @("zzzzzz_co-op_hzm_mod_assets_snd.pk3","zzzzzz_co-op_hzm_mod_assets_tex.pk3","zzzzzz_co-op_hzm_mod_code.pk3")) {
     $stage["home/maintt/$p"] = "$mod\$p"
@@ -278,7 +280,7 @@ $stage["home/maintt/zzzzz_xw_weapons.pk3"] = "$gog\maintt\zzzzz_xw_weapons.pk3"
 # Both live at the install root beside openmohaa.exe. The converted paks are NEVER staged (BYO guard below).
 $stage["byo_convert.ps1"] = "$dev\installer\byo_convert.ps1"
 $stage["hzmconv.zip"]     = $HzmconvZip
-# [v1.10.88, servergui 2026-11-22] the MOH Coop Server window (dedicated / host-and-play host GUI), beside the exe like
+# [v1.10.88, servergui 2026-11-22] the Ultimate Assault Server window (dedicated / host-and-play host GUI), beside the exe like
 # byo_convert.ps1, so EXISTING players get it through the updater; updater.ps1 makes its desktop shortcut once
 # (servergui_shortcut.done). hzm_server_settings.json is the GENERATED settings catalogue (docs/tools/docgen.py build ->
 # docs/generated/server_settings.json): never hand-edit it, and it must match the code being shipped (checked below).
@@ -492,7 +494,7 @@ $extraNotes = ""
 try {
     $entriesAll = @(); $entriesMod = @()
     foreach ($k in ($stage.Keys | Sort-Object)) {
-        if ($k -in @('updater.ps1','launch_coop.vbs','report_problem.ps1')) { continue }   # installer-only helpers
+        if ($k -in @('updater.ps1','launch_coop.vbs','report_problem.ps1','mohcoop.ico')) { continue }   # installer-only helpers
         if ($k -like 'home/maintt/*') {
             $e = @{ name = ("maintt/" + $k.Substring('home/maintt/'.Length)); src = $stage[$k] }
             $entriesAll += $e; $entriesMod += $e
@@ -501,7 +503,7 @@ try {
         }
     }
     $installFull = @"
-MOH Coop Trilogy $Version - no-installer download ({PARTS} part file(s))
+Medal of Honor Ultimate Assault $Version - no-installer download ({PARTS} part file(s))
 
 1. Close the game. Unzip ALL parts into the same folder: your Medal of Honor Allied Assault War Chest game folder
    (the GOG one that contains MOHAA.exe). Say yes to overwrite. Engine files land next to MOHAA.exe, mod files in maintt\.
@@ -511,7 +513,7 @@ MOH Coop Trilogy $Version - no-installer download ({PARTS} part file(s))
 4. Check each part against the SHA-256 on the release page before you unzip (PowerShell: Get-FileHash .\<file> -Algorithm SHA256).
 "@
     $installMod = @"
-MOH Coop Trilogy $Version - mod files only ({PARTS} part file(s)); NO program (.exe/.dll) files in here
+Medal of Honor Ultimate Assault $Version - mod files only ({PARTS} part file(s)); NO program (.exe/.dll) files in here
 
 Unzip ALL parts into your game folder (the one with MOHAA.exe) so the files land in maintt\. Say yes to overwrite.
 Use this only on a version whose program files are unchanged from the previous release (the release notes say so).
@@ -562,7 +564,7 @@ if ($NotesFile) {
     $Notes = [System.IO.File]::ReadAllText($notesFile, [System.Text.Encoding]::UTF8).TrimStart([char]0xFEFF)
 } else {
     $notesFile = Join-Path $env:TEMP "mohcoop_relnotes.md"
-    $body = if ($Notes) { $Notes } else { "MOH Coop Trilogy $Version" }
+    $body = if ($Notes) { $Notes } else { "Medal of Honor Ultimate Assault $Version" }
     # NOT Set-Content -Encoding utf8: in PowerShell 5.1 that writes a BOM, and the BOM then shows up
     # as a stray glyph at the top of the rendered GitHub release notes (observed on v1.2.9).
     [System.IO.File]::WriteAllText($notesFile, $body, (New-Object System.Text.UTF8Encoding($false)))

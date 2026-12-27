@@ -1,4 +1,4 @@
-﻿# MOH Coop Trilogy - problem reporter (desktop). v2, bugreport_parity_2026-09-29.
+﻿# Medal of Honor Ultimate Assault - problem reporter (desktop). v2, bugreport_parity_2026-09-29.
 # Gathers logs + settings + system/dll info, SCRUBS them (the same rules as the in-game reporter,
 # openmohaa-hzm/code/client/cl_bugreport.cpp BR_Scrub), shows the player the exact message and file list, and only
 # then posts to the mod team's Discord (webhook from updater.ini). Cancel at any point = nothing sent, nothing kept.
@@ -244,7 +244,7 @@ Add-Type -AssemblyName System.Drawing
 $opt = @{ Log = $true; Cfg = $true; Sys = $true; Crash = $true; Inst = $true; Dump = [bool]$IncludeDump }
 if (-not $NoGui) {
     $f = New-Object Windows.Forms.Form
-    $f.Text = "MOH Coop Trilogy - Report a Problem"
+    $f.Text = "Medal of Honor Ultimate Assault - Report a Problem"
     $f.Size = New-Object Drawing.Size(560, 560); $f.StartPosition = "CenterScreen"; $f.FormBorderStyle = "FixedDialog"; $f.MaximizeBox = $false
     function Lbl($t, $y, $h = 20) { $l = New-Object Windows.Forms.Label; $l.Text = $t; $l.Location = New-Object Drawing.Point(12, $y); $l.Size = New-Object Drawing.Size(520, $h); $f.Controls.Add($l) }
     function Box($y, $h) { $b = New-Object Windows.Forms.TextBox; $b.Multiline = $true; $b.ScrollBars = "Vertical"; $b.Location = New-Object Drawing.Point(12, $y); $b.Size = New-Object Drawing.Size(520, $h); $f.Controls.Add($b); return $b }
@@ -325,7 +325,7 @@ if ($opt.Cfg) {
     $p = Join-Path $mt "configs\omconfig.cfg"
     if (Test-Path $p) {
         $cfgOut = New-Object Collections.Generic.List[string]
-        $cfgOut.Add("// MOH Coop desktop report - your saved settings, scrubbed. Only engine/renderer/sound/client settings and")
+        $cfgOut.Add("// Ultimate Assault desktop report - your saved settings, scrubbed. Only engine/renderer/sound/client settings and")
         $cfgOut.Add("// coop settings the mod ships are included; passwords, keys, IPs, your name and progress never are.")
         $kept = 0; $all = 0
         foreach ($ln in [IO.File]::ReadAllLines($p, $L1)) {
@@ -407,7 +407,7 @@ $engine = ""; $lastMap = ""
 if ($logText -match '=> game is version ([^\r\n]+)') { $engine = $Matches[1] }
 $mm = [regex]::Matches($logText, 'Server: ([A-Za-z0-9_/.-]+)')
 if ($mm.Count) { $lastMap = $mm[$mm.Count - 1].Groups[1].Value }
-Add "=== MOH Coop Trilogy report $stamp (desktop) ==="
+Add "=== Medal of Honor Ultimate Assault report $stamp (desktop) ==="
 Add "Report #$tag"
 Add "CurrentBuild=$build"; Add "ModVersion=$modVer"; Add "Engine=$engine"; Add "LastMap=$lastMap (from qconsole.log)"
 Add "Category=$(if ($Category) { $Category } else { '(not chosen)' })"
@@ -489,7 +489,7 @@ $desc = (Scrub-Text $Description.Trim()); $st = (Scrub-Text $Steps.Trim())
 function Clean1([string]$s, [int]$max) { $s = ($s -replace '\^[0-9]', '' -replace '[\x00-\x1f\x7f]', ' ' -replace '`', "'").Trim(); if ($s.Length -gt $max) { $s = $s.Substring(0, $max) }; return $s }
 $names = @(Get-ChildItem $files -File | ForEach-Object { $_.Name }) ; $names = [string[]]$names; [Array]::Sort($names, [StringComparer]::Ordinal)
 $msg = New-Object Text.StringBuilder
-[void]$msg.Append("**MOH Coop report** #$tag ($stamp) - desktop$(if ($Category) { ' - **' + (Clean1 $Category 40) + '**' })`n")
+[void]$msg.Append("**Ultimate Assault report** #$tag ($stamp) - desktop$(if ($Category) { ' - **' + (Clean1 $Category 40) + '**' })`n")
 [void]$msg.Append("$relLine`n")
 [void]$msg.Append("Last map ``$(Clean1 $lastMap 64)``$(if ($engine) { ' | ' + (Clean1 $engine 90) })`n")
 if ($opt.Sys) { [void]$msg.Append("System: $(Clean1 $gpuLine 120) | $(Clean1 $osLine 90)`n") }
