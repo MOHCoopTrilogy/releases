@@ -304,7 +304,7 @@ No dates and no promises: more missions from *Frontline* and *European Assault*,
 *Medal of Honor Ultimate Assault is an independent, non-commercial fan project, not affiliated with or endorsed by Electronic Arts, 2015 Inc. or any other Medal of Honor rights holder. "Medal of Honor" and all related names, marks and game assets remain the property of their owners.*
 
 - **You must own the games.** The mod does not include Allied Assault, Spearhead, Breakthrough, Frontline or European Assault, and we do not provide them, their disc images or keys. It needs your own GOG copy of the trilogy, and your own original disc for the Frontline and European Assault missions.
-- **Free.** No sales, no paid access, no ads, no donations.
+- **Free, now and always.** No sales, no paid access, no ads and no donations. The project is paid for by its developer alone.
 - **It is a mod, not a replacement.** It does not run without the original game and never changes your copy of it.
 - **Rights holders:** if anything here concerns you, [open an issue](https://github.com/MOHCoopTrilogy/releases/issues) or reach the team on [Discord](https://discord.gg/ukumnzBAhK). We will answer quickly and remove what you ask us to.
 
