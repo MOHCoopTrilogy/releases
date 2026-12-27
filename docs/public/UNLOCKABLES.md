@@ -6,11 +6,11 @@
 
 Everything you can earn, and exactly what earns it. Nothing here is bought or random - every unlock is attached to a specific challenge, and completing that challenge grants it.
 
-**240 unlocks** across 5 kinds. Unlock names are derived from the game assets themselves, so they match what you see in the menus.
+**244 unlocks** across 5 kinds. Unlock names are derived from the game assets themselves, so they match what you see in the menus.
 
 | Kind | Unlocks | What they are |
 |---|---:|---|
-| **Weapons** | 41 | Usable weapons added to your loadout options. |
+| **Weapons** | 45 | Usable weapons added to your loadout options. |
 | **Perks** | 15 | Passive squad abilities and extra equipment. |
 | **Helmets** | 52 | Headgear for your soldier, picked in the Helmet selector. |
 | **Uniforms & skins** | 123 | Player appearances, picked in the Armory. |
@@ -30,6 +30,10 @@ Usable weapons added to your loadout options.
 | **Breda** | Apennine Breakthrough | Eliminate 110 Italian infantry |
 | **Carcano Sniper** | Cecchino | Get 100 kills with the Carcano |
 | **Colt Silenced** | Old Slabsides | Get 50 kills with the Colt .45 |
+| **Coop Bergmann** | Before the MP40 | Get 60 kills with the MP40 |
+| **Coop BREN** | Section Gun | Get 60 kills with the Vickers |
+| **Coop Dbshotgun** | Both Barrels | Get 60 kills with the Shotgun |
+| **Coop Panzerfaust** | Faust | Get 10 kills with the Panzerschreck |
 | **Delisle** | The Silent Carbine | Get 25 kills with the De Lisle |
 | **Dp28** | Pan Fed | Kill 200 reinforcements to unlock the DP-28 |
 | **Enfield Sniper** | His Majesty's Marksman | Get 25 kills with the L42A1 |
@@ -291,17 +295,19 @@ Gun finishes (gold, chrome, blued, camo...). Unlocking a finish TYPE makes it av
 
 ## Model variants
 
-**77 community-credited model variants** across 23 host guns - different guns entirely, not reskins, each credited to its original author in the name. They are not individual challenge rewards: variants for a gun unlock together at that gun's **ELITE challenge**, after mastering the gun (its kill challenge).
+**81 community-credited model variants** across 26 host guns - different guns entirely, not reskins, each credited to its original author in the name. They are not individual challenge rewards: variants for a gun unlock together at that gun's **ELITE challenge**, after mastering the gun (its kill challenge).
 
 | Host gun | Variants |
 |---|---|
-| **BAR M1918** | BAR (PACIFIC) (MOH:PA), BAR M1918 (WWI) (EAST), M1918 CLASSIC (STLKID), M1918A1 (STLKID), M1918A2 (STLKID) |
+| **BAR M1918** | BAR (PACIFIC) (MOH:PA), M1918 CLASSIC (STLKID), M1918A1 (STLKID), M1918A2 (STLKID) |
 | **BERETTA M1934** | TEAM TACTICS (LEON) |
+| **BERETTA M38A** | BERETTA M38A (SOARES93) |
 | **CARCANO M91/38** | TEAM TACTICS (LEON) |
-| **COLT M1911** | COLT 45 (PACIFIC) (ACME313), M1911 (WWI) (EAST), M1911 COVERT, 1911 CLASSIC, M1911 BLOODY EIC (SCHUTZE), COLT 1911 (GUANSHIRE), TEAM TACTICS (LEON) |
+| **COLT M1911** | COLT 45 (PACIFIC) (ACME313), WEBLEY MK VI (EAST), M1911 COVERT, 1911 CLASSIC, M1911 BLOODY EIC (SCHUTZE), COLT 1911 (GUANSHIRE), TEAM TACTICS (LEON) |
 | **DE LISLE CARBINE** | TEAM TACTICS (LEON), WEHRMACHT DELISLE (LEON) |
 | **ENFIELD L42A1** | CAMO L42A1 (DIRTYHARRY) |
 | **GEWEHR 43** | GEWEHR 98 (BOLT) (EAST), FLECKTARN G43 (DIRTYHARRY), WOODLAND G43 (HOBBS), URBAN G43 (HOBBS), TEAM TACTICS (LEON) |
+| **GEWEHR 43 (IRON SIGHTS)** | FLECKTARN G43 (DIRTYHARRY), WOODLAND G43 (HOBBS), URBAN G43 (HOBBS), TEAM TACTICS (LEON) |
 | **KAR98K** | WORN KAR 98K (HOBBS), WOODLAND KAR 98K (HOBBS), TEAM TACTICS (LEON) |
 | **KAR98K SNIPER** | G98 SCOPED (EAST), TEAM TACTICS (LEON), MAUSER 98 KS (LEON) |
 | **LEE-ENFIELD NO.4** | P14 ENFIELD (EAST), URBAN ENFIELD (HOBBS), TEAM TACTICS (LEON) |
@@ -314,7 +320,8 @@ Gun finishes (gold, chrome, blued, camo...). Unlocking a finish TYPE makes it av
 | **SPRINGFIELD SNIPER** | URBAN '03 (HOBBS), TEAM TACTICS (LEON), SMLE SCOPED (EAST), M1903 SPRINGFIELD (EAST), DESERT CAMO '03 (DIRTYHARRY), DIGITAL CAMO '03 (DIRTYHARRY), TIGER CAMO '03 (DIRTYHARRY), WINTER CAMO '03 (DIRTYHARRY), LIGHTWOOD '03 (GUANSHIRE), SPRINGFIELD II (GUANSHIRE), WOODLAND '03 (HOBBS) |
 | **STG 44** | STG 44 (STRAPPED) (DARKANGEL), SS STG 44 (DIRTYHARRY), STG 44 (GUANSHIRE), TEAM TACTICS (LEON) |
 | **SVT-40** | WOODLAND SVT-40 (HOBBS) |
-| **THOMPSON M1** | THOMPSON (M1928) (STATIC), THOMPSON (1928 TOMMY) (DR.DELETO), THOMPSON (27A1 COMMANDO) (FLAKRIDER), M1A1 REMODEL (DARKANGEL), WORN THOMPSON (HOBBS), THOMPSON (GUANSHIRE), TEAM TACTICS (LEON), FAMAS THOMPSON II (LEON) |
+| **THOMPSON DRUM** | THOMPSON (1928 TOMMY) (DR.DELETO) |
+| **THOMPSON M1** | THOMPSON (M1928) (STATIC), THOMPSON (27A1 COMMANDO) (FLAKRIDER), M1A1 REMODEL (DARKANGEL), WORN THOMPSON (HOBBS), THOMPSON (GUANSHIRE), TEAM TACTICS (LEON), FAMAS THOMPSON II (LEON) |
 | **TRENCH GUN** | AUTHENTIC WOOD, BLACK TACTICAL (DIRTYHARRY), CHROME TACTICAL (DIRTYHARRY), RECOIL SHOTTY (HOBBS & RECOIL), SHOTGUN (GUANSHIRE), TEAM TACTICS (LEON) |
 | **WALTHER P38** | WALTHER P38 (GUANSHIRE), TEAM TACTICS (LEON) |
 | **WEBLEY MK VI** | TEAM TACTICS (LEON) |
