@@ -122,10 +122,42 @@ A **server launcher** comes with the mod, with its own desktop icon. No config f
 
 Every earlier version: **[the full changelog](docs/public/CHANGELOG.md)**.
 
-### v1.10.121 - Hotfix
+### v1.10.122 - For the Record
 
-- Recordings made before v1.10.94 (1 December) play again in the Film Room.
-- A recording that cannot be played now says why. Recordings made before v1.5.0 (early September) cannot be played.
+**Your Service Record is now a personnel file.** Rank, medals and progress are on the first page, and every challenge is one click away, sorted by category. There are pages for your guns and their finishes, the blueprints you have found and the orders of the day. Pin up to five challenges and they show in the mission. It opens from the main menu, in the lobby and in the middle of a mission.
+
+**The corner with your ammunition is new.** It shows the clip, magazine, drum or belt your gun is fed from, with the rounds leaving it as you fire and the spares beside it. On a mounted machine gun you also see the barrel getting hot. Where you can use a mounted gun or rest your weapon, a key and a small picture tell you. To change it, open **Field Settings > Ammo**: Off, Simple or Detailed.
+
+**Grenades and coming back**
+
+- **I Despise Trains, Hold the Line** and **Heart of the Empire:** after a death you come back with the hand grenades you had. If you threw them all, you come back with none.
+- Picking up a gun no longer adds or takes away grenades.
+- With one long gun and no pistol, you no longer come back with empty hands.
+- **The Command Post, Operation Husky - Gela** and **Invasion of Monte Cassino - Part 1:** your hands stay empty during the opening ride. Your gun comes up by itself when it ends.
+
+**Fighting**
+
+- **Taking cover at a wall:** every kind of gun is held in its own way, with both hands on it.
+- **Leaning right while aiming:** other players see your cheek at the stock. Before, the rifle sank below your chin.
+- **Heart of the Empire:** the soldier on the balcony is no longer invisible, and he keeps firing.
+- **Enemies** who were only a head and two hands now wear their uniform.
+- **Firing at night:** with the newer renderer, a soldier's back stays dark. Before, it turned pale with every shot.
+- **Down on the ground:** the red light goes out while someone treats you, and comes back if they stop.
+- **Desert Road** and **Grounding the Airfield:** the jeep no longer leaves without a gunner, and no longer leaves the first player behind.
+
+**Joining and menus**
+
+- Typing reconnect, or joining another server from inside a game, no longer throws you back to the main menu.
+- **Service Record:** a new player who opens it for the first time inside a mission now sees the right numbers. Before, every challenge showed 0.
+- **Pinned challenges:** when you clear them all inside a mission, or take off the last one, they stay off. Before, they came back.
+- The lobby lists every objective once. Before, "Exfiltrate" could be there twice.
+- The objectives panel no longer flickers.
+- **Armory:** you can look through the finishes of as many guns as you like. Before, further finishes stayed empty after about 45 guns, and soldiers and shells in the mission could turn invisible. On a Frontline mission the game could end behind the Armory page, without a message, after about 30 guns.
+- **Film editor:** you can hide the icons and names over players' heads. The choice is saved with the recording. Waypoints stay at the moment you set them, and Ctrl+Z takes back the last step.
+
+Servers and players should update together.
+
+You do not need to convert your discs again if you did so for v1.10.116.
 
 ## Screenshots
 
@@ -249,7 +281,7 @@ Look things up: **[Challenges](docs/public/CHALLENGES.md)** · **[Unlockables](d
 
 ## Known issues
 
-The known issues listed under v1.10.120 in **[the changelog](docs/public/CHANGELOG.md)** still apply. **Newest and least tested:** the four own-disc missions, the U-boat pens and Norway finales, the multiplayer modes and bots, take cover, and the machine-gun seat on tanks.
+The known issues listed under v1.10.122 in **[the changelog](docs/public/CHANGELOG.md)** still apply. **Newest and least tested:** the four own-disc missions, the U-boat pens and Norway finales, the multiplayer modes and bots, take cover, and the machine-gun seat on tanks.
 
 Found something else? Use **Report a Problem**, post on [Discord](https://discord.gg/ukumnzBAhK), or open an [issue](https://github.com/MOHCoopTrilogy/releases/issues).
 
