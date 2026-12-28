@@ -44,7 +44,7 @@ Known issues:
 - Looking through a very large number of weapon finishes on one map uses a lot of graphics memory. Cards with 4 GB can get tight until you restart the game.
 - Closing the game on the loading screen right after the airfield jeep ride can end it with an error. Once the next mission has loaded, closing it is fine.
 - With the older renderer, joining a server on a Spearhead or Breakthrough mission can send you back to the main menu.
-- When you join a server that is in the lobby, CHOOSE YOUR SIDE can stay open over it although you already have a side. Press Escape once to close it.
+- When you join a server or reconnect, CHOOSE YOUR SIDE can cover the mission title card, the briefing or the lobby. Choose Allies. If it shows over the lobby, press Escape once.
 - When a medic from a paratrooper squad heals you, your maximum health is lower afterwards. Each further heal lowers it again. A map change brings it back.
 - Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
 - Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
