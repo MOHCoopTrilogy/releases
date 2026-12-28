@@ -91,7 +91,7 @@ Name: "{autoprograms}\Ultimate Assault Server"; Filename: "{sys}\wscript.exe"; \
 ; On finish (checkbox, checked by default): run the launcher, which runs the updater. On this
 ; first run there is nothing installed, so the updater downloads the whole game with its own
 ; progress window and then starts it.
-Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch_coop.vbs"""; WorkingDir: "{app}"; Description: "Download the game files and start Medal of Honor Ultimate Assault now (~7 GB)"; Flags: nowait postinstall skipifsilent
+Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch_coop.vbs"""; WorkingDir: "{app}"; Description: "Download the game files and start Medal of Honor Ultimate Assault now (about 12 GB)"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var
