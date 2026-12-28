@@ -122,33 +122,10 @@ A **server launcher** comes with the mod, with its own desktop icon. No config f
 
 Every earlier version: **[the full changelog](docs/public/CHANGELOG.md)**.
 
-### v1.10.120 - Under a New Name
+### v1.10.121 - Hotfix
 
-<img src="docs/screenshots/v10120-menu.jpg" width="80%" alt="The main menu of v1.10.120 with the new name in chalk on the board">
-
-**MOH Coop Trilogy is now Medal of Honor Ultimate Assault.** It is the same mod, by the same people, and you do not need to install anything again. The game window, the menus, the server window and the icon carry the new name. Your shortcuts are renamed for you the second time you start the game after this update. Your saved settings, unlocks and discs stay as they are, and so do the download page and the file names.
-
-- **Foxhound:** your squad stays calm during the radio call at the start and no longer goes after Germans in the distance.
-- **Foxhound:** you can hear the convoy. Its engines and doors had no sound before.
-- **Foxhound:** soldiers who climb out of the convoy come onto the road. Before, one could be left standing in the air.
-- **The Command Post:** the opening truck ride has been reworked for players who join while it is under way. This is not yet confirmed.
-
-Servers and players should update together.
-
-You do not need to convert your discs again if you did so for v1.10.116.
-
-Known issues:
-
-- Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
-- Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
-- Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
-- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
-- Their Dying Breath: a Panzer can destroy itself with its own shell.
-- Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
-- Grounding the Airfield: with eight players, the jeep can leave the first one behind, and riders can float behind the jeep.
-- 21 American jackets and vests in the Armory still share one sleeve in first person.
-- Two Nagant revolvers and the Welrod each have one finish that still shows no emblem.
-- The red beret and the Soviet seaman's hat that come with a few uniforms can float above the head.
+- Recordings made before v1.10.94 (1 December) play again in the Film Room.
+- A recording that cannot be played now says why. Recordings made before v1.5.0 (early September) cannot be played.
 
 ## Screenshots
 
@@ -272,7 +249,7 @@ Look things up: **[Challenges](docs/public/CHALLENGES.md)** · **[Unlockables](d
 
 ## Known issues
 
-The known issues of the current version are in its notes above. **Newest and least tested:** the four own-disc missions, the U-boat pens and Norway finales, the multiplayer modes and bots, take cover, and the machine-gun seat on tanks.
+The known issues listed under v1.10.120 in **[the changelog](docs/public/CHANGELOG.md)** still apply. **Newest and least tested:** the four own-disc missions, the U-boat pens and Norway finales, the multiplayer modes and bots, take cover, and the machine-gun seat on tanks.
 
 Found something else? Use **Report a Problem**, post on [Discord](https://discord.gg/ukumnzBAhK), or open an [issue](https://github.com/MOHCoopTrilogy/releases/issues).
 
