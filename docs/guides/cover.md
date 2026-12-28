@@ -2,6 +2,8 @@
 
 In Medal of Honor Ultimate Assault your soldier can press up against a wall or duck behind something low, and fight from there. The view moves outside your soldier while you are in cover, so you can see what is around the corner before you show yourself.
 
+![A soldier runs up to a low wall of sandbags and vaults over it](../screenshots/v10120-cover-vault.gif)
+
 ## Quick start
 
 1. In a fight, walk into a wall near a corner or doorway and stop. Or crouch behind a low wall and hold still.
