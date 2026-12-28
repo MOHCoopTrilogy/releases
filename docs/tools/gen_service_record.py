@@ -1,54 +1,32 @@
-import re, os, math
-from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageFont
-import io as _io_wif
-# [bug-2610] write-if-different for .tga saves: PIL's TGA encoder is deterministic, so an unchanged
-# texture would otherwise be rewritten with a fresh mtime every build, churning the tex bucket and
-# forcing a needless ~1.3GB tex-pk3 repack (the pk3 packer's digest cache keys on mtime). Intercept
-# Image.save for .tga paths and only write when the bytes actually differ. Non-.tga saves are untouched.
-_wif_orig_save = Image.Image.save
-def _wif_save(self, fp, *a, **k):
-    if isinstance(fp, str) and fp.lower().endswith(".tga"):
-        _buf = _io_wif.BytesIO()
-        _wif_orig_save(self, _buf, "TGA")
-        _new = _buf.getvalue()
-        try:
-            with open(fp, "rb") as _f:
-                if _f.read() == _new:
-                    return
-        except OSError:
-            pass
-        _dir = os.path.dirname(fp)
-        if _dir:
-            os.makedirs(_dir, exist_ok=True)
-        with open(fp, "wb") as _f:
-            _f.write(_new)
-        return
-    return _wif_orig_save(self, fp, *a, **k)
-Image.Image.save = _wif_save
-os.chdir(os.environ.get("HZM_MOD") or r"C:\mohaa-coop-dev\hzm-mohaa-coop-mod")   # HZM_MOD: a scratch / staged tree (as gen_loadout.py)
-def lerp(a,b,t): return tuple(int(a[i]+(b[i]-a[i])*t) for i in range(len(a)))
-def serif(sz):
-    try: return ImageFont.truetype("C:/Windows/Fonts/georgiab.ttf",sz)
-    except: return ImageFont.load_default()
-def sans(sz,b=False):
-    try: return ImageFont.truetype("C:/Windows/Fonts/verdanab.ttf" if b else "C:/Windows/Fonts/verdana.ttf",sz)
-    except: return ImageFont.load_default()
+#!/usr/bin/env python3
+"""gen_service_record.py - the SERVICE RECORD (ui/coop_sr.urc) as a personnel file, in the Bench's art and fonts.
 
-TW=TH=2048; RX,RY,RW,RH=80,8,480,462
-SCALE=TW/640.0        # texture px per .urc unit - the two coordinate spaces this file juggles
-BP_LABEL_RECT=None    # set by page_bg once the blueprint caption is laid out and verified
-def sx(tx): return RX + tx*RW/TW
-def sy(ty): return RY + ty*RH/TH
-ROW0=362
-BARX=1300; BARW=470; BARH=44; CNTX=BARX+BARW+22
+One menu, one view cvar: coop_srV 0 home | 1 a category's challenges | 20..24 guns by class | 3 blueprints | 4 daily orders | 5 medals.
+Fixed widgets; what changes per page is written into them by small cfgs (ui/coop_sr/*.cfg) with `widgetcommand`, which reaches widgets of the menu
+on top whether their gate is on or not: a cfg therefore always runs AFTER pushmenu (ui/coop_sr_open.cfg, the only way in).
+Numbers come from saved cvars the server scripts push: coop_uiN<i> "20/50" (a gate reads the leading number), coop_uiD<i>, coop_uiM<m>, coop_sr*.
+Backgrounds stand before their contents in the file (draw order); text is text; every printed line is checked against its box on a 4:3 screen.
 
-# [user 08-07] friendly display name for a challenge's reward field (chal_def's 7th arg) -
-# either a skin/helmet/weapon .tik path or a "perk_*" keyword. Verified all 180 reward values
-# used across challenges.scr are unique (no duplicates), so this is a real curated table, not
-# a mechanical guess - the earlier strip-prefix/title-case version produced unreadable results
-# ("Ital Volhat", "American Assault Engineer2"). Keyed on the raw reward string exactly as it
-# appears in chal_def. Falls back to the old mechanical transform ONLY for a reward value added
-# later that hasn't been curated yet, so nothing silently goes blank.
+ROW NUMBERS ARE SAVED ON THE PLAYERS' MACHINES: new chal_def rows go at the END. While the old list is a prefix of the new one the list keeps its
+generation stamp and nobody's numbers are blanked (the old list is read from the ui/coop_sr_cids.cfg this file wrote last).
+
+usage: gen_service_record.py [build|check]    HZM_MOD = another mod tree.   Art: zzzzzzzzzz_coop_record.pk3 (textures/mohmenu/srec/).
+"""
+from PIL import Image, ImageDraw
+import hashlib, io, math, os, re, shutil, sys, zipfile, zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in (HERE, r"C:\mohaa-coop-dev\docs\tools"):
+    if os.path.isfile(os.path.join(_p, "gen_bench_urc.py")):
+        TOOLS = _p
+        sys.path.insert(0, _p)
+        break
+MOD = os.environ.get("HZM_MOD") or r"C:\mohaa-coop-dev\hzm-mohaa-coop-mod"
+os.environ["HZM_MOD"] = MOD
+PAK = "zzzzzzzzzz_coop_record.pk3"
+TEX = "textures/mohmenu/srec/"
+
+# display name of a challenge's reward (chal_def's 7th field): other tools read this table and this function
 REWARD_NAMES = {
 
     # [user 2026-08-26] MODEL VARIANT rewards. Names are lifted verbatim from
@@ -407,438 +385,717 @@ def friendly_reward_name(raw):
     words = [w.capitalize() for w in base.split("_") if w]
     return " ".join(words) if words else None
 
-# [user 08-07] hover-reveal reward callouts: one small transparent PNG per reward-bearing
-# challenge, shown via the pinbtn<gi> Button's hovershader (see the main row loop below) instead
-# of ever being baked into the row itself. Sized to the SAME rect as that Button so no separate
-# alignment math is needed at the .urc level - the whole button area IS the hover-image.
-REWARD_HOVER_DIR = "textures/mohmenu/coop_sr_reward"
-os.makedirs(REWARD_HOVER_DIR, exist_ok=True)
-def bake_reward_hover(gi, reward, btnRect):
-    bx,by,bw,bh = btnRect
-    # [user 08-07] the engine stretches any shader image to fill its widget's declared rect (same
-    # trick the 2048x2048 page backgrounds already rely on), so this doesn't need to match the
-    # button's actual pixel size - S=4 supersampling on a ~440x19 screen rect baked ~480KB/image,
-    # RGBA TGA (this engine's tr_image_tga.c has no RLE decode, so an RLE-compressed save - which
-    # would have been ~100x smaller - isn't an option). S=2 is still comfortably crisp for hover
-    # text at this size and quarters the footprint across 194 images.
-    S = 2
-    W,H = max(4,bw*S), max(4,bh*S)
-    im = Image.new("RGBA",(W,H),(0,0,0,0))
-    d = ImageDraw.Draw(im)
-    text = "Unlocks: " + reward
-    fsz = max(14, int(H*0.58))
-    f = sans(fsz)
-    tb = d.textbbox((0,0), text, font=f)
-    tw = tb[2]-tb[0]
-    # right-align ending where the progress bar starts - same spot the old inline text sat
-    barFrac = (sx(BARX) - bx) / bw if bw else 1.0
-    barFrac = max(0.15, min(0.95, barFrac))
-    rightX = int(W*barFrac) - 6*S
-    x = max(2*S, rightX-tw)
-    y = (H-(tb[3]-tb[1]))//2 - tb[1]
-    pad=4*S
-    d.rounded_rectangle([max(0,x-pad), 2*S, min(W-2*S, x+tw+pad), H-2*S], radius=6*S, fill=(10,8,5,225))
-    d.text((x,y), text, font=f, fill=(0xC9,0xA2,0x4b,255))
-    path = "%s/r%d.tga" % (REWARD_HOVER_DIR, gi)
-    im.save(path)
-    return path
 
-# ---- fill textures (transparent track + fill-only) ----
-# Glossy brass-on-steel fill matching the rank-up (xpbar) bar: bright top gloss band -> mid brass ->
-# dark bottom, plus a specular highlight streak near the top edge. Green variant when the challenge is done.
-def barfill(pct, done=False):
-    W,H=512,64; S=2
-    im=Image.new("RGBA",(W*S,H*S),(0,0,0,0)); fw=int((W*S-12*S)*pct)
-    if fw>4*S:
-        r=11*S
-        if done: top,mid,bot=(160,235,130),(95,180,72),(52,120,44)
-        else:    top,mid,bot=(0xFF,0xEA,0xA6),(0xE4,0xC0,0x60),(0x7f,0x58,0x18)
-        grad=Image.new("RGBA",(W*S,H*S),(0,0,0,0)); gd=grad.load()
-        for y in range(H*S):
-            t=y/(H*S-1)
-            c=lerp(top,mid,t/0.42) if t<0.42 else lerp(mid,bot,(t-0.42)/0.58)
-            for x in range(W*S): gd[x,y]=(c[0],c[1],c[2],255)
-        # specular gloss streak across the top third
-        hd=grad.load()
-        for y in range(int(H*S*0.32)):
-            a=1-(y/(H*S*0.32))
-            for x in range(W*S):
-                p=gd[x,y]; gd[x,y]=(min(255,int(p[0]+70*a)),min(255,int(p[1]+70*a)),min(255,int(p[2]+55*a)),255)
-        m=Image.new("L",(W*S,H*S),0); ImageDraw.Draw(m).rounded_rectangle([6*S,6*S,6*S+fw,H*S-6*S], radius=r, fill=255)
-        im.paste(grad,(0,0),m)
-    return im.resize((W,H),Image.LANCZOS)
-for i in range(11): barfill(i/10.0).save("textures/hud/coop_bf%d.tga"%i)
-barfill(1.0,done=True).save("textures/hud/coop_bfd.tga")
+import gen_bench_urc as gu
+from gen_bench_urc import CREAM, SUB, INK, INK2, AMBERINK, GREEN, TRACK, YELLOW, DARK, BACK, CLICK, T43
 
-# [user 08-07] CHECKBOX STATES - all three built on the SAME 32x32 canvas as the stock
-# textures/OBJECTIVES/emptybox.tga, so empty / pinned-X / done-check land pixel-identical in the
-# same 12x12 rect. Mixing assets of different canvases (a 16x16 mohmenu checkbox, a 128x128 HUD
-# tick) is what made the markers drift out of their boxes and overlap neighbouring rows.
-import zipfile as _zf, glob as _gl, io as _io
-def _load_emptybox():
-    for _b in ("main","mainta","maintt"):
-        for _p in _gl.glob(r"G:\GOG\Medal of Honor - Allied Assault War Chest\%s\*.pk3"%_b):
-            try: _z=_zf.ZipFile(_p)
-            except Exception: continue
-            for _n in _z.namelist():
-                if _n.lower().endswith("objectives/emptybox.tga"):
-                    return Image.open(_io.BytesIO(_z.read(_n))).convert("RGBA")
-    return None
-_EB=_load_emptybox()
-if _EB is None:
-    _EB=Image.new("RGBA",(32,32),(0,0,0,0))
-    ImageDraw.Draw(_EB).rectangle([1,1,30,30],outline=(0xB0,0x9C,0x66,255),width=2)
-os.makedirs("textures/hud/coop_sr", exist_ok=True)
-_EB.save("textures/hud/coop_sr/box_empty.tga")
+DIM = (0.769, 0.733, 0.620)
+OKG = (0.549, 0.839, 0.502)
+OFF = "coop_srOff"                       # never set: the gate of a widget that shows nothing on this page
+NL = chr(10)
 
-def _mark(kind):
-    # transparent canvas, mark ONLY - box_empty supplies the outline underneath
-    S=8; W=32*S
-    im=Image.new("RGBA",(W,W),(0,0,0,0))
-    d=ImageDraw.Draw(im)
-    if kind=="pin":       # gold X = tracked/pinned
-        c=(0xF2,0xC7,0x55,255); w=int(3.0*S)
-        d.line([9*S,9*S,23*S,23*S],fill=c,width=w)
-        d.line([23*S,9*S,9*S,23*S],fill=c,width=w)
-    else:                 # green tick = completed
-        c=(0x5C,0xD8,0x4E,255); w=int(3.4*S)
-        d.line([8*S,17*S,14*S,23*S],fill=c,width=w)
-        d.line([14*S,23*S,24*S,9*S],fill=c,width=w)
-    return im.resize((32,32),Image.LANCZOS)
-_mark("pin").save("textures/hud/coop_sr/box_pin.tga")
-_mark("done").save("textures/hud/coop_sr/box_done.tga")
 
-# ---- read challenges, group by category (file order = global export index) ----
-# [user 2026-08-26] challenges.scr is no longer the only definition site: mvchal_gen.scr carries one
-# chal_def per weapon MODEL VARIANT. Reading only challenges.scr baked 367 SR rows while the running
-# game defined 444, which is precisely the mixed deployment the stamp below exists to catch - and it
-# duly caught it live: "SELFTEST FAIL: challenges live 444 vs SR pages baked 367".
-# [flchal 2026-11-16] SPLICED AT THE CALL, not appended: challenges.scr defines rows BELOW its mvchal_gen call too (the
-# Sealed Orders rows), and the running game numbers them after the 77 variant rows. Appending mvchal at the end would bake
-# those rows ahead of the variants and shift every variant index against the live game (the stamp would still agree - same count).
-src=open("coop_mod/challenges.scr",encoding="latin-1").read()
-import os as _os
-_MVCALL="waitthread coop_mod/mvchal_gen.scr::main"
-assert src.count(_MVCALL)==1, "challenges.scr must call mvchal_gen.scr exactly once"
-for _extra in ("coop_mod/mvchal_gen.scr",):
-    if _os.path.exists(_extra):
-        src = src.replace(_MVCALL, _MVCALL + chr(10) + open(_extra, encoding="latin-1").read() + chr(10), 1)
-rx=re.compile(r'chal_def\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"\s+(\d+)\s+"([^"]*)"')
-rows=[m.groups() for m in rx.finditer(src)]
-idx={r[0]:i for i,r in enumerate(rows)}
-def cat(c): return [r for r in rows if r[1]==c]
-def chunk(lst,n):
-    k=math.ceil(len(lst)/n); return [lst[i*k:(i+1)*k] for i in range(n)]
-# ---- NEW 10-category taxonomy (matches challenges.scr level.coop_chal_catOrder) ----
-# Each category is sub-paginated into pages of at most RPP rows so no baked page overflows
-# the ~18-row budget (campaign=48 -> 3 pages, rifles/pistols=27 -> 2, combat=24 -> 2, ...).
-# GLOBAL bar index stays = file order via idx[cid]; each challenge lands on exactly one page,
-# so coop_uiB0..coop_uiB210 come out contiguous with no gaps/dups regardless of the split.
-# spec = (catKey, headerBase, tabBase, isWeapon)   -- isWeapon pages shorten the desc to the
-# tail after "with the" (weapon-kill families); non-weapon pages keep the full desc.
-RPP=18
-# 5th field = TAB GROUP. [user 08-07] the 5 weapon-family categories (135 challenges combined)
-# used to each get their own top-level tab; per the user's follow-up, they now share ONE
-# "WEAPONS" tab and the SAME "< j/N >" pager already built for over-length categories steps
-# through the 5 families' pages in sequence - no new mechanism needed, just a coarser grouping.
-catspec=[("rifles",          "RIFLES",           "RIFLES",   True,  "WEAPONS"),
-         ("snipers",         "MARKSMAN",         "MARKSMAN", True,  "WEAPONS"),
-         ("smgs",            "SUBMACHINE GUNS",  "SMGS",     True,  "WEAPONS"),
-         ("pistols",         "SIDEARMS",         "PISTOLS",  True,  "WEAPONS"),
-         ("support_weapons", "SUPPORT WEAPONS",  "SUPPORT",  True,  "WEAPONS"),
-         ("combat",          "COMBAT",           "COMBAT",   False, "COMBAT"),
-         ("fireteam",        "FIRETEAM",         "FIRETEAM", False, "FIRETEAM"),
-         ("vehicles",        "ARMOR & VEHICLES", "ARMOR",    False, "ARMOR"),
-         ("campaign",        "CAMPAIGN",         "CAMPAIGN", False, "CAMPAIGN"),
-         ("discovery",       "STEALTH & FEATS",  "STEALTH",  False, "STEALTH"),
-         ("axis",            "AXIS FORCES",      "AXIS",     False, "AXIS"),   # [user 2026-08-04] faction kill tracking
-         ("finishes",        "WEAPON FINISHES",  "STEALTH",  False, "STEALTH")]  # [user 2026-08-18] the finish strip's 7 unlock challenges - grouped under the STEALTH & FEATS tab (a 10th tab would wrap the button row)
-# [user 08-07] REDESIGN: one tab per TAB GROUP (not per sub-page, not even per catspec category
-# now that weapons share one tab) - the old scheme gave every sub-page its own tab (RIFLES /
-# RIFLES 2 / CAMPAIGN 1-5 / ...), 23 buttons crammed into two rows once Medals was added. Now
-# there are 7 group tabs (WEAPONS/COMBAT/FIRETEAM/ARMOR/CAMPAIGN/STEALTH/AXIS) + MEDALS + BACK = 9,
-# one comfortable row. A group spanning more rows than fit on one page - either because its own
-# category is long (campaign) or because it's several categories sharing a tab (weapons) - gets
-# the in-page "< j/N >" pager instead of extra tabs. `pages` keeps its old per-sub-page shape
-# (unchanged consumers below still work); `catGroups` records which page indices belong to which
-# TAB GROUP, in display order, for the new nav to use.
-# page = (tabLabel, headerLabel, items, isWeapon)
-pages=[]
-groupPageIdxs={}   # tabGroup -> [page indices], built in catspec order so weapon families stay in sequence
-groupOrder=[]
-for key,hdr,tab,isW,grp in catspec:
-    items=cat(key)
-    npg=max(1, math.ceil(len(items)/RPP))
-    if grp not in groupPageIdxs:
-        groupPageIdxs[grp]=[]; groupOrder.append(grp)
-    for s in range(npg):
-        chunk_items=items[s*RPP:(s+1)*RPP]
-        # header no longer carries "(j/N)" - the pager widget shows that now
-        groupPageIdxs[grp].append(len(pages))
-        pages.append((tab,hdr,chunk_items,isW))
-NT=len(pages)
-catGroups=[(grp,grp,grp,groupPageIdxs[grp]) for grp in groupOrder]   # (key,tabLabel,headerBase,pageIdxs)
+def rd(p):
+    return io.open(os.path.join(MOD, p), encoding="latin-1", newline="").read().replace("\r\n", "\n")
 
-# dynamic row height so even a 22-row page fits ABOVE the two tab-button rows (which overlay the bottom
-# of the texture at screen y~430/452 = texture y~1810+). Keep the last row well clear -> BOT=1760.
-BOT=1760  # last usable texture y (rows must not extend under the tab buttons)
-def rowh_for(n):
-    if n<=0: return 84
-    return int(min(84, (BOT-ROW0)/n))
 
-def page_bg(header, items, isWeapon, rowh):
-    im=Image.new("RGBA",(TW,TH),(0,0,0,255)); px=im.load()
-    for y in range(TH):
-        c=lerp((0x30,0x22,0x14),(0x15,0x0e,0x08), y/(TH-1))
-        for x in range(TW): px[x,y]=(c[0],c[1],c[2],255)
-    noise=Image.effect_noise((TW,TH),15).convert("L")
-    im=ImageChops.overlay(im.convert("RGB"), Image.merge("RGB",(noise,noise,noise))).convert("RGBA")
-    vig=Image.new("L",(TW,TH),0); ImageDraw.Draw(vig).ellipse([-300,-300,TW+300,TH+300],fill=255)
-    im=Image.composite(im, Image.alpha_composite(im,Image.new("RGBA",(TW,TH),(0,0,0,150))), vig.filter(ImageFilter.GaussianBlur(300)))
-    d=ImageDraw.Draw(im)
-    d.rectangle([12,12,TW-13,TH-13], outline=(0x0c,0x08,0x04), width=12)
-    for i in range(24): d.rectangle([26+i,26+i,TW-27-i,TH-27-i], outline=lerp((0xEA,0xC9,0x82),(0x6f,0x4c,0x18),i/23))
-    d.rectangle([54,54,TW-55,TH-55], outline=(0x0c,0x08,0x04), width=5)
-    for cx,cy in [(82,82),(TW-82,82),(82,TH-82),(TW-82,TH-82)]:
-        d.ellipse([cx-15,cy-15,cx+15,cy+15],fill=(0x38,0x28,0x12)); d.ellipse([cx-11,cy-11,cx+11,cy+11],fill=(0xC9,0xA2,0x4b)); d.ellipse([cx-10,cy-13,cx+3,cy+1],fill=(0xF2,0xD8,0x8c))
-    ny0,ny1=96,224
-    for y in range(ny0,ny1): d.line([(240,y),(TW-240,y)],fill=lerp((0xE2,0xC0,0x72),(0x88,0x60,0x20),(y-ny0)/(ny1-ny0)))
-    d.rectangle([236,ny0-5,TW-236,ny1+3],outline=(0x48,0x33,0x12),width=5)
-    f=serif(130); t="SERVICE RECORD"; tb=d.textbbox((0,0),t,font=f)
-    # [user 2026-08-14] The title is nudged LEFT to make room for the blueprint counter on the
-    # right of the banner. Dead-centre leaves only 48 urc each side and the counter needs ~70;
-    # shifting 26 urc opens the right side to ~74 while staying visually centred to the eye,
-    # since the banner's own left margin absorbs it. The assert below is what proves it fits.
-    _titleX=(TW-(tb[2]-tb[0]))//2-tb[0]-int(26*SCALE)
-    d.text((_titleX,(ny0+ny1)//2-(tb[3]-tb[1])//2-tb[1]),t,font=f,fill=(0x33,0x22,0x0c))
+# ------------------------------------------------------------------------------------------------ data
+RX = re.compile(r'chal_def\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"\s+(\d+)\s+"([^"]*)"')
+_src = rd("coop_mod/challenges.scr")
+_MV = "waitthread coop_mod/mvchal_gen.scr::main"
+assert _src.count(_MV) == 1, "challenges.scr must call mvchal_gen.scr exactly once"
+_mv = rd("coop_mod/mvchal_gen.scr")
+rows = [m.groups() for m in RX.finditer(_src.replace(_MV, _MV + NL + _mv + NL, 1))]
+idx = {r[0]: i for i, r in enumerate(rows)}
+assert len(idx) == len(rows), "a challenge id twice"
+versions = {m.group(1) for m in RX.finditer(_mv)}
+fins = [m.groups() for m in RX.finditer(rd("coop_mod/finchal_gen.scr"))]
+NOMEDAL = set(re.findall(r'level\.coop_chal_noMedal\["([^"]+)"\]\s*=\s*1', _src))
+medals = re.findall(r'medal_def\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"', rd("coop_mod/medals.scr"))
+assert len(medals) == 12
+CATS = [("rifles", "Rifles"), ("snipers", "Marksman"), ("smgs", "Submachine guns"), ("pistols", "Sidearms"), ("support_weapons", "Support weapons"),
+        ("combat", "Combat"), ("fireteam", "Fireteam"), ("vehicles", "Armor & vehicles"), ("campaign", "Campaign"), ("discovery", "Stealth & feats"),
+        ("axis", "Axis forces"), ("finishes", "Weapon finishes")]
+bycat = {k: [i for i, r in enumerate(rows) if r[1] == k] for k, _n in CATS}
+assert sum(map(len, bycat.values())) == len(rows), "a challenge in a category this menu does not show"
+MED = {m[1]: i for i, m in enumerate(medals)}
+xp = rd("coop_mod/xp.scr")
+RANKS = [re.search(r'coop_xp_rankName\[%d\]\s*=\s*"([^"]+)"' % i, xp).group(1) for i in range(22)]
+_d = rd("coop_mod/daily_gen.scr")
+def _dg(k):
+    return {int(a): b.strip('"') for a, b in re.findall(r'level\.coop_dly%s\[(\d+)\]\s*=\s*("[^"]*"|\S+)' % k, _d)}
+DLY = [(t, _dg("Desc")[i], int(_dg("Xp")[i]), int(_dg("Mode")[i])) for i, t in sorted(_dg("Title").items())]
 
-    # [user 2026-08-14] "BLUEPRINTS n/31" in the TITLE BANNER, right of the title.
-    #
-    # It is here because nowhere else has room. The category header row was measured and is
-    # full: the gap between the longest category name (SUPPORT WEAPONS) and the PINNED caption
-    # is 37 urc, the caption alone needs 60, and the widgets right of it (pinSummary, clearPins
-    # and the three pager parts) leave ~22 urc of total slack between them. A first attempt put
-    # the caption on top of CLEAR PINS and the count on top of the pager.
-    #
-    # Font 24 rather than the header's 30: at 30 the caption plus its count needs 82 urc against
-    # 74 free inside the banner, so it would not have fitted either.
-    #
-    # The ASSERTS below are the real fix. Coordinate arithmetic alone already shipped one
-    # overlapping layout; now a bad layout stops the build instead of reaching a screenshot.
-    # STACKED, not side by side. The title is 396 urc wide and the banner 492, so each side has
-    # only 48 urc - the caption plus its count needs 70 on one line and the first attempt at this
-    # tripped the assert below. The banner is 40 urc TALL though, so the caption sits above its
-    # number and both fit in 48x40. Measured, not estimated: the assert is what caught it.
-    global BP_LABEL_RECT
-    _bf=sans(20,True); _bc="BLUEPRINTS"
-    _bcb=d.textbbox((0,0),_bc,font=_bf)
-    _bcw=_bcb[2]-_bcb[0]
-    _right=(TW-236)-int(6*SCALE)             # inside the banner's right edge, small margin
-    _capX=_right-_bcw
-    _titleRight=_titleX+(tb[2]-tb[0])
-    assert _capX > _titleRight+int(6*SCALE), (
-        "BLUEPRINTS caption would collide with the SERVICE RECORD title "
-        "(caption starts %d, title ends %d)"%(_capX,_titleRight))
-    assert _right <= TW-236, "BLUEPRINTS block would overflow the banner"
-    _capY=ny0+int(6*SCALE)
-    d.text((_capX, _capY), _bc, font=_bf, fill=(0x33,0x22,0x0c))
 
-    # The count Label sits directly UNDER the caption, centred on it.
-    #
-    # TEXTURE -> WIDGET COORDINATES. These are two different spaces and conflating them is what
-    # put the count outside the banner, on the dark backing, in dark-on-dark text. The page
-    # background is drawn into rect RX RY RW RH (80 8 480 462), so a texture pixel maps to:
-    #     widget_x = RX + tex_x * RW/TW        widget_y = RY + tex_y * RH/TH
-    # NOT tex/3.2, which is what the first version used - that has no origin offset and the
-    # wrong scale on both axes. Checked against a known widget rather than assumed: pinSummary
-    # sits at widget x 302, which back-maps to texture 947, and the baked PINNED caption ends at
-    # texture 930. The two agree; the /3.2 version does not.
-    def _t2ux(x): return RX + x*float(RW)/TW
-    def _t2uy(y): return RY + y*float(RH)/TH
-    _lx=_t2ux(_capX); _lw=_bcw*float(RW)/TW
-    # +9 urc, not +26: the caption is a 20px font in texture space, so it occupies barely 20
-    # texture pixels and the count only has to clear that. A 26-urc drop put the label's bottom
-    # below the banner (the assert below reported 52.7-63.7 against a banner ending at 58.5).
-    _ly=_t2uy(_capY+int(9*SCALE))
-    _bTop,_bBot=_t2uy(ny0),_t2uy(ny1)
-    assert _ly >= _bTop and _ly+11 <= _bBot, (
-        "blueprint count would fall outside the banner (label y %.1f-%.1f, banner %.1f-%.1f)"
-        %(_ly,_ly+11,_bTop,_bBot))
-    assert _t2ux(_right) <= RX+RW, "blueprint block would overflow the panel"
-    BP_LABEL_RECT=(int(_lx), int(_ly), int(_lw), 11)
-    d.rectangle([120,272,TW-120,344], fill=(0x3a,0x2b,0x14)); d.rectangle([120,272,132,344],fill=(0xC9,0xA2,0x4b))
-    d.text((160,286), header, font=sans(52,True), fill=(0xE8,0xCb,0x86))
-    # [user 08-07] "PINNED" caption baked onto the header bar, with the live count Label
-    # (linkcvar coop_pinCount) sitting immediately to its right in screen space. Baked rather than
-    # carried in the cvar because an unquoted stufftext value stops at the first space, so the
-    # count cvar has to stay a single token ("3/5").
-    _pf=sans(30,True); _pt="PINNED"
-    _ptb=d.textbbox((0,0),_pt,font=_pf)
-    d.text((930-(_ptb[2]-_ptb[0]),300), _pt, font=_pf, fill=(0xC9,0xA2,0x4b))
-    # fonts scale with the row height so dense pages stay legible & non-overlapping
-    tf=max(28,min(44,int(rowh*0.52))); df=max(19,min(30,int(rowh*0.34))); doff=tf+3
-    ft=sans(tf,True); fdc=sans(df); fcnt=sans(46,True)
-    TITLEX=150; DESCX=170
-    for i,(cid,c,ttl,desc,stat,tgt,rw) in enumerate(items):
-        y=ROW0+i*rowh
-        d.text((TITLEX,y), ttl, font=ft, fill=(0xE8,0xE0,0xCA))
-        if isWeapon:
-            # short "how earned" without the noisy 'Get N kills with' - just the tail after 'with the'
-            m=re.search(r'with the (.*)$', desc); sub=m.group(1) if m else desc
+def bp_table():
+    """[(map, mission name, blueprints)] in campaign order, from the placements in the map scripts"""
+    names = dict(re.findall(r'level\.coop_mapDescription\["(\w+)"\]\s*=\s*"([^"]+)"', rd("coop_mod/variables.scr")))
+    r = []
+    for m in re.findall(r'level\.coop_jcTitle\["(\w+)"\]', rd("coop_mod/joincard_table.scr")):
+        p = "maps/%s.scr" % m
+        if not os.path.isfile(os.path.join(MOD, p)):
+            continue
+        n = sum(1 for l in rd(p).split(NL) if re.match(r"\s*(wait)?thread coop_mod/collectible\.scr::coop_bp_place", l))
+        if n:
+            r.append((m, names[m], n))          # the mission's own name, whole
+    return r
+
+
+# ------------------------------------------------------------------------------------------------ text
+def W(s, big=False):
+    return gu.width(s, "facfont-20" if big else "verdana-12") * T43
+
+
+def wrap(s, w, big=False, n=9):
+    out, ln = [], ""
+    for x in s.split():
+        t = (ln + " " + x).strip()
+        if W(t, big) <= w:
+            ln = t
         else:
-            sub=desc
-        # [user 08-07] the reward field (7th chal_def arg) went through three baked-inline
-        # attempts tonight (hard truncate -> shrink description to fit -> stack reward on its
-        # own line) and every one of them still made the row about the reward instead of the
-        # challenge. Pulled the reward out of the baked image entirely - the description now
-        # always gets its full natural width, same as a row with no reward at all. The reward is
-        # revealed on HOVER instead (see the pinbtn<gi> Button below, which already covers this
-        # row for click-to-pin - hovershader swaps in a small per-row "Unlocks: X" overlay baked
-        # separately by bake_reward_hover(), so hovering the row/title shows it without the row
-        # ever needing to reserve space for it).
-        reward = friendly_reward_name(rw)
-        maxDescW = 1260 - DESCX
-        descFont = fdc; descSize = df
-        DESC_MIN = 15
-        while d.textlength(sub, font=descFont) > maxDescW and descSize > DESC_MIN:
-            descSize -= 1
-            descFont = sans(descSize)
-        if d.textlength(sub, font=descFont) > maxDescW:
-            ell = "..."
-            while sub and d.textlength(sub+ell, font=descFont) > maxDescW:
-                sub = sub[:-1]
-            sub = sub + ell
-        descY = y+doff + (df-descSize)//2
-        d.text((DESCX,descY), sub, font=descFont, fill=(0x9c,0x8e,0x72))
-        bx0,by0,bx1,by1=BARX,y+10,BARX+BARW,y+10+BARH
-        # xpbar-style track: dark steel channel + brass bevel + a thin top gloss line
-        d.rounded_rectangle([bx0,by0,bx1,by1], radius=12, fill=(22,17,10,255), outline=(0x6a,0x50,0x26,255), width=3)
-        d.rounded_rectangle([bx0+3,by0+3,bx1-3,by1-3], radius=10, outline=(0x0c,0x08,0x04,255), width=2)
-        d.line([bx0+10,by0+4,bx1-10,by0+4], fill=(0x5a,0x46,0x26), width=1)
-        # NOTE: do NOT bake a "0 / <target>" number here. The live count Label (linkcvar coop_uiN<gi>,
-        # verdana-12) draws the real "N/T" on top, and once persisted progress exists the two overlap
-        # into a ghosted double (bug-534). The live label is the single source of the count now.
-    return im
-
-L=["// HZM coop - SERVICE RECORD (single paged/tabbed menu, generated by scratchpad/gen_sr4.py).",
-   "// ONE menu; one tab PER PAGE laid out in TWO rows. Categories (rifles/snipers/smgs/pistols/support/",
-   "// combat/fireteam/vehicles/campaign/discovery) are sub-paginated at 18 rows/page, so big categories",
-   "// span multiple tabs (RIFLES + RIFLES 2, CAMPAIGN 1/2/3, ...). Tabs flip the coop_srP0..N-1 view cvars",
-   "// (enabledcvar-gated bg + rows) - NO pushmenu/popmenu on tab switch (engine bug-461: PopMenu locks the",
-   "// menu manager, so a same-frame popmenu;pushmenu drops the push). Each row: baked title/desc + baked",
-   "// empty track; fill Label (linkcvar coop_uiB<i>+linkcvartoshader) overlays the fill and count Label",
-   "// (linkcvar coop_uiN<i>) shows N/T - both SAVED by challenges.scr::chal_ui_export (i = global catalog",
-   "// index = file order in challenges.scr). Page count / coop_srP range is printed by the generator.",
-   'menu "coop_sr" 640 480 NONE 1',
-   "borderstyle NONE","bgcolor 0 0 0 0","align centerx centery","virtualres 1","fullscreen 0","","direction from_top 0",
-   'include "ui/hzm_mpui_scene_record.inc"',   # [mpui 2026-11-02] the 3D room at the service record board behind the record (ui_atticActive 1)
-   ""]
-rowhs=[rowh_for(len(p[2])) for p in pages]
-for pi,(tl,hdr,items,isW) in enumerate(pages):
-    cv="coop_srP%d"%pi; rowh=rowhs[pi]
-    L+=["resource","Label","{","ordernumber 50",'name "bg%d"'%pi,"rect %d %d %d %d"%(RX,RY,RW,RH),
-        "fgcolor 1.00 1.00 1.00 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-        'enabledcvar "%s"'%cv,'shader "textures/mohmenu/coop_sr_p%d.tga"'%pi,"}",""]
-    for i,(cid,c,ttl,desc,stat,tgt,rw) in enumerate(items):
-        gi=idx[cid]; ty=ROW0+i*rowh
-        bx=round(sx(BARX)); by=round(sy(ty+10)); bw=round(BARW*RW/TW); bh=max(6,round(BARH*RH/TH))
-        L+=["resource","Label","{","ordernumber 20",'name "bar%d"'%gi,"rect %d %d %d %d"%(bx,by,bw,bh),
-            "fgcolor 1.00 1.00 1.00 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-            'enabledcvar "%s"'%cv,'linkcvar "coop_uiB%d"'%gi,"linkcvartoshader","}",""]
-        cx=round(sx(CNTX)); cy=round(sy(ty+3))
-        L+=["resource","Label","{","ordernumber 10",'name "cnt%d"'%gi,"rect %d %d 62 14"%(cx,cy),
-            "fgcolor 0.86 0.74 0.44 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-            "font \"verdana-12\"","dontlocalize",'enabledcvar "%s"'%cv,'linkcvar "coop_uiN%d"'%gi,"}",""]
-
-        # ---- PIN HIT AREA [user 2026-08-04] -------------------------------------------------
-        # The whole row (minus the marker gutter below) is an invisible Button that toggles a pin
-        # on this challenge, so the menu matches the lobby ("what you can read, you can pin") with
-        # no extra chrome over the baked page texture. It sends the CATALOGUE INDEX over the name
-        # bus (',cp<gi>'), because a client-side .urc has no way to know challenge cids -
-        # challenges.scr::chal_pin_byIndex resolves it server-side (dispatch already wired at
-        # player.scr:614, arrayIndex 47, registered in variables.scr::getNameAppendCommands[47]).
-        # ordernumber 5 puts it in FRONT of the bar (20) and count (10) so it actually receives the
-        # click; bgcolor alpha 0 + borderstyle NONE keep it invisible.
-        ry=round(sy(ty-4)); rh=max(10,round(rowh*RH/TW))
-
-        # [user 08-07] PINX anchored in TEXTURE space (like TITLEX/DESCX) and converted with sx(),
-        # not a raw RX+5 screen-space offset. RX is the panel's own left edge, so RX+5 sat inside
-        # the baked ornamental border/frame - a column of checkboxes floating off the actual row
-        # content instead of reading as part of each row. TX=96 sits in the gutter between that
-        # border and TITLEX=150, clear of both.
-        PINX=round(sx(96))
-
-        # [bug-1362 gap, fixed 2026-08-06] this Button was DESCRIBED above but never actually
-        # emitted - only the marker Label below existed, so every pinmk<gi> row was pure decoration
-        # with nothing to click. Starts past the marker's PINX..PINX+17 gutter so it can never
-        # overlap that Label - see the marker's own comment for why that overlap would matter.
-        # [bug-1503, fixed 2026-08-06] target switched from "append name ,cp<gi>" (server-dependent -
-        # silently did nothing from the disconnected main menu, since there is no script VM there to
-        # read a name-bus token) to "coop_pintoggle <gi>", a client console command that works with
-        # zero server connection and ALSO notifies a live server immediately if one is connected -
-        # see CL_PinToggle_f in code/client/cl_main.cpp.
-        # [user 08-07] HOVER-REVEAL for the reward: this Button already covers the whole row
-        # (title included) for click-to-pin and is frontmost there (ordernumber 5), so it's the
-        # widget that actually receives mouse-over too - reusing it avoids a second invisible
-        # layer racing this one for the hover event. hovershader is transparent everywhere except
-        # a small pre-baked "Unlocks: X" readout (bake_reward_hover below), positioned to land
-        # just left of the progress bar - same spot the old inline text used to sit, but now only
-        # visible on hover, so the description never has to share the row with it again.
-        btnRect=(PINX+17, ry, (RX+RW)-(PINX+17), rh)
-        reward = friendly_reward_name(rw)
-        hoverAttr=[]
-        if reward:
-            hoverPath=bake_reward_hover(gi, reward, btnRect)
-            hoverAttr=['hovershader "%s"'%hoverPath]
-        L+=["resource","Button","{","ordernumber 5",'name "pinbtn%d"'%gi,
-            "rect %d %d %d %d"%btnRect,
-            "fgcolor 1.00 1.00 1.00 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-            'enabledcvar "%s"'%cv,"clicksound \"sound/menu/apply.wav\""]+hoverAttr+[
-            'stuffcommand "coop_pintoggle %d"'%gi,"}",""]
-
-        # [user 08-07] CHECKBOX HIT AREA - the title-row Button above deliberately excludes this
-        # PINX..PINX+17 gutter (see its own comment: the pinmk Label below would swallow clicks once
-        # pinned, since FindResponder makes an enabledcvar widget clickable whenever its gate is ON).
-        # Rather than widen the title Button into that trap, this is a SEPARATE Button in the same
-        # gutter with a LOWER ordernumber (2, vs pinmk's 3 and pinbox's 4) so it always wins the click
-        # in its own rect regardless of pin state - same stuffcommand, so clicking the checkbox itself
-        # now pins/unpins exactly like clicking the title does.
-        L+=["resource","Button","{","ordernumber 2",'name "pincheck%d"'%gi,
-            "rect %d %d 17 %d"%(PINX, ry, rh),
-            "fgcolor 1.00 1.00 1.00 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-            'enabledcvar "%s"'%cv,"clicksound \"sound/menu/apply.wav\"",
-            'stuffcommand "coop_pintoggle %d"'%gi,"}",""]
-
-        # [user 08-07] REVERTED to the last state that actually worked in-game (recovered from
-        # hzm-mohaa-coop-mod HEAD:ui/coop_sr.urc, the v1.2.1 snapshot). Two Labels sharing one
-        # rect: an always-drawn empty box, and a filled marker gated on coop_uiP<gi>. Nothing
-        # else. Every later architecture - coop_uiD tick, then the coop_uiC shader-path box -
-        # regressed this: the tick appeared on every row, and the shader-path box drew nothing
-        # at all until CLEAR PINS seeded it AND stopped repainting on click. Do not replace
-        # this pair again without a way to see it render first.
-        BOXY = ry+max(0,(rh-12)//2)
-        L+=["resource","Label","{","ordernumber 4",'name "pinbox%d"'%gi,
-            "rect %d %d 12 12"%(PINX,BOXY),
-            "fgcolor 0.70 0.62 0.40 0.65","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-            'enabledcvar "%s"'%cv,'shader "textures/OBJECTIVES/emptybox.tga"',"}",""]
-        L+=["resource","Label","{","ordernumber 3",'name "pinmk%d"'%gi,
-            "rect %d %d 12 12"%(PINX,BOXY),
-            "fgcolor 0.98 0.84 0.36 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-            'shader "textures/OBJECTIVES/filledbox.tga"','enabledcvar "coop_uiP%d"'%gi,"}",""]
+            out.append(ln)
+            ln = x
+    out.append(ln)
+    assert len(out) <= n and all(W(o, big) <= w for o in out), ("does not fit", s, w, n)
+    return out + [""] * (n - len(out))
 
 
-# ---- MEDALS & BADGES page [user 08-07] ----------------------------------------------------
-# Parsed from coop_mod/medals.scr the same way challenges are parsed above - one medal per
-# Service Record category (12th is the "all" capstone) - so this file never hand-duplicates
-# medals.scr's own data table. Each medal is derived state (challenges.scr's own coop_chalD_<cid>
-# flags, see medals.scr::medal_checkAll), not a new tracked stat.
-msrc = open("coop_mod/medals.scr", encoding="latin-1").read()
-mrx = re.compile(r'medal_def\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"\s+"([^"]*)"')
-medals = [m.groups() for m in mrx.finditer(msrc)]   # (id, cat, name, desc)
+def short(s, w):
+    if W(s) > w and s.endswith(")"):
+        m = re.fullmatch(r"(.*?) \(([^()]*)\)( \([^()]*\))?", s)     # "Thompson (1928 Tommy) (maker)"
+        if m:                                                      # the maker's name goes first, then the plain gun name
+            s = m[1] if not m[3] else "%s (%s)" % (m[1], m[2]) if W("%s (%s)" % (m[1], m[2])) <= w else m[2]
+    if W(s) <= w:
+        return s
+    t = s
+    while W(t + " ...") > w:
+        t = t.rsplit(" ", 1)[0]
+    return t.rstrip(",.(") + " ..."
 
-# Themed ribbon colors per category - NOT a claim of historical accuracy (the real ribbon
-# patterns need verified reference art this pass didn't source - see the buglog entry for this
-# feature). Distinct hues so the 12 medals read apart from each other at a glance.
+
+# ------------------------------------------------------------------------------------------------ screen
+class S(gu.Scr):
+    def art(self, kind, x, y, w, h, en=None, name=None):
+        super().art(kind, x, y, w, h, en, name)
+
+    def lab(self, name, x, y, w, col, big=False, align="left", en=OFF, title="", link=None, strings=None):
+        """a label the cfgs fill (or one linked to a cvar): its texts are checked where they are written"""
+        ex = [("linkstring", '"%s" "%s"' % a) for a in strings or []]
+        self.new("Label", name, (x, y, w, 18 if big else 13), fg=col, title=title, link=link, font="facfont-20" if big else "verdana-12", dontloc=True,
+                 align=align, enable=en, extra=ex)
+
+    def linked(self, x, y, w, link, col=CREAM, big=False, align="left", en=None, strings=None, wide=None, name=None):
+        for v in ([b for _a, b in strings] if strings else [wide]):
+            assert W(v, big) <= w + .5, ("linked text too wide", link, v, round(W(v, big)), w)
+        self.lab(name or self.uid("l"), x, y, w, col, big, align, en, link=link, strings=strings)
+
+    def segs(self, name, x, y, w, h, paper, en=OFF):
+        """bar track + ten steps + the full green bar; the cfgs give the gates"""
+        self.fill2(name + "B", x, y, w, h, TRACK if paper else DARK, en)
+        for s in range(10):
+            # each step starts at the left end: ten pieces side by side showed seams between them in the game
+            self.fill2("%sb%d" % (name, s), x, y, round(w * (s + 1) / 10., 2), h, GREEN if paper else YELLOW, OFF)
+        self.fill2(name + "G", x, y, w, h, GREEN if paper else OKG, OFF)
+
+    def fill2(self, name, x, y, w, h, col, en):
+        self.new("Label", name, (x, y, w, h), bg=(tuple(round(v ** 1.35, 3) for v in col), 1.0), enable=en)
+
+    def bar(self, x, y, w, h, paper, en, cv, tgt):
+        """a bar whose gates never change"""
+        n = self.uid("q")
+        self.segs(n, x, y, w, h, paper, en)
+        for k, g in gates(n, en, cv, tgt):
+            i = next(i for i, p in enumerate(self.parts) if 'name "%s"\n' % k in p)
+            self.parts[i] = self.parts[i].replace('enabledcvar "%s"' % OFF, 'enabledcvar "%s"' % g)
+
+    def hzone(self, x, y, w, h, cmd, en, name, over, away):
+        """a zone that also runs a cfg when the pointer comes and one when it goes"""
+        gu.ART.add(("hover", w, h))
+        self.new("Button", name, (x, y, w, h), fg=(1, 1, 1), title="", sound=CLICK, stuff=cmd, enable=en,
+                 extra=[("hovershader", '"textures/mohmenu/bench/hover_%dx%d.tga"' % (w, h)), ("hovercommand", '"%s"' % over), ("mouseawaycommand", '"%s"' % away)])
+
+    def icon(self, name, x, y, w, h, pic, en, col=(1, 1, 1), link=None, strings=None):
+        ex = [("linkcvartoshader", "")] if link else []
+        ex += [("linkstring", '"%s" "%s"' % a) for a in strings or []]
+        self.new("Label", name, (x, y, w, h), fg=col, shader=None if link else TEX + pic, link=link, enable=en, extra=ex)
+
+    def out(self):
+        s = super().out().replace("textures/mohmenu/bench/", TEX)
+        s = s.replace("the Bench: ", "").replace("GENERATED by docs/tools/gen_bench_urc.py (called from gen_loadout.py)", "GENERATED by docs/tools/gen_service_record.py")
+        for tok in re.findall(r'"([^"]*)"', s):
+            assert len(tok) < 500, ("string too long for the menu parser", tok[:60])
+        names = re.findall(r'^name "([^"]+)"', s, re.M)
+        assert len(names) == len(set(names)), "a widget name twice: %s" % [n for n in names if names.count(n) > 1][:4]
+        return s
+
+
+def gates(n, en, cv, tgt):
+    """[(widget, gate)] of a bar for a number 0..tgt in cvar cv"""
+    r = [(n + "B", en)]
+    for s in range(10):
+        r.append(("%sb%d" % (n, s), "%s %s>=%d" % (en, cv, max(1, math.ceil(tgt * (s + 1) / 10.)))))
+    return r + [(n + "G", "%s %s>=%d" % (en, cv, tgt))]
+
+
+class Cfg:
+    files = {}
+
+    def __init__(self, name):
+        self.name, self.l = name, []
+
+    def c(self, s):
+        self.l.append(s)
+
+    def w(self, wid, ev, val):
+        assert '"' not in val and len(val) < 480, val
+        self.used.add((wid, ev))
+        self.l.append('widgetcommand %s %s "%s"' % (wid, ev, val))
+
+    used = set()
+
+    def gate(self, wid, g):
+        self.w(wid, "enabledcvar", g)
+
+    def text(self, wid, s, w, big=False):
+        assert W(s, big) <= w + .5, ("text too wide for a 4:3 screen", s, round(W(s, big)), w)
+        self.w(wid, "title", s)
+
+    def bar(self, n, en, cv, tgt):
+        for k, g in gates(n, en, cv, tgt):
+            self.gate(k, g)
+
+    def off(self, *wids):
+        for x in wids:
+            self.gate(x, OFF)
+
+    def done(self):
+        Cfg.files[self.name] = "// GENERATED by docs/tools/gen_service_record.py - do not edit" + NL + NL.join(self.l) + NL
+
+
+def ex(f):
+    return "exec ui/coop_sr/%s.cfg" % f
+
+
+def reward_name(raw):
+    v = friendly_reward_name(raw)
+    return v[0].upper() + v[1:] if v else "XP"
+
+
+# ------------------------------------------------------------------------------------------------ pages
+PER = 8                                   # challenge rows a page
+where = {}                                # row -> (list cfg, place on that page)
+for k, _n in CATS:
+    for j, i in enumerate(bycat[k]):
+        where[i] = ("l_%s_%d" % (k, j // PER), j % PER)
+
+
+def show(i):
+    """command: this challenge, in its category's list"""
+    f, p = where[i]
+    return "%s; set coop_srSel %d; %s" % (ex(f), p, ex("c%d" % i))
+
+
+def header(s, v, title=None, back=True):
+    if back:
+        s.btn(20, 17, 94, 28, "< Your record", ex("home"), en=v, sound=BACK)
+    if title:
+        s.t(126 if back else 20, 22 if back else 15, 200, title, big=True, en=v)
+
+
+def done_btn(s):
+    s.btn(532, 440, 88, 33, "Done", "popmenu 0", "go", big=True, sound=BACK, name="doneBtn")
+
+
+def pager(s, v, n):
+    s.btn(20, 443, 66, 28, "< Prev", "", en=v, name=n + "Prev", col=CREAM)
+    s.lab(n + "Page", 90, 450, 92, SUB, align="center", en=v)
+    s.btn(186, 443, 66, 28, "Next >", "", en=v, name=n + "Next")
+
+
+def home(s):
+    v = "coop_srV==0"
+    header(s, v, "Service Record", False)
+    s.t(20, 35, 330, "Click a category to open it.", col=SUB, en=v + " coop_srHas")
+    s.t(20, 35, 330, "Totals fill in on your next mission.", col=YELLOW, en=v + " !coop_srHas")
+    # personnel file
+    x, y, w = 20, 58, 190
+    s.art("paper", x, y, w, 364, v)
+    s.t(x + 12, y + 10, w - 24, "Personnel file", col=INK2, en=v)
+    s.icon("rankPic", x + w - 45, y + 21, 32, 36, "", v + " coop_xp_rankIdx", INK, link="coop_xp_rankShader")
+    two = []
+    for r in RANKS:
+        a = r.split()
+        two.append((r, "") if len(a) < 2 else (" ".join(a[:-1]), a[-1]) if W(" ".join(a[:-1]), True) <= 128 else (a[0], " ".join(a[1:])))
+    for n in (0, 1):
+        s.linked(x + 12, y + 25 + 17 * n, 128, "coop_xp_rankIdx", INK, True, en=v + " coop_xp_rankIdx", strings=[(i, t[n]) for i, t in enumerate(two)])
+    s.t(x + 12, y + 25, 128, two[0][0], col=INK, big=True, en=v + " !coop_xp_rankIdx")
+    s.fill(x + 12, y + 66, w - 24, 7, TRACK, v)
+    s.icon("xpFill", x + 12, y + 66, w - 24, 7, "", v, link="coop_xp_barMark", strings=[("textures/hud/coop_bf%d" % i, TEX + "xp%d.tga" % i) for i in range(11)])
+    for yy, lab, cv in ((y + 76, "XP earned", "coop_xp_totalOwn"), (y + 89, "XP to go", "coop_xp_next")):
+        s.t(x + 12, yy, 80, lab, col=INK2, en=v + " " + cv)
+        s.linked(x + w - 86, yy, 74, cv, INK2, align="right", en=v + " " + cv, wide="1888888")
+    s.linked(x + 12, y + 102, w - 24, "coop_xp_rankIdx", INK2, en=v + " coop_xp_rankIdx", strings=[(i, "Next: " + (RANKS[i + 1] if i < 21 else "a prestige star")) for i in range(22)])
+    s.t(x + 12, y + 102, w - 24, "Next: " + RANKS[1], col=INK2, en=v + " !coop_xp_rankIdx")
+    yy = y + 121
+    bp = idx["bp_60"]
+    for lab, cv, tot, g in (("Challenges", "coop_srCA", len(rows), "coop_srHas"), ("Gun finishes", "coop_srCF", len(fins), "coop_srHas"),
+                            ("Blueprints", "coop_uiN%d" % bp, int(rows[bp][5]), "coop_uiN%d>=1" % bp)):
+        s.t(x + 12, yy, 92, lab, col=INK, en=v)
+        s.linked(x + w - 92, yy, 80, cv, INK, align="right", en=v + " " + g, wide="%d/%d" % (tot, tot))
+        s.t(x + w - 92, yy, 80, ("0/%d" if lab == "Blueprints" else "of %d") % tot, col=INK2, align="right", en=v + " " + (g.replace(">=1", "<1") if ">=" in g else "!" + g))
+        yy += 14
+    s.linked(x + 12, yy, 40, "coop_xp_prestige", INK, align="right", en=v + " coop_xp_prestige", wide="88")
+    s.t(x + 56, yy, 110, "prestige stars", col=INK, en=v + " coop_xp_prestige")
+    yy += 17
+    s.fill(x + 12, yy, w - 24, 1, INK2, v, .5)
+    s.t(x + 12, yy + 4, 60, "Pinned", col=INK, big=True, en=v)
+    s.linked(x + 74, yy + 7, 30, "coop_pinCount", INK2, en=v, wide="5/5")
+    s.btn(x + w - 64, yy + 3, 52, 20, "Clear", "exec ui/coop_sr_pinreset.cfg; " + ex("home"), en=v + " coop_pinCount>=1", name="pinClear")
+    y0 = yy + 27
+    for k in range(5):
+        yk = y0 + k * 29
+        n = "h%d" % k
+        s.lab(n + "T", x + 12, yk, w - 24, INK)
+        s.segs(n, x + 12, yk + 16, 108, 5, True)
+        s.lab(n + "N", x + 122, yk + 11, 56, INK2, align="right")
+        s.lab(n + "O", x + 122, yk + 11, 56, INK2, align="right")
+        s.zone(x + 6, yk - 2, w - 12, 28, "", OFF, name=n + "Z")     # last: the topmost widget takes the click
+    assert y0 + 5 * 29 <= y + 362, y0
+    for j, t in enumerate(("Nothing pinned yet. Pin a", "challenge in its list and it", "shows in the mission.")):
+        s.t(x + 12, y0 + 2 + 14 * j, w - 24, t, col=INK2, en=v + " coop_pinCount<1")
+    # a game program from before coop_srpin takes "coop_srpin 5" as writing the variable of that name (see coop_sr/home.cfg)
+    for j, t in enumerate(("Your pins show here once", "the game program is updated", "too.")):
+        s.t(x + 12, y0 + 2 + 14 * j, w - 24, t, col=INK2, en=v + " coop_srpin>=1 coop_pinCount>=1")
+    # medals
+    s.art("strip", 222, 58, 398, 88, v)
+    s.t(232, 64, 120, "Medals", en=v)
+    s.linked(500, 64, 110, "coop_srCM", DIM, align="right", en=v + " coop_srCM>=1", wide="12 of 12")
+    s.t(500, 64, 110, "0 of 12", col=DIM, align="right", en=v + " coop_srCM<1")
+    st = 382 / 12.
+    for i in range(12):
+        medal(s, i, 230 + st * (i + .5) - 15, 80, 30, 60, v)
+    s.zone(222, 58, 398, 20, "set coop_srV 5", v, name="toMedals")
+    for i, m in enumerate(medals):          # the zones lie side by side, never on top of each other: a hovered button comes to the front
+        assert W(m[2]) <= 205, m[2]
+        # a label for each: the engine tells the new disc first and the old one after, so one shared label came out empty
+        s.lab("mdN%d" % i, 290, 64, 205, YELLOW, en=OFF, title=m[2])
+        s.hzone(round(230 + st * i, 1), 78, round(st, 1), 66, "set coop_srV 5", v, "md%d" % i, "widgetcommand mdN%d enabledcvar coop_srV==0" % i, "widgetcommand mdN%d enabledcvar %s" % (i, OFF))
+    # categories
+    for i, (k, nm) in enumerate(CATS):
+        xx, yy = 222 + (i % 2) * 201, 154 + (i // 2) * 45
+        n = len(bycat[k])
+        s.art("card", xx, yy, 197, 41, v)
+        s.t(xx + 11, yy + 4, 175, nm, big=True, en=v)
+        s.linked(xx + 128, yy + 23, 58, "coop_srC%d" % i, CREAM, align="right", en=v + " coop_srHas", wide="%d/%d" % (n, n))
+        s.t(xx + 128, yy + 23, 58, "of %d" % n, col=SUB, align="right", en=v + " !coop_srHas")
+        s.bar(xx + 11, yy + 28, 114, 5, False, v, "coop_srC%d" % i, n)
+        s.zone(xx, yy, 197, 41, ex("l_%s_0" % k), v, name="cat%d" % i)
+    s.btn(20, 443, 80, 28, "Guns", ex("gt0_0"), en=v, name="toGuns")
+    s.btn(108, 443, 96, 28, "Blueprints", "set coop_srV 3", en=v, name="toBlueprints")
+    s.btn(212, 443, 104, 28, "Daily orders", "set coop_srV 4", en=v, name="toDaily")
+    s.btn(324, 443, 76, 28, "Medals", "set coop_srV 5", en=v, name="toMedals2")
+
+
+def medal(s, i, x, y, w, h, v):
+    x = round(x, 1)
+    s.icon(s.uid("m"), x, y, w, h, "med%dd.tga" % i, v + " !coop_uiM%d" % i)
+    s.icon(s.uid("m"), x, y, w, h, "med%d.tga" % i, v + " coop_uiM%d" % i)
+
+
+def paper(s, v):
+    """the challenge card at the right of a list; c<i>.cfg fills it"""
+    s.art("paper", 436, 54, 184, 371, v)
+    for j in range(2):
+        s.lab("pT%d" % j, 450, 64 + 17 * j, 158, INK, True, en=v)
+        s.lab("pt%d" % j, 450, 66 + 14 * j, 158, INK, en=v)
+    for j in range(4):
+        s.lab("pD%d" % j, 450, 102 + 13.5 * j, 158, INK2, en=v)
+    s.segs("p", 450, 162, 156, 8, True, v)
+    s.lab("pN", 450, 173, 156, INK)
+    s.lab("pO", 450, 173, 156, INK)
+    s.fill(450, 194, 156, 1, INK2, v, .5)
+    s.t(450, 199, 156, "You get", col=INK2, en=v)
+    for j in range(2):
+        s.lab("pR%d" % j, 450, 213 + 13.5 * j, 156, INK, en=v)
+    s.fill(450, 246, 156, 1, INK2, v, .5)
+    s.lab("pH", 450, 251, 156, INK2, en=v)
+    s.new("Label", "pM", (450, 268, 32, 64), fg=(1, 1, 1), shader=TEX + "med0.tga", enable=OFF)
+    for j in range(3):
+        s.lab("pm%d" % j, 488, 275 + 13.5 * j, 120, INK, en=v)
+    for j, m in enumerate((("full", "Five are pinned already."), ("full", "Unpin one first."))):
+        s.linked(450, 346 + 13.5 * j, 156, "coop_pinResult", (.659, .212, .122), en=v + " coop_srV==1", strings=[m] + [(a, "") for a in ("0", "pinned", "unpinned", "done")])
+    s.btn(450, 384, 156, 30, "Pin to my screen", "", "go", en=OFF, name="pPin")
+    s.btn(450, 384, 156, 30, "Unpin", "", "btn", en=OFF, name="pUnpin")
+    s.lab("pE", 450, 390, 156, GREEN, True, "center", title="Earned")
+
+
+def listview(s):
+    v = "coop_srV==1"
+    header(s, v)
+    s.lab("lT", 126, 22, 200, CREAM, True, en=v)
+    s.lab("lN", 330, 25, 86, SUB, align="right")
+    s.lab("lO", 330, 25, 86, SUB, align="right")
+    s.t(480, 25, 90, "Pinned", col=SUB, align="right", en=v)
+    s.linked(576, 25, 40, "coop_pinCount", YELLOW, en=v, wide="5/5")
+    for i in range(PER):
+        y = 56 + i * 46.5
+        n = "r%d" % i
+        s.art("card", 20, y, 396, 43, OFF, n + "c")
+        s.art("sel", 20, y, 396, 43, v + " coop_srSel==%d" % i, n + "s")
+        s.lab(n + "T", 50, y + 4, 268, CREAM, True)
+        s.lab(n + "t", 50, y + 6, 268, CREAM)
+        s.lab(n + "d", 50, y + 24, 300, SUB)
+        s.lab(n + "N", 326, y + 6, 80, CREAM, align="right")
+        s.lab(n + "O", 326, y + 6, 80, DIM, align="right")
+        s.segs(n, 356, y + 28, 50, 5, False)
+        s.icon(n + "p", 28, y + 11, 14, 20, "pin.tga", OFF)
+        s.icon(n + "u", 28, y + 11, 14, 20, "pinoff.tga", OFF)
+        s.icon(n + "k", 27, y + 13, 16, 17, "tick.tga", OFF)
+        s.zone(48, y, 368, 43, "", OFF, name=n + "Z")
+        s.zone(20, y, 28, 43, "", OFF, name=n + "P")
+    paper(s, v)
+    pager(s, v, "l")
+    s.t(262, 450, 260, "Click a pin to pin or unpin.", col=SUB, en=v)
+
+
+def list_cfgs():
+    v = "coop_srV==1"
+    for ci, (k, nm) in enumerate(CATS):
+        L = bycat[k]
+        np = math.ceil(len(L) / PER)
+        for p in range(np):
+            c = Cfg("coop_sr/l_%s_%d" % (k, p))
+            c.c("set coop_srV 1")
+            c.c("set coop_srSel 0")
+            c.c("set coop_pinResult 0")
+            c.text("lT", nm, 200, True)
+            c.w("lN", "linkcvar", "coop_srC%d" % ci)
+            c.gate("lN", v + " coop_srHas")
+            c.text("lO", "of %d" % len(L), 86)
+            c.gate("lO", v + " !coop_srHas")
+            c.text("lPage", "Page %d of %d" % (p + 1, np), 92)
+            for w, q in (("lPrev", (p - 1) % np), ("lNext", (p + 1) % np)):
+                c.w(w, "stuffcommand", ex("l_%s_%d" % (k, q)))
+                c.gate(w, v if np > 1 else OFF)
+            pg = L[p * PER:(p + 1) * PER]
+            for i in range(PER):
+                n = "r%d" % i
+                if i >= len(pg):
+                    c.off(*[n + a for a in "cTtdNOpukZPBG"] + ["%sb%d" % (n, a) for a in range(10)])
+                    continue
+                gi = pg[i]
+                r = rows[gi]
+                N, D, P, T = "coop_uiN%d" % gi, "coop_uiD%d" % gi, "coop_uiP%d" % gi, int(r[5])
+                big = W(r[2], True) <= 268
+                c.text(n + "T", r[2] if big else "", 268, True)
+                c.text(n + "t", "" if big else r[2], 268)
+                c.text(n + "d", short(r[3], 300), 300)
+                for a in "cTtd":
+                    c.gate(n + a, v)
+                c.w(n + "N", "linkcvar", N)
+                c.gate(n + "N", "%s %s>=1" % (v, N))
+                c.text(n + "O", "0/%d" % T, 80)
+                c.gate(n + "O", "%s %s<1" % (v, N))
+                c.bar(n, v, N, T)
+                c.gate(n + "k", "%s %s>=%d" % (v, N, T))
+                c.gate(n + "p", "%s %s %s<%d" % (v, P, N, T))
+                c.gate(n + "u", "%s !%s %s<%d" % (v, P, N, T))
+                c.w(n + "Z", "stuffcommand", "set coop_srSel %d; %s" % (i, ex("c%d" % gi)))
+                c.gate(n + "Z", v)
+                c.w(n + "P", "stuffcommand", "set coop_srSel %d; %s; coop_pintoggle %d" % (i, ex("c%d" % gi), gi))
+                c.gate(n + "P", "%s %s<%d" % (v, N, T))
+            c.c(ex("c%d" % pg[0]))
+            c.done()
+    for gi, r in enumerate(rows):
+        N, P, T = "coop_uiN%d" % gi, "coop_uiP%d" % gi, int(r[5])
+        c = Cfg("coop_sr/c%d" % gi)
+        c.c("set coop_pinResult 0")
+        try:
+            a, b = wrap(r[2], 158, True, 2), ["", ""]
+        except AssertionError:                     # a very long title goes in the small letters
+            a, b = ["", ""], wrap(r[2], 158, False, 2)
+        for j in range(2):
+            c.text("pT%d" % j, a[j], 158, True)
+            c.text("pt%d" % j, b[j], 158)
+        for j, t in enumerate(wrap(r[3], 158, n=4)):
+            c.text("pD%d" % j, t, 158)
+        c.bar("p", v, N, T)
+        c.w("pN", "linkcvar", N)
+        c.gate("pN", "%s %s>=1" % (v, N))
+        c.text("pO", "0/%d" % T, 156)
+        c.gate("pO", "%s %s<1" % (v, N))
+        for j, t in enumerate(wrap(reward_name(r[6]), 156, n=2)):
+            c.text("pR%d" % j, t, 156)
+        m = None if r[0] in NOMEDAL else MED.get(r[1], MED["all"])
+        c.text("pH", "Counts toward" if m is not None else "Does not count for a medal", 156)
+        for j, t in enumerate(wrap(medals[m][2] if m is not None else "", 120, n=3)):
+            c.text("pm%d" % j, t, 120)
+        if m is not None:
+            c.w("pM", "shader", TEX + "med%d.tga" % m)
+        c.gate("pM", v if m is not None else OFF)
+        c.w("pPin", "stuffcommand", "coop_pintoggle %d" % gi)
+        c.gate("pPin", "%s !%s %s<%d" % (v, P, N, T))
+        c.w("pUnpin", "stuffcommand", "coop_pintoggle %d" % gi)
+        c.gate("pUnpin", "%s %s %s<%d" % (v, P, N, T))
+        c.gate("pE", "%s %s>=%d" % (v, N, T))
+        c.done()
+
+
+# ---- guns
+TABS = ["Rifles", "Marksman", "SMGs", "Sidearms", "Support"]
+TABW = [72, 82, 68, 80, 78]
+TABOF = {"0": 0, "1": 1, "2": 2, "4": 3, "3": 4}
+GPER = 6
+GBOX = (138, 46)
+
+
+def gun_table():
+    import finish_challenges as fc
+    import gen_bench as gb
+    import gen_loadout as gl
+    fr, chain = fc.load()
+    names = gb.guns()
+    first = {}
+    for w in gl.load():
+        wid = fc.wid_of(chain, w["tik"])
+        if wid:
+            first.setdefault(wid, w)
+    r = []
+    for f in fr:
+        w = first[f["wid"]]
+        r.append(dict(wid=f["wid"], stat=f["stat"], name=names[w["id"]]["name"], short=f["name"], tik=w["tik"], xf=gb.fit(w["id"], GBOX), tab=TABOF[w["tab"]], id=w["id"]))
+    r.sort(key=lambda g: (g["tab"], g["id"]))
+    return r
+
+
+def gunview(s):
+    g = "coop_srV>=20 coop_srV<=24"
+    header(s, g, "Guns")
+    s.t(270, 25, 60, "Finishes", col=SUB, align="right", en=g + " coop_srHas")
+    s.linked(336, 25, 80, "coop_srCF", SUB, en=g + " coop_srHas", wide="1079/1079")
+    x = 20
+    for i, t in enumerate(TABS):
+        s.btn(x, 54, TABW[i], 25, t, ex("gt%d_0" % i), "btn", g + " coop_srV!=%d" % (20 + i), name="gtab%d" % i)
+        s.btn(x, 54, TABW[i], 25, t, ex("gt%d_0" % i), "tabon", "coop_srV==%d" % (20 + i), name="gton%d" % i)
+        x += TABW[i] + 4
+    for i in range(GPER):
+        y, n = 86 + i * 56.5, "g%d" % i
+        s.art("card", 20, y, 396, 53, OFF, n + "c")
+        s.art("sel", 20, y, 396, 53, g + " coop_srSel==%d" % i, n + "s")
+        s.lab(n + "T", 182, y + 5, 224, CREAM, True)
+        s.lab(n + "K", 182, y + 24, 224, SUB)
+        s.lab(n + "O", 182, y + 24, 224, DIM, title="No kills with it yet")
+        s.segs(n, 182, y + 41, 224, 5, False)
+        s.gun(n + "M", 28, y + 3, GBOX[0], GBOX[1], "coop_srM%d" % i, "coop_srX%d" % i, OFF)
+        s.zone(20, y, 396, 53, "", OFF, name=n + "Z")
+    s.art("paper", 436, 54, 184, 371, g)
+    s.lab("kT", 450, 62, 158, INK, True, en=g)
+    for j in range(22):
+        y = 82 + j * 13.6
+        n = "k%d" % j
+        s.lab(n + "h", 450, y, 158, INK2, en=g)
+        s.icon(n + "k", 448, y + 1, 10, 11, "tickink.tga", OFF)
+        s.lab(n + "t", 459, y, 137, INK, en=g)
+        s.lab(n + "v", 590, y, 20, INK2, align="right", en=g)
+        s.zone(446, y, 164, 13.6, "", OFF, name=n + "Z")
+    s.btn(450, 390, 156, 26, "", "", en=g, name="kMore")
+    pager(s, g, "g")
+    s.t(262, 450, 260, "Numbers are kills with that gun.", col=SUB, en=g)
+
+
+def gun_cfgs(G):
+    for t in range(5):
+        L = [g for g in G if g["tab"] == t]
+        np = math.ceil(len(L) / GPER)
+        v = "coop_srV==%d" % (20 + t)
+        for p in range(np):
+            c = Cfg("coop_sr/gt%d_%d" % (t, p))
+            c.c("set coop_srV %d" % (20 + t))
+            c.c("set coop_srSel 0")
+            c.text("gPage", "Page %d of %d" % (p + 1, np), 92)
+            for w, q in (("gPrev", (p - 1) % np), ("gNext", (p + 1) % np)):
+                c.w(w, "stuffcommand", ex("gt%d_%d" % (t, q)))
+                c.gate(w, v if np > 1 else OFF)
+            pg = L[p * GPER:(p + 1) * GPER]
+            for i in range(GPER):
+                n = "g%d" % i
+                if i >= len(pg):
+                    c.off(*[n + a for a in "cTKOMZBG"] + ["%sb%d" % (n, a) for a in range(10)])
+                    continue
+                g = pg[i]
+                K = "coop_srK%d" % G.index(g)
+                rung = sorted(int(f[5]) for f in fins if f[4] == g["stat"])
+                c.text(n + "T", g["name"], 224, True)
+                c.w(n + "K", "linkcvar", K)
+                assert W("%d kills, %d of %d finishes" % (rung[-1], len(rung), len(rung))) <= 224
+                c.gate(n + "K", "%s %s>=1" % (v, K))
+                c.gate(n + "O", "%s %s<1" % (v, K))
+                for a in "cTZ":
+                    c.gate(n + a, v)
+                c.gate(n + "M", OFF)                   # shown at the end, one a frame
+                c.gate(n + "B", v)
+                for b in range(10):                    # the bar counts finishes, not kills
+                    c.gate("%sb%d" % (n, b), "%s %s>=%d" % (v, K, rung[math.ceil(len(rung) * (b + 1) / 10.) - 1]))
+                c.gate(n + "G", "%s %s>=%d" % (v, K, rung[-1]))
+                c.w(n + "Z", "stuffcommand", "set coop_srSel %d; %s" % (i, ex("g_%s_a" % g["wid"])))
+            c.c(ex("g_%s_a" % pg[0]["wid"]))
+            for i, g in enumerate(pg):                 # the game loads a gun the first time it is drawn: one after the other, not six in one long stop
+                c.c('set coop_srM%d "%s"' % (i, g["tik"]))
+                c.c('set coop_srX%d "%s"' % (i, g["xf"]))
+                c.gate("g%dM" % i, v)
+                c.c("wait 1")
+            c.done()
+    gg = "coop_srV>=20 coop_srV<=24"
+    for gi, g in enumerate(G):
+        K = "coop_srK%d" % gi
+        mine = [i for i, r in enumerate(rows) if r[4] == g["stat"]]
+        ch = [i for i in mine if rows[i][0] not in versions]
+        vs = [i for i in mine if rows[i][0] in versions]
+        fl = sorted((f for f in fins if f[4] == g["stat"]), key=lambda f: int(f[5]))
+        a = []
+        if ch:
+            a += [("h", "Challenges")] + [("c", rows[i][2], int(rows[i][5]), i) for i in sorted(ch, key=lambda i: int(rows[i][5]))]
+        if vs:
+            a += [("h", "Versions")] + [("c", reward_name(rows[i][6]), int(rows[i][5]), i) for i in sorted(vs, key=lambda i: int(rows[i][5]))]
+        if not a:
+            a = None
+        pre = os.path.commonprefix([f[2] for f in fl])
+        pre = pre[:pre.rfind(" ") + 1]
+        b = [("h", "Finishes" if a else "Finishes (it has no challenges)")] + [("f", f[2][len(pre):].replace("101St", "101st"), int(f[5]), None) for f in fl]
+        for mode, lines, cap, to in (("a", a, "Show all %d finishes" % len(fl), "b"), ("b", b, "Show its challenges", "a")):
+            only = a is None                       # the finishes are all there is
+            lines = lines or b
+            assert len(lines) <= 22, (g["name"], len(lines))
+            c = Cfg("coop_sr/g_%s_%s" % (g["wid"], mode))
+            c.text("kT", g["name"], 158, True) if W(g["name"], True) <= 158 else c.text("kT", g["short"], 158, True)
+            for j in range(22):
+                n = "k%d" % j
+                l = lines[j] if j < len(lines) else None
+                c.text(n + "h", l[1] if l and l[0] == "h" else "", 158)
+                c.text(n + "t", short(l[1], 149 - W(str(l[2]))) if l and l[0] != "h" else "", 137)
+                c.text(n + "v", str(l[2]) if l and l[0] != "h" else "", 20)
+                if l and l[0] != "h":
+                    c.gate(n + "k", "%s %s>=%d" % (gg, K, l[2]) if l[0] == "f" else "%s coop_uiN%d>=%d" % (gg, l[3], l[2]))
+                else:
+                    c.gate(n + "k", OFF)
+                if l and l[0] == "c":
+                    c.w(n + "Z", "stuffcommand", show(l[3]))
+                    c.gate(n + "Z", gg)
+                else:
+                    c.gate(n + "Z", OFF)
+            c.text("kMore", cap, 150)
+            c.gate("kMore", OFF if only else gg)
+            c.w("kMore", "stuffcommand", ex("g_%s_%s" % (g["wid"], to)))
+            c.done()
+
+
+# ---- blueprints, daily orders, medals
+BPTXT = ("Each blueprint and each of these four pays XP. They lie hidden in the missions. Everyone has to",
+         "find their own. Every fifth blueprint flips a coin: heads is a random unlock you do not own yet.")
+
+
+def bpview(s, BP):
+    v = "coop_srV==3"
+    header(s, v, "Blueprints")
+    bp = idx["bp_60"]
+    T = int(rows[bp][5])
+    assert T == sum(t for _m, _n, t in BP), ("blueprints placed / asked for", sum(t for _m, _n, t in BP), T)
+    N = "coop_uiN%d" % bp
+    s.art("strip", 20, 54, 600, 34, v)
+    s.t(32, 57, 60, "Found", big=True, en=v)
+    s.linked(96, 57, 80, N, YELLOW, True, en="%s %s>=1" % (v, N), wide="%d/%d" % (T, T))
+    s.t(96, 57, 80, "0/%d" % T, col=DIM, big=True, en="%s %s<1" % (v, N))
+    s.bar(32, 77, 576, 6, False, v, N, T)
+    # found some with an older version, the numbers per mission not sent yet
+    s.t(330, 60, 278, "Counts per mission: from your next one on", col=SUB, align="right", en="%s !coop_srBHas %s>=1" % (v, N))
+    assert len(BP) <= 30
+    for i, (_m, nm, t) in enumerate(BP):
+        x, y = 20 + (i // 15) * 302, 92 + (i % 15) * 15.8
+        c = "coop_srB%d" % i
+        s.fill(x, y, 298, 14.8, (0.08, 0.085, 0.06), v, .55)
+        assert W(nm) + W("none found") <= 278, ("mission name meets the count", nm, W(nm))
+        s.t(x + 6, y + 1, 224, nm, en=v)
+        s.linked(x + 252, y + 1, 40, c, YELLOW, align="right", en="%s %s>=1 %s<%d" % (v, c, c, t), wide="8/8")
+        s.linked(x + 252, y + 1, 40, c, OKG, align="right", en="%s %s>=%d" % (v, c, t), wide="8/8")
+        for g in ("coop_srBHas", "!coop_srBHas %s<1" % N):   # the total stays a secret until the first find
+            s.t(x + 232, y + 1, 60, "none found", col=DIM, align="right", en="%s %s %s<1" % (v, g, c))
+    s.art("paper", 20, 334, 600, 94, v)
+    s.t(34, 339, 200, "What they earn", col=INK, big=True, en=v)
+    for q, i in enumerate(sorted((i for i, r in enumerate(rows) if r[4] == rows[bp][4]), key=lambda i: int(rows[i][5]))):
+        r = rows[i]
+        n = "coop_uiN%d" % i
+        x, w = 34 + q * 134, 170 if q == 3 else 120
+        s.t(x, 360, w - 50, r[2], col=INK, en=v)
+        s.linked(x + w - 46, 360, 46, n, INK2, align="right", en="%s %s>=1" % (v, n), wide="112/112")
+        s.t(x + w - 46, 360, 46, "0/%s" % r[5], col=INK2, align="right", en="%s %s<1" % (v, n))
+        s.bar(x, 376, w, 6, True, v, n, int(r[5]))
+        s.zone(x - 4, 357, w + 8, 28, show(i), v, name="bpc%d" % q)
+        assert reward_name(r[6]) == "XP"
+    for q, l in enumerate(BPTXT):
+        s.t(34, 389 + q * 13, 572, l, col=INK2, en=v)
+
+
+def dlyview(s):
+    v = "coop_srV==4"
+    header(s, v, "Orders of the day")
+    has = v + " coop_dlyDay"
+    s.linked(400, 25, 220, "coop_dlyR", YELLOW, align="right", en=has, wide="New orders at next deployment")
+    s.t(20, 70, 500, "Your orders arrive with your next mission.", big=True, en=v + " !coop_dlyDay")
+    k0 = lambda i: "textures/hud/coop_dly/o%d" % i
+    one = lambda f: [(k0(i), f(d)) for i, d in enumerate(DLY)]
+    box = [("textures/hud/coop_sr/box_done", TEX + "tick.tga"), ("textures/hud/coop_sr/box_empty", TEX + "none.tga")]
+    fill = [("textures/hud/coop_bf%d" % i, TEX + "bar%d.tga" % i) for i in range(11)] + [("textures/hud/coop_bfd", TEX + "bard.tga")]
+    for k in range(5):
+        y, c = 54 + k * 62, "coop_dlyI%d" % k
+        s.art("card", 20, y, 600, 59, has)
+        s.icon("dK%d" % k, 32, y + 19, 18, 20, "", has, link="coop_dlyK%d" % k, strings=box)
+        s.linked(60, y + 5, 330, c, CREAM, True, en=has, strings=one(lambda d: d[0]))
+        s.linked(400, y + 8, 110, c, SUB, align="right", en=has, strings=one(lambda d: {1: "Co-op", 2: "Multiplayer", 0: "Any mode"}.get(d[3], "")))
+        s.linked(520, y + 8, 88, c, YELLOW, align="right", en=has, strings=one(lambda d: "+%d XP" % d[2]))
+        s.linked(60, y + 25, 548, c, SUB, en=has, strings=one(lambda d: d[1]))
+        s.fill(60, y + 44, 426, 6, DARK, has)
+        s.icon("dB%d" % k, 60, y + 44, 426, 6, "", has, link="coop_dlyB%d" % k, strings=fill)
+        s.linked(492, y + 41, 116, "coop_dlyN%d" % k, CREAM, align="right", en=has, wide="Multiplayer only")
+    y = 54 + 5 * 62
+    s.art("strip", 20, y, 600, 50, has)
+    s.icon("dK5", 32, y + 15, 18, 20, "", has, link="coop_dlyK5", strings=box)
+    s.t(60, y + 6, 330, "Mentioned in Dispatches", big=True, en=has)
+    s.t(520, y + 9, 88, "+1500 XP", col=YELLOW, align="right", en=has)
+    s.t(60, y + 26, 440, "Clear every order you can do today", col=SUB, en=has)
+    s.linked(526, y + 26, 82, "coop_dlyN5", CREAM, align="right", en=has, wide="5/5")
+    s.t(20, 450, 120, "Orders completed", col=SUB, en=has)
+    s.linked(142, 450, 60, "coop_dlyC", CREAM, en=has, wide="88888")
+    s.t(230, 450, 250, "As of your last deployment", col=DIM, en=has)
+
+
+def medview(s):
+    v = "coop_srV==5"
+    header(s, v, "Medals")
+    s.linked(500, 25, 120, "coop_srCM", SUB, align="right", en=v + " coop_srCM>=1", wide="12 of 12")
+    s.t(500, 25, 120, "0 of 12", col=SUB, align="right", en=v + " coop_srCM<1")
+    for i, (_id, k, nm, desc) in enumerate(medals):
+        x, y = 20 + (i % 3) * 202, 54 + (i // 3) * 95
+        s.art("card", x, y, 196, 92, v)
+        medal(s, i, x + 8, y + 10, 36, 72, v)
+        for j, t in enumerate(wrap(nm, 140, n=2)):
+            if t:
+                s.t(x + 50, y + 7 + 13.5 * j, 140, t, col=YELLOW, en=v + " coop_uiM%d" % i)
+                s.t(x + 50, y + 7 + 13.5 * j, 140, t, en=v + " !coop_uiM%d" % i)
+        for j, t in enumerate(wrap(desc, 140, n=2)):
+            if t:
+                s.t(x + 50, y + 37 + 13.5 * j, 140, t, col=SUB, en=v)
+        ci = [q for q, (a, _b) in enumerate(CATS) if a == k]
+        s.t(x + 50, y + 70, 70, "Earned", col=OKG, en=v + " coop_uiM%d" % i)
+        s.t(x + 50, y + 70, 70, "Not yet", col=DIM, en=v + " !coop_uiM%d" % i)
+        cv, tot = ("coop_srC%d" % ci[0], len(bycat[k])) if ci else ("coop_srCA", len(rows))
+        s.linked(x + 122, y + 70, 66, cv, SUB, align="right", en=v + " coop_srHas", wide="%d/%d" % (tot, tot))
+        if ci:
+            s.zone(x, y, 196, 92, ex("l_%s_0" % k), v, name="med2cat%d" % i)
+    s.t(20, 450, 480, "Click a medal to see its challenges. Own disc missions do not count.", col=SUB, en=v)
+
+
+# ------------------------------------------------------------------------------------------------ art
+# (gen_debrief2.py lifts RIBBON_COLORS + draw_medal_icon out of this file by name: keep both as they are)
 RIBBON_COLORS = {
     "rifles":(0x5a,0x6b,0x3a), "snipers":(0x35,0x45,0x28), "smgs":(0x6b,0x4a,0x24),
     "pistols":(0x4a,0x38,0x5a), "support_weapons":(0x5a,0x30,0x30), "vehicles":(0x30,0x38,0x50),
@@ -872,348 +1129,253 @@ def draw_medal_icon(cat, size=200):
     d.polygon(pts, fill=(0x2a,0x1e,0x0c,225))
     return im.resize((size,size),Image.LANCZOS)
 
-def medals_page_bg(medals):
-    # reuse page_bg's frame/vignette/header painting by calling it with zero items, then draw the grid on top
-    base=page_bg("MEDALS & BADGES", [], False, 84)
-    d=ImageDraw.Draw(base)
-    cols,rowsN=3,4
-    gx0,gy0,gx1,gy1=150,360,TW-150,1750
-    cw=(gx1-gx0)//cols; ch=(gy1-gy0)//rowsN
-    icon_sz=min(cw,ch)//2
-    for i,(mid,cat,name,desc) in enumerate(medals):
-        col=i%cols; row=i//cols
-        ccx=gx0+col*cw+cw//2; ccy=gy0+row*ch+ch//3
-        icon=draw_medal_icon(cat, icon_sz)
-        base.alpha_composite(icon, (ccx-icon_sz//2, ccy-icon_sz//2))
-        nf=sans(30,True); df=sans(21)
-        ntb=d.textbbox((0,0),name,font=nf)
-        d.text((ccx-(ntb[2]-ntb[0])//2, ccy+icon_sz//2+14), name, font=nf, fill=(0xE8,0xE0,0xCA))
-        # word-wrap the description into the cell width
-        words=desc.split(); lines=[]; cur=""
-        maxw=cw-40
-        for wd in words:
-            trial=(cur+" "+wd).strip()
-            if d.textlength(trial,font=df)>maxw and cur:
-                lines.append(cur); cur=wd
-            else:
-                cur=trial
-        if cur: lines.append(cur)
-        ly=ccy+icon_sz//2+52
-        for ln in lines[:2]:
-            ltb=d.textbbox((0,0),ln,font=df)
-            d.text((ccx-(ltb[2]-ltb[0])//2, ly), ln, font=df, fill=(0x9c,0x8e,0x72))
-            ly+=26
-    return base
 
-medals_page_bg(medals).save("textures/mohmenu/coop_sr_medals.tga")
-
-# [user 08-07] per-medal cell art for the "earned" overlay (see medIcon<i> below). Same cell
-# geometry as the grid drawn above, so an earned medal exactly replaces its locked scrim.
-_mgx0,_mgy0,_mgx1,_mgy1=150,360,TW-150,1750
-_mcw=(_mgx1-_mgx0)/3.0; _mch=(_mgy1-_mgy0)/4.0
-for _i,(_mid,_cat,_name,_desc) in enumerate(medals):
-    _col=_i%3; _row=_i//3
-    _ccx=_mgx0+_col*_mcw+_mcw/2; _ccy=_mgy0+_row*_mch+_mch/3
-    _bw=int(_mcw*0.8); _bh=int(_mch*0.6)
-    _cell=Image.new("RGBA",(_bw,_bh),(0,0,0,0))
-    _isz=min(_bw,_bh)//2
-    _cell.alpha_composite(draw_medal_icon(_cat,_isz),((_bw-_isz)//2,(_bh-_isz)//2))
-    _cell.save("textures/hud/coop_sr/medal%d.tga"%_i)
-
-# ---- tab buttons: one per CATEGORY (not per sub-page) + MEDALS + BACK ----------------------
-# [user 08-07] redesign - see catGroups comment above. NCAT (11) + MEDALS + BACK = 13 tabs, down
-# from 23, comfortably two short rows instead of two packed ones. Clicking a category tab jumps to
-# that category's FIRST sub-page; the pager below (only emitted for categories with >1 sub-page)
-# handles moving within a category without needing more tabs.
-NCAT=len(catGroups)
-TABX0=4; ROWY=[430,452]
-PERROW=math.ceil((NCAT+3)/2.0)          # NCAT category tabs + MEDALS + DAILY ORDERS + BACK, split across two rows
-TABW=(640-2*TABX0)//PERROW
-# [user 2026-08-26] PAGE-SELECT CHAINS GO THROUGH CFG FILES, NOT INLINE STUFFCOMMANDS (bug-2116).
-# The old inline form - '; '.join('set coop_srP%d ...' for every page) - grows ~18 chars per page,
-# and the urc tokenizer has a HARD 512-byte token cap (script.cpp SCRIPT_MAXTOKEN): at 25 pages the
-# chain fit, at 28 it crossed the cap and the FIRST BOOT after regeneration died at init with
-# 'String too large on line 37575 in file ui/coop_sr.urc' -> 'Error during initialization'.
-# A per-page cfg holds the chain (one 'set' per LINE, each its own token, no cap to hit) and the
-# stuffcommand becomes a ~40-char constant that can never grow with the catalogue again.
-def pageSelCmd(pageIdx):
-    # pageIdx -1 = medals view (all pages off)
-    return "exec ui/coop_sr_pg%s.cfg" % ("m" if pageIdx < 0 else str(pageIdx))
-
-_PGNL = chr(10)
-for _pj in range(NT):
-    open("ui/coop_sr_pg%d.cfg" % _pj, "w", encoding="latin-1", newline="").write(
-        "".join("set coop_srP%d %d" % (_pk, 1 if _pk == _pj else 0) + _PGNL for _pk in range(NT))
-        + "set coop_srMedals 0" + _PGNL + "set coop_srDaily 0" + _PGNL)
-open("ui/coop_sr_pgm.cfg", "w", encoding="latin-1", newline="").write(
-    "".join("set coop_srP%d 0" % _pk + _PGNL for _pk in range(NT))
-    + "set coop_srMedals 1" + _PGNL + "set coop_srDaily 0" + _PGNL)
-# [v1.10.63 dailies] the DAILY ORDERS view (coop_srDaily), same chain shape as the medals view
-open("ui/coop_sr_pgd.cfg", "w", encoding="latin-1", newline="").write(
-    "".join("set coop_srP%d 0" % _pk + _PGNL for _pk in range(NT))
-    + "set coop_srMedals 0" + _PGNL + "set coop_srDaily 1" + _PGNL)
-
-def catTabBtn(slotIdx,tl,bx,by,w,firstPageIdx):
-    setcmd=pageSelCmd(firstPageIdx)
-    # [user 08-07] coop_srsync (CL_SyncSR_f, code/client/cl_main.cpp) republishes every coop_uiD<i>
-    # done-flag from the archived coop_uiN<i> progress strings. Run on every tab click so the
-    # done-checkmarks are correct the moment a page is shown - without it they only refreshed on
-    # the server's 30s chal_flush, i.e. never at all when browsing disconnected.
-    setcmd += "; coop_srsync"  # the pg cfg already clears coop_srMedals
-    return ["resource","Button","{",'name "tabCat%d"'%slotIdx,'title "%s"'%tl,"rect %d %d %d 18"%(bx,by,w),
-        "fgcolor 0.92 0.86 0.66 1.00","bgcolor 0.16 0.11 0.06 0.92","borderstyle \"3D_BORDER\"",
-        "font \"verdana-12\"","clicksound \"sound/menu/apply.wav\"",'stuffcommand "%s"'%setcmd,"}",""]
-def slotxy(slot):
-    return TABX0+(slot%PERROW)*TABW, ROWY[slot//PERROW]
-for ci,(key,tab,hdr,pageIdxs) in enumerate(catGroups):
-    bx,by=slotxy(ci)
-    L+=catTabBtn(ci, tab, bx, by, TABW-2, pageIdxs[0])
-
-# ---- in-page PAGER: "< j/N >" for any category with more than one sub-page -------------------
-# One prev/next Button pair + one page-count Label PER sub-page, each gated on that sub-page's own
-# coop_srP<pi> so only the active sub-page's set is ever visible/clickable - same stacked-widget-
-# at-one-rect trick already used for the pin marker/checkbox. Parked to the right of the category
-# header text (header row sits at screen y~72; the title banner above it runs through y~58, so
-# this must sit BELOW that - first draft put it at y=10 and it landed on top of "SERVICE RECORD"
-# itself). Clear of pinSummary too, which lives further right outside the panel entirely (x 565+).
-PGX0=462; PGY=74
-for key,tab,hdr,pageIdxs in catGroups:
-    n=len(pageIdxs)
-    if n<=1: continue
-    for j,pi in enumerate(pageIdxs):
-        gate='enabledcvar "coop_srP%d"'%pi
-        # [user 08-07] BOTH arrows always, at fixed x, wrapping at the ends. Emitting "<" only when
-        # j>0 left page 1 with a hole where the arrow should be, so the number and ">" sat at
-        # different offsets than on every other page.
-        prevPi = pageIdxs[(j-1) % n]
-        nextPi = pageIdxs[(j+1) % n]
-        prevSet=pageSelCmd(prevPi)+"; coop_srsync"
-        nextSet=pageSelCmd(nextPi)+"; coop_srsync"
-        L+=["resource","Button","{",'name "pgPrev%d"'%pi,"title \"<\"","rect %d %d 16 14"%(PGX0,PGY),
-            "fgcolor 0.92 0.86 0.66 1.00","bgcolor 0.16 0.11 0.06 0.92","borderstyle \"3D_BORDER\"",
-            "font \"verdana-12\"","clicksound \"sound/menu/scroll.wav\"",gate,
-            'stuffcommand "%s"'%prevSet,"}",""]
-        L+=["resource","Label","{",'name "pgNum%d"'%pi,"rect %d %d 34 14"%(PGX0+18,PGY),
-            "fgcolor 0.86 0.74 0.44 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-            "font \"verdana-12\"","textalign centerx","textalign centery","dontlocalize",gate,
-            'title "%d/%d"'%(j+1,n),"}",""]
-        L+=["resource","Button","{",'name "pgNext%d"'%pi,"title \">\"","rect %d %d 16 14"%(PGX0+54,PGY),
-            "fgcolor 0.92 0.86 0.66 1.00","bgcolor 0.16 0.11 0.06 0.92","borderstyle \"3D_BORDER\"",
-            "font \"verdana-12\"","clicksound \"sound/menu/scroll.wav\"",gate,
-            'stuffcommand "%s"'%nextSet,"}",""]
-
-# MEDALS tab occupies the slot right after the last category tab
-bx,by=slotxy(NCAT)
-medalsSetcmd=pageSelCmd(-1) + "; coop_srsync"
-L+=["resource","Button","{",'name "tabMedals"','title "MEDALS"',"rect %d %d %d 18"%(bx,by,TABW-2),
-    "fgcolor 0.92 0.86 0.66 1.00","bgcolor 0.16 0.11 0.06 0.92","borderstyle \"3D_BORDER\"",
-    "font \"verdana-12\"","clicksound \"sound/menu/apply.wav\"",'stuffcommand "%s"'%medalsSetcmd,"}",""]
-# [v1.10.63 dailies] DAILY ORDERS tab right after MEDALS
-bx,by=slotxy(NCAT+1)
-L+=["resource","Button","{",'name "tabDaily"','title "DAILY ORDERS"',"rect %d %d %d 18"%(bx,by,TABW-2),
-    "fgcolor 0.92 0.86 0.66 1.00","bgcolor 0.16 0.11 0.06 0.92","borderstyle \"3D_BORDER\"",
-    "font \"verdana-12\"","clicksound \"sound/menu/apply.wav\"",'stuffcommand "exec ui/coop_sr_pgd.cfg"',"}",""]
-# BACK button occupies the slot right after DAILY ORDERS
-bx,by=slotxy(NCAT+2)
-# [user 08-07] bug: "end." (the menu block's own terminator) used to be appended right here, which
-# silently dropped EVERYTHING declared after this point (bgMedals, the per-medal lock overlays, and
-# even the earlier pinSummary Label) outside the "coop_sr" menu block - the parser just stops reading
-# menu content at "end.", so none of it rendered (black Medals tab; pinSummary likely never worked
-# either). "end." now moves to the true last write, after every remaining Label below.
-# [user 08-07] CLEAR PINS - fixes a stale "n/5 pinned" with nothing actually marked.
-L+=["resource","Button","{",'name "clearPins"','title "CLEAR PINS"',
-    "rect %d %d %d 14"%(372, 74, 78),
-    "fgcolor 0.92 0.86 0.66 1.00","bgcolor 0.16 0.11 0.06 0.92","borderstyle \"3D_BORDER\"",
-    "font \"verdana-12\"","clicksound \"sound/menu/apply.wav\"",
-    'stuffcommand "exec ui/coop_sr_pinreset.cfg"',"}",""]
-L+=["resource","Button","{",'name "backBtn"','title "BACK"',"rect %d %d %d 18"%(bx,by,TABW-2),
-    "fgcolor 0.90 0.84 0.66 1.00","bgcolor 0.14 0.10 0.06 0.94","borderstyle \"3D_BORDER\"","font \"verdana-12\"",
-    "clicksound \"sound/menu/back.wav\"",'stuffcommand "popmenu 0"',"}",""]
-
-# MEDALS page background, gated on coop_srMedals like every other bg%d is gated on coop_srP<pi>
-L+=["resource","Label","{","ordernumber 50",'name "bgMedals"',"rect %d %d %d %d"%(RX,RY,RW,RH),
-    "fgcolor 1.00 1.00 1.00 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-    'enabledcvar "coop_srMedals"','shader "textures/mohmenu/coop_sr_medals.tga"',"}",""]
-
-# Per-medal LOCK SCRIM: a dark semi-opaque box + lock icon over that medal's grid cell, shown
-# only while coop_uiML<i> (pushed by medals.scr::medal_ui_export) is 1 - i.e. not yet earned.
-# Screen-space cell geometry mirrors medals_page_bg's texture-space grid via sx()/sy().
-mgx0,mgy0,mgx1,mgy1=150,360,TW-150,1750
-mcols,mrowsN=3,4
-mcw=(mgx1-mgx0)/mcols; mch=(mgy1-mgy0)/mrowsN
-for i,(mid,cat,name,desc) in enumerate(medals):
-    col=i%mcols; row=i//mcols
-    ccx=mgx0+col*mcw+mcw/2; ccy=mgy0+row*mch+mch/3
-    boxw=sx(mcw*0.8)-sx(0); boxh=sy(mch*0.6)-sy(0)
-    bx0=sx(ccx)-boxw/2; by0=sy(ccy)-boxh/2
-    # [user 08-07] EXE-INDEPENDENT lock state. The previous version gated both overlays on
-    # coop_uiMLv<i>, an AND of "on the medals page" and "still locked" that the client exe had to
-    # compute - so if that computation did not run (older binary, or medals.scr had never pushed
-    # coop_uiML<i> yet) no lock rendered at all. Now each overlay uses ONE plain cvar:
-    #   scrim + padlock -> coop_srMedals  (drawn whenever the medals page is up = locked by default)
-    #   bright icon     -> coop_uiM<i>    (earned; drawn IN FRONT, so it hides the scrim)
-    # Locked is therefore the default with no engine involvement, and earning a medal reveals it.
-    L+=["resource","Label","{","ordernumber 40",'name "medLock%d"'%i,
-        "rect %d %d %d %d"%(round(bx0),round(by0),round(boxw),round(boxh)),
-        "fgcolor 1.00 1.00 1.00 1.00","bgcolor 0.02 0.02 0.02 0.72","borderstyle \"NONE\"",
-        'enabledcvar "coop_srMedals"',"}",""]
-    lockw=20
-    L+=["resource","Label","{","ordernumber 39",'name "medLockIcon%d"'%i,
-        "rect %d %d %d %d"%(round(sx(ccx)-lockw/2),round(sy(ccy)-lockw/2),lockw,lockw),
-        "fgcolor 1.00 1.00 1.00 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-        'enabledcvar "coop_srMedals"','shader "textures/mohmenu/coop_lo_lock.tga"',"}",""]
-    # earned: the medal's own icon, baked per-medal, drawn over the scrim
-    L+=["resource","Label","{","ordernumber 38",'name "medIcon%d"'%i,
-        "rect %d %d %d %d"%(round(bx0),round(by0),round(boxw),round(boxh)),
-        "fgcolor 1.00 1.00 1.00 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-        'enabledcvar "coop_uiM%d"'%i,'shader "textures/hud/coop_sr/medal%d.tga"'%i,"}",""]
+def lerp(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(len(a)))
 
 
-# ---- [v1.10.63 dailies] DAILY ORDERS ("Orders of the Day") page ------------------------------------------------------
-# The orders rotate, so nothing per order is baked here: each row is a Label showing the order's own baked strip
-# (textures/hud/coop_dly/o<i>, written by docs/tools/gen_daily_orders.py) through the SAME archived cvars the lobby panel
-# reads (coop_dlyI/B/N/K<k>, coop_dlyR, coop_dlyC - pushed by coop_mod/daily.scr::daily_export). Disconnected, it shows
-# the state of the last deployment, which the page says. Declared BEFORE pinSummary / bpSummary: a later-declared page
-# background draws over them (they vanished on this page when it came last).
-DY0, DRH = 88, 58                 # first row top, row pitch (urc)
-DSX, DSW, DSH = 120, 368, 46      # strip rect: 8:1 like the 1024x128 strips
-DBY = DY0 + 5 * DRH               # bonus row top (378)
-DFY = 410                         # footer line
-def _u2tx(u): return int(round((u - RX) * float(TW) / RW))
-def _u2ty(u): return int(round((u - RY) * float(TH) / RH))
-def daily_page_bg():
-    base = page_bg("ORDERS OF THE DAY", [], False, 84)
-    d = ImageDraw.Draw(base)
-    gold2 = (0x7a, 0x5c, 0x28)
-    for k in range(1, 5):
-        y = _u2ty(DY0 + k * DRH - 2)
-        d.line([(_u2tx(100), y), (_u2tx(DSX + DSW), y)], fill=(0x3a, 0x2a, 0x16), width=2)
-    # bar tracks under each row (the coop_bf<n> art is the FILL only; bf0 draws nothing)
+def draw_medal(cat):
+    from PIL import Image, ImageDraw
+    S = 6
+    im = Image.new("RGBA", (200 * S, 200 * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rb, cx = RIBBON_COLORS[cat], 100 * S
+    p = [(cx - 26 * S, 4 * S), (cx + 26 * S, 4 * S), (cx + 19 * S, 58 * S), (cx, 47 * S), (cx - 19 * S, 58 * S)]
+    d.polygon(p, fill=lerp(rb, (255, 255, 255), .18) + (255,))
+    d.polygon(p, outline=(0, 0, 0, 190), width=S)
+    d.polygon([(cx - 4 * S, 4 * S), (cx + 4 * S, 4 * S), (cx + 3 * S, 50 * S), (cx - 3 * S, 50 * S)], fill=lerp(rb, (255, 255, 255), .5) + (255,))
+    r, my = 50 * S, 120 * S
+    top, mid, bot = ((0xF5, 0xE0, 0x90), (0xD4, 0xA6, 0x3C), (0x8a, 0x5f, 0x1a)) if cat == "all" else ((0xD8, 0xC4, 0x9c), (0xAc, 0x92, 0x64), (0x6a, 0x56, 0x38))
+    for yy in range(-r, r):
+        t = (yy + r) / (2. * r)
+        w = int((r * r - yy * yy) ** .5)
+        d.line([(cx - w, my + yy), (cx + w, my + yy)], fill=(lerp(top, mid, t * 2) if t < .5 else lerp(mid, bot, t * 2 - 1)) + (255,))
+    d.ellipse([cx - r, my - r, cx + r, my + r], outline=(0x2a, 0x1e, 0x0c, 255), width=int(3.5 * S))
+    d.polygon([(cx + r * (.62 if k % 2 == 0 else .26) * math.cos(-math.pi / 2 + k * math.pi / 5), my + r * (.62 if k % 2 == 0 else .26) * math.sin(-math.pi / 2 + k * math.pi / 5)) for k in range(10)],
+              fill=(0x2a, 0x1e, 0x0c, 235))
+    return im.crop((44 * S, 0, 156 * S, 174 * S))
+
+
+def art_files():
+    """{name: bytes} of the record's own pak"""
+    import tempfile
+    from PIL import Image, ImageDraw
+    import gen_bench_art as ga
+    tmp = tempfile.mkdtemp(prefix="srec_")
+    ga.OUT = tmp
+    ga.build({a for a in gu.ART})
+    os.remove(os.path.join(tmp, "shadow.tga"))
+    os.remove(os.path.join(tmp, "lock.tga"))
+
+    def dark(im, f, a=1.0):                     # as gen_bench_art.GAMMA: the game brightens menu pictures
+        q = im.split()
+        return Image.merge("RGBA", [b.point(lambda v: int(round(255 * (v / 255. * f) ** ga.GAMMA))) for b in q[:3]] + [q[3].point(lambda v: int(v * a))])
+
+    def sv(n, im):
+        im.save(os.path.join(tmp, n))
+    for i, m in enumerate(medals):              # shown 1:2 in units = 3 : 4.5 pixels at 1080p, the picture's own shape kept inside
+        im = draw_medal(m[1])
+        W0, H0 = 128, 192
+        k = min(W0 / float(im.width), H0 / float(im.height))
+        im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+        c = Image.new("RGBA", (W0, H0), (0, 0, 0, 0))
+        c.paste(im, ((W0 - im.width) // 2, (H0 - im.height) // 2))
+        sv("med%d.tga" % i, dark(c, 1.0))
+        g = c.convert("L")
+        sv("med%dd.tga" % i, dark(Image.merge("RGBA", [Image.blend(g, b, .25) for b in c.split()[:3]] + [c.split()[3]]), .5, .8))
+
+    def draw(n, w, h, f):
+        l = Image.new("RGBA", (w * 6, h * 6), (0, 0, 0, 0))
+        f(ImageDraw.Draw(l), w * 6 / 100., h * 6 / 100.)
+        sv(n, l.resize((w, h), Image.LANCZOS))
+    to = lambda c: tuple(int(round(255 * v ** ga.GAMMA)) for v in c) + (255,)
+    for n, col in (("tick.tga", OKG), ("tickink.tga", GREEN)):
+        draw(n, 64, 64, lambda d, x, y: d.line([(14 * x, 54 * y), (40 * x, 80 * y), (86 * x, 20 * y)], fill=to(col), width=int(15 * x), joint="curve"))
+    for n, col in (("pin.tga", YELLOW), ("pinoff.tga", (.52, .50, .40))):
+        def f(d, x, y):
+            d.ellipse([20 * x, 6 * y, 80 * x, 62 * y], fill=to(col))
+            d.polygon([(42 * x, 58 * y), (58 * x, 58 * y), (50 * x, 98 * y)], fill=to(col))
+            if n == "pinoff.tga":
+                d.ellipse([33 * x, 18 * y, 67 * x, 50 * y], fill=to((.14, .15, .11)))
+        draw(n, 64, 68, f)
+    Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(os.path.join(tmp, "none.tga"))
+    for i in range(11):
+        for n, col in (("xp%d.tga", GREEN), ("bar%d.tga", YELLOW)):
+            im = Image.new("RGBA", (320, 8), (0, 0, 0, 0))
+            if i:
+                ImageDraw.Draw(im).rectangle([0, 0, 32 * i - 1, 7], fill=to(col))
+            sv(n % i, im)
+    im = Image.new("RGBA", (320, 8), to(OKG))
+    sv("bard.tga", im)
+    r = {f: open(os.path.join(tmp, f), "rb").read() for f in sorted(os.listdir(tmp))}
+    shutil.rmtree(tmp)
+    return r
+
+
+def art_stamp():
+    import gen_bench_art as ga
+    s = "".join(io.open(p, encoding="utf-8").read().replace("\r\n", "\n") for p in (os.path.abspath(ga.__file__),))
+    me = io.open(os.path.abspath(__file__), encoding="utf-8").read().replace("\r\n", "\n")
+    me = me[me.index("# ---" + "-" * 93 + " art"):me.index("def art_stamp")]
+    return hashlib.sha256((s + me + repr(sorted(gu.ART))).encode()).hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------ build
+def out_files():
+    G = gun_table()
+    assert {g["stat"] for g in G} == {f[4] for f in fins}, "a gun without a page"
+    BP = bp_table()
+    s = S("coop_sr", "popmenu 0", "SERVICE RECORD")
+    home(s)
+    listview(s)
+    gunview(s)
+    bpview(s, BP)
+    dlyview(s)
+    medview(s)
+    done_btn(s)
+    list_cfgs()
+    gun_cfgs(G)
+    # home: the five pinned rows. The engine's coop_srpin <k> runs p<row>.cfg for the challenge in slot k; that fills the slot whose widgets
+    # are called "hc.." at that moment. Never aliases here: the engine archives every alias and has no way to remove one
+    parts = ["Z", "T", "N", "O", "B", "G"] + ["b%d" % i for i in range(10)]
+    c = Cfg("coop_sr/home")
+    c.c("set coop_srV 0")
+    for i in range(len(medals)):
+        c.gate("mdN%d" % i, OFF)
+    # commands come before variables: the variable is only ever written by an older game program that has no coop_srpin command, and keeps
+    # that program from sending the unknown line to the server
+    c.c("set coop_srpin 0")
     for k in range(5):
-        ty = DY0 + k * DRH + 47
-        d.rectangle([_u2tx(DSX + 2) - 3, _u2ty(ty) - 3, _u2tx(DSX + 2 + 250) + 3, _u2ty(ty + 6) + 3], fill=(0x0e, 0x0a, 0x06), outline=gold2, width=3)
-    y = _u2ty(DBY - 3)
-    d.line([(_u2tx(100), y), (_u2tx(DSX + DSW), y)], fill=gold2, width=4)
-    ft, fx, fd = sans(56, True), sans(46, True), sans(40)
-    d.text((_u2tx(DSX + 2), _u2ty(DBY)), "Mentioned in Dispatches", font=ft, fill=(0xE8, 0xE0, 0xCA))
-    xs = "+1500 XP"
-    d.text((_u2tx(DSX + DSW) - d.textlength(xs, font=fx), _u2ty(DBY) + 8), xs, font=fx, fill=(0xE6, 0xBE, 0x58))
-    d.text((_u2tx(DSX + 3), _u2ty(DBY + 17)), "Clear every order you can do today", font=fd, fill=(0xC0, 0xB0, 0x92))
-    fc, fs = sans(36, True), sans(30)
-    d.text((_u2tx(101), _u2ty(DFY)), "ORDERS COMPLETED", font=fc, fill=(0xE8, 0xCb, 0x86))
-    cap = "as of your last deployment"
-    d.text((_u2tx(DSX + DSW) - d.textlength(cap, font=fs), _u2ty(DFY + 10)), cap, font=fs, fill=(0x9c, 0x8e, 0x72))
-    assert DFY + 10 + 8 < ROWY[0], "the daily footer would run into the tab row"
-    return base
-daily_page_bg().save("textures/mohmenu/coop_sr_daily.tga")
-_DG = 'enabledcvar "coop_srDaily"'
-def _dl(name, rect, extra, order=None):
-    r = ["resource", "Label", "{"]
-    if order is not None:
-        r.append("ordernumber %d" % order)
-    return r + ['name "%s"' % name, "rect %d %d %d %d" % rect, "fgcolor 1.00 1.00 1.00 1.00", "bgcolor 0.00 0.00 0.00 0.00",
-                'borderstyle "NONE"', _DG] + extra + ["}", ""]
-L += _dl("bgDaily", (RX, RY, RW, RH), ['shader "textures/mohmenu/coop_sr_daily.tga"'], 50)
-for _k in range(5):
-    _y = DY0 + _k * DRH
-    L += _dl("dlyK%d" % _k, (101, _y + 6, 14, 14), ['linkcvar "coop_dlyK%d"' % _k, "linkcvartoshader"], 20)
-    L += _dl("dlyI%d" % _k, (DSX, _y, DSW, DSH), ['linkcvar "coop_dlyI%d"' % _k, "linkcvartoshader"], 20)
-    L += _dl("dlyB%d" % _k, (DSX + 2, _y + 47, 250, 6), ['linkcvar "coop_dlyB%d"' % _k, "linkcvartoshader"], 20)
-    L += _dl("dlyN%d" % _k, (DSX + DSW - 108, _y + 44, 108, 12),
-             ['font "verdana-12"', "fgcolor 0.92 0.88 0.78 1.00", "textalign right", "dontlocalize", 'linkcvar "coop_dlyN%d"' % _k], 20)
-L += _dl("dlyK5", (101, DBY + 6, 14, 14), ['linkcvar "coop_dlyK5"', "linkcvartoshader"], 20)
-L += _dl("dlyN5", (DSX + DSW - 108, DBY + 20, 108, 12),
-         ['font "verdana-12"', "fgcolor 0.92 0.88 0.78 1.00", "textalign right", "dontlocalize", 'linkcvar "coop_dlyN5"'], 20)
-L += _dl("dlyC", (206, DFY - 1, 40, 12),
-         ['font "verdana-12"', "fgcolor 0.92 0.86 0.66 1.00", "textalign left", "dontlocalize", 'linkcvar "coop_dlyC"'], 20)
-L += _dl("dlyR", (250, DFY - 1, DSX + DSW - 250, 12),
-         ['font "verdana-12"', "fgcolor 0.92 0.86 0.66 1.00", "textalign right", "dontlocalize", 'linkcvar "coop_dlyR"'], 20)
+        for a in parts:
+            c.gate("h%d%s" % (k, a), OFF)
+            c.w("h%d%s" % (k, a), "name", "hc%s" % a)
+        c.c("coop_srpin %d" % (k + 1))
+        for a in parts:
+            c.w("hc%s" % a, "name", "h%d%s" % (k, a))
+    c.done()
+    v = "coop_srV==0"
+    for i, r in enumerate(rows):
+        assert re.match(r"^[a-z0-9]+_?\w*$", r[0], re.I) and len(r[0]) < 32, r[0]
+        N, T = "coop_uiN%d" % i, int(r[5])
+        c = Cfg("coop_sr/p%d" % i)
+        c.text("hcT", short(r[2], 166), 166)
+        c.gate("hcT", v)
+        c.w("hcN", "linkcvar", N)
+        c.gate("hcN", "%s %s>=1" % (v, N))
+        c.text("hcO", "0/%d" % T, 56)
+        c.gate("hcO", "%s %s<1" % (v, N))
+        c.bar("hc", v, N, T)
+        c.w("hcZ", "stuffcommand", show(i))
+        c.gate("hcZ", v)
+        c.done()
+    for n, last in (("coop_sr_open", ex("home")), ("coop_sr_opend", "set coop_srV 4")):
+        c = Cfg(n)
+        for q in ("exec ui/coop_sr_cids.cfg", "exec ui/coop_sr/retire.cfg", "coop_srsync", "set coop_srSel 0", "set coop_pinResult 0", "set coop_srV 0", "pushmenu coop_sr", ex("home"), last):
+            c.c(q)
+        c.done()
+    c = Cfg("coop_sr/retire")                    # the old menu's cvars leave the players' configs
+    for i in range(len(rows)):
+        c.c("unset coop_uiB%d" % i)
+    for i in range(40):
+        c.c("unset coop_srP%d" % i)
+    for i in range(12):
+        c.c("unset coop_uiML%d" % i)
+    c.c("unset coop_srMedals")
+    c.c("unset coop_srDaily")
+    c.done()
+    c = Cfg("coop_sr_pinclear")                  # challenges.scr execs it at load and then pushes the real marks
+    for i in range(len(rows)):
+        c.c("seta coop_uiP%d 0" % i)
+    for i in range(12):
+        c.c("seta coop_uiM%d 0" % i)
+    c.done()
+    c = Cfg("coop_sr_pinreset")
+    for k in range(1, 6):
+        c.c('seta coop_pin%d ""' % k)
+    for i in range(len(rows)):
+        c.c("seta coop_uiP%d 0" % i)
+    c.c('seta coop_pinCount "0/5"')
+    c.done()
+    # the row list and its generation (see the head of this file)
+    cids = [r[0] for r in rows]
+    gen = "%08x" % (zlib.crc32("|".join(cids).encode()) & 0xffffffff)
+    p = os.path.join(MOD, "ui", "coop_sr_cids.cfg")
+    if os.path.isfile(p):
+        t = rd("ui/coop_sr_cids.cfg")
+        old = [b for _a, b in sorted((int(a), b) for a, b in re.findall(r"^set coop_srCid(\d+) (\S+)", t, re.M))]
+        og = re.search(r"^set coop_srGen (\S+)", t, re.M)
+        if og and old and cids[:len(old)] == old:
+            gen = og.group(1)
+        else:
+            print("WARNING: challenge rows were moved or removed: every player's saved numbers go blank until the next mission. New rows belong at the END.")
+    c = Cfg("coop_sr_cids")
+    c.c("set coop_srGen " + gen)
+    for i, r in enumerate(cids):
+        c.c("set coop_srCid%d %s" % (i, r))
+    c.done()
+    st = ["//GENERATED by docs/tools/gen_service_record.py - the Service Record's tables + deployed-truth stamp. DO NOT EDIT.", "main:{",
+          "	level.coop_srRowsBaked = %d" % len(rows), '	level.coop_srGenBaked = "%s"' % gen, "	level.coop_srCatN = %d" % len(CATS)]
+    st += ['	level.coop_srCatIdx["%s"] = %d' % (k, i) for i, (k, _n) in enumerate(CATS)]
+    st += ["	level.coop_srGunN = %d" % len(G)] + ['	level.coop_srGunStat[%d] = "%s"' % (i, g["stat"]) for i, g in enumerate(G)]
+    st += ["	level.coop_srBpN = %d" % len(BP)]
+    for i, (m, _n, t) in enumerate(BP):
+        st += ['	level.coop_srBpMap[%d] = "%s"' % (i, m), "	level.coop_srBpTot[%d] = %d" % (i, t)]
+    st += ["}end", ""]
+    urc = s.out()
+    ws = set(re.findall(r'^name "([^"]+)"', urc, re.M)) | {"hc" + a for a in parts}
+    miss = {w for w, _e in Cfg.used} - ws
+    assert not miss, ("cfgs write to widgets that are not there", sorted(miss)[:5])
+    f = {"ui/%s.cfg" % k: t for k, t in Cfg.files.items()}
+    f["ui/coop_sr.urc"] = urc
+    f["coop_mod/gen_sr_stamp.scr"] = NL.join(st)
+    for k, t in f.items():
+        t.encode("ascii")
+    return f, G, BP
 
-# [user 08-07] "PINNED n/5" live count. The word PINNED itself is baked into the page texture
-# (an unquoted stufftext value stops at the first space, so the cvar must stay a single token).
-L+=["resource","Label","{",'name "pinSummary"',"rect 302 74 60 14",
-    "fgcolor 0.98 0.84 0.36 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-    "font \"verdana-12\"","textalign left","dontlocalize",'linkcvar "coop_pinCount"',"}",""]
 
-# [user 2026-08-14] BLUEPRINT TOTAL, under its caption in the title banner. Binds to the SAME
-# cvar the top blueprint challenge row already publishes (coop_uiN<gi>, a ready-made "17/31"),
-# so there is no second counter that can drift from the first. The index is resolved HERE at
-# generation time from the generator's own cid->index map, because a global catalog index moves
-# whenever challenges are added or reordered - a hard-coded one would silently come to point at
-# some other challenge. The rect comes from page_bg, which is where the caption was actually
-# laid out and asserted, so the Label cannot drift away from the word it belongs to.
-if "bp_60" not in idx:
-    raise SystemExit("gen_service_record: bp_60 not found - the blueprint header has nothing to bind to")
-if BP_LABEL_RECT is None:
-    raise SystemExit("gen_service_record: page_bg never laid out the blueprint caption")
-_bx,_by,_bw,_bh=BP_LABEL_RECT
-L+=["resource","Label","{",'name "bpSummary"',"rect %d %d %d %d"%(_bx,_by,_bw,_bh),
-    "fgcolor 0.20 0.13 0.05 1.00","bgcolor 0.00 0.00 0.00 0.00","borderstyle \"NONE\"",
-    "font \"verdana-12\"","textalign center","dontlocalize",'linkcvar "coop_uiN%d"'%idx["bp_60"],"}",""]
+def main(a):
+    f, G, BP = out_files()
+    pk = os.path.join(MOD, PAK)
+    if "check" in a:
+        bad = [k for k, t in f.items() if not os.path.isfile(os.path.join(MOD, k)) or rd(k) != t]
+        ok = os.path.isfile(pk)
+        if ok:
+            with zipfile.ZipFile(pk) as z:
+                ok = z.comment.decode() == art_stamp()
+        print("service record: %d files, %d stale%s; art %s" % (len(f), len(bad), " " + str(bad[:3]) if bad else "", "up to date" if ok else "STALE"))
+        return 1 if bad or not ok else 0
+    d = os.path.join(MOD, "ui", "coop_sr")
+    os.makedirs(d, exist_ok=True)
+    keep = {os.path.basename(k) for k in f if k.startswith("ui/coop_sr/")}
+    for x in os.listdir(d):
+        if x not in keep and x.endswith(".cfg"):
+            os.remove(os.path.join(d, x))
+    for x in os.listdir(os.path.join(MOD, "ui")):
+        if re.match(r"coop_sr_pg(\d+|m|d)\.cfg$", x):
+            os.remove(os.path.join(MOD, "ui", x))
+    for k, t in f.items():
+        p = os.path.join(MOD, k)
+        if os.path.isfile(p) and rd(k) == t:
+            continue
+        io.open(p, "w", encoding="ascii", newline="").write(t)
+    st = art_stamp()
+    old = None
+    if os.path.isfile(pk):
+        with zipfile.ZipFile(pk) as z:
+            old = z.comment.decode()
+    if old != st:
+        A = art_files()
+        with zipfile.ZipFile(pk, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            z.comment = st.encode()
+            for n, b in A.items():
+                zi = zipfile.ZipInfo(TEX + n, (2026, 12, 27, 0, 0, 0))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                z.writestr(zi, b)
+        print("art: %d pictures, %.1f MB" % (len(A), os.path.getsize(pk) / 1e6))
+    print("service record: %d challenges, %d guns, %d finishes, %d missions with %d blueprints, %d files, %d widgets, menu %d KB"
+          % (len(rows), len(G), len(fins), len(BP), sum(b[2] for b in BP), len(f), f["ui/coop_sr.urc"].count("\nresource\n"), len(f["ui/coop_sr.urc"]) // 1024))
+    return 0
 
 
-L+=["end.",""]
-
-for pi,(tl,hdr,items,isW) in enumerate(pages):
-    page_bg(hdr,items,isW,rowhs[pi]).save("textures/mohmenu/coop_sr_p%d.tga"%pi)
-open("ui/coop_sr.urc","w",encoding="latin-1").write("\n".join(L))
-
-# One-shot reset for the pinned-row markers AND the medal lock cvars. They are archived client
-# cvars, so without this a different profile on the same machine would inherit stale state.
-# challenges.scr execs it once at load and then pushes the real ones (the servercmd filter
-# permits exec for ui/coop_* paths). Medals default LOCKED (coop_uiML<i>=1) until medal_ui_export
-# proves otherwise - the safe default if this cfg is ever exec'd without a follow-up push.
-_NL = chr(10)   # built, not escaped - a \n literal here has been collapsed by a heredoc twice (T2)
-open("ui/coop_sr_pinclear.cfg","w",encoding="latin-1",newline="").write(
-    "// GENERATED by docs/tools/gen_service_record.py - clears every pinned-row marker + medal lock state." + _NL
-    + "".join("seta coop_uiP%d 0" % i + _NL for i in range(len(rows)))
-    + "".join("seta coop_uiM%d 0" % i + _NL for i in range(len(medals)))
-    + "".join("seta coop_uiML%d 1" % i + _NL for i in range(len(medals))))
-# [user 08-07] CLEAR PINS reset. Deliberately built from nothing but `seta`, a BUILTIN: the
-# custom coop_srsync command demonstrably never executes from a UI stuffcommand (the pin count
-# stayed frozen at a stale value through five rewrites of the code that computes it), whereas
-# `exec` + `seta` are used successfully all over ui/loadout/*.cfg. This wipes the five pin slots,
-# every row marker, and the summary, so a stale pin state can always be cleared by hand.
-open("ui/coop_sr_pinreset.cfg","w",encoding="latin-1",newline="").write(
-    "// GENERATED by docs/tools/gen_service_record.py - CLEAR PINS (builtins only)." + _NL
-    + "".join('seta coop_pin%d ""' % k + _NL for k in range(1,6))
-    + "".join("seta coop_uiP%d 0" % i + _NL for i in range(len(rows)))
-    + 'seta coop_pinCount "0/5"' + _NL)
-# [user 2026-08-18] index->cid map for the CLIENT pin store. CL_PinToggle_f archived pins as
-# raw catalogue indices, so every catalogue renumber silently repointed every player's pins at
-# different challenges (the panzerfaust removal shifted every later row by 3). Pins now persist
-# as cids; this map lets the client resolve a clicked row to its cid with no server. Emitted by
-# the same generator as the pages, so it can never drift from them - and build.ps1 regenerates
-# both on every build.
-# `set`, NOT `seta`: an archived map would persist across updates and the lazy-load check
-# ("is coop_srCid0 empty?") would never fire again - the map must die with the session so every
-# session loads the CURRENT one. coop_srGen is a hash of the cid list: CL_SyncSR_f compares it
-# to the archived coop_srGenSeen and wipes the archived per-row progress/done state on mismatch,
-# because those rows were written for a different catalogue layout (self-heal; the next server
-# join re-exports truth). [user 2026-08-18] "WE need to ensure this kind of stuff self heals."
-import zlib as _zlib
-_gen = "%08x" % (_zlib.crc32("|".join(r[0] for r in rows).encode()) & 0xffffffff)
-open("ui/coop_sr_cids.cfg","w",encoding="latin-1",newline="").write(
-    "// GENERATED by docs/tools/gen_service_record.py - row index -> cid map (pin store)." + _NL
-    + "set coop_srGen " + _gen + _NL
-    + "".join("set coop_srCid%d %s" % (i, r[0]) + _NL for i, r in enumerate(rows)))
-# [user 2026-08-18] DEPLOYED-TRUTH STAMP: tree-level gates prove the TREE agrees with itself,
-# but the running game mounts pk3s - a stale deploy or a shadowing pak can still serve old
-# pages next to new scripts. This stamp is compiled INTO the script side; chal_init compares it
-# against the live challenge count at every boot and prints a machine-parseable SELFTEST line.
-open("coop_mod/gen_sr_stamp.scr","w",encoding="latin-1",newline="").write(
-    "//GENERATED by docs/tools/gen_service_record.py - deployed-truth stamp. DO NOT EDIT." + _NL
-    + "main:{" + _NL
-    + "	level.coop_srRowsBaked = %d" % len(rows) + _NL
-    + "	level.coop_srGenBaked = \"%s\"" % _gen + _NL
-    + "}end" + _NL)
-print("deploy stamp: coop_mod/gen_sr_stamp.scr")
-print("pin cid map: ui/coop_sr_cids.cfg (%d rows, gen %s)" % (len(rows), _gen))
-print("pin reset: ui/coop_sr_pinreset.cfg (%d markers)" % len(rows))
-print("pin markers: %d rows + ui/coop_sr_pinclear.cfg" % len(rows))
-print("medals: %d (textures/mohmenu/coop_sr_medals.tga)" % len(medals))
-print("DONE: %d pages, %d challenges"%(NT,len(rows)))
-print("view-state cvars: coop_srP0..coop_srP%d  (%d total) + coop_srMedals + coop_srDaily"%(NT-1,NT))
-print("page list (tab -> header -> rows -> rowh):")
-for i,p in enumerate(pages):
-    print("  P%-2d  %-11s  %-18s  %2d rows  rowh=%d"%(i,p[0],p[1],len(p[2]),rowhs[i]))
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

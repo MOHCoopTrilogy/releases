@@ -599,6 +599,13 @@ foreach ($destDir in @($deployDir, $appDataDir)) {
         Copy-Item -Path $benchPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_bench.pk3') -Force
         Write-Host "  Deployed Armory art pak -> $destDir"
     }
+    # [srecord 2026-12-28] the Service Record's drawn art (textures/mohmenu/srec/, docs/tools/gen_service_record.py), git-ignored for the
+    # same reason. Listed in publish_release.ps1 in the same change.
+    $recordPak = Join-Path $srcDir 'zzzzzzzzzz_coop_record.pk3'
+    if (Test-Path $recordPak) {
+        Copy-Item -Path $recordPak -Destination (Join-Path $destDir 'zzzzzzzzzz_coop_record.pk3') -Force
+        Write-Host "  Deployed Service Record art pak -> $destDir"
+    }
     # [2026-09-28, bug-3251] Overrides pak (docs/tools/gen_fixes_pak.py): the post-release fix of an asset-bucket file
     # (today models/human/new_generic_human.tik, bug-3196). THE NAME IS LOAD-BEARING: ten z sorts it after
     # zzzzzz_co-op_hzm_mod_assets_tex.pk3, whose released copy it must override (last-sorted pak wins,

@@ -11,7 +11,7 @@ The sibling of menus3d/make_main3d.py for the multiplayer menu.  Pipeline (all i
 
 Hotspots (functions 1:1 with the flat ui/multiplayer.urc; user 2026-11-02):
     wooden door -> back to the attic (popmenu)            lockers -> LOADOUTS (ui_getplayermodel; mpoptions: Allied / Axis / Coop)
-    red door    -> the server browser (joingame)          SERVICE RECORD board -> coop_srsync; coop_sr
+    red door    -> the server browser (joingame)          SERVICE RECORD board -> ui/coop_sr_open.cfg
     game-type board -> START GAME (multiplayerstart)
 A click = a 0.6 s camera move toward the object, a veil dip, the existing 2D menu; BACK from it = the hub flies home by itself
 (sceneleave).  ESC in the hub = back to the attic.  ARMORY / SERVICE RECORD plates are hidden in the hub (they have 3D homes);
@@ -87,7 +87,7 @@ HOTS = [
     ("main", "MAIN MENU", "wd", (-3.33, 4.05, 1.35), 2.2, 50.0, 0.05, (-1.0, 0.0, 0.0), ((-3.15, 4.05, 2.98), 0.40, 0.075), "", "back"),
     ("loadout", "LOADOUTS", "lk", None, 2.5, 50.0, 0.20, (0.15, 1.0, 0.0), ((-1.41, 5.10, 2.04), 0.40, 0.075), "ui_getplayermodel", "pushmenu mpoptions"),
     ("join", "SERVER BROWSER", "rd", None, 2.5, 50.0, 0.15, (0.0, 1.0, 0.0), ((0.25, 5.30, 2.36), 0.46, 0.075), "", "pushmenu joingame"),
-    ("record", "SERVICE RECORD", "nb", (1.65, 5.37, 1.62), 1.45, 46.0, 0.05, (0.0, 1.0, 0.0), ((1.65, 5.30, 2.31), 0.46, 0.075), "coop_srsync", "pushmenu coop_sr"),
+    ("record", "SERVICE RECORD", "nb", (1.65, 5.37, 1.62), 1.45, 46.0, 0.05, (0.0, 1.0, 0.0), ((1.65, 5.30, 2.31), 0.46, 0.075), "", "exec ui/coop_sr_open.cfg"),
     ("start", "START GAME", "gb", (2.55, 3.05, 2.05), 2.35, 52.0, -0.25, (1.0, 0.35, 0.0), ((2.40, 3.05, 2.99), 0.36, 0.07), "", "pushmenu multiplayerstart"),
 ]
 OVR = json.load(open(os.path.join(H, "hub_hots.json"))) if os.path.exists(os.path.join(H, "hub_hots.json")) else {}
