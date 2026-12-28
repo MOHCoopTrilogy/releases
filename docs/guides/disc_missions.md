@@ -41,8 +41,10 @@ Do this from the main menu, not during a mission.
 5. Click **ADD** in the window and wait until it says that the missions were added.
 6. Restart the game.
 
-<!-- PICTURE: v10120-own-discs.jpg - the page MISSIONS FROM YOUR OWN DISC -->
-<!-- PICTURE: v10120-disc-converter.jpg - the converter window with an image picked, no private folder names -->
+![OWN DISCS: Frontline is added, European Assault is not.](../screenshots/v10120-own-discs.jpg)
+*OWN DISCS: Frontline is added, European Assault is not.*
+![The converter window with a disc image picked.](../screenshots/v10120-disc-converter.jpg)
+*The converter window with a disc image picked.*
 
 There are other ways in. The setup program has an optional page for your discs. The third settings page has **Set up now**. A locked mission tile has a button **OPEN OWN DISCS**. In the server launcher, a locked mission has **Convert my disc...**.
 

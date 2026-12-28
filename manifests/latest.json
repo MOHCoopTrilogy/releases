@@ -1,13 +1,13 @@
 ﻿{
     "manifestVersion":  1,
-    "version":  "1.10.120",
-    "created":  "2026-12-27T20:13:30Z",
+    "version":  "1.10.121",
+    "created":  "2026-12-28T02:44:29Z",
     "files":  [
                   {
                       "path":  "openmohaa.exe",
-                      "size":  2900992,
-                      "sha256":  "43040d2204acd9c3e55a9a8f1704e03d589781af0dd9f1dc8be83800bbf97324",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.120/openmohaa.exe"
+                      "size":  2901504,
+                      "sha256":  "85ada3cbb8f055de2936f62e940348c077145a4620529a68b1c07da832d30b55",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.121/openmohaa.exe"
                   },
                   {
                       "path":  "cgame.dll",
@@ -36,8 +36,8 @@
                   {
                       "path":  "omohaaded.exe",
                       "size":  814080,
-                      "sha256":  "1e63edc1b668d1fbaccb0844e995a8b758835c4bc9de62c4984c0cf9b520c1b0",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.120/omohaaded.exe"
+                      "sha256":  "7195fc00166ca4e1f85cb2306fd5af2310ccbd5f314045ee137e09559cb43899",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.121/omohaaded.exe"
                   },
                   {
                       "path":  "SDL2.dll",
@@ -101,9 +101,9 @@
                   },
                   {
                       "path":  "home/maintt/zzzzzz_co-op_hzm_mod_code.pk3",
-                      "size":  35872588,
-                      "sha256":  "11045eb68fe6cb3dba598c9a3f33fea1dad85788ef311700c8182fd249719332",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.120/zzzzzz_co-op_hzm_mod_code.pk3"
+                      "size":  35412134,
+                      "sha256":  "53eb6707bd40f37bba4e186689c1682489e58ca593d63192650d9385b0f73bb3",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.121/zzzzzz_co-op_hzm_mod_code.pk3"
                   },
                   {
                       "path":  "home/maintt/zzzzzzzzz_coop_terrain.pk3",
@@ -516,8 +516,8 @@
                   {
                       "path":  "hzm_server_settings.json",
                       "size":  710379,
-                      "sha256":  "df3633da5961e65f5c13426d2442d9d02b4723d4f05b1c61867981472620efae",
-                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.120/hzm_server_settings.json"
+                      "sha256":  "ed3a5a6b5c8dc9a97aef08c1d67170de0a83445cafc829e682e4c969e93f8aa1",
+                      "url":  "https://github.com/MOHCoopTrilogy/releases/releases/download/v1.10.121/hzm_server_settings.json"
                   }
               ],
     "delete":  [

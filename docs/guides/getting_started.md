@@ -39,7 +39,8 @@ If the connection drops, click **Retry**, or start the shortcut again later. The
 
 At the first start the game shows four short pages. Every row already has a setting, so you can click **Play as recommended** on the first page and be done.
 
-<!-- PICTURE: v10120-setup-page1.jpg - the first settings page, "1 of 4: Action" -->
+![The first of four settings pages. Play as recommended keeps every row as it is.](../screenshots/v10120-setup-page1.jpg)
+*The first of four settings pages. Play as recommended keeps every row as it is.*
 
 - **Action**: free aim, camera movement, weapon movement and battle stress
 - **Screen**: compass, hit markers, damage direction, and whether the display hides when it is quiet
@@ -55,7 +56,8 @@ You can change all of it later. Open **OPTIONS**, turn to **GAMEPLAY** and press
 3. Pick a campaign on the left, then a mission.
 4. Click **LAUNCH MISSION**.
 
-<!-- PICTURE: v10120-host-coop.jpg - the page HOST A CO-OP GAME with a mission picked -->
+![HOST A CO-OP GAME: campaigns on the left, missions in the middle, your server on the right.](../screenshots/v10120-host-coop.jpg)
+*HOST A CO-OP GAME: campaigns on the left, missions in the middle, your server on the right.*
 
 You need this route even when you play alone. Other players can still join you, unless you set a password.
 

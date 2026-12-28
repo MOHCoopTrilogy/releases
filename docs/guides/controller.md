@@ -38,6 +38,9 @@ The names are for an Xbox controller. The PlayStation name is in brackets.
 
 If your controller has back paddles, they lean left, lean right, draw the sidearm and use.
 
+![The CONTROLLER LAYOUT page. The row for D-pad down reads Take cover in this version, but the button places sandbags.](../screenshots/v10120-controller-layout.jpg)
+*The CONTROLLER LAYOUT page. The row for D-pad down reads Take cover in this version, but the button places sandbags.*
+
 ## The wheel
 
 Hold **Y**. Point with the right stick and let go to pick. **LB** and **RB** change the page, and left and right on the D-pad choose between two guns in the same slot. **B** closes the wheel.
@@ -62,6 +65,9 @@ Open **CONTROLS**. **LOOK SPEED** has three steps: SLOW, NORMAL and FAST. The bu
 - **RESET TO DEFAULTS**: puts it all back.
 
 To move buttons around, open **CONTROLLER LAYOUT** from the same page. Select a button and press **A** to change what it does.
+
+![CONTROLLER AIM / SENSITIVITY: look speed, dead zones and the response curve.](../screenshots/v10120-controller-aim.jpg)
+*CONTROLLER AIM / SENSITIVITY: look speed, dead zones and the response curve.*
 
 ## Two kinds of aim assist
 

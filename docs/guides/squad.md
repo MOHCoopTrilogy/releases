@@ -31,8 +31,8 @@ You can also choose **Squad** on the **ABILITIES** page of the TAB wheel. That s
 
 ## What the marker tells you
 
-- **MOVE**: open ground. They can go there.
-- **COVER**: there is cover at that spot.
+- **MOVE**: they can go there. The outlines show where each man will take cover.
+- **COVER**: only shown when the outlines are switched off. There is cover at that spot.
 - **ATTACK**: you are aiming at an enemy.
 - **CANCEL**: you are aiming at your own man. Letting go does nothing.
 - **TOO FAR**, **TOO CLOSE**, **WATER**, **NO FOOTING**, **NO GROUND**: they cannot be sent there. Aim somewhere else.
