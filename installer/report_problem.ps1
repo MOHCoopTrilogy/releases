@@ -577,7 +577,7 @@ if ($sent) {
 } else {
     Write-Host ""; if ($why) { Write-Host $why -ForegroundColor Yellow }
     Write-Host "Report saved to your desktop: $zipName" -ForegroundColor Yellow
-    Write-Host "Send that file to the mod team (Discord/email)."
+    Write-Host "Post that file on our Discord (https://discord.gg/ukumnzBAhK) or in a GitHub issue (https://github.com/MOHCoopTrilogy/releases/issues)."
     Start-Process explorer.exe "/select,`"$zipDesk`""
 }
 Write-Host ""

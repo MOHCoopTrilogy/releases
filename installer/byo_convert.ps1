@@ -153,11 +153,11 @@ function Describe($o) {
     if ($o.error) { return "Not added: $($o.error)" }
     switch ($o.step) {
         "unpack" { return "Reading the disc image out of the zip (one temporary copy)..." }
-        "convert" { return "Converting the mission (about a minute)..." }
+        "convert" { return "Converting the mission. Frontline can take 40 minutes or longer, European Assault 15 minutes or longer. You can leave this window open and do something else." }
         "films" { if ($o.skipped) { return "Briefing film skipped." } return "Converting the briefing film..." }
         "upscale" {
             if ($o.skipped) { return "Texture sharpening skipped ($($o.skipped))." }
-            if ($o.phase -eq "gpu") { return "Sharpening $($o.textures) textures on the graphics card (a few minutes)..." }
+            if ($o.phase -eq "gpu") { return "Sharpening $($o.textures) textures on the graphics card..." }
             if ($o.phase -eq "finish") { return "Sharpening textures: checking $($o.done) of $($o.total)..." }
             return "Sharpening textures (checking the graphics card)..."
         }

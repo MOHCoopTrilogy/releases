@@ -24,7 +24,7 @@ SLIDERS = [
 ]
 # [v1.10.47] two columns: aim assist (cl_input.cpp aim friction) and the per-pad dead zone (sdl_input.c IN_PadDeadzone) joined them
 TOGGLES = [("Invert Y (push up = look down)", "joy_invertY", 0), ("Look acceleration", "joy_accel", 1),
-           ("Aim assist (slows over enemies)", "joy_aimAssist", 1), ("Auto deadzone for your pad", "joy_autoDeadzone", 1)]
+           ("Aim slowdown (stick turns slower over enemies)", "joy_aimAssist", 1), ("Auto deadzone for your pad", "joy_autoDeadzone", 1)]
 CURVES = [("LINEAR", 0), ("EXPONENTIAL", 1), ("DYNAMIC", 2)]
 
 out = []
