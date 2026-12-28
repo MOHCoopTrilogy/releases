@@ -45,6 +45,7 @@ Known issues:
 - Closing the game on the loading screen right after the airfield jeep ride can end it with an error. Once the next mission has loaded, closing it is fine.
 - With the older renderer, joining a server on a Spearhead or Breakthrough mission can send you back to the main menu.
 - When you join a server that is in the lobby, CHOOSE YOUR SIDE can stay open over it although you already have a side. Press Escape once to close it.
+- When a medic from a paratrooper squad heals you, your maximum health is lower afterwards. Each further heal lowers it again. A map change brings it back.
 - Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
 - Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
 - Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
