@@ -10,10 +10,12 @@ Short guides to playing Medal of Honor Ultimate Assault. Each one covers one sub
 ## Playing
 
 - [Missions](missions.md): all 59 co-op missions in order, and how a mission runs with a squad.
+- [The objectives menu](objectives_menu.md): read the objectives list, and pin challenges to it.
 - [Staying alive](staying_alive.md): medkits, healing teammates, going down and being revived.
 - [Ammo boxes and sandbags](supply_drops.md): resupply the squad and build your own cover.
 - [Cover](cover.md): take cover, peek, fire blind, vault and lean.
 - [Officers](officers.md): the officer bosses, the help they call, and the rewards they leave.
+- [Stealth and disguise missions](stealth_disguise.md): uniforms, papers, alarms, and what to do when a body is found.
 - [Squad](squad.md): how to command the soldiers who fight beside you.
 - [The TAB wheel](tab_wheel.md): weapons, abilities and emotes on one key.
 - [Controller](controller.md): play with a gamepad, and change its buttons.
