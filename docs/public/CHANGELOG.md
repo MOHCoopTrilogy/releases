@@ -52,6 +52,7 @@ Known issues:
 - Their Dying Breath: a Panzer can destroy itself with its own shell.
 - Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
 - Grounding the Airfield: riders can float behind the jeep.
+- Blueprints: on heads, the coin flip at every fifth blueprint can give an unlock that opens nothing yet.
 - I Despise Trains: after every death you have three smoke grenades again, however many you had left.
 - Battle of Anzio: if players die and come back during the armored car ride, the server can crash at the jump.
 - 21 American jackets and vests in the Armory still share one sleeve in first person.
