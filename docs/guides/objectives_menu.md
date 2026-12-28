@@ -12,6 +12,10 @@ Press **O**. Press it again to close the list. The game keeps running while it i
 
 The list hides itself while you look through a scope, while you are dead or spectating, and during cutscenes.
 
+![The objectives list on Battle in the Bocage: one objective done, the current one with its distance and direction, a secondary objective, and three pinned challenges.](../screenshots/v10120-objectives-pins.jpg)
+
+*The objectives list on Battle in the Bocage: one objective done, the current one with its distance and direction, a secondary objective, and three pinned challenges.*
+
 ## What it shows
 
 At the top you see the name of the mission and how many objectives are done, for example **0 of 5 done**.
@@ -26,6 +30,10 @@ At the top you see the name of the mission and how many objectives are done, for
 ## New objectives on your screen
 
 When the mission gives you a new objective, a **NEW OBJECTIVE** card appears on the left for a few seconds. It uses the same words as the list. If you miss it, press **O** and read it there.
+
+![A NEW OBJECTIVE card. It uses the same words as the list.](../screenshots/v10120-new-objective.jpg)
+
+*A NEW OBJECTIVE card. It uses the same words as the list.*
 
 A count can change without a new card. When an objective says how many are left, look at the list for the latest number.
 
