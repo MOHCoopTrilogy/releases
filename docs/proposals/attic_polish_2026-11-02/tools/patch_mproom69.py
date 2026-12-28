@@ -123,19 +123,19 @@ assert n0 == 6, ("expected the six hub hotspots (rack included) before these", n
 
 HOTS = []
 CAP = {"daily": "ORDERS OF THE DAY", "record": "SERVICE RECORD", "ranks": "PROMOTIONS", "bests": "PERSONAL BESTS"}
-OPEN = {"daily": "coop_srsync; exec ui/coop_sr_pgd.cfg", "record": "coop_srsync; exec ui/coop_sr_pg0.cfg",
+OPEN = {"daily": "", "record": "",   # [srecord 2026-12-28] the Service Record is opened by its own file, see MENU
         "ranks": "set coop_mpSrP0 1; set coop_mpSrP1 0; set coop_mpSrP2 0; set coop_mpSrP3 0; set coop_mpSrP4 0; set coop_mpSrP5 0; set coop_mpSrP6 0",
         "bests": "set coop_pbPg 0"}
 # v1.10.73: the 4th notice opens PERSONAL BESTS (docs/proposals/leaderboard_2026-11-10, gen_bests.py -> ui/coop_pb.urc). The notices take
 # list positions 7-10 and the radio moves from 10 to 11 (ui_scene_hot is the scenehot's position in the list).
-MENU = {"daily": "coop_sr", "record": "coop_sr", "ranks": "coop_mp_record", "bests": "coop_pb"}
+MENU = {"daily": "exec ui/coop_sr_opend.cfg", "record": "exec ui/coop_sr_open.cfg", "ranks": "pushmenu coop_mp_record", "bests": "pushmenu coop_pb"}
 add = []
 for k, nt in enumerate(A["notices"]):
     key, c = nt["key"], nt["centre"]
     idx = n0 + 1 + k
     close = pose_to((c[0], c[1] + 40.0, c[2] + 1.0), c, 44.0)
-    cmd = ("set ui_scene_hot 0; set ui_hubBoard 0; set ui_atcStop 0; %s; globalwidgetcommand hubscene sceneleave 1; globalwidgetcommand hubscene scenefly 0.6 %s; "
-           "uiafter 0.6 pushmenu %s" % (OPEN[key], close, MENU[key]))
+    cmd = ("set ui_scene_hot 0; set ui_hubBoard 0; set ui_atcStop 0; %sglobalwidgetcommand hubscene sceneleave 1; globalwidgetcommand hubscene scenefly 0.6 %s; "
+           "uiafter 0.6 %s" % (OPEN[key] + "; " if OPEN[key] else "", close, MENU[key]))
     sx, sy, _ = project(c, BOARD_POSE)
     # the hit box: the sheet's projected rectangle at the board view (pixels at 1080 p), offset from the projected centre
     cs = [project((c[0] + dx * nt["w"] / 2, c[1], c[2] + dz * nt["h"] / 2), BOARD_POSE) for dx in (-1, 1) for dz in (-1, 1)]

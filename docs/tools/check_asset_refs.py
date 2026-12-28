@@ -116,8 +116,10 @@ def main():
                     if not ok_any(w[3], base):
                         add("tik-shader " + stem(w[3]), src)
         else:
-            for m in re.finditer(r"(?i)\b\w*shader\s+(\"[^\"]+\"|\S+)", t):
-                v = m.group(1).strip('"')
+            # linkcvartoshader takes no value (2026-12-28: the word on the next line, "linkstring", was read as its picture); the pictures it
+            # can show stand in the linkstring lines, so those are checked instead
+            for m in re.finditer(r"(?i)\b(?!linkcvartoshader\b)\w*shader\s+(\"[^\"]+\"|\S+)|^[ \t]*linkstring[ \t]+\"[^\"]*\"[ \t]+(?=\"?textures/)(\"[^\"]+\"|\S+)", t, re.M):
+                v = (m.group(1) or m.group(2)).strip('"')
                 if v and not v.startswith(("$", "-")) and not re.fullmatch(r"[\d.\-]+", v) and not ok_any(v):
                     add("urc-shader " + stem(v), src)
     known = set()

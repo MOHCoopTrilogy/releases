@@ -65,6 +65,15 @@ PAK_PROVIDED = {"ui/hzm_attic_enter.cfg"}
 for tgt, srcs in sorted(refs.items()):
     if tgt in real or tgt in PAK_PROVIDED:
         continue
+    # [v1.10.122] a numbered family the engine builds with %d (coop_srpin: ui/coop_sr/p%d.cfg): its files must exist without a gap from 0
+    if tgt.count("%d") == 1 and "%" not in tgt.replace("%d", ""):
+        head, tail = tgt.split("%d")
+        nums = {int(r[len(head):len(r) - len(tail)]) for r in real if r.startswith(head) and r.endswith(tail) and r[len(head):len(r) - len(tail)].isdigit()}
+        if not nums:
+            fail.append("MISSING CFG FAMILY: %s <- %s" % (tgt, ", ".join(sorted(srcs)[:2])))
+        elif len(nums) != max(nums) + 1:
+            fail.append("GAP IN CFG FAMILY: %s, first missing %d <- %s" % (tgt, min(set(range(max(nums) + 1)) - nums), ", ".join(sorted(srcs)[:2])))
+        continue
     hit = real_lower.get(tgt.lower())
     if hit:
         fail.append("CASE DRIFT: %s (real file: %s) <- %s" % (tgt, hit, ", ".join(sorted(srcs)[:2])))

@@ -1,6 +1,6 @@
 ; Medal of Honor Ultimate Assault WEB installer - a small stub that downloads the current release from GitHub.
 ; Reuses the full installer's GOG detection + side-by-side safety verbatim, but ships ONLY the
-; small bootstrap files (updater, launcher, config seed, MSVC runtime). The ~7.35 GB payload
+; small bootstrap files (updater, launcher, config seed, MSVC runtime). The ~12 GB payload
 ; (engine, DLLs, all pk3s) is pulled by updater.ps1 on first run: with no installed_manifest.json
 ; present, the updater treats every file in the release manifest as missing and downloads them all.
 
@@ -40,7 +40,7 @@ WizardStyle=modern
 UninstallDisplayIcon={app}\mohcoop.ico
 
 [Messages]
-WelcomeLabel2=This small setup installs Medal of Honor Ultimate Assault side by side with your GOG copy of Medal of Honor: Allied Assault War Chest - it never modifies your game.%n%nThe game files (about 7 GB) download automatically from GitHub the first time you launch, with a progress bar. You need your GOG game installed and an internet connection.
+WelcomeLabel2=This small setup installs Medal of Honor Ultimate Assault side by side with your GOG copy of Medal of Honor: Allied Assault War Chest - it never modifies your game.%n%nThe game files (about 12 GB) download automatically from GitHub the first time you launch, with a progress bar. You need your GOG game installed and an internet connection.
 
 [Files]
 ; MSVC runtime (app-local; NOT in the update manifest, so the stub must carry it)
@@ -91,7 +91,7 @@ Name: "{autoprograms}\Ultimate Assault Server"; Filename: "{sys}\wscript.exe"; \
 ; On finish (checkbox, checked by default): run the launcher, which runs the updater. On this
 ; first run there is nothing installed, so the updater downloads the whole game with its own
 ; progress window and then starts it.
-Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch_coop.vbs"""; WorkingDir: "{app}"; Description: "Download the game files and start Medal of Honor Ultimate Assault now (~7 GB)"; Flags: nowait postinstall skipifsilent
+Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch_coop.vbs"""; WorkingDir: "{app}"; Description: "Download the game files and start Medal of Honor Ultimate Assault now (about 12 GB)"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var
@@ -150,15 +150,15 @@ begin
 
   { [v1.10.69] bring-your-own-disc. Only the image PATHS are remembered here (home\maintt\byo_images.txt); the
     updater's first launch converts them hidden after the download (byo_convert.ps1 -Reconvert), on this PC only.
-    Skipping is the default and changes nothing. Later: Settings -> OWN DISCS in the game. }
+    Skipping is the default and changes nothing. Later: OWN DISCS in the game's main menu. }
   ByoPage := CreateInputOptionPage(wpSelectDir,
     'Your own discs (optional)',
     'Own Medal of Honor: Frontline or European Assault? Add their missions.',
-    'If you own the Xbox (USA) disc of either game, Medal of Honor Ultimate Assault can convert one of its missions on this PC ' +
-    'into a co-op mission. Nothing from those games is downloaded or shipped: the conversion reads your own disc ' +
-    'image. Leave both unticked to skip - you can add them later in the game (Settings -> OWN DISCS).',
+    'If you own the Xbox (USA) disc of either game, Medal of Honor Ultimate Assault can convert missions from it on this PC ' +
+    'into co-op missions. Nothing from those games is downloaded or shipped: the conversion reads your own disc ' +
+    'image. Leave both unticked to skip - you can add them later in the game (OWN DISCS in the main menu).',
     False, False);
-  ByoPage.Add('Medal of Honor: Frontline - SEALED ORDERS, ANCHOR AND ANVIL (Brittany, 1944)');  { [v1.10.91] 'AND': an & in a caption is an accelerator }
+  ByoPage.Add('Medal of Honor: Frontline - SEALED ORDERS, ANCHOR AND ANVIL, NIJMEGEN BRIDGE');  { [v1.10.91] 'AND': an & in a caption is an accelerator }
   ByoPage.Add('Medal of Honor: European Assault - THEIR DYING BREATH (Stalingrad, 1943)');
   ByoFiles := CreateInputFilePage(ByoPage.ID,
     'Your own discs (optional)',

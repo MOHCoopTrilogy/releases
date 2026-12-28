@@ -2,6 +2,69 @@
 
 Newest first. The same notes, with the downloads, are on the [Releases page](https://github.com/MOHCoopTrilogy/releases/releases). Up to v1.10.119 the mod was called *MOH Coop Trilogy*.
 
+### v1.10.122 - For the Record
+
+**Your Service Record is now a personnel file.** Rank, medals and progress are on the first page, and every challenge is one click away, sorted by category. There are pages for your guns and their finishes, the blueprints you have found and the orders of the day. Pin up to five challenges and they show in the mission. It opens from the main menu, in the lobby and in the middle of a mission.
+
+**The corner with your ammunition is new.** It shows the clip, magazine, drum or belt your gun is fed from, with the rounds leaving it as you fire and the spares beside it. On a mounted machine gun you also see the barrel getting hot. Where you can use a mounted gun or rest your weapon, a key and a small picture tell you. To change it, open **Field Settings > Ammo**: Off, Simple or Detailed.
+
+**Grenades and coming back**
+
+- **I Despise Trains, Hold the Line** and **Heart of the Empire:** after a death you come back with the hand grenades you had. If you threw them all, you come back with none.
+- Picking up a gun no longer adds or takes away grenades.
+- With one long gun and no pistol, you no longer come back with empty hands.
+- **The Command Post, Operation Husky - Gela** and **Invasion of Monte Cassino - Part 1:** your hands stay empty during the opening ride. Your gun comes up by itself when it ends.
+
+**Fighting**
+
+- **Taking cover at a wall:** every kind of gun is held in its own way, with both hands on it.
+- **Leaning right while aiming:** other players see your cheek at the stock. Before, the rifle sank below your chin.
+- **Heart of the Empire:** the soldier on the balcony is no longer invisible, and he keeps firing.
+- **Enemies** who were only a head and two hands now wear their uniform.
+- **Firing at night:** with the newer renderer, a soldier's back stays dark. Before, it turned pale with every shot.
+- **Down on the ground:** the red light goes out while someone treats you, and comes back if they stop.
+- **Desert Road** and **Grounding the Airfield:** the jeep no longer leaves without a gunner, and no longer leaves the first player behind.
+
+**Joining and menus**
+
+- Typing reconnect, or joining another server from inside a game, no longer throws you back to the main menu.
+- **Service Record:** a new player who opens it for the first time inside a mission now sees the right numbers. Before, every challenge showed 0.
+- **Pinned challenges:** when you clear them all inside a mission, or take off the last one, they stay off. Before, they came back.
+- The lobby lists every objective once. Before, "Exfiltrate" could be there twice.
+- The objectives panel no longer flickers.
+- **Armory:** you can look through the finishes of as many guns as you like. Before, further finishes stayed empty after about 45 guns, and soldiers and shells in the mission could turn invisible. On a Frontline mission the game could end behind the Armory page, without a message, after about 30 guns.
+- **Film editor:** you can hide the icons and names over players' heads. The choice is saved with the recording. Waypoints stay at the moment you set them, and Ctrl+Z takes back the last step.
+
+Servers and players should update together.
+
+You do not need to convert your discs again if you did so for v1.10.116.
+
+Known issues:
+
+- Looking through a very large number of weapon finishes on one map uses a lot of graphics memory. Cards with 4 GB can get tight until you restart the game.
+- Closing the game on the loading screen right after the airfield jeep ride can end it with an error. Once the next mission has loaded, closing it is fine.
+- With the older renderer, joining a server on a Spearhead or Breakthrough mission can send you back to the main menu.
+- When you join a server or reconnect, CHOOSE YOUR SIDE can cover the mission title card, the briefing or the lobby. Choose Allies. If it shows over the lobby, press Escape once.
+- When a medic from a paratrooper squad heals you, your maximum health is lower afterwards. Each further heal lowers it again. Using a medkit or a map change brings it back.
+- If you take cover in an inside corner, where a second wall meets yours, aiming can press your view against the stone and the shot hits the wall. Move away from the corner.
+- Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
+- Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
+- Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+- Their Dying Breath: a Panzer can destroy itself with its own shell.
+- Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
+- Grounding the Airfield: riders can float behind the jeep.
+- Blueprints: on heads, the coin flip at every fifth blueprint can give an unlock that opens nothing yet.
+- I Despise Trains: after every death you have three smoke grenades again, however many you had left.
+- Battle of Anzio: if players die and come back during the armored car ride, the server can crash at the jump.
+- 21 American jackets and vests in the Armory still share one sleeve in first person.
+- Two Nagant revolvers each have one finish that still shows no emblem.
+
+### v1.10.121 - Hotfix
+
+- Recordings made before v1.10.94 (1 December) play again in the Film Room.
+- A recording that cannot be played now says why. Recordings made before v1.5.0 (early September) cannot be played.
+
 ### v1.10.120 - Under a New Name
 
 <img src="../screenshots/v10120-menu.jpg" width="80%" alt="The main menu of v1.10.120 with the new name in chalk on the board">

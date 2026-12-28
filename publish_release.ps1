@@ -210,6 +210,8 @@ $stage["home/maintt/zzzzzzzzzz_coop_loadart.pk3"]  = "$mod\zzzzzzzzzz_coop_loada
 $stage["home/maintt/zzzzzzzzzz_coop_tileart.pk3"]  = "$mod\zzzzzzzzzz_coop_tileart.pk3"
 # [the Bench 2026-12-23] the co-op Armory's drawn art (docs/tools/gen_bench_art.py) - copied by build.ps1 the same way.
 $stage["home/maintt/zzzzzzzzzz_coop_bench.pk3"]  = "$mod\zzzzzzzzzz_coop_bench.pk3"
+# [srecord 2026-12-28] the Service Record's drawn art (docs/tools/gen_service_record.py) - copied by build.ps1 the same way.
+$stage["home/maintt/zzzzzzzzzz_coop_record.pk3"]  = "$mod\zzzzzzzzzz_coop_record.pk3"
 # [2026-09-28, bug-3251] Overrides pak (docs/tools/gen_fixes_pak.py) - post-release fixes of asset-bucket files, so the
 # assets_tex pk3 keeps its released sha256. Must ship WITH the matching code/tex paks; copied by build.ps1 the same way.
 $stage["home/maintt/zzzzzzzzzz_coop_fixes.pk3"]  = "$mod\zzzzzzzzzz_coop_fixes.pk3"
@@ -492,7 +494,11 @@ function New-SplitZips($zipBase, $entries, $installTxt) {
 }
 $extraNotes = ""
 try {
-    $entriesAll = @(); $entriesMod = @()
+    # [v1.10.121, bug-14670] openmohaa.exe started alone is plain Allied Assault; this start file passes com_target_game 2.
+    # First in the list = in the first part of the zip.
+    $startBat = @{ name = 'Medal of Honor Ultimate Assault.bat'; src = "$dev\installer\Medal of Honor Ultimate Assault.bat" }
+    if (-not (Test-Path -LiteralPath $startBat.src)) { throw "start file for the NoInstaller zip is missing: $($startBat.src)" }
+    $entriesAll = @($startBat); $entriesMod = @($startBat)
     foreach ($k in ($stage.Keys | Sort-Object)) {
         if ($k -in @('updater.ps1','launch_coop.vbs','report_problem.ps1','mohcoop.ico')) { continue }   # installer-only helpers
         if ($k -like 'home/maintt/*') {
@@ -509,15 +515,17 @@ Medal of Honor Ultimate Assault $Version - no-installer download ({PARTS} part f
    (the GOG one that contains MOHAA.exe). Say yes to overwrite. Engine files land next to MOHAA.exe, mod files in maintt\.
 2. Before you overwrite, keep a backup copy of your old openmohaa.exe, omohaaded.exe, cgame.dll, game.dll and the
    renderer_*.dll files, in case you want to go back.
-3. Make a shortcut to openmohaa.exe and add  +set com_target_game 2  at the end of its Target, after a space. Always start with
-   that shortcut: started without it, the plain original game runs with no co-op. If Windows blocks
-   openmohaa.exe, read WINDOWS_SECURITY.md on the releases page (SmartScreen / Smart App Control).
+3. Start the game with "Medal of Honor Ultimate Assault.bat" (it lands next to openmohaa.exe). Always use this file: openmohaa.exe
+   started by itself runs plain Allied Assault, without the mod and the expansion packs.
+   Rather have your own shortcut? Make one to openmohaa.exe and add a space and  +set com_target_game 2  at the end of its Target.
+   If Windows blocks one of the files, read WINDOWS_SECURITY.md on the releases page (SmartScreen / Smart App Control).
 4. Check each part against the SHA-256 on the release page before you unzip (PowerShell: Get-FileHash .\<file> -Algorithm SHA256).
 "@
     $installMod = @"
 Medal of Honor Ultimate Assault $Version - mod files only ({PARTS} part file(s)); NO program (.exe/.dll) files in here
 
 Unzip ALL parts into your game folder (the one with MOHAA.exe) so the files land in maintt\. Say yes to overwrite.
+Start the game with "Medal of Honor Ultimate Assault.bat" (it lands next to openmohaa.exe), not with openmohaa.exe itself.
 Use this only on a version whose program files are unchanged from the previous release (the release notes say so).
 Check each part's SHA-256 against the release page first.
 "@

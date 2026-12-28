@@ -120,6 +120,10 @@ SETTINGS_SECTIONS = [
         ("HudTime", "slider", "Hide HUD After", "coop_hudFadeTime", S("integer", 2, 15, 1, 5, "2 SEC", "15 SEC"), CG + "cg_drawtools.cpp"),
         # [user 2026-09-25] per-player: rides userinfo to the server's card (objectives.scr); registered in cl_keys.cpp
         ("HideObj", "toggle", "Hide Objective Cards", "coop_hideObjCards", T(0), "openmohaa-hzm/code/client/cl_keys.cpp"),
+        # [ammohud, user 2026-12-27] the ammunition corner: every round / a full picture and the spare count / nothing (a
+        # machine gun's heat stays). No option-radio face: gen_menu_theme filters it, as it does cg_hzmObjPanel.
+        ("AmmoHud", "choice", "Ammo", "coop_ammoHud", C(2, ((0, "OFF"), (1, "SIMPLE"), (2, "DETAILED")), None,
+                                                              wide={"OFF": 38, "SIMPLE": 52, "DETAILED": 72}), CG + "cg_ammohud.cpp"),
     ]),
     (1, "CAMERA & WEAPON", [
         ("CamMotion", "slider", "Camera Motion", "coop_camMotion", S("float", 0, 2, 0.1, 1, "STEADY", "STRONG"), CG + "cg_view.c"),
@@ -240,7 +244,7 @@ def plate_button(name, rect, text, sound, cmd):
              clicksound=sound, stuffcommand=cmd)
 
 
-def lay_sheet(sections, colx, top, colw):
+def lay_sheet(sections, colx, top, colw, tp=T_PITCH, sp=S_PITCH):
     """Row positions -> grouped non-interactive widgets + interactive widgets, in declaration groups."""
     rows, heads, bottoms = [], [], {}
     for col, title, items in sections:
@@ -252,12 +256,12 @@ def lay_sheet(sections, colx, top, colw):
             slider = it[1] == "slider"
             choice = it[1] == "choice" and it[4]["caption"]
             bottoms[col] = ry + (32 if slider else ROW_H + (C_CAP if choice else 0))
-            ry += S_PITCH if slider else T_PITCH + (C_CAP if choice else 0)
+            ry += sp if slider else tp + (C_CAP if choice else 0)
     g = dict(stripes=[], headers=[], labels=[], plates=[], lamps=[], notches=[], captions=[], sliders=[], checkboxes=[])
     for col, y, i, key, kind, text, cvar, spec, reader in rows:
         if i % 2 == 1:
-            g["stripes"].append(label("stripe" + key, (colx[col], y - 2, colw, S_PITCH if kind == "slider" else
-                                                       T_PITCH + (C_CAP if kind == "choice" and spec["caption"] else 0)), bg=STRIPE))
+            g["stripes"].append(label("stripe" + key, (colx[col], y - 2, colw, sp if kind == "slider" else
+                                                       tp + (C_CAP if kind == "choice" and spec["caption"] else 0)), bg=STRIPE))
     for col, title, y in heads:
         tag = re.sub(r"[^A-Za-z]", "", title.title())
         g["headers"].append(text_label("hdr" + tag, (colx[col], y, colw, 18), title, "facfont-20", RUST, "left"))
@@ -334,7 +338,7 @@ def sheet_settings():
         text_label("titleText", (56, 49, 240, 20), "FIELD SETTINGS", "facfont-20", BEIGE, "left"),
         text_label("scopeBadge", (344, 52, 240, 14), "YOUR GAME - ANY SERVER", "verdana-12", AMBER, "right", dontlocalize=True),
     ]
-    rows, g = lay_sheet(SETTINGS_SECTIONS, {0: 52, 1: 332}, 80, COLW)
+    rows, g = lay_sheet(SETTINGS_SECTIONS, {0: 52, 1: 332}, 80, COLW, 20, 32)   # [ammohud] 22 / 34 -> 20 / 32: one row more
     foot = 436
     upd_y = 405
     urows, u = lay_sheet(UPDATE_SECTIONS, {0: 52}, upd_y - 24, COLW)

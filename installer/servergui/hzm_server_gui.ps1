@@ -2126,7 +2126,7 @@ function Fill-Missions {
                 $bt = New-Object Windows.Controls.Button; $bt.Margin = "0,1,8,1"; $bt.Padding = "8,1"; $bt.Tag = $game
                 $bt.Content = if ($busy) { "Converting..." } else { "Convert my disc..." }
                 $bt.IsEnabled = -not $busy
-                $bt.ToolTip = "Opens the converter (the same one as Settings > Own Discs > Add in the game). Pick your own disc image there."
+                $bt.ToolTip = "Opens the converter (the same one as OWN DISCS in the game's main menu). Pick your own disc image there."
                 $bt.Add_Click({ param($s, $e) Start-ByoConvert $s.Tag; $e.Handled = $true })
                 [void]$row.Children.Add($bt)
             }
