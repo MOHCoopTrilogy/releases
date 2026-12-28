@@ -2,6 +2,10 @@
 
 In Medal of Honor Ultimate Assault your soldier can press up against a wall or duck behind something low, and fight from there. The view moves outside your soldier while you are in cover, so you can see what is around the corner before you show yourself.
 
+![A soldier in low cover behind sandbags](../screenshots/v10120-cover-low.jpg)
+
+*Low cover behind sandbags on Battle in the Bocage.*
+
 ## Quick start
 
 1. In a fight, walk into a wall near a corner or doorway and stop. Or crouch behind a low wall and hold still.
@@ -14,6 +18,10 @@ In Medal of Honor Ultimate Assault your soldier can press up against a wall or d
 
 - **Wall cover:** you stand with your back to a wall that is taller than you. You come out round its edge.
 - **Low cover:** you crouch behind something about waist high, such as a low wall, crates or sandbags. You come up over the top.
+
+![Firing from low cover and ducking back down](../screenshots/v10120-cover-low.gif)
+
+*Low cover: come up over the top, fire, and drop back down.*
 
 No low cover around? Bring your own. Press **9** to place sandbags. They have their own guide, together with the ammo box.
 
