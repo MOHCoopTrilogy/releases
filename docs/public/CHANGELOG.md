@@ -41,6 +41,7 @@ You do not need to convert your discs again if you did so for v1.10.116.
 
 Known issues:
 
+- Service Record: after you update, its numbers can show 0 until you have started a co-op mission. Nothing is lost. About half a minute into the first mission they are back, and they stay.
 - Looking through a very large number of weapon finishes on one map uses a lot of graphics memory. Cards with 4 GB can get tight until you restart the game.
 - Closing the game on the loading screen right after the airfield jeep ride can end it with an error. Once the next mission has loaded, closing it is fine.
 - With the older renderer, joining a server on a Spearhead or Breakthrough mission can send you back to the main menu.
