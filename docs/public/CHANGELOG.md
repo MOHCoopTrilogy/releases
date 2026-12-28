@@ -46,6 +46,7 @@ Known issues:
 - With the older renderer, joining a server on a Spearhead or Breakthrough mission can send you back to the main menu.
 - When you join a server or reconnect, CHOOSE YOUR SIDE can cover the mission title card, the briefing or the lobby. Choose Allies. If it shows over the lobby, press Escape once.
 - When a medic from a paratrooper squad heals you, your maximum health is lower afterwards. Each further heal lowers it again. Using a medkit or a map change brings it back.
+- If you take cover in an inside corner, where a second wall meets yours, aiming can press your view against the stone and the shot hits the wall. Move away from the corner.
 - Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
 - Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
 - Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
