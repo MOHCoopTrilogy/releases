@@ -82,8 +82,10 @@ If you do not want to use the setup program, take the **NoInstaller** zip files 
 1. Read **INSTALL.txt** in the first part.
 2. Make a backup of the files it names.
 3. Unzip all parts into your War Chest folder, the one with **MOHAA.exe**. This does overwrite files there.
-4. Make a shortcut to **openmohaa.exe**. In its **Properties**, add this to the end of **Target**, after a space: `+set com_target_game 2`
-5. Always start the game with that shortcut. Without it you get the plain original game, with no co-op.
+4. Start the game with **Medal of Honor Ultimate Assault.bat**. You find it next to **openmohaa.exe**.
+5. Always use this start file. **openmohaa.exe** started by itself is the plain original game, with no co-op.
+
+Rather have a shortcut of your own? Make one to **openmohaa.exe**. In its **Properties**, add this to the end of **Target**, after a space: `+set com_target_game 2`
 
 A copy installed by hand does not update itself. For each new version you download the parts again. The settings screen does not open by itself either, so look for it under **GAMEPLAY**, **SETUP**.
 

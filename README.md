@@ -50,7 +50,7 @@ Unofficial fan-made mod. Not affiliated with or endorsed by Electronic Arts.
 2. **Launch from the shortcut.** The first launch downloads about 8 GB of game files from GitHub, with a progress bar. After that, each launch fetches only what changed.
    **Other downloads** (every file has a SHA-256 on the release page; see [WINDOWS_SECURITY.md](docs/public/WINDOWS_SECURITY.md) if Windows blocks something):
    - **WebSetup.exe**: pick this for a normal install (it finds your game and downloads everything).
-   - **NoInstaller zip** (several parts, unzip all into your game folder; INSTALL.txt inside): pick this if Windows blocks the installer or you prefer to unzip by hand. Then make a shortcut to `openmohaa.exe` and add `+set com_target_game 2` at the end of its Target, after a space. Always start with that shortcut: without it the plain original game starts, with no co-op.
+   - **NoInstaller zip** (several parts, unzip all into your game folder; INSTALL.txt inside): pick this if Windows blocks the installer or you prefer to unzip by hand. Then always start the game with `Medal of Honor Ultimate Assault.bat`, which lands next to `openmohaa.exe`: `openmohaa.exe` started by itself is the plain original game, with no co-op.
    - **ModFilesOnly zip** (only on releases that do not change the exe/dll files): pick this if you already run the previous release and just want the new mod files.
 3. **Host:** Multiplayer → Host Game → **Medal of Honor Ultimate Assault (Co-op)** (the top row; up to v1.10.119: *MOH Coop Trilogy (HZM)*), pick a mission, Launch Mission. **Join:** Multiplayer → Join Game, or `connect <ip>` in the console.
 
