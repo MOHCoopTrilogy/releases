@@ -16,7 +16,7 @@ same client order. The verdict is made twice, (a) all rounds as registered and (
 import argparse, json, os, re, shutil, statistics, subprocess, sys, tempfile, time, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "byoaudit")]
 os.environ["ALSOFT_DRIVERS"] = "null"
-MAP, PORT, PAK = "m5l1a", 14990, "z" * 38 + "_frametime.pk3"
+MAP, PORT, PAK = "m5l1a", int(os.environ.get("HZM_FT_PORT", "14990")), "z" * 38 + "_frametime.pk3"
 STATES = ("whole", "three hits in the face", "head destroyed")
 SCR = """main:{
 	while( $player == NULL || $player.size < 1 ){ wait 0.5 }
