@@ -112,14 +112,14 @@ def one(folder, paks, tag, shots):
                     want = 0 if hits == 3 else 100; c.rcon("set coop_decapChance %d" % want); assert cap(c, "coop_decapChance") == want, "coop_decapChance"
                     print("   coop_decapChance read back: %d" % want, flush=True)
                     n = b.log_size(c.log); c.rcon("set ft_hits %d" % hits); assert c.wait(r"FT hit %d men 10" % hits, 60, n), "hits never landed"
-                W = []
+                W, P = [], []
                 for _ in range(5):
                     n = b.log_size(c.log); c.rcon("gfxresettiming"); time.sleep(4); c.rcon("gfxprobe"); q = c.wait(r"wall_frame p50=(\S+) p99=(\S+)", 20, n); assert q, "no timing"
-                    W.append(float(q.group(1)))
+                    W.append(float(q.group(1))); P.append(float(q.group(2)))
                 g = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu,clocks.gr,clocks.mem,pstate", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
-                R[st] = (statistics.median(W), max(W) - min(W), W)
+                R[st] = (statistics.median(W), max(W) - min(W), W, P)   # P = the 1 % worst frames of every reading: written down, no part of the verdict
                 R["span"] = (t0, time.time())
-                print("   %s %-24s %s | gpu %s" % (tag, st, " ".join("%.2f" % x for x in W), g), flush=True)
+                print("   %s %-24s %s | 1 %% worst %s | gpu %s" % (tag, st, " ".join("%.2f" % x for x in W), " ".join("%.2f" % x for x in P), g), flush=True)
                 limits(c, "after " + st)
                 sh = "ft_%s_%d_%s" % (tag, STATES.index(st), time.strftime("%H%M%S")); c.rcon("screenshotJPEG " + sh); time.sleep(1.5)
                 sp = os.path.join(mt, "screenshots", sh + ".jpg"); print("   still %s %s" % (sp, os.path.exists(sp)), flush=True)
@@ -186,6 +186,9 @@ def judge(T, limit, name):
     for s in STATES:
         o, n = ([x[s][0] for x in T[w]] for w in ("old", "new")); d = statistics.median(n) - statistics.median(o); J[s] = dict(old=sorted(o), new=sorted(n), diff=round(d, 3)); bad += d > limit
         print("%-24s old %.2f ms, new %.2f ms, %+.2f ms (limit %.2f) %s" % (s, statistics.median(o), statistics.median(n), d, limit, "FAIL" if d > limit else "ok"))
+    for s in STATES:   # only a note. Rounds of an older file (--add) have no such values
+        o, n = ([statistics.median(x[s][3]) for x in T[w] if len(x[s]) > 3] for w in ("old", "new"))
+        if o and n: J[s].update(worst_old=sorted(o), worst_new=sorted(n)); print("%-24s 1 %% worst frames: old %.2f ms, new %.2f ms (a note, no limit)" % (s, statistics.median(o), statistics.median(n)))
     for s in STATES[1:]:   # the rise inside each client, whole men -> hurt men
         o, n = ([round(x[s][0] - x[STATES[0]][0], 2) for x in T[w]] for w in ("old", "new")); d = statistics.median(n) - statistics.median(o); bad += d > limit
         J["rise " + s] = dict(old=o, new=n, diff=round(d, 3)); print("rise to %-23s old %s, new %s, %+.2f ms (limit %.2f) %s" % (s, o, n, d, limit, "FAIL" if d > limit else "ok"))
