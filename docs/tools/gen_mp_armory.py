@@ -592,7 +592,8 @@ def cos_panel_urc(side):
         pg = i // SK_PER
         y = row0 + (i % SK_PER) * 20
         pgflag = cvar(side, "SkPg%d" % pg) if sk_pages > 1 else None
-        L += w_button("opt_k%s" % oid, (156, y, 150, 17), name,
+        # [bug-15089] whole names (up to 148 units wide): the padlock stands left of the button, on its right it covered the last letters
+        L += w_button("opt_k%s" % oid, (154, y, 153, 17), name,
                       "exec ui/%s/k%s.cfg" % (dir_, oid), enabled=pgflag,
                       hover="exec ui/%s/hk%s.cfg" % (dir_, oid))   # [bug-2779] coop-parity unlock hint
         need = cos_need("k", oid)
@@ -607,7 +608,7 @@ def cos_panel_urc(side):
                 lockgate = "!%s %s" % (cv, lockgate)
             if pgflag:
                 lockgate = "%s %s" % (pgflag, lockgate)
-            L += w_label("lk_k%s" % oid, (290, y, 13, 13), order=8, enabled=lockgate,
+            L += w_label("lk_k%s" % oid, (140, y + 2, 13, 13), order=8, enabled=lockgate,
                          shader="textures/mohmenu/coop_mp_lock.tga", fg="1.00 1.00 1.00 1.00")
         L += [""]
     # HELMET + GLOVES columns (single page, auto-fit row step to the item count).

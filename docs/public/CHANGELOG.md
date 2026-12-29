@@ -2,6 +2,48 @@
 
 Newest first. The same notes, with the downloads, are on the [Releases page](https://github.com/MOHCoopTrilogy/releases/releases). Up to v1.10.119 the mod was called *MOH Coop Trilogy*.
 
+### v1.10.123 - Eagle Eye
+
+**A small update: things players reported in the last version, and a few additions.**
+
+**New**
+
+- **Officers on the compass:** when you or a teammate sees an enemy officer, his eagle shows on the compass bar and points to him. It goes 10 seconds after he is out of sight.
+- **End of a mission:** you can turn the challenge pages yourself, with the left and right movement keys or the arrow keys. The next mission waits for whoever is still reading, up to a minute longer. When everybody presses Continue, it starts at once.
+
+**Fixed**
+
+- **Ammunition:** if you bleed out or give up while down, you come back with the ammunition you had. Before, it could be gone.
+- **CHOOSE YOUR SIDE** no longer appears in co-op. Everybody is on the Allies.
+- **Loading screen:** with the newer renderer, the hint at the bottom is back. Before, it vanished after a moment.
+- **Service Record:** it no longer shows 0 after an update. The numbers you had stay, and where none are known yet, it tells you they fill in on your next mission.
+- **Paratrooper medic:** his help no longer lowers your maximum health.
+- **Foxhound:** the sandbag rows at the compound are closed at both ends, and the compound is a little better defended. The trees that stood on the dock, in the canal and on the bank beside the dock are gone.
+- **Blueprints:** every fifth blueprint flips the coin, also after a map change. Heads always opens something.
+- **Armory:** uniforms that shared a name now have their own, and long names in versus are no longer cut off.
+
+Servers and players should update together.
+
+You do not need to convert your discs again if you did so for v1.10.116.
+
+Known issues:
+
+- Looking through a very large number of weapon finishes on one map uses a lot of graphics memory. Cards with 4 GB can get tight until you restart the game.
+- Closing the game on the loading screen right after the airfield jeep ride can end it with an error. Once the next mission has loaded, closing it is fine.
+- With the older renderer, joining a server on a Spearhead or Breakthrough mission can send you back to the main menu.
+- If you take cover in an inside corner, where a second wall meets yours, aiming can press your view against the stone and the shot hits the wall. Move away from the corner.
+- Omaha Beach - The Landing: one of the later boats can come in empty, and men of the later boats can appear in view.
+- Omaha Beach - The Landing: there is less blood on the water further from the shore than in v1.10.115.
+- Omaha Beach - The Landing: from a free camera, when spectating or in recordings, a white gap can show in the sea beside a moving landing craft, and grey strips behind your own boat.
+- Frontline missions: the barrel of a manned MG 42 can still jerk to a wrong angle for a moment while it fires.
+- Their Dying Breath: a Panzer can destroy itself with its own shell.
+- Their Dying Breath: in the crypt you can slide into a narrow gap beside the sand and not climb out. Type kill in the console (~) and you come back at the last checkpoint.
+- Grounding the Airfield: riders can float behind the jeep.
+- I Despise Trains: after every death you have three smoke grenades again, however many you had left.
+- Battle of Anzio: if players die and come back during the armored car ride, the server can crash at the jump.
+- 21 American jackets and vests in the Armory still share one sleeve in first person.
+- Two Nagant revolvers each have one finish that still shows no emblem.
+
 ### v1.10.122 - For the Record
 
 **Your Service Record is now a personnel file.** Rank, medals and progress are on the first page, and every challenge is one click away, sorted by category. There are pages for your guns and their finishes, the blueprints you have found and the orders of the day. Pin up to five challenges and they show in the mission. It opens from the main menu, in the lobby and in the middle of a mission.

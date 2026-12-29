@@ -79,12 +79,20 @@ def log_guard(path, proc):
         proc.wait(10)
 
 
+def side_ports(port):
+    """[2026-12-28] the public servers of this PC run on 12203-12214. The IPv6 and the server list socket take 12203 by themselves when
+    nothing is set, so every test process gets its own for all three, and none may lie below 13000."""
+    if port < 13000:
+        raise RuntimeError("test port %d: below 13000 is for the public servers" % port)
+    return [("net_port6", str(port + 20000)), ("net_gamespy_port", str(port + 30000))]
+
+
 class GuardTrip(RuntimeError):
     pass
 
 
 class Client:
-    def __init__(self, map, sets=(), folder=None, port=12391, rconpw="byoaudit", coop=True, w=960, h=540,
+    def __init__(self, map, sets=(), folder=None, port=13391, rconpw="byoaudit", coop=True, w=960, h=540,
                  renderer="opengl2", cfg=(), name="auditor", connect=None, home=None):
         self.folder = folder or os.environ.get("BYO_CLIENT", r"G:\mohaa-flpolish")
         self.home = home or os.path.join(self.folder, "home")
@@ -122,7 +130,7 @@ class Client:
         base = [("com_target_game", "2"), ("fs_basepath", GOG), ("fs_homepath", self.home),
                 ("cl_renderer", self.renderer), ("r_mode", "-1"), ("r_customwidth", str(self.w)),
                 ("r_customheight", str(self.h)), ("r_fullscreen", "0"), ("developer", "1"), ("logfile", "2"),
-                ("net_port", str(self.port)), ("net_clientEphemeral", "0"), ("net_ip", "127.0.0.1"), ("in_gamepad", "0"), ("in_joystick", "0"),
+                *side_ports(self.port), ("net_port", str(self.port)), ("net_clientEphemeral", "0"), ("net_ip", "127.0.0.1"), ("in_gamepad", "0"), ("in_joystick", "0"),
                 ("in_mouse", "0"), ("in_nograb", "1"), ("s_volume", "0"), ("name", self.name),
                 ("cheats", "1"), ("thereisnomonkey", "1")] + self.sets
         args = [os.path.join(self.folder, "openmohaa.exe")]
@@ -236,7 +244,7 @@ class Server:
     """a private DEDICATED server (cheats really on - a listen host's ui_startdmmap runs 'set cheats 0'), no window
     (harness_window.popen_kwargs: CREATE_NO_WINDOW, below-normal priority). Home = <folder>/srvhome."""
 
-    def __init__(self, map, sets=(), folder=None, port=12391, rconpw="byoaudit", cfg=()):
+    def __init__(self, map, sets=(), folder=None, port=13391, rconpw="byoaudit", cfg=()):
         import subprocess
         self.subprocess = subprocess
         self.folder = folder or os.environ.get("BYO_CLIENT", r"G:\mohaa-flpolish")
@@ -264,6 +272,7 @@ class Server:
             + ['set %s "%s"' % (k, v) for k, v in self.sets] + self.cfg) + "\n")
         args = [os.path.join(self.folder, "omohaaded.exe"), "+set", "com_target_game", "2", "+set", "fs_basepath", GOG,
                 "+set", "fs_homepath", self.home, "+set", "dedicated", "1", "+set", "net_port", str(self.port),
+                *(x for k, v in side_ports(self.port) for x in ("+set", k, v)),
                 "+set", "net_ip", "127.0.0.1", "+set", "sv_maxclients", "4", "+set", "g_gametype", "2",
                 "+set", "logfile", "2", "+set", "developer", "1", "+set", "cheats", "1", "+set", "thereisnomonkey", "1",
                 "+set", "coop_joinCard", "0", "+set", "g_teamswitchdelay", "0", "+set", "rconpassword", self.pw,

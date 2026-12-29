@@ -663,7 +663,7 @@ def main():
     ap.add_argument("map")
     ap.add_argument("outdir")
     ap.add_argument("--folder", default=r"H:\hzm_work\absence\client")
-    ap.add_argument("--port", type=int, default=12871)
+    ap.add_argument("--port", type=int, default=13871)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--no-stills", action="store_true")
     ap.add_argument("--no-setpieces", action="store_true")

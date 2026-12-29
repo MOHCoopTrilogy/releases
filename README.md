@@ -122,38 +122,25 @@ A **server launcher** comes with the mod, with its own desktop icon. No config f
 
 Every earlier version: **[the full changelog](docs/public/CHANGELOG.md)**.
 
-### v1.10.122 - For the Record
+### v1.10.123 - Eagle Eye
 
-**Your Service Record is now a personnel file.** Rank, medals and progress are on the first page, and every challenge is one click away, sorted by category. There are pages for your guns and their finishes, the blueprints you have found and the orders of the day. Pin up to five challenges and they show in the mission. It opens from the main menu, in the lobby and in the middle of a mission.
+**A small update: things players reported in the last version, and a few additions.**
 
-**The corner with your ammunition is new.** It shows the clip, magazine, drum or belt your gun is fed from, with the rounds leaving it as you fire and the spares beside it. On a mounted machine gun you also see the barrel getting hot. Where you can use a mounted gun or rest your weapon, a key and a small picture tell you. To change it, open **Field Settings > Ammo**: Off, Simple or Detailed.
+**New**
 
-**Grenades and coming back**
+- **Officers on the compass:** when you or a teammate sees an enemy officer, his eagle shows on the compass bar and points to him. It goes 10 seconds after he is out of sight.
+- **End of a mission:** you can turn the challenge pages yourself, with the left and right movement keys or the arrow keys. The next mission waits for whoever is still reading, up to a minute longer. When everybody presses Continue, it starts at once.
 
-- **I Despise Trains, Hold the Line** and **Heart of the Empire:** after a death you come back with the hand grenades you had. If you threw them all, you come back with none.
-- Picking up a gun no longer adds or takes away grenades.
-- With one long gun and no pistol, you no longer come back with empty hands.
-- **The Command Post, Operation Husky - Gela** and **Invasion of Monte Cassino - Part 1:** your hands stay empty during the opening ride. Your gun comes up by itself when it ends.
+**Fixed**
 
-**Fighting**
-
-- **Taking cover at a wall:** every kind of gun is held in its own way, with both hands on it.
-- **Leaning right while aiming:** other players see your cheek at the stock. Before, the rifle sank below your chin.
-- **Heart of the Empire:** the soldier on the balcony is no longer invisible, and he keeps firing.
-- **Enemies** who were only a head and two hands now wear their uniform.
-- **Firing at night:** with the newer renderer, a soldier's back stays dark. Before, it turned pale with every shot.
-- **Down on the ground:** the red light goes out while someone treats you, and comes back if they stop.
-- **Desert Road** and **Grounding the Airfield:** the jeep no longer leaves without a gunner, and no longer leaves the first player behind.
-
-**Joining and menus**
-
-- Typing reconnect, or joining another server from inside a game, no longer throws you back to the main menu.
-- **Service Record:** a new player who opens it for the first time inside a mission now sees the right numbers. Before, every challenge showed 0.
-- **Pinned challenges:** when you clear them all inside a mission, or take off the last one, they stay off. Before, they came back.
-- The lobby lists every objective once. Before, "Exfiltrate" could be there twice.
-- The objectives panel no longer flickers.
-- **Armory:** you can look through the finishes of as many guns as you like. Before, further finishes stayed empty after about 45 guns, and soldiers and shells in the mission could turn invisible. On a Frontline mission the game could end behind the Armory page, without a message, after about 30 guns.
-- **Film editor:** you can hide the icons and names over players' heads. The choice is saved with the recording. Waypoints stay at the moment you set them, and Ctrl+Z takes back the last step.
+- **Ammunition:** if you bleed out or give up while down, you come back with the ammunition you had. Before, it could be gone.
+- **CHOOSE YOUR SIDE** no longer appears in co-op. Everybody is on the Allies.
+- **Loading screen:** with the newer renderer, the hint at the bottom is back. Before, it vanished after a moment.
+- **Service Record:** it no longer shows 0 after an update. The numbers you had stay, and where none are known yet, it tells you they fill in on your next mission.
+- **Paratrooper medic:** his help no longer lowers your maximum health.
+- **Foxhound:** the sandbag rows at the compound are closed at both ends, and the compound is a little better defended. The trees that stood on the dock, in the canal and on the bank beside the dock are gone.
+- **Blueprints:** every fifth blueprint flips the coin, also after a map change. Heads always opens something.
+- **Armory:** uniforms that shared a name now have their own, and long names in versus are no longer cut off.
 
 Servers and players should update together.
 
@@ -281,7 +268,7 @@ Look things up: **[Challenges](docs/public/CHALLENGES.md)** · **[Unlockables](d
 
 ## Known issues
 
-The known issues listed under v1.10.122 in **[the changelog](docs/public/CHANGELOG.md)** still apply. **Newest and least tested:** the four own-disc missions, the U-boat pens and Norway finales, the multiplayer modes and bots, take cover, and the machine-gun seat on tanks.
+The known issues listed under v1.10.123 in **[the changelog](docs/public/CHANGELOG.md)** still apply. **Newest and least tested:** the four own-disc missions, the U-boat pens and Norway finales, the multiplayer modes and bots, take cover, and the machine-gun seat on tanks.
 
 Found something else? Use **Report a Problem**, post on [Discord](https://discord.gg/ukumnzBAhK), or open an [issue](https://github.com/MOHCoopTrilogy/releases/issues).
 
