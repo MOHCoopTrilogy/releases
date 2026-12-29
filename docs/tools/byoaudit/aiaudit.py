@@ -82,9 +82,9 @@ def run(mapname, outdir, mode, clients=1, test="1", minutes=12.0, game="fl", pk3
     else:
         sets += [("coop_%stest" % game, test), ("coop_%stestPlayers" % game, str(clients))]
     names = ["AIA_Alpha", "AIA_Bravo"][:clients]
-    # BYO_SRVPORT: a private port block per agent - on the shared default 12391 the clients of one run joined
+    # BYO_SRVPORT: a private port block per agent - on the shared default 13391 the clients of one run joined
     # ANOTHER agent's audit server (2026-11-10: the flpolish clients loaded coop_ea_1_11 and dropped)
-    base = int(os.environ.get("BYO_SRVPORT", "12391"))
+    base = int(os.environ.get("BYO_SRVPORT", "13391"))
     with byoclient.Server(mapname, sets=sets, port=base) as srv:
         if not srv.wait(r"Spawning Entities Done|AIA_START|FLAI ", 420):
             raise RuntimeError("server never loaded the map")

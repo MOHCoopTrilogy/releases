@@ -123,7 +123,7 @@ def walk(mapname, outdir, paks=PAKS):
     background clients - test 10, the client-less stand-in, stalls at GagDialogueTrigger02; Frontline: test 9 with
     two background clients). Runs in WALKER (its own homes). Returns the server log path."""
     os.environ["BYO_CLIENT"] = WALKER
-    os.environ.setdefault("BYO_SRVPORT", "12861")
+    os.environ.setdefault("BYO_SRVPORT", "13861")
     sys.path.insert(0, HERE)
     import aiaudit  # noqa: E402
     import byoclient  # noqa: E402
@@ -572,7 +572,7 @@ def cmd_run(a):
                     if slot("absence drawaudit %s SP client muted capped 60" % m):
                         try:
                             must([PY, os.path.join(HERE, "drawaudit.py"), m, os.path.join(mdir, "draw"), "--folder", CLIENT,
-                                  "--port", os.environ.get("BYO_DRAWPORT", "12871")], log)
+                                  "--port", os.environ.get("BYO_DRAWPORT", "13871")], log)
                         finally:
                             unslot()
             finally:

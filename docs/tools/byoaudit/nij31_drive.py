@@ -20,7 +20,7 @@ CL = sys.argv[1]
 OUT = sys.argv[2]
 STEPS = json.load(open(sys.argv[3]))
 EXTRA = [tuple(kv.split("=", 1)) for kv in sys.argv[4].split(",")] if len(sys.argv) > 4 and sys.argv[4] else []
-PORT = 12597
+PORT = 13597
 SLOT = os.environ.get("HZM_SCREEN_SLOT", r"H:\hzm_work\screen_slot.py")
 VK_F10 = 0x79
 os.makedirs(OUT, exist_ok=True)
