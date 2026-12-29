@@ -606,6 +606,11 @@ def done_btn(s):
     s.btn(532, 440, 88, 33, "Done", "popmenu 0", "go", big=True, sound=BACK, name="doneBtn")
 
 
+# [bug-15095] Until a mission has sent the numbers (coop_srHas) no page may print a zero: a player whose progress is safe on the server or in
+# his own save read "0/50" and "No kills with it yet" after an update. The number stays away and this line says why.
+NOTYET = "Saved. The counts fill in on your next mission."
+
+
 def pager(s, v, n):
     s.btn(20, 443, 66, 28, "< Prev", "", en=v, name=n + "Prev", col=CREAM)
     s.lab(n + "Page", 90, 450, 92, SUB, align="center", en=v)
@@ -616,7 +621,7 @@ def home(s):
     v = "coop_srV==0"
     header(s, v, "Service Record", False)
     s.t(20, 35, 330, "Click a category to open it.", col=SUB, en=v + " coop_srHas")
-    s.t(20, 35, 330, "Totals fill in on your next mission.", col=YELLOW, en=v + " !coop_srHas")
+    s.t(20, 35, 330, "Your progress is saved. The counts fill in on your next mission.", col=YELLOW, en=v + " !coop_srHas")
     # personnel file
     x, y, w = 20, 58, 190
     s.art("paper", x, y, w, 364, v)
@@ -642,7 +647,9 @@ def home(s):
                             ("Blueprints", "coop_uiN%d" % bp, int(rows[bp][5]), "coop_uiN%d>=1" % bp)):
         s.t(x + 12, yy, 92, lab, col=INK, en=v)
         s.linked(x + w - 92, yy, 80, cv, INK, align="right", en=v + " " + g, wide="%d/%d" % (tot, tot))
-        s.t(x + w - 92, yy, 80, ("0/%d" if lab == "Blueprints" else "of %d") % tot, col=INK2, align="right", en=v + " " + (g.replace(">=1", "<1") if ">=" in g else "!" + g))
+        s.t(x + w - 92, yy, 80, "of %d" % tot, col=INK2, align="right", en=v + " !coop_srHas" + (" " + g.replace(">=1", "<1") if ">=" in g else ""))
+        if lab == "Blueprints":
+            s.t(x + w - 92, yy, 80, "0/%d" % tot, col=INK2, align="right", en=v + " coop_srHas " + g.replace(">=1", "<1"))
         yy += 14
     s.linked(x + 12, yy, 40, "coop_xp_prestige", INK, align="right", en=v + " coop_xp_prestige", wide="88")
     s.t(x + 56, yy, 110, "prestige stars", col=INK, en=v + " coop_xp_prestige")
@@ -670,7 +677,7 @@ def home(s):
     s.art("strip", 222, 58, 398, 88, v)
     s.t(232, 64, 120, "Medals", en=v)
     s.linked(500, 64, 110, "coop_srCM", DIM, align="right", en=v + " coop_srCM>=1", wide="12 of 12")
-    s.t(500, 64, 110, "0 of 12", col=DIM, align="right", en=v + " coop_srCM<1")
+    s.t(500, 64, 110, "0 of 12", col=DIM, align="right", en=v + " coop_srHas coop_srCM<1")
     st = 382 / 12.
     for i in range(12):
         medal(s, i, 230 + st * (i + .5) - 15, 80, 30, 60, v)
@@ -755,7 +762,8 @@ def listview(s):
         s.zone(20, y, 28, 43, "", OFF, name=n + "P")
     paper(s, v)
     pager(s, v, "l")
-    s.t(262, 450, 260, "Click a pin to pin or unpin.", col=SUB, en=v)
+    s.t(262, 450, 260, "Click a pin to pin or unpin.", col=SUB, en=v + " coop_srHas")
+    s.t(262, 450, 260, NOTYET, col=YELLOW, en=v + " !coop_srHas")
 
 
 def list_cfgs():
@@ -795,7 +803,7 @@ def list_cfgs():
                 c.w(n + "N", "linkcvar", N)
                 c.gate(n + "N", "%s %s>=1" % (v, N))
                 c.text(n + "O", "0/%d" % T, 80)
-                c.gate(n + "O", "%s %s<1" % (v, N))
+                c.gate(n + "O", "%s coop_srHas %s<1" % (v, N))
                 c.bar(n, v, N, T)
                 c.gate(n + "k", "%s %s>=%d" % (v, N, T))
                 c.gate(n + "p", "%s %s %s<%d" % (v, P, N, T))
@@ -823,7 +831,7 @@ def list_cfgs():
         c.w("pN", "linkcvar", N)
         c.gate("pN", "%s %s>=1" % (v, N))
         c.text("pO", "0/%d" % T, 156)
-        c.gate("pO", "%s %s<1" % (v, N))
+        c.gate("pO", "%s coop_srHas %s<1" % (v, N))
         for j, t in enumerate(wrap(reward_name(r[6]), 156, n=2)):
             c.text("pR%d" % j, t, 156)
         m = None if r[0] in NOMEDAL else MED.get(r[1], MED["all"])
@@ -900,7 +908,8 @@ def gunview(s):
         s.zone(446, y, 164, 13.6, "", OFF, name=n + "Z")
     s.btn(450, 390, 156, 26, "", "", en=g, name="kMore")
     pager(s, g, "g")
-    s.t(262, 450, 260, "Numbers are kills with that gun.", col=SUB, en=g)
+    s.t(262, 450, 260, "Numbers are kills with that gun.", col=SUB, en=g + " coop_srHas")
+    s.t(262, 450, 260, NOTYET, col=YELLOW, en=g + " !coop_srHas")
 
 
 def gun_cfgs(G):
@@ -929,7 +938,7 @@ def gun_cfgs(G):
                 c.w(n + "K", "linkcvar", K)
                 assert W("%d kills, %d of %d finishes" % (rung[-1], len(rung), len(rung))) <= 224
                 c.gate(n + "K", "%s %s>=1" % (v, K))
-                c.gate(n + "O", "%s %s<1" % (v, K))
+                c.gate(n + "O", "%s coop_srHas %s<1" % (v, K))
                 for a in "cTZ":
                     c.gate(n + a, v)
                 c.gate(n + "M", OFF)                   # shown at the end, one a frame
@@ -1004,7 +1013,8 @@ def bpview(s, BP):
     s.art("strip", 20, 54, 600, 34, v)
     s.t(32, 57, 60, "Found", big=True, en=v)
     s.linked(96, 57, 80, N, YELLOW, True, en="%s %s>=1" % (v, N), wide="%d/%d" % (T, T))
-    s.t(96, 57, 80, "0/%d" % T, col=DIM, big=True, en="%s %s<1" % (v, N))
+    s.t(96, 57, 80, "0/%d" % T, col=DIM, big=True, en="%s coop_srHas %s<1" % (v, N))
+    s.t(330, 60, 278, NOTYET, col=YELLOW, align="right", en="%s !coop_srHas %s<1" % (v, N))
     s.bar(32, 77, 576, 6, False, v, N, T)
     # found some with an older version, the numbers per mission not sent yet
     s.t(330, 60, 278, "Counts per mission: from your next one on", col=SUB, align="right", en="%s !coop_srBHas %s>=1" % (v, N))
@@ -1017,7 +1027,7 @@ def bpview(s, BP):
         s.t(x + 6, y + 1, 224, nm, en=v)
         s.linked(x + 252, y + 1, 40, c, YELLOW, align="right", en="%s %s>=1 %s<%d" % (v, c, c, t), wide="8/8")
         s.linked(x + 252, y + 1, 40, c, OKG, align="right", en="%s %s>=%d" % (v, c, t), wide="8/8")
-        for g in ("coop_srBHas", "!coop_srBHas %s<1" % N):   # the total stays a secret until the first find
+        for g in ("coop_srBHas", "!coop_srBHas coop_srHas %s<1" % N):   # the total stays a secret until the first find
             s.t(x + 232, y + 1, 60, "none found", col=DIM, align="right", en="%s %s %s<1" % (v, g, c))
     s.art("paper", 20, 334, 600, 94, v)
     s.t(34, 339, 200, "What they earn", col=INK, big=True, en=v)
@@ -1027,7 +1037,7 @@ def bpview(s, BP):
         x, w = 34 + q * 134, 170 if q == 3 else 120
         s.t(x, 360, w - 50, r[2], col=INK, en=v)
         s.linked(x + w - 46, 360, 46, n, INK2, align="right", en="%s %s>=1" % (v, n), wide="112/112")
-        s.t(x + w - 46, 360, 46, "0/%s" % r[5], col=INK2, align="right", en="%s %s<1" % (v, n))
+        s.t(x + w - 46, 360, 46, "0/%s" % r[5], col=INK2, align="right", en="%s coop_srHas %s<1" % (v, n))
         s.bar(x, 376, w, 6, True, v, n, int(r[5]))
         s.zone(x - 4, 357, w + 8, 28, show(i), v, name="bpc%d" % q)
         assert reward_name(r[6]) == "XP"
@@ -1072,7 +1082,7 @@ def medview(s):
     v = "coop_srV==5"
     header(s, v, "Medals")
     s.linked(500, 25, 120, "coop_srCM", SUB, align="right", en=v + " coop_srCM>=1", wide="12 of 12")
-    s.t(500, 25, 120, "0 of 12", col=SUB, align="right", en=v + " coop_srCM<1")
+    s.t(500, 25, 120, "0 of 12", col=SUB, align="right", en=v + " coop_srHas coop_srCM<1")
     for i, (_id, k, nm, desc) in enumerate(medals):
         x, y = 20 + (i % 3) * 202, 54 + (i // 3) * 95
         s.art("card", x, y, 196, 92, v)
@@ -1263,14 +1273,17 @@ def out_files():
         c.w("hcN", "linkcvar", N)
         c.gate("hcN", "%s %s>=1" % (v, N))
         c.text("hcO", "0/%d" % T, 56)
-        c.gate("hcO", "%s %s<1" % (v, N))
+        c.gate("hcO", "%s coop_srHas %s<1" % (v, N))
         c.bar("hc", v, N, T)
         c.w("hcZ", "stuffcommand", show(i))
         c.gate("hcZ", v)
         c.done()
     for n, last in (("coop_sr_open", ex("home")), ("coop_sr_opend", "set coop_srV 4")):
         c = Cfg(n)
-        for q in ("exec ui/coop_sr_cids.cfg", "exec ui/coop_sr/retire.cfg", "coop_srsync", "set coop_srSel 0", "set coop_pinResult 0", "set coop_srV 0", "pushmenu coop_sr", ex("home"), last):
+        # [bug-15095] coop_srsync empties every row when coop_srGenSeen is not this list's number, and only this menu and a mission wrote it: a
+        # player who had not opened the record since the list last grew lost his good rows at the first look. seen.cfg writes the number first when
+        # the rows prove to be this list's; rows of an older list are still emptied here (no number is better than another challenge's number).
+        for q in ("exec ui/coop_sr_cids.cfg", "exec ui/coop_sr/seen.cfg", "exec ui/coop_sr/retire.cfg", "coop_srsync", "set coop_srSel 0", "set coop_pinResult 0", "set coop_srV 0", "pushmenu coop_sr", ex("home"), last):
             c.c(q)
         c.done()
     c = Cfg("coop_sr/retire")                    # the old menu's cvars leave the players' configs
@@ -1324,6 +1337,20 @@ def out_files():
     c.c("vstr coop_srLst" + gen)
     c.c("vstr coop_srLstDo")
     c.c("seta coop_srGenSeen " + gen)            # the menu's own check finds nothing to empty from here on
+    c.done()
+    # [bug-15095] coop_srGenSeen says which list the player last LOOKED at, not which list his rows were sent for (servers before v1.10.122 never
+    # wrote it). The rows say it themselves: a server sends all of them in order, so the last row of list 7362d23c is only filled when every
+    # row was sent for it, and no older list was that long. A gate cannot tell "0/1" from empty, but vstr runs the value as a command: an alias of that name
+    # writes the number, an empty row does nothing. The aliases are blanked again (the game saves them and has no unalias).
+    c = Cfg("coop_sr/seen")
+    if gen == "7362d23c":                        # a later list number is only ever written together with coop_srLst<number> (listcheck)
+        last = 488
+        assert cids[last] == "cc_fl31_market_garden" and int(rows[last][5]) == 1
+        for a in ("0/1", "1/1"):
+            c.c("alias %s seta coop_srGenSeen %s" % (a, gen))
+        c.c("vstr coop_uiN%d" % last)
+        for a in ("0/1", "1/1"):
+            c.c("alias " + a)
     c.done()
     c = Cfg("coop_sr/listok")
     c.c("set coop_srLstDo 0")

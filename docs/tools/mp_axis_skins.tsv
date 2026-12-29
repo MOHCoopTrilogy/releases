@@ -21,11 +21,11 @@ german_afrika_gunner	models/coop_helmets/coop_helmet_ger_helmet.tik	AFRIKA GUNNE
 german_afrika_nco_shirt	models/coop_helmets/coop_helmet_ger_hat.tik	AFRIKA NCO SHIRT
 german_afrika_officer2	models/coop_helmets/coop_helmet_ssncocap.tik	AFRIKA OFFICER2
 german_afrika_private2	models/coop_helmets/coop_helmet_ger_helmet.tik	AFRIKA PRIVATE2
-german_afrika_private_sandstorm	models/coop_helmets/coop_helmet_ger_helmet.tik	AFRIKA PRIVATE SANDSTO
+german_afrika_private_sandstorm	models/coop_helmets/coop_helmet_ger_helmet.tik	AFRIKA PRIVATE SANDSTORM
 german_afrika_sentry	models/coop_helmets/coop_helmet_ger_helmet.tik	AFRIKA SENTRY
 german_afrika_shirt	models/coop_helmets/coop_helmet_ger_helmet.tik	AFRIKA SHIRT
 german_afrika_shirt2	models/coop_helmets/coop_helmet_ger_helmet.tik	AFRIKA SHIRT2
-german_ardennes_artillery_commander	models/coop_helmets/coop_helmet_ger_covered.tik	ARDENNES ARTILLERY COM
+german_ardennes_artillery_commander	models/coop_helmets/coop_helmet_ger_covered.tik	ARDENNES ARTILLERY COMMANDER
 german_elite_officer	models/coop_helmets/coop_helmet_ss_officerhat.tik	ELITE OFFICER
 german_elite_panzer_commander	models/coop_helmets/coop_helmet_ss_officerhat.tik	ELITE PANZER COMMANDER
 german_elite_sd_colonel	models/coop_helmets/coop_helmet_ss_officerhat.tik	ELITE SD COLONEL
@@ -57,7 +57,7 @@ german_wehrmacht_gunner	models/coop_helmets/coop_helmet_ger_covered.tik	WEHRMACH
 german_wehrmacht_nco2	models/coop_helmets/coop_helmet_ssncocap.tik	WEHRMACHT NCO2
 german_wehrmacht_nco_camo	models/coop_helmets/coop_helmet_ger_hat.tik	WEHRMACHT NCO CAMO
 german_wehrmacht_officer_camo	models/coop_helmets/coop_helmet_ger_offhat_sh.tik	WEHRMACHT OFFICER CAMO
-german_wehrmacht_officer_major	models/coop_helmets/coop_helmet_ger_offhat_sh.tik	WEHRMACHT OFFICER MAJO
+german_wehrmacht_officer_major	models/coop_helmets/coop_helmet_ger_offhat_sh.tik	WEHRMACHT OFFICER MAJOR
 german_wehrmacht_rear	models/coop_helmets/coop_helmet_ger_creasecap.tik	WEHRMACHT REAR
 german_wehrmacht_rear_shirt	models/coop_helmets/coop_helmet_ger_creasecap.tik	WEHRMACHT REAR SHIRT
 german_wehrmacht_sentry	models/coop_helmets/coop_helmet_ger_helmet.tik	WEHRMACHT SENTRY
@@ -65,7 +65,7 @@ german_wehrmacht_sniper	models/coop_helmets/coop_helmet_ger_hat.tik	WEHRMACHT SN
 german_wehrmacht_sniper2	models/coop_helmets/coop_helmet_ger_hat.tik	WEHRMACHT SNIPER2
 german_wehrmacht_soldier2	models/coop_helmets/coop_helmet_ger_hat.tik	WEHRMACHT SOLDIER2
 german_wehrmacht_soldier_camo	models/coop_helmets/coop_helmet_ger_covered.tik	WEHRMACHT SOLDIER CAMO
-german_wehrmacht_soldier_camo2	models/coop_helmets/coop_helmet_ger_covered.tik	WEHRMACHT SOLDIER CAMO
+german_wehrmacht_soldier_camo2	models/coop_helmets/coop_helmet_ger_covered.tik	WEHRMACHT SOLDIER CAMO 2
 german_wehrmacht_soldier_vet	models/coop_helmets/coop_helmet_ger_creasecap.tik	WEHRMACHT SOLDIER VET
 german_wehrmacht_sturmschutze	models/coop_helmets/coop_helmet_ger_covered.tik	WEHRMACHT STURMSCHUTZE
 german_winter_1	models/coop_helmets/coop_helmet_ger_helmet.tik	WINTER 1
